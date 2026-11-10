@@ -37,7 +37,7 @@ from .metrics import Metrics, compute_metrics
 from .orders import BUY, LIMIT, MARKET, SELL, STOP, Fill, Order, Trade
 from .strategy import Strategy
 
-ENGINE_VERSION = "1.1.0"  # 1.1: percent-of-value commission model, session-based Sharpe
+ENGINE_VERSION = "1.2.0"  # 1.1: percent commission, session Sharpe; 1.2: risk management layer
 
 
 @dataclass
@@ -205,6 +205,11 @@ def _execute_bar(book: _Book, orders: list[Order], i: int, o: float, h: float, l
         _check_protective_stop(book, i, o, h, l, slip)
 
 
+def risk_settings(strategy: Strategy) -> dict | None:
+    risk = getattr(strategy, "risk", None)
+    return risk.to_dict() if risk is not None else None
+
+
 def fingerprint(bars: pd.DataFrame, strategy: Strategy, config: ExecutionConfig, trade_start: int, symbol: str) -> str:
     digest = hashlib.sha256()
     digest.update(bars.index.asi8.tobytes())
@@ -213,6 +218,7 @@ def fingerprint(bars: pd.DataFrame, strategy: Strategy, config: ExecutionConfig,
         # download (maybe int) or the cache (float). Found by a failing test, F-023.
         digest.update(np.ascontiguousarray(bars[column].to_numpy(dtype="float64")).tobytes())
     digest.update(json.dumps({"engine": ENGINE_VERSION, "strategy": strategy.name, "params": strategy.params,
+                              "risk": risk_settings(strategy),
                               "config": config.to_dict(), "trade_start": trade_start, "symbol": symbol},
                              sort_keys=True).encode())
     return digest.hexdigest()

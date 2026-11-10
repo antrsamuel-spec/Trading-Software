@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { ApiError, api, type BarsResponse, type DataSelection, type Freshness, type Meta } from "../api";
+import { ApiError, api, type BarsResponse, type DataSelection, type Freshness, type GammaResponse, type Meta } from "../api";
 import { formatIso, type Zone } from "../format";
 import { DataSelector } from "./DataSelector";
+import { FootprintPanel } from "./FootprintPanel";
+import { GammaPanel, gammaLines } from "./GammaPanel";
 import { FreshnessBadge } from "./FreshnessBadge";
 import { PriceChart } from "./PriceChart";
 
@@ -15,7 +17,9 @@ interface Props {
   visible: boolean;
 }
 
-export function ChartTab({ meta, zone }: Props) {
+export function ChartTab({ meta, zone, visible }: Props) {
+  // "footprint" swaps the candle chart for footprint candles in the same style.
+  const [chartType, setChartType] = useState<"candles" | "footprint">("candles");
   const [selection, setSelection] = useState<DataSelection>({
     symbol: "ES",
     interval: "5m",
@@ -27,6 +31,8 @@ export function ChartTab({ meta, zone }: Props) {
   const [freshness, setFreshness] = useState<Freshness | null>(null);
   const [unreachable, setUnreachable] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showGamma, setShowGamma] = useState(false);
+  const [gamma, setGamma] = useState<GammaResponse | null>(null);
   const requestId = useRef(0);
   const signature = useRef<string | null>(null);
 
@@ -65,10 +71,11 @@ export function ChartTab({ meta, zone }: Props) {
   );
 
   useEffect(() => {
+    if (chartType !== "candles") return;
     void load(false);
     const timer = window.setInterval(() => void load(true), BARS_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [load]);
+  }, [load, chartType]);
 
   // Re-ask the server how old the data on screen is, without refetching it.
   useEffect(() => {
@@ -85,15 +92,37 @@ export function ChartTab({ meta, zone }: Props) {
     return () => window.clearInterval(timer);
   }, [payload, selection.symbol]);
 
+  const levels = useMemo(
+    () => (showGamma && gamma && gamma.symbol === selection.symbol ? gammaLines(gamma) : []),
+    [showGamma, gamma, selection.symbol],
+  );
   const stale = freshness?.status === "stale";
   const quality = payload?.quality;
 
   return (
     <div className="chart-tab">
       <div className="toolbar">
-        <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="" timeframeButtons />
-        <FreshnessBadge freshness={freshness} unreachable={unreachable} zone={zone} />
+        <label title="Footprint candles need every individual trade (BTC and ETH)">
+          Chart
+          <select id="chart-type" value={chartType} onChange={(e) => setChartType(e.target.value as "candles" | "footprint")}>
+            <option value="candles">Candles</option>
+            <option value="footprint">Footprint</option>
+          </select>
+        </label>
+        <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="" timeframeButtons
+          symbolAndIntervalOnly={chartType === "footprint"} />
+        {chartType === "candles" && (
+          <label title="Estimated options gamma levels (BTC and ETH, from Deribit)">
+            <input id="gamma-toggle" type="checkbox" checked={showGamma} onChange={(e) => setShowGamma(e.target.checked)} />
+            Gamma levels (estimate)
+          </label>
+        )}
+        {chartType === "candles" && <FreshnessBadge freshness={freshness} unreachable={unreachable} zone={zone} />}
       </div>
+      {chartType === "footprint" && (
+        <FootprintPanel meta={meta} symbol={selection.symbol} interval={selection.interval} zone={zone} visible={visible} />
+      )}
+      {chartType === "candles" && (<>
       {(error || stale) && (
         <div id="banner" className="banner" role="alert">
           {stale ? freshness?.message : error}
@@ -104,7 +133,9 @@ export function ChartTab({ meta, zone }: Props) {
         symbol={meta.symbols.find((s) => s.symbol === selection.symbol)}
         zone={zone}
         keepView={keepView}
+        levels={levels}
       />
+      {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
       <div className="footer">
         <span className="legend"><i className="swatch rth" />RTH 08:30–15:00 CT</span>
         <span className="legend"><i className="swatch eth" />Overnight (ETH)</span>
@@ -124,6 +155,7 @@ export function ChartTab({ meta, zone }: Props) {
             `Cache: ${payload.cache.days_from_cache}/${payload.cache.days_total} days local, ${payload.cache.provider_calls} provider call(s)`}
         </span>
       </div>
+      </>)}
     </div>
   );
 }

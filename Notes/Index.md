@@ -13,9 +13,9 @@ Start here. Every note is reachable from this page.
 | Phase | State |
 |---|---|
 | [[Phase 1 - Data and Charting]] | Complete; on GitHub `main` |
-| [[Phase 2 - Backtesting Engine]] | Complete; awaiting review as a pull request |
-| [[Phase 3 - Footprint Design]] | Complete for BTC and ETH; awaiting review as a pull request |
-| Phase 4: Options gamma | Only if asked |
+| [[Phase 2 - Backtesting Engine]] | Complete; merged into `main` |
+| [[Phase 3 - Footprint Design]] | Complete for BTC and ETH; merged into `main` |
+| [[Phase 4 - Charts, Risk and Gamma]] | Built (BTC/ETH gamma estimates, risk tools, footprint chart); awaiting review as a pull request |
 
 **Open items for the owner:** [[Needs Owner]]
 
@@ -27,6 +27,7 @@ Start here. Every note is reachable from this page.
 | 2026-11-09 S2 | [[2026-11-09 S2 Improvements]] | [[PE-S2 Session 2 story]] |
 | 2026-11-10 S3 | [[2026-11-10 S3 Phase 2 build]] | [[PE-S3 Session 3 story]] |
 | 2026-11-10 S4 | [[2026-11-10 S4 Phase 3 build]] | [[PE-S4 Session 4 story]] |
+| 2026-11-10 S5 | [[2026-11-10 S5 Phase 4 build]] | [[PE-S5 Session 5 story]] |
 
 ## Knowledge
 
@@ -47,7 +48,7 @@ Every change has an ID from its UTC time, such as `CL-20261110T090000Z`.
 
 ## Verification
 
-[[2026-11-09 Phase 1 Verification]] · [[2026-11-09 S2 Verification]] · [[2026-11-10 S3 Verification]] · [[2026-11-10 S4 Verification]]
+[[2026-11-09 Phase 1 Verification]] · [[2026-11-09 S2 Verification]] · [[2026-11-10 S3 Verification]] · [[2026-11-10 S4 Verification]] · [[2026-11-10 S5 Verification]]
 
 ## Project documents
 

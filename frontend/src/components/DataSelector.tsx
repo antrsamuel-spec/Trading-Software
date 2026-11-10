@@ -30,9 +30,10 @@ interface Props {
   onChange: (next: DataSelection) => void;
   idPrefix: string;
   timeframeButtons?: boolean;
+  symbolAndIntervalOnly?: boolean; // footprint mode has its own window controls
 }
 
-export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false }: Props) {
+export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false, symbolAndIntervalOnly = false }: Props) {
   const id = (name: string) => (idPrefix ? `${idPrefix}-${name}` : name);
   const setInterval_ = (interval: string) =>
     onChange({ ...value, interval, days: normalizeDays(meta, interval, value.days) });
@@ -81,6 +82,7 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
           </select>
         </label>
       )}
+      {!symbolAndIntervalOnly && (<>
       <label>
         Range
         <select
@@ -107,6 +109,7 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
             ))}
         </select>
       </label>
+      </>)}
     </>
   );
 }

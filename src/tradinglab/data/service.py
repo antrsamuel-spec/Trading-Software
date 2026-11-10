@@ -29,6 +29,7 @@ CONTINUITY_PROVIDER = (
     "Yahoo's own continuous front-month series. NOT back-adjusted, and Yahoo does not "
     "publish its roll dates, so price jumps appear at rolls (known ones are marked)."
 )
+CONTINUITY_PERPETUAL = "Perpetual contract: one never-expiring instrument, so there are no rolls and no adjustment."
 CONTINUITY_BACK_ADJUSTED = (
     "Back-adjusted continuous series built here from individual contracts. "
     "Past price levels are shifted and will not match historical quotes."
@@ -144,7 +145,10 @@ class MarketDataService:
             if roll.provider_symbol == adapter.provider_symbol(spec)
             and pd.Timestamp(start) <= pd.Timestamp(roll.first_bar_utc) < pd.Timestamp(end)
         ]
-        continuity = CONTINUITY_PROVIDER if adapter.provides_continuous else CONTINUITY_BACK_ADJUSTED
+        if spec.roll is None:
+            continuity = CONTINUITY_PERPETUAL  # F-030: crypto perpetuals never roll
+        else:
+            continuity = CONTINUITY_PROVIDER if adapter.provides_continuous else CONTINUITY_BACK_ADJUSTED
         return BarsResult(symbol, interval, source, bars, as_of, continuity, not adapter.provides_continuous,
                           rolls, stats, warnings, provisional, observed)
 

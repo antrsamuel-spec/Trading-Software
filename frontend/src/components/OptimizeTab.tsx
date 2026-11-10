@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   ApiError,
@@ -9,10 +9,13 @@ import {
   type OptimizeRequest,
   type OptimizeResponse,
   type RankBy,
+  type RiskSettings,
   type StrategiesResponse,
 } from "../api";
 import { formatIso, money, parseNumberList, percent, ratio, type Zone } from "../format";
+import { costFields, gridAround, standardCosts, type Costs, type Setup } from "../setup";
 import { DataSelector } from "./DataSelector";
+import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { StrategyPicker } from "./StrategyForm";
 
 // Shown before any run; the server sends the same text with every result.
@@ -24,6 +27,7 @@ interface Props {
   meta: Meta;
   strategies: StrategiesResponse;
   zone: Zone;
+  seed: { setup: Setup; version: number } | null;
 }
 
 function defaultGrid(name: string): Record<string, string> {
@@ -47,7 +51,7 @@ function MetricCells({ m }: { m: Metrics }) {
 
 const METRIC_HEADERS = ["Net P&L", "Trades", "Win %", "PF", "Sharpe", "Max DD"];
 
-export function OptimizeTab({ meta, strategies, zone }: Props) {
+export function OptimizeTab({ meta, strategies, zone, seed }: Props) {
   const first = strategies.strategies[0]!;
   const [strategyName, setStrategyName] = useState(first.name);
   const strategy = strategies.strategies.find((s) => s.name === strategyName) ?? first;
@@ -62,6 +66,28 @@ export function OptimizeTab({ meta, strategies, zone }: Props) {
   const [result, setResult] = useState<OptimizeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const standard = useMemo(() => standardCosts(meta, strategies), [meta, strategies]);
+  const [risk, setRisk] = useState<RiskSettings | null>(null);
+  const [costs, setCosts] = useState<Costs>(standard);
+  const [riskGrid, setRiskGrid] = useState<Record<string, string>>({});
+  const [seededFrom, setSeededFrom] = useState<string | null>(null);
+
+  // "Optimize this setup" in the Backtest tab hands over the exact setup.
+  useEffect(() => {
+    if (!seed) return;
+    const s = seed.setup;
+    const info = strategies.strategies.find((x) => x.name === s.strategy);
+    if (!info) return;
+    setStrategyName(s.strategy);
+    setGrid(gridAround(info, s.params));
+    setSelection(s.selection);
+    setRisk(s.risk);
+    setCosts(s.costs);
+    setRiskGrid(s.risk && s.risk.target_mode !== "none" ? { target_value: String(s.risk.target_value) } : {});
+    setResult(null);
+    setSeededFrom(`${info.label} on ${s.selection.symbol} ${s.selection.interval}, ${s.selection.days} days` +
+      (s.risk ? ", with risk management" : ""));
+  }, [seed, strategies.strategies]);
 
   const run = async () => {
     setError(null);
@@ -69,8 +95,12 @@ export function OptimizeTab({ meta, strategies, zone }: Props) {
     try {
       const parsed: Record<string, number[]> = {};
       for (const p of strategy.parameters) parsed[p.name] = parseNumberList(grid[p.name] ?? String(p.default));
+      if (risk) {
+        for (const [key, text] of Object.entries(riskGrid)) if (text.trim()) parsed[`risk.${key}`] = parseNumberList(text);
+      }
       body = {
-        ...selection, strategy: strategy.name, params: {}, mode, grid: parsed,
+        ...selection, strategy: strategy.name, params: {}, mode, grid: parsed, risk,
+        ...costFields(meta, selection.symbol, costs),
         train_fraction: Number(trainFraction), folds: Number(folds), rank_by: rankBy,
       };
     } catch (e) {
@@ -94,7 +124,11 @@ export function OptimizeTab({ meta, strategies, zone }: Props) {
         <strong>Warning:</strong> {result?.warning ?? OVERFIT_WARNING}
       </div>
 
-      <div className="form-grid">
+      {seededFrom && (
+        <div id="opt-seed-note" className="ok">Loaded from the Backtest tab: {seededFrom}. Adjust anything below.</div>
+      )}
+
+      <Step n={1} title="Strategy and market" hint="What to optimize. Filled in automatically by Optimize this setup in the Backtest tab." id="opt-step-setup">
         <StrategyPicker
           strategies={strategies.strategies}
           selected={strategy}
@@ -103,67 +137,90 @@ export function OptimizeTab({ meta, strategies, zone }: Props) {
             setStrategyName(name);
             setGrid(defaultGrid(name));
             setResult(null);
+            setSeededFrom(null);
           }}
-        >
-          <p className="small muted">Values to try, separated by commas (at most 60 combinations).</p>
-          <div className="param-row">
-            {strategy.parameters.map((p) => (
-              <label key={p.name} title={p.description}>
-                {p.name}
-                <input
-                  id={`opt-grid-${p.name}`}
-                  value={grid[p.name] ?? String(p.default)}
-                  onChange={(e) => setGrid({ ...grid, [p.name]: e.target.value })}
-                  size={12}
-                />
-              </label>
-            ))}
-          </div>
-        </StrategyPicker>
+        />
+        <div className="param-row">
+          <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="opt" />
+        </div>
+      </Step>
 
-        <div className="form-block">
-          <div className="param-row">
-            <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="opt" />
-          </div>
-          <div className="param-row">
-            <label>
-              Method
-              <select id="opt-mode" value={mode} onChange={(e) => setMode(e.target.value as "split" | "walk_forward")}>
-                <option value="split">Train/test split</option>
-                <option value="walk_forward">Walk-forward</option>
-              </select>
+      <Step n={2} title="Risk management, fees and slippage" hint="Kept fixed while settings are varied, except any risk values you choose to vary in step 3." id="opt-step-risk">
+        <RiskForm value={risk} defaults={strategies.risk_defaults} onChange={setRisk} idPrefix="opt" />
+        <CostsForm meta={meta} symbol={selection.symbol} value={costs} standard={standard} onChange={setCosts} idPrefix="opt" />
+      </Step>
+
+      <Step n={3} title="Settings to vary" hint="Values to try, separated by commas. At most 60 combinations in total." id="opt-step-grid">
+        <div className="param-row">
+          {strategy.parameters.map((p) => (
+            <label key={p.name} title={p.description}>
+              {p.name}
+              <input id={`opt-grid-${p.name}`} value={grid[p.name] ?? String(p.default)} size={12}
+                onChange={(e) => setGrid({ ...grid, [p.name]: e.target.value })} />
             </label>
-            {mode === "split" ? (
-              <label title="Share of bars used to choose settings; the rest is the unseen test">
-                Train share
-                <input id="opt-train" value={trainFraction} onChange={(e) => setTrainFraction(e.target.value)} size={4} />
-              </label>
-            ) : (
-              <label title="Each fold chooses on 3 parts and tests on the next part">
-                Folds
-                <input id="opt-folds" value={folds} onChange={(e) => setFolds(e.target.value)} size={3} />
+          ))}
+        </div>
+        {risk && (
+          <div className="param-row">
+            {risk.stop_mode !== "strategy" && risk.stop_mode !== "none" && (
+              <label title="Leave empty to keep the value from step 2">
+                stop value
+                <input id="opt-grid-risk.stop_value" value={riskGrid.stop_value ?? ""} size={12} placeholder={String(risk.stop_value)}
+                  onChange={(e) => setRiskGrid({ ...riskGrid, stop_value: e.target.value })} />
               </label>
             )}
-            <label>
-              Rank by
-              <select id="opt-rank" value={rankBy} onChange={(e) => setRankBy(e.target.value as RankBy)}>
-                <option value="net_pnl">Net P&L</option>
-                <option value="sharpe">Sharpe</option>
-                <option value="profit_factor">Profit factor</option>
-              </select>
-            </label>
-            <button id="opt-run" type="button" className="primary" disabled={busy} onClick={() => void run()}>
-              {busy ? "Running…" : "Run"}
-            </button>
+            {risk.target_mode !== "none" && (
+              <label title="Leave empty to keep the value from step 2">
+                {risk.target_mode === "r_multiple" ? "reward (R)" : "target points"}
+                <input id="opt-grid-risk.target_value" value={riskGrid.target_value ?? ""} size={12} placeholder={String(risk.target_value)}
+                  onChange={(e) => setRiskGrid({ ...riskGrid, target_value: e.target.value })} />
+              </label>
+            )}
+            <span className="muted small">{describeRisk(risk)}</span>
           </div>
+        )}
+      </Step>
+
+      <Step n={4} title="Method and run" hint="Results always show in-sample beside out-of-sample." id="opt-step-run">
+        <div className="param-row">
+          <label>
+            Method
+            <select id="opt-mode" value={mode} onChange={(e) => setMode(e.target.value as "split" | "walk_forward")}>
+              <option value="split">Train/test split</option>
+              <option value="walk_forward">Walk-forward</option>
+            </select>
+          </label>
+          {mode === "split" ? (
+            <label title="Share of bars used to choose settings; the rest is the unseen test">
+              Train share
+              <input id="opt-train" value={trainFraction} onChange={(e) => setTrainFraction(e.target.value)} size={4} />
+            </label>
+          ) : (
+            <label title="Each fold chooses on 3 parts and tests on the next part">
+              Folds
+              <input id="opt-folds" value={folds} onChange={(e) => setFolds(e.target.value)} size={3} />
+            </label>
+          )}
+          <label>
+            Rank by
+            <select id="opt-rank" value={rankBy} onChange={(e) => setRankBy(e.target.value as RankBy)}>
+              <option value="net_pnl">Net P&amp;L</option>
+              <option value="sharpe">Sharpe</option>
+              <option value="profit_factor">Profit factor</option>
+            </select>
+          </label>
+          <button id="opt-run" type="button" className="primary" disabled={busy} onClick={() => void run()}>
+            {busy ? "Running…" : "Run"}
+          </button>
         </div>
-      </div>
+      </Step>
 
       {error && <div className="banner" role="alert" id="opt-error">{error}</div>}
       {result && result.warnings.length > 0 && (
         <ul className="warnings">{result.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
       )}
 
+      {result && <h3 className="results-title">Results</h3>}
       {result?.mode === "split" && (
         <>
           <p className="small muted">

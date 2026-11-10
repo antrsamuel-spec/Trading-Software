@@ -51,3 +51,10 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-045 Footprint windows - live up to 30 minutes, or a past day\|D-045]] | Footprint: live <= 30 min or a past day | Live feed is slow | Active |
 | [[D-046 Data sources chosen per instrument\|D-046]] | Data sources chosen per instrument | Never load the wrong market | Active |
 | [[D-047 Fingerprints hash a fixed number type\|D-047]] | Fingerprints hash a fixed number type | Same numbers must give the same code | Active |
+| [[D-048 Footprint candles drawn inside the chart\|D-048]] | Footprint candles drawn inside the chart | Owner request (2026-11-10): the table was hard to read and did not look like a chart | Active |
+| [[D-049 Risk management is a layer around any strategy\|D-049]] | Risk management is a layer around any strategy | Owner request | Active |
+| [[D-050 Backtest in numbered steps, hand-over to the optimizer\|D-050]] | Backtest in numbered steps, hand-over to the optimizer | Owner request: the optimizer should depend on the backtester, and the order of steps should be obvious | Active |
+| [[D-051 Standard fees filled in, always editable\|D-051]] | Standard fees filled in, always editable | Owner request: standard automatically applied but customizable | Active |
+| [[D-052 Gamma levels from Deribit's free options data, crypto only\|D-052]] | Gamma levels from Deribit's free options data, crypto only | Same reasoning as Phase 3: no money for paid data; Deribit carries most crypto options open interest | Active |
+| [[D-053 Gamma model and its assumptions\|D-053]] | Gamma model and its assumptions | The common public method; dealer positioning is not observable, so the sign is an assumption and is stated as one | Active |
+| [[D-054 Engine 1.2.0 - risk settings are part of the fingerprint\|D-054]] | Engine 1.2.0 - risk settings are part of the fingerprint | Reproducibility: the same code must mean the same result | Active |

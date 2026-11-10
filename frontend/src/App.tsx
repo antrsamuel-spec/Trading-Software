@@ -3,17 +3,16 @@ import { useEffect, useState } from "react";
 import { ApiError, api, type Meta, type StrategiesResponse } from "./api";
 import { BacktestTab } from "./components/BacktestTab";
 import { ChartTab } from "./components/ChartTab";
-import { FootprintTab } from "./components/FootprintTab";
 import { OptimizeTab } from "./components/OptimizeTab";
 import { ZONES, type Zone } from "./format";
+import type { Setup } from "./setup";
 
-type Tab = "chart" | "backtest" | "optimize" | "footprint";
+type Tab = "chart" | "backtest" | "optimize";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "chart", label: "Chart" },
   { id: "backtest", label: "Backtest" },
   { id: "optimize", label: "Optimize" },
-  { id: "footprint", label: "Footprint" },
 ];
 
 export function App() {
@@ -22,6 +21,8 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("chart");
   const [zone, setZone] = useState<Zone>("America/Chicago");
+  // A setup handed from Backtest to Optimize; the version makes every hand-over count, even a repeat.
+  const [seed, setSeed] = useState<{ setup: Setup; version: number } | null>(null);
 
   useEffect(() => {
     Promise.all([api.meta(), api.strategies()])
@@ -74,13 +75,14 @@ export function App() {
             <ChartTab meta={meta} zone={zone} visible={tab === "chart"} />
           </section>
           <section className="tab-panel scroll" hidden={tab !== "backtest"}>
-            <BacktestTab meta={meta} strategies={strategies} zone={zone} />
+            <BacktestTab meta={meta} strategies={strategies} zone={zone}
+              onOptimize={(setup) => {
+                setSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
+                setTab("optimize");
+              }} />
           </section>
           <section className="tab-panel scroll" hidden={tab !== "optimize"}>
-            <OptimizeTab meta={meta} strategies={strategies} zone={zone} />
-          </section>
-          <section className="tab-panel scroll" hidden={tab !== "footprint"}>
-            <FootprintTab meta={meta} zone={zone} visible={tab === "footprint"} />
+            <OptimizeTab meta={meta} strategies={strategies} zone={zone} seed={seed} />
           </section>
         </>
       )}

@@ -14,6 +14,9 @@ import pandas as pd
 from ..contracts import ContractSpec
 from .config import ExecutionConfig
 from .engine import BacktestResult, run_backtest
+from dataclasses import replace
+
+from .risk import RiskConfig, RiskManaged
 from .strategies import make_strategy
 
 OVERFIT_WARNING = (
@@ -23,6 +26,21 @@ OVERFIT_WARNING = (
 )
 MAX_COMBINATIONS = 60
 RANK_METRICS = ("net_pnl", "sharpe", "profit_factor")
+RISK_PREFIX = "risk."  # grid keys like risk.target_value vary the risk settings
+
+
+def build_strategy(strategy: str, params: dict, spec: ContractSpec, risk: RiskConfig | None = None):
+    """A strategy with its parameters; `risk.*` keys override the risk settings."""
+    plain = {k: v for k, v in params.items() if not k.startswith(RISK_PREFIX)}
+    overrides = {k[len(RISK_PREFIX):]: v for k, v in params.items() if k.startswith(RISK_PREFIX)}
+    for key in ("atr_period", "max_bars_in_trade"):
+        if key in overrides:
+            overrides[key] = int(overrides[key])
+    settings = replace(risk or RiskConfig(), **overrides) if overrides else risk
+    inner = make_strategy(strategy, plain)
+    if settings is None or settings.is_default:
+        return inner
+    return RiskManaged(inner, settings, spec)
 
 
 def split_index(n: int, train_fraction: float) -> int:
@@ -35,11 +53,12 @@ def split_index(n: int, train_fraction: float) -> int:
 
 
 def run_train_test(bars: pd.DataFrame, strategy: str, params: dict, spec: ContractSpec,
-                   config: ExecutionConfig, train_fraction: float) -> tuple[BacktestResult, BacktestResult, int]:
+                   config: ExecutionConfig, train_fraction: float,
+                   risk: RiskConfig | None = None) -> tuple[BacktestResult, BacktestResult, int]:
     """In-sample run on the first part; out-of-sample on the rest, warmed up on the first part."""
     cut = split_index(len(bars), train_fraction)
-    train = run_backtest(bars.iloc[:cut], make_strategy(strategy, params), spec, config)
-    test = run_backtest(bars, make_strategy(strategy, params), spec, config, trade_start=cut)
+    train = run_backtest(bars.iloc[:cut], build_strategy(strategy, params, spec, risk), spec, config)
+    test = run_backtest(bars, build_strategy(strategy, params, spec, risk), spec, config, trade_start=cut)
     return train, test, cut
 
 
@@ -69,17 +88,18 @@ class SweepRow:
 
 
 def parameter_sweep(bars: pd.DataFrame, strategy: str, grid: dict[str, list], spec: ContractSpec,
-                    config: ExecutionConfig, train_fraction: float, rank_by: str = "net_pnl"
-                    ) -> tuple[list[SweepRow], int]:
+                    config: ExecutionConfig, train_fraction: float, rank_by: str = "net_pnl",
+                    risk: RiskConfig | None = None) -> tuple[list[SweepRow], int]:
     """Every combination run in-sample and out-of-sample; sorted by the in-sample score."""
     rows = []
     cut = split_index(len(bars), train_fraction)
     for params in expand_grid(grid):
         try:
-            train, test, _ = run_train_test(bars, strategy, params, spec, config, train_fraction)
+            train, test, _ = run_train_test(bars, strategy, params, spec, config, train_fraction, risk)
         except ValueError:
             continue  # an invalid combination such as fast >= slow
-        rows.append(SweepRow(train.params, train, test))
+        shown = {**train.params, **{k: v for k, v in params.items() if k.startswith(RISK_PREFIX)}}
+        rows.append(SweepRow(shown, train, test))
     if not rows:
         raise ValueError("No valid parameter combination in the grid.")
     rows.sort(key=lambda row: (-_score(row.in_sample, rank_by), sorted(row.params.items())))
@@ -98,7 +118,8 @@ class Fold:
 
 
 def walk_forward(bars: pd.DataFrame, strategy: str, grid: dict[str, list], spec: ContractSpec,
-                 config: ExecutionConfig, folds: int, rank_by: str = "net_pnl") -> list[Fold]:
+                 config: ExecutionConfig, folds: int, rank_by: str = "net_pnl",
+                 risk: RiskConfig | None = None) -> list[Fold]:
     """Rolling windows: choose settings on 3 parts, test them on the next 1 part, step forward.
 
     With F folds the data is cut into F + 3 equal parts. Fold k trains on parts
@@ -115,16 +136,18 @@ def walk_forward(bars: pd.DataFrame, strategy: str, grid: dict[str, list], spec:
         start, train_end = k * part, (k + 3) * part
         test_end = train_end + part
         window = bars.iloc[start:test_end]
-        best = None
+        best, best_params = None, None
         for params in combos:
             try:
-                candidate = run_backtest(bars.iloc[start:train_end], make_strategy(strategy, params), spec, config)
+                candidate = run_backtest(bars.iloc[start:train_end], build_strategy(strategy, params, spec, risk), spec, config)
             except ValueError:
                 continue
             if best is None or _score(candidate, rank_by) > _score(best, rank_by):
-                best = candidate
+                best, best_params = candidate, params
         if best is None:
             raise ValueError("No valid parameter combination in the grid.")
-        test = run_backtest(window, make_strategy(strategy, best.params), spec, config, trade_start=train_end - start)
-        results.append(Fold(k + 1, start, train_end, test_end, best.params, best, test))
+        test = run_backtest(window, build_strategy(strategy, best_params, spec, risk), spec, config,
+                            trade_start=train_end - start)
+        chosen = {**best.params, **{k: v for k, v in best_params.items() if k.startswith(RISK_PREFIX)}}
+        results.append(Fold(k + 1, start, train_end, test_end, chosen, best, test))
     return results

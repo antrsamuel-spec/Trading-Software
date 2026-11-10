@@ -36,14 +36,15 @@ export function buildGrid(bars: readonly FootprintBar[]): Grid {
 }
 
 /** Green when buyers dominated the row, red when sellers did; stronger with more volume. */
-export function cellColor(cell: Cell, maxTotal: number): string {
+export function cellColor(cell: Cell, maxTotal: number, strength = 1): string {
   if (maxTotal <= 0 || cell.total <= 0) return "transparent";
   const weight = 0.12 + 0.55 * Math.sqrt(cell.total / maxTotal);
   const imbalance = cell.delta / cell.total; // -1 .. 1
-  if (Math.abs(imbalance) < 0.05) return `rgba(140, 150, 165, ${weight.toFixed(3)})`;
-  return imbalance > 0
-    ? `rgba(38, 166, 154, ${(weight * Math.abs(imbalance)).toFixed(3)})`
-    : `rgba(239, 83, 80, ${(weight * Math.abs(imbalance)).toFixed(3)})`;
+  // Even a mild imbalance gets a visible tint; strength > 1 brightens (used on the chart).
+  const alpha = (a: number) => Math.min(0.9, a * strength).toFixed(3);
+  if (Math.abs(imbalance) < 0.05) return `rgba(140, 150, 165, ${alpha(weight * 0.6)})`;
+  const tint = weight * (0.35 + 0.65 * Math.abs(imbalance));
+  return imbalance > 0 ? `rgba(38, 166, 154, ${alpha(tint)})` : `rgba(239, 83, 80, ${alpha(tint)})`;
 }
 
 /** Compact volume text: 0.5, 12.3, 1.2k. */

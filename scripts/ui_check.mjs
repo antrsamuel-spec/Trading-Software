@@ -228,46 +228,112 @@ try {
   const btcRan = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(beforeBtc)}`, 120000);
   check("BTC backtest runs end to end", btcRan && /Trades\d+/.test(await text("bt-metrics")), await text("bt-status"));
 
-  // ---- footprint ----------------------------------------------------------------------
-  await click("tab-footprint");
-  await setValue("fp-symbol", "ES");
+  // ---- risk management, fees reset, and Backtest -> Optimize hand-over ----------------
+  await setValue("bt-symbol", "ES");
+  await setValue("bt-strategy", "sma_crossover");
+  await sleep(300);
+  await click("bt-risk-enabled");
+  await sleep(300);
+  check("risk section appears with ATR stop and 2R target defaults",
+    (await js(`document.getElementById("bt-risk-stop-mode").value`)) === "atr" &&
+    (await js(`document.getElementById("bt-risk-target-mode").value`)) === "r_multiple");
+  await setValue("bt-slippage", "2");
+  await sleep(200);
+  const resetEnabled = await js(`!document.getElementById("bt-reset-costs").disabled`);
+  await click("bt-reset-costs");
+  await sleep(200);
+  check("fees show standard values and reset to them", resetEnabled && (await js(`document.getElementById("bt-slippage").value`)) === "1");
+  const beforeRisk = await text("bt-fingerprint");
+  await click("bt-run");
+  const riskRan = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(beforeRisk)}`, 120000);
+  const exits = await js(`[...document.querySelectorAll("#bt-trades tbody tr td:last-child")].map(td => td.textContent)`);
+  check("backtest with risk management: summary shown and take-profit exits occur",
+    riskRan && (await text("bt-risk-summary")).includes("2× the stop distance") && exits.includes("take profit"),
+    `${await text("bt-risk-summary")} | exits: ${[...new Set(exits)].join(", ")}`);
+  check("steps are numbered 1 to 5 in order", await js(`[...document.querySelectorAll("#tab-backtest, .step-no")].length >= 5 &&
+    [...document.querySelectorAll("section.step .step-no")].slice(0, 5).map(e => e.textContent).join("") === "12345"`));
+  await snap("10-backtest-risk");
+  await click("bt-optimize");
+  const handed = await until(`!!document.getElementById("opt-seed-note")`, 10000);
+  check("Optimize this setup opens the optimizer with the same strategy, market and risk",
+    handed && (await js(`document.getElementById("opt-strategy").value`)) === "sma_crossover"
+      && (await js(`document.getElementById("opt-symbol").value`)) === "ES"
+      && (await js(`document.getElementById("opt-risk-enabled").checked`))
+      && (await js(`!!document.getElementById("opt-grid-risk.target_value")`)),
+    await text("opt-seed-note"));
+  await click("opt-run");
+  check("optimizer runs the handed-over setup", await until(`document.querySelectorAll("#opt-table tbody tr").length > 0`, 180000),
+    `${await js(`document.querySelectorAll("#opt-table tbody tr").length`)} rows`);
+  await snap("11-optimize-seeded");
+
+  // ---- footprint candles inside the Chart tab ------------------------------------------
+  await click("tab-chart");
+  await setValue("chart-type", "footprint");
+  await setValue("symbol", "ES");
   await click("fp-load");
   await until(`!!document.getElementById("fp-message")`, 20000);
   check("ES footprint says trade data not configured", (await text("fp-message")).includes("Trade data not configured"), await text("fp-message"));
   for (const sym of ["BTC", "ETH"]) {
-    await setValue("fp-symbol", sym);
+    await setValue("symbol", sym);
+    await sleep(300);
     await setValue("fp-mode", "day");
-    await setValue("fp-interval", "15m");
+    await clickTimeframe("15m");
     await click("fp-load");
-    const loaded = await until(`document.querySelectorAll("#fp-table tbody tr").length > 0 && !document.getElementById("fp-load").disabled`, 240000);
-    const info = await js(`(() => ({
-      rows: document.querySelectorAll("#fp-table tbody tr").length,
-      cols: document.querySelectorAll("#fp-table thead th").length - 1,
-      poc: document.querySelectorAll("#fp-table td.poc").length,
-      approx: document.querySelector("#fp-table thead").textContent.includes("≈"),
-      cumChart: document.querySelectorAll("#fp-cumdelta canvas").length > 0,
-    }))()`);
-    check(`${sym} past-day footprint: exact bars, one POC per bar, cumulative delta chart`,
-      loaded && info.cols === 12 && info.poc === info.cols && !info.approx && info.cumChart, JSON.stringify(info));
-    if (sym === "BTC") await snap("08-footprint-btc-day");
+    const loaded = await until(`(document.getElementById("readout")?.textContent || "").includes("footprint") && !document.getElementById("fp-load").disabled`, 240000);
+    await sleep(800);
+    const colours = await js(`(() => {
+      const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+      const ctx = c.getContext("2d"); const d = ctx.getImageData(0, 0, c.width, c.height).data;
+      let green = 0, red = 0;
+      for (let i = 0; i < d.length; i += 16) {
+        const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
+        if (g > r + 25 && g > 60 && b > r) green++;
+        if (r > g + 25 && r > 60) red++;
+      }
+      return { green, red };
+    })()`);
+    check(`${sym} footprint candles drawn in the chart (buyer and seller colours, readout with POC)`,
+      loaded && colours.green > 200 && colours.red > 200 && (await text("readout")).includes("POC"),
+      `${JSON.stringify(colours)} | ${(await text("readout")).slice(0, 90)}`);
+    if (sym === "BTC") await snap("08-footprint-chart-btc");
   }
-  await setValue("fp-symbol", "BTC");
+  await setValue("symbol", "BTC");
   await setValue("fp-mode", "live");
   await setValue("fp-minutes", "5");
-  await setValue("fp-interval", "1m");
+  await clickTimeframe("1m");
   await click("fp-load");
-  const live = await until(`document.querySelectorAll("#fp-table tbody tr").length > 0 && !document.getElementById("fp-load").disabled`, 240000);
-  check("live footprint loads and is labelled approximate",
-    live && (await js(`document.querySelector("#fp-table thead").textContent.includes("≈")`)) && (await text("fp-warnings")).includes("merges fills"),
-    `${await text("fp-freshness")}`);
-  check("live footprint freshness badge is fresh", (await text("fp-freshness")).startsWith("FRESH"), await text("fp-freshness"));
-  await snap("09-footprint-btc-live");
+  const live = await until(`(document.getElementById("readout")?.textContent || "").includes("footprint") && !document.getElementById("fp-load").disabled`, 240000);
+  await sleep(500);
+  check("live footprint loads, labelled approximate, fresh",
+    live && (await text("readout")).includes("approximate") && (await text("fp-freshness")).startsWith("FRESH"),
+    `${await text("fp-freshness")} | ${(await text("readout")).slice(0, 120)}`);
+  await snap("09-footprint-chart-live");
+  await setValue("chart-type", "candles");
+
+  // ---- Phase 4: gamma levels (estimates) -----------------------------------------------
+  await setValue("symbol", "BTC");
+  await clickTimeframe("15m");
+  await click("gamma-toggle");
+  const gammaOk = await until(`!!document.getElementById("gamma-summary")`, 60000);
+  const summary = gammaOk ? await text("gamma-summary") : "";
+  check("BTC gamma panel labelled ESTIMATE with walls and zero gamma",
+    gammaOk && (await text("gamma-panel")).includes("ESTIMATE") && /Call wall \d/.test(summary) && /Put wall \d/.test(summary)
+      && (await text("gamma-assumptions")).startsWith("ESTIMATE ONLY"),
+    summary.slice(0, 160));
+  check("gamma by-strike plot drawn", (await js(`document.querySelectorAll("#gamma-strikes rect").length`)) > 10,
+    `${await js(`document.querySelectorAll("#gamma-strikes rect").length`)} bars`);
+  await snap("12-gamma-btc");
+  await setValue("symbol", "ES");
+  await until(`!!document.getElementById("gamma-message")`, 30000);
+  check("ES gamma says options data not configured", (await text("gamma-message")).includes("Options data not configured"),
+    await text("gamma-message"));
+  await click("gamma-toggle");
 } catch (error) {
   check("checker ran to the end", false, error.message);
 }
 // Expected errors: the simulated 502, and the 503 the ES footprint check triggers on purpose.
 check("no JavaScript or browser errors", problems.filter((p) => !/502|Simulated|Bad Gateway/.test(p)
-  && !(/status of 503/.test(p) && /api\/footprint\?symbol=ES/.test(p))).length === 0, problems.join(" ; "));
+  && !(/status of 503/.test(p) && /api\/(footprint|gamma)\?symbol=ES/.test(p))).length === 0, problems.join(" ; "));
 const report = results.join("\n");
 console.log(report);
 writeFileSync(`${OUT}/results.txt`, report + "\n");

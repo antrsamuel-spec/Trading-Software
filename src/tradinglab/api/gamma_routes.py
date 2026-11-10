@@ -1,0 +1,43 @@
+"""Gamma levels endpoint (Phase 4). Every number returned is an ESTIMATE."""
+from __future__ import annotations
+
+from fastapi import APIRouter, Query, Request
+
+from ..contracts import get_contract
+from ..data.errors import OptionsDataNotConfigured
+from ..freshness import assess
+from ..options.gamma import ASSUMPTIONS, gamma_levels
+
+STRIKE_RANGE = 0.25  # strikes within +/-25% of the price are returned for display
+
+
+def build_gamma_router() -> APIRouter:
+    router = APIRouter()
+
+    @router.get("/api/gamma")
+    def gamma(request: Request, symbol: str = "BTC", max_days: int = Query(default=90, ge=1, le=400)) -> dict:
+        svc = request.app.state.service
+        spec = get_contract(svc.contracts, symbol)
+        if not spec.options_source:
+            raise OptionsDataNotConfigured(
+                f"Options data not configured for {spec.symbol}. Gamma levels need the full options chain with "
+                "open interest; no free source exists for CME options. BTC and ETH use Deribit's free data.")
+        snapshot = request.app.state.options_source.snapshot(spec.options_currency)
+        chain = snapshot.chain[snapshot.chain["years"] <= max_days / 365.0]
+        levels = gamma_levels(chain, snapshot.spot)
+        payload = levels.to_dict()
+        low, high = snapshot.spot * (1 - STRIKE_RANGE), snapshot.spot * (1 + STRIKE_RANGE)
+        payload["by_strike"] = [row for row in payload["by_strike"] if low <= row["strike"] <= high]
+        payload.update({
+            "estimate": True,
+            "label": "ESTIMATE",
+            "symbol": symbol,
+            "source": spec.options_source,
+            "max_days": max_days,
+            "as_of": snapshot.as_of.isoformat(),
+            "freshness": assess(snapshot.as_of, svc.clock(), spec.session).to_dict(),
+            "assumptions": ASSUMPTIONS,
+        })
+        return payload
+
+    return router

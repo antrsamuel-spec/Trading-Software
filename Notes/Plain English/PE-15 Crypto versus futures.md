@@ -4,7 +4,7 @@ tags: [plain-english]
 
 # Crypto versus futures
 
-Up: [[Plain English Index]] · Previous: [[PE-14 Order flow and footprints]]
+Up: [[Plain English Index]] · Previous: [[PE-14 Order flow and footprints]] · Next: [[PE-16 Risk management]]
 
 ## Why crypto is in the project
 
