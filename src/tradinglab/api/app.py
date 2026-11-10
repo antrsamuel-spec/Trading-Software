@@ -23,6 +23,8 @@ from ..data.adapters.databento_adapter import DatabentoAdapter
 from ..data.adapters.yfinance_adapter import YFinanceAdapter, YFinanceContractAdapter
 from ..orderflow.trades import BinanceTradeAdapter, TradeService
 from .footprint_routes import build_footprint_router
+from .gamma_routes import build_gamma_router
+from ..options.deribit import DeribitOptions
 from ..data.cache import BarCache
 from ..data.errors import DataError
 from ..data.schema import INTERVALS, interval_delta
@@ -77,7 +79,7 @@ def describe_symbol(c) -> dict:
             "default_source": c.default_source, "quantity_step": c.quantity_step,
             "commission_model": c.commission_model, "commission_rate_per_side": c.commission_rate_per_side,
             "has_trade_data": c.trade_source is not None, "footprint_row_size": c.footprint_row_size,
-            "always_open": c.session.always_open}
+            "always_open": c.session.always_open, "has_options_data": c.options_source is not None}
 
 
 def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False) -> list[dict]:
@@ -95,7 +97,7 @@ def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False) -> list[d
 
 
 def create_app(service: MarketDataService | None = None, web_dir: Path | None = None,
-               trade_service: TradeService | None = None) -> FastAPI:
+               trade_service: TradeService | None = None, options_source=None) -> FastAPI:
     app = FastAPI(title="Trading Research Platform", version=__version__)
     app.state.service = service or build_default_service()
     app.state.trade_service = trade_service or build_default_trade_service()
@@ -103,6 +105,8 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
     app.state.results = OrderedDict()
     app.include_router(build_router(DEFAULT_LOOKBACK_DAYS))
     app.include_router(build_footprint_router())
+    app.state.options_source = options_source or DeribitOptions()
+    app.include_router(build_gamma_router())
 
     @app.exception_handler(DataError)
     async def handle_data_error(_: Request, exc: DataError) -> JSONResponse:

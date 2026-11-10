@@ -12,7 +12,8 @@ from pydantic import BaseModel, Field
 
 from ..backtest.config import COMMISSION_IS_PLACEHOLDER, ExecutionConfig, load_execution_config
 from ..backtest.engine import BacktestResult, run_backtest
-from ..backtest.evaluation import OVERFIT_WARNING, parameter_sweep, walk_forward
+from ..backtest.evaluation import OVERFIT_WARNING, build_strategy, parameter_sweep, walk_forward
+from ..backtest.risk import SIZING_MODES, STOP_MODES, TARGET_MODES, RiskConfig
 from ..backtest.report import result_to_dict, sweep_to_dict, trades_to_csv, walk_forward_to_dict
 from ..backtest.strategies import STRATEGIES, make_strategy
 from ..contracts import get_contract
@@ -38,6 +39,7 @@ class BacktestRequest(BaseModel):
     commission_rate: float | None = None   # fraction of the fill's value per side (crypto)
     slippage_ticks: float | None = None
     initial_capital: float | None = None
+    risk: dict | None = None               # RiskConfig fields; omitted = no risk layer
 
 
 class OptimizeRequest(BacktestRequest):
@@ -59,6 +61,15 @@ def _config(base: ExecutionConfig, request: BacktestRequest) -> ExecutionConfig:
                                    slippage_ticks=request.slippage_ticks, initial_capital=request.initial_capital)
     except ValueError as exc:
         raise InvalidRequest(str(exc)) from None
+
+
+def _risk(request: BacktestRequest) -> RiskConfig | None:
+    if not request.risk:
+        return None
+    try:
+        return RiskConfig(**request.risk)
+    except (TypeError, ValueError) as exc:
+        raise InvalidRequest(f"Risk settings: {exc}") from None
 
 
 def _load(svc: MarketDataService, request: BacktestRequest, default_days: int):
@@ -103,7 +114,9 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
         config: ExecutionConfig = request.app.state.execution_config
         return {"strategies": [cls.describe() for cls in STRATEGIES.values()],
                 "execution_defaults": config.to_dict(),
-                "commission_is_placeholder": COMMISSION_IS_PLACEHOLDER}
+                "commission_is_placeholder": COMMISSION_IS_PLACEHOLDER,
+                "risk_defaults": RiskConfig().to_dict(),
+                "risk_modes": {"stop": STOP_MODES, "target": TARGET_MODES, "sizing": SIZING_MODES}}
 
     @router.post("/api/backtest")
     def backtest(body: BacktestRequest, request: Request) -> dict:
@@ -112,8 +125,10 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
         spec, data, bars = _load(svc, body, default_days[body.interval])
         if len(bars) < 2:
             raise InvalidRequest("Not enough bars in the chosen window to run a backtest.")
+        risk = _risk(body)
         try:
-            result = run_backtest(bars, make_strategy(body.strategy, body.params), spec, config)
+            strategy = build_strategy(body.strategy, body.params, spec, risk)
+            result = run_backtest(bars, strategy, spec, config)
         except ValueError as exc:
             raise InvalidRequest(str(exc)) from None
         store: OrderedDict[str, BacktestResult] = request.app.state.results
@@ -130,7 +145,13 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
                             "bars": len(bars)},
             "freshness": assess((bars.index[-1] + delta).to_pydatetime(), svc.clock(), spec.session).to_dict(),
             "warnings": _warnings(data, bars, spec, body.interval),
+            "risk": risk.to_dict() if risk else None,
+            "skipped_entries": getattr(strategy, "skipped_entries", 0),
         })
+        if payload["skipped_entries"]:
+            payload["warnings"].append(
+                f"{payload['skipped_entries']} entries were skipped: at whole-contract size, the stop "
+                "distance risked more than the allowed percentage of equity.")
         return payload
 
     @router.get("/api/backtest/{fingerprint}/trades.csv")
@@ -148,17 +169,19 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
         config = _config(request.app.state.execution_config, body)
         spec, data, bars = _load(svc, body, default_days[body.interval])
         grid = {name: values for name, values in body.grid.items() if values}
+        risk = _risk(body)
         try:
             if body.mode == "split":
-                rows, cut = parameter_sweep(bars, body.strategy, grid, spec, config, body.train_fraction, body.rank_by)
+                rows, cut = parameter_sweep(bars, body.strategy, grid, spec, config, body.train_fraction, body.rank_by, risk)
                 payload = sweep_to_dict(rows, bars, cut, body.rank_by, OVERFIT_WARNING)
             else:
-                folds = walk_forward(bars, body.strategy, grid, spec, config, body.folds, body.rank_by)
+                folds = walk_forward(bars, body.strategy, grid, spec, config, body.folds, body.rank_by, risk)
                 payload = walk_forward_to_dict(folds, bars, body.rank_by, OVERFIT_WARNING)
         except ValueError as exc:
             raise InvalidRequest(str(exc)) from None
         payload["warnings"] = _warnings(data, bars, spec, body.interval)
         payload["strategy"] = body.strategy
+        payload["risk"] = risk.to_dict() if risk else None
         return payload
 
     return router

@@ -24,6 +24,12 @@ Up: [[Index]]. Decisions: [[D-001 Data sources|D-001]], [[D-011 Yahoo limits enf
 | Limits | 2,400 request weight per minute; the program pauses above 1,800 |
 | Ticks | BTC 0.10, ETH 0.01; quantity step 0.001 |
 
+## Deribit options (measured 2026-11-10)
+
+- Public API, no account or key: `get_instruments` (strike, type, expiry, contract size 1 coin) and `get_book_summary_by_currency` (open interest, mark IV, underlying price).
+- BTC: ~878 options, ETH: ~762; both calls take under a second. Cached one minute.
+- `ticker` returns Deribit's own gamma, rounded to 5 decimals ([[F-029 Deribit rounds the gamma it publishes|F-029]]); used only for verification.
+
 ## Yahoo behaviour (measured 2026-11-09, yfinance 1.8.0)
 
 | Behaviour | Observation |

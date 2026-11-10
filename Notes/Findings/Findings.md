@@ -36,3 +36,7 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-026 A browser check read Bitcoin's close as 5\|F-026]] | verification | A browser check read Bitcoin's close as 5 |
 | [[F-027 Crypto fees are a percentage of value\|F-027]] | backtest | Crypto fees are a percentage of value |
 | [[F-028 No free CME trade data, but free crypto trade data\|F-028]] | data | No free CME trade data, but free crypto trade data |
+| [[F-029 Deribit rounds the gamma it publishes\|F-029]] | verification | Deribit rounds the gamma it publishes |
+| [[F-030 Bitcoin chart footer mentioned Yahoo\|F-030]] | ui | Bitcoin chart footer mentioned Yahoo |
+| [[F-031 Footprint hover read old data\|F-031]] | ui | Footprint hover read old data |
+| [[F-032 Footprint cells were too faint to read\|F-032]] | ui | Footprint cells were too faint to read |

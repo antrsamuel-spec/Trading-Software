@@ -27,14 +27,17 @@ The first run, and any run after pinned packages change, sets everything up, whi
 | `python run.py --port 8010` | Use another port |
 | `python run.py test` | Python tests, the TypeScript check and the frontend tests |
 
-## The four tabs
+## The tabs
 
 - **Chart:** candles, volume, overnight shading, freshness badge, roll markers, data check.
 - **Backtest:** run an example strategy with your costs (dollars per contract for CME, a percentage for crypto). Shows metrics, equity and drawdown charts, the trade list with CSV download, and a re-run that proves the result repeats.
 - **Optimize:** a parameter sweep with in-sample beside out-of-sample, or walk-forward, always under an overfitting warning.
-- **Footprint:** bid and ask volume per price row, delta, point of control and cumulative delta, for BTC and ETH. A past day is exact; the last 5 to 30 minutes are live and marked approximate. CME symbols show "Trade data not configured".
+- **Chart -> Footprint:** pick "Footprint" in the Chart menu to draw footprint candles in the chart: bid x ask per price row (zoom in to read), delta, point of control and cumulative delta, for BTC and ETH. A past day is exact; the last 5 to 30 minutes are live and marked approximate. CME symbols show "Trade data not configured".
+- **Chart -> Gamma levels (estimate):** options gamma levels for BTC and ETH from Deribit's free data: zero gamma, call wall, put wall and a by-strike plot. Every number is an ESTIMATE based on an assumption about who holds the options.
+- **Backtest risk and fees:** numbered steps; stops, risk-to-reward targets, risk-% sizing, time exit, daily loss limit; standard fees pre-filled and editable; "Optimize this setup" hands everything to the Optimize tab.
 
 Check footprints against Binance's own bars: `python scripts/verify_footprint.py --symbol BTC --date 2026-11-08`.
+Check gamma against Deribit's own numbers: `python scripts/verify_gamma.py BTC 12`.
 
 ## Backtest from the command line
 

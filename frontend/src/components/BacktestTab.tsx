@@ -7,10 +7,13 @@ import {
   type BacktestResponse,
   type DataSelection,
   type Meta,
+  type RiskSettings,
   type StrategiesResponse,
 } from "../api";
 import { formatIso, money, type Zone } from "../format";
+import { costFields, standardCosts, type Costs, type Setup } from "../setup";
 import { DataSelector } from "./DataSelector";
+import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { FreshnessBadge } from "./FreshnessBadge";
 import { MetricsGrid } from "./MetricsGrid";
 import { SeriesChart } from "./SeriesChart";
@@ -22,29 +25,23 @@ interface Props {
   meta: Meta;
   strategies: StrategiesResponse;
   zone: Zone;
+  onOptimize: (setup: Setup) => void;
 }
 
-export function BacktestTab({ meta, strategies, zone }: Props) {
+export function BacktestTab({ meta, strategies, zone, onOptimize }: Props) {
   const first = strategies.strategies[0]!;
-  const defaults = strategies.execution_defaults;
+  const standard = useMemo(() => standardCosts(meta, strategies), [meta, strategies]);
   const [strategyName, setStrategyName] = useState(first.name);
   const strategy = strategies.strategies.find((s) => s.name === strategyName) ?? first;
   const [paramText, setParamText] = useState<ParamText>(defaultParamText(first));
   const [selection, setSelection] = useState<DataSelection>({
     symbol: "ES", interval: "5m", source: meta.default_source, days: meta.default_lookback_days["5m"] ?? 20,
   });
-  const [commission, setCommission] = useState(String(defaults.commission_per_contract_per_side));
-  const symbolInfo = meta.symbols.find((s) => s.symbol === selection.symbol);
-  const percentModel = symbolInfo?.commission_model === "percent";
-  // Crypto fees are a percentage of each fill's value (0.05% = Binance's standard taker rate).
-  const [ratePercent, setRatePercent] = useState(
-    String(((meta.symbols.find((s) => s.commission_model === "percent")?.commission_rate_per_side ?? 0.0005) * 100)),
-  );
-  const [slippage, setSlippage] = useState(String(defaults.slippage_ticks));
-  const [capital, setCapital] = useState(String(defaults.initial_capital));
+  const [risk, setRisk] = useState<RiskSettings | null>(null);
+  const [costs, setCosts] = useState<Costs>(standard);
   const [result, setResult] = useState<BacktestResponse | null>(null);
   const [previousFingerprint, setPreviousFingerprint] = useState<string | null>(null);
-  const [status, setStatus] = useState<string>("");
+  const [status, setStatus] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -55,20 +52,19 @@ export function BacktestTab({ meta, strategies, zone }: Props) {
     setParamText(defaultParamText(next));
   };
 
+  const currentSetup = (): Setup => ({
+    strategy: strategy.name, params: parseParams(strategy, paramText), selection, risk, costs,
+  });
+
   const run = async (sameData: boolean) => {
     setError(null);
     let body: BacktestRequest;
     try {
-      body = {
-        ...selection,
-        strategy: strategy.name,
-        params: parseParams(strategy, paramText),
-        ...(percentModel ? { commission_rate: Number(ratePercent) / 100 } : { commission: Number(commission) }),
-        slippage_ticks: Number(slippage),
-        initial_capital: Number(capital),
-      };
+      const setup = currentSetup();
+      body = { ...setup.selection, strategy: setup.strategy, params: setup.params, risk: setup.risk,
+               ...costFields(meta, setup.selection.symbol, setup.costs) };
       if (sameData && result) {
-        body = { ...body, ...pinnedTo(result), params: result.params, strategy: result.strategy };
+        body = { ...body, ...pinnedTo(result), params: result.params, strategy: result.strategy, risk: result.risk };
       }
     } catch (e) {
       setError((e as Error).message);
@@ -89,6 +85,14 @@ export function BacktestTab({ meta, strategies, zone }: Props) {
     }
   };
 
+  const optimize = () => {
+    try {
+      onOptimize(currentSetup());
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
   const trades = useMemo(() => result?.trades.slice(0, MAX_TRADE_ROWS) ?? [], [result]);
   const repro =
     previousFingerprint === null || !result
@@ -101,93 +105,75 @@ export function BacktestTab({ meta, strategies, zone }: Props) {
     <div className="panel">
       <h2>Backtest</h2>
       <p className="muted small">
-        The two strategies are examples for testing the engine. They are not recommendations, and no result here means
-        a strategy makes money.
+        Work through the steps in order. The two strategies are examples for testing the engine: not recommendations,
+        and no result here means a strategy makes money.
       </p>
 
-      <div className="form-grid">
+      <Step n={1} title="Strategy" hint="What decides when to enter and exit." id="bt-step-strategy">
         <StrategyPicker strategies={strategies.strategies} selected={strategy} onSelect={selectStrategy} idPrefix="bt">
           <div className="param-row">
             {strategy.parameters.map((p) => (
               <label key={p.name} title={p.description}>
                 {p.name}
-                <input
-                  id={`bt-param-${p.name}`}
-                  value={paramText[p.name] ?? ""}
-                  onChange={(e) => setParamText({ ...paramText, [p.name]: e.target.value })}
-                  inputMode="decimal"
-                  size={6}
-                />
+                <input id={`bt-param-${p.name}`} value={paramText[p.name] ?? ""} inputMode="decimal" size={6}
+                  onChange={(e) => setParamText({ ...paramText, [p.name]: e.target.value })} />
               </label>
             ))}
           </div>
         </StrategyPicker>
+      </Step>
 
-        <div className="form-block">
-          <div className="param-row">
-            <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="bt" />
-          </div>
-          <div className="param-row">
-            {percentModel ? (
-              <label title="Percentage of each fill's dollar value, charged on entry and on exit. Verify your tier.">
-                Commission %/side
-                <input id="bt-commission-rate" value={ratePercent} onChange={(e) => setRatePercent(e.target.value)} size={6} />
-              </label>
-            ) : (
-              <label title="Per contract, per side. Placeholder until you set your broker's real figure.">
-                Commission $/side
-                <input id="bt-commission" value={commission} onChange={(e) => setCommission(e.target.value)} size={6} />
-              </label>
-            )}
-            <label title="Ticks against you on market orders and triggered stops">
-              Slippage ticks
-              <input id="bt-slippage" value={slippage} onChange={(e) => setSlippage(e.target.value)} size={4} />
-            </label>
-            <label title="Used for percentage drawdown and the Sharpe ratio">
-              Starting capital $
-              <input id="bt-capital" value={capital} onChange={(e) => setCapital(e.target.value)} size={9} />
-            </label>
-          </div>
-          {strategies.commission_is_placeholder && (
-            <p className="note small">Commission default is a placeholder. Verify it with your broker.</p>
-          )}
-          <div className="param-row">
-            <button id="bt-run" type="button" className="primary" disabled={busy} onClick={() => void run(false)}>
-              Run backtest
-            </button>
-            <button
-              id="bt-rerun"
-              type="button"
-              disabled={busy || !result}
-              onClick={() => void run(true)}
-              title="Runs again on exactly the same bars, to check the result is reproducible"
-            >
-              Re-run on the same data
-            </button>
-            <span id="bt-status" className="muted">{status}</span>
-          </div>
+      <Step n={2} title="Market and data" hint="Which instrument, bar size and how much history." id="bt-step-market">
+        <div className="param-row">
+          <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="bt" />
         </div>
-      </div>
+      </Step>
 
-      {error && <div className="banner" role="alert" id="bt-error">{error}</div>}
+      <Step n={3} title="Risk management" hint="Stop, take-profit, position size and limits, applied to every entry." id="bt-step-risk">
+        <RiskForm value={risk} defaults={strategies.risk_defaults} onChange={setRisk} idPrefix="bt" />
+      </Step>
+
+      <Step n={4} title="Fees and slippage" hint="Standard values are filled in; change them to match your account." id="bt-step-costs">
+        <CostsForm meta={meta} symbol={selection.symbol} value={costs} standard={standard} onChange={setCosts} idPrefix="bt" />
+      </Step>
+
+      <Step n={5} title="Run" id="bt-step-run">
+        <div className="param-row">
+          <button id="bt-run" type="button" className="primary" disabled={busy} onClick={() => void run(false)}>
+            Run backtest
+          </button>
+          <button id="bt-rerun" type="button" disabled={busy || !result} onClick={() => void run(true)}
+            title="Runs again on exactly the same bars, to check the result is reproducible">
+            Re-run on the same data
+          </button>
+          <button id="bt-optimize" type="button" disabled={busy} onClick={optimize}
+            title="Open this exact setup in the Optimize tab">
+            Optimize this setup →
+          </button>
+          <span id="bt-status" className="muted">{status}</span>
+        </div>
+        {error && <div className="banner" role="alert" id="bt-error">{error}</div>}
+      </Step>
 
       {result && (
-        <>
+        <section className="results" id="bt-results">
+          <h3>Results</h3>
           {result.warnings.length > 0 && (
-            <ul className="warnings" id="bt-warnings">
-              {result.warnings.map((w) => <li key={w}>{w}</li>)}
-            </ul>
+            <ul className="warnings" id="bt-warnings">{result.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
           )}
           <div className="result-head">
             <FreshnessBadge freshness={result.freshness} zone={zone} id="bt-freshness" />
             <span className="muted small">
-              {result.data_window.bars} bars, {formatIso(result.data_window.start, zone)} to{" "}
+              {result.symbol} {result.interval} · {result.data_window.bars} bars, {formatIso(result.data_window.start, zone)} to{" "}
               {formatIso(result.data_window.end, zone)}
             </span>
             <span className="muted small" id="bt-fingerprint" title="Changes if the data, settings or engine change">
               Fingerprint {result.fingerprint.slice(0, 16)}
             </span>
           </div>
+          <p className="muted small" id="bt-risk-summary">
+            {result.risk ? `Risk management: ${describeRisk(result.risk)}` : "No risk management layer: the strategy's own exits and size."}
+          </p>
           {repro && <div id="bt-repro" className={repro.startsWith("Identical") ? "ok" : "banner"}>{repro}</div>}
 
           <MetricsGrid metrics={result.metrics} id="bt-metrics" />
@@ -199,9 +185,7 @@ export function BacktestTab({ meta, strategies, zone }: Props) {
 
           <div className="trades-head">
             <h3>Trades ({result.trades.length})</h3>
-            <a id="bt-csv" href={`/api/backtest/${result.fingerprint}/trades.csv`} download>
-              Download trade list (CSV)
-            </a>
+            <a id="bt-csv" href={`/api/backtest/${result.fingerprint}/trades.csv`} download>Download trade list (CSV)</a>
             {result.trades.length > MAX_TRADE_ROWS && (
               <span className="muted small">Showing the first {MAX_TRADE_ROWS}; the CSV has all of them.</span>
             )}
@@ -217,13 +201,9 @@ export function BacktestTab({ meta, strategies, zone }: Props) {
               <tbody>
                 {trades.map((t, i) => (
                   <tr key={`${t.entry_time}-${i}`}>
-                    <td>{i + 1}</td>
-                    <td>{t.direction}</td>
-                    <td>{t.quantity}</td>
-                    <td>{formatIso(t.entry_time, zone)}</td>
-                    <td>{t.entry_price.toFixed(2)}</td>
-                    <td>{formatIso(t.exit_time, zone)}</td>
-                    <td>{t.exit_price.toFixed(2)}</td>
+                    <td>{i + 1}</td><td>{t.direction}</td><td>{t.quantity}</td>
+                    <td>{formatIso(t.entry_time, zone)}</td><td>{t.entry_price.toFixed(2)}</td>
+                    <td>{formatIso(t.exit_time, zone)}</td><td>{t.exit_price.toFixed(2)}</td>
                     <td>{t.bars_held}</td>
                     <td className={t.net_pnl > 0 ? "up" : "down"}>{money(t.net_pnl)}</td>
                     <td>{t.exit_reason}</td>
@@ -237,7 +217,7 @@ export function BacktestTab({ meta, strategies, zone }: Props) {
             <summary>Assumptions behind these numbers</summary>
             <ul>{result.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
           </details>
-        </>
+        </section>
       )}
     </div>
   );

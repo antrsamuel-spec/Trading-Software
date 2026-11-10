@@ -69,6 +69,11 @@ class TradeDataNotConfigured(DataError):
     code = "trade_data_not_configured"
 
 
+class OptionsDataNotConfigured(DataError):
+    http_status = 503
+    code = "options_data_not_configured"
+
+
 class RollError(DataError):
     http_status = 500
     code = "roll_error"

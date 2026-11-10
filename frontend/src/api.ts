@@ -91,6 +91,7 @@ export interface SymbolInfo {
   commission_rate_per_side: number;
   has_trade_data: boolean;
   footprint_row_size: number | null;
+  has_options_data?: boolean;
   always_open: boolean;
 }
 
@@ -183,10 +184,23 @@ export interface ExecutionSettings {
   close_at_end: boolean;
 }
 
+export interface RiskSettings {
+  stop_mode: "strategy" | "none" | "points" | "atr" | "percent";
+  stop_value: number;
+  atr_period: number;
+  target_mode: "none" | "r_multiple" | "points";
+  target_value: number;
+  sizing_mode: "fixed" | "risk_percent";
+  risk_percent: number;
+  max_bars_in_trade: number;
+  daily_loss_limit: number;
+}
+
 export interface StrategiesResponse {
   strategies: StrategyInfo[];
   execution_defaults: ExecutionSettings;
   commission_is_placeholder: boolean;
+  risk_defaults: RiskSettings;
 }
 
 export interface Metrics {
@@ -252,6 +266,8 @@ export interface BacktestResponse {
   data_window: DataWindow;
   freshness: Freshness;
   warnings: string[];
+  risk: RiskSettings | null;
+  skipped_entries: number;
 }
 
 export interface DataSelection {
@@ -270,6 +286,7 @@ export interface BacktestRequest extends DataSelection {
   commission_rate?: number; // fraction of the fill's value, for percent-model instruments
   slippage_ticks?: number;
   initial_capital?: number;
+  risk?: RiskSettings | null;
 }
 
 export type RankBy = "net_pnl" | "sharpe" | "profit_factor";
@@ -360,6 +377,30 @@ const post = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+export interface GammaStrike {
+  strike: number; call_gex: number; put_gex: number; net_gex: number; call_oi: number; put_oi: number;
+}
+
+export interface GammaResponse {
+  estimate: true;
+  label: "ESTIMATE";
+  symbol: string;
+  source: string;
+  spot: number;
+  total_gex: number;
+  zero_gamma: number | null;
+  call_wall: number | null;
+  put_wall: number | null;
+  by_strike: GammaStrike[];
+  profile: { price: number; total_gex: number }[];
+  options_used: number;
+  expiries: string[];
+  max_days: number;
+  as_of: string;
+  freshness: Freshness;
+  assumptions: string[];
+}
+
 export const api = {
   meta: () => request<Meta>("/api/meta"),
   bars: (selection: DataSelection) =>
@@ -371,6 +412,8 @@ export const api = {
   strategies: () => request<StrategiesResponse>("/api/strategies"),
   backtest: (body: BacktestRequest) => request<BacktestResponse>("/api/backtest", post(body)),
   optimize: (body: OptimizeRequest) => request<OptimizeResponse>("/api/optimize", post(body)),
+  gamma: (symbol: string, maxDays: number) =>
+    request<GammaResponse>(`/api/gamma?${new URLSearchParams({ symbol, max_days: String(maxDays) })}`),
   footprint: (query: FootprintQuery) =>
     request<FootprintResponse>(
       `/api/footprint?${new URLSearchParams(Object.fromEntries(Object.entries(query).map(([k, v]) => [k, String(v)])))}`,

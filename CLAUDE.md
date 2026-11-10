@@ -68,7 +68,8 @@ EOF
 - `src/tradinglab/data/continuous.py`, `rolls.py`: back-adjustment and roll calendar
 - `src/tradinglab/sessions.py`, `freshness.py`: session and staleness rules
 - `src/tradinglab/api/app.py`: FastAPI routes
-- `src/tradinglab/backtest/`: engine, strategies, metrics, look-ahead check, evaluation
+- `src/tradinglab/backtest/`: engine, strategies, risk layer (`risk.py`), metrics, look-ahead check, evaluation
+- `src/tradinglab/options/`: gamma estimates (Deribit); every output must stay labelled ESTIMATE
 - `frontend/`: React + TypeScript interface
 - `config/contracts.toml`: all contract specs; never hardcode them in Python
 

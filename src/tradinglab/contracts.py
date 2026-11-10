@@ -75,6 +75,8 @@ class ContractSpec:
     commission_rate_per_side: float = 0.0        # used by the "percent" model
     trade_source: str | None = None              # None: footprints not configured
     footprint_row_size: float | None = None      # price step of one footprint row
+    options_source: str | None = None            # None: gamma levels not configured
+    options_currency: str | None = None
 
     @property
     def point_value(self) -> float:
@@ -165,6 +167,8 @@ def load_contracts(path: Path = CONFIG_FILE, holidays_path: Path | None = None) 
             commission_rate_per_side=float(cfg.get("commission_rate_per_side", 0.0)),
             trade_source=cfg.get("trade_source"),
             footprint_row_size=float(cfg["footprint_row_size"]) if "footprint_row_size" in cfg else None,
+            options_source=cfg.get("options_source"),
+            options_currency=cfg.get("options_currency"),
         )
     return contracts
 

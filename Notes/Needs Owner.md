@@ -10,7 +10,8 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 
 ## Do soon
 
-- [ ] **Review and merge the Phase 2 pull request**, then the Phase 3 one (branches `phase-2-backtester`, then `phase-3-footprint`). Merging is your approval. Phase 3 is built on top of Phase 2, so merge in that order.
+- [x] Phase 2 and Phase 3 pull requests merged (owner, 2026-11-10).
+- [ ] **Review and merge the Phase 4 pull request** (branch `phase-4-charts-risk-gamma`), then restart the app.
 - [ ] **Restart the app once** (Ctrl+C in its terminal, then `python run.py`). It rebuilds itself in a few minutes.
 - [ ] **Load the "Yahoo contracts" source at least once before 2026-12-18**, so ESZ26 is saved before Yahoo deletes it ([[F-005 Yahoo deletes expired contracts]]).
 
@@ -22,8 +23,8 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [x] **ES point value $50?** Confirmed (owner, 2026-11-10).
 - [x] **Phase 3 data source?** Crypto (BTC, ETH) via Binance's free data (owner, 2026-11-10). See [[D-039 Crypto order flow from Binance's free data|D-039]].
 - [ ] **Your broker's commission per contract per side** (ES etc.). Currently a $2.50 placeholder ([[D-031 Cost defaults - $2.50 commission, 1 tick slippage, $100,000 capital|D-031]]).
-- [ ] **Your Binance fee tier**, if you have an account. Crypto uses 0.05% per side as a placeholder ([[D-042 Percentage commission for crypto|D-042]]).
-- [ ] **Phase 4 (options gamma)?** Only if you ask; it needs an options data source.
+- [x] **Binance fee:** 0.05% per side is fine (owner, 2026-11-10).
+- [x] **Phase 4?** Owner said to continue to the next stage (2026-11-10). Built with Deribit's free data ([[D-052 Gamma levels from Deribit's free options data, crypto only|D-052]]).
 
 ## Checks against sources I could not reach
 

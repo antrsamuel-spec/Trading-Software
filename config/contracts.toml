@@ -103,6 +103,8 @@ commission_model = "percent"
 commission_rate_per_side = 0.0005
 trade_source = "binance"
 footprint_row_size = 10.0
+options_source = "deribit"      # Phase 4 gamma estimates
+options_currency = "BTC"
 
 [contract.ETH]
 name = "Ether perpetual (Binance USD-M)"
@@ -117,3 +119,5 @@ commission_model = "percent"
 commission_rate_per_side = 0.0005
 trade_source = "binance"
 footprint_row_size = 1.0
+options_source = "deribit"
+options_currency = "ETH"

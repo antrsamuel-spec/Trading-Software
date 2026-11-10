@@ -170,8 +170,33 @@ table.footprint thead th { z-index: 3; }
 table.footprint td.poc { outline: 2px solid #f0b429; outline-offset: -2px; }
 table.footprint tfoot td, table.footprint tfoot th { background: var(--panel); font-weight: 600; }
 
+.footprint-controls { background: #131820; }
+.footprint-hint { padding: 6px 12px; margin: 0; }
+.banner.subtle { background: #2a2414; color: var(--text); font-weight: 400; border-bottom: 1px solid var(--warn); }
+.swatch.buyers { background: rgba(38, 166, 154, 0.6); }
+.swatch.sellers { background: rgba(239, 83, 80, 0.6); }
+.swatch.poc { background: transparent; border: 2px solid #f0b429; }
+
 @media (max-width: 720px) {
   .badge { margin-left: 0; width: 100%; }
   .readout { font-size: 11px; white-space: normal; right: 60px; }
   .chart-pair { grid-template-columns: 1fr; }
 }
+
+/* Numbered workflow steps (Backtest, Optimize) */
+.step { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.step h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 15px; }
+.step-no { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; }
+.step-hint { margin: 0 0 6px 34px; }
+.step .form-block { border: 0; padding: 0; background: transparent; }
+.results { border-top: 2px solid var(--accent); margin-top: 18px; padding-top: 6px; }
+.results h3, .results-title { font-size: 16px; margin: 8px 0; }
+.risk-form .toggle { color: var(--text); }
+.risk-grid { margin-top: 6px; padding-left: 4px; border-left: 2px solid var(--border); }
+
+/* Phase 4: gamma estimates */
+.gamma-panel { border-top: 1px solid #2a313b; padding: 8px 0; flex: 0 0 auto; max-height: 38vh; overflow-y: auto; }
+#gamma-strikes { max-width: 720px; display: block; }
+.estimate-tag { background: #f5c542; color: #111; padding: 1px 6px; border-radius: 3px; letter-spacing: 0.05em; }
+.gamma-summary { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 0; }
+.small { font-size: 12px; }

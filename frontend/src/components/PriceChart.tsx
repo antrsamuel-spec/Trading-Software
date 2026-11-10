@@ -8,6 +8,7 @@ import {
   type HistogramData,
   type IChartApi,
   type ISeriesApi,
+  type IPriceLine,
   type ISeriesMarkersPluginApi,
   type Time,
   type UTCTimestamp,
@@ -27,6 +28,7 @@ interface Props {
   symbol: SymbolInfo | undefined;
   zone: Zone;
   keepView: boolean;
+  levels?: { price: number; title: string; color: string }[];
 }
 
 interface Handles {
@@ -55,7 +57,8 @@ function volumeBar(bar: Bar): HistogramData<UTCTimestamp> {
 
 const SESSION_NAMES: Record<string, string> = { rth: "RTH", eth: "Overnight", closed: "Closed", continuous: "24/7" };
 
-export function PriceChart({ payload, symbol, zone, keepView }: Props) {
+export function PriceChart({ payload, symbol, zone, keepView, levels }: Props) {
+  const lines = useRef<IPriceLine[]>([]);
   const container = useRef<HTMLDivElement>(null);
   const handles = useRef<Handles | null>(null);
   const zoneRef = useRef(zone);
@@ -139,6 +142,16 @@ export function PriceChart({ payload, symbol, zone, keepView }: Props) {
     }
     setHovered(null);
   }, [payload, symbol, keepView]);
+
+  // Gamma levels are ESTIMATES: dashed lines, every title says so.
+  useEffect(() => {
+    const h = handles.current;
+    if (!h) return;
+    for (const line of lines.current) h.candles.removePriceLine(line);
+    lines.current = (levels ?? []).map((l) =>
+      h.candles.createPriceLine({ price: l.price, color: l.color, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: l.title }),
+    );
+  }, [levels]);
 
   // Read the newest bar from the payload being rendered, never from a ref that an
   // effect updates later: otherwise the previous symbol's bar shows under the new
