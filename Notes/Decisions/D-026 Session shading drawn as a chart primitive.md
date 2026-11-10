@@ -9,7 +9,9 @@ tags: [decision]
 
 Index: [[DECISIONS]] · Decided 2026-11-09
 
-**Decision:** Overnight shading is painted as solid bands behind the candles, by a small drawing plugin (a "series primitive") in `web/app.js`.
+> **In plain words:** The overnight shading is painted as solid bands behind the candles.
+
+**Decision:** Overnight shading is painted as solid bands behind the candles, by a small drawing plugin (a "series primitive"), now in `frontend/src/chart/sessionShade.ts` (it was in `web/app.js` before the React switch).
 
 **Why:** The first version used a hidden histogram series, which drew thin vertical stripes with gaps.
 

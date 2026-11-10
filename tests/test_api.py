@@ -16,10 +16,10 @@ from tradinglab.data.service import MarketDataService
 NOW = utc(2026, 1, 14, 18, 0)  # Wednesday, market open
 
 
-def build(tmp_path, adapters, now=NOW):
+def build(tmp_path, adapters, now=NOW, web_dir=None):
     clock = FakeClock(now)
     service = MarketDataService(load_contracts(), adapters, BarCache(tmp_path, clock=clock), clock=clock)
-    return TestClient(create_app(service)), clock
+    return TestClient(create_app(service, web_dir=web_dir or tmp_path / "no-dist")), clock
 
 
 @pytest.fixture
@@ -146,7 +146,11 @@ def test_contract_adapter_end_to_end_is_back_adjusted(tmp_path):
 
 
 def test_web_ui_is_served(tmp_path, yahoo):
-    client, _ = build(tmp_path, {"yfinance": yahoo})
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text('<div id="root"></div>', encoding="utf-8")
+    client, _ = build(tmp_path, {"yfinance": yahoo}, web_dir=dist)
     response = client.get("/")
     assert response.status_code == 200
-    assert "lightweight-charts" in response.text
+    assert 'id="root"' in response.text
+    assert client.get("/api/health").json()["status"] == "ok"  # API routes still win over static files

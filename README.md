@@ -1,75 +1,74 @@
 # Futures Trading Research Platform
 
-Python data layer, FastAPI backend and web chart for studying CME equity index futures.
-Research and education only. Nothing here is trading advice.
+Charting and backtesting for CME equity index futures: a Python backend and a React + TypeScript web interface.
+Research and education only. Nothing here is trading advice, and the example strategies make no claim of profitability.
 
-**Status:** Phase 1 complete and improved. Start at [[Index]]; open items are in [[Needs Owner]].
+**Status:** Phase 2 (backtesting) complete. Start at [[Index]]; for jargon-free explanations see [[Plain English Index]]; open items are in [[Needs Owner]].
+
+## Requirements
+
+- Python 3.11
+- Node.js 20.19+ or 22.12+, to build the web interface
 
 ## Run it
 
-Requires Python 3.11. From this folder:
+From this folder:
 
 ```
 python run.py
 ```
 
-The first run, and any run after the pinned packages change, builds a fresh environment, which takes a few minutes. Then it opens http://127.0.0.1:8000/. If it says the environment is in use, stop the running app (Ctrl+C in its terminal) and run it again.
+The first run, and any run after pinned packages change, sets everything up, which takes a few minutes. It then opens http://127.0.0.1:8000/. If it says the environment is in use, stop the running app (Ctrl+C in its terminal) and run it again.
 
 | Command | What it does |
 |---|---|
-| `python run.py` | Set up if needed, start the server, open the browser |
+| `python run.py` | Set up if needed, build the web interface, start, open the browser |
 | `python run.py --no-browser` | Same, without opening a browser |
 | `python run.py --port 8010` | Use another port |
-| `python run.py test` | Run the 156 unit tests (no network needed) |
+| `python run.py test` | Python tests, the TypeScript check and the frontend tests |
+
+## The three tabs
+
+- **Chart:** candles, volume, overnight shading, freshness badge, roll markers, data check.
+- **Backtest:** run an example strategy with your costs. Shows metrics, equity and drawdown charts, the trade list with CSV download, and a re-run that proves the result repeats.
+- **Optimize:** a parameter sweep with in-sample beside out-of-sample, or walk-forward, always under an overfitting warning.
+
+## Backtest from the command line
+
+```
+python scripts/run_backtest.py --symbol ES --interval 5m --days 20 --strategy sma_crossover --param fast=10 --param slow=30 --csv trades.csv --check-repro
+```
+
+Use the project's environment; see [[CLAUDE]] for the exact command. Fill rules: [[Fill Rules]].
 
 ## The freshness rule
 
-All market data must be no more than **60 minutes old relative to the market**.
-
-- **Staleness** = the latest moment the market was open, minus the end of the newest data.
-- The badge always shows `data as of <timestamp>` and the staleness in minutes. Over 60, it turns red with a warning banner.
-- When the market is closed (weekends, the daily halt, holidays in [[Holiday Calendar]]), data up to the close counts as current.
-- On 15m and 1h charts, the bar still forming is built from completed 5m bars and drawn faded. That keeps the hourly chart well under the limit. These provisional bars are for display only.
-- The page re-checks every 30 seconds, so a page left open goes stale visibly.
+All market data must be no more than **60 minutes behind the market**. The badge always shows `data as of` and the staleness. Over 60 minutes it turns red with a banner. When the market is closed (nights, weekends, holidays in [[Holiday Calendar]]), data up to the close counts as current. On 15m and 1h charts the bar still forming is drawn faded, built from completed 5m bars; it is never used in backtests.
 
 ## Data sources
 
-| Menu name | What it is | Back-adjusted | Setup |
-|---|---|---|---|
-| Yahoo continuous (default) | Yahoo's stitched front month, e.g. `ES=F` | No; known roll jumps are marked | None |
-| Yahoo contracts | Live single contracts, stitched by this app | Yes | None |
-| Databento | CME contracts, stitched by this app | Yes | API key; paid |
+| Menu name | Back-adjusted | Setup |
+|---|---|---|
+| Yahoo continuous (default) | No; known roll jumps are marked | None |
+| Yahoo contracts | Yes | None; only contracts Yahoo still lists |
+| Databento | Yes | `DATABENTO_API_KEY`; paid, $1 cap per request; not yet tested live |
 
-**Yahoo limits:** 1m bars go back 29 days, 5m and 15m 59 days, 1h 729 days. Cached data stays available after that. Yahoo deletes contracts after expiry, so "Yahoo contracts" only reaches back to the oldest listed contract.
-
-**Databento:** set `DATABENTO_API_KEY` (`setx DATABENTO_API_KEY "your-key"`, then a new terminal), run `python run.py`, and choose it in the menu. It is never selected automatically. Every request is refused above $1.00 (`DATABENTO_MAX_COST_USD`). It has **not yet been run against the real API**: first run `python scripts/databento_check.py` (free), then with `--fetch` (cents).
-
-## Below the chart
-
-- **Data check:** the share of expected bars present and the longest gap. Missing bars are never filled in.
-- **Cache:** how many days came from local files and how many provider calls were made.
+Details: [[Data Sources]].
 
 ## Where things are
 
 | Path | Contents |
 |---|---|
-| `src/tradinglab/` | Application code |
-| `web/` | Chart page |
-| `config/` | Contracts, holiday hours, Yahoo's observed rolls |
-| `tests/` | Unit tests |
-| `scripts/` | Live checks and documentation tools |
+| `src/tradinglab/` | Python: data layer, backtest engine, API |
+| `frontend/` | React + TypeScript source |
+| `config/` | Contracts, execution costs, holidays, observed rolls |
+| `tests/` | Python tests (`frontend/src/*.test.ts` for TypeScript) |
+| `scripts/` | Live checks, CLI backtest, documentation tools |
 | [[DECISIONS]] | Index of every non-obvious choice |
-| `Notes/` | Changelog, findings, decisions, references |
+| `Notes/` | Changelog, findings, decisions, references, plain-English explanations |
 
-The cache and environment are in `%LOCALAPPDATA%\TradingSoftware`, outside OneDrive. Set `TRADING_HOME` to move them.
+Python environment, npm packages, built web interface, price cache and git database all live in `%LOCALAPPDATA%\TradingSoftware`, outside OneDrive. Set `TRADING_HOME` to move them.
 
-## Extra checks (network or browser)
+## GitHub
 
-See [[File Catalog]] for every script. With the app running:
-
-```
-python scripts/verify_against_provider.py
-node scripts/ui_check.mjs http://127.0.0.1:8000/ <output-folder>
-```
-
-These use the project's environment; see [[CLAUDE]] for the exact commands.
+Private repository: https://github.com/antrsamuel-spec/Trading-Software. Each phase arrives as a pull request for review.

@@ -1,0 +1,86 @@
+import { useEffect, useState } from "react";
+
+import { ApiError, api, type Meta, type StrategiesResponse } from "./api";
+import { BacktestTab } from "./components/BacktestTab";
+import { ChartTab } from "./components/ChartTab";
+import { OptimizeTab } from "./components/OptimizeTab";
+import { ZONES, type Zone } from "./format";
+
+type Tab = "chart" | "backtest" | "optimize";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "chart", label: "Chart" },
+  { id: "backtest", label: "Backtest" },
+  { id: "optimize", label: "Optimize" },
+];
+
+export function App() {
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const [strategies, setStrategies] = useState<StrategiesResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("chart");
+  const [zone, setZone] = useState<Zone>("America/Chicago");
+
+  useEffect(() => {
+    Promise.all([api.meta(), api.strategies()])
+      .then(([m, s]) => {
+        setMeta(m);
+        setStrategies(s);
+      })
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : String(e)));
+  }, []);
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <strong className="brand">Futures Research</strong>
+        <nav className="tabs" role="tablist">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              id={`tab-${t.id}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
+        <label>
+          Time zone
+          <select id="timezone" value={zone} onChange={(e) => setZone(e.target.value as Zone)}>
+            {ZONES.map((z) => (
+              <option key={z.value} value={z.value}>
+                {z.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
+
+      {error && (
+        <div id="banner" className="banner" role="alert">
+          {error}
+        </div>
+      )}
+
+      {meta && strategies && (
+        <>
+          <section className="tab-panel" hidden={tab !== "chart"}>
+            <ChartTab meta={meta} zone={zone} visible={tab === "chart"} />
+          </section>
+          <section className="tab-panel scroll" hidden={tab !== "backtest"}>
+            <BacktestTab meta={meta} strategies={strategies} zone={zone} />
+          </section>
+          <section className="tab-panel scroll" hidden={tab !== "optimize"}>
+            <OptimizeTab meta={meta} strategies={strategies} zone={zone} />
+          </section>
+        </>
+      )}
+
+      <footer className="disclaimer muted">Research and education only. Not trading advice.</footer>
+    </div>
+  );
+}

@@ -54,6 +54,16 @@ class NoDataAvailable(DataError):
     code = "no_data"
 
 
+class InvalidRequest(DataError):
+    http_status = 400
+    code = "invalid_request"
+
+
+class NotFound(DataError):
+    http_status = 404
+    code = "not_found"
+
+
 class RollError(DataError):
     http_status = 500
     code = "roll_error"

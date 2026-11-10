@@ -8,6 +8,8 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 
 ## Do soon
 
+- [ ] **Review and merge the Phase 2 pull request** on GitHub (branch `phase-2-backtester`). Merging is your approval of Phase 2.
+
 - [ ] **Restart the app once** (Ctrl+C in its terminal, then `python run.py`). The pins changed and the shared environment was partly removed during a blocked rebuild ([[2026-11-09 S2 Improvements]]). The restart rebuilds it in a few minutes.
 - [ ] **Load the "Yahoo contracts" source at least once before 2026-12-18**, ideally around the 2026-12-14 roll. ESZ26 then disappears from Yahoo ([[F-005 Yahoo deletes expired contracts]]). The cache keeps it and the December roll becomes checkable on real data.
 
@@ -17,7 +19,8 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [x] **Plain page or React + Vite + TypeScript?** React + TypeScript (owner, 2026-11-10). See [[D-028 React frontend built outside the vault|D-028]].
 - [x] **Git repository?** Yes: github.com/antrsamuel-spec/Trading-Software, private (owner, 2026-11-10). See [[D-029 Git database kept outside OneDrive|D-029]].
 - [x] **ES point value of $50?** Confirmed (owner, 2026-11-10). See [[F-003 ES $12.50 is the tick value, not the point value]].
-- [ ] **Commission default for Phase 2.** Depends on your broker; the brief asks for a placeholder marked "verify".
+- [ ] **Your broker's commission per contract per side.** Currently a $2.50 placeholder ([[D-031 Cost defaults - $2.50 commission, 1 tick slippage, $100,000 capital|D-031]]); every backtest warns about it.
+- [ ] **Start Phase 3 (footprint)?** It needs trade-level data, which needs Databento or another paid source.
 
 ## Checks against sources I could not reach
 

@@ -9,6 +9,8 @@ tags: [decision]
 
 Index: [[DECISIONS]] · Decided 2026-11-09
 
+> **In plain words:** Missing bars are counted and reported, never invented.
+
 **Decision:** Each response includes a gap report: expected bars (every aligned bar open during open market time), present, missing, the longest run of missing bars, and bars received during closed time. Missing bars are never filled in.
 
 **Why:** Filling gaps would invent prices. Showing the count lets you judge the data.

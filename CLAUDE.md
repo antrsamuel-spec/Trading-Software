@@ -4,7 +4,7 @@ Futures research platform for a student learning order flow and systematic tradi
 
 ## Non-negotiable rules
 
-1. **Document every change and every important finding, in short notes.** After each batch of edits, run `scripts/notelog.py` (below); it reads the clock and records hashes and diffs. Never write a timestamp by hand. Put each discovery in `Notes/Findings/F-NNN <title>.md` and list it in `Findings.md`. Each decision gets `Notes/Decisions/D-NNN <title>.md` plus a row in `DECISIONS.md`. Add a note per work session to `Notes/Work Sessions/`. Owner-only items go in `Notes/Needs Owner.md`. Keep every note short and linked from `Notes/Index.md` (D-027).
+1. **Document every change and every important finding, in short notes, each with a plain-English version.** After each batch of edits, run `scripts/notelog.py` (below); it reads the clock and records hashes and diffs. Never write a timestamp by hand. Put each discovery in `Notes/Findings/F-NNN <title>.md` and list it in `Findings.md`. Each decision gets `Notes/Decisions/D-NNN <title>.md` plus a row in `DECISIONS.md`. Add a note per work session to `Notes/Work Sessions/`. Owner-only items go in `Notes/Needs Owner.md`. Keep every note short and linked from `Notes/Index.md` (D-027). Every note starts with an `> **In plain words:**` line, `Notes/Plain English/` has a jargon-free page per topic and per session, and `notelog.py` requires `--plain` (D-038).
 2. **Work in phases and stop after each one** to report what works, what doesn't and which decisions were made. Current status: `Notes/Index.md`.
 3. **Freshness:** data over 60 minutes behind the market must show a warning. Never present stale data as current.
 4. **No look-ahead:** signals on a bar's close execute at the next bar's open.
@@ -42,10 +42,23 @@ Log a change (stdin is the free-text body):
 
 ```bash
 "$PY" scripts/notelog.py --title "Short title" --area data \
-  --why "Reason" --verified "Exactly what was run and its result" <<'EOF'
+  --why "Reason" --verified "Exactly what was run and its result" \
+  --plain "The change in everyday words" <<'EOF'
 Details.
 EOF
 ```
+
+## Git
+
+- The git database is outside OneDrive (`%LOCALAPPDATA%\TradingSoftware\git`); the folder holds a `.git` pointer file (D-029).
+- One branch per phase, offered as a pull request on github.com/antrsamuel-spec/Trading-Software. Never commit straight to `main`.
+- End commit messages with the Co-Authored-By line the harness specifies.
+
+## Frontend
+
+- Source in `frontend/` (React 19, TypeScript 5.9 strict, Vite 8). `run.py` builds it in `%LOCALAPPDATA%\TradingSoftware\frontend-build` and serves `web-dist` (D-028).
+- Keep element IDs stable: `scripts/ui_check.mjs` drives the page by ID.
+- React selects only notice events that bubble; the check script uses the native value setter.
 
 ## Structure
 
@@ -55,7 +68,8 @@ EOF
 - `src/tradinglab/data/continuous.py`, `rolls.py`: back-adjustment and roll calendar
 - `src/tradinglab/sessions.py`, `freshness.py`: session and staleness rules
 - `src/tradinglab/api/app.py`: FastAPI routes
-- `web/`: static page, no build step (D-002)
+- `src/tradinglab/backtest/`: engine, strategies, metrics, look-ahead check, evaluation
+- `frontend/`: React + TypeScript interface
 - `config/contracts.toml`: all contract specs; never hardcode them in Python
 
 ## Coding rules

@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """One command to set up and start the platform.
 
-    python run.py              install if needed, start the server, open the browser
+    python run.py              install if needed, build the web interface, start, open the browser
     python run.py --no-browser same, without opening a browser
-    python run.py test         run the test suite
+    python run.py test         run the Python tests, then the TypeScript check and frontend tests
 
 Standard library only, because it has to work before anything is installed.
+The Python environment, the npm packages and the built web interface all live
+in %LOCALAPPDATA%\\TradingSoftware (or TRADING_HOME), outside the OneDrive vault.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -26,11 +29,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 REQUIREMENTS = ROOT / "requirements.txt"
 DATABENTO_REQUIREMENTS = ROOT / "requirements-databento.txt"
+FRONTEND = ROOT / "frontend"
+FRONTEND_SKIP = {"node_modules", "dist"}
+MIN_NODE = (20, 19)
 HOST = "127.0.0.1"
 
 
 class EnvironmentInUse(Exception):
     """The virtual environment must be rebuilt but another process holds its files."""
+
+
+class FrontendError(Exception):
+    """The web interface could not be built; the message says why."""
 
 
 def data_home() -> Path:
@@ -61,7 +71,7 @@ def ensure_environment() -> Path:
     stamp = env_dir / ".requirements.sha256"
     if not python.exists() or not stamp.exists() or stamp.read_text().strip() != digest:
         # Rebuilt from empty whenever the pins change, so packages that were
-        # removed from the pins cannot linger and change behaviour (D-013).
+        # removed from the pins cannot linger and change behaviour (D-025).
         print(f"Creating a clean virtual environment in {env_dir} ...")
         try:
             venv.EnvBuilder(with_pip=True, clear=True).create(env_dir)
@@ -80,11 +90,79 @@ def ensure_environment() -> Path:
     return python
 
 
-def child_environment() -> dict[str, str]:
+# ---- web interface (React + TypeScript), built outside the vault (D-028) ---------
+def _frontend_files() -> list[Path]:
+    return sorted(p for p in FRONTEND.rglob("*")
+                  if p.is_file() and not FRONTEND_SKIP.intersection(p.relative_to(FRONTEND).parts))
+
+
+def _digest(paths: list[Path], base: Path) -> str:
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(path.relative_to(base).as_posix().encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def _npm() -> str:
+    npm = shutil.which("npm")
+    node = shutil.which("node")
+    if not npm or not node:
+        raise FrontendError("Node.js is not installed. Install Node.js 22 LTS from nodejs.org, then run again.")
+    version = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip().lstrip("v")
+    major, minor = (int(x) for x in version.split(".")[:2])
+    if (major, minor) < MIN_NODE or (major == 21):
+        raise FrontendError(f"Node.js {version} is too old for Vite 8. Install Node.js 22 LTS from nodejs.org.")
+    return npm
+
+
+def prepare_frontend_workspace() -> tuple[str, Path]:
+    """Copy frontend/ to the build workspace and install npm packages if the lock changed."""
+    npm = _npm()
+    work = data_home() / "frontend-build"
+    work.mkdir(parents=True, exist_ok=True)
+    for entry in work.iterdir():
+        if entry.name == "node_modules":
+            continue
+        shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
+    for path in _frontend_files():
+        target = work / path.relative_to(FRONTEND)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+
+    lock_digest = hashlib.sha256((FRONTEND / "package-lock.json").read_bytes()).hexdigest()
+    lock_stamp = work / "node_modules" / ".lock.sha256"
+    if not lock_stamp.exists() or lock_stamp.read_text().strip() != lock_digest:
+        print("Installing pinned frontend packages (first run, or after the lock file changes) ...")
+        subprocess.run([npm, "ci", "--no-audit", "--no-fund"], cwd=work, check=True)
+        lock_stamp.write_text(lock_digest)
+    return npm, work
+
+
+def build_frontend() -> Path:
+    """Build the web interface if its source changed. Returns the folder to serve."""
+    dist = data_home() / "web-dist"
+    source_digest = _digest(_frontend_files(), FRONTEND)
+    stamp = dist / ".source.sha256"
+    if (dist / "index.html").exists() and stamp.exists() and stamp.read_text().strip() == source_digest:
+        return dist
+    npm, work = prepare_frontend_workspace()
+    print("Building the web interface ...")
+    try:
+        subprocess.run([npm, "run", "build", "--", "--outDir", str(dist), "--emptyOutDir"], cwd=work, check=True)
+    except subprocess.CalledProcessError:
+        shutil.rmtree(dist, ignore_errors=True)  # never serve an outdated build as if it were current
+        raise FrontendError("Building the web interface failed; the errors are printed above.") from None
+    stamp.write_text(source_digest)
+    return dist
+
+
+def child_environment(web_dist: Path | None = None) -> dict[str, str]:
     env = dict(os.environ)
     env["PYTHONPATH"] = str(ROOT / "src")
     # Keeps __pycache__ folders out of the OneDrive-synced vault.
     env["PYTHONPYCACHEPREFIX"] = str(data_home() / "pycache")
+    env["TRADING_WEB_DIST"] = str(web_dist or (data_home() / "web-dist-missing"))
     return env
 
 
@@ -107,6 +185,20 @@ def open_browser_when_ready(url: str) -> None:
     threading.Thread(target=wait_then_open, daemon=True).start()
 
 
+def run_tests(python: Path) -> int:
+    print("== Python tests")
+    code = subprocess.call([str(python), "-m", "pytest", "-q"], cwd=ROOT, env=child_environment())
+    print("== TypeScript check and frontend tests")
+    try:
+        npm, work = prepare_frontend_workspace()
+    except FrontendError as exc:
+        print(f"SKIPPED: {exc}")
+        return code or 1
+    code = code or subprocess.call([npm, "run", "typecheck"], cwd=work)
+    code = code or subprocess.call([npm, "test"], cwd=work)
+    return code
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Set up and start the research platform.")
     parser.add_argument("command", nargs="?", choices=["serve", "test"], default="serve")
@@ -124,11 +216,17 @@ def main() -> int:
         return 1
 
     if args.command == "test":
-        return subprocess.call([str(python), "-m", "pytest", "-q"], cwd=ROOT, env=child_environment())
+        return run_tests(python)
 
     if port_in_use(args.port):
         print(f"ERROR: port {args.port} is already in use. Stop that program or run: python run.py --port 8010")
         return 1
+
+    web_dist = None
+    try:
+        web_dist = build_frontend()
+    except (FrontendError, subprocess.CalledProcessError) as exc:
+        print(f"WARNING: {exc}\nThe API will run; the page will explain what is missing.")
 
     url = f"http://{HOST}:{args.port}/"
     print(f"Starting at {url}  (press Ctrl+C to stop)")
@@ -138,7 +236,7 @@ def main() -> int:
         return subprocess.call(
             [str(python), "-m", "uvicorn", "--factory", "tradinglab.api.app:create_app",
              "--host", HOST, "--port", str(args.port), "--log-level", "warning"],
-            cwd=ROOT, env=child_environment(),
+            cwd=ROOT, env=child_environment(web_dist),
         )
     except KeyboardInterrupt:
         return 0

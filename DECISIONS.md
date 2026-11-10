@@ -5,8 +5,8 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | ID | Decision | Why, in one line | Status |
 |---|---|---|---|
 | [[D-001 Data sources\|D-001]] | yfinance default, Databento only when chosen | Runs with no key; never spends money unasked | Active |
-| [[D-002 Static page instead of React + Vite + TypeScript\|D-002]] | Plain HTML/JS page, no build step | node_modules would flood OneDrive and the vault | Active |
-| [[D-003 Lightweight Charts 5.2.1, vendored\|D-003]] | Chart library stored in `web/vendor/` | Pinned, offline, integrity-checked | Active |
+| [[D-002 Static page instead of React + Vite + TypeScript\|D-002]] | Plain HTML/JS page, no build step | node_modules would flood OneDrive and the vault | Superseded by D-028 |
+| [[D-003 Lightweight Charts 5.2.1, vendored\|D-003]] | Chart library stored in `web/vendor/` | Pinned, offline, integrity-checked | Superseded by D-028 (npm, same version) |
 | [[D-004 Working state lives outside OneDrive\|D-004]] | Cache and environment in `%LOCALAPPDATA%` | OneDrive churn and file locks | Active |
 | [[D-005 Cache format and partitioning\|D-005]] | Parquet per source/symbol/interval/UTC day | Re-requests hit the cache; final days never refetched | Active |
 | [[D-006 Only completed bars are stored or shown\|D-006]] | Drop forming bars and Yahoo's newest row | Yahoo's last row keeps changing | Active |
@@ -22,7 +22,7 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-016 Invalid bars are dropped, never repaired\|D-016]] | Drop and log bad rows | Don't hide data problems | Active |
 | [[D-017 Symbols limited to four equity index futures\|D-017]] | ES, NQ, YM, RTY | Shared session and roll rules | Active |
 | [[D-018 Documentation system\|D-018]] | `notelog.py` measures every change | Can't forget a file | Active, see D-027 |
-| [[D-019 No git repository yet\|D-019]] | No git yet | Not requested; OneDrive risk | Active |
+| [[D-019 No git repository yet\|D-019]] | No git yet | Not requested; OneDrive risk | Superseded by D-029 |
 | [[D-020 Holiday calendar from secondary sources\|D-020]] | Holiday hours from 3 agreeing sites | CME page unreachable; fewer false warnings | Active, needs CME check |
 | [[D-021 Provisional bars from completed 5m bars\|D-021]] | Forming 15m/1h bar shown, faded | 1h chart otherwise near the 60-min limit | Active |
 | [[D-022 Yahoo per-contract source\|D-022]] | Back-adjusted series from Yahoo contracts | Free; checks the December roll on real data | Active |
@@ -31,3 +31,14 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-025 Environment rebuilt from empty when pins change\|D-025]] | Clean rebuild on pin change | Removed packages can't linger | Active |
 | [[D-026 Session shading drawn as a chart primitive\|D-026]] | Solid bands behind candles | Histogram hack drew stripes | Active |
 | [[D-027 One note per item, indexes regenerated\|D-027]] | Short notes plus generated indexes | Owner: keep notes short and organized | Active |
+| [[D-028 React frontend built outside the vault\|D-028]] | React + TypeScript, built outside the vault | Owner's request; keeps npm out of OneDrive | Active |
+| [[D-029 Git database kept outside OneDrive\|D-029]] | Git database outside OneDrive; PR per phase | OneDrive corrupts git; PR is the review gate | Active |
+| [[D-030 Fill rules\|D-030]] | Next-bar fills, through-the-limit, pessimistic order | Never flatter results | Active |
+| [[D-031 Cost defaults - $2.50 commission, 1 tick slippage, $100,000 capital\|D-031]] | $2.50/side commission (placeholder), 1 tick, $100k | Realistic until the broker figure is known | Active |
+| [[D-032 Metric definitions\|D-032]] | Exact metric formulas; Sharpe sqrt(252) on daily returns | Brief asks to state assumptions | Active |
+| [[D-033 Look-ahead guard - copies, truncation and mirroring\|D-033]] | Copy-only views; truncate + mirror check | Closed a real leak; catches one-bar peeks | Active |
+| [[D-034 Walk-forward and sweep design\|D-034]] | Split and rolling 3:1 walk-forward, 60-combo cap | In-sample beside out-of-sample, always | Active |
+| [[D-035 Example strategy definitions\|D-035]] | SMA crossover and channel breakout + ATR stop | Simplest strategies that exercise the engine | Active |
+| [[D-036 Reproducibility fingerprint and pinned re-runs\|D-036]] | Result fingerprint; re-run pinned to the same window | Prove reproducibility | Active |
+| [[D-037 Open positions closed at the end of the data\|D-037]] | Close open positions at the end of data | Trade list adds up to the equity change | Active |
+| [[D-038 Plain-English layer in the notes\|D-038]] | Plain-English layer; notelog requires --plain | Owner's request | Active |

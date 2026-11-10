@@ -9,6 +9,8 @@ tags: [decision]
 
 Index: [[DECISIONS]] · Decided 2026-11-09
 
+> **In plain words:** A free, properly adjusted price series built from individual Yahoo contracts.
+
 **Decision:** Add the source `yfinance-contracts`. It downloads single contracts (ESZ26.CME, YMZ26.CBT) and back-adjusts them with the platform's own roll calendar.
 
 **Why:** It gives a properly adjusted series at no cost. It also lets the back-adjustment code run on real data at the 2026-12-14 roll, which Databento would otherwise be needed for.

@@ -1,0 +1,129 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { ApiError, api, type BarsResponse, type DataSelection, type Freshness, type Meta } from "../api";
+import { formatIso, type Zone } from "../format";
+import { DataSelector } from "./DataSelector";
+import { FreshnessBadge } from "./FreshnessBadge";
+import { PriceChart } from "./PriceChart";
+
+const FRESHNESS_POLL_MS = 30_000;
+const BARS_POLL_MS = 60_000;
+
+interface Props {
+  meta: Meta;
+  zone: Zone;
+  visible: boolean;
+}
+
+export function ChartTab({ meta, zone }: Props) {
+  const [selection, setSelection] = useState<DataSelection>({
+    symbol: "ES",
+    interval: "5m",
+    source: meta.default_source,
+    days: meta.default_lookback_days["5m"] ?? 20,
+  });
+  const [payload, setPayload] = useState<BarsResponse | null>(null);
+  const [keepView, setKeepView] = useState(false);
+  const [freshness, setFreshness] = useState<Freshness | null>(null);
+  const [unreachable, setUnreachable] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const requestId = useRef(0);
+  const signature = useRef<string | null>(null);
+
+  const load = useCallback(
+    async (refresh: boolean) => {
+      const id = ++requestId.current;
+      try {
+        const data = await api.bars(selection);
+        if (id !== requestId.current) return; // a newer selection superseded this one
+        const last = data.bars[data.bars.length - 1];
+        const sig = last ? `${data.bars.length}:${last.time}:${last.close}:${last.volume}` : "empty";
+        if (!refresh || sig !== signature.current) {
+          setKeepView(refresh);
+          setPayload(data);
+        }
+        signature.current = sig;
+        setFreshness(data.freshness);
+        setUnreachable(false);
+        setError(data.warnings.length ? data.warnings.join(" ") : null);
+      } catch (e) {
+        if (id !== requestId.current) return;
+        const message = e instanceof ApiError ? e.message : String(e);
+        setError(message);
+        if (!refresh) {
+          // Never leave another selection's candles under this selection's name.
+          signature.current = null;
+          setPayload(null);
+          setFreshness({
+            status: "no_data", data_as_of: null, checked_at: "", market_reference: "", market_open: false,
+            staleness_minutes: null, threshold_minutes: meta.max_staleness_minutes, message,
+          });
+        }
+      }
+    },
+    [selection, meta.max_staleness_minutes],
+  );
+
+  useEffect(() => {
+    void load(false);
+    const timer = window.setInterval(() => void load(true), BARS_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [load]);
+
+  // Re-ask the server how old the data on screen is, without refetching it.
+  useEffect(() => {
+    const timer = window.setInterval(async () => {
+      const asOf = payload?.freshness.data_as_of;
+      if (!asOf) return;
+      try {
+        setFreshness(await api.freshness(selection.symbol, asOf));
+        setUnreachable(false);
+      } catch {
+        setUnreachable(true);
+      }
+    }, FRESHNESS_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [payload, selection.symbol]);
+
+  const stale = freshness?.status === "stale";
+  const quality = payload?.quality;
+
+  return (
+    <div className="chart-tab">
+      <div className="toolbar">
+        <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="" timeframeButtons />
+        <FreshnessBadge freshness={freshness} unreachable={unreachable} zone={zone} />
+      </div>
+      {(error || stale) && (
+        <div id="banner" className="banner" role="alert">
+          {stale ? freshness?.message : error}
+        </div>
+      )}
+      <PriceChart
+        payload={payload}
+        symbol={meta.symbols.find((s) => s.symbol === selection.symbol)}
+        zone={zone}
+        keepView={keepView}
+      />
+      <div className="footer">
+        <span className="legend"><i className="swatch rth" />RTH 08:30–15:00 CT</span>
+        <span className="legend"><i className="swatch eth" />Overnight (ETH)</span>
+        <span className="legend"><i className="swatch provisional" />Provisional bar (from completed 5m bars)</span>
+        <span id="continuity">{payload?.continuity ?? ""}</span>
+        <span id="quality-info" className="muted">
+          {quality &&
+            `Data check: ${quality.present_pct}% of expected bars present (${quality.missing} missing` +
+              (quality.largest_gap_bars > 1 && quality.largest_gap_start
+                ? `, longest gap ${quality.largest_gap_bars} bars from ${formatIso(quality.largest_gap_start, zone)}`
+                : "") +
+              ")" +
+              (quality.calendar_covers_range ? "" : "; holidays before 2026 count as gaps")}
+        </span>
+        <span id="cache-info" className="muted">
+          {payload &&
+            `Cache: ${payload.cache.days_from_cache}/${payload.cache.days_total} days local, ${payload.cache.provider_calls} provider call(s)`}
+        </span>
+      </div>
+    </div>
+  );
+}

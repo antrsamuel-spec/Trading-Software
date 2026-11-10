@@ -1,0 +1,22 @@
+# Backtest execution assumptions. Every value can be overridden per run.
+
+[execution]
+# PLACEHOLDER - VERIFY WITH YOUR BROKER. Typical retail all-in cost for one ES
+# contract per side (broker + exchange + regulatory fees) is roughly $2 to $3.
+commission_per_contract_per_side = 2.50
+
+# Ticks of adverse slippage on every market fill and every triggered stop.
+# Limit orders never slip: they fill at the limit or better.
+slippage_ticks = 1
+
+# Used for percentage drawdown, returns and the Sharpe ratio.
+initial_capital = 100000.0
+
+# Close any position still open on the last bar (at its close, with slippage
+# and commission) so that every trade appears in the trade list.
+close_at_end = true
+
+[metrics]
+# Sharpe = mean(daily return) / stdev(daily return) * sqrt(annualization_days).
+# Daily = CME trading day. Risk-free rate is assumed to be 0.
+annualization_days = 252

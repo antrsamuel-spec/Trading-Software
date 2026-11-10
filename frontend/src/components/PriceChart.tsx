@@ -1,0 +1,173 @@
+import {
+  CandlestickSeries,
+  createChart,
+  createSeriesMarkers,
+  CrosshairMode,
+  HistogramSeries,
+  type CandlestickData,
+  type HistogramData,
+  type IChartApi,
+  type ISeriesApi,
+  type ISeriesMarkersPluginApi,
+  type Time,
+  type UTCTimestamp,
+} from "lightweight-charts";
+import { useEffect, useRef, useState } from "react";
+
+import type { Bar, BarsResponse, SymbolInfo } from "../api";
+import { rollMarkers } from "../chart/markers";
+import { SessionShade } from "../chart/sessionShade";
+import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
+
+const PROVISIONAL_COLOR = "rgba(160, 170, 190, 0.45)";
+const INITIAL_VISIBLE_BARS = 300;
+
+interface Props {
+  payload: BarsResponse | null;
+  symbol: SymbolInfo | undefined;
+  zone: Zone;
+  keepView: boolean;
+}
+
+interface Handles {
+  chart: IChartApi;
+  candles: ISeriesApi<"Candlestick">;
+  volume: ISeriesApi<"Histogram">;
+  shade: SessionShade;
+  markers: ISeriesMarkersPluginApi<Time>;
+}
+
+function candle(bar: Bar): CandlestickData<UTCTimestamp> {
+  const point: CandlestickData<UTCTimestamp> = {
+    time: bar.time as UTCTimestamp,
+    open: bar.open,
+    high: bar.high,
+    low: bar.low,
+    close: bar.close,
+  };
+  return bar.provisional ? { ...point, color: PROVISIONAL_COLOR, wickColor: PROVISIONAL_COLOR } : point;
+}
+
+function volumeBar(bar: Bar): HistogramData<UTCTimestamp> {
+  const color = bar.provisional ? PROVISIONAL_COLOR : bar.close >= bar.open ? "#26a69a80" : "#ef535080";
+  return { time: bar.time as UTCTimestamp, value: bar.volume, color };
+}
+
+const SESSION_NAMES: Record<string, string> = { rth: "RTH", eth: "Overnight", closed: "Closed" };
+
+export function PriceChart({ payload, symbol, zone, keepView }: Props) {
+  const container = useRef<HTMLDivElement>(null);
+  const handles = useRef<Handles | null>(null);
+  const zoneRef = useRef(zone);
+  const barsByTime = useRef(new Map<number, Bar>());
+  const [hovered, setHovered] = useState<Bar | null>(null);
+
+  zoneRef.current = zone;
+
+  useEffect(() => {
+    if (!container.current) return;
+    const chart = createChart(container.current, {
+      autoSize: true,
+      layout: {
+        background: { color: "#0f1318" },
+        textColor: "#b6c0cc",
+        panes: { separatorColor: "#2a313b" },
+      },
+      grid: { vertLines: { color: "#1a2029" }, horzLines: { color: "#1a2029" } },
+      crosshair: { mode: CrosshairMode.Normal },
+      rightPriceScale: { borderColor: "#2a313b" },
+      timeScale: {
+        borderColor: "#2a313b",
+        timeVisible: true,
+        secondsVisible: false,
+        tickMarkFormatter: (time: Time, type: number) => formatTick(time as number, type, zoneRef.current),
+      },
+      localization: { timeFormatter: (time: Time) => formatFull(time as number, zoneRef.current) },
+    });
+    const candles = chart.addSeries(
+      CandlestickSeries,
+      { upColor: "#26a69a", downColor: "#ef5350", wickUpColor: "#26a69a", wickDownColor: "#ef5350", borderVisible: false },
+      0,
+    );
+    const shade = new SessionShade();
+    candles.attachPrimitive(shade);
+    const markers = createSeriesMarkers(candles, []);
+    const volume = chart.addSeries(
+      HistogramSeries,
+      { priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false },
+      1,
+    );
+    chart.panes()[0]?.setStretchFactor(4);
+    chart.panes()[1]?.setStretchFactor(1);
+    chart.subscribeCrosshairMove((param) => {
+      const bar = param.time !== undefined ? barsByTime.current.get(param.time as number) : undefined;
+      setHovered(bar ?? null);
+    });
+    handles.current = { chart, candles, volume, shade, markers };
+    return () => {
+      handles.current = null;
+      chart.remove();
+    };
+  }, []);
+
+  // Re-render axis labels when the display zone changes.
+  useEffect(() => {
+    handles.current?.chart.applyOptions({
+      localization: { timeFormatter: (time: Time) => formatFull(time as number, zone) },
+      timeScale: { tickMarkFormatter: (time: Time, type: number) => formatTick(time as number, type, zone) },
+    });
+  }, [zone]);
+
+  useEffect(() => {
+    const h = handles.current;
+    if (!h) return;
+    const bars = payload?.bars ?? [];
+    const view = keepView ? h.chart.timeScale().getVisibleLogicalRange() : null;
+    if (symbol) {
+      h.candles.applyOptions({
+        priceFormat: { type: "price", minMove: symbol.tick_size, precision: pricePrecision(symbol.tick_size) },
+      });
+    }
+    h.candles.setData(bars.map(candle));
+    h.volume.setData(bars.map(volumeBar));
+    h.shade.setBars(bars);
+    h.markers.setMarkers(payload ? rollMarkers(bars.map((b) => b.time), payload.rolls, payload.observed_rolls) : []);
+    barsByTime.current = new Map(bars.map((b) => [b.time, b]));
+    if (bars.length) {
+      if (view) h.chart.timeScale().setVisibleLogicalRange(view);
+      else h.chart.timeScale().setVisibleLogicalRange({ from: bars.length - INITIAL_VISIBLE_BARS, to: bars.length + 5 });
+    }
+    setHovered(null);
+  }, [payload, symbol, keepView]);
+
+  // Read the newest bar from the payload being rendered, never from a ref that an
+  // effect updates later: otherwise the previous symbol's bar shows under the new
+  // symbol's name until something else causes a re-render (F-018).
+  const newest = payload?.bars[payload.bars.length - 1] ?? null;
+  const bar = hovered && barsByTime.current.get(hovered.time) === hovered ? hovered : newest;
+  const digits = symbol ? pricePrecision(symbol.tick_size) : 2;
+  const direction = bar && bar.close >= bar.open ? "up" : "down";
+
+  return (
+    <div className="chart-wrap">
+      <div id="readout" className="readout" aria-live="off">
+        {bar && payload && (
+          <>
+            <b>
+              {payload.symbol} {payload.interval}
+            </b>
+            <b>{formatFull(bar.time, zone)}</b>
+            <b className={direction}>O {bar.open.toFixed(digits)}</b>
+            <b className={direction}>H {bar.high.toFixed(digits)}</b>
+            <b className={direction}>L {bar.low.toFixed(digits)}</b>
+            <b className={direction}>C {bar.close.toFixed(digits)}</b>
+            <b className={direction}>V {bar.volume.toLocaleString("en-US")}</b>
+            <b>{SESSION_NAMES[bar.session] ?? ""}</b>
+            {bar.provisional && <b>PROVISIONAL: still forming, built from completed 5m bars</b>}
+          </>
+        )}
+      </div>
+      <div id="chart" className="chart" ref={container} />
+    </div>
+  );
+}

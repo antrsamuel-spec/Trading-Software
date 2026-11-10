@@ -23,6 +23,7 @@ Usage (stdin is the free-text body):
     python scripts/notelog.py --title "Add cache" --area data \
         --why "Re-requests must not hit the provider" \
         --verified "pytest tests/test_cache.py: 12 passed" \
+        --plain "Prices are now saved on this computer, so asking twice doesn't download twice." \
         --links "D-005 Cache format,F-001 Yahoo newest row is provisional" <<'EOF'
     What was done.
     EOF
@@ -81,7 +82,17 @@ def iter_files():
 
 def describe(path: Path) -> dict:
     data = path.read_bytes()
+    if b"\0" not in data:
+        # Text: ignore Windows vs Unix line endings, so a git checkout that only
+        # rewrites them is not reported as a change (F-022).
+        data = data.replace(b"\r\n", b"\n")
     return {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "lines": data.count(b"\n")}
+
+
+def write(path: Path, text: str) -> None:
+    """Always write Unix line endings, matching what git stores (F-022)."""
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
 
 
 def read_text(path: Path) -> list[str] | None:
@@ -107,7 +118,7 @@ def write_diffs(entry_id: str, modified: list[str], shadow: Path) -> Path | None
         return None
     DIFFS.mkdir(parents=True, exist_ok=True)
     out = DIFFS / f"{entry_id}.md"
-    out.write_text(f"# Diffs for {entry_id}\n\nEntry: [[{entry_id}]]\n\n" + "\n".join(chunks), encoding="utf-8")
+    write(out, f"# Diffs for {entry_id}\n\nEntry: [[{entry_id}]]\n\n" + "\n".join(chunks))
     return out
 
 
@@ -160,11 +171,11 @@ def rebuild_indexes() -> None:
             time_part = meta.get("utc", "")[11:19]
             lines.append(f"| {time_part} | [[{entry.stem}]] | {meta.get('area', '')} | "
                          f"{meta.get('files_changed', '')} | {meta.get('title', '')} |")
-        (CHANGELOG / f"{day_dir.name}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        write(CHANGELOG / f"{day_dir.name}.md", "\n".join(lines) + "\n")
         files = sum(int(m.get("files_changed", 0) or 0) for m in metas)
         areas = ", ".join(sorted({m.get("area", "") for m in metas if m.get("area")}))
         timeline.append(f"| [[{day_dir.name}]] | {len(entries)} | {files} | {areas} |")
-    TIMELINE.write_text("\n".join(timeline) + "\n", encoding="utf-8")
+    write(TIMELINE, "\n".join(timeline) + "\n")
 
 
 def main() -> int:
@@ -173,6 +184,7 @@ def main() -> int:
     parser.add_argument("--area", help="e.g. data, api, ui, docs, tooling, research, verification")
     parser.add_argument("--why")
     parser.add_argument("--verified", help="What was run or checked, or 'not verified: <reason>'")
+    parser.add_argument("--plain", help="The change explained for anyone with basic computer knowledge (required)")
     parser.add_argument("--links", default="", help="Comma-separated note names to link, e.g. 'D-005 Cache format'")
     parser.add_argument("--rebuild-only", action="store_true", help="Only regenerate day notes and Timeline")
     args = parser.parse_args()
@@ -180,7 +192,7 @@ def main() -> int:
     if args.rebuild_only:
         rebuild_indexes()
         return 0
-    missing = [name for name in ("title", "area", "why", "verified") if not getattr(args, name)]
+    missing = [name for name in ("title", "area", "why", "verified", "plain") if not getattr(args, name)]
     if missing:
         parser.error("required: " + ", ".join(f"--{name}" for name in missing))
 
@@ -210,6 +222,7 @@ def main() -> int:
         "---", f"id: {entry_id}", f"utc: {now_utc.isoformat()}", f"local: {now_utc.astimezone().isoformat()}",
         f"area: {args.area}", f'title: "{title}"', f"files_changed: {count}", "tags: [changelog]", "---", "",
         f"# {args.title}", "", f"Day: [[{day}]] · ID: `{entry_id}`", "",
+        f"> **In plain words:** {args.plain}", "",
         f"- **Why:** {args.why}", f"- **Verified:** {args.verified}",
     ]
     if diff_file:
@@ -224,11 +237,11 @@ def main() -> int:
     lines += ["", "## Files", ""]
     lines += (["| Change | File | SHA-256 (12) | Bytes | Lines |", "|---|---|---|---|---|"] + rows) if rows \
         else ["_No project files changed since the previous entry._"]
-    (day_dir / f"{entry_id}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write(day_dir / f"{entry_id}.md", "\n".join(lines) + "\n")
 
     payload = json.dumps(current, indent=1, sort_keys=True)
-    (MANIFESTS / f"{entry_id}.json").write_text(payload, encoding="utf-8")
-    LATEST.write_text(payload, encoding="utf-8")
+    write(MANIFESTS / f"{entry_id}.json", payload)
+    write(LATEST, payload)
     sync_shadow(current, removed, shadow)
     rebuild_indexes()
 

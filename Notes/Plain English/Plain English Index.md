@@ -1,0 +1,39 @@
+---
+tags: [plain-english, index]
+---
+
+# Plain English
+
+Everything in this project, explained for anyone with a bit of computer knowledge. No trading or programming background needed. Up: [[Index]].
+
+Read them in order the first time; each one is short.
+
+## What it is and how it works
+
+1. [[PE-01 What this project is]]
+2. [[PE-02 Futures, contracts and rolls]]
+3. [[PE-03 Where the prices come from]]
+4. [[PE-04 Is the data fresh]]
+5. [[PE-05 Trading hours and holidays]]
+
+## Testing trading ideas (Phase 2)
+
+6. [[PE-06 What a backtest is]]
+7. [[PE-07 No peeking into the future]]
+8. [[PE-08 How pretend trades get filled]]
+9. [[PE-09 Reading the results]]
+10. [[PE-10 Why optimizing can fool you]]
+
+## Behind the scenes
+
+11. [[PE-11 The screen you see]]
+12. [[PE-12 How we check things work]]
+13. [[PE-13 Where everything is saved]]
+
+## What happened, session by session
+
+- [[PE-S1 Session 1 story]]: building the chart (9 Nov 2026)
+- [[PE-S2 Session 2 story]]: improving it (9 Nov 2026)
+- [[PE-S3 Session 3 story]]: the backtester, React and GitHub (10 Nov 2026)
+
+Every technical note also starts with an **In plain words** line: each decision in [[DECISIONS]], each finding in [[Findings]], and each change in the [[Timeline]].

@@ -22,3 +22,11 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-012 Shifting timestamps for time zones breaks charts\|F-012]] | ui | Shifting timestamps for time zones breaks charts |
 | [[F-013 Yahoo hourly bars align to half past on holiday sessions\|F-013]] | data | Yahoo hourly bars align to half past on holiday sessions |
 | [[F-014 June 2026 ES expiry date conflict\|F-014]] | contracts | June 2026 ES expiry date conflict |
+| [[F-015 NumPy slices expose the full array through base\|F-015]] | backtest | NumPy slices expose the full array through base |
+| [[F-016 Truncating the future misses one-bar peeks\|F-016]] | backtest | Truncating the future misses one-bar peeks |
+| [[F-017 Windows can serve js files as plain text\|F-017]] | ui | Windows can serve js files as plain text |
+| [[F-018 Readout showed the previous symbol's prices\|F-018]] | ui | Readout showed the previous symbol's prices |
+| [[F-019 A Phase 1 browser check passed for the wrong reason\|F-019]] | verification | A Phase 1 browser check passed for the wrong reason |
+| [[F-020 Stops at entry plus or minus ATR produced impossible prices\|F-020]] | backtest | Stops at entry plus or minus ATR produced impossible prices |
+| [[F-021 Vite 8 needs only 45 npm packages\|F-021]] | ui | Vite 8 needs only 45 npm packages |
+| [[F-022 Python on Windows writes Windows line endings\|F-022]] | tooling | Python on Windows writes Windows line endings |

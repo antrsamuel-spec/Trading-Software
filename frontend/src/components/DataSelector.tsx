@@ -1,0 +1,95 @@
+import type { DataSelection, Meta } from "../api";
+
+const SOURCE_LABELS: Record<string, string> = {
+  yfinance: "Yahoo continuous (unadjusted)",
+  "yfinance-contracts": "Yahoo contracts (back-adjusted)",
+  databento: "Databento (back-adjusted)",
+};
+
+export function sourceLabel(name: string): string {
+  return SOURCE_LABELS[name] ?? name;
+}
+
+/** Keep the lookback valid for the interval (Yahoo limits differ per interval). */
+export function normalizeDays(meta: Meta, interval: string, days: number): number {
+  const options = meta.lookback_options[interval] ?? [];
+  return options.includes(days) ? days : (meta.default_lookback_days[interval] ?? options[0] ?? 5);
+}
+
+interface Props {
+  meta: Meta;
+  value: DataSelection;
+  onChange: (next: DataSelection) => void;
+  idPrefix: string;
+  timeframeButtons?: boolean;
+}
+
+export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false }: Props) {
+  const id = (name: string) => (idPrefix ? `${idPrefix}-${name}` : name);
+  const setInterval_ = (interval: string) =>
+    onChange({ ...value, interval, days: normalizeDays(meta, interval, value.days) });
+
+  return (
+    <>
+      <label>
+        Symbol
+        <select id={id("symbol")} value={value.symbol} onChange={(e) => onChange({ ...value, symbol: e.target.value })}>
+          {meta.symbols.map((s) => (
+            <option key={s.symbol} value={s.symbol}>
+              {s.symbol} · {s.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {timeframeButtons ? (
+        <div className="timeframes" id={id("timeframes")} role="group" aria-label="Timeframe">
+          {meta.intervals.map((interval) => (
+            <button
+              key={interval}
+              type="button"
+              aria-pressed={interval === value.interval}
+              onClick={() => setInterval_(interval)}
+            >
+              {interval}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <label>
+          Interval
+          <select id={id("interval")} value={value.interval} onChange={(e) => setInterval_(e.target.value)}>
+            {meta.intervals.map((interval) => (
+              <option key={interval} value={interval}>
+                {interval}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label>
+        Range
+        <select
+          id={id("range")}
+          value={value.days}
+          onChange={(e) => onChange({ ...value, days: Number(e.target.value) })}
+        >
+          {(meta.lookback_options[value.interval] ?? []).map((days) => (
+            <option key={days} value={days}>
+              {days === 1 ? "1 day" : `${days} days`}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Source
+        <select id={id("source")} value={value.source} onChange={(e) => onChange({ ...value, source: e.target.value })}>
+          {meta.sources.map((s) => (
+            <option key={s.name} value={s.name} disabled={!s.available} title={s.problem ?? ""}>
+              {s.available ? sourceLabel(s.name) : `${sourceLabel(s.name)}: not configured`}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+}

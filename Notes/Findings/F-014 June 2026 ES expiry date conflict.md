@@ -9,6 +9,8 @@ tags: [finding]
 
 Index: [[Findings]]
 
+> **In plain words:** Two sources disagree on the June 2026 expiry date because of the Juneteenth holiday.
+
 **What:** One source gives June 2026 expiry as Friday June 19; another as Thursday June 18, because of the Juneteenth holiday.
 
 **Why it matters:** Roll dates are unaffected. Phase 2 must not assume expiry always falls on the third Friday.

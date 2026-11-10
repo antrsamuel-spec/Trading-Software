@@ -1,0 +1,326 @@
+// Typed client for the FastAPI backend. Shapes mirror src/tradinglab/api/*.py.
+
+export type Session = "rth" | "eth" | "closed";
+
+export interface Freshness {
+  status: "fresh" | "stale" | "no_data";
+  data_as_of: string | null;
+  checked_at: string;
+  market_reference: string;
+  market_open: boolean;
+  staleness_minutes: number | null;
+  threshold_minutes: number;
+  message: string;
+}
+
+export interface Bar {
+  time: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+  session: Session;
+  provisional: boolean;
+}
+
+export interface RollRecord {
+  from_contract: string;
+  to_contract: string;
+  roll_date: string;
+  switch_at_utc: string;
+  reference_bar_utc: string;
+  old_close: number;
+  new_close: number;
+  adjustment_points: number;
+}
+
+export interface ObservedRoll {
+  provider_symbol: string;
+  first_bar_utc: string;
+  from_contract: string;
+  to_contract: string;
+  approx_gap_points: number;
+  evidence: string;
+}
+
+export interface Quality {
+  expected: number;
+  present: number;
+  missing: number;
+  unexpected: number;
+  present_pct: number;
+  largest_gap_start: string | null;
+  largest_gap_bars: number;
+  calendar_covers_range: boolean;
+}
+
+export interface CacheStats {
+  days_total: number;
+  days_from_cache: number;
+  days_fetched: number;
+  provider_calls: number;
+}
+
+export interface BarsResponse {
+  symbol: string;
+  interval: string;
+  source: string;
+  continuity: string;
+  back_adjusted: boolean;
+  rolls: RollRecord[];
+  observed_rolls: ObservedRoll[];
+  bars: Bar[];
+  freshness: Freshness;
+  quality: Quality;
+  cache: CacheStats;
+  warnings: string[];
+}
+
+export interface SymbolInfo {
+  symbol: string;
+  name: string;
+  exchange: string;
+  tick_size: number;
+  tick_value: number;
+  point_value: number;
+}
+
+export interface SourceInfo {
+  name: string;
+  available: boolean;
+  problem: string | null;
+  back_adjusted: boolean;
+}
+
+export interface Meta {
+  symbols: SymbolInfo[];
+  intervals: string[];
+  sources: SourceInfo[];
+  default_source: string;
+  max_staleness_minutes: number;
+  lookback_options: Record<string, number[]>;
+  default_lookback_days: Record<string, number>;
+}
+
+export interface ParamInfo {
+  name: string;
+  kind: "int" | "float";
+  default: number;
+  minimum: number;
+  maximum: number;
+  description: string;
+}
+
+export interface StrategyInfo {
+  name: string;
+  label: string;
+  description: string;
+  parameters: ParamInfo[];
+}
+
+export interface ExecutionSettings {
+  commission_per_contract_per_side: number;
+  slippage_ticks: number;
+  initial_capital: number;
+  close_at_end: boolean;
+  annualization_days: number;
+}
+
+export interface StrategiesResponse {
+  strategies: StrategyInfo[];
+  execution_defaults: ExecutionSettings;
+  commission_is_placeholder: boolean;
+}
+
+export interface Metrics {
+  net_pnl: number;
+  return_pct: number;
+  trades: number;
+  wins: number;
+  losses: number;
+  win_rate: number | null;
+  average_win: number | null;
+  average_loss: number | null;
+  profit_factor: number | null;
+  max_drawdown: number;
+  max_drawdown_pct: number;
+  sharpe: number | null;
+  time_in_market_pct: number;
+  total_commission: number;
+  total_slippage: number;
+  bars: number;
+  trading_days: number;
+}
+
+export interface TradeRow {
+  direction: "long" | "short";
+  quantity: number;
+  entry_time: string;
+  entry_price: number;
+  exit_time: string;
+  exit_price: number;
+  bars_held: number;
+  gross_pnl: number;
+  commission: number;
+  net_pnl: number;
+  exit_reason: string;
+  entry_tag: string;
+}
+
+export interface Point {
+  time: number;
+  value: number | null;
+}
+
+export interface DataWindow {
+  start: string;
+  end: string;
+  bars: number;
+}
+
+export interface BacktestResponse {
+  fingerprint: string;
+  strategy: string;
+  params: Record<string, number>;
+  symbol: string;
+  interval: string;
+  source: string;
+  config: ExecutionSettings;
+  metrics: Metrics;
+  trades: TradeRow[];
+  equity: Point[];
+  drawdown: Point[];
+  drawdown_pct: Point[];
+  assumptions: string[];
+  data_window: DataWindow;
+  freshness: Freshness;
+  warnings: string[];
+}
+
+export interface DataSelection {
+  symbol: string;
+  interval: string;
+  source: string;
+  days: number;
+}
+
+export interface BacktestRequest extends DataSelection {
+  start?: string;
+  end?: string;
+  strategy: string;
+  params: Record<string, number>;
+  commission?: number;
+  slippage_ticks?: number;
+  initial_capital?: number;
+}
+
+export type RankBy = "net_pnl" | "sharpe" | "profit_factor";
+
+export interface OptimizeRequest extends BacktestRequest {
+  mode: "split" | "walk_forward";
+  grid: Record<string, number[]>;
+  train_fraction: number;
+  folds: number;
+  rank_by: RankBy;
+}
+
+export interface SweepRow {
+  params: Record<string, number>;
+  in_sample: Metrics;
+  out_of_sample: Metrics;
+}
+
+export interface SweepResponse {
+  mode: "split";
+  strategy: string;
+  warning: string;
+  rank_by: RankBy;
+  train_window: DataWindow;
+  test_window: DataWindow;
+  rows: SweepRow[];
+  warnings: string[];
+}
+
+export interface FoldResult {
+  number: number;
+  train: { start: string; end: string };
+  test: { start: string; end: string };
+  chosen: Record<string, number>;
+  in_sample: Metrics;
+  out_of_sample: Metrics;
+}
+
+export interface WalkForwardResponse {
+  mode: "walk_forward";
+  strategy: string;
+  warning: string;
+  rank_by: RankBy;
+  folds: FoldResult[];
+  combined_out_of_sample: { net_pnl: number; trades: number; win_rate: number | null; in_sample_net_pnl: number };
+  warnings: string[];
+}
+
+export type OptimizeResponse = SweepResponse | WalkForwardResponse;
+
+export class ApiError extends Error {}
+
+/** Pull a readable message out of any error body the backend can produce. */
+export function errorMessage(body: unknown, status: number): string {
+  if (body && typeof body === "object") {
+    const record = body as { message?: unknown; detail?: unknown };
+    if (typeof record.message === "string") return record.message;
+    if (Array.isArray(record.detail)) {
+      return record.detail
+        .map((d: { loc?: unknown[]; msg?: string }) => `${(d.loc ?? []).slice(1).join(".")}: ${d.msg ?? ""}`)
+        .join("; ");
+    }
+    if (typeof record.detail === "string") return record.detail;
+  }
+  return `Request failed (HTTP ${status})`;
+}
+
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(url, init);
+  } catch (error) {
+    throw new ApiError(`Cannot reach the backend: ${(error as Error).message}`);
+  }
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    /* non-JSON body; handled below */
+  }
+  if (!response.ok) throw new ApiError(errorMessage(body, response.status));
+  return body as T;
+}
+
+const post = (body: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export const api = {
+  meta: () => request<Meta>("/api/meta"),
+  bars: (selection: DataSelection) =>
+    request<BarsResponse>(
+      `/api/bars?${new URLSearchParams({ ...stringify(selection), provisional: "true" })}`,
+    ),
+  freshness: (symbol: string, asOf: string) =>
+    request<Freshness>(`/api/freshness?${new URLSearchParams({ symbol, as_of: asOf })}`),
+  strategies: () => request<StrategiesResponse>("/api/strategies"),
+  backtest: (body: BacktestRequest) => request<BacktestResponse>("/api/backtest", post(body)),
+  optimize: (body: OptimizeRequest) => request<OptimizeResponse>("/api/optimize", post(body)),
+};
+
+function stringify(selection: DataSelection): Record<string, string> {
+  return {
+    symbol: selection.symbol,
+    interval: selection.interval,
+    source: selection.source,
+    days: String(selection.days),
+  };
+}

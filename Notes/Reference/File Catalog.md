@@ -4,74 +4,76 @@ tags: [reference]
 
 # File Catalog
 
-Up: [[Index]]. Exact hashes for any moment are in `Notes/Manifests/`.
+Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full history is on GitHub.
+
+> **In plain words:** A list of every file in the project and what it's for.
 
 ## Root and config
 
 | File | Purpose |
 |---|---|
-| `run.py` | One-command setup, server and test runner |
-| `pyproject.toml` | Project metadata and pytest settings |
-| `requirements.in` | Direct dependencies, each justified |
-| `requirements.txt` | All 44 packages pinned exactly |
-| `requirements-databento.txt` | Extra pins, used only with a key |
+| `run.py` | One command: set up, build the web interface, serve, or test |
+| `pyproject.toml`, `requirements.in`, `requirements*.txt` | Python settings and exact package pins |
+| `.gitignore`, `.gitattributes`, `.git` (pointer file) | Git settings; database is outside OneDrive (D-029) |
 | [[README]], [[CLAUDE]], [[DECISIONS]] | Project documents |
 | `config/contracts.toml` | Contract specs, sessions, roll rule |
+| `config/execution.toml` | Backtest costs: commission (placeholder), slippage, capital |
 | `config/holidays.toml` | Holiday hours, with sources |
 | `config/observed_rolls.toml` | Yahoo's own roll jumps |
 
-## Application: `src/tradinglab/`
+## Python: `src/tradinglab/`
 
 | File | Purpose |
 |---|---|
-| `settings.py` | Paths; 60-minute staleness limit |
-| `contracts.py` | Loads the three config files |
-| `sessions.py` | Trading day, RTH/ETH, holidays, market-open logic |
-| `freshness.py` | The staleness rule |
-| `quality.py` | Gap report |
-| `data/schema.py` | Canonical bar format and validation |
-| `data/errors.py` | User-facing errors, with HTTP status |
-| `data/adapters/base.py` | Provider interface |
-| `data/adapters/yfinance_adapter.py` | Yahoo continuous and per-contract |
-| `data/adapters/databento_adapter.py` | CME contracts, cost guard, resampling |
-| `data/cache.py` | Parquet store and refresh rules |
-| `data/rolls.py` | Third Friday, roll dates, front-month segments |
-| `data/continuous.py` | Back-adjustment |
-| `data/service.py` | Entry point; provisional bars |
-| `api/app.py` | FastAPI routes and static page |
+| `settings.py`, `contracts.py` | Paths, limits, config loading |
+| `sessions.py`, `freshness.py`, `quality.py` | Sessions and holidays, staleness rule, gap report |
+| `data/schema.py`, `data/errors.py` | Bar format; user-facing errors |
+| `data/adapters/*.py` | Yahoo continuous and per-contract; Databento |
+| `data/cache.py`, `data/service.py` | Parquet cache; entry point with provisional bars |
+| `data/rolls.py`, `data/continuous.py` | Roll calendar, back-adjustment |
+| `backtest/orders.py` | Order, Fill, Trade |
+| `backtest/context.py` | What a strategy may see (read-only, copies only) |
+| `backtest/strategy.py`, `backtest/strategies.py` | Strategy interface; the two examples |
+| `backtest/engine.py` | The event loop and fill rules |
+| `backtest/metrics.py` | Metric formulas |
+| `backtest/lookahead.py` | Truncate-and-mirror look-ahead check |
+| `backtest/evaluation.py` | Train/test split, sweep, walk-forward |
+| `backtest/config.py`, `backtest/report.py` | Cost settings; JSON and CSV output |
+| `api/app.py`, `api/backtest_routes.py` | FastAPI routes; serves the built web interface |
 
-## Web: `web/`
+## Web interface: `frontend/` (React + TypeScript)
 
 | File | Purpose |
 |---|---|
-| `index.html`, `styles.css` | Layout and appearance |
-| `app.js` | Chart, shading plugin, markers, controls, freshness polling |
-| `vendor/` | Lightweight Charts 5.2.1 and its licence |
+| `package.json`, `package-lock.json` | Exact npm pins (45 packages) |
+| `tsconfig.json`, `vite.config.ts`, `index.html` | Build settings |
+| `src/api.ts`, `src/format.ts` | Typed API client; time and number formatting |
+| `src/chart/sessionShade.ts`, `src/chart/markers.ts` | Overnight shading; roll markers |
+| `src/components/*.tsx` | Tabs, chart, badge, forms, metrics, tables |
+| `src/logic.test.ts` | Frontend unit tests |
 
-## Tests: `tests/` (156 tests)
+## Tests: `tests/` (237 tests)
 
 | File | Covers |
 |---|---|
-| `conftest.py` | Fake clock, fake adapter, bar builders |
-| `test_contracts_and_schema.py` | Specs and bar validation |
-| `test_sessions.py` | Session boundaries, DST |
-| `test_holidays.py` | Holiday closes, trade dates, freshness on holidays |
-| `test_freshness.py` | Staleness rule |
-| `test_rolls.py` | Roll calendar against published dates |
-| `test_continuous.py` | No gap at rolls, with a negative control |
-| `test_cache.py` | Partitioning, refresh, limits, failures |
-| `test_adapters.py` | Provider adapters on stand-in clients |
-| `test_api.py` | HTTP behaviour, end to end |
-| `test_improvements.py` | Provisional bars, gap report, contracts source, observed rolls |
+| `conftest.py`, `backtest_helpers.py` | Fakes and builders |
+| `test_contracts_and_schema.py`, `test_sessions.py`, `test_holidays.py`, `test_freshness.py` | Specs, sessions, holidays, staleness |
+| `test_rolls.py`, `test_continuous.py`, `test_cache.py`, `test_adapters.py` | Data layer |
+| `test_api.py`, `test_improvements.py` | Chart API, provisional bars, gap report |
+| `test_engine_fills.py` | Fill rules, slippage, commissions, tick grid |
+| `test_lookahead.py` | Look-ahead guard, with negative controls |
+| `test_metrics.py` | Metrics against hand calculations |
+| `test_strategies_and_evaluation.py` | Example strategies, split, sweep, walk-forward |
+| `test_backtest_api.py` | Backtest API, CSV, reproducibility |
 
 ## Scripts: `scripts/`
 
 | File | Purpose | Needs |
 |---|---|---|
-| `notelog.py` | Timestamped changelog notes | Nothing |
-| `roll_dates.py` | Generates [[Roll Dates]] | Nothing |
-| `smoke_live.py` | Live Yahoo check | Network |
-| `verify_against_provider.py` | Served bars vs direct download | Running app |
+| `notelog.py` | Timestamped changelog notes (requires `--plain`) | Nothing |
+| `run_backtest.py` | Full backtest from the command line | Network |
+| `ui_check.mjs` | 33 browser checks in headless Edge | Running app |
+| `smoke_live.py`, `verify_against_provider.py` | Live Yahoo checks | Network |
 | `find_yahoo_rolls.py` | Finds Yahoo's own rolls | Network |
 | `databento_check.py` | First real Databento test | API key |
-| `ui_check.mjs` | 24 browser checks in headless Edge | Running app, Edge |
+| `roll_dates.py` | Generates [[Roll Dates]] | Nothing |

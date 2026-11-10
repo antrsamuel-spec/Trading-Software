@@ -7,7 +7,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_DIR = PROJECT_ROOT / "config"
 CONFIG_FILE = CONFIG_DIR / "contracts.toml"
-WEB_DIR = PROJECT_ROOT / "web"
+FRONTEND_DIR = PROJECT_ROOT / "frontend"
 
 # Constraint 1: market data older than this, relative to the market, is stale.
 MAX_STALENESS_MINUTES = 60
@@ -30,3 +30,9 @@ def data_home() -> Path:
 
 def cache_root() -> Path:
     return data_home() / "cache"
+
+
+def web_dist_dir() -> Path:
+    """Built React app. run.py builds it outside the vault (D-028)."""
+    override = os.environ.get("TRADING_WEB_DIST")
+    return Path(override) if override else data_home() / "web-dist"
