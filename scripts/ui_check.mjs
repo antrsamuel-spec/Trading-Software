@@ -181,7 +181,7 @@ try {
   await click("bt-run");
   const breakout = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(firstFingerprint)}`, 90000);
   check("breakout with ATR stop runs end to end from the UI", breakout && /Trades\d+/.test(await text("bt-metrics")), await text("bt-status"));
-  check("backtest warns about the placeholder commission", (await text("bt-warnings")).includes("placeholder"), await text("bt-warnings"));
+  check("backtest says the commission is an estimate", (await text("bt-warnings")).includes("high estimate"), await text("bt-warnings"));
   await snap("04-backtest-breakout");
   
   // ---- optimize tab ------------------------------------------------------------------
@@ -265,6 +265,34 @@ try {
   check("optimizer runs the handed-over setup", await until(`document.querySelectorAll("#opt-table tbody tr").length > 0`, 180000),
     `${await js(`document.querySelectorAll("#opt-table tbody tr").length`)} rows`);
   await snap("11-optimize-seeded");
+
+  // ---- Phase 5: order-flow strategies --------------------------------------------------
+  await click("tab-backtest");
+  await click("bt-risk-enabled"); // back to no risk layer
+  await setValue("bt-strategy", "stacked_imbalance");
+  await sleep(400);
+  check("order-flow strategy switches the market to BTC with whole past days",
+    (await js(`document.getElementById("bt-symbol").value`)) === "BTC"
+      && (await js(`[...document.getElementById("bt-symbol").options].map(o => o.value).join(",")`)) === "BTC,ETH"
+      && (await text("bt-step-market")).includes("Whole past days") && !!(await text("bt-orderflow-note")),
+    await js(`[...document.getElementById("bt-symbol").options].map(o => o.value).join(",")`));
+  await setValue("bt-range", "2");
+  const beforeOf = await text("bt-fingerprint");
+  await click("bt-run");
+  const ofRan = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(beforeOf)}`, 300000);
+  check("order-flow backtest runs on exact trade data", ofRan && (await text("bt-warnings")).includes("Order-flow data: exact Binance trade files"),
+    `${await text("bt-status")} | ${(await text("bt-warnings")).slice(0, 120)}`);
+  await click("bt-rerun");
+  await until(`(document.getElementById("bt-repro")?.textContent || "").length > 0`, 120000);
+  check("order-flow re-run repeats exactly", (await text("bt-repro")).startsWith("Identical"), await text("bt-repro"));
+  await snap("13-backtest-orderflow");
+  await click("bt-optimize");
+  await until(`!!document.getElementById("opt-seed-note")`, 10000);
+  await click("opt-run");
+  check("order-flow setup optimizes", await until(`document.querySelectorAll("#opt-table tbody tr").length > 0`, 300000)
+    && (await js(`document.getElementById("opt-strategy").value`)) === "stacked_imbalance",
+    `${await js(`document.querySelectorAll("#opt-table tbody tr").length`)} rows`);
+  await snap("14-optimize-orderflow");
 
   // ---- footprint candles inside the Chart tab ------------------------------------------
   await click("tab-chart");

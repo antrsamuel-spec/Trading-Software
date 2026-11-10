@@ -40,3 +40,6 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-030 Bitcoin chart footer mentioned Yahoo\|F-030]] | ui | Bitcoin chart footer mentioned Yahoo |
 | [[F-031 Footprint hover read old data\|F-031]] | ui | Footprint hover read old data |
 | [[F-032 Footprint cells were too faint to read\|F-032]] | ui | Footprint cells were too faint to read |
+| [[F-033 The look-ahead check had to mirror order flow too\|F-033]] | backtest | The look-ahead check had to mirror order flow too |
+| [[F-034 Re-run ignored the pinned window for order flow\|F-034]] | api | Re-run ignored the pinned window for order flow |
+| [[F-035 The commission warning still said placeholder\|F-035]] | backtest | The commission warning still said placeholder |

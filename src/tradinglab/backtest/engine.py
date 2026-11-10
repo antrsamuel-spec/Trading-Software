@@ -32,7 +32,7 @@ import pandas as pd
 
 from ..contracts import ContractSpec
 from .config import ExecutionConfig
-from .context import BarView, Context
+from .context import ORDERFLOW_COLUMNS, BarView, Context
 from .metrics import Metrics, compute_metrics
 from .orders import BUY, LIMIT, MARKET, SELL, STOP, Fill, Order, Trade
 from .strategy import Strategy
@@ -245,6 +245,9 @@ def run_backtest(bars: pd.DataFrame, strategy: Strategy, spec: ContractSpec, con
         "close": bars["close"].to_numpy(dtype="float64", copy=True),
         "volume": bars["volume"].to_numpy(dtype="float64", copy=True),
     }
+    for name in ORDERFLOW_COLUMNS:
+        if name in bars.columns:
+            arrays[name] = bars[name].to_numpy(dtype="float64", copy=True)
     for array in arrays.values():
         array.flags.writeable = False
     o, h, l, c, times = arrays["open"], arrays["high"], arrays["low"], arrays["close"], arrays["time"]

@@ -11,11 +11,14 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 ## Do soon
 
 - [x] Phase 2 and Phase 3 pull requests merged (owner, 2026-11-10).
-- [ ] **Review and merge the Phase 4 pull request** (branch `phase-4-charts-risk-gamma`), then restart the app.
+- [ ] **Review and merge the Phase 4 pull request** (branch `phase-4-charts-risk-gamma`), then the Phase 5 one (`phase-5-orderflow-strategies`, built on Phase 4, so merge in that order). Then restart the app.
 - [ ] **Restart the app once** (Ctrl+C in its terminal, then `python run.py`). It rebuilds itself in a few minutes.
 - [ ] **Load the "Yahoo contracts" source at least once before 2026-12-18**, so ESZ26 is saved before Yahoo deletes it ([[F-005 Yahoo deletes expired contracts]]).
 
 ## Decisions
+
+- [x] **Phase 5?** Order-flow strategies (owner, 2026-11-10).
+- [ ] **Record gamma snapshots for future backtests?** Optional: a small recorder could save Deribit's snapshot every hour, so gamma levels can be tested in a few months ([[D-060 Gamma levels are not backtested|D-060]]).
 
 - [x] **Start Phase 2?** Yes (owner, 2026-11-10).
 - [x] **React + TypeScript?** Yes (owner, 2026-11-10). See [[D-028 React frontend built outside the vault|D-028]].

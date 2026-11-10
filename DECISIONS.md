@@ -59,3 +59,8 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-053 Gamma model and its assumptions\|D-053]] | Gamma model and its assumptions | The common public method; dealer positioning is not observable, so the sign is an assumption and is stated as one | Active |
 | [[D-054 Engine 1.2.0 - risk settings are part of the fingerprint\|D-054]] | Engine 1.2.0 - risk settings are part of the fingerprint | Reproducibility: the same code must mean the same result | Active |
 | [[D-055 Commission estimate raised to $3.50 per side\|D-055]] | Commission estimate $3.50 per side | Owner asked for a higher, conservative estimate | Active |
+| [[D-056 Strategies can read order-flow columns\|D-056]] | Strategies can read order-flow columns | Owner chose order-flow strategies as Phase 5 | Active |
+| [[D-057 Order-flow backtests use whole past days, at most 14\|D-057]] | Order-flow backtests use whole past days, at most 14 | Exact data only, so results are repeatable | Active |
+| [[D-058 Stacked imbalance definition\|D-058]] | Stacked imbalance definition | A fixed definition computed once per bar keeps features independent of strategy settings and makes results comparable | Active |
+| [[D-059 Three example order-flow strategies\|D-059]] | Three example order-flow strategies | Each tests one classic order-flow idea in a few lines so it can be read and checked | Active |
+| [[D-060 Gamma levels are not backtested\|D-060]] | Gamma levels are not backtested | A backtest on data that didn't exist at the time would be look-ahead by construction | Active |

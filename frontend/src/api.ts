@@ -174,6 +174,7 @@ export interface StrategyInfo {
   label: string;
   description: string;
   parameters: ParamInfo[];
+  needs_orderflow?: boolean;
 }
 
 export interface ExecutionSettings {

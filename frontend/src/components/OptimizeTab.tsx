@@ -13,7 +13,7 @@ import {
   type StrategiesResponse,
 } from "../api";
 import { formatIso, money, parseNumberList, percent, ratio, type Zone } from "../format";
-import { costFields, gridAround, standardCosts, type Costs, type Setup } from "../setup";
+import { costFields, gridAround, orderflowSelection, standardCosts, type Costs, type Setup } from "../setup";
 import { DataSelector } from "./DataSelector";
 import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { StrategyPicker } from "./StrategyForm";
@@ -33,6 +33,9 @@ interface Props {
 function defaultGrid(name: string): Record<string, string> {
   if (name === "sma_crossover") return { fast: "5, 10, 20", slow: "30, 50", quantity: "1" };
   if (name === "breakout_atr") return { lookback: "10, 20, 40", atr_period: "14", atr_multiple: "1.5, 2.5", quantity: "1" };
+  if (name === "stacked_imbalance") return { stack: "2, 3, 4", hold_bars: "4, 8", quantity: "1" };
+  if (name === "delta_divergence") return { lookback: "10, 20, 40", hold_bars: "4, 8", quantity: "1" };
+  if (name === "delta_momentum") return { lookback: "6, 12", threshold: "0.05, 0.1, 0.2", hold_bars: "4, 8", quantity: "1" };
   return {};
 }
 
@@ -136,12 +139,15 @@ export function OptimizeTab({ meta, strategies, zone, seed }: Props) {
           onSelect={(name) => {
             setStrategyName(name);
             setGrid(defaultGrid(name));
+            if (strategies.strategies.find((s) => s.name === name)?.needs_orderflow) {
+              setSelection((s) => orderflowSelection(meta, s));
+            }
             setResult(null);
             setSeededFrom(null);
           }}
         />
         <div className="param-row">
-          <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="opt" />
+          <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="opt" orderflow={!!strategy.needs_orderflow} />
         </div>
       </Step>
 

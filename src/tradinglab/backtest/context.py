@@ -60,16 +60,33 @@ class SeriesView:
         return self._data[: self._length].copy()
 
 
-class BarView:
-    """Bars 0..current. Columns: time (UTC ns), open, high, low, close, volume."""
+BASE_COLUMNS = ("time", "open", "high", "low", "close", "volume")
+# Present only in order-flow backtests (see orderflow/features.py).
+ORDERFLOW_COLUMNS = ("buy_volume", "sell_volume", "delta", "cum_delta", "poc", "buy_stack", "sell_stack")
 
-    __slots__ = ("time", "open", "high", "low", "close", "volume")
+
+class BarView:
+    """Bars 0..current. Columns: time (UTC ns), open, high, low, close, volume, and in
+    order-flow backtests also buy_volume, sell_volume, delta, cum_delta, poc, buy_stack, sell_stack."""
+
+    __slots__ = BASE_COLUMNS + ORDERFLOW_COLUMNS + ("has_orderflow",)
 
     def __init__(self, arrays: dict[str, np.ndarray], length: int):
-        for name in self.__slots__:
+        for name in BASE_COLUMNS + ORDERFLOW_COLUMNS:
+            if name not in arrays:
+                if name in BASE_COLUMNS:
+                    raise ValueError(f"BarView needs column {name}")
+                continue
             if arrays[name].flags.writeable:
                 raise ValueError("BarView requires read-only arrays")
             object.__setattr__(self, name, SeriesView(arrays[name], length))
+        object.__setattr__(self, "has_orderflow", all(name in arrays for name in ORDERFLOW_COLUMNS))
+
+    def __getattr__(self, name: str):
+        if name in ORDERFLOW_COLUMNS:
+            raise AttributeError(f"'{name}' is order-flow data, available only for symbols with trade data "
+                                 "(BTC, ETH) in an order-flow backtest")
+        raise AttributeError(name)
 
     def __setattr__(self, name: str, value: Any) -> None:
         raise AttributeError("BarView is read-only")

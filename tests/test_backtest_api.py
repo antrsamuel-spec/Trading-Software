@@ -39,7 +39,7 @@ def body(**overrides):
 def test_strategies_endpoint(client):
     data = client.get("/api/strategies").json()
     names = {s["name"] for s in data["strategies"]}
-    assert names == {"sma_crossover", "breakout_atr"}
+    assert names == {"sma_crossover", "breakout_atr", "stacked_imbalance", "delta_divergence", "delta_momentum"}
     assert data["commission_is_placeholder"] is True
     assert data["execution_defaults"]["slippage_ticks"] == 1
 
@@ -54,7 +54,7 @@ def test_both_strategies_run_end_to_end(client, strategy, params):
     assert len(data["equity"]) == data["data_window"]["bars"]
     assert len(data["drawdown"]) == len(data["equity"])
     assert data["assumptions"] and data["fingerprint"]
-    assert any("placeholder" in w for w in data["warnings"])
+    assert any("high estimate" in w for w in data["warnings"])
 
 
 def test_same_window_twice_gives_identical_results(client):

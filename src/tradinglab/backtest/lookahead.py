@@ -35,6 +35,15 @@ def mirror_after(bars: pd.DataFrame, cut: int) -> pd.DataFrame:
     out.iloc[later, out.columns.get_loc("close")] = pivot - bars["close"].iloc[later]
     out.iloc[later, out.columns.get_loc("high")] = pivot - bars["low"].iloc[later]
     out.iloc[later, out.columns.get_loc("low")] = pivot - bars["high"].iloc[later]
+    if "delta" in bars.columns:
+        # Order flow is mirrored too: buyers become sellers from the cut on (F-033).
+        for a, b in (("buy_volume", "sell_volume"), ("buy_stack", "sell_stack")):
+            out.iloc[later, out.columns.get_loc(a)] = bars[b].iloc[later].to_numpy()
+            out.iloc[later, out.columns.get_loc(b)] = bars[a].iloc[later].to_numpy()
+        out.iloc[later, out.columns.get_loc("delta")] = -bars["delta"].iloc[later]
+        cum_pivot = 2.0 * bars["cum_delta"].iloc[cut - 1]
+        out.iloc[later, out.columns.get_loc("cum_delta")] = cum_pivot - bars["cum_delta"].iloc[later]
+        out.iloc[later, out.columns.get_loc("poc")] = pivot - bars["poc"].iloc[later]
     return out
 
 
