@@ -9,6 +9,8 @@ tags: [finding]
 
 Index: [[Findings]]
 
+> **In plain words:** Yahoo's default ES series jumps 67.5 points on 14 Sept 2026 just from switching contracts.
+
 **What:** ES=F matches ESZ26 exactly from the 15:00 UTC bar on Monday 2026-09-14 (09:00 CT). The bar before differs by 67.5 points. NQ=F switched at the same bar with a 294-point jump. That is 17 hours after CME's roll moment (Sunday 17:00 CT).
 
 **Why it matters:** The default chart and any backtest on ES=F contain a fake 67.5-point move. It is now marked on the chart.

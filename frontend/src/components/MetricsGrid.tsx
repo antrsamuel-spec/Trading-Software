@@ -1,0 +1,29 @@
+import type { Metrics } from "../api";
+import { money, percent, ratio } from "../format";
+
+export const METRIC_ROWS: { key: keyof Metrics; label: string; show: (m: Metrics) => string; help: string }[] = [
+  { key: "net_pnl", label: "Net P&L", show: (m) => money(m.net_pnl), help: "After commission and slippage" },
+  { key: "trades", label: "Trades", show: (m) => String(m.trades), help: "Closed round trips" },
+  { key: "win_rate", label: "Win rate", show: (m) => (m.win_rate === null ? "n/a" : percent(m.win_rate * 100)), help: "Share of trades with net P&L > 0" },
+  { key: "average_win", label: "Average win", show: (m) => money(m.average_win), help: "Mean net P&L of winners" },
+  { key: "average_loss", label: "Average loss", show: (m) => money(m.average_loss), help: "Mean net P&L of the rest (≤ 0)" },
+  { key: "profit_factor", label: "Profit factor", show: (m) => (m.profit_factor === null ? "n/a (no losers)" : ratio(m.profit_factor)), help: "Sum of wins / sum of losses" },
+  { key: "max_drawdown", label: "Max drawdown", show: (m) => `${money(m.max_drawdown)} (${percent(m.max_drawdown_pct)})`, help: "Largest fall from a previous equity peak" },
+  { key: "sharpe", label: "Sharpe ratio", show: (m) => ratio(m.sharpe), help: "Daily returns, annualized with √252, risk-free 0" },
+  { key: "time_in_market_pct", label: "Time in market", show: (m) => percent(m.time_in_market_pct), help: "Share of bars with a position open" },
+  { key: "total_commission", label: "Commission paid", show: (m) => money(m.total_commission), help: "All fills" },
+  { key: "total_slippage", label: "Slippage cost", show: (m) => money(m.total_slippage), help: "Ticks of slippage × tick value" },
+];
+
+export function MetricsGrid({ metrics, id }: { metrics: Metrics; id: string }) {
+  return (
+    <dl id={id} className="metrics">
+      {METRIC_ROWS.map((row) => (
+        <div key={row.key} className="metric" title={row.help}>
+          <dt>{row.label}</dt>
+          <dd className={row.key === "net_pnl" ? (metrics.net_pnl >= 0 ? "up" : "down") : ""}>{row.show(metrics)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

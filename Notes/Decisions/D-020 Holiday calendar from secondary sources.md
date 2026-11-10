@@ -9,6 +9,8 @@ tags: [decision]
 
 Index: [[DECISIONS]] · Decided 2026-11-09 · Supersedes the holidays part of [[D-009 Session definitions; holidays not modelled|D-009]]
 
+> **In plain words:** Holiday trading hours are built in, so the program knows when the market is shut for a holiday.
+
 **Decision:** Model CME equity holiday hours from `config/holidays.toml`, covering 2026-01-01 to 2027-12-24. Each row lists the sites that agree on it.
 
 **Why:** Without it, Thanksgiving (2026-11-26) would show a false stale warning for five hours, and false alarms teach you to ignore the badge.

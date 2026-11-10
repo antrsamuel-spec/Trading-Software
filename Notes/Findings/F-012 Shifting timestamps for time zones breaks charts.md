@@ -9,6 +9,8 @@ tags: [finding]
 
 Index: [[Findings]]
 
+> **In plain words:** Shifting times for display would create duplicate times when clocks go back in autumn.
+
 **What:** Shifting chart timestamps to show local time creates duplicate times in the hour repeated when daylight saving ends, and the chart requires strictly increasing times.
 
 **Why it matters:** Keep data in UTC and convert only in the label formatters.

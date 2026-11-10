@@ -23,6 +23,7 @@ Usage (stdin is the free-text body):
     python scripts/notelog.py --title "Add cache" --area data \
         --why "Re-requests must not hit the provider" \
         --verified "pytest tests/test_cache.py: 12 passed" \
+        --plain "Prices are now saved on this computer, so asking twice doesn't download twice." \
         --links "D-005 Cache format,F-001 Yahoo newest row is provisional" <<'EOF'
     What was done.
     EOF
@@ -173,6 +174,7 @@ def main() -> int:
     parser.add_argument("--area", help="e.g. data, api, ui, docs, tooling, research, verification")
     parser.add_argument("--why")
     parser.add_argument("--verified", help="What was run or checked, or 'not verified: <reason>'")
+    parser.add_argument("--plain", help="The change explained for anyone with basic computer knowledge (required)")
     parser.add_argument("--links", default="", help="Comma-separated note names to link, e.g. 'D-005 Cache format'")
     parser.add_argument("--rebuild-only", action="store_true", help="Only regenerate day notes and Timeline")
     args = parser.parse_args()
@@ -180,7 +182,7 @@ def main() -> int:
     if args.rebuild_only:
         rebuild_indexes()
         return 0
-    missing = [name for name in ("title", "area", "why", "verified") if not getattr(args, name)]
+    missing = [name for name in ("title", "area", "why", "verified", "plain") if not getattr(args, name)]
     if missing:
         parser.error("required: " + ", ".join(f"--{name}" for name in missing))
 
@@ -210,6 +212,7 @@ def main() -> int:
         "---", f"id: {entry_id}", f"utc: {now_utc.isoformat()}", f"local: {now_utc.astimezone().isoformat()}",
         f"area: {args.area}", f'title: "{title}"', f"files_changed: {count}", "tags: [changelog]", "---", "",
         f"# {args.title}", "", f"Day: [[{day}]] · ID: `{entry_id}`", "",
+        f"> **In plain words:** {args.plain}", "",
         f"- **Why:** {args.why}", f"- **Verified:** {args.verified}",
     ]
     if diff_file:

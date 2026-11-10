@@ -9,6 +9,8 @@ tags: [finding]
 
 Index: [[Findings]]
 
+> **In plain words:** A file-reading shortcut silently dropped saved information; fixed by reading in two steps.
+
 **What:** `pyarrow.parquet.read_table(path, schema=...)` returns a table without the file's custom metadata.
 
 **Why it matters:** Every cached day failed to reload (8 failing tests). Read first, take the metadata, then cast to the schema.

@@ -1,0 +1,162 @@
+"""Backtest and optimisation endpoints."""
+from __future__ import annotations
+
+from collections import OrderedDict
+from datetime import datetime, timedelta, timezone
+from typing import Literal
+
+import pandas as pd
+from fastapi import APIRouter, Request
+from fastapi.responses import PlainTextResponse
+from pydantic import BaseModel, Field
+
+from ..backtest.config import COMMISSION_IS_PLACEHOLDER, ExecutionConfig, load_execution_config
+from ..backtest.engine import BacktestResult, run_backtest
+from ..backtest.evaluation import OVERFIT_WARNING, parameter_sweep, walk_forward
+from ..backtest.report import result_to_dict, sweep_to_dict, trades_to_csv, walk_forward_to_dict
+from ..backtest.strategies import STRATEGIES, make_strategy
+from ..contracts import get_contract
+from ..data.errors import InvalidRequest, NotFound
+from ..data.schema import interval_delta
+from ..data.service import DEFAULT_SOURCE, MarketDataService
+from ..freshness import assess
+from ..quality import gap_report
+
+STORED_RESULTS = 20
+
+
+class BacktestRequest(BaseModel):
+    symbol: str = "ES"
+    interval: str = "5m"
+    source: str = DEFAULT_SOURCE
+    days: int | None = Field(default=None, ge=1, le=1000)
+    start: datetime | None = None
+    end: datetime | None = None
+    strategy: str = "sma_crossover"
+    params: dict[str, float] = Field(default_factory=dict)
+    commission: float | None = None
+    slippage_ticks: float | None = None
+    initial_capital: float | None = None
+
+
+class OptimizeRequest(BacktestRequest):
+    mode: Literal["split", "walk_forward"] = "split"
+    grid: dict[str, list[float]] = Field(default_factory=dict)
+    train_fraction: float = 0.7
+    folds: int = 4
+    rank_by: Literal["net_pnl", "sharpe", "profit_factor"] = "net_pnl"
+
+
+def _utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+def _config(base: ExecutionConfig, request: BacktestRequest) -> ExecutionConfig:
+    try:
+        return base.with_overrides(commission_per_contract_per_side=request.commission,
+                                   slippage_ticks=request.slippage_ticks, initial_capital=request.initial_capital)
+    except ValueError as exc:
+        raise InvalidRequest(str(exc)) from None
+
+
+def _load(svc: MarketDataService, request: BacktestRequest, default_days: int):
+    interval_delta(request.interval)
+    spec = get_contract(svc.contracts, request.symbol)
+    now = svc.clock()
+    if request.start is not None and request.end is not None:
+        start, end = _utc(request.start), _utc(request.end)
+    else:
+        end = now
+        start = now - timedelta(days=request.days or default_days)
+    if start >= end:
+        raise InvalidRequest("start must be before end")
+    data = svc.get_bars(request.symbol, request.interval, request.source, start, end)
+    bars = data.bars[(data.bars.index >= pd.Timestamp(start)) & (data.bars.index < pd.Timestamp(end))]
+    return spec, data, bars
+
+
+def _warnings(data, bars: pd.DataFrame, spec, interval: str) -> list[str]:
+    warnings = list(data.warnings)
+    for roll in data.observed_rolls:
+        if bars.index[0] <= pd.Timestamp(roll.first_bar_utc) <= bars.index[-1]:
+            warnings.append(
+                f"This data contains Yahoo's own roll {roll.from_contract} to {roll.to_contract} at "
+                f"{roll.first_bar_utc.isoformat()}: a ~{roll.approx_gap_points}-point jump that is NOT a real "
+                "move. Results around it are distorted; use the 'Yahoo contracts' source for adjusted data.")
+    if not data.back_adjusted:
+        warnings.append("Unadjusted continuous data: roll jumps can create fake profits or losses.")
+    quality = gap_report(bars, interval, spec.session)
+    if quality.missing:
+        warnings.append(f"{quality.missing} expected bars are missing from this data ({quality.present_pct}% present).")
+    if COMMISSION_IS_PLACEHOLDER:
+        warnings.append("The default commission is a placeholder. Set your broker's real figure.")
+    return warnings
+
+
+def build_router(default_days: dict[str, int]) -> APIRouter:
+    router = APIRouter()
+
+    @router.get("/api/strategies")
+    def strategies(request: Request) -> dict:
+        config: ExecutionConfig = request.app.state.execution_config
+        return {"strategies": [cls.describe() for cls in STRATEGIES.values()],
+                "execution_defaults": config.to_dict(),
+                "commission_is_placeholder": COMMISSION_IS_PLACEHOLDER}
+
+    @router.post("/api/backtest")
+    def backtest(body: BacktestRequest, request: Request) -> dict:
+        svc: MarketDataService = request.app.state.service
+        config = _config(request.app.state.execution_config, body)
+        spec, data, bars = _load(svc, body, default_days[body.interval])
+        if len(bars) < 2:
+            raise InvalidRequest("Not enough bars in the chosen window to run a backtest.")
+        try:
+            result = run_backtest(bars, make_strategy(body.strategy, body.params), spec, config)
+        except ValueError as exc:
+            raise InvalidRequest(str(exc)) from None
+        store: OrderedDict[str, BacktestResult] = request.app.state.results
+        store[result.fingerprint] = result
+        store.move_to_end(result.fingerprint)
+        while len(store) > STORED_RESULTS:
+            store.popitem(last=False)
+        delta = interval_delta(body.interval)
+        payload = result_to_dict(result)
+        payload.update({
+            "interval": body.interval,
+            "source": body.source,
+            "data_window": {"start": bars.index[0].isoformat(), "end": (bars.index[-1] + delta).isoformat(),
+                            "bars": len(bars)},
+            "freshness": assess((bars.index[-1] + delta).to_pydatetime(), svc.clock(), spec.session).to_dict(),
+            "warnings": _warnings(data, bars, spec, body.interval),
+        })
+        return payload
+
+    @router.get("/api/backtest/{fingerprint}/trades.csv")
+    def trades_csv(fingerprint: str, request: Request) -> PlainTextResponse:
+        result = request.app.state.results.get(fingerprint)
+        if result is None:
+            raise NotFound("That backtest is no longer in memory (only the last 20 are kept). Run it again.")
+        filename = f"trades_{result.symbol}_{result.strategy}_{fingerprint[:8]}.csv"
+        return PlainTextResponse(trades_to_csv(result.trades), media_type="text/csv",
+                                 headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+    @router.post("/api/optimize")
+    def optimize(body: OptimizeRequest, request: Request) -> dict:
+        svc: MarketDataService = request.app.state.service
+        config = _config(request.app.state.execution_config, body)
+        spec, data, bars = _load(svc, body, default_days[body.interval])
+        grid = {name: values for name, values in body.grid.items() if values}
+        try:
+            if body.mode == "split":
+                rows, cut = parameter_sweep(bars, body.strategy, grid, spec, config, body.train_fraction, body.rank_by)
+                payload = sweep_to_dict(rows, bars, cut, body.rank_by, OVERFIT_WARNING)
+            else:
+                folds = walk_forward(bars, body.strategy, grid, spec, config, body.folds, body.rank_by)
+                payload = walk_forward_to_dict(folds, bars, body.rank_by, OVERFIT_WARNING)
+        except ValueError as exc:
+            raise InvalidRequest(str(exc)) from None
+        payload["warnings"] = _warnings(data, bars, spec, body.interval)
+        payload["strategy"] = body.strategy
+        return payload
+
+    return router

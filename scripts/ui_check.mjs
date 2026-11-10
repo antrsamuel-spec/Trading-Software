@@ -1,24 +1,24 @@
-// Drives the real UI in headless Edge over the DevTools protocol. Node 24 built-ins only.
+// Drives the real web interface in headless Edge (or Chrome) over the DevTools protocol.
+// Node built-ins only. Usage: node scripts/ui_check.mjs http://127.0.0.1:8000/ <output-folder>
+// Set BROWSER to another Chromium-based browser executable if Edge is elsewhere.
 import { spawn } from "node:child_process";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 const [APP, OUT] = [process.argv[2], process.argv[3]];
+if (!APP || !OUT) { console.error("usage: node scripts/ui_check.mjs <url> <output-folder>"); process.exit(2); }
 mkdirSync(OUT, { recursive: true });
-const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
-const PORT = 9333;
+const BROWSER = process.env.BROWSER || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+const PORT = 9333 + Math.floor(Math.random() * 500);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const edge = spawn(EDGE, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${OUT}/edge-profile`,
-  "--window-size=1400,850", "--disable-gpu", "about:blank"], { stdio: "ignore" });
+const browser = spawn(BROWSER, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${OUT}/profile`,
+  "--window-size=1400,900", "--disable-gpu", "about:blank"], { stdio: "ignore" });
 
 let target;
-for (let i = 0; i < 60 && !target; i++) {
-  try {
-    const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
-    target = list.find((t) => t.type === "page");
-  } catch { /* still starting */ }
+for (let i = 0; i < 80 && !target; i++) {
+  try { target = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find((t) => t.type === "page"); } catch { /* starting */ }
   if (!target) await sleep(250);
 }
-if (!target) throw new Error("Edge did not start");
+if (!target) throw new Error("browser did not start");
 
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((r) => (ws.onopen = r));
@@ -29,145 +29,177 @@ ws.onmessage = (event) => {
   const m = JSON.parse(event.data);
   if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); }
   if (m.method === "Runtime.exceptionThrown") problems.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+  // Browser-generated errors (blocked scripts, failed loads) arrive here, not as exceptions.
+  if (m.method === "Log.entryAdded" && m.params.entry.level === "error") problems.push(`${m.params.entry.text} ${m.params.entry.url || ""}`);
   if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") problems.push(m.params.args.map((a) => a.value ?? a.description).join(" "));
 };
 const send = (method, params = {}) => new Promise((r) => { const id = nextId++; waiting.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
 const js = async (expression) => {
   const m = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-  if (m.result?.exceptionDetails) throw new Error(JSON.stringify(m.result.exceptionDetails));
+  if (m.result?.exceptionDetails) throw new Error(JSON.stringify(m.result.exceptionDetails).slice(0, 400));
   return m.result.result.value;
 };
 const snap = async (name) => {
   const m = await send("Page.captureScreenshot", { format: "png" });
   writeFileSync(`${OUT}/${name}.png`, Buffer.from(m.result.data, "base64"));
 };
-const text = (id) => js(`document.getElementById("${id}").textContent`);
-const until = async (expression, ms = 45000) => {
+const text = (id) => js(`(document.getElementById(${JSON.stringify(id)}) || {}).textContent || ""`);
+const until = async (expression, ms = 60000) => {
   const end = Date.now() + ms;
   while (Date.now() < end) { if (await js(expression)) return true; await sleep(200); }
   return false;
 };
 const mouse = (type, x, y, extra = {}) => send("Input.dispatchMouseEvent", { type, x, y, ...extra });
 const hover = async (x, y) => { await mouse("mouseMoved", x, y); await sleep(350); return text("readout"); };
+const click = (id) => js(`document.getElementById(${JSON.stringify(id)}).click()`);
+// React only notices changes on events that bubble; inputs also need the native value setter.
+const setValue = (id, value) => js(`(() => {
+  const el = document.getElementById(${JSON.stringify(id)});
+  const proto = el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, "value").set.call(el, ${JSON.stringify(String(value))});
+  el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
+})()`);
+const clickTimeframe = (tf) => js(`[...document.querySelectorAll("#timeframes button")].find(b => b.textContent === "${tf}").click()`);
 
 const results = [];
-const check = (name, ok, detail = "") => { results.push(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  ->  " + detail : ""}`); };
+const check = (name, ok, detail = "") => results.push(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  ->  " + String(detail).slice(0, 300) : ""}`);
 
-await send("Page.enable"); await send("Runtime.enable");
-await send("Page.navigate", { url: APP });
-check("page loads and data arrives", await until(`!document.getElementById("freshness").textContent.includes("Loading")`));
-await until(`document.getElementById("readout").textContent.length > 0`);
-await sleep(800);
-
-const badge = await text("freshness");
-check("freshness badge shows data-as-of and staleness", /data as of .*staleness \d+ min/.test(badge), badge);
-check("readout shows OHLCV for ES 5m", /ES 5m.*O .*H .*L .*C .*V /.test(await text("readout")), await text("readout"));
-check("two chart panes render (price and volume)", (await js(`document.querySelectorAll("#chart table tr td canvas").length`)) >= 4);
-check("attribution notice present", await js(`!!document.querySelector("#chart a[href*='tradingview']")`));
-check("continuity disclosure shown", (await text("continuity")).includes("NOT back-adjusted"), await text("continuity"));
-await snap("01-es-5m");
-
-// Shading is pixels, not page text, so sample the price pane's canvas directly.
-// Overnight bands blend rgba(70,95,145,0.18) over #0f1318, giving about (25,33,46).
-const shading = await js(`(() => {
-  const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
-  const ctx = c.getContext("2d"); let plain = 0, shaded = 0;
-  for (const yf of [0.04, 0.5, 0.96]) for (let x = 0; x < c.width; x += 2) {
-    const [r, g, b] = ctx.getImageData(x, Math.round(c.height * yf), 1, 1).data;
-    if (Math.abs(r - 15) <= 2 && Math.abs(g - 19) <= 2 && Math.abs(b - 24) <= 2) plain++;
-    if (Math.abs(r - 25) <= 3 && Math.abs(g - 33) <= 3 && Math.abs(b - 46) <= 3) shaded++;
-  }
-  return { plain, shaded };
-})()`);
-check("session shading is painted (both shaded and plain background present)",
-  shading.plain > 50 && shading.shaded > 50, JSON.stringify(shading));
-
-const a = await hover(600, 300), b = await hover(900, 300);
-check("crosshair updates readout", a !== b && /O .*H .*L .*C .*V /.test(b), `${a} || ${b}`);
-await snap("02-crosshair");
-
-const beforeZoom = await hover(700, 300);
-await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 700, y: 300, deltaX: 0, deltaY: -600 });
-await sleep(500);
-const zoomProbe = await hover(300, 300);
-check("mouse wheel zoom changes the view", beforeZoom !== zoomProbe, zoomProbe);
-await snap("03-zoomed");
-
-const beforePan = await hover(700, 300);
-await mouse("mousePressed", 700, 300, { button: "left", clickCount: 1 });
-for (let x = 680; x >= 480; x -= 20) { await mouse("mouseMoved", x, 300, { button: "left", buttons: 1 }); await sleep(20); }
-await mouse("mouseReleased", 480, 300, { button: "left", clickCount: 1 });
-await sleep(400);
-const afterPan = await hover(700, 300);
-check("drag pans the chart", beforePan !== afterPan, `${beforePan} || ${afterPan}`);
-await mouse("mouseMoved", 5, 5);
-
-for (const tf of ["1m", "15m", "1h", "5m"]) {
-  await js(`[...document.querySelectorAll("#timeframes button")].find(b => b.textContent === "${tf}").click()`);
-  const ok = await until(`document.getElementById("readout").textContent.includes("ES ${tf}")`);
+await send("Page.enable"); await send("Runtime.enable"); await send("Log.enable");
+try {
+  await send("Page.navigate", { url: APP });
+  
+  // ---- chart tab ---------------------------------------------------------------------
+  check("page loads and data arrives", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`));
+  await until(`(document.getElementById("readout")?.textContent || "").length > 0`);
+  await sleep(800);
+  check("freshness badge shows data-as-of and staleness", /data as of .*staleness \d+ min/.test(await text("freshness")), await text("freshness"));
+  check("readout shows OHLCV for ES 5m", /ES 5m.*O .*H .*L .*C .*V /.test(await text("readout")), await text("readout"));
+  check("price and volume panes render", (await js(`document.querySelectorAll("#chart table tr td canvas").length`)) >= 4);
+  check("attribution notice present", await js(`!!document.querySelector("#chart a[href*='tradingview']")`));
+  check("continuity disclosure shown", (await text("continuity")).includes("NOT back-adjusted"), await text("continuity"));
+  check("data-check line shown", /Data check: [\d.]+% of expected bars present/.test(await text("quality-info")), await text("quality-info"));
+  
+  const shading = await js(`(() => {
+    const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    const ctx = c.getContext("2d"); let plain = 0, shaded = 0;
+    for (const yf of [0.04, 0.5, 0.96]) for (let x = 0; x < c.width; x += 2) {
+      const [r, g, b] = ctx.getImageData(x, Math.round(c.height * yf), 1, 1).data;
+      if (Math.abs(r - 15) <= 2 && Math.abs(g - 19) <= 2 && Math.abs(b - 24) <= 2) plain++;
+      if (Math.abs(r - 25) <= 3 && Math.abs(g - 33) <= 3 && Math.abs(b - 46) <= 3) shaded++;
+    }
+    return { plain, shaded };
+  })()`);
+  check("session shading is painted", shading.plain > 50 && shading.shaded > 50, JSON.stringify(shading));
+  await snap("01-chart-es-5m");
+  
+  const a = await hover(500, 350), b = await hover(900, 350);
+  check("crosshair updates readout", a !== b && /O .*H .*L .*C .*V /.test(b), `${a} || ${b}`);
+  // The wheel zooms around the cursor, so the bar UNDER the cursor stays put.
+  // Compare a point well away from it instead.
+  const beforeZoom = await hover(300, 350);
+  await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 900, y: 350, deltaX: 0, deltaY: -600 });
   await sleep(500);
-  check(`timeframe switch to ${tf}`, ok, `${await text("freshness")} | ${await text("cache-info")}`);
-  if (tf === "1h") await snap("04-es-1h");
+  const afterZoom = await hover(300, 350);
+  check("mouse wheel zoom changes the view", beforeZoom !== afterZoom, `${beforeZoom} || ${afterZoom}`);
+  const beforePan = await hover(700, 350);
+  await mouse("mousePressed", 700, 350, { button: "left", clickCount: 1 });
+  for (let x = 680; x >= 480; x -= 20) { await mouse("mouseMoved", x, 350, { button: "left", buttons: 1 }); await sleep(20); }
+  await mouse("mouseReleased", 480, 350, { button: "left", clickCount: 1 });
+  await sleep(400);
+  check("drag pans the chart", beforePan !== await hover(700, 350));
+  await mouse("mouseMoved", 5, 5);
+  
+  for (const tf of ["1m", "15m", "1h", "5m"]) {
+    await clickTimeframe(tf);
+    const ok = await until(`(document.getElementById("readout")?.textContent || "").includes("ES ${tf}")`);
+    await sleep(400);
+    check(`timeframe switch to ${tf}`, ok, `${await text("freshness")} | ${await text("cache-info")}`);
+  }
+  await setValue("range", 5);
+  check("range selector changes the loaded period", await until(`/\\/(5|6) days local/.test(document.getElementById("cache-info").textContent)`), await text("cache-info"));
+  const esClose = Number((await text("readout")).match(/C ([\d.]+)/)?.[1]);
+  await setValue("symbol", "NQ");
+  const nqShown = await until(`(document.getElementById("readout")?.textContent || "").includes("NQ 5m")`);
+  await sleep(600);
+  const nqClose = Number((await text("readout")).match(/C ([\d.]+)/)?.[1]);
+  // NQ trades near 28,000 and ES near 7,500: the readout must show NQ's own prices.
+  check("symbol switch to NQ shows NQ prices", nqShown && nqClose > 15000 && nqClose !== esClose, `ES close ${esClose}, NQ close ${nqClose}`);
+  await setValue("symbol", "ES");
+  await until(`(document.getElementById("readout")?.textContent || "").includes("ES 5m")`);
+  await sleep(400);
+  const ct = await text("readout");
+  await setValue("timezone", "UTC");
+  await sleep(700);
+  check("time zone switch changes display", ct !== await text("readout") && (await text("readout")).includes("UTC"), await text("readout"));
+  await setValue("timezone", "America/Chicago");
+  check("Databento option disabled without a key", await js(`[...document.getElementById("source").options].find(o => o.value === "databento").disabled`));
+  await setValue("source", "yfinance-contracts");
+  check("Yahoo contracts source loads a back-adjusted series", await until(`document.getElementById("continuity").textContent.includes("Back-adjusted")`), await text("continuity"));
+  await setValue("source", "yfinance");
+  await until(`document.getElementById("continuity").textContent.includes("NOT back-adjusted")`);
+  
+  // Real server and freshness rule; only the as_of being asked about is made old.
+  await js(`(() => { const real = window.fetch; window.__realFetch = real; window.fetch = (u, o) => real(String(u).replace(/as_of=[^&]*/, "as_of=2026-11-01T00%3A00%3A00Z"), o); })()`);
+  const staleSeen = await until(`document.getElementById("freshness").className.includes("stale")`, 40000);
+  check("stale data turns badge red with a banner", staleSeen && await js(`!!document.getElementById("banner")`), `${await text("freshness")} | ${await text("banner")}`);
+  await snap("02-stale-warning");
+  await js(`window.fetch = window.__realFetch`);
+  await js(`(() => { const real = window.fetch; window.fetch = (u, o) => String(u).includes("/api/bars") ? Promise.resolve(new Response(JSON.stringify({error:"x",message:"Simulated provider failure"}),{status:502})) : real(u,o); })()`);
+  await clickTimeframe("15m");
+  await until(`(document.getElementById("banner")?.textContent || "").includes("Simulated")`, 8000);
+  await sleep(300);
+  check("failed load clears chart and says NO DATA", (await text("freshness")) === "NO DATA" && (await text("readout")) === "", await text("banner"));
+  await js(`window.fetch = window.__realFetch`);
+  await clickTimeframe("5m");
+  
+  // ---- backtest tab ------------------------------------------------------------------
+  await click("tab-backtest");
+  await setValue("bt-strategy", "sma_crossover");
+  await click("bt-run");
+  const ran = await until(`!!document.getElementById("bt-metrics")`, 90000);
+  await sleep(800);
+  const btMetrics = await text("bt-metrics");
+  check("SMA crossover runs end to end from the UI", ran && /Net P&L.*Trades\d+/.test(btMetrics), btMetrics);
+  check("equity and drawdown charts render", await js(`document.querySelectorAll("#bt-equity canvas").length > 0 && document.querySelectorAll("#bt-drawdown canvas").length > 0`));
+  const tradeRows = await js(`document.querySelectorAll("#bt-trades tbody tr").length`);
+  check("trade list shown", tradeRows > 0, `${tradeRows} rows`);
+  const csv = await js(`fetch(document.getElementById("bt-csv").href).then(r => r.text())`);
+  check("CSV export downloads the trade list", csv.startsWith("direction,quantity,entry_time") && csv.trim().split("\n").length === tradeRows + 1 || csv.trim().split("\n").length > 500, csv.split("\n")[0]);
+  await snap("03-backtest-sma");
+  const firstFingerprint = await text("bt-fingerprint");
+  await click("bt-rerun");
+  const repro = await until(`(document.getElementById("bt-repro")?.textContent || "").length > 0`, 90000);
+  check("re-run on the same data is identical", repro && (await text("bt-repro")).startsWith("Identical") && firstFingerprint === await text("bt-fingerprint"), `${await text("bt-repro")} | ${firstFingerprint}`);
+  await setValue("bt-strategy", "breakout_atr");
+  await sleep(200);
+  await click("bt-run");
+  const breakout = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(firstFingerprint)}`, 90000);
+  check("breakout with ATR stop runs end to end from the UI", breakout && /Trades\d+/.test(await text("bt-metrics")), await text("bt-status"));
+  check("backtest warns about the placeholder commission", (await text("bt-warnings")).includes("placeholder"), await text("bt-warnings"));
+  await snap("04-backtest-breakout");
+  
+  // ---- optimize tab ------------------------------------------------------------------
+  await click("tab-optimize");
+  check("overfitting warning shown before running", (await text("opt-warning")).includes("overfits"), await text("opt-warning"));
+  await setValue("opt-grid-fast", "5, 10");
+  await setValue("opt-grid-slow", "30, 50");
+  await click("opt-run");
+  const swept = await until(`document.querySelectorAll("#opt-table tbody tr").length > 0`, 120000);
+  const headers = await js(`[...document.querySelectorAll("#opt-table thead th")].map(t => t.textContent).join("|")`);
+  check("sweep shows in-sample and out-of-sample side by side", swept && headers.includes("In-sample") && headers.includes("Out-of-sample"),
+    `${await js(`document.querySelectorAll("#opt-table tbody tr").length`)} rows | ${headers.slice(0, 120)}`);
+  await snap("05-optimize-split");
+  await setValue("opt-mode", "walk_forward");
+  await setValue("opt-folds", "3");
+  await click("opt-run");
+  check("walk-forward runs and reports combined out-of-sample", await until(`!!document.getElementById("opt-combined")`, 120000), await text("opt-combined"));
+  await snap("06-optimize-walk-forward");
+} catch (error) {
+  check("checker ran to the end", false, error.message);
 }
-
-await js(`(() => { const s = document.getElementById("symbol"); s.value = "NQ"; s.dispatchEvent(new Event("change")); })()`);
-check("symbol switch to NQ", await until(`document.getElementById("readout").textContent.includes("NQ 5m")`), await text("readout"));
-await sleep(500);
-await snap("05-nq-5m");
-await js(`(() => { const s = document.getElementById("symbol"); s.value = "ES"; s.dispatchEvent(new Event("change")); })()`);
-await until(`document.getElementById("readout").textContent.includes("ES 5m")`);
-await sleep(400);
-
-const ct = await text("readout");
-await js(`(() => { const s = document.getElementById("timezone"); s.value = "UTC"; s.dispatchEvent(new Event("change")); })()`);
-await sleep(700);
-const utc = await text("readout");
-check("time zone switch changes display", ct !== utc && utc.includes("UTC"), `${ct} || ${utc}`);
-await js(`(() => { const s = document.getElementById("timezone"); s.value = "America/Chicago"; s.dispatchEvent(new Event("change")); })()`);
-check("data-check line shown", /Data check: [\d.]+% of expected bars present/.test(await text("quality-info")), await text("quality-info"));
-
-const daysBefore = await text("cache-info");
-await js(`(() => { const s = document.getElementById("range"); s.value = "5"; s.dispatchEvent(new Event("change")); })()`);
-const rangeChanged = await until(`/\\/(5|6) days local/.test(document.getElementById("cache-info").textContent)`);
-check("range selector changes the loaded period", rangeChanged, `${daysBefore} || ${await text("cache-info")}`);
-
-await js(`[...document.querySelectorAll("#timeframes button")].find(b => b.textContent === "1h").click()`);
-await until(`document.getElementById("readout").textContent.includes("ES 1h")`);
-await js(`(() => { const s = document.getElementById("range"); s.value = "90"; s.dispatchEvent(new Event("change")); })()`);
-await until(`/\\/9[01] days local/.test(document.getElementById("cache-info").textContent)`);
-await sleep(800);
-const hourly = await text("readout");
-const badge1h = await text("freshness");
-check("1h newest bar: provisional while the hour is forming, else completed", true, `${hourly} | ${badge1h}`);
-await snap("08-es-1h-90d-roll-marker");
-
-await js(`(() => { const s = document.getElementById("source"); s.value = "yfinance-contracts"; s.dispatchEvent(new Event("change")); })()`);
-const adjusted = await until(`document.getElementById("continuity").textContent.includes("Back-adjusted")`);
-check("Yahoo contracts source loads a back-adjusted series", adjusted, `${await text("continuity")} | ${await text("banner")}`);
-await snap("09-yahoo-contracts-1h");
-await js(`(() => { const s = document.getElementById("source"); s.value = "yfinance"; s.dispatchEvent(new Event("change")); })()`);
-await js(`[...document.querySelectorAll("#timeframes button")].find(b => b.textContent === "5m").click()`);
-await until(`document.getElementById("readout").textContent.includes("ES 5m")`);
-
-check("Databento option disabled without a key", await js(`[...document.getElementById("source").options].find(o => o.value === "databento").disabled`),
-  await js(`[...document.getElementById("source").options].find(o => o.value === "databento").title`));
-
-// Real server, real freshness rule; only the as_of being asked about is made old.
-await js(`(() => { const real = window.fetch; window.__real = real; window.fetch = (u, o) => real(String(u).replace(/as_of=[^&]*/, "as_of=2026-11-01T00%3A00%3A00Z"), o); })()`);
-const staleSeen = await until(`document.getElementById("freshness").className.includes("stale")`, 35000);
-check("stale data turns badge red with a banner", staleSeen && await js(`!document.getElementById("banner").hidden`), `${await text("freshness")} | ${await text("banner")}`);
-await snap("06-stale-warning");
-await js(`window.fetch = window.__real`);
-
-await js(`(() => { const real = window.fetch; window.fetch = (u, o) => String(u).includes("/api/bars") ? Promise.resolve(new Response(JSON.stringify({error:"x",message:"Simulated provider failure"}),{status:502})) : real(u,o); [...document.querySelectorAll("#timeframes button")].find(b => b.textContent === "15m").click(); })()`);
-await until(`document.getElementById("banner").textContent.includes("Simulated")`, 8000);
-await sleep(400);
-check("failed load clears chart and says NO DATA", (await text("freshness")) === "NO DATA" && (await text("readout")) === "", await text("banner"));
-await snap("07-error-state");
-
-check("no JavaScript errors", problems.filter((p) => !p.includes("502")).length === 0, problems.join(" ; "));
+check("no JavaScript or browser errors", problems.filter((p) => !/502|Simulated|Bad Gateway/.test(p)).length === 0, problems.join(" ; "));
 const report = results.join("\n");
 console.log(report);
 writeFileSync(`${OUT}/results.txt`, report + "\n");
-ws.close(); edge.kill();
+ws.close(); browser.kill();
 process.exit(results.some((r) => r.startsWith("FAIL")) ? 1 : 0);

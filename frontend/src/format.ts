@@ -1,0 +1,73 @@
+// Display formatting. Data stays in UTC; only these functions convert (D-012).
+
+export type Zone = "America/Chicago" | "America/New_York" | "UTC" | "local";
+
+export const ZONES: { value: Zone; label: string }[] = [
+  { value: "America/Chicago", label: "Chicago (CT)" },
+  { value: "America/New_York", label: "New York (ET)" },
+  { value: "UTC", label: "UTC" },
+  { value: "local", label: "Browser local" },
+];
+
+function zoneOption(zone: Zone): string | undefined {
+  return zone === "local" ? undefined : zone;
+}
+
+function part(seconds: number, zone: Zone, options: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: zoneOption(zone), hourCycle: "h23", ...options }).format(
+    new Date(seconds * 1000),
+  );
+}
+
+/** "2026-11-09 15:05 CST" in the chosen zone. */
+export function formatFull(seconds: number, zone: Zone): string {
+  const date = part(seconds, zone, { year: "numeric", month: "2-digit", day: "2-digit" });
+  const clock = part(seconds, zone, { hour: "2-digit", minute: "2-digit" });
+  const name =
+    new Intl.DateTimeFormat("en-US", { timeZone: zoneOption(zone), timeZoneName: "short" })
+      .formatToParts(new Date(seconds * 1000))
+      .find((p) => p.type === "timeZoneName")?.value ?? "";
+  return `${date} ${clock} ${name}`.trim();
+}
+
+export function formatIso(iso: string, zone: Zone): string {
+  return formatFull(Date.parse(iso) / 1000, zone);
+}
+
+/** Tick label for the time axis. tickType follows lightweight-charts' TickMarkType (0 year .. 4 seconds). */
+export function formatTick(seconds: number, tickType: number, zone: Zone): string {
+  if (tickType === 0) return part(seconds, zone, { year: "numeric" });
+  if (tickType === 1) return part(seconds, zone, { month: "short" });
+  if (tickType === 2) return part(seconds, zone, { month: "short", day: "numeric" });
+  return part(seconds, zone, { hour: "2-digit", minute: "2-digit" });
+}
+
+export function pricePrecision(tick: number): number {
+  const text = String(tick);
+  return text.includes(".") ? (text.split(".")[1]?.length ?? 0) : 0;
+}
+
+export function money(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "n/a";
+  const sign = value < 0 ? "-" : "";
+  return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export function percent(value: number | null | undefined, digits = 1): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "n/a";
+  return `${value.toFixed(digits)}%`;
+}
+
+export function ratio(value: number | null | undefined, digits = 2): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "n/a";
+  return value.toFixed(digits);
+}
+
+/** "3, 5, 8" -> [3, 5, 8]. Throws with a readable message on anything else. */
+export function parseNumberList(text: string): number[] {
+  const parts = text.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
+  const values = parts.map(Number);
+  const bad = parts.filter((_, i) => !Number.isFinite(values[i]));
+  if (bad.length) throw new Error(`Not a number: ${bad.join(", ")}`);
+  return values;
+}

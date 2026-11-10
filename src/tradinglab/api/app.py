@@ -4,14 +4,19 @@ Timestamps in responses are UTC. `time` fields are Unix seconds at the bar OPEN.
 """
 from __future__ import annotations
 
+import mimetypes
+from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pandas as pd
 from fastapi import FastAPI, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .. import __version__
+from ..backtest.config import load_execution_config
+from .backtest_routes import build_router
 from ..contracts import get_contract, load_contracts, load_observed_rolls
 from ..data.adapters.databento_adapter import DatabentoAdapter
 from ..data.adapters.yfinance_adapter import YFinanceAdapter, YFinanceContractAdapter
@@ -22,7 +27,20 @@ from ..data.service import DEFAULT_SOURCE, MarketDataService
 from ..freshness import assess
 from ..quality import gap_report
 from ..sessions import classify_bars
-from ..settings import MAX_STALENESS_MINUTES, WEB_DIR, cache_root
+from ..settings import MAX_STALENESS_MINUTES, cache_root, web_dist_dir
+
+FRONTEND_MISSING_PAGE = """<!doctype html><meta charset="utf-8"><title>Frontend not built</title>
+<body style="font-family:system-ui;background:#0f1318;color:#dfe5ec;padding:2rem">
+<h1>The web interface has not been built</h1>
+<p>The API is running, but the React interface needs Node.js 20.19+ or 22.12+ to build.</p>
+<p>Install Node.js from nodejs.org, then stop this server and run <code>python run.py</code> again.</p>
+</body>"""
+
+# Windows can map .js to text/plain in the registry, and browsers refuse to run
+# a module script served as text/plain: the page stays blank (F-017).
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/javascript", ".mjs")
+mimetypes.add_type("text/css", ".css")
 
 DEFAULT_LOOKBACK_DAYS = {"1m": 5, "5m": 20, "15m": 45, "1h": 180}
 # Offered in the UI. Yahoo's limits cap each list (D-011).
@@ -59,9 +77,12 @@ def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False) -> list[d
     ]
 
 
-def create_app(service: MarketDataService | None = None) -> FastAPI:
+def create_app(service: MarketDataService | None = None, web_dir: Path | None = None) -> FastAPI:
     app = FastAPI(title="Trading Research Platform", version=__version__)
     app.state.service = service or build_default_service()
+    app.state.execution_config = load_execution_config()
+    app.state.results = OrderedDict()
+    app.include_router(build_router(DEFAULT_LOOKBACK_DAYS))
 
     @app.exception_handler(DataError)
     async def handle_data_error(_: Request, exc: DataError) -> JSONResponse:
@@ -127,5 +148,11 @@ def create_app(service: MarketDataService | None = None) -> FastAPI:
             as_of = as_of.replace(tzinfo=timezone.utc)
         return assess(as_of, svc.clock(), spec.session).to_dict()
 
-    app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
+    dist = web_dir or web_dist_dir()
+    if (dist / "index.html").exists():
+        app.mount("/", StaticFiles(directory=dist, html=True), name="web")
+    else:
+        @app.get("/", response_class=HTMLResponse)
+        def frontend_missing() -> str:
+            return FRONTEND_MISSING_PAGE
     return app

@@ -9,6 +9,8 @@ tags: [finding]
 
 Index: [[Findings]]
 
+> **In plain words:** The exchange changed its rule for when traders switch contracts; the current one is used.
+
 **What:** CME's published roll date for equity index futures is the Monday before the expiry month's third Friday (2026: Mar 16, Jun 15, Sep 14, Dec 14). The older "8 days before expiry" Thursday rule still appears in many guides. A DTN notice records a change effective 2022-06-12.
 
 **Why it matters:** Using the old rule would roll on the wrong day. Rolls before mid-2022 may have followed a different rule.
