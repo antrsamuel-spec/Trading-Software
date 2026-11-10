@@ -34,7 +34,8 @@ class BacktestRequest(BaseModel):
     end: datetime | None = None
     strategy: str = "sma_crossover"
     params: dict[str, float] = Field(default_factory=dict)
-    commission: float | None = None
+    commission: float | None = None        # dollars per contract per side (CME)
+    commission_rate: float | None = None   # fraction of the fill's value per side (crypto)
     slippage_ticks: float | None = None
     initial_capital: float | None = None
 
@@ -54,6 +55,7 @@ def _utc(value: datetime) -> datetime:
 def _config(base: ExecutionConfig, request: BacktestRequest) -> ExecutionConfig:
     try:
         return base.with_overrides(commission_per_contract_per_side=request.commission,
+                                   commission_rate_per_side=request.commission_rate,
                                    slippage_ticks=request.slippage_ticks, initial_capital=request.initial_capital)
     except ValueError as exc:
         raise InvalidRequest(str(exc)) from None

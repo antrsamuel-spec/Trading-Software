@@ -162,6 +162,14 @@ th.oos { background: #1b3326; }
 .assumptions summary { cursor: pointer; color: var(--muted); }
 .combined { font-weight: 600; }
 
+.footprint-wrap { overflow: auto; max-height: 70vh; border: 1px solid var(--border); border-radius: 6px; margin: 8px 0; }
+table.footprint { width: auto; font-size: 11px; }
+table.footprint th, table.footprint td { padding: 2px 6px; text-align: center; border-right: 1px solid #1d232c; }
+table.footprint .price-col { position: sticky; left: 0; background: var(--panel); text-align: right; z-index: 2; }
+table.footprint thead th { z-index: 3; }
+table.footprint td.poc { outline: 2px solid #f0b429; outline-offset: -2px; }
+table.footprint tfoot td, table.footprint tfoot th { background: var(--panel); font-weight: 600; }
+
 @media (max-width: 720px) {
   .badge { margin-left: 0; width: 100%; }
   .readout { font-size: 11px; white-space: normal; right: 60px; }

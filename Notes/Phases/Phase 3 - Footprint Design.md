@@ -1,58 +1,48 @@
 ---
-tags: [phase, design]
+tags: [phase]
 phase: 3
-status: designed-not-implemented
+status: complete-awaiting-review
 ---
 
-# Phase 3: Footprint Design
+# Phase 3: Footprint (order flow)
 
-Up: [[Index]]. **Design only.** Implementation waits until Phases 1 and 2 pass.
+Up: [[Index]] · Evidence: [[2026-11-10 S4 Verification]] · Plain version: [[PE-14 Order flow and footprints]]
 
-## Why bars are not enough
+> **In plain words:** The footprint shows, inside each price bar, how much was bought by aggressive buyers and sold by aggressive sellers at every price step. It's built from every individual trade, for Bitcoin and Ethereum, whose trade history is free.
 
-A footprint needs each individual trade's price, size and aggressor side. OHLCV bars discard all three. Yahoo offers no trade data, so Databento's `trades` schema is the likely source.
+## Requirements from the brief
 
-## Trade adapter
-
-```python
-class TradeAdapter(ABC):
-    name: str
-    def ensure_ready(self) -> None: ...   # raises "trade data not configured"
-    def fetch_trades(self, contract, start, end) -> pd.DataFrame: ...
-```
-
-Canonical trades, indexed by UTC event time:
-
-| Column | Type | Meaning |
+| Requirement | Result | How it was checked |
 |---|---|---|
-| `price` | float64 | Trade price |
-| `size` | int64 | Contracts |
-| `side` | category | `buy`, `sell` or `unknown` (aggressor) |
+| Trade-data adapter interface | Done: `TradeAdapter` in `orderflow/trades.py` | Unit tests with stand-in sources |
+| Only used if a source is configured; else "trade data not configured" | Done: CME symbols return that message | Unit test, API test, browser check |
+| Per bar: bid volume, ask volume, delta per price level, POC, cumulative delta | Done: [[D-044 Footprint definitions\|D-044]] | Hand-calculated tests |
+| Verification script comparing footprint totals with bar volume | Done: `scripts/verify_footprint.py` | Real data, below |
 
-With no source configured, the API returns error code `trade_data_not_configured` and the page shows "Trade data not configured", with no estimated values.
+## Real-data verification
 
-## Calculation
+Footprints were compared with Binance's own 5-minute bars on a full day (2026-11-08):
 
-For each bar `[open, open + interval)` and price level:
+| Coin | Trades | Bars | Bars matching exactly |
+|---|---|---|---|
+| BTC | 1,811,143 | 288 | 288 |
+| ETH | 2,915,042 | 288 | 288 |
 
-- **Ask volume** = contracts bought by aggressors
-- **Bid volume** = contracts sold by aggressors
-- **Unclassified volume** = contracts with unknown aggressor
-- **Delta** = ask volume − bid volume
-- **Point of control** = the level with the largest total volume. Ties go to the level nearest the bar's midpoint, then the lower price, so the result is deterministic.
-- **Cumulative delta** = running sum of bar delta, reset at each trading day.
+The comparison covered total volume, aggressive-buy volume, trade count, open, high, low and close, with no rounding tolerance. Live windows differ slightly at bar edges and are labelled approximate ([[F-025 Merged trades don't match bars - per-fill files do|F-025]]).
 
-Unknown-side trades are kept in their own column. Dropping them would break the volume check below, and guessing a side would invent information.
+## Also added for crypto
 
-## Verification script
+- BTC and ETH charts and backtests from Binance ([[D-039 Crypto order flow from Binance's free data|D-039]]).
+- 24/7 sessions ([[D-040 24-7 session model|D-040]]), decimal volume ([[D-041 Volume stored as a decimal|D-041]]), percentage fees ([[D-042 Percentage commission for crypto|D-042]]).
 
-`scripts/verify_footprint.py` will, for every bar, compare the footprint's total (ask + bid + unclassified) with the bar's volume and report each mismatch with its timestamp and size.
+## Not verified
 
-Both sides must come from the same provider and contract. Yahoo volume is not comparable with Databento trades.
+- CME footprints: no trade data source (by design).
+- Binance's fee for your account tier: 0.05% is a placeholder.
+- Behaviour when Binance is blocked in a country (HTTP 451): there is a message for it, but it was never seen live.
 
-## To confirm when implementing
+## Limits
 
-- Exact meaning of Databento's `side` field, from its current documentation.
-- Treatment of spread-leg trades and cancelled or corrected prints.
-- Whether trade data cost fits the cost guard ([[DECISIONS]] D-015). Trade data is far larger than bars.
-- Storage: one Parquet file per contract and day, as for bars.
+- Live footprints cover at most the last 30 minutes ([[F-024 Binance's live trade feed is slow|F-024]]).
+- At most 96 bars are drawn at once.
+- Order flow on crypto is not the same market as ES order flow.

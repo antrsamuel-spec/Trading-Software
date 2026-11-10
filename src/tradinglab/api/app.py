@@ -18,8 +18,11 @@ from .. import __version__
 from ..backtest.config import load_execution_config
 from .backtest_routes import build_router
 from ..contracts import get_contract, load_contracts, load_observed_rolls
+from ..data.adapters.binance_adapter import BinanceBarAdapter
 from ..data.adapters.databento_adapter import DatabentoAdapter
 from ..data.adapters.yfinance_adapter import YFinanceAdapter, YFinanceContractAdapter
+from ..orderflow.trades import BinanceTradeAdapter, TradeService
+from .footprint_routes import build_footprint_router
 from ..data.cache import BarCache
 from ..data.errors import DataError
 from ..data.schema import INTERVALS, interval_delta
@@ -54,13 +57,27 @@ LOOKBACK_OPTIONS = {
 
 def build_default_service() -> MarketDataService:
     contracts = load_contracts()
-    suffixes = {symbol: spec.yahoo_contract_suffix for symbol, spec in contracts.items()}
+    suffixes = {symbol: spec.yahoo_contract_suffix for symbol, spec in contracts.items() if spec.yahoo_contract_suffix}
     adapters = {
         "yfinance": YFinanceAdapter(),
         "yfinance-contracts": YFinanceContractAdapter(suffixes),
         "databento": DatabentoAdapter(),
+        "binance": BinanceBarAdapter(),
     }
     return MarketDataService(contracts, adapters, BarCache(cache_root()), observed_rolls=load_observed_rolls())
+
+
+def build_default_trade_service() -> TradeService:
+    return TradeService({"binance": BinanceTradeAdapter()}, cache_root() / "trades")
+
+
+def describe_symbol(c) -> dict:
+    return {"symbol": c.symbol, "name": c.name, "exchange": c.exchange, "tick_size": c.tick_size,
+            "tick_value": c.tick_value, "point_value": c.point_value, "sources": list(c.sources),
+            "default_source": c.default_source, "quantity_step": c.quantity_step,
+            "commission_model": c.commission_model, "commission_rate_per_side": c.commission_rate_per_side,
+            "has_trade_data": c.trade_source is not None, "footprint_row_size": c.footprint_row_size,
+            "always_open": c.session.always_open}
 
 
 def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False) -> list[dict]:
@@ -70,19 +87,22 @@ def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False) -> list[d
     seconds = bars.index.asi8 // 1_000_000_000
     return [
         {"time": int(t), "open": float(o), "high": float(h), "low": float(l),
-         "close": float(c), "volume": int(v), "session": str(s), "provisional": provisional}
+         "close": float(c), "volume": float(v), "session": str(s), "provisional": provisional}
         for t, o, h, l, c, v, s in zip(
             seconds, bars["open"], bars["high"], bars["low"], bars["close"], bars["volume"], sessions
         )
     ]
 
 
-def create_app(service: MarketDataService | None = None, web_dir: Path | None = None) -> FastAPI:
+def create_app(service: MarketDataService | None = None, web_dir: Path | None = None,
+               trade_service: TradeService | None = None) -> FastAPI:
     app = FastAPI(title="Trading Research Platform", version=__version__)
     app.state.service = service or build_default_service()
+    app.state.trade_service = trade_service or build_default_trade_service()
     app.state.execution_config = load_execution_config()
     app.state.results = OrderedDict()
     app.include_router(build_router(DEFAULT_LOOKBACK_DAYS))
+    app.include_router(build_footprint_router())
 
     @app.exception_handler(DataError)
     async def handle_data_error(_: Request, exc: DataError) -> JSONResponse:
@@ -96,11 +116,7 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
     def meta() -> dict:
         svc: MarketDataService = app.state.service
         return {
-            "symbols": [
-                {"symbol": c.symbol, "name": c.name, "exchange": c.exchange, "tick_size": c.tick_size,
-                 "tick_value": c.tick_value, "point_value": c.point_value}
-                for c in svc.contracts.values()
-            ],
+            "symbols": [describe_symbol(c) for c in svc.contracts.values()],
             "intervals": list(INTERVALS),
             "sources": svc.describe_sources(),
             "default_source": DEFAULT_SOURCE,

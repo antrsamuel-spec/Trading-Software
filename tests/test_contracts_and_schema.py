@@ -68,7 +68,7 @@ def test_normalize_drops_nan_prices_and_zero_fills_volume():
     out = normalize_bars(bars)
     assert len(out) == 2
     assert out["volume"].iloc[0] == 0
-    assert out["volume"].dtype == "int64"
+    assert out["volume"].dtype == "float64"  # crypto volume is fractional
 
 
 def test_empty_bars_has_canonical_shape():

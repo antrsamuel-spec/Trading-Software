@@ -1,9 +1,9 @@
 # Futures Trading Research Platform
 
-Charting and backtesting for CME equity index futures: a Python backend and a React + TypeScript web interface.
+Charting, backtesting and order-flow footprints for CME equity index futures and crypto perpetuals (BTC, ETH): a Python backend and a React + TypeScript web interface.
 Research and education only. Nothing here is trading advice, and the example strategies make no claim of profitability.
 
-**Status:** Phase 2 (backtesting) complete. Start at [[Index]]; for jargon-free explanations see [[Plain English Index]]; open items are in [[Needs Owner]].
+**Status:** Phase 3 (footprints) complete. Start at [[Index]]; for jargon-free explanations see [[Plain English Index]]; open items are in [[Needs Owner]].
 
 ## Requirements
 
@@ -27,11 +27,14 @@ The first run, and any run after pinned packages change, sets everything up, whi
 | `python run.py --port 8010` | Use another port |
 | `python run.py test` | Python tests, the TypeScript check and the frontend tests |
 
-## The three tabs
+## The four tabs
 
 - **Chart:** candles, volume, overnight shading, freshness badge, roll markers, data check.
-- **Backtest:** run an example strategy with your costs. Shows metrics, equity and drawdown charts, the trade list with CSV download, and a re-run that proves the result repeats.
+- **Backtest:** run an example strategy with your costs (dollars per contract for CME, a percentage for crypto). Shows metrics, equity and drawdown charts, the trade list with CSV download, and a re-run that proves the result repeats.
 - **Optimize:** a parameter sweep with in-sample beside out-of-sample, or walk-forward, always under an overfitting warning.
+- **Footprint:** bid and ask volume per price row, delta, point of control and cumulative delta, for BTC and ETH. A past day is exact; the last 5 to 30 minutes are live and marked approximate. CME symbols show "Trade data not configured".
+
+Check footprints against Binance's own bars: `python scripts/verify_footprint.py --symbol BTC --date 2026-11-08`.
 
 ## Backtest from the command line
 
@@ -52,6 +55,7 @@ All market data must be no more than **60 minutes behind the market**. The badge
 | Yahoo continuous (default) | No; known roll jumps are marked | None |
 | Yahoo contracts | Yes | None; only contracts Yahoo still lists |
 | Databento | Yes | `DATABENTO_API_KEY`; paid, $1 cap per request; not yet tested live |
+| Binance perpetual (BTC, ETH) | Not needed (never expires) | None; free public data, trades included |
 
 Details: [[Data Sources]].
 

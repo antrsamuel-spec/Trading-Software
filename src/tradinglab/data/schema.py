@@ -2,7 +2,7 @@
 
 A bars DataFrame has a tz-aware UTC DatetimeIndex named ``ts`` holding each
 bar's OPEN time, strictly increasing, with columns open/high/low/close (float64)
-and volume (int64).
+and volume (float64; crypto trades in fractions of a coin).
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def interval_delta(interval: str) -> pd.Timedelta:
 def empty_bars() -> pd.DataFrame:
     index = pd.DatetimeIndex([], tz="UTC", name="ts").as_unit("ns")
     frame = pd.DataFrame({c: pd.Series(dtype="float64") for c in PRICE_COLUMNS}, index=index)
-    frame["volume"] = pd.Series(dtype="int64", index=index)
+    frame["volume"] = pd.Series(dtype="float64", index=index)
     return frame
 
 
@@ -70,5 +70,5 @@ def normalize_bars(raw: pd.DataFrame, context: str = "") -> pd.DataFrame:
     if len(frame) != before:
         log.warning("%s: dropped %d invalid bar(s) of %d", context, before - len(frame), before)
 
-    frame["volume"] = np.rint(frame["volume"].fillna(0).astype("float64")).astype("int64")
+    frame["volume"] = frame["volume"].fillna(0).astype("float64")
     return frame[COLUMNS]

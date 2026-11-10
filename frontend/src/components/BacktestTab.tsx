@@ -34,6 +34,12 @@ export function BacktestTab({ meta, strategies, zone }: Props) {
     symbol: "ES", interval: "5m", source: meta.default_source, days: meta.default_lookback_days["5m"] ?? 20,
   });
   const [commission, setCommission] = useState(String(defaults.commission_per_contract_per_side));
+  const symbolInfo = meta.symbols.find((s) => s.symbol === selection.symbol);
+  const percentModel = symbolInfo?.commission_model === "percent";
+  // Crypto fees are a percentage of each fill's value (0.05% = Binance's standard taker rate).
+  const [ratePercent, setRatePercent] = useState(
+    String(((meta.symbols.find((s) => s.commission_model === "percent")?.commission_rate_per_side ?? 0.0005) * 100)),
+  );
   const [slippage, setSlippage] = useState(String(defaults.slippage_ticks));
   const [capital, setCapital] = useState(String(defaults.initial_capital));
   const [result, setResult] = useState<BacktestResponse | null>(null);
@@ -57,7 +63,7 @@ export function BacktestTab({ meta, strategies, zone }: Props) {
         ...selection,
         strategy: strategy.name,
         params: parseParams(strategy, paramText),
-        commission: Number(commission),
+        ...(percentModel ? { commission_rate: Number(ratePercent) / 100 } : { commission: Number(commission) }),
         slippage_ticks: Number(slippage),
         initial_capital: Number(capital),
       };
@@ -122,10 +128,17 @@ export function BacktestTab({ meta, strategies, zone }: Props) {
             <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="bt" />
           </div>
           <div className="param-row">
-            <label title="Per contract, per side. Placeholder until you set your broker's real figure.">
-              Commission $/side
-              <input id="bt-commission" value={commission} onChange={(e) => setCommission(e.target.value)} size={6} />
-            </label>
+            {percentModel ? (
+              <label title="Percentage of each fill's dollar value, charged on entry and on exit. Verify your tier.">
+                Commission %/side
+                <input id="bt-commission-rate" value={ratePercent} onChange={(e) => setRatePercent(e.target.value)} size={6} />
+              </label>
+            ) : (
+              <label title="Per contract, per side. Placeholder until you set your broker's real figure.">
+                Commission $/side
+                <input id="bt-commission" value={commission} onChange={(e) => setCommission(e.target.value)} size={6} />
+              </label>
+            )}
             <label title="Ticks against you on market orders and triggered stops">
               Slippage ticks
               <input id="bt-slippage" value={slippage} onChange={(e) => setSlippage(e.target.value)} size={4} />
@@ -238,6 +251,7 @@ function pinnedTo(result: BacktestResponse): Partial<BacktestRequest> {
     start: result.data_window.start,
     end: result.data_window.end,
     commission: result.config.commission_per_contract_per_side,
+    ...(result.config.commission_rate_per_side !== null ? { commission_rate: result.config.commission_rate_per_side } : {}),
     slippage_ticks: result.config.slippage_ticks,
     initial_capital: result.config.initial_capital,
   };

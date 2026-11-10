@@ -44,7 +44,7 @@ _ARROW_SCHEMA = pa.schema([
     ("high", pa.float64()),
     ("low", pa.float64()),
     ("close", pa.float64()),
-    ("volume", pa.int64()),
+    ("volume", pa.float64()),  # decimal: crypto trades in 0.001 steps
 ])
 
 
@@ -138,7 +138,8 @@ class ParquetBarStore:
         path = self.path(source, symbol, interval, day)
         path.parent.mkdir(parents=True, exist_ok=True)
         meta = json.dumps({"fetched_at": partition.fetched_at.isoformat(), "final": partition.final})
-        table = pa.Table.from_pandas(partition.bars.reset_index(), schema=_ARROW_SCHEMA, preserve_index=False)
+        bars = partition.bars.astype({"volume": "float64"})
+        table = pa.Table.from_pandas(bars.reset_index(), schema=_ARROW_SCHEMA, preserve_index=False)
         table = table.replace_schema_metadata({_META_KEY: meta.encode()})
         temporary = path.with_suffix(f".{uuid.uuid4().hex}.tmp")
         try:
@@ -248,7 +249,7 @@ class BarCache:
                 merged = empty_bars() if existing is None else existing.bars
             else:
                 final = fetched_at >= _day_end(day) + FINALITY_MARGIN and day != truncated_day
-                merged = rows
+                merged = rows.astype({"volume": "float64"})  # same dtype as a re-read from Parquet
                 if existing is not None and not existing.bars.empty:
                     merged = pd.concat([existing.bars, rows])
                     merged = merged[~merged.index.duplicated(keep="last")].sort_index()

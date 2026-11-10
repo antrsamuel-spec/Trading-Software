@@ -30,3 +30,9 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-020 Stops at entry plus or minus ATR produced impossible prices\|F-020]] | backtest | Stops at entry plus or minus ATR produced impossible prices |
 | [[F-021 Vite 8 needs only 45 npm packages\|F-021]] | ui | Vite 8 needs only 45 npm packages |
 | [[F-022 Python on Windows writes Windows line endings\|F-022]] | tooling | Python on Windows writes Windows line endings |
+| [[F-023 Same numbers, different types, different fingerprint\|F-023]] | backtest | Same numbers, different types, different fingerprint |
+| [[F-024 Binance's live trade feed is slow\|F-024]] | data | Binance's live trade feed is slow |
+| [[F-025 Merged trades don't match bars - per-fill files do\|F-025]] | data | Merged trades don't match bars - per-fill files do |
+| [[F-026 A browser check read Bitcoin's close as 5\|F-026]] | verification | A browser check read Bitcoin's close as 5 |
+| [[F-027 Crypto fees are a percentage of value\|F-027]] | backtest | Crypto fees are a percentage of value |
+| [[F-028 No free CME trade data, but free crypto trade data\|F-028]] | data | No free CME trade data, but free crypto trade data |

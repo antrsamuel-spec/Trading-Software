@@ -12,12 +12,12 @@ type DrawTarget = Parameters<IPrimitivePaneRenderer["draw"]>[0];
 
 export const ETH_SHADE = "rgba(70, 95, 145, 0.18)";
 
-/** Runs of consecutive non-RTH bars as [firstIndex, lastIndex] pairs. */
+/** Runs of consecutive overnight or closed bars as [firstIndex, lastIndex]. 24/7 markets are never shaded. */
 export function sessionRuns(bars: readonly { session: string }[]): [number, number][] {
   const runs: [number, number][] = [];
   let start: number | null = null;
   bars.forEach((bar, i) => {
-    const shaded = bar.session !== "rth";
+    const shaded = bar.session === "eth" || bar.session === "closed";
     if (shaded && start === null) start = i;
     if (!shaded && start !== null) {
       runs.push([start, i - 1]);

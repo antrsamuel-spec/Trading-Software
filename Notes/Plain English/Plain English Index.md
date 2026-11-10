@@ -30,10 +30,16 @@ Read them in order the first time; each one is short.
 12. [[PE-12 How we check things work]]
 13. [[PE-13 Where everything is saved]]
 
+## Order flow (Phase 3)
+
+14. [[PE-14 Order flow and footprints]]
+15. [[PE-15 Crypto versus futures]]
+
 ## What happened, session by session
 
 - [[PE-S1 Session 1 story]]: building the chart (9 Nov 2026)
 - [[PE-S2 Session 2 story]]: improving it (9 Nov 2026)
 - [[PE-S3 Session 3 story]]: the backtester, React and GitHub (10 Nov 2026)
+- [[PE-S4 Session 4 story]]: footprints on Bitcoin and Ethereum (10 Nov 2026)
 
 Every technical note also starts with an **In plain words** line: each decision in [[DECISIONS]], each finding in [[Findings]], and each change in the [[Timeline]].

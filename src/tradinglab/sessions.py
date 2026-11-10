@@ -56,6 +56,9 @@ def _session_day(local: datetime, spec: SessionSpec) -> date | None:
 
 
 def is_market_open(ts: datetime, spec: SessionSpec) -> bool:
+    if spec.always_open:
+        _require_utc(ts)
+        return True
     local = _require_utc(ts).astimezone(spec.tz)
     day = _session_day(local, spec)
     if day is None:
@@ -67,7 +70,12 @@ def is_market_open(ts: datetime, spec: SessionSpec) -> bool:
 
 
 def trading_day(ts: datetime, spec: SessionSpec) -> date | None:
-    """CME's trade date for ``ts``, or None if the market is closed then."""
+    """CME's trade date for ``ts``, or None if the market is closed then.
+
+    For 24/7 markets: the calendar day in the session's time zone (UTC for crypto).
+    """
+    if spec.always_open:
+        return _require_utc(ts).astimezone(spec.tz).date()
     if not is_market_open(ts, spec):
         return None
     day = _session_day(_require_utc(ts).astimezone(spec.tz), spec)
@@ -102,8 +110,11 @@ def last_market_moment(now: datetime, spec: SessionSpec) -> datetime:
 
 
 def classify_bars(index: pd.DatetimeIndex, spec: SessionSpec) -> pd.DataFrame:
-    """Return session ('rth', 'eth', 'closed') and trade date for each bar open."""
+    """Return session ('rth', 'eth', 'closed', or 'continuous' for 24/7 markets) and trade date."""
     local = index.tz_convert(spec.timezone)
+    if spec.always_open:
+        days = pd.Series(np.asarray(local.tz_localize(None).normalize(), dtype="datetime64[ns]"), index=index)
+        return pd.DataFrame({"session": np.full(len(index), "continuous"), "trading_day": days}, index=index)
     minutes = np.asarray(local.hour) * 60 + np.asarray(local.minute)
     weekday = np.asarray(local.day_of_week)
 

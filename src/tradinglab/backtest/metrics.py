@@ -8,10 +8,12 @@
   profit factor    sum of winning net P&L / |sum of losing net P&L|; None if no losers
   max drawdown     largest fall of equity from a previous peak, in dollars and as
                    a percentage of that peak
-  Sharpe ratio     mean(daily return) / sample stdev(daily return) * sqrt(252).
-                   Daily = CME trading day, using the last equity of each day,
-                   with the initial capital as the starting point. Risk-free
-                   rate 0. None with fewer than 2 days or zero variation.
+  Sharpe ratio     mean(daily return) / sample stdev(daily return) * sqrt(N).
+                   Daily = the instrument's trading day (CME trade date; UTC
+                   day for 24/7 crypto), using the last equity of each day,
+                   with the initial capital as the starting point. N = 252 for
+                   CME, 365 for crypto. Risk-free rate 0. None with fewer than
+                   2 days or zero variation.
   time in market   share of bars that closed with a position open
 """
 from __future__ import annotations
@@ -26,8 +28,9 @@ from ..contracts import SessionSpec
 from ..sessions import classify_bars
 from .orders import Fill, Trade
 
-SHARPE_ASSUMPTION = ("Sharpe = mean / sample standard deviation of daily returns x sqrt(252); "
-                     "daily = CME trading day; risk-free rate 0.")
+SHARPE_ASSUMPTION = ("Sharpe = mean / sample standard deviation of daily returns x sqrt(N); "
+                     "N = 252 with daily = CME trading day for futures, N = 365 with daily = UTC day "
+                     "for 24/7 crypto; risk-free rate 0.")
 
 
 @dataclass(frozen=True)

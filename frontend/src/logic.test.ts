@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { errorMessage } from "./api";
+import { errorMessage, type FootprintBar } from "./api";
+import { buildGrid, cellColor, compact } from "./footprintGrid";
 import { rollMarkers } from "./chart/markers";
 import { sessionRuns } from "./chart/sessionShade";
 import { formatFull, formatTick, money, parseNumberList, percent, pricePrecision } from "./format";
@@ -75,6 +76,32 @@ describe("roll markers", () => {
     expect(markers).toHaveLength(1);
     expect(markers[0]?.time).toBe(200);
     expect(markers[0]?.text).toContain("NOT a real move");
+  });
+});
+
+describe("footprint grid", () => {
+  const bar = (time: number, poc: number, levels: [number, number, number][]): FootprintBar => ({
+    time, open: 0, high: 0, low: 0, close: 0, volume: 0, bid: 0, ask: 0, unknown: 0, delta: 0,
+    cumulative_delta: 0, poc, trades: 0, complete: true, exact: true,
+    levels: levels.map(([price, bid, ask]) => ({ price, bid, ask, unknown: 0, delta: ask - bid, total: bid + ask })),
+  });
+
+  it("puts bars on one shared price axis, highest first, with gaps where a bar didn't trade", () => {
+    const grid = buildGrid([bar(1, 100, [[110, 0, 1], [100, 2, 1]]), bar(2, 90, [[100, 1, 0], [90, 3, 3]])]);
+    expect(grid.prices).toEqual([110, 100, 90]);
+    expect(grid.cells[0]![1]).toBeNull();
+    expect(grid.cells[1]![0]).toMatchObject({ bid: 2, ask: 1, delta: -1, isPoc: true });
+    expect(grid.maxTotal).toBe(6);
+  });
+
+  it("colours buyers green, sellers red, balance grey", () => {
+    expect(cellColor({ bid: 0, ask: 5, total: 5, delta: 5, isPoc: false }, 5)).toContain("38, 166, 154");
+    expect(cellColor({ bid: 5, ask: 0, total: 5, delta: -5, isPoc: false }, 5)).toContain("239, 83, 80");
+    expect(cellColor({ bid: 5, ask: 5, total: 10, delta: 0, isPoc: false }, 10)).toContain("140, 150, 165");
+  });
+
+  it("formats volumes compactly", () => {
+    expect([compact(0.5), compact(12.34), compact(1234), compact(25_000), compact(0)]).toEqual(["0.5", "12.3", "1.2k", "25k", "0"]);
   });
 });
 

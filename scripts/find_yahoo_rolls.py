@@ -37,7 +37,7 @@ def hourly(ticker: str, start: datetime, end: datetime):
 
 def main() -> int:
     contracts = load_contracts()
-    roots = sys.argv[1:] or list(contracts)
+    roots = sys.argv[1:] or [s for s, spec in contracts.items() if spec.yfinance_symbol and spec.roll]
     now = datetime.now(timezone.utc)
     start = now - timedelta(days=729)
     for root in roots:

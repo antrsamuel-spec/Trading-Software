@@ -64,6 +64,11 @@ class NotFound(DataError):
     code = "not_found"
 
 
+class TradeDataNotConfigured(DataError):
+    http_status = 503
+    code = "trade_data_not_configured"
+
+
 class RollError(DataError):
     http_status = 500
     code = "roll_error"
