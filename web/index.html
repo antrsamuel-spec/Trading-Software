@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Futures Research</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="toolbar">
+    <strong class="brand">Futures Research</strong>
+    <label>Symbol <select id="symbol"></select></label>
+    <div class="timeframes" id="timeframes" role="group" aria-label="Timeframe"></div>
+    <label>Range <select id="range"></select></label>
+    <label>Source <select id="source"></select></label>
+    <label>Time zone
+      <select id="timezone">
+        <option value="America/Chicago">Chicago (CT)</option>
+        <option value="America/New_York">New York (ET)</option>
+        <option value="UTC">UTC</option>
+        <option value="local">Browser local</option>
+      </select>
+    </label>
+    <div id="freshness" class="badge nodata" role="status" aria-live="polite">Loading…</div>
+  </header>
+
+  <div id="banner" class="banner" role="alert" hidden></div>
+
+  <main class="chart-wrap">
+    <div id="readout" class="readout" aria-live="off"></div>
+    <div id="chart" class="chart"></div>
+  </main>
+
+  <footer class="footer">
+    <span class="legend"><i class="swatch rth"></i>RTH 08:30–15:00 CT</span>
+    <span class="legend"><i class="swatch eth"></i>Overnight (ETH)</span>
+    <span class="legend"><i class="swatch provisional"></i>Provisional bar (from completed 5m bars)</span>
+    <span id="continuity"></span>
+    <span id="quality-info" class="muted"></span>
+    <span id="cache-info" class="muted"></span>
+    <span class="muted">Research and education only. Not trading advice.</span>
+  </footer>
+
+  <script src="vendor/lightweight-charts.standalone.production.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

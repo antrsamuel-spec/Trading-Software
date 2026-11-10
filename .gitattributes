@@ -1,0 +1,4 @@
+# Keep line endings exactly as written (LF). Converting them would change
+# file hashes and make scripts/notelog.py report false modifications.
+* text=auto eol=lf
+*.png binary

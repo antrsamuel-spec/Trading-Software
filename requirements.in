@@ -1,0 +1,10 @@
+# Direct dependencies and why each one is here. requirements.txt is the full,
+# exactly pinned set generated from this list; that is the file that gets installed.
+fastapi==0.162.2    # HTTP API (required by the project spec)
+uvicorn==0.54.0     # ASGI server that runs FastAPI
+pandas==3.1.1       # bar manipulation, resampling, timezone conversion
+pyarrow==26.0.1     # Parquet read and write for the cache (required by the project spec)
+yfinance==1.8.0     # free fallback data source (required by the project spec)
+tzdata==2026.6      # Windows has no system timezone database; zoneinfo needs this
+pytest==9.2.0       # test runner
+httpx2==2.16.0      # HTTP client used by Starlette's TestClient for API tests (Starlette 1.10 deprecates httpx)

@@ -1,0 +1,151 @@
+# Exchange holiday hours for CME equity index futures (ES, NQ, YM, RTY), in US/Central.
+#
+# NOT CHECKED AGAINST CME. CME's own holiday page timed out every time it was
+# tried. These rows come from secondary sites that say they copied CME's
+# published hours (see Notes/Reference/Holiday Calendar.md). CME finalizes
+# holiday hours about two weeks ahead, so rows can still change.
+#
+# Fields for each day:
+#   date        calendar date in US/Central
+#   close       "HH:MM" when trading stops that day, or "closed" when the
+#               trading day does not exist (the session the evening before
+#               does not open either)
+#   trade_date  optional: CME books that day's trades to this later date
+#   sources     sites that agree on this row
+#
+# A wrong row can hide a real stale warning, so each row needs a source.
+# Outside covers_from..covers_to, holidays are not modelled and a holiday can
+# show a stale warning.
+
+[calendar.cme_equity_index]
+covers_from = "2026-01-01"
+covers_to = "2027-12-24"
+
+[[calendar.cme_equity_index.day]]
+date = "2026-01-01"
+close = "closed"
+sources = ["helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2026-01-19"
+close = "12:00"
+trade_date = "2026-01-20"
+sources = ["helloweekends", "edgeclear-dates"]
+
+[[calendar.cme_equity_index.day]]
+date = "2026-02-16"
+close = "12:00"
+trade_date = "2026-02-17"
+sources = ["helloweekends", "edgeclear-dates"]
+
+[[calendar.cme_equity_index.day]]
+date = "2026-04-03"
+close = "08:15"
+sources = ["helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2026-05-25"
+close = "12:00"
+trade_date = "2026-05-26"
+sources = ["helloweekends", "edgeclear-dates"]
+
+[[calendar.cme_equity_index.day]]
+date = "2026-06-19"
+close = "12:00"
+trade_date = "2026-06-22"
+sources = ["helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2026-07-03"
+close = "12:00"
+trade_date = "2026-07-06"
+sources = ["helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2026-09-07"
+close = "12:00"
+trade_date = "2026-09-08"
+sources = ["helloweekends", "edgeclear"]
+
+[[calendar.cme_equity_index.day]]
+date = "2026-11-26"
+close = "12:00"
+trade_date = "2026-11-27"
+sources = ["marketframework", "chartwatch", "helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2026-11-27"
+close = "12:15"
+sources = ["marketframework", "chartwatch", "helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2026-12-24"
+close = "12:15"
+sources = ["marketframework", "chartwatch (hedged)"]
+
+[[calendar.cme_equity_index.day]]
+date = "2026-12-25"
+close = "closed"
+sources = ["marketframework", "chartwatch", "helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2027-01-01"
+close = "closed"
+sources = ["marketframework", "chartwatch", "helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2027-01-18"
+close = "12:00"
+trade_date = "2027-01-19"
+sources = ["marketframework", "helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2027-02-15"
+close = "12:00"
+trade_date = "2027-02-16"
+sources = ["marketframework", "helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2027-03-26"
+close = "closed"
+sources = ["marketframework", "helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2027-05-31"
+close = "12:00"
+trade_date = "2027-06-01"
+sources = ["marketframework", "helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2027-06-18"
+close = "12:00"
+trade_date = "2027-06-21"
+sources = ["helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2027-07-05"
+close = "12:00"
+trade_date = "2027-07-06"
+sources = ["marketframework", "helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2027-09-06"
+close = "12:00"
+trade_date = "2027-09-07"
+sources = ["marketframework", "helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2027-11-25"
+close = "12:00"
+trade_date = "2027-11-26"
+sources = ["helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2027-11-26"
+close = "12:15"
+sources = ["helloweekends"]
+
+[[calendar.cme_equity_index.day]]
+date = "2027-12-24"
+close = "closed"
+sources = ["helloweekends"]

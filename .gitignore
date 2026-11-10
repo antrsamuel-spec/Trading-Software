@@ -1,0 +1,10 @@
+# Working state lives outside the vault (D-004); these guard against strays.
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tmp
+node_modules/
+dist/
+.venv/
+# Obsidian's per-device workspace layout, if it ever appears here
+.obsidian/workspace*.json

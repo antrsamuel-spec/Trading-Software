@@ -1,0 +1,20 @@
+# Rolls inside Yahoo's provider-continuous series (ES=F and similar), found by
+# comparing them with Yahoo's individual contracts. Yahoo publishes none of
+# this. Each jump at these bars is an artifact of switching contracts, not a
+# real price move. Re-check with: python scripts/find_yahoo_rolls.py
+
+[[roll]]
+provider_symbol = "ES=F"
+first_bar_utc = "2026-09-14T15:00:00Z"
+from_contract = "ESU26"
+to_contract = "ESZ26"
+approx_gap_points = 67.5
+evidence = "From this hourly bar onward ES=F closes equal ESZ26.CME exactly; on the 14:00 UTC bar before it ES=F was 7601.50 and ESZ26 7669.00. Checked 2026-11-09."
+
+[[roll]]
+provider_symbol = "NQ=F"
+first_bar_utc = "2026-09-14T15:00:00Z"
+from_contract = "NQU26"
+to_contract = "NQZ26"
+approx_gap_points = 294.0
+evidence = "Found by scripts/find_yahoo_rolls.py on 2026-11-09: NQ=F closes equal NQZ26.CME from this bar on; on the bar before, NQZ26 was +294.00 vs NQ=F."

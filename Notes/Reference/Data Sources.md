@@ -1,0 +1,43 @@
+---
+tags: [reference, data]
+---
+
+# Data Sources
+
+Up: [[Index]]. Decisions: [[D-001 Data sources|D-001]], [[D-011 Yahoo limits enforced before requesting|D-011]], [[D-022 Yahoo per-contract source|D-022]].
+
+| Source (menu name) | What it is | Adjusted | Cost |
+|---|---|---|---|
+| `yfinance`: Yahoo continuous | Yahoo's stitched front month (`ES=F`) | No; roll jumps marked where known | Free |
+| `yfinance-contracts`: Yahoo contracts | Live contracts (`ESZ26.CME`), stitched here | Yes | Free |
+| `databento`: Databento | CME contracts (`ESZ6`), stitched here | Yes | Paid; $1 cap per request |
+
+## Yahoo behaviour (measured 2026-11-09, yfinance 1.8.0)
+
+| Behaviour | Observation |
+|---|---|
+| Index | `America/New_York`, microsecond resolution |
+| Newest row | Provisional: [[F-001 Yahoo's newest row is provisional]] |
+| Delay | About 8 to 10 minutes |
+| Over-limit request | Empty, no error: [[F-002 Yahoo over-limit requests return empty]] |
+| Limits | 1m 29 days (≤8 per request); 5m/15m 59; 1h 729 |
+| Expired contracts | Deleted: [[F-005 Yahoo deletes expired contracts]] |
+| Its own rolls | 2026-09-14 15:00 UTC: [[F-006 Yahoo rolled ES=F and NQ=F on 2026-09-14]] |
+| Holes | [[F-007 Yahoo has a 100-minute hole on 2026-11-05]], [[F-011 Yahoo has no bars for the Labor Day 2026 session]] |
+| Hourly alignment | :30 on holiday sessions: [[F-013 Yahoo hourly bars align to half past on holiday sessions]] |
+
+Re-check with `scripts/smoke_live.py` and `scripts/find_yahoo_rolls.py`.
+
+## Databento (GLBX.MDP3), never called for real
+
+Signatures read from `databento` 0.90.0: `Historical(key)`, `timeseries.get_range`, `metadata.get_cost`, `metadata.get_dataset_range`. Interval mapping: 1m uses `ohlcv-1m`; 1h uses `ohlcv-1h`; 5m and 15m are resampled from 1m.
+
+First real use: `python scripts/databento_check.py` (free), then `--fetch` (cents).
+
+## Environment variables
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `DATABENTO_API_KEY` | Enables Databento | unset |
+| `DATABENTO_MAX_COST_USD` | Spending cap per request | 1.00 |
+| `TRADING_HOME` | Cache and environment location | `%LOCALAPPDATA%\TradingSoftware` |

@@ -1,0 +1,11 @@
+[project]
+name = "tradinglab"
+version = "0.1.0"
+description = "Futures trading research platform. Research and education only."
+requires-python = ">=3.11,<3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+# The cache provider would write .pytest_cache into the OneDrive-synced vault.
+addopts = "-p no:cacheprovider"

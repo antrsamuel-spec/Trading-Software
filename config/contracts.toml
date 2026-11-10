@@ -1,0 +1,64 @@
+# Contract, session and roll definitions. Nothing here is hardcoded in Python.
+# Verify against CME's own product pages before relying on any value with money.
+#
+# tick_value is the dollar value of ONE tick. point_value is derived from it:
+#   point_value = tick_value / tick_size   (ES: 12.50 / 0.25 = $50 per point)
+
+# Times are local to `timezone`. A trading day D runs from `open` on the
+# previous calendar day to `close` on D, so Monday's session opens Sunday 17:00.
+[session.cme_equity_index]
+timezone = "America/Chicago"
+open = "17:00"
+close = "16:00"
+rth_open = "08:30"
+rth_close = "15:00"
+
+# Rolls happen at the session open of the trading day this many calendar days
+# before the expiry month's third Friday. 4 = the Monday of expiry week.
+[roll.quarterly_monday]
+months = ["H", "M", "U", "Z"]
+days_before_third_friday = 4
+
+# yfinance_symbol: Yahoo's own continuous series (unadjusted, unknown rolls).
+# yahoo_contract_suffix: Yahoo's suffix for single contracts, e.g. ESZ26.CME.
+# Yahoo deletes contracts soon after expiry, so only live ones are available.
+
+[contract.ES]
+name = "E-mini S&P 500"
+exchange = "CME"
+session = "cme_equity_index"
+roll = "quarterly_monday"
+tick_size = 0.25
+tick_value = 12.50
+yfinance_symbol = "ES=F"
+yahoo_contract_suffix = ".CME"
+
+[contract.NQ]
+name = "E-mini Nasdaq-100"
+exchange = "CME"
+session = "cme_equity_index"
+roll = "quarterly_monday"
+tick_size = 0.25
+tick_value = 5.00
+yfinance_symbol = "NQ=F"
+yahoo_contract_suffix = ".CME"
+
+[contract.YM]
+name = "E-mini Dow ($5)"
+exchange = "CBOT"
+session = "cme_equity_index"
+roll = "quarterly_monday"
+tick_size = 1.0
+tick_value = 5.00
+yfinance_symbol = "YM=F"
+yahoo_contract_suffix = ".CBT"
+
+[contract.RTY]
+name = "E-mini Russell 2000"
+exchange = "CME"
+session = "cme_equity_index"
+roll = "quarterly_monday"
+tick_size = 0.10
+tick_value = 5.00
+yfinance_symbol = "RTY=F"
+yahoo_contract_suffix = ".CME"
