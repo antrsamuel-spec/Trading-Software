@@ -30,6 +30,15 @@ class BarAdapter(ABC):
             return str(exc)
         return None
 
+    # Which ContractSpec attribute holds this provider's continuous symbol.
+    symbol_attribute: str = "yfinance_symbol"
+
+    def provider_symbol(self, spec) -> str:
+        symbol = getattr(spec, self.symbol_attribute, None)
+        if not symbol:
+            raise ValueError(f"{spec.symbol} has no {self.symbol_attribute} in config/contracts.toml")
+        return symbol
+
     def earliest_available(self, interval: str, now: datetime) -> datetime | None:
         """Oldest instant the provider can serve for ``interval``; None if unlimited."""
         return None

@@ -4,6 +4,7 @@ const SOURCE_LABELS: Record<string, string> = {
   yfinance: "Yahoo continuous (unadjusted)",
   "yfinance-contracts": "Yahoo contracts (back-adjusted)",
   databento: "Databento (back-adjusted)",
+  binance: "Binance perpetual (free)",
 };
 
 export function sourceLabel(name: string): string {
@@ -14,6 +15,13 @@ export function sourceLabel(name: string): string {
 export function normalizeDays(meta: Meta, interval: string, days: number): number {
   const options = meta.lookback_options[interval] ?? [];
   return options.includes(days) ? days : (meta.default_lookback_days[interval] ?? options[0] ?? 5);
+}
+
+/** Each instrument has its own data sources; switching symbol picks a valid one. */
+export function sourceFor(meta: Meta, symbol: string, current: string): string {
+  const spec = meta.symbols.find((s) => s.symbol === symbol);
+  if (!spec) return current;
+  return spec.sources.includes(current) ? current : spec.default_source;
 }
 
 interface Props {
@@ -28,12 +36,19 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
   const id = (name: string) => (idPrefix ? `${idPrefix}-${name}` : name);
   const setInterval_ = (interval: string) =>
     onChange({ ...value, interval, days: normalizeDays(meta, interval, value.days) });
+  const allowed = meta.symbols.find((s) => s.symbol === value.symbol)?.sources ?? [];
 
   return (
     <>
       <label>
         Symbol
-        <select id={id("symbol")} value={value.symbol} onChange={(e) => onChange({ ...value, symbol: e.target.value })}>
+        <select
+          id={id("symbol")}
+          value={value.symbol}
+          onChange={(e) =>
+            onChange({ ...value, symbol: e.target.value, source: sourceFor(meta, e.target.value, value.source) })
+          }
+        >
           {meta.symbols.map((s) => (
             <option key={s.symbol} value={s.symbol}>
               {s.symbol} · {s.name}
@@ -83,11 +98,13 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
       <label>
         Source
         <select id={id("source")} value={value.source} onChange={(e) => onChange({ ...value, source: e.target.value })}>
-          {meta.sources.map((s) => (
-            <option key={s.name} value={s.name} disabled={!s.available} title={s.problem ?? ""}>
-              {s.available ? sourceLabel(s.name) : `${sourceLabel(s.name)}: not configured`}
-            </option>
-          ))}
+          {meta.sources
+            .filter((s) => allowed.includes(s.name))
+            .map((s) => (
+              <option key={s.name} value={s.name} disabled={!s.available} title={s.problem ?? ""}>
+                {s.available ? sourceLabel(s.name) : `${sourceLabel(s.name)}: not configured`}
+              </option>
+            ))}
         </select>
       </label>
     </>

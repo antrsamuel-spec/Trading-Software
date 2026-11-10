@@ -38,7 +38,7 @@ def wave_bars(count=600, start=START, minutes=5, seed=7) -> pd.DataFrame:
 
 def config(**overrides) -> ExecutionConfig:
     base = dict(commission_per_contract_per_side=2.5, slippage_ticks=1, initial_capital=100_000.0,
-                close_at_end=False, annualization_days=252)
+                close_at_end=False)
     base.update(overrides)
     return ExecutionConfig(**base)
 

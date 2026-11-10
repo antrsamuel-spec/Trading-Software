@@ -92,19 +92,23 @@ class MarketDataService:
             for name, adapter in self.adapters.items()
         ]
 
-    def _adapter(self, source: str) -> BarAdapter:
+    def _adapter(self, source: str, spec: ContractSpec) -> BarAdapter:
         try:
             adapter = self.adapters[source]
         except KeyError:
             raise UnknownSource(
                 f"Unknown data source '{source}'. Available: {', '.join(self.adapters)}."
             ) from None
+        if source not in spec.sources:
+            raise UnknownSource(
+                f"{spec.symbol} is not available from '{source}'. Use: {', '.join(spec.sources)}."
+            )
         adapter.ensure_ready()
         return adapter
 
     def _series(self, adapter: BarAdapter, spec: ContractSpec, interval: str, start: datetime, end: datetime):
         if adapter.provides_continuous:
-            cached = self.cache.get_bars(adapter, spec.yfinance_symbol, interval, start, end)
+            cached = self.cache.get_bars(adapter, adapter.provider_symbol(spec), interval, start, end)
             return cached.bars, [], list(cached.warnings), cached.stats
         return self._build_continuous(adapter, spec, interval, start, end)
 
@@ -112,7 +116,7 @@ class MarketDataService:
                  include_provisional: bool = False) -> BarsResult:
         spec = get_contract(self.contracts, symbol)
         delta = interval_delta(interval)
-        adapter = self._adapter(source)
+        adapter = self._adapter(source, spec)
 
         bars, rolls, warnings, stats = self._series(adapter, spec, interval, start, end)
         if bars.empty:
@@ -137,7 +141,7 @@ class MarketDataService:
 
         observed = [] if not adapter.provides_continuous else [
             roll for roll in self.observed_rolls
-            if roll.provider_symbol == spec.yfinance_symbol
+            if roll.provider_symbol == adapter.provider_symbol(spec)
             and pd.Timestamp(start) <= pd.Timestamp(roll.first_bar_utc) < pd.Timestamp(end)
         ]
         continuity = CONTINUITY_PROVIDER if adapter.provides_continuous else CONTINUITY_BACK_ADJUSTED

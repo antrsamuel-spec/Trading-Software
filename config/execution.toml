@@ -3,6 +3,8 @@
 [execution]
 # PLACEHOLDER - VERIFY WITH YOUR BROKER. Typical retail all-in cost for one ES
 # contract per side (broker + exchange + regulatory fees) is roughly $2 to $3.
+# Used by instruments with commission_model = "per_contract". Crypto instruments
+# charge a percentage of value instead; see config/contracts.toml.
 commission_per_contract_per_side = 2.50
 
 # Ticks of adverse slippage on every market fill and every triggered stop.
@@ -16,7 +18,6 @@ initial_capital = 100000.0
 # and commission) so that every trade appears in the trade list.
 close_at_end = true
 
-[metrics]
-# Sharpe = mean(daily return) / stdev(daily return) * sqrt(annualization_days).
-# Daily = CME trading day. Risk-free rate is assumed to be 0.
-annualization_days = 252
+# Sharpe = mean(daily return) / stdev(daily return) * sqrt(N), risk-free rate 0.
+# N and "daily" come from the instrument's session in config/contracts.toml:
+# 252 CME trading days, or 365 UTC days for 24/7 crypto.

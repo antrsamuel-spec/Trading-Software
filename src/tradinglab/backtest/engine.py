@@ -37,7 +37,7 @@ from .metrics import Metrics, compute_metrics
 from .orders import BUY, LIMIT, MARKET, SELL, STOP, Fill, Order, Trade
 from .strategy import Strategy
 
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "1.1.0"  # 1.1: percent-of-value commission model, session-based Sharpe
 
 
 @dataclass
@@ -84,10 +84,14 @@ class _Book:
     def __init__(self, spec: ContractSpec, config: ExecutionConfig, times: np.ndarray):
         self.point_value = spec.point_value
         self.tick = spec.tick_size
-        self.commission = config.commission_per_contract_per_side
+        self.percent_model = spec.commission_model == "percent"
+        self.per_contract = config.commission_per_contract_per_side
+        self.rate = (config.commission_rate_per_side if config.commission_rate_per_side is not None
+                     else spec.commission_rate_per_side)
         self.times = times
         self.position = 0
         self.average = 0.0
+        self.entry_commission_per_unit = 0.0  # average commission paid to open each unit held
         self.cash = config.initial_capital
         self.stop: float | None = None
         self.episode_start = 0
@@ -95,13 +99,20 @@ class _Book:
         self.fills: list[Fill] = []
         self.trades: list[Trade] = []
 
+    def commission_for(self, quantity: int, price: float) -> float:
+        """Per contract (CME) or a percentage of the fill's dollar value (crypto)."""
+        if self.percent_model:
+            return quantity * price * self.point_value * self.rate
+        return quantity * self.per_contract
+
     def unrealized(self, price: float) -> float:
         return self.position * (price - self.average) * self.point_value
 
     def fill(self, i: int, side: str, quantity: int, price: float, kind: str, tag: str,
              slippage_points: float = 0.0, stop_distance: float | None = None, reason: str = "") -> None:
         signed = quantity if side == BUY else -quantity
-        commission = quantity * self.commission
+        commission = self.commission_for(quantity, price)
+        per_unit = commission / quantity
         self.cash -= commission
         self.fills.append(Fill(_iso(self.times[i]), i, side, quantity, price, kind, commission,
                                abs(slippage_points) * quantity * self.point_value, tag))
@@ -111,7 +122,8 @@ class _Book:
             closing = min(abs(signed), abs(self.position))
             gross = (price - self.average) * closing * direction * self.point_value
             self.cash += gross
-            trade_commission = 2 * closing * self.commission
+            # Entry-side commission of the units closed, plus this fill's share for them.
+            trade_commission = closing * (self.entry_commission_per_unit + per_unit)
             self.trades.append(Trade(
                 direction="long" if direction > 0 else "short", quantity=closing,
                 entry_time=_iso(self.times[self.episode_start]), entry_price=self.average,
@@ -122,12 +134,14 @@ class _Book:
             self.position -= direction * closing
             remaining = signed + direction * closing
             if self.position == 0:
-                self.average, self.stop = 0.0, None
+                self.average, self.stop, self.entry_commission_per_unit = 0.0, None, 0.0
         if remaining != 0:
             if self.position == 0:
                 self.episode_start, self.episode_tag = i, tag
             total = abs(self.position) + abs(remaining)
             self.average = (self.average * abs(self.position) + price * abs(remaining)) / total
+            self.entry_commission_per_unit = (self.entry_commission_per_unit * abs(self.position)
+                                              + per_unit * abs(remaining)) / total
             self.position += remaining
             if stop_distance is not None:
                 # On the tick grid, rounded away from the entry: the pessimistic side.
@@ -195,7 +209,9 @@ def fingerprint(bars: pd.DataFrame, strategy: Strategy, config: ExecutionConfig,
     digest = hashlib.sha256()
     digest.update(bars.index.asi8.tobytes())
     for column in ("open", "high", "low", "close", "volume"):
-        digest.update(np.ascontiguousarray(bars[column].to_numpy()).tobytes())
+        # Fixed dtype: the same numbers must hash the same whether they came from a
+        # download (maybe int) or the cache (float). Found by a failing test, F-023.
+        digest.update(np.ascontiguousarray(bars[column].to_numpy(dtype="float64")).tobytes())
     digest.update(json.dumps({"engine": ENGINE_VERSION, "strategy": strategy.name, "params": strategy.params,
                               "config": config.to_dict(), "trade_start": trade_start, "symbol": symbol},
                              sort_keys=True).encode())
@@ -221,7 +237,7 @@ def run_backtest(bars: pd.DataFrame, strategy: Strategy, spec: ContractSpec, con
         "high": bars["high"].to_numpy(dtype="float64", copy=True),
         "low": bars["low"].to_numpy(dtype="float64", copy=True),
         "close": bars["close"].to_numpy(dtype="float64", copy=True),
-        "volume": bars["volume"].to_numpy(dtype="int64", copy=True),
+        "volume": bars["volume"].to_numpy(dtype="float64", copy=True),
     }
     for array in arrays.values():
         array.flags.writeable = False
@@ -267,7 +283,7 @@ def run_backtest(bars: pd.DataFrame, strategy: Strategy, spec: ContractSpec, con
     position_series = pd.Series(position[trade_start:], index=index, name="position")
     window_trades = book.trades  # orders before trade_start were discarded, so all trades are in the window
     metrics = compute_metrics(window_trades, book.fills, equity_series, position_series,
-                              config.initial_capital, spec.session, config.annualization_days)
+                              config.initial_capital, spec.session, spec.session.annualization_days)
     return BacktestResult(strategy.name, dict(strategy.params), spec.symbol, config, window_trades, book.fills,
                           equity_series, position_series, decisions, metrics,
                           fingerprint(bars, strategy, config, trade_start, spec.symbol))

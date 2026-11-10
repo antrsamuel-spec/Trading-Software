@@ -29,19 +29,23 @@ class Holiday:
 class SessionSpec:
     name: str
     timezone: str
-    open: time
-    close: time
-    rth_open: time
-    rth_close: time
+    open: time = time(0, 0)
+    close: time = time(0, 0)
+    rth_open: time = time(0, 0)
+    rth_close: time = time(0, 0)
     holidays: dict[date, Holiday] = field(default_factory=dict, hash=False, compare=False)
     calendar_from: date | None = None
     calendar_to: date | None = None
+    always_open: bool = False      # 24/7 markets such as crypto
+    annualization_days: int = 252  # periods per year for the Sharpe ratio
 
     @property
     def tz(self) -> ZoneInfo:
         return ZoneInfo(self.timezone)
 
     def calendar_covers(self, day: date) -> bool:
+        if self.always_open:
+            return True  # nothing to model: the market never closes
         return (self.calendar_from is not None and self.calendar_to is not None
                 and self.calendar_from <= day <= self.calendar_to)
 
@@ -60,15 +64,26 @@ class ContractSpec:
     exchange: str
     tick_size: float
     tick_value: float
-    yfinance_symbol: str
-    yahoo_contract_suffix: str
     session: SessionSpec
-    roll: RollRule
+    sources: tuple[str, ...]
+    roll: RollRule | None = None                 # None: perpetual, never rolls
+    yfinance_symbol: str | None = None
+    yahoo_contract_suffix: str | None = None
+    binance_symbol: str | None = None
+    quantity_step: float = 1.0                   # smallest tradable quantity
+    commission_model: str = "per_contract"       # or "percent" of the fill's value
+    commission_rate_per_side: float = 0.0        # used by the "percent" model
+    trade_source: str | None = None              # None: footprints not configured
+    footprint_row_size: float | None = None      # price step of one footprint row
 
     @property
     def point_value(self) -> float:
         """Dollars per full point, derived so it cannot disagree with tick_value."""
         return self.tick_value / self.tick_size
+
+    @property
+    def default_source(self) -> str:
+        return self.sources[0]
 
 
 @dataclass(frozen=True)
@@ -113,36 +128,45 @@ def load_contracts(path: Path = CONFIG_FILE, holidays_path: Path | None = None) 
         raw = tomllib.load(handle)
     calendars = _load_holidays(holidays_path or path.parent / "holidays.toml")
 
-    sessions = {
-        name: SessionSpec(
+    sessions = {}
+    for name, cfg in raw["session"].items():
+        times = {key: _parse_time(cfg[key]) for key in ("open", "close", "rth_open", "rth_close") if key in cfg}
+        sessions[name] = SessionSpec(
             name=name,
             timezone=cfg["timezone"],
-            open=_parse_time(cfg["open"]),
-            close=_parse_time(cfg["close"]),
-            rth_open=_parse_time(cfg["rth_open"]),
-            rth_close=_parse_time(cfg["rth_close"]),
+            always_open=bool(cfg.get("always_open", False)),
+            annualization_days=int(cfg.get("annualization_days", 252)),
+            **times,
             **calendars.get(name, {}),
         )
-        for name, cfg in raw["session"].items()
-    }
     rolls = {
         name: RollRule(name, tuple(cfg["months"]), int(cfg["days_before_third_friday"]))
         for name, cfg in raw["roll"].items()
     }
-    return {
-        symbol: ContractSpec(
+    contracts = {}
+    for symbol, cfg in raw["contract"].items():
+        model = cfg.get("commission_model", "per_contract")
+        if model not in ("per_contract", "percent"):
+            raise ValueError(f"{symbol}: commission_model must be per_contract or percent, got {model!r}")
+        contracts[symbol] = ContractSpec(
             symbol=symbol,
             name=cfg["name"],
             exchange=cfg["exchange"],
             tick_size=float(cfg["tick_size"]),
             tick_value=float(cfg["tick_value"]),
-            yfinance_symbol=cfg["yfinance_symbol"],
-            yahoo_contract_suffix=cfg["yahoo_contract_suffix"],
             session=sessions[cfg["session"]],
-            roll=rolls[cfg["roll"]],
+            sources=tuple(cfg["sources"]),
+            roll=rolls[cfg["roll"]] if "roll" in cfg else None,
+            yfinance_symbol=cfg.get("yfinance_symbol"),
+            yahoo_contract_suffix=cfg.get("yahoo_contract_suffix"),
+            binance_symbol=cfg.get("binance_symbol"),
+            quantity_step=float(cfg.get("quantity_step", 1.0)),
+            commission_model=model,
+            commission_rate_per_side=float(cfg.get("commission_rate_per_side", 0.0)),
+            trade_source=cfg.get("trade_source"),
+            footprint_row_size=float(cfg["footprint_row_size"]) if "footprint_row_size" in cfg else None,
         )
-        for symbol, cfg in raw["contract"].items()
-    }
+    return contracts
 
 
 def load_observed_rolls(path: Path = CONFIG_DIR / "observed_rolls.toml") -> list[ObservedRoll]:

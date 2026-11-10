@@ -106,6 +106,6 @@ class DatabentoAdapter(BarAdapter):
         out = bars.resample(_RESAMPLE_RULE[interval], label="left", closed="left").agg(
             {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}
         ).dropna(subset=["open"])
-        out["volume"] = out["volume"].astype("int64")
+        out["volume"] = out["volume"].astype("float64")
         # A bucket reaching past the provider's data end is only partly built.
         return out[out.index + interval_delta(interval) <= data_end]

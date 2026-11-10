@@ -38,7 +38,12 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `backtest/metrics.py` | Metric formulas |
 | `backtest/lookahead.py` | Truncate-and-mirror look-ahead check |
 | `backtest/evaluation.py` | Train/test split, sweep, walk-forward |
-| `backtest/config.py`, `backtest/report.py` | Cost settings; JSON and CSV output |
+| `backtest/config.py`, `backtest/report.py` | Cost settings (per-contract or %); JSON and CSV output |
+| `data/binance_http.py` | Free Binance requests, rate limits, clear errors |
+| `data/adapters/binance_adapter.py` | Crypto bars (BTC, ETH) |
+| `orderflow/trades.py` | Trade-data interface, Binance source, hourly cache |
+| `orderflow/footprint.py` | Footprint calculation and exact comparison with exchange bars |
+| `api/footprint_routes.py` | Footprint endpoint |
 | `api/app.py`, `api/backtest_routes.py` | FastAPI routes; serves the built web interface |
 
 ## Web interface: `frontend/` (React + TypeScript)
@@ -49,10 +54,11 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tsconfig.json`, `vite.config.ts`, `index.html` | Build settings |
 | `src/api.ts`, `src/format.ts` | Typed API client; time and number formatting |
 | `src/chart/sessionShade.ts`, `src/chart/markers.ts` | Overnight shading; roll markers |
-| `src/components/*.tsx` | Tabs, chart, badge, forms, metrics, tables |
+| `src/components/*.tsx` | Tabs (Chart, Backtest, Optimize, Footprint), chart, badge, forms, tables |
+| `src/footprintGrid.ts` | Footprint grid layout and colours |
 | `src/logic.test.ts` | Frontend unit tests |
 
-## Tests: `tests/` (237 tests)
+## Tests: `tests/` (272 tests)
 
 | File | Covers |
 |---|---|
@@ -65,12 +71,14 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `test_metrics.py` | Metrics against hand calculations |
 | `test_strategies_and_evaluation.py` | Example strategies, split, sweep, walk-forward |
 | `test_backtest_api.py` | Backtest API, CSV, reproducibility |
+| `test_orderflow.py` | Trade data, footprints, crypto sessions and fees |
 
 ## Scripts: `scripts/`
 
 | File | Purpose | Needs |
 |---|---|---|
 | `notelog.py` | Timestamped changelog notes (requires `--plain`) | Nothing |
+| `verify_footprint.py` | Footprint vs Binance's own bars, exactly | Network |
 | `run_backtest.py` | Full backtest from the command line | Network |
 | `ui_check.mjs` | 33 browser checks in headless Edge | Running app |
 | `smoke_live.py`, `verify_against_provider.py` | Live Yahoo checks | Network |

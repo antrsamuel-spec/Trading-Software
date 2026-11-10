@@ -53,7 +53,7 @@ function volumeBar(bar: Bar): HistogramData<UTCTimestamp> {
   return { time: bar.time as UTCTimestamp, value: bar.volume, color };
 }
 
-const SESSION_NAMES: Record<string, string> = { rth: "RTH", eth: "Overnight", closed: "Closed" };
+const SESSION_NAMES: Record<string, string> = { rth: "RTH", eth: "Overnight", closed: "Closed", continuous: "24/7" };
 
 export function PriceChart({ payload, symbol, zone, keepView }: Props) {
   const container = useRef<HTMLDivElement>(null);

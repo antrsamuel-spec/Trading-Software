@@ -4,7 +4,7 @@ tags: [plain-english]
 
 # Where everything is saved
 
-Up: [[Plain English Index]] · Previous: [[PE-12 How we check things work]]
+Up: [[Plain English Index]] · Previous: [[PE-12 How we check things work]] · Next: [[PE-14 Order flow and footprints]]
 
 | What | Where | Why there |
 |---|---|---|

@@ -59,6 +59,12 @@ const setValue = (id, value) => js(`(() => {
   Object.getOwnPropertyDescriptor(proto, "value").set.call(el, ${JSON.stringify(String(value))});
   el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
 })()`);
+// The readout's pieces run together in textContent ("...72862.0C 72905.2..."), so
+// read the close from its own element instead of pattern-matching the text (F-026).
+const readoutClose = async () => Number(await js(`(() => {
+  const piece = [...document.querySelectorAll("#readout b")].map((b) => b.textContent).find((t) => /^C [\\d.]+$/.test(t));
+  return piece ? piece.slice(2) : "NaN";
+})()`));
 const clickTimeframe = (tf) => js(`[...document.querySelectorAll("#timeframes button")].find(b => b.textContent === "${tf}").click()`);
 
 const results = [];
@@ -117,11 +123,11 @@ try {
   }
   await setValue("range", 5);
   check("range selector changes the loaded period", await until(`/\\/(5|6) days local/.test(document.getElementById("cache-info").textContent)`), await text("cache-info"));
-  const esClose = Number((await text("readout")).match(/C ([\d.]+)/)?.[1]);
+  const esClose = await readoutClose();
   await setValue("symbol", "NQ");
   const nqShown = await until(`(document.getElementById("readout")?.textContent || "").includes("NQ 5m")`);
   await sleep(600);
-  const nqClose = Number((await text("readout")).match(/C ([\d.]+)/)?.[1]);
+  const nqClose = await readoutClose();
   // NQ trades near 28,000 and ES near 7,500: the readout must show NQ's own prices.
   check("symbol switch to NQ shows NQ prices", nqShown && nqClose > 15000 && nqClose !== esClose, `ES close ${esClose}, NQ close ${nqClose}`);
   await setValue("symbol", "ES");
@@ -194,10 +200,74 @@ try {
   await click("opt-run");
   check("walk-forward runs and reports combined out-of-sample", await until(`!!document.getElementById("opt-combined")`, 120000), await text("opt-combined"));
   await snap("06-optimize-walk-forward");
+
+  // ---- crypto on the chart (Phase 3) ------------------------------------------------
+  await click("tab-chart");
+  await setValue("symbol", "BTC");
+  const btcShown = await until(`(document.getElementById("readout")?.textContent || "").includes("BTC 5m")`, 60000);
+  await sleep(600);
+  const btcReadout = await text("readout");
+  const btcClose = await readoutClose();
+  const btcSource = await js(`document.getElementById("source").value`);
+  const btcParts = { shown: btcShown, label: btcReadout.includes("24/7"), close: btcClose, source: btcSource };
+  check("BTC chart loads from Binance with 24/7 session and BTC prices",
+    btcParts.shown && btcParts.label && btcClose > 10000 && btcSource === "binance", `${JSON.stringify(btcParts)} | ${btcReadout}`);
+  check("BTC source list offers only Binance", await js(`[...document.getElementById("source").options].map(o => o.value).join(",")`) === "binance");
+  await snap("07-chart-btc");
+  await setValue("symbol", "ES");
+  await until(`(document.getElementById("readout")?.textContent || "").includes("ES 5m")`);
+
+  // ---- crypto backtest with a percentage commission -------------------------------------
+  await click("tab-backtest");
+  await setValue("bt-symbol", "BTC");
+  await sleep(300);
+  check("percentage commission field shown for BTC", await js(`!!document.getElementById("bt-commission-rate") && !document.getElementById("bt-commission")`));
+  await setValue("bt-strategy", "sma_crossover");
+  const beforeBtc = await text("bt-fingerprint");
+  await click("bt-run");
+  const btcRan = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(beforeBtc)}`, 120000);
+  check("BTC backtest runs end to end", btcRan && /Trades\d+/.test(await text("bt-metrics")), await text("bt-status"));
+
+  // ---- footprint ----------------------------------------------------------------------
+  await click("tab-footprint");
+  await setValue("fp-symbol", "ES");
+  await click("fp-load");
+  await until(`!!document.getElementById("fp-message")`, 20000);
+  check("ES footprint says trade data not configured", (await text("fp-message")).includes("Trade data not configured"), await text("fp-message"));
+  for (const sym of ["BTC", "ETH"]) {
+    await setValue("fp-symbol", sym);
+    await setValue("fp-mode", "day");
+    await setValue("fp-interval", "15m");
+    await click("fp-load");
+    const loaded = await until(`document.querySelectorAll("#fp-table tbody tr").length > 0 && !document.getElementById("fp-load").disabled`, 240000);
+    const info = await js(`(() => ({
+      rows: document.querySelectorAll("#fp-table tbody tr").length,
+      cols: document.querySelectorAll("#fp-table thead th").length - 1,
+      poc: document.querySelectorAll("#fp-table td.poc").length,
+      approx: document.querySelector("#fp-table thead").textContent.includes("≈"),
+      cumChart: document.querySelectorAll("#fp-cumdelta canvas").length > 0,
+    }))()`);
+    check(`${sym} past-day footprint: exact bars, one POC per bar, cumulative delta chart`,
+      loaded && info.cols === 12 && info.poc === info.cols && !info.approx && info.cumChart, JSON.stringify(info));
+    if (sym === "BTC") await snap("08-footprint-btc-day");
+  }
+  await setValue("fp-symbol", "BTC");
+  await setValue("fp-mode", "live");
+  await setValue("fp-minutes", "5");
+  await setValue("fp-interval", "1m");
+  await click("fp-load");
+  const live = await until(`document.querySelectorAll("#fp-table tbody tr").length > 0 && !document.getElementById("fp-load").disabled`, 240000);
+  check("live footprint loads and is labelled approximate",
+    live && (await js(`document.querySelector("#fp-table thead").textContent.includes("≈")`)) && (await text("fp-warnings")).includes("merges fills"),
+    `${await text("fp-freshness")}`);
+  check("live footprint freshness badge is fresh", (await text("fp-freshness")).startsWith("FRESH"), await text("fp-freshness"));
+  await snap("09-footprint-btc-live");
 } catch (error) {
   check("checker ran to the end", false, error.message);
 }
-check("no JavaScript or browser errors", problems.filter((p) => !/502|Simulated|Bad Gateway/.test(p)).length === 0, problems.join(" ; "));
+// Expected errors: the simulated 502, and the 503 the ES footprint check triggers on purpose.
+check("no JavaScript or browser errors", problems.filter((p) => !/502|Simulated|Bad Gateway/.test(p)
+  && !(/status of 503/.test(p) && /api\/footprint\?symbol=ES/.test(p))).length === 0, problems.join(" ; "));
 const report = results.join("\n");
 console.log(report);
 writeFileSync(`${OUT}/results.txt`, report + "\n");

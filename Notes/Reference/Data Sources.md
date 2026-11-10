@@ -11,6 +11,18 @@ Up: [[Index]]. Decisions: [[D-001 Data sources|D-001]], [[D-011 Yahoo limits enf
 | `yfinance`: Yahoo continuous | Yahoo's stitched front month (`ES=F`) | No; roll jumps marked where known | Free |
 | `yfinance-contracts`: Yahoo contracts | Live contracts (`ESZ26.CME`), stitched here | Yes | Free |
 | `databento`: Databento | CME contracts (`ESZ6`), stitched here | Yes | Paid; $1 cap per request |
+| `binance`: Binance perpetual | BTCUSDT, ETHUSDT bars and trades | Not needed | Free |
+
+## Binance (measured 2026-11-10)
+
+| Item | Detail |
+|---|---|
+| Bars | `fapi/v1/klines`, 1,500 per request, includes aggressive-buy volume |
+| Exact trades | Daily per-fill files on data.binance.vision, published next morning (UTC), checksum verified; BTC about 14 MB, ETH about 27 MB per day zipped |
+| Live trades | `fapi/v1/aggTrades`, merged fills, 1,000 per request: [[F-024 Binance's live trade feed is slow]] |
+| Accuracy | [[F-025 Merged trades don't match bars - per-fill files do]] |
+| Limits | 2,400 request weight per minute; the program pauses above 1,800 |
+| Ticks | BTC 0.10, ETH 0.01; quantity step 0.001 |
 
 ## Yahoo behaviour (measured 2026-11-09, yfinance 1.8.0)
 

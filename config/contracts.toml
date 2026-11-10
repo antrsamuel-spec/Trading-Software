@@ -1,8 +1,16 @@
-# Contract, session and roll definitions. Nothing here is hardcoded in Python.
-# Verify against CME's own product pages before relying on any value with money.
+# Instrument, session and roll definitions. Nothing here is hardcoded in Python.
+# Verify against the exchange's own pages before relying on any value with money.
 #
 # tick_value is the dollar value of ONE tick. point_value is derived from it:
 #   point_value = tick_value / tick_size   (ES: 12.50 / 0.25 = $50 per point)
+#
+# sources: data sources allowed for the instrument, first one is the default.
+# commission_model: "per_contract" uses execution.toml's dollar figure;
+#   "percent" charges commission_rate_per_side x the fill's dollar value.
+# trade_source: where tick-by-tick trades for footprints come from; absent
+#   means "trade data not configured".
+
+# ---- sessions ------------------------------------------------------------------
 
 # Times are local to `timezone`. A trading day D runs from `open` on the
 # previous calendar day to `close` on D, so Monday's session opens Sunday 17:00.
@@ -12,6 +20,15 @@ open = "17:00"
 close = "16:00"
 rth_open = "08:30"
 rth_close = "15:00"
+annualization_days = 252   # trading days per year, for the Sharpe ratio
+
+# Crypto never closes. Trading day = UTC calendar day (Binance's convention).
+[session.crypto_24_7]
+always_open = true
+timezone = "UTC"
+annualization_days = 365
+
+# ---- rolls ---------------------------------------------------------------------
 
 # Rolls happen at the session open of the trading day this many calendar days
 # before the expiry month's third Friday. 4 = the Monday of expiry week.
@@ -19,9 +36,9 @@ rth_close = "15:00"
 months = ["H", "M", "U", "Z"]
 days_before_third_friday = 4
 
+# ---- CME equity index futures ------------------------------------------------------
 # yfinance_symbol: Yahoo's own continuous series (unadjusted, unknown rolls).
 # yahoo_contract_suffix: Yahoo's suffix for single contracts, e.g. ESZ26.CME.
-# Yahoo deletes contracts soon after expiry, so only live ones are available.
 
 [contract.ES]
 name = "E-mini S&P 500"
@@ -30,6 +47,7 @@ session = "cme_equity_index"
 roll = "quarterly_monday"
 tick_size = 0.25
 tick_value = 12.50
+sources = ["yfinance", "yfinance-contracts", "databento"]
 yfinance_symbol = "ES=F"
 yahoo_contract_suffix = ".CME"
 
@@ -40,6 +58,7 @@ session = "cme_equity_index"
 roll = "quarterly_monday"
 tick_size = 0.25
 tick_value = 5.00
+sources = ["yfinance", "yfinance-contracts", "databento"]
 yfinance_symbol = "NQ=F"
 yahoo_contract_suffix = ".CME"
 
@@ -50,6 +69,7 @@ session = "cme_equity_index"
 roll = "quarterly_monday"
 tick_size = 1.0
 tick_value = 5.00
+sources = ["yfinance", "yfinance-contracts", "databento"]
 yfinance_symbol = "YM=F"
 yahoo_contract_suffix = ".CBT"
 
@@ -60,5 +80,40 @@ session = "cme_equity_index"
 roll = "quarterly_monday"
 tick_size = 0.10
 tick_value = 5.00
+sources = ["yfinance", "yfinance-contracts", "databento"]
 yfinance_symbol = "RTY=F"
 yahoo_contract_suffix = ".CME"
+
+# ---- Crypto perpetual futures (Binance USD-M) ---------------------------------------
+# Perpetuals never expire, so there is no roll. One unit = one coin, so the point
+# value is $1 and tick_value equals tick_size. Quantities move in quantity_step.
+# Fees: Binance's standard taker rate is 0.05% of the trade's value per side.
+# PLACEHOLDER - VERIFY against Binance's current fee schedule and your own tier.
+
+[contract.BTC]
+name = "Bitcoin perpetual (Binance USD-M)"
+exchange = "Binance"
+session = "crypto_24_7"
+tick_size = 0.10
+tick_value = 0.10
+quantity_step = 0.001
+sources = ["binance"]
+binance_symbol = "BTCUSDT"
+commission_model = "percent"
+commission_rate_per_side = 0.0005
+trade_source = "binance"
+footprint_row_size = 10.0
+
+[contract.ETH]
+name = "Ether perpetual (Binance USD-M)"
+exchange = "Binance"
+session = "crypto_24_7"
+tick_size = 0.01
+tick_value = 0.01
+quantity_step = 0.001
+sources = ["binance"]
+binance_symbol = "ETHUSDT"
+commission_model = "percent"
+commission_rate_per_side = 0.0005
+trade_source = "binance"
+footprint_row_size = 1.0

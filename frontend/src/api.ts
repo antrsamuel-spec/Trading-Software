@@ -1,6 +1,6 @@
 // Typed client for the FastAPI backend. Shapes mirror src/tradinglab/api/*.py.
 
-export type Session = "rth" | "eth" | "closed";
+export type Session = "rth" | "eth" | "closed" | "continuous";
 
 export interface Freshness {
   status: "fresh" | "stale" | "no_data";
@@ -84,7 +84,63 @@ export interface SymbolInfo {
   tick_size: number;
   tick_value: number;
   point_value: number;
+  sources: string[];
+  default_source: string;
+  quantity_step: number;
+  commission_model: "per_contract" | "percent";
+  commission_rate_per_side: number;
+  has_trade_data: boolean;
+  footprint_row_size: number | null;
+  always_open: boolean;
 }
+
+export interface FootprintLevel {
+  price: number;
+  bid: number;
+  ask: number;
+  unknown: number;
+  delta: number;
+  total: number;
+}
+
+export interface FootprintBar {
+  time: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+  bid: number;
+  ask: number;
+  unknown: number;
+  delta: number;
+  cumulative_delta: number;
+  poc: number;
+  trades: number;
+  complete: boolean;
+  exact: boolean;
+  levels: FootprintLevel[];
+}
+
+export interface FootprintResponse {
+  symbol: string;
+  interval: string;
+  mode: "live" | "past day";
+  window: { start: string; end: string };
+  row_size: number;
+  quantity_step: number;
+  source: string;
+  bars: FootprintBar[];
+  trades: number;
+  freshness: Freshness;
+  cache: { hours_from_cache: number; hours_from_daily_files: number; hours_from_live: number };
+  warnings: string[];
+  notes: string[];
+}
+
+export type FootprintQuery =
+  | { symbol: string; interval: string; row_size: number; minutes: number }
+  | { symbol: string; interval: string; row_size: number; date: string; start_hour: number; hours: number };
 
 export interface SourceInfo {
   name: string;
@@ -121,10 +177,10 @@ export interface StrategyInfo {
 
 export interface ExecutionSettings {
   commission_per_contract_per_side: number;
+  commission_rate_per_side: number | null;
   slippage_ticks: number;
   initial_capital: number;
   close_at_end: boolean;
-  annualization_days: number;
 }
 
 export interface StrategiesResponse {
@@ -211,6 +267,7 @@ export interface BacktestRequest extends DataSelection {
   strategy: string;
   params: Record<string, number>;
   commission?: number;
+  commission_rate?: number; // fraction of the fill's value, for percent-model instruments
   slippage_ticks?: number;
   initial_capital?: number;
 }
@@ -314,6 +371,10 @@ export const api = {
   strategies: () => request<StrategiesResponse>("/api/strategies"),
   backtest: (body: BacktestRequest) => request<BacktestResponse>("/api/backtest", post(body)),
   optimize: (body: OptimizeRequest) => request<OptimizeResponse>("/api/optimize", post(body)),
+  footprint: (query: FootprintQuery) =>
+    request<FootprintResponse>(
+      `/api/footprint?${new URLSearchParams(Object.fromEntries(Object.entries(query).map(([k, v]) => [k, String(v)])))}`,
+    ),
 };
 
 function stringify(selection: DataSelection): Record<string, string> {

@@ -3,15 +3,17 @@ import { useEffect, useState } from "react";
 import { ApiError, api, type Meta, type StrategiesResponse } from "./api";
 import { BacktestTab } from "./components/BacktestTab";
 import { ChartTab } from "./components/ChartTab";
+import { FootprintTab } from "./components/FootprintTab";
 import { OptimizeTab } from "./components/OptimizeTab";
 import { ZONES, type Zone } from "./format";
 
-type Tab = "chart" | "backtest" | "optimize";
+type Tab = "chart" | "backtest" | "optimize" | "footprint";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "chart", label: "Chart" },
   { id: "backtest", label: "Backtest" },
   { id: "optimize", label: "Optimize" },
+  { id: "footprint", label: "Footprint" },
 ];
 
 export function App() {
@@ -76,6 +78,9 @@ export function App() {
           </section>
           <section className="tab-panel scroll" hidden={tab !== "optimize"}>
             <OptimizeTab meta={meta} strategies={strategies} zone={zone} />
+          </section>
+          <section className="tab-panel scroll" hidden={tab !== "footprint"}>
+            <FootprintTab meta={meta} zone={zone} visible={tab === "footprint"} />
           </section>
         </>
       )}

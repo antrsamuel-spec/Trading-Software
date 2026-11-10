@@ -66,7 +66,8 @@ def test_roundtrip_preserves_values_exactly(cache):
     adapter = FakeAdapter({SYMBOL: source})
     cache.get_bars(adapter, SYMBOL, "5m", DAY1, DAY2)
     out = cache.get_bars(adapter, SYMBOL, "5m", DAY1, DAY2).bars
-    pd.testing.assert_frame_equal(out, source, check_freq=False)
+    # Volume is stored as a decimal (crypto trades in fractions of a coin); values must be unchanged.
+    pd.testing.assert_frame_equal(out, source.astype({"volume": "float64"}), check_freq=False)
 
 
 def test_only_missing_days_are_fetched(cache):

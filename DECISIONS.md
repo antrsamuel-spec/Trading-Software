@@ -42,3 +42,12 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-036 Reproducibility fingerprint and pinned re-runs\|D-036]] | Result fingerprint; re-run pinned to the same window | Prove reproducibility | Active |
 | [[D-037 Open positions closed at the end of the data\|D-037]] | Close open positions at the end of data | Trade list adds up to the equity change | Active |
 | [[D-038 Plain-English layer in the notes\|D-038]] | Plain-English layer; notelog requires --plain | Owner's request | Active |
+| [[D-039 Crypto order flow from Binance's free data\|D-039]] | BTC and ETH via Binance's free data | Owner's choice; no free CME trade data | Active |
+| [[D-040 24-7 session model\|D-040]] | 24/7 sessions: UTC day, 365-day year | Crypto never closes | Active |
+| [[D-041 Volume stored as a decimal\|D-041]] | Volume stored as a decimal | Crypto trades in 0.001-coin steps | Active |
+| [[D-042 Percentage commission for crypto\|D-042]] | Percentage commission for crypto (0.05% placeholder) | Exchanges charge % of value | Active |
+| [[D-043 Trade data - exact daily files, approximate live feed\|D-043]] | Exact per-fill daily files; approximate live feed | Files match Binance bars exactly | Active |
+| [[D-044 Footprint definitions\|D-044]] | Footprint rows, delta, POC tie rule, exact units | Deterministic and verifiable | Active |
+| [[D-045 Footprint windows - live up to 30 minutes, or a past day\|D-045]] | Footprint: live <= 30 min or a past day | Live feed is slow | Active |
+| [[D-046 Data sources chosen per instrument\|D-046]] | Data sources chosen per instrument | Never load the wrong market | Active |
+| [[D-047 Fingerprints hash a fixed number type\|D-047]] | Fingerprints hash a fixed number type | Same numbers must give the same code | Active |
