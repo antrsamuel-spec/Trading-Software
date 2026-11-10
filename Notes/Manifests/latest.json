@@ -690,9 +690,9 @@
   "sha256": "bfcc68e8335a189608970f02957f4744a26952f7f34d875c1397b9005fcf8806"
  },
  "frontend/tsconfig.json": {
-  "bytes": 468,
+  "bytes": 455,
   "lines": 19,
-  "sha256": "e684dad6e5e8dfc2650795414836fa560b2306015150d1937388f61a9c8566ec"
+  "sha256": "4c47beea8123dc80b6c8912767981294723faaf476c52e0a57f299c444a4c022"
  },
  "frontend/vite.config.ts": {
   "bytes": 352,
