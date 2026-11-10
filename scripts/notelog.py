@@ -82,7 +82,17 @@ def iter_files():
 
 def describe(path: Path) -> dict:
     data = path.read_bytes()
+    if b"\0" not in data:
+        # Text: ignore Windows vs Unix line endings, so a git checkout that only
+        # rewrites them is not reported as a change (F-022).
+        data = data.replace(b"\r\n", b"\n")
     return {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "lines": data.count(b"\n")}
+
+
+def write(path: Path, text: str) -> None:
+    """Always write Unix line endings, matching what git stores (F-022)."""
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
 
 
 def read_text(path: Path) -> list[str] | None:
@@ -108,7 +118,7 @@ def write_diffs(entry_id: str, modified: list[str], shadow: Path) -> Path | None
         return None
     DIFFS.mkdir(parents=True, exist_ok=True)
     out = DIFFS / f"{entry_id}.md"
-    out.write_text(f"# Diffs for {entry_id}\n\nEntry: [[{entry_id}]]\n\n" + "\n".join(chunks), encoding="utf-8")
+    write(out, f"# Diffs for {entry_id}\n\nEntry: [[{entry_id}]]\n\n" + "\n".join(chunks))
     return out
 
 
@@ -161,11 +171,11 @@ def rebuild_indexes() -> None:
             time_part = meta.get("utc", "")[11:19]
             lines.append(f"| {time_part} | [[{entry.stem}]] | {meta.get('area', '')} | "
                          f"{meta.get('files_changed', '')} | {meta.get('title', '')} |")
-        (CHANGELOG / f"{day_dir.name}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        write(CHANGELOG / f"{day_dir.name}.md", "\n".join(lines) + "\n")
         files = sum(int(m.get("files_changed", 0) or 0) for m in metas)
         areas = ", ".join(sorted({m.get("area", "") for m in metas if m.get("area")}))
         timeline.append(f"| [[{day_dir.name}]] | {len(entries)} | {files} | {areas} |")
-    TIMELINE.write_text("\n".join(timeline) + "\n", encoding="utf-8")
+    write(TIMELINE, "\n".join(timeline) + "\n")
 
 
 def main() -> int:
@@ -227,11 +237,11 @@ def main() -> int:
     lines += ["", "## Files", ""]
     lines += (["| Change | File | SHA-256 (12) | Bytes | Lines |", "|---|---|---|---|---|"] + rows) if rows \
         else ["_No project files changed since the previous entry._"]
-    (day_dir / f"{entry_id}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write(day_dir / f"{entry_id}.md", "\n".join(lines) + "\n")
 
     payload = json.dumps(current, indent=1, sort_keys=True)
-    (MANIFESTS / f"{entry_id}.json").write_text(payload, encoding="utf-8")
-    LATEST.write_text(payload, encoding="utf-8")
+    write(MANIFESTS / f"{entry_id}.json", payload)
+    write(LATEST, payload)
     sync_shadow(current, removed, shadow)
     rebuild_indexes()
 
