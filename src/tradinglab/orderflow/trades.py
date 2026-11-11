@@ -99,6 +99,10 @@ class TradeAdapter(ABC):
     def fetch_day(self, symbol: str, day: date) -> pd.DataFrame | None:
         """Every trade of one complete UTC day, or None if the provider hasn't published it."""
 
+    def day_published(self, symbol: str, day: date) -> bool:
+        """Whether the complete file for ``day`` exists yet (cheap check, F-036)."""
+        return True
+
     @abstractmethod
     def fetch_live(self, symbol: str, start: datetime, end: datetime, after_id: int | None = None) -> pd.DataFrame:
         """Trades in [start, end); with after_id, only trades whose id is larger."""
@@ -110,6 +114,10 @@ class BinanceTradeAdapter(TradeAdapter):
     def __init__(self, json_getter: JsonGetter = get_json, bytes_getter: BytesGetter = get_bytes):
         self._json = json_getter
         self._bytes = bytes_getter
+
+    def day_published(self, symbol: str, day: date) -> bool:
+        name = f"{symbol}-trades-{day.isoformat()}.zip"
+        return self._bytes(f"{DATA_ARCHIVE}/data/futures/um/daily/trades/{symbol}/{name}.CHECKSUM") is not None
 
     def fetch_day(self, symbol: str, day: date) -> pd.DataFrame | None:
         """Every individual fill of one UTC day (the per-fill file, not the merged one)."""
@@ -249,6 +257,16 @@ class TradeService:
         adapter = self.adapters[spec.trade_source]
         adapter.ensure_ready()
         return adapter
+
+    def exact_day_available(self, spec: ContractSpec, day: date) -> bool:
+        """True if every hour of ``day`` is cached from the exact file, or the provider has published it."""
+        adapter = self.adapter_for(spec)
+        symbol = spec.binance_symbol or spec.symbol
+        start = datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
+        cached = [self.store.read(adapter.name, symbol, start + HOUR * k) for k in range(24)]
+        if all(p is not None and p.exact for p in cached):
+            return True
+        return adapter.day_published(symbol, day)
 
     def get_trades(self, spec: ContractSpec, start: datetime, end: datetime) -> TradesResult:
         adapter = self.adapter_for(spec)

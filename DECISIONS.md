@@ -65,3 +65,7 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-059 Three example order-flow strategies\|D-059]] | Three example order-flow strategies | Each tests one classic order-flow idea in a few lines so it can be read and checked | Active |
 | [[D-060 Gamma levels are not backtested\|D-060]] | Gamma levels are not backtested | A backtest on data that didn't exist at the time would be look-ahead by construction | Active |
 | [[D-061 Record gamma snapshots hourly\|D-061]] | Record gamma snapshots hourly | Only honest route to gamma history | Active |
+| [[D-062 Robustness tests and their formulas\|D-062]] | Robustness tests and their formulas | Owner chose the Robustness lab as Phase 6 | Active |
+| [[D-063 Deflated Sharpe uses the settings actually tried\|D-063]] | Deflated Sharpe uses the settings actually tried | The deflation is only as honest as the trial count | Active |
+| [[D-064 Robustness results are seeded and repeatable\|D-064]] | Robustness results are seeded and repeatable | Reproducibility rule from the original brief | Active |
+| [[D-065 Stability map instead of a single best setting\|D-065]] | Stability map instead of a single best setting | A lone good cell among bad neighbours is the classic sign of overfitting | Active |

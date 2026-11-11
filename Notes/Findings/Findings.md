@@ -43,3 +43,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-033 The look-ahead check had to mirror order flow too\|F-033]] | backtest | The look-ahead check had to mirror order flow too |
 | [[F-034 Re-run ignored the pinned window for order flow\|F-034]] | api | Re-run ignored the pinned window for order flow |
 | [[F-035 The commission warning still said placeholder\|F-035]] | backtest | The commission warning still said placeholder |
+| [[F-036 Order-flow tests failed before Binance published yesterday\|F-036]] | orderflow | Order-flow tests failed before Binance published yesterday |

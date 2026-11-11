@@ -35,6 +35,7 @@ The first run, and any run after pinned packages change, sets everything up, whi
 - **Chart -> Footprint:** pick "Footprint" in the Chart menu to draw footprint candles in the chart: bid x ask per price row (zoom in to read), delta, point of control and cumulative delta, for BTC and ETH. A past day is exact; the last 5 to 30 minutes are live and marked approximate. CME symbols show "Trade data not configured".
 - **Chart -> Gamma levels (estimate):** options gamma levels for BTC and ETH from Deribit's free data: zero gamma, call wall, put wall and a by-strike plot. Every number is an ESTIMATE based on an assumption about who holds the options.
 - **Order-flow strategies (BTC, ETH):** three example strategies that read buying and selling pressure per bar (stacked imbalance, delta divergence, delta momentum). Picking one switches the market to BTC/ETH and whole past days (1 to 14) from Binance's exact trade files.
+- **Robustness:** "Test robustness" (Backtest) or "Test the top setting" (Optimize) opens a report: deflated Sharpe (luck from trying settings), bootstrap and reshuffled-trade Monte Carlo, Sharpe range, and double/triple cost stress. The optimizer also shows a stability map when two settings vary.
 - **Backtest risk and fees:** numbered steps; stops, risk-to-reward targets, risk-% sizing, time exit, daily loss limit; standard fees pre-filled and editable; "Optimize this setup" hands everything to the Optimize tab.
 
 Check footprints against Binance's own bars: `python scripts/verify_footprint.py --symbol BTC --date 2026-11-08`.

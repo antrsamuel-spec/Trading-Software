@@ -44,5 +44,7 @@ Read them in order the first time; each one is short.
 - [[PE-S5 Session 5 story]]: footprint charts, risk tools, gamma (10 Nov 2026)
 - [[PE-16 Risk management]] · [[PE-17 Gamma levels]] · [[PE-18 Order-flow strategies]]
 - [[PE-S6 Session 6 story]]: commissions and order-flow strategies (10 Nov 2026)
+- [[PE-S7 Session 7 story]]: gamma recorder and robustness lab (11 Nov 2026)
+- [[PE-19 Robustness]]
 
 Every technical note also starts with an **In plain words** line: each decision in [[DECISIONS]], each finding in [[Findings]], and each change in the [[Timeline]].

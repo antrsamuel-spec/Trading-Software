@@ -46,6 +46,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `api/footprint_routes.py` | Footprint endpoint |
 | `orderflow/features.py` | Per-bar order-flow columns and stacked imbalances for backtests |
 | `backtest/orderflow_strategies.py` | Three example order-flow strategies |
+| `backtest/robustness.py` | Monte Carlo, bootstrap, probabilistic/deflated Sharpe, cost stress |
 | `backtest/risk.py` | Risk layer: stops, targets, sizing, time exit, daily loss limit |
 | `options/gamma.py` | Gamma and GEX estimates, zero gamma, walls |
 | `options/recorder.py` | Hourly gamma snapshot recorder (D-061) |
@@ -65,7 +66,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/footprintGrid.ts` | Footprint grid layout and colours |
 | `src/logic.test.ts` | Frontend unit tests |
 
-## Tests: `tests/` (323 tests)
+## Tests: `tests/` (334 tests)
 
 | File | Covers |
 |---|---|
@@ -89,7 +90,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `record_gamma.py` | Record one gamma snapshot (for Task Scheduler) | Network |
 | `verify_gamma.py` | Our gamma vs Deribit's published gamma | Network |
 | `run_backtest.py` | Full backtest from the command line | Network |
-| `ui_check.mjs` | 54 browser checks in headless Edge | Running app |
+| `ui_check.mjs` | 60 browser checks in headless Edge | Running app |
 | `smoke_live.py`, `verify_against_provider.py` | Live Yahoo checks | Network |
 | `find_yahoo_rolls.py` | Finds Yahoo's own rolls | Network |
 | `databento_check.py` | First real Databento test | API key |

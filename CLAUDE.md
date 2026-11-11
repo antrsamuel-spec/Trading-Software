@@ -70,6 +70,7 @@ EOF
 - `src/tradinglab/api/app.py`: FastAPI routes
 - `src/tradinglab/backtest/`: engine, strategies, risk layer (`risk.py`), metrics, look-ahead check, evaluation
 - `src/tradinglab/orderflow/features.py`: order-flow columns for backtests; strategies that use them set `needs_orderflow = True`, and `lookahead.mirror_after` must mirror any new column
+- `src/tradinglab/backtest/robustness.py`: robustness tests; every random draw must take the request's seed
 - `src/tradinglab/options/`: gamma estimates (Deribit); every output must stay labelled ESTIMATE
 - `frontend/`: React + TypeScript interface
 - `config/contracts.toml`: all contract specs; never hardcode them in Python

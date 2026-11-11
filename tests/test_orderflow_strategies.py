@@ -290,3 +290,27 @@ def test_orderflow_rerun_on_a_pinned_window_repeats_exactly(tmp_path):
     assert again["fingerprint"] == first["fingerprint"] and again["data_window"] == first["data_window"]
     today = {**body, "start": "2026-11-11T00:00:00Z", "end": "2026-11-12T06:00:00Z"}
     assert c.post("/api/backtest", json=today).status_code == 400
+
+
+def test_unpublished_latest_day_shifts_the_window_back(tmp_path):
+    # Early on 12 Nov (UTC) the 11 Nov file is not out yet: the 2-day window becomes 9-10 Nov (F-036).
+    days = [date(2026, 11, 9), date(2026, 11, 10), date(2026, 11, 11)]
+    data = pd.concat([day_of_trades(d) for d in days], ignore_index=True)
+    data["trade_id"] = np.arange(1, len(data) + 1)
+
+    class Unpublished(FakeTrades):
+        def day_published(self, symbol, day):
+            return day in self.published
+
+    fake = Unpublished(data, published_days={date(2026, 11, 9), date(2026, 11, 10)})
+    clock = FakeClock(utc(2026, 11, 12, 5))
+    svc = MarketDataService(CONTRACTS, {}, BarCache(tmp_path, clock=clock), clock=clock)
+    trade_service = TradeService({"binance": fake}, tmp_path / "trades", clock=clock)
+    c = TestClient(create_app(svc, web_dir=tmp_path / "none", trade_service=trade_service))
+    data = c.post("/api/backtest", json={"symbol": "BTC", "interval": "15m", "source": "binance", "days": 2,
+                                         "strategy": "delta_momentum"}).json()
+    assert data["data_window"]["start"].startswith("2026-11-09") and data["data_window"]["end"].startswith("2026-11-11T00")
+    assert "has not published 2026-11-11" in data["warnings"][1] and not fake.live_calls
+    pinned = c.post("/api/backtest", json={"symbol": "BTC", "interval": "15m", "source": "binance", "strategy": "delta_momentum",
+                                           "start": "2026-11-11T00:00:00Z", "end": "2026-11-12T00:00:00Z"})
+    assert pinned.status_code == 400 and "not published" in pinned.json()["message"]
