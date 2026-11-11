@@ -71,3 +71,10 @@ def contracts():
 @pytest.fixture
 def es(contracts):
     return contracts["ES"]
+
+
+@pytest.fixture(autouse=True)
+def isolated_user_folders(tmp_path, monkeypatch):
+    """Tests never read or write the project's real strategies/ and portfolios/ folders."""
+    monkeypatch.setenv("TRADING_STRATEGIES_DIR", str(tmp_path / "user-strategies"))
+    monkeypatch.setenv("TRADING_PORTFOLIOS_DIR", str(tmp_path / "user-portfolios"))

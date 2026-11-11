@@ -45,7 +45,8 @@ Read them in order the first time; each one is short.
 - [[PE-16 Risk management]] · [[PE-17 Gamma levels]] · [[PE-18 Order-flow strategies]]
 - [[PE-S6 Session 6 story]]: commissions and order-flow strategies (10 Nov 2026)
 - [[PE-S7 Session 7 story]]: gamma recorder and robustness lab (11 Nov 2026)
-- [[PE-19 Robustness]] · [[PE-20 Strategy builder]]
+- [[PE-19 Robustness]] · [[PE-20 Strategy builder]] · [[PE-21 Portfolios]]
+- [[PE-S9 Session 9 story]]: portfolios (11 Nov 2026)
 - [[PE-S8 Session 8 story]]: the strategy builder (11 Nov 2026)
 
 Every technical note also starts with an **In plain words** line: each decision in [[DECISIONS]], each finding in [[Findings]], and each change in the [[Timeline]].

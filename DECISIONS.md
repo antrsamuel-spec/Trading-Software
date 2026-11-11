@@ -74,3 +74,6 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-068 Strategy definition format - stages, rules, operands\|D-068]] | Strategy definition format - stages, rules, operands | One explicit format that the UI, API, optimizer and fingerprint all share | Active |
 | [[D-069 Optimizing a builder strategy starts with two settings varied\|D-069]] | Optimizing a builder strategy starts with two settings varied | Varying every setting of a builder strategy at x0 | Active |
 | [[D-070 Indicator catalogue rules\|D-070]] | Indicator catalogue rules | Predictable, checkable definitions | Active |
+| [[D-071 How portfolio legs are combined\|D-071]] | How portfolio legs are combined | CME and crypto trade on different calendars | Active |
+| [[D-072 Builder strategies keep their own risk settings in a portfolio\|D-072]] | Builder strategies keep their own risk settings in a portfolio | Otherwise a portfolio would test a different strategy than the one you built | Active |
+| [[D-073 Portfolio robustness and saved portfolios\|D-073]] | Portfolio robustness and saved portfolios | Diversification can hide fragility | Active |

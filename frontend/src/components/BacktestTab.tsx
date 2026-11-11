@@ -28,9 +28,10 @@ interface Props {
   onOptimize: (setup: Setup) => void;
   onRobustness: (seed: RobustnessSeed) => void;
   seed?: { setup: Setup; version: number } | null;
+  onPortfolio?: (setup: Setup) => void;
 }
 
-export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, seed }: Props) {
+export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, seed, onPortfolio }: Props) {
   const first = strategies.strategies[0]!;
   const standard = useMemo(() => standardCosts(meta, strategies), [meta, strategies]);
   const [strategyName, setStrategyName] = useState(first.name);
@@ -185,6 +186,14 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
             }}>
             Test robustness →
           </button>
+          {onPortfolio && (
+            <button id="bt-portfolio" type="button" disabled={busy} title="Add this exact setup as a leg of the portfolio"
+              onClick={() => {
+                try { onPortfolio(currentSetup()); } catch (e) { setError((e as Error).message); }
+              }}>
+              Add to portfolio →
+            </button>
+          )}
           <span id="bt-status" className="muted">{status}</span>
         </div>
         {error && <div className="banner" role="alert" id="bt-error">{error}</div>}

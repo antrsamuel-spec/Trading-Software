@@ -411,6 +411,46 @@ try {
   await snap("20-optimize-builder");
   await js(`fetch("/api/builder/strategies/ui-check-rsi", { method: "DELETE" })`);
 
+  // ---- Phase 8: portfolio --------------------------------------------------------------------
+  await click("tab-backtest");
+  await setValue("bt-strategy", "sma_crossover");
+  await sleep(300);
+  await setValue("bt-symbol", "ES");
+  await sleep(200);
+  await setValue("bt-range", "20");
+  await click("bt-portfolio");
+  await until(`!!document.getElementById("pf-leg-0")`, 10000);
+  await click("tab-backtest");
+  await setValue("bt-symbol", "BTC");
+  await sleep(300);
+  await click("bt-portfolio");
+  await until(`!!document.getElementById("pf-leg-1")`, 10000);
+  check("Add to portfolio builds legs from Backtest (ES and BTC)",
+    (await js(`document.querySelectorAll(".leg").length`)) === 2
+      && (await js(`document.getElementById("pf-leg-0-symbol").value`)) === "ES" && (await js(`document.getElementById("pf-leg-1-symbol").value`)) === "BTC",
+    `${await js(`document.querySelectorAll(".leg").length`)} legs`);
+  await setValue("pf-name", "UI check portfolio");
+  await click("pf-run");
+  const pfDone = await until(`!!document.getElementById("pf-legs") && !document.getElementById("pf-run").disabled`, 300000);
+  check("portfolio runs: legs, correlation, diversification and stress",
+    pfDone && (await js(`document.querySelectorAll("#pf-legs tbody tr").length`)) === 2 && !!(await text("pf-correlation"))
+      && (await text("pf-diversification")).startsWith("Diversification") && (await js(`document.querySelectorAll("#pf-stress tbody tr").length`)) === 5,
+    `${await text("pf-status")} | ${(await text("pf-diversification")).slice(0, 120)}`);
+  check("portfolio equity chart drawn", await js(`!!document.querySelector("#pf-equity canvas")`));
+  await snap("21-portfolio");
+  await setValue("pf-weighting", "custom");
+  await sleep(200);
+  await setValue("pf-weight-0", "3");
+  await click("pf-run");
+  await until(`[...document.querySelectorAll("#pf-legs tbody tr td:nth-child(2)")].map(t => t.textContent).join(",") === "75.0%,25.0%"`, 300000);
+  check("custom weights 3 : 1 become 75% / 25%",
+    (await js(`[...document.querySelectorAll("#pf-legs tbody tr td:nth-child(2)")].map(t => t.textContent).join(",")`)) === "75.0%,25.0%",
+    await js(`[...document.querySelectorAll("#pf-legs tbody tr td:nth-child(2)")].map(t => t.textContent).join(",")`));
+  await click("pf-save");
+  await until(`(document.getElementById("pf-status")?.textContent || "").startsWith("Saved")`, 20000);
+  check("portfolio saves", (await text("pf-status")).includes("ui-check-portfolio.json"), await text("pf-status"));
+  await js(`fetch("/api/portfolios/ui-check-portfolio", { method: "DELETE" })`);
+
   // ---- footprint candles inside the Chart tab ------------------------------------------
   await click("tab-chart");
   await setValue("chart-type", "footprint");

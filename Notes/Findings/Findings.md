@@ -47,3 +47,5 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-037 Supertrend could read the last bar at the start\|F-037]] | backtest | Supertrend could read the last bar at the start |
 | [[F-038 RSI counted the first bar as no change\|F-038]] | backtest | RSI counted the first bar as no change |
 | [[F-039 Pandas returned read-only arrays\|F-039]] | backtest | Pandas returned read-only arrays |
+| [[F-040 A test read the real strategies folder\|F-040]] | verification | A test read the real strategies folder |
+| [[F-041 Second Add to portfolio replaced the first leg\|F-041]] | ui | Second Add to portfolio replaced the first leg |

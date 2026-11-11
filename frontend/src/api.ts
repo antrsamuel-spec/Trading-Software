@@ -443,6 +443,35 @@ export interface BuilderSaved {
   summary: Record<string, string[]>;
 }
 
+export interface PortfolioLegSaved {
+  symbol: string; interval: string; source: string; days: number | null; strategy: string;
+  params: Record<string, number>; risk: RiskSettings | null; label: string | null;
+}
+
+export interface PortfolioResponse {
+  name: string;
+  capital: number;
+  weighting: string;
+  weights: number[];
+  days: number;
+  periods_per_year: number;
+  metrics: { net_pnl: number; return_pct: number; max_drawdown: number; max_drawdown_pct: number; sharpe: number | null };
+  contributions: number[];
+  diversification: { sum_of_leg_drawdowns: number; portfolio_drawdown: number; drawdown_reduction_pct: number | null };
+  correlation: (number | null)[][] | null;
+  equity: Point[];
+  drawdown: Point[];
+  legs: { label: string; strategy: string; symbol: string; interval: string; weight: number; contribution: number;
+          metrics: { net_pnl: number; trades: number; sharpe: number | null; max_drawdown: number };
+          fingerprint: string; warnings: string[] }[];
+  robustness?: {
+    sharpe_interval: { low_90: number; high_90: number } | null;
+    sharpe_tests: { psr: number; dsr: number } | null;
+    stress: { label: string; net_pnl: number; max_drawdown: number; sharpe: number | null }[];
+  };
+  warnings: string[];
+}
+
 const put = (body: unknown): RequestInit => ({ ...post(body), method: "PUT" });
 
 export const api = {
@@ -462,6 +491,13 @@ export const api = {
   builderSave: (definition: unknown, slug: string | null) =>
     request<BuilderSaved>("/api/builder/strategies", put({ definition, slug })),
   builderDelete: (slug: string) => request<{ deleted: string }>(`/api/builder/strategies/${encodeURIComponent(slug)}`, { method: "DELETE" }),
+  portfolio: (body: unknown) => request<PortfolioResponse>("/api/portfolio", post(body)),
+  portfolioList: () => request<{ portfolios: { slug: string; name: string; legs: number }[] }>("/api/portfolios"),
+  portfolioLoad: (slug: string) => request<{ slug: string; portfolio: { name: string; legs: PortfolioLegSaved[];
+    weighting: "equal" | "custom" | "inverse_vol"; weights: number[] | null; capital: number } }>(`/api/portfolios/${encodeURIComponent(slug)}`),
+  portfolioSave: (body: unknown, slug: string | null) =>
+    request<{ slug: string }>(`/api/portfolios${slug ? `?slug=${encodeURIComponent(slug)}` : ""}`, put(body)),
+  portfolioDelete: (slug: string) => request<{ deleted: string }>(`/api/portfolios/${encodeURIComponent(slug)}`, { method: "DELETE" }),
   robustness: (body: RobustnessRequest) => request<RobustnessResponse>("/api/robustness", post(body)),
   gamma: (symbol: string, maxDays: number) =>
     request<GammaResponse>(`/api/gamma?${new URLSearchParams({ symbol, max_days: String(maxDays) })}`),

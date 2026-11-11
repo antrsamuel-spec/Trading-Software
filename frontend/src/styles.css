@@ -227,3 +227,7 @@ table.footprint tfoot td, table.footprint tfoot th { background: var(--panel); f
 .combo-opt.active { background: #23406b; }
 .combo-opt.current { font-weight: 600; }
 .combo-empty { padding: 6px 10px; }
+
+/* Phase 8: portfolio */
+.leg { border: 1px solid #2a313b; border-radius: 6px; padding: 6px 10px; margin: 8px 0; background: #131820; }
+.leg label.mini { font-size: 11px; display: inline-flex; flex-direction: column; gap: 2px; color: #8792a2; }
