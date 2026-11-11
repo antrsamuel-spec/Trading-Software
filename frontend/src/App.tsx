@@ -5,11 +5,12 @@ import { BacktestTab } from "./components/BacktestTab";
 import { BuilderTab } from "./components/BuilderTab";
 import { ChartTab } from "./components/ChartTab";
 import { OptimizeTab } from "./components/OptimizeTab";
+import { PortfolioTab } from "./components/PortfolioTab";
 import { RobustnessTab } from "./components/RobustnessTab";
 import { ZONES, type Zone } from "./format";
 import type { RobustnessSeed, Setup } from "./setup";
 
-type Tab = "chart" | "builder" | "backtest" | "optimize" | "robustness";
+type Tab = "chart" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "chart", label: "Chart" },
@@ -17,6 +18,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "backtest", label: "Backtest" },
   { id: "optimize", label: "Optimize" },
   { id: "robustness", label: "Robustness" },
+  { id: "portfolio", label: "Portfolio" },
 ];
 
 export function App() {
@@ -28,6 +30,7 @@ export function App() {
   // A setup handed from Backtest to Optimize; the version makes every hand-over count, even a repeat.
   const [seed, setSeed] = useState<{ setup: Setup; version: number } | null>(null);
   const [backtestSeed, setBacktestSeed] = useState<{ setup: Setup; version: number } | null>(null);
+  const [legSeed, setLegSeed] = useState<{ setup: Setup; version: number } | null>(null);
   const reloadStrategies = async () => setStrategies(await api.strategies());
   const [robustSeed, setRobustSeed] = useState<{ value: RobustnessSeed; version: number } | null>(null);
   const testRobustness = (value: RobustnessSeed) => {
@@ -102,10 +105,17 @@ export function App() {
                 setSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
                 setTab("optimize");
               }}
-              onRobustness={testRobustness} seed={backtestSeed} />
+              onRobustness={testRobustness} seed={backtestSeed}
+              onPortfolio={(setup) => {
+                setLegSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
+                setTab("portfolio");
+              }} />
           </section>
           <section className="tab-panel scroll" hidden={tab !== "optimize"}>
             <OptimizeTab meta={meta} strategies={strategies} zone={zone} seed={seed} onRobustness={testRobustness} />
+          </section>
+          <section className="tab-panel scroll" hidden={tab !== "portfolio"}>
+            <PortfolioTab meta={meta} strategies={strategies} zone={zone} legSeed={legSeed} />
           </section>
           <section className="tab-panel scroll" hidden={tab !== "robustness"}>
             <RobustnessTab meta={meta} strategies={strategies} zone={zone} seed={robustSeed} />

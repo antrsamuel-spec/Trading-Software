@@ -4,7 +4,7 @@ tags: [plain-english]
 
 # The strategy builder
 
-Up: [[Plain English Index]] · Previous: [[PE-19 Robustness]]
+Up: [[Plain English Index]] · Previous: [[PE-19 Robustness]] · Next: [[PE-21 Portfolios]]
 
 ## What it is
 
