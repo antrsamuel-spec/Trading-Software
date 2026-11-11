@@ -34,6 +34,14 @@ def market(n=400, seed=5):
     bars["poc"] = bars["close"]
     bars["buy_stack"] = rng.integers(0, 4, n).astype("float64")
     bars["sell_stack"] = rng.integers(0, 4, n).astype("float64")
+    # Positioning columns (Phase 9), with a missing stretch like a real data gap.
+    walk = lambda start, step: start + np.cumsum(rng.normal(0, step, n))  # noqa: E731
+    bars["alt_oi"] = walk(90_000, 50); bars["alt_oi_value"] = bars["alt_oi"] * bars["close"]
+    bars["alt_top_account_ls"] = np.abs(walk(2.5, 0.02)); bars["alt_top_position_ls"] = np.abs(walk(1.8, 0.02))
+    bars["alt_account_ls"] = np.abs(walk(2.0, 0.02)); bars["alt_taker_ls"] = np.abs(1 + rng.normal(0, 0.2, n))
+    bars["alt_funding"] = rng.normal(0.0001, 0.00005, n); bars["alt_funding_hours"] = 8.0
+    bars["alt_dvol"] = np.abs(walk(50, 0.3))
+    bars.iloc[100:120, bars.columns.get_loc("alt_oi")] = np.nan
     return bars
 
 
@@ -41,10 +49,10 @@ def market(n=400, seed=5):
 @pytest.mark.parametrize("ind_id", sorted(I.CATALOGUE))
 def test_every_indicator_is_causal(ind_id):
     """Values for bars 0..k-1 must not change when bars from k on are removed or replaced."""
-    full = market(400)
-    k = 260
+    full = market(1200)  # long enough for the longest default windows (500 bars)
+    k = 800
     other = full.copy()
-    other.iloc[k:, :] = market(400, seed=99).iloc[k:, :].to_numpy()  # a different future
+    other.iloc[k:, :] = market(1200, seed=99).iloc[k:, :].to_numpy()  # a different future
     a = I.compute(ind_id, build_data(full, ES), {})
     b = I.compute(ind_id, build_data(full.iloc[:k], ES), {})
     c = I.compute(ind_id, build_data(other, ES), {})

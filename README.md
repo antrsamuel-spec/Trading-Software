@@ -35,6 +35,8 @@ The first run, and any run after pinned packages change, sets everything up, whi
 - **Chart -> Footprint:** pick "Footprint" in the Chart menu to draw footprint candles in the chart: bid x ask per price row (zoom in to read), delta, point of control and cumulative delta, for BTC and ETH. A past day is exact; the last 5 to 30 minutes are live and marked approximate. CME symbols show "Trade data not configured".
 - **Chart -> Gamma levels (estimate):** options gamma levels for BTC and ETH from Deribit's free data: zero gamma, call wall, put wall and a by-strike plot. Every number is an ESTIMATE based on an assumption about who holds the options.
 - **Order-flow strategies (BTC, ETH):** three example strategies that read buying and selling pressure per bar (stacked imbalance, delta divergence, delta momentum). Picking one switches the market to BTC/ETH and whole past days (1 to 14) from Binance's exact trade files.
+- **Research (signal lab):** test whether any indicator predicts returns before building a strategy: buckets, information coefficient by horizon, unseen-data check, trading costs, stability over time, a multiple-testing bar and a plain verdict. "Use in a strategy" turns a signal into a Builder draft.
+- **Positioning data (BTC, ETH):** funding, open interest, long/short ratios, taker ratio (Binance) and DVOL implied volatility (Deribit), free with years of history, as indicators in the Builder and the lab. Check them with `python scripts/verify_alt_data.py`.
 - **Portfolio:** combine up to 10 strategy legs (any strategy, any market) with equal, custom or inverse-volatility weights: combined equity, correlation matrix, drawdown reduction from diversification, and portfolio robustness. "Add to portfolio" in Backtest adds the tested setup. Saved to `portfolios/`.
 - **Builder:** make your own strategies without code: 162 indicator choices in searchable boxes, 8 stages (filters, long/short entry, exits, stops/targets/trailing, sizing, limits, save), unlimited rules. Saved to `strategies/`; "Save and backtest" / "Save and optimize" hand them over; every backtest runs an automatic look-ahead check.
 - **Robustness:** "Test robustness" (Backtest) or "Test the top setting" (Optimize) opens a report: deflated Sharpe (luck from trying settings), bootstrap and reshuffled-trade Monte Carlo, Sharpe range, and double/triple cost stress. The optimizer also shows a stability map when two settings vary.
@@ -59,7 +61,7 @@ python scripts/run_backtest.py --strategy builder:example-rsi-pullback --symbol 
 ## Check that everything works
 
 With the app running: `python scripts/system_check.py` (or add the address, e.g. `http://localhost:8010`). It
-exercises every feature with real data and checks the tabs agree with each other (22 checks, a few minutes).
+exercises every feature with real data and checks the tabs agree with each other (about 25 checks, a few minutes).
 
 Use the project's environment; see [[CLAUDE]] for the exact command. Fill rules: [[Fill Rules]].
 

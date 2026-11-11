@@ -22,6 +22,7 @@ from typing import Callable
 import pandas as pd
 
 from ..data.errors import DataError
+from ..fileio import write_atomic
 
 CURRENCIES = ("BTC", "ETH")
 COLUMNS = ["instrument_name", "strike", "option_type", "expiration_timestamp", "contract_size",
@@ -47,10 +48,7 @@ def record_once(source, root: Path, now: datetime, currencies=CURRENCIES) -> lis
         frame = snap.chain[COLUMNS].copy()
         frame["as_of"] = pd.Timestamp(snap.as_of)
         frame["spot"] = snap.spot
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(".tmp")
-        frame.to_parquet(tmp, index=False)
-        tmp.replace(path)  # never leave a half-written file under the real name
+        write_atomic(path, lambda temporary, f=frame: f.to_parquet(temporary, index=False))  # never half-written (F-054)
         written.append(path)
     return written
 

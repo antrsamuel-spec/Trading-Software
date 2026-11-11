@@ -1,5 +1,6 @@
 // A complete backtest setup: what the Backtest tab hands to the Optimize tab.
 import type { DataSelection, Meta, RiskSettings, StrategiesResponse, StrategyInfo } from "./api";
+import { normalizeDays } from "./components/DataSelector";
 
 export interface Costs {
   commission: string;      // dollars per contract per side (CME)
@@ -41,6 +42,15 @@ export interface RobustnessSeed {
 }
 
 /** A builder strategy's own risk settings, or null when it has none (A-01). */
+/** Positioning data exists for BTC and ETH only: move the selection there if needed. */
+export function positioningSelection(meta: Meta, selection: DataSelection): DataSelection {
+  const ok = meta.symbols.filter((s) => s.has_positioning_data);
+  if (ok.some((s) => s.symbol === selection.symbol) || !ok.length) return selection;
+  const spec = ok[0]!;
+  return { ...selection, symbol: spec.symbol, source: spec.default_source,
+           days: normalizeDays(meta, selection.interval, selection.days) };
+}
+
 export function ownRisk(strategy: StrategyInfo, defaults: RiskSettings): RiskSettings | null {
   if (!strategy.risk) return null;
   return JSON.stringify(strategy.risk) === JSON.stringify(defaults) ? null : strategy.risk;

@@ -77,6 +77,7 @@ class ContractSpec:
     footprint_row_size: float | None = None      # price step of one footprint row
     options_source: str | None = None            # None: gamma levels not configured
     options_currency: str | None = None
+    positioning_source: str | None = None          # None: no positioning data (Phase 9)
 
     @property
     def point_value(self) -> float:
@@ -169,6 +170,7 @@ def load_contracts(path: Path = CONFIG_FILE, holidays_path: Path | None = None) 
             footprint_row_size=float(cfg["footprint_row_size"]) if "footprint_row_size" in cfg else None,
             options_source=cfg.get("options_source"),
             options_currency=cfg.get("options_currency"),
+            positioning_source=cfg.get("positioning_source"),
         )
     return contracts
 

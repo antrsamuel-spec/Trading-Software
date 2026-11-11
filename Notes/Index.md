@@ -15,6 +15,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 1 - Data and Charting]] | Complete; on GitHub `main` |
 | [[Phase 2 - Backtesting Engine]] | Complete; merged into `main` |
 | [[Phase 3 - Footprint Design]] | Complete for BTC and ETH; merged into `main` |
+| [[Phase 9 - Signal Lab and Positioning Data]] | Built; awaiting review as a pull request |
 | [[Phase 8 - Portfolio Backtesting]] | Built; awaiting review as a pull request |
 | [[Phase 7 - Strategy Builder]] | Built; awaiting review as a pull request |
 | [[Phase 6 - Robustness Lab]] | Built; awaiting review as a pull request |
@@ -37,6 +38,7 @@ Start here. Every note is reachable from this page.
 | 2026-11-11 S8 | [[2026-11-11 S8 Phase 7 build]] | [[PE-S8 Session 8 story]] |
 | 2026-11-11 S9 | [[2026-11-11 S9 Phase 8 build]] | [[PE-S9 Session 9 story]] |
 | 2026-11-11 S10 | [[2026-11-11 Full Project Audit]] | [[PE-S10 Session 10 story]] |
+| 2026-11-11 S11 | [[2026-11-11 S11 Phase 9 build]] | [[PE-S11 Session 11 story]] |
 
 ## Knowledge
 
@@ -57,7 +59,7 @@ Every change has an ID from its UTC time, such as `CL-20261110T090000Z`.
 
 ## Verification
 
-[[2026-11-09 Phase 1 Verification]] · [[2026-11-09 S2 Verification]] · [[2026-11-10 S3 Verification]] · [[2026-11-10 S4 Verification]] · [[2026-11-10 S5 Verification]] · [[2026-11-10 S6 Verification]] · [[2026-11-11 S7 Verification]] · [[2026-11-11 S8 Verification]] · [[2026-11-11 S9 Verification]] · [[2026-11-11 Full Project Audit]]
+[[2026-11-09 Phase 1 Verification]] · [[2026-11-09 S2 Verification]] · [[2026-11-10 S3 Verification]] · [[2026-11-10 S4 Verification]] · [[2026-11-10 S5 Verification]] · [[2026-11-10 S6 Verification]] · [[2026-11-11 S7 Verification]] · [[2026-11-11 S8 Verification]] · [[2026-11-11 S9 Verification]] · [[2026-11-11 Full Project Audit]] · [[2026-11-11 S11 Verification]]
 
 ## Project documents
 

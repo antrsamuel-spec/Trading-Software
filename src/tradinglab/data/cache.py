@@ -16,9 +16,7 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import re
-import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
@@ -28,6 +26,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from ..fileio import write_atomic
 from .adapters.base import BarAdapter
 from .errors import DataLimitExceeded, ProviderError
 from .schema import COLUMNS, empty_bars, interval_delta
@@ -141,12 +140,7 @@ class ParquetBarStore:
         bars = partition.bars.astype({"volume": "float64"})
         table = pa.Table.from_pandas(bars.reset_index(), schema=_ARROW_SCHEMA, preserve_index=False)
         table = table.replace_schema_metadata({_META_KEY: meta.encode()})
-        temporary = path.with_suffix(f".{uuid.uuid4().hex}.tmp")
-        try:
-            pq.write_table(table, temporary)
-            os.replace(temporary, path)
-        finally:
-            temporary.unlink(missing_ok=True)
+        write_atomic(path, lambda temporary: pq.write_table(table, temporary))  # F-054
         if partition.final:
             self._final[path] = partition
         else:

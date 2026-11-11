@@ -32,6 +32,7 @@ class Data:
     timezone: str = "UTC"
     trading_day: np.ndarray | None = None      # per-bar trading-day label (session aware)
     orderflow: dict[str, np.ndarray] = field(default_factory=dict)
+    alt: dict[str, np.ndarray] = field(default_factory=dict)        # positioning data (Phase 9)
 
     def source(self, name: str) -> np.ndarray:
         if name in ("close", "open", "high", "low", "volume"):
@@ -71,11 +72,12 @@ class Indicator:
     fn: Callable
     description: str = ""
     orderflow: bool = False
+    alt: tuple[str, ...] = ()   # positioning sources it needs: metrics, funding, dvol
 
     def to_dict(self) -> dict:
         return {"id": self.id, "label": self.label, "category": self.category, "scale": self.scale,
                 "params": [p.to_dict() for p in self.params], "outputs": list(self.outputs),
-                "description": self.description, "orderflow": self.orderflow}
+                "description": self.description, "orderflow": self.orderflow, "alt": bool(self.alt)}
 
 
 CATALOGUE: dict[str, Indicator] = {}
@@ -91,9 +93,9 @@ def num(name, default, lo, hi):
     return P(name, "float", default, lo, hi)
 
 
-def register(id, label, category, params=(), outputs=("value",), scale="price", description="", orderflow=False):
+def register(id, label, category, params=(), outputs=("value",), scale="price", description="", orderflow=False, alt=()):
     def wrap(fn):
-        CATALOGUE[id] = Indicator(id, label, category, tuple(params), tuple(outputs), scale, fn, description, orderflow)
+        CATALOGUE[id] = Indicator(id, label, category, tuple(params), tuple(outputs), scale, fn, description, orderflow, alt)
         return fn
     return wrap
 
@@ -792,6 +794,71 @@ register("of_cum_delta_slope", "Cumulative delta change over N bars", "Order flo
     lambda d, period: {"value": _of(d, "cum_delta") - shift(_of(d, "cum_delta"), int(period))})
 register("of_poc_distance", "Close minus point of control", "Order flow", scale="unbounded", orderflow=True)(
     lambda d: {"value": d.close - _of(d, "poc")})
+
+
+# ---- positioning and implied volatility (BTC, ETH; Phase 9) --------------------------------
+# Values are aligned so a bar only sees what was public before it closed (altdata/service.py).
+def _alt(d, name):
+    if name not in d.alt:
+        raise ValueError("positioning data (funding, open interest, long/short, DVOL) is only available for BTC and ETH")
+    return d.alt[name]
+
+
+def _z(x, n):
+    return safe_div(x - sma(x, n), stdev(x, n))
+
+
+def _funding_8h(d):
+    return _alt(d, "alt_funding") * 100 * safe_div(8.0, _alt(d, "alt_funding_hours"))
+
+
+def _bars_per_year(d) -> float:
+    if len(d.index) < 2:
+        return float("nan")
+    step = float(np.median(np.diff(d.index.asi8))) / 1e9
+    return 365 * 86400 / step if step > 0 else float("nan")
+
+
+POS = "Positioning (crypto)"
+register("alt_open_interest", "Open interest (coins)", POS, scale="volume", alt=("metrics",))(lambda d: {"value": _alt(d, "alt_oi")})
+register("alt_open_interest_usd", "Open interest (USD)", POS, scale="volume", alt=("metrics",))(lambda d: {"value": _alt(d, "alt_oi_value")})
+register("alt_oi_change", "Open interest change % over N bars", POS, [per(12)], scale="unbounded", alt=("metrics",))(
+    lambda d, period: {"value": safe_div(_alt(d, "alt_oi") - shift(_alt(d, "alt_oi"), int(period)), shift(_alt(d, "alt_oi"), int(period))) * 100})
+register("alt_oi_zscore", "Open interest z-score over N bars", POS, [per(288, 3, 100000)], scale="unbounded", alt=("metrics",))(
+    lambda d, period: {"value": _z(_alt(d, "alt_oi"), period)})
+register("alt_funding_8h", "Funding rate (% per 8 hours)", POS, scale="unbounded", alt=("funding",),
+         description="Positive: longs pay shorts (longs crowded). Normalised to an 8-hour interval.")(lambda d: {"value": _funding_8h(d)})
+register("alt_funding_annual", "Funding rate (annualised %)", POS, scale="unbounded", alt=("funding",))(
+    lambda d: {"value": _funding_8h(d) * 3 * 365})
+register("alt_funding_zscore", "Funding rate z-score over N bars", POS, [per(500, 3, 100000)], scale="unbounded", alt=("funding",))(
+    lambda d, period: {"value": _z(_funding_8h(d), period)})
+register("alt_top_account_ls", "Top traders: long/short ratio (accounts)", POS, scale="unbounded", alt=("metrics",))(
+    lambda d: {"value": _alt(d, "alt_top_account_ls")})
+register("alt_top_position_ls", "Top traders: long/short ratio (positions)", POS, scale="unbounded", alt=("metrics",))(
+    lambda d: {"value": _alt(d, "alt_top_position_ls")})
+register("alt_account_ls", "All accounts: long/short ratio", POS, scale="unbounded", alt=("metrics",),
+         description="Above 1: more accounts long than short (the crowd).")(lambda d: {"value": _alt(d, "alt_account_ls")})
+register("alt_ls_zscore", "All accounts long/short ratio z-score over N bars", POS, [per(288, 3, 100000)], scale="unbounded", alt=("metrics",))(
+    lambda d, period: {"value": _z(_alt(d, "alt_account_ls"), period)})
+register("alt_smart_vs_crowd", "Top traders vs crowd (log of position ratio / account ratio)", POS, scale="unbounded", alt=("metrics",),
+         description="Positive: top traders are more long than the crowd of all accounts.")(
+    lambda d: {"value": np.log(safe_div(_alt(d, "alt_top_position_ls"), _alt(d, "alt_account_ls")))})
+register("alt_taker_ls", "Taker buy/sell volume ratio", POS, scale="unbounded", alt=("metrics",),
+         description="Above 1: aggressive buying outweighed aggressive selling in the last 5 minutes.")(lambda d: {"value": _alt(d, "alt_taker_ls")})
+register("alt_taker_ls_avg", "Taker buy/sell volume ratio, average over N bars", POS, [per(12)], scale="unbounded", alt=("metrics",))(
+    lambda d, period: {"value": sma(_alt(d, "alt_taker_ls"), period)})
+register("alt_dvol", "DVOL implied volatility (30-day, %)", POS, scale="unbounded", alt=("dvol",),
+         description="Deribit's implied volatility index: the options market's expected volatility.")(lambda d: {"value": _alt(d, "alt_dvol")})
+register("alt_dvol_change", "DVOL change over N bars (points)", POS, [per(24)], scale="unbounded", alt=("dvol",))(
+    lambda d, period: {"value": _alt(d, "alt_dvol") - shift(_alt(d, "alt_dvol"), int(period))})
+
+
+@register("alt_vol_premium", "Implied minus realised volatility (DVOL - realised, %)", POS, [per(288, 3, 100000)], scale="unbounded", alt=("dvol",),
+          description="Positive: options price more movement than the last N bars delivered (fear premium).")
+def _vol_premium(d, period):
+    r = np.log(safe_div(d.close, shift(d.close)))
+    realised = s(r).rolling(int(period), min_periods=int(period)).std().to_numpy() * np.sqrt(_bars_per_year(d)) * 100
+    return {"value": _alt(d, "alt_dvol") - realised}
 
 
 def compute(indicator_id: str, data: Data, params: dict) -> dict[str, np.ndarray]:

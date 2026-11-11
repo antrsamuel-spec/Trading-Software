@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ApiError, api, type DataSelection, type Meta, type PortfolioResponse, type RiskSettings, type StrategiesResponse } from "../api";
 import { money, percent, ratio, type Zone } from "../format";
-import { costFields, orderflowSelection, standardCosts, type Costs, type Setup } from "../setup";
+import { costFields, orderflowSelection, positioningSelection, standardCosts, type Costs, type Setup } from "../setup";
 import { DataSelector } from "./DataSelector";
 import { Step } from "./Forms";
 import { SeriesChart } from "./SeriesChart";
@@ -154,7 +154,8 @@ export function PortfolioTab({ meta, strategies, zone, legSeed }: Props) {
                   <select id={`pf-leg-${i}-strategy`} value={l.strategy} onChange={(e) => {
                     const next = strategies.strategies.find((s) => s.name === e.target.value)!;
                     update(l.key, { strategy: next.name, paramText: defaultParamText(next), risk: null,
-                                    selection: next.needs_orderflow ? orderflowSelection(meta, l.selection) : l.selection });
+                                    selection: next.needs_orderflow ? orderflowSelection(meta, l.selection)
+                                      : next.needs_alt ? positioningSelection(meta, l.selection) : l.selection });
                   }}>
                     {strategies.strategies.map((s) => <option key={s.name} value={s.name}>{s.label}</option>)}
                   </select>
@@ -165,7 +166,7 @@ export function PortfolioTab({ meta, strategies, zone, legSeed }: Props) {
                   onClick={() => setLegs((ls) => ls.filter((x) => x.key !== l.key))}>Remove</button>
               </div>
               <div className="param-row">
-                <DataSelector meta={meta} value={l.selection} idPrefix={`pf-leg-${i}`} orderflow={!!info.needs_orderflow}
+                <DataSelector meta={meta} value={l.selection} idPrefix={`pf-leg-${i}`} orderflow={!!info.needs_orderflow} positioning={!!info.needs_alt}
                   onChange={(selection) => update(l.key, { selection })} />
               </div>
               <div className="param-row">

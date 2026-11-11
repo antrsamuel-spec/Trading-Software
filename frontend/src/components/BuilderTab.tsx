@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { ApiError, api, type DataSelection, type Meta, type RiskSettings, type StrategiesResponse } from "../api";
 import {
-  comboOptions, indicatorOperand, newRule, ruleCount, suggestRight, usesOrderflow, withOperator,
+  comboOptions, indicatorOperand, newRule, ruleCount, suggestRight, usesAlt, usesOrderflow, withOperator,
   type Catalogue, type Definition, type Operand, type Rule, type Section, type SectionKey,
 } from "../builder";
-import { orderflowSelection, standardCosts, type Setup } from "../setup";
+import { orderflowSelection, positioningSelection, standardCosts, type Setup } from "../setup";
 import { ComboBox } from "./ComboBox";
 import { DataSelector } from "./DataSelector";
 import { Step } from "./Forms";
@@ -16,10 +16,11 @@ interface Props {
   onSaved: () => Promise<void>;
   onBacktest: (setup: Setup) => void;
   onOptimize: (setup: Setup) => void;
+  seed?: { definition: Definition; version: number } | null;
 }
 
 /** A number box that keeps what you type ("-", "1.") and reports only valid numbers. */
-function NumField({ id, value, onChange, size = 6, title }: { id: string; value: number; onChange: (v: number) => void; size?: number; title?: string }) {
+export function NumField({ id, value, onChange, size = 6, title }: { id: string; value: number; onChange: (v: number) => void; size?: number; title?: string }) {
   const [text, setText] = useState(String(value));
   useEffect(() => {
     if (Number(text) !== value) setText(String(value));
@@ -34,7 +35,7 @@ function NumField({ id, value, onChange, size = 6, title }: { id: string; value:
   );
 }
 
-function OperandEditor({ id, value, onChange, catalogue, options }: {
+export function OperandEditor({ id, value, onChange, catalogue, options }: {
   id: string; value: Operand; onChange: (o: Operand) => void; catalogue: Catalogue; options: ReturnType<typeof comboOptions>;
 }) {
   const ind = value.kind === "indicator" ? catalogue.indicators.find((i) => i.id === value.id) : undefined;
@@ -144,7 +145,7 @@ const MODE_LABELS: Record<string, string> = {
   r_multiple: "R multiple of the stop", fixed: "fixed quantity", risk_percent: "risk % of equity",
 };
 
-export function BuilderTab({ meta, strategies, onSaved, onBacktest, onOptimize }: Props) {
+export function BuilderTab({ meta, strategies, onSaved, onBacktest, onOptimize, seed }: Props) {
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const [saved, setSaved] = useState<{ slug: string; name: string }[]>([]);
   const [slug, setSlug] = useState<string | null>(null);
@@ -175,10 +176,20 @@ export function BuilderTab({ meta, strategies, onSaved, onBacktest, onOptimize }
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : String(e)));
   }, []);
 
+  // A draft sent from the signal lab (not saved until you press Save).
+  useEffect(() => {
+    if (!seed) return;
+    setDefn(structuredClone(seed.definition));
+    setSlug(null); setSummary(null); setTunableCount(null);
+    setStatus("Draft from the signal lab: review the rules, then save.");
+  }, [seed]);
+
   const orderflow = catalogue && defn ? usesOrderflow(defn, catalogue) : false;
+  const positioning = catalogue && defn ? usesAlt(defn, catalogue) : false;
   useEffect(() => {
     if (orderflow) setSelection((s) => orderflowSelection(meta, s));
-  }, [orderflow, meta]);
+    else if (positioning) setSelection((s) => positioningSelection(meta, s));
+  }, [orderflow, positioning, meta]);
 
   if (!catalogue || !defn) {
     return <div className="panel"><h2>Strategy builder</h2>{error ? <div className="banner">{error}</div> : <p className="muted">Loading the catalogue…</p>}</div>;
@@ -363,7 +374,7 @@ export function BuilderTab({ meta, strategies, onSaved, onBacktest, onOptimize }
       </Step>
       <Step n={8} title="Save, backtest and optimize" hint="Saving writes the strategy to the project's strategies folder." id="bd-step-save">
         <div className="param-row">
-          <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="bd" orderflow={orderflow} />
+          <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="bd" orderflow={orderflow} positioning={positioning} />
         </div>
         <div className="param-row">
           <button id="bd-save" type="button" className="primary" onClick={() => void save()}>Save</button>
@@ -371,7 +382,7 @@ export function BuilderTab({ meta, strategies, onSaved, onBacktest, onOptimize }
           <button id="bd-optimize" type="button" onClick={() => void handOver("optimize")}>Save and optimize →</button>
           <span id="bd-status" className="muted">{status}</span>
         </div>
-        <p className="muted small">{ruleCount(defn)} rule(s){orderflow ? " · uses order flow (BTC, ETH)" : ""}
+        <p className="muted small">{ruleCount(defn)} rule(s){orderflow ? " · uses order flow (BTC, ETH)" : ""}{positioning ? " · uses positioning data (BTC, ETH)" : ""}
           {tunableCount !== null ? ` · ${tunableCount} settings can be optimized` : ""}</p>
         {error && <div id="bd-error" className="banner" role="alert">{error}</div>}
         {summary && (

@@ -72,6 +72,8 @@ EOF
 - `src/tradinglab/backtest/`: engine, strategies, risk layer (`risk.py`), metrics, look-ahead check, evaluation
 - `src/tradinglab/orderflow/features.py`: order-flow columns for backtests; strategies that use them set `needs_orderflow = True`, and `lookahead.mirror_after` must mirror any new column
 - `src/tradinglab/builder/`: strategy builder. Every new indicator must be causal (tests/test_builder.py checks all of them automatically); regenerate Notes/Reference/Indicator Catalogue.md after catalogue changes
+- `src/tradinglab/altdata/`: positioning data. Every value needs a correct `known_at`; Binance metrics are stamped 5 minutes early (F-050). Alignment: strictly before the bar close (D-080)
+- `src/tradinglab/research/signal.py`: signal lab (D-081)
 - `portfolios/`: saved portfolios (JSON); `backtest/portfolio.py` holds the combination maths (D-071)
 - `strategies/`: saved builder strategies (JSON); tests use TRADING_STRATEGIES_DIR
 - `src/tradinglab/backtest/robustness.py`: robustness tests; every random draw must take the request's seed

@@ -28,8 +28,10 @@ from .footprint_routes import build_footprint_router
 from .gamma_routes import build_gamma_router
 from .builder_routes import build_builder_router
 from .portfolio_routes import build_portfolio_router
+from .research_routes import build_research_router
 from ..options.deribit import DeribitOptions
 from ..options.recorder import GammaRecorder
+from ..altdata.service import AltDataService
 from ..data.cache import BarCache
 from ..data.errors import DataError
 from ..data.schema import INTERVALS, interval_delta
@@ -84,7 +86,8 @@ def describe_symbol(c) -> dict:
             "default_source": c.default_source, "quantity_step": c.quantity_step,
             "commission_model": c.commission_model, "commission_rate_per_side": c.commission_rate_per_side,
             "has_trade_data": c.trade_source is not None, "footprint_row_size": c.footprint_row_size,
-            "always_open": c.session.always_open, "has_options_data": c.options_source is not None}
+            "always_open": c.session.always_open, "has_options_data": c.options_source is not None,
+            "has_positioning_data": c.positioning_source is not None}
 
 
 def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False) -> list[dict]:
@@ -103,7 +106,7 @@ def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False) -> list[d
 
 def create_app(service: MarketDataService | None = None, web_dir: Path | None = None,
                trade_service: TradeService | None = None, options_source=None,
-               record_gamma: bool | None = None) -> FastAPI:
+               record_gamma: bool | None = None, alt_service: AltDataService | None = None) -> FastAPI:
     # The real app (started with no arguments) records gamma snapshots hourly (D-061);
     # tests pass their own services and never record. TRADING_RECORD_GAMMA=0 turns it off.
     if record_gamma is None:
@@ -122,6 +125,7 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
 
     app = FastAPI(title="Trading Research Platform", version=__version__, lifespan=lifespan)
     app.state.gamma_root = cache_root() / "gamma_snapshots"
+    app.state.alt_service = alt_service or AltDataService(cache_root() / "alt")
     app.state.gamma_recording = bool(record_gamma)
     app.state.service = service or build_default_service()
     app.state.trade_service = trade_service or build_default_trade_service()
@@ -133,6 +137,7 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
     app.include_router(build_gamma_router())
     app.include_router(build_builder_router())
     app.include_router(build_portfolio_router(DEFAULT_LOOKBACK_DAYS))
+    app.include_router(build_research_router(DEFAULT_LOOKBACK_DAYS))
 
     @app.exception_handler(DataError)
     async def handle_data_error(_: Request, exc: DataError) -> JSONResponse:

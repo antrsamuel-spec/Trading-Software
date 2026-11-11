@@ -105,6 +105,7 @@ trade_source = "binance"
 footprint_row_size = 10.0
 options_source = "deribit"      # Phase 4 gamma estimates
 options_currency = "BTC"
+positioning_source = "binance"  # Phase 9: funding, open interest, long/short, DVOL
 
 [contract.ETH]
 name = "Ether perpetual (Binance USD-M)"
@@ -121,3 +122,4 @@ trade_source = "binance"
 footprint_row_size = 1.0
 options_source = "deribit"
 options_currency = "ETH"
+positioning_source = "binance"

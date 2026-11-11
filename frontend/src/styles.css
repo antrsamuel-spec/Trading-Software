@@ -231,3 +231,10 @@ table.footprint tfoot td, table.footprint tfoot th { background: var(--panel); f
 /* Phase 8: portfolio */
 .leg { border: 1px solid #2a313b; border-radius: 6px; padding: 6px 10px; margin: 8px 0; background: #131820; }
 .leg label.mini { font-size: 11px; display: inline-flex; flex-direction: column; gap: 2px; color: #8792a2; }
+
+/* Phase 9: signal research */
+.verdict { padding: 8px 12px; border-radius: 6px; margin: 8px 0; border: 1px solid; }
+.verdict.good { background: rgba(38,166,154,0.15); border-color: #26a69a; }
+.verdict.warn { background: rgba(245,197,66,0.12); border-color: #f5c542; }
+.verdict.bad { background: rgba(239,83,80,0.12); border-color: #ef5350; }
+tr.selected td { background: #1d2733; }

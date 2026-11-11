@@ -82,3 +82,8 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-076 Portfolio drawdown measured on every bar\|D-076]] | Portfolio drawdown measured on every bar | Daily closes hid most of the drawdown: $1,300 shown versus $4,103 real for the ES + BTC check portfolio | Active |
 | [[D-077 Drawdowns are reported as positive amounts\|D-077]] | Drawdowns are reported as positive amounts | The same label had opposite signs in different tabs | Active |
 | [[D-078 The command line runs the app's own code\|D-078]] | The command line runs the app's own code | It had its own data loading, so results differed from the app, and it did not know builder or order-flow strategies | Active |
+| [[D-079 Free positioning and volatility data for BTC and ETH\|D-079]] | Free positioning and volatility data for BTC and ETH | Owner chose Phase 9 = signal lab + crypto positioning data | Active |
+| [[D-080 Positioning data is used only once it was public\|D-080]] | Positioning data is used only once it was public | The decision is made at the close and filled at the next open | Active |
+| [[D-081 Signal lab method\|D-081]] | Signal lab method | Testing a feature before wrapping it in a strategy separates 'is there information?' from 'are my entries and exits good?' | Active |
+| [[D-082 Positioning indicators in the builder, loading only what is needed\|D-082]] | Positioning indicators in the builder, loading only what is needed | A three-year funding study would otherwise download ~1,100 unneeded metrics files | Active |
+| [[D-083 From a signal to a draft strategy\|D-083]] | From a signal to a draft strategy | Keeps the research -> build -> backtest -> robustness path one click per step, without pretending the draft is finished | Active |
