@@ -4,15 +4,17 @@ import { ApiError, api, type Meta, type StrategiesResponse } from "./api";
 import { BacktestTab } from "./components/BacktestTab";
 import { ChartTab } from "./components/ChartTab";
 import { OptimizeTab } from "./components/OptimizeTab";
+import { RobustnessTab } from "./components/RobustnessTab";
 import { ZONES, type Zone } from "./format";
-import type { Setup } from "./setup";
+import type { RobustnessSeed, Setup } from "./setup";
 
-type Tab = "chart" | "backtest" | "optimize";
+type Tab = "chart" | "backtest" | "optimize" | "robustness";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "chart", label: "Chart" },
   { id: "backtest", label: "Backtest" },
   { id: "optimize", label: "Optimize" },
+  { id: "robustness", label: "Robustness" },
 ];
 
 export function App() {
@@ -23,6 +25,11 @@ export function App() {
   const [zone, setZone] = useState<Zone>("America/Chicago");
   // A setup handed from Backtest to Optimize; the version makes every hand-over count, even a repeat.
   const [seed, setSeed] = useState<{ setup: Setup; version: number } | null>(null);
+  const [robustSeed, setRobustSeed] = useState<{ value: RobustnessSeed; version: number } | null>(null);
+  const testRobustness = (value: RobustnessSeed) => {
+    setRobustSeed((previous) => ({ value, version: (previous?.version ?? 0) + 1 }));
+    setTab("robustness");
+  };
 
   useEffect(() => {
     Promise.all([api.meta(), api.strategies()])
@@ -79,10 +86,14 @@ export function App() {
               onOptimize={(setup) => {
                 setSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
                 setTab("optimize");
-              }} />
+              }}
+              onRobustness={testRobustness} />
           </section>
           <section className="tab-panel scroll" hidden={tab !== "optimize"}>
-            <OptimizeTab meta={meta} strategies={strategies} zone={zone} seed={seed} />
+            <OptimizeTab meta={meta} strategies={strategies} zone={zone} seed={seed} onRobustness={testRobustness} />
+          </section>
+          <section className="tab-panel scroll" hidden={tab !== "robustness"}>
+            <RobustnessTab meta={meta} strategies={strategies} zone={zone} seed={robustSeed} />
           </section>
         </>
       )}

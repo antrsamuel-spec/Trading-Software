@@ -11,7 +11,7 @@ import {
   type StrategiesResponse,
 } from "../api";
 import { formatIso, money, type Zone } from "../format";
-import { costFields, orderflowSelection, standardCosts, type Costs, type Setup } from "../setup";
+import { costFields, orderflowSelection, standardCosts, type Costs, type RobustnessSeed, type Setup } from "../setup";
 import { DataSelector } from "./DataSelector";
 import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { FreshnessBadge } from "./FreshnessBadge";
@@ -26,9 +26,10 @@ interface Props {
   strategies: StrategiesResponse;
   zone: Zone;
   onOptimize: (setup: Setup) => void;
+  onRobustness: (seed: RobustnessSeed) => void;
 }
 
-export function BacktestTab({ meta, strategies, zone, onOptimize }: Props) {
+export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness }: Props) {
   const first = strategies.strategies[0]!;
   const standard = useMemo(() => standardCosts(meta, strategies), [meta, strategies]);
   const [strategyName, setStrategyName] = useState(first.name);
@@ -156,6 +157,16 @@ export function BacktestTab({ meta, strategies, zone, onOptimize }: Props) {
           <button id="bt-optimize" type="button" disabled={busy} onClick={optimize}
             title="Open this exact setup in the Optimize tab">
             Optimize this setup →
+          </button>
+          <button id="bt-robustness" type="button" disabled={busy} title="Monte Carlo, deflated Sharpe and cost stress tests for this setup"
+            onClick={() => {
+              try {
+                onRobustness({ setup: currentSetup(), trials: 1, trialSharpes: null, origin: "the Backtest tab" });
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}>
+            Test robustness →
           </button>
           <span id="bt-status" className="muted">{status}</span>
         </div>

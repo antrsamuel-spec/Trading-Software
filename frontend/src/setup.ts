@@ -32,6 +32,14 @@ export function orderflowSelection(meta: Meta, selection: DataSelection): DataSe
   };
 }
 
+/** A setup sent to the Robustness tab, with how many settings were tried to find it. */
+export interface RobustnessSeed {
+  setup: Setup;
+  trials: number;
+  trialSharpes: number[] | null; // in-sample Sharpe of every setting tried, when it came from the optimizer
+  origin: string;
+}
+
 export function standardCosts(meta: Meta, strategies: StrategiesResponse): Costs {
   const d = strategies.execution_defaults;
   const crypto = meta.symbols.find((s) => s.commission_model === "percent");

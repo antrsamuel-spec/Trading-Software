@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from ..backtest.config import COMMISSION_IS_PLACEHOLDER, ExecutionConfig, load_execution_config
 from ..backtest.engine import BacktestResult, run_backtest
 from ..backtest.evaluation import OVERFIT_WARNING, build_strategy, parameter_sweep, walk_forward
+from ..backtest.robustness import MAX_RUNS, robustness_report
 from ..backtest.risk import SIZING_MODES, STOP_MODES, TARGET_MODES, RiskConfig
 from ..backtest.report import result_to_dict, sweep_to_dict, trades_to_csv, walk_forward_to_dict
 from ..backtest.strategies import STRATEGIES, make_strategy
@@ -50,6 +51,13 @@ class OptimizeRequest(BacktestRequest):
     train_fraction: float = 0.7
     folds: int = 4
     rank_by: Literal["net_pnl", "sharpe", "profit_factor"] = "net_pnl"
+
+
+class RobustnessRequest(BacktestRequest):
+    runs: int = Field(default=2000, ge=100, le=MAX_RUNS)
+    seed: int = 7
+    trials: int = Field(default=1, ge=1, le=100_000)   # settings tried before picking this one
+    trial_sharpes: list[float] | None = None            # their Sharpe ratios, if known (from the optimizer)
 
 
 def _utc(value: datetime) -> datetime:
@@ -97,11 +105,23 @@ def _load_orderflow(app_state, request: BacktestRequest):
         days = [first + timedelta(days=k) for k in range((last - first).days + 1)]
         if len(days) > MAX_ORDERFLOW_DAYS:
             raise InvalidRequest(f"Order-flow backtests use at most {MAX_ORDERFLOW_DAYS} days.")
+        missing = [d for d in days if not trades.exact_day_available(spec, d)]
+        if missing:
+            raise InvalidRequest(f"Binance has not published the trade file for {missing[0]} yet. Try again later.")
+        shifted = None
     else:
-        days = orderflow_days(svc.clock().date(), request.days or ORDERFLOW_DEFAULT_DAYS)
+        today = svc.clock().date()
+        days = orderflow_days(today, request.days or ORDERFLOW_DEFAULT_DAYS)
+        shifted = None
+        if not trades.exact_day_available(spec, days[-1]):
+            # Binance publishes each day's file the next morning (UTC): use the window one day earlier (F-036).
+            shifted = days[-1]
+            days = [d - timedelta(days=1) for d in days]
     bars, warnings = load_orderflow_bars(trades, spec, request.interval, days)
     warnings.insert(0, f"Order-flow data: exact Binance trade files for {days[0]} to {days[-1]} (whole UTC days; "
                        "today is not included because its file is published tomorrow).")
+    if shifted is not None:
+        warnings.insert(1, f"Binance has not published {shifted} yet, so the window ends one day earlier.")
     data = SimpleNamespace(warnings=warnings, observed_rolls=[], back_adjusted=True)
     return spec, data, bars
 
@@ -194,6 +214,31 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
             payload["warnings"].append(
                 f"{payload['skipped_entries']} entries were skipped: at whole-contract size, the stop "
                 "distance risked more than the allowed percentage of equity.")
+        return payload
+
+    @router.post("/api/robustness")
+    def robustness(body: RobustnessRequest, request: Request) -> dict:
+        svc: MarketDataService = request.app.state.service
+        config = _config(request.app.state.execution_config, body)
+        spec, data, bars = _load_any(request.app.state, body, default_days)
+        if len(bars) < 2:
+            raise InvalidRequest("Not enough bars in the chosen window.")
+        risk = _risk(body)
+        make = lambda: build_strategy(body.strategy, body.params, spec, risk)  # noqa: E731
+        try:
+            result = run_backtest(bars, make(), spec, config)
+            payload = robustness_report(result, bars, make, spec, config, body.runs, body.seed, body.trials,
+                                        body.trial_sharpes)
+        except ValueError as exc:
+            raise InvalidRequest(str(exc)) from None
+        delta = interval_delta(body.interval)
+        payload.update({
+            "strategy": body.strategy, "params": result.params, "symbol": body.symbol, "interval": body.interval,
+            "fingerprint": result.fingerprint, "risk": risk.to_dict() if risk else None,
+            "data_window": {"start": bars.index[0].isoformat(), "end": (bars.index[-1] + delta).isoformat(),
+                            "bars": len(bars)},
+            "data_warnings": _warnings(data, bars, spec, body.interval),
+        })
         return payload
 
     @router.get("/api/backtest/{fingerprint}/trades.csv")

@@ -403,6 +403,36 @@ export interface GammaResponse {
   recording?: { active: boolean; snapshots: number; first: string | null; last: string | null };
 }
 
+export interface Percentiles { p5: number; p25: number; p50: number; p75: number; p95: number }
+
+export interface RobustnessRequest extends BacktestRequest {
+  runs: number;
+  seed: number;
+  trials: number;
+  trial_sharpes?: number[] | null;
+}
+
+export interface RobustnessResponse {
+  trades: number;
+  days: number;
+  seed: number;
+  reshuffle: { runs: number; max_drawdown: Percentiles; actual_max_drawdown: number; worse_than_actual_pct: number } | null;
+  bootstrap: { runs: number; net_pnl: Percentiles; loss_probability_pct: number;
+               histogram: { from: number; to: number; count: number }[] } | null;
+  sharpe_interval: { runs: number; low_90: number; median: number; high_90: number; below_zero_pct: number } | null;
+  sharpe_tests: { sharpe_annual: number; days: number; skew: number; kurtosis: number; psr: number; trials: number;
+                  luck_benchmark_annual: number; dsr: number; variance_source: string } | null;
+  stress: { label: string; commission_multiplier: number; slippage_multiplier: number; net_pnl: number;
+            sharpe: number | null; max_drawdown: number; trades: number; total_costs: number }[];
+  actual: { net_pnl: number; max_drawdown: number; sharpe: number | null };
+  warnings: string[];
+  data_warnings: string[];
+  strategy: string;
+  params: Record<string, number>;
+  fingerprint: string;
+  data_window: { start: string; end: string; bars: number };
+}
+
 export const api = {
   meta: () => request<Meta>("/api/meta"),
   bars: (selection: DataSelection) =>
@@ -414,6 +444,7 @@ export const api = {
   strategies: () => request<StrategiesResponse>("/api/strategies"),
   backtest: (body: BacktestRequest) => request<BacktestResponse>("/api/backtest", post(body)),
   optimize: (body: OptimizeRequest) => request<OptimizeResponse>("/api/optimize", post(body)),
+  robustness: (body: RobustnessRequest) => request<RobustnessResponse>("/api/robustness", post(body)),
   gamma: (symbol: string, maxDays: number) =>
     request<GammaResponse>(`/api/gamma?${new URLSearchParams({ symbol, max_days: String(maxDays) })}`),
   footprint: (query: FootprintQuery) =>

@@ -13,8 +13,9 @@ import {
   type StrategiesResponse,
 } from "../api";
 import { formatIso, money, parseNumberList, percent, ratio, type Zone } from "../format";
-import { costFields, gridAround, orderflowSelection, standardCosts, type Costs, type Setup } from "../setup";
+import { costFields, gridAround, orderflowSelection, standardCosts, type Costs, type RobustnessSeed, type Setup } from "../setup";
 import { DataSelector } from "./DataSelector";
+import { StabilityHeatmap } from "./StabilityHeatmap";
 import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { StrategyPicker } from "./StrategyForm";
 
@@ -28,6 +29,7 @@ interface Props {
   strategies: StrategiesResponse;
   zone: Zone;
   seed: { setup: Setup; version: number } | null;
+  onRobustness: (seed: RobustnessSeed) => void;
 }
 
 function defaultGrid(name: string): Record<string, string> {
@@ -54,7 +56,7 @@ function MetricCells({ m }: { m: Metrics }) {
 
 const METRIC_HEADERS = ["Net P&L", "Trades", "Win %", "PF", "Sharpe", "Max DD"];
 
-export function OptimizeTab({ meta, strategies, zone, seed }: Props) {
+export function OptimizeTab({ meta, strategies, zone, seed, onRobustness }: Props) {
   const first = strategies.strategies[0]!;
   const [strategyName, setStrategyName] = useState(first.name);
   const strategy = strategies.strategies.find((s) => s.name === strategyName) ?? first;
@@ -258,6 +260,23 @@ export function OptimizeTab({ meta, strategies, zone, seed }: Props) {
               </tbody>
             </table>
           </div>
+          <StabilityHeatmap rows={result.rows} money={money} />
+          {result.rows.length > 0 && (
+            <div className="param-row">
+              <button id="opt-robustness" type="button" onClick={() => {
+                const top = result.rows[0]!;
+                onRobustness({
+                  setup: { strategy: strategy.name, params: top.params, selection, risk, costs },
+                  trials: result.rows.length,
+                  trialSharpes: result.rows.map((r) => r.in_sample.sharpe).filter((s): s is number => s !== null),
+                  origin: `the optimizer (top in-sample of ${result.rows.length} settings)`,
+                });
+              }}>
+                Test the top setting's robustness →
+              </button>
+              <span className="muted small">Passes on how many settings were tried, so luck from searching is accounted for.</span>
+            </div>
+          )}
         </>
       )}
 

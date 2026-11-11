@@ -294,6 +294,53 @@ try {
     `${await js(`document.querySelectorAll("#opt-table tbody tr").length`)} rows`);
   await snap("14-optimize-orderflow");
 
+  // ---- Phase 6: robustness lab -----------------------------------------------------------
+  await click("tab-backtest");
+  await setValue("bt-strategy", "sma_crossover");
+  await sleep(300);
+  await setValue("bt-symbol", "ES");
+  await sleep(300);
+  await setValue("bt-range", "20"); // Sharpe tests need at least 5 trading days
+  await sleep(200);
+  await click("bt-robustness");
+  check("Test robustness opens the Robustness tab with the setup", await until(`!!document.getElementById("rb-setup")`, 10000)
+    && (await text("rb-setup")).includes("ES"), await text("rb-setup"));
+  await click("rb-run");
+  const rbDone = await until(`!!document.getElementById("rb-stress") && !document.getElementById("rb-run").disabled`, 300000);
+  check("robustness report: stress table, bootstrap and reshuffle",
+    rbDone && (await js(`document.querySelectorAll("#rb-stress tbody tr").length`)) === 5
+      && (await text("rb-bootstrap")).includes("Losing money") && (await text("rb-reshuffle")).includes("max drawdown"),
+    `${await js(`document.querySelectorAll("#rb-stress tbody tr").length`)} stress rows | ${(await text("rb-bootstrap")).slice(0, 90)}`);
+  check("bootstrap histogram drawn", (await js(`document.querySelectorAll("#rb-histogram rect").length`)) >= 10);
+  await snap("15-robustness");
+  await click("tab-optimize");
+  await setValue("opt-strategy", "sma_crossover");
+  await sleep(300);
+  await setValue("opt-symbol", "ES");
+  await setValue("opt-range", "20");
+  await setValue("opt-mode", "split");
+  await sleep(200);
+  await setValue("opt-grid-fast", "5, 10, 20");
+  await setValue("opt-grid-slow", "30, 50");
+  await setValue("opt-grid-quantity", "1");
+  await click("opt-run");
+  await until(`!!document.getElementById("opt-heatmap")`, 300000);
+  check("stability heatmap: 3 x 2 grid of out-of-sample results",
+    (await js(`document.querySelectorAll("#opt-heatmap tbody td").length`)) === 6
+      && (await js(`document.querySelectorAll("#opt-heatmap td.chosen").length`)) === 1,
+    `${await js(`document.querySelectorAll("#opt-heatmap tbody td").length`)} cells`);
+  await snap("16-optimize-heatmap");
+  await click("opt-robustness");
+  await until(`!!document.getElementById("rb-setup")`, 10000);
+  check("optimizer hands the top setting over with 6 settings tried", (await js(`document.getElementById("rb-trials").value`)) === "6",
+    await js(`document.getElementById("rb-trials").value`));
+  await click("rb-run");
+  await until(`!!document.getElementById("rb-stress") && !document.getElementById("rb-run").disabled`, 300000);
+  const sharpeText = await text("rb-sharpe");
+  check("deflated Sharpe accounts for the 6 settings tried", sharpeText.includes("after 6 setting(s) tried") && sharpeText.includes("DSR"),
+    sharpeText.slice(0, 160));
+  await snap("17-robustness-from-optimizer");
+
   // ---- footprint candles inside the Chart tab ------------------------------------------
   await click("tab-chart");
   await setValue("chart-type", "footprint");

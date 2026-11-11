@@ -200,3 +200,10 @@ table.footprint tfoot td, table.footprint tfoot th { background: var(--panel); f
 .estimate-tag { background: #f5c542; color: #111; padding: 1px 6px; border-radius: 3px; letter-spacing: 0.05em; }
 .gamma-summary { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 0; }
 .small { font-size: 12px; }
+
+/* Phase 6: robustness lab */
+.heatmap-wrap { margin: 12px 0; }
+.heatmap { border-collapse: collapse; font-size: 12px; }
+.heatmap th, .heatmap td { padding: 4px 8px; border: 1px solid #1a2029; text-align: right; }
+.heatmap td.chosen { outline: 2px solid #f5c542; outline-offset: -2px; font-weight: 600; }
+#rb-results h4 { margin: 18px 0 6px; }
