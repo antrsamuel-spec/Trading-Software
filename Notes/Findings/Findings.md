@@ -56,3 +56,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-046 Command line differed from the app\|F-046]] | integration | Command line differed from the app |
 | [[F-047 Notes named CL and GC, which are not configured\|F-047]] | docs | Notes named CL and GC, which are not configured |
 | [[F-048 File Catalog missed everything since Phase 4\|F-048]] | docs | File Catalog missed everything since Phase 4 |
+| [[F-049 System check crashed when the app was not running\|F-049]] | tooling | System check crashed when the app was not running |

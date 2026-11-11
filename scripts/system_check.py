@@ -146,6 +146,14 @@ def cleanup():
 
 if __name__ == "__main__":
     print(f"System check against {BASE}\n")
+    try:  # F-049: say clearly when the app simply is not running
+        urllib.request.urlopen(BASE + "/api/health", timeout=10)
+    except (urllib.error.URLError, OSError):
+        print(f"The app is not reachable at {BASE}.\n"
+              "Start it first in another terminal with:  python run.py\n"
+              "wait until it is running, then run this check again. If the app uses another port,\n"
+              "add its address, e.g.:  python scripts/system_check.py http://localhost:8010")
+        sys.exit(2)
     for name, fn in (("core", core), ("agreement between tabs", agreement), ("builder", builder),
                      ("order flow", orderflow), ("gamma", gamma), ("portfolio", portfolio), ("cleanup", cleanup)):
         step(name, fn)
