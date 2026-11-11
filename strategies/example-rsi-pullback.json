@@ -1,0 +1,125 @@
+{
+  "format": 1,
+  "saved_at": "2026-11-11T06:27:53+00:00",
+  "definition": {
+    "name": "Example - RSI pullback in an uptrend",
+    "description": "EXAMPLE, not a recommendation. Buys short-term weakness (RSI(2) below 10) only while price is above its 200-bar average and trend strength (ADX) is above 20; exits when RSI(2) recovers above 70. 2 ATR stop, 20-bar time exit.",
+    "filters": {
+      "mode": "all",
+      "rules": [
+        {
+          "left": {
+            "kind": "indicator",
+            "id": "price_close",
+            "params": {},
+            "offset": 0,
+            "mult": 1
+          },
+          "op": "gt",
+          "right": {
+            "kind": "indicator",
+            "id": "sma",
+            "params": {
+              "source": "close",
+              "period": 200
+            },
+            "offset": 0,
+            "mult": 1
+          }
+        },
+        {
+          "left": {
+            "kind": "indicator",
+            "id": "adx",
+            "output": "adx",
+            "params": {
+              "period": 14
+            },
+            "offset": 0,
+            "mult": 1
+          },
+          "op": "gt",
+          "right": {
+            "kind": "value",
+            "value": 20
+          }
+        }
+      ]
+    },
+    "long_entry": {
+      "mode": "all",
+      "rules": [
+        {
+          "left": {
+            "kind": "indicator",
+            "id": "rsi",
+            "params": {
+              "source": "close",
+              "period": 2
+            },
+            "offset": 0,
+            "mult": 1
+          },
+          "op": "lt",
+          "right": {
+            "kind": "value",
+            "value": 10
+          }
+        }
+      ]
+    },
+    "short_entry": {
+      "mode": "all",
+      "rules": []
+    },
+    "long_exit": {
+      "mode": "any",
+      "rules": [
+        {
+          "left": {
+            "kind": "indicator",
+            "id": "rsi",
+            "params": {
+              "source": "close",
+              "period": 2
+            },
+            "offset": 0,
+            "mult": 1
+          },
+          "op": "gt",
+          "right": {
+            "kind": "value",
+            "value": 70
+          }
+        }
+      ]
+    },
+    "short_exit": {
+      "mode": "any",
+      "rules": []
+    },
+    "exits": {
+      "opposite_signal": true,
+      "trailing": {
+        "mode": "none",
+        "value": 3.0,
+        "atr_period": 14
+      }
+    },
+    "risk": {
+      "stop_mode": "atr",
+      "stop_value": 2.0,
+      "atr_period": 14,
+      "target_mode": "none",
+      "target_value": 0.0,
+      "sizing_mode": "fixed",
+      "risk_percent": 1.0,
+      "max_bars_in_trade": 20,
+      "daily_loss_limit": 0.0
+    },
+    "limits": {
+      "quantity": 1,
+      "max_entries_per_day": 0
+    }
+  }
+}

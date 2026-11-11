@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   ApiError,
@@ -27,9 +27,10 @@ interface Props {
   zone: Zone;
   onOptimize: (setup: Setup) => void;
   onRobustness: (seed: RobustnessSeed) => void;
+  seed?: { setup: Setup; version: number } | null;
 }
 
-export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness }: Props) {
+export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, seed }: Props) {
   const first = strategies.strategies[0]!;
   const standard = useMemo(() => standardCosts(meta, strategies), [meta, strategies]);
   const [strategyName, setStrategyName] = useState(first.name);
@@ -45,6 +46,22 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness }
   const [status, setStatus] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // A setup sent from the strategy builder.
+  const appliedSeed = useRef(0);
+  useEffect(() => {
+    if (!seed || seed.version === appliedSeed.current) return;
+    const info = strategies.strategies.find((s) => s.name === seed.setup.strategy);
+    if (!info) return; // the strategy list is still reloading; this runs again when it arrives
+    appliedSeed.current = seed.version;
+    setStrategyName(info.name);
+    setParamText({ ...defaultParamText(info), ...Object.fromEntries(Object.entries(seed.setup.params).map(([k, v]) => [k, String(v)])) });
+    setSelection(seed.setup.selection);
+    setRisk(seed.setup.risk);
+    setCosts(seed.setup.costs);
+    setResult(null);
+    setStatus(`Loaded ${info.label} from the strategy builder.`);
+  }, [seed, strategies.strategies]);
 
   const selectStrategy = (name: string) => {
     const next = strategies.strategies.find((s) => s.name === name);
@@ -188,6 +205,14 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness }
             <span className="muted small" id="bt-fingerprint" title="Changes if the data, settings or engine change">
               Fingerprint {result.fingerprint.slice(0, 16)}
             </span>
+            {result.lookahead_check && (
+              <span id="bt-lookahead" className={result.lookahead_check.passed ? "up small" : "down small"}
+                title="Builder strategies are re-run with future bars removed and mirrored; every earlier decision must stay the same">
+                {result.lookahead_check.passed
+                  ? `Look-ahead check passed (${result.lookahead_check.cuts.length} cut points)`
+                  : `LOOK-AHEAD CHECK FAILED: ${result.lookahead_check.problems[0] ?? ""}`}
+              </span>
+            )}
           </div>
           <p className="muted small" id="bt-risk-summary">
             {result.risk ? `Risk management: ${describeRisk(result.risk)}` : "No risk management layer: the strategy's own exits and size."}

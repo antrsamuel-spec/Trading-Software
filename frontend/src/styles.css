@@ -207,3 +207,23 @@ table.footprint tfoot td, table.footprint tfoot th { background: var(--panel); f
 .heatmap th, .heatmap td { padding: 4px 8px; border: 1px solid #1a2029; text-align: right; }
 .heatmap td.chosen { outline: 2px solid #f5c542; outline-offset: -2px; font-weight: 600; }
 #rb-results h4 { margin: 18px 0 6px; }
+
+/* Phase 7: strategy builder */
+.builder .rule { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; margin: 6px 0;
+  border: 1px solid #2a313b; border-radius: 6px; background: #131820; }
+.builder .operand { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.builder .op { font-weight: 600; }
+.builder label.mini { font-size: 11px; display: inline-flex; flex-direction: column; gap: 2px; color: #8792a2; }
+.builder .remove { margin-left: auto; }
+.builder h4 { margin: 10px 0 4px; }
+.builder label.check { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+.builder .grow { flex: 1; }
+.combo { position: relative; display: inline-block; }
+.combo-list { position: absolute; z-index: 30; left: 0; top: 100%; margin: 2px 0 0; padding: 4px 0; list-style: none;
+  max-height: 320px; overflow-y: auto; min-width: 320px; background: #161b22; border: 1px solid #2a313b; border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+.combo-cat { padding: 6px 10px 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #8792a2; }
+.combo-opt { padding: 4px 14px; cursor: pointer; white-space: nowrap; }
+.combo-opt.active { background: #23406b; }
+.combo-opt.current { font-weight: 600; }
+.combo-empty { padding: 6px 10px; }

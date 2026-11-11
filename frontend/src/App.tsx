@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 
 import { ApiError, api, type Meta, type StrategiesResponse } from "./api";
 import { BacktestTab } from "./components/BacktestTab";
+import { BuilderTab } from "./components/BuilderTab";
 import { ChartTab } from "./components/ChartTab";
 import { OptimizeTab } from "./components/OptimizeTab";
 import { RobustnessTab } from "./components/RobustnessTab";
 import { ZONES, type Zone } from "./format";
 import type { RobustnessSeed, Setup } from "./setup";
 
-type Tab = "chart" | "backtest" | "optimize" | "robustness";
+type Tab = "chart" | "builder" | "backtest" | "optimize" | "robustness";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "chart", label: "Chart" },
+  { id: "builder", label: "Builder" },
   { id: "backtest", label: "Backtest" },
   { id: "optimize", label: "Optimize" },
   { id: "robustness", label: "Robustness" },
@@ -25,6 +27,8 @@ export function App() {
   const [zone, setZone] = useState<Zone>("America/Chicago");
   // A setup handed from Backtest to Optimize; the version makes every hand-over count, even a repeat.
   const [seed, setSeed] = useState<{ setup: Setup; version: number } | null>(null);
+  const [backtestSeed, setBacktestSeed] = useState<{ setup: Setup; version: number } | null>(null);
+  const reloadStrategies = async () => setStrategies(await api.strategies());
   const [robustSeed, setRobustSeed] = useState<{ value: RobustnessSeed; version: number } | null>(null);
   const testRobustness = (value: RobustnessSeed) => {
     setRobustSeed((previous) => ({ value, version: (previous?.version ?? 0) + 1 }));
@@ -81,13 +85,24 @@ export function App() {
           <section className="tab-panel" hidden={tab !== "chart"}>
             <ChartTab meta={meta} zone={zone} visible={tab === "chart"} />
           </section>
+          <section className="tab-panel scroll" hidden={tab !== "builder"}>
+            <BuilderTab meta={meta} strategies={strategies} onSaved={reloadStrategies}
+              onBacktest={(setup) => {
+                setBacktestSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
+                setTab("backtest");
+              }}
+              onOptimize={(setup) => {
+                setSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
+                setTab("optimize");
+              }} />
+          </section>
           <section className="tab-panel scroll" hidden={tab !== "backtest"}>
             <BacktestTab meta={meta} strategies={strategies} zone={zone}
               onOptimize={(setup) => {
                 setSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
                 setTab("optimize");
               }}
-              onRobustness={testRobustness} />
+              onRobustness={testRobustness} seed={backtestSeed} />
           </section>
           <section className="tab-panel scroll" hidden={tab !== "optimize"}>
             <OptimizeTab meta={meta} strategies={strategies} zone={zone} seed={seed} onRobustness={testRobustness} />

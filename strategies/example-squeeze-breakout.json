@@ -1,0 +1,132 @@
+{
+  "format": 1,
+  "saved_at": "2026-11-11T06:27:53+00:00",
+  "definition": {
+    "name": "Example - Bollinger squeeze breakout",
+    "description": "EXAMPLE, not a recommendation. After a volatility squeeze (Bollinger Bands inside Keltner Channels on the previous bar), goes long on a close above the upper band and short below the lower band, with volume above average. Trailing stop of 2.5 ATR; target 2R; at most 3 entries per day.",
+    "filters": {
+      "mode": "all",
+      "rules": [
+        {
+          "left": {
+            "kind": "indicator",
+            "id": "bb_squeeze",
+            "params": {
+              "period": 20,
+              "bb_mult": 2.0,
+              "kc_mult": 1.5
+            },
+            "offset": 1,
+            "mult": 1
+          },
+          "op": "eq",
+          "right": {
+            "kind": "value",
+            "value": 1
+          }
+        },
+        {
+          "left": {
+            "kind": "indicator",
+            "id": "rel_volume",
+            "params": {
+              "period": 20
+            },
+            "offset": 0,
+            "mult": 1
+          },
+          "op": "gt",
+          "right": {
+            "kind": "value",
+            "value": 1.0
+          }
+        }
+      ]
+    },
+    "long_entry": {
+      "mode": "all",
+      "rules": [
+        {
+          "left": {
+            "kind": "indicator",
+            "id": "price_close",
+            "params": {},
+            "offset": 0,
+            "mult": 1
+          },
+          "op": "gt",
+          "right": {
+            "kind": "indicator",
+            "id": "bbands",
+            "output": "upper",
+            "params": {
+              "source": "close",
+              "period": 20,
+              "mult": 2.0
+            },
+            "offset": 0,
+            "mult": 1
+          }
+        }
+      ]
+    },
+    "short_entry": {
+      "mode": "all",
+      "rules": [
+        {
+          "left": {
+            "kind": "indicator",
+            "id": "price_close",
+            "params": {},
+            "offset": 0,
+            "mult": 1
+          },
+          "op": "lt",
+          "right": {
+            "kind": "indicator",
+            "id": "bbands",
+            "output": "lower",
+            "params": {
+              "source": "close",
+              "period": 20,
+              "mult": 2.0
+            },
+            "offset": 0,
+            "mult": 1
+          }
+        }
+      ]
+    },
+    "long_exit": {
+      "mode": "any",
+      "rules": []
+    },
+    "short_exit": {
+      "mode": "any",
+      "rules": []
+    },
+    "exits": {
+      "opposite_signal": true,
+      "trailing": {
+        "mode": "atr",
+        "value": 2.5,
+        "atr_period": 14
+      }
+    },
+    "risk": {
+      "stop_mode": "atr",
+      "stop_value": 2.0,
+      "atr_period": 14,
+      "target_mode": "r_multiple",
+      "target_value": 2.0,
+      "sizing_mode": "fixed",
+      "risk_percent": 1.0,
+      "max_bars_in_trade": 0,
+      "daily_loss_limit": 0.0
+    },
+    "limits": {
+      "quantity": 1,
+      "max_entries_per_day": 3
+    }
+  }
+}

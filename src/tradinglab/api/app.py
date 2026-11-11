@@ -26,6 +26,7 @@ from ..data.adapters.yfinance_adapter import YFinanceAdapter, YFinanceContractAd
 from ..orderflow.trades import BinanceTradeAdapter, TradeService
 from .footprint_routes import build_footprint_router
 from .gamma_routes import build_gamma_router
+from .builder_routes import build_builder_router
 from ..options.deribit import DeribitOptions
 from ..options.recorder import GammaRecorder
 from ..data.cache import BarCache
@@ -129,6 +130,7 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
     app.include_router(build_footprint_router())
     app.state.options_source = options_source or DeribitOptions()
     app.include_router(build_gamma_router())
+    app.include_router(build_builder_router())
 
     @app.exception_handler(DataError)
     async def handle_data_error(_: Request, exc: DataError) -> JSONResponse:

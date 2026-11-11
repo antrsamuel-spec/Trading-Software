@@ -69,17 +69,19 @@ export function costFields(meta: Meta, symbol: string, costs: Costs) {
 }
 
 /** Values around the current setting, inside the parameter's allowed range. */
-export function gridAround(strategy: StrategyInfo, params: Record<string, number>): Record<string, string> {
+export function gridAround(strategy: StrategyInfo, params: Record<string, number>, maxVaried = Infinity): Record<string, string> {
   const out: Record<string, string> = {};
+  let varied = 0;
   for (const p of strategy.parameters) {
     const current = params[p.name] ?? p.default;
-    if (p.name === "quantity") {
+    if (p.name === "quantity" || varied >= maxVaried) {
       out[p.name] = String(current);
       continue;
     }
     const raw = [current * 0.75, current, current * 1.25].map((v) => (p.kind === "int" ? Math.round(v) : Math.round(v * 100) / 100));
     const values = [...new Set(raw.map((v) => Math.min(p.maximum, Math.max(p.minimum, v))))];
     out[p.name] = values.join(", ");
+    if (values.length > 1) varied += 1;
   }
   return out;
 }

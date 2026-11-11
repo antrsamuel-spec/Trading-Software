@@ -84,7 +84,8 @@ export function OptimizeTab({ meta, strategies, zone, seed, onRobustness }: Prop
     const info = strategies.strategies.find((x) => x.name === s.strategy);
     if (!info) return;
     setStrategyName(s.strategy);
-    setGrid(gridAround(info, s.params));
+    // Builder strategies have many settings: vary the first two, keep the rest (D-069).
+    setGrid(gridAround(info, s.params, s.strategy.startsWith("builder:") ? 2 : Infinity));
     setSelection(s.selection);
     setRisk(s.risk);
     setCosts(s.costs);
