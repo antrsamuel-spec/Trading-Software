@@ -15,14 +15,14 @@
   "sha256": "63316be5347bdf1d2e20a2ae423fce852a8cac813ca9a723fc263d70f1400507"
  },
  "CLAUDE.md": {
-  "bytes": 5697,
-  "lines": 90,
-  "sha256": "f8a3517b1e67edb02aba816b97b22938f7707cc8dfd11ad78f6ec75f0ce14837"
+  "bytes": 5800,
+  "lines": 91,
+  "sha256": "cc3f5d17be31087714d95f07542495b529b24bc28fb2e73aba66736c147f8a34"
  },
  "DECISIONS.md": {
-  "bytes": 11965,
-  "lines": 79,
-  "sha256": "50e3314c601715457096125e1cf4d7750e452f8bde8a95e74f02365efdf1ee07"
+  "bytes": 12974,
+  "lines": 84,
+  "sha256": "a58872bb5b042b9eea6aaed437bffaa1d13a80dcbd3d863759290edc34cff20c"
  },
  "Notes/Decisions/D-001 Data sources.md": {
   "bytes": 505,
@@ -295,9 +295,9 @@
   "sha256": "17da67c2021a70ef1d95d887e2b7571c1f426b7e826513af8aac119a2c9b2d79"
  },
  "Notes/Decisions/D-055 Commission estimate raised to $3.50 per side.md": {
-  "bytes": 919,
+  "bytes": 920,
   "lines": 16,
-  "sha256": "551ae90c762619d5387554709a65351e16d79aa62c6a8de52ce50ddcf7848958"
+  "sha256": "d3331e540405e1f5113c66cf0e9d292275d047ff3a787f8e824e5a19ba3ce2dc"
  },
  "Notes/Decisions/D-056 Strategies can read order-flow columns.md": {
   "bytes": 803,
@@ -380,14 +380,39 @@
   "sha256": "0974a131187529ed55d284935206331be74779286582b6d97fcd52edffc9bc9f"
  },
  "Notes/Decisions/D-072 Builder strategies keep their own risk settings in a portfolio.md": {
-  "bytes": 644,
-  "lines": 16,
-  "sha256": "2df4ec550116afb520e758fb9dd7eacf510f69b5bb5b926ea29ed3f8b21e3e10"
+  "bytes": 769,
+  "lines": 18,
+  "sha256": "f431f049ccb0c926b3e79ebd6a860ae7996c4bb6a547363812dc0271df5daca1"
  },
  "Notes/Decisions/D-073 Portfolio robustness and saved portfolios.md": {
   "bytes": 819,
   "lines": 16,
   "sha256": "af425fb265091b711edb0093561ef8a437427a804ae302ae540c85c4778b4684"
+ },
+ "Notes/Decisions/D-074 One rule for builder risk settings in every tab.md": {
+  "bytes": 851,
+  "lines": 16,
+  "sha256": "0c267ca1ba2c72908d3b6938a1064af94d18139946e91b0113b194bfc99295f0"
+ },
+ "Notes/Decisions/D-075 Engine version 1.3.0.md": {
+  "bytes": 563,
+  "lines": 16,
+  "sha256": "79ba0df5b7011d94ed6a750c3a4e8bf484e44278d62b7fb3b223262789a2bc3b"
+ },
+ "Notes/Decisions/D-076 Portfolio drawdown measured on every bar.md": {
+  "bytes": 817,
+  "lines": 16,
+  "sha256": "cfa2f2e1d7ffa7f02c33e6548df42934932d31f2ba3b13cd3e8a8ebeaeda4ae0"
+ },
+ "Notes/Decisions/D-077 Drawdowns are reported as positive amounts.md": {
+  "bytes": 680,
+  "lines": 16,
+  "sha256": "e1e9d505deab73216d883e67b4f6518d53fbaa3eede90d29d71b23dea6dcb795"
+ },
+ "Notes/Decisions/D-078 The command line runs the app's own code.md": {
+  "bytes": 777,
+  "lines": 16,
+  "sha256": "0f6baba2493cd28b8dec4e43bf19e54cec6a8d59bd78f37498cb93c5ec436188"
  },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
@@ -594,20 +619,55 @@
   "lines": 18,
   "sha256": "fc9a601c57824627ae05b6e1f025cd1bcf0b7ecb21fd08805ba312102a19a6ad"
  },
+ "Notes/Findings/F-042 Builder risk settings depended on the button used.md": {
+  "bytes": 810,
+  "lines": 18,
+  "sha256": "b37e3765f95656df47803dda14955775ada372f8cb52088681409e4ac6b8c1a3"
+ },
+ "Notes/Findings/F-043 Fingerprints changed without a version bump.md": {
+  "bytes": 550,
+  "lines": 18,
+  "sha256": "f07861362b3d15a7ba7a3b74b22daa31c14c8af7a6b6ce212ef3decae11cfd68"
+ },
+ "Notes/Findings/F-044 Portfolio drawdown was understated.md": {
+  "bytes": 645,
+  "lines": 18,
+  "sha256": "7aa7028dbd5b5245d1094f8c72048347dabc7d3c347c5528a4546edea51ad1c5"
+ },
+ "Notes/Findings/F-045 Drawdown sign differed between tabs.md": {
+  "bytes": 616,
+  "lines": 18,
+  "sha256": "ef3963c3e951a05da86e4be04ad6ad063b111b7c71b4d6e0946931c6e81f6134"
+ },
+ "Notes/Findings/F-046 Command line differed from the app.md": {
+  "bytes": 603,
+  "lines": 18,
+  "sha256": "2cad2c9d196a23c6bbfa1d8fc6b08fddee3cc4226b70d0db0f6978ac870171bc"
+ },
+ "Notes/Findings/F-047 Notes named CL and GC, which are not configured.md": {
+  "bytes": 550,
+  "lines": 18,
+  "sha256": "a211954d20e170b4b51f93b70d68a73cf3fc029199615757e0062e58a217cf14"
+ },
+ "Notes/Findings/F-048 File Catalog missed everything since Phase 4.md": {
+  "bytes": 563,
+  "lines": 18,
+  "sha256": "14edd0464dbdeb2b5947dacd11476b5339df7896837a996d1b9f2c9b59f7c632"
+ },
  "Notes/Findings/Findings.md": {
-  "bytes": 5074,
-  "lines": 51,
-  "sha256": "bb082d5ec5d3abcd03da2b89bcf7e0cf1cbe1b9c8b780db1edc794ef528dc9fb"
+  "bytes": 5907,
+  "lines": 58,
+  "sha256": "5eeda802f07ca8a938a26aade03c0ff36d3c7c9b1807d5f2f8ed85e2bb612502"
  },
  "Notes/Index.md": {
-  "bytes": 2792,
-  "lines": 63,
-  "sha256": "3a3519ed47696d114a6ca88e22dfa932ecc17839b71d741dbad825fad10f52e9"
+  "bytes": 2914,
+  "lines": 64,
+  "sha256": "c64f989f93eb2a0f7df731e30e01d6768686ccc82a6525a8e6c54ce0de4dfcca"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 3290,
-  "lines": 50,
-  "sha256": "4d8677fa064fada3e0df907d4dcf178b25582c2abd807a95ab69674e6e0bbb8d"
+  "bytes": 3478,
+  "lines": 52,
+  "sha256": "34ae854af75041a3526ca53a7f021940c69be734b4b3d838f367ab2d88e3958d"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -625,14 +685,14 @@
   "sha256": "85d1bbfa1aecb7cdef3ea50410a7fcf03c5ce735603149b330fd14b6664b997f"
  },
  "Notes/Phases/Phase 4 - Charts, Risk and Gamma.md": {
-  "bytes": 1298,
+  "bytes": 1299,
   "lines": 22,
-  "sha256": "283ad60bace4e20fe86fec402223c7de5c8e9d1cfd5ef65e588f393f83e4a477"
+  "sha256": "a5ba0c3cb43c47ac34e51df91d748196aa2a0e6f3d1ef9a365b71f7e92830b58"
  },
  "Notes/Phases/Phase 5 - Order-flow Strategies.md": {
-  "bytes": 926,
+  "bytes": 927,
   "lines": 23,
-  "sha256": "03d4c06e98fd19f02db9bcd0d7da0385500242baf48cb0c9d8bd9f6c0f2f4ea4"
+  "sha256": "baf35fa7f0c0aec92d308268d178a67bf9d1fd055b6fba8f42f66db348abd2dc"
  },
  "Notes/Phases/Phase 6 - Robustness Lab.md": {
   "bytes": 941,
@@ -759,6 +819,11 @@
   "lines": 25,
   "sha256": "b4dd6b1d137c4f657f0aa2208d068d61e033f29ba09cfa6a69c6256c3ad720f9"
  },
+ "Notes/Plain English/PE-S10 Session 10 story.md": {
+  "bytes": 1098,
+  "lines": 18,
+  "sha256": "8d11134f3ca139ed13eb8505c092083716097199b2d97fb61da5d8cce70f7f91"
+ },
  "Notes/Plain English/PE-S2 Session 2 story.md": {
   "bytes": 1500,
   "lines": 27,
@@ -800,9 +865,9 @@
   "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
  },
  "Notes/Plain English/Plain English Index.md": {
-  "bytes": 1933,
-  "lines": 52,
-  "sha256": "1dd10dd20d492591b20e70119455218056a16f5ef5d14a895896ef96830d561a"
+  "bytes": 2005,
+  "lines": 53,
+  "sha256": "68ce29393f131aee9d1a21b8c1fae2b6dbf30003cd2d9a891a4e854b0c0d471e"
  },
  "Notes/Reference/Data Sources.md": {
   "bytes": 3287,
@@ -810,9 +875,9 @@
   "sha256": "529a7501dd59fbf63a5f1c84fa2e5837cef20d4c5e6637c070763da5a01e2cae"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 5797,
-  "lines": 105,
-  "sha256": "380e387f066a04512c3b4ae706ba251bc200b630140b9d2e1c61e61519e384e0"
+  "bytes": 7451,
+  "lines": 120,
+  "sha256": "72f835bc23709d9a7a2533597ad0fcb8d1b929033c0f3abe9a2b0a05a26afa82"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 1987,
@@ -873,6 +938,11 @@
   "bytes": 8817,
   "lines": 86,
   "sha256": "b0d03e6640a2f8f9481556876342b2c1c26e9df1b83d6252807d9128ab0dcf59"
+ },
+ "Notes/Verification/2026-11-11 Full Project Audit.md": {
+  "bytes": 16052,
+  "lines": 158,
+  "sha256": "b52e4a924ef8a0c5b89a2e7157d6186ea003470a6656fa2f30b7a076b4594bb1"
  },
  "Notes/Verification/2026-11-11 S7 Verification.md": {
   "bytes": 9544,
@@ -1080,9 +1150,9 @@
   "sha256": "56c9cc4d1662198ad1224cf6e232043e191621d3dfcfe2763c35c357576021fc"
  },
  "README.md": {
-  "bytes": 5849,
-  "lines": 85,
-  "sha256": "b0ec66e8d99156d1e57eec179f07288e08b0ec9687d70d4cf86403276964b548"
+  "bytes": 6435,
+  "lines": 97,
+  "sha256": "1afc227e6119a40bf678ba55c37b4bbb50906dfdee8cec20f1d768bbfe81a549"
  },
  "config/contracts.toml": {
   "bytes": 4067,
@@ -1090,9 +1160,9 @@
   "sha256": "2cc0e2343ef35153f7a15443a25a224ce799bf7e64355cab7c7575dde11e5af0"
  },
  "config/execution.toml": {
-  "bytes": 1183,
+  "bytes": 1184,
   "lines": 25,
-  "sha256": "a78b21320a1fcb62f3bdd40891b1d67b2973333b738c723359b88ada9a873d40"
+  "sha256": "1e1ae56cab3282f8653c37b479ec0f0cc5d5da43ab9aafa2a6c25910d29d6d25"
  },
  "config/holidays.toml": {
   "bytes": 4000,
@@ -1125,9 +1195,9 @@
   "sha256": "6afef5c55c537100a6e103bc99f6370dc19849ea245cf0399968364ba1e710d6"
  },
  "frontend/src/api.ts": {
-  "bytes": 15267,
-  "lines": 517,
-  "sha256": "16af53860a7c60c5c0565d8f601a869492118a221eafe1a3a2e4f693d9e8f8a0"
+  "bytes": 15339,
+  "lines": 518,
+  "sha256": "633a7a1c302b5bbdd042547636b4b2596ac335ee00241aeb12390379d1b7960f"
  },
  "frontend/src/builder.test.ts": {
   "bytes": 3005,
@@ -1155,9 +1225,9 @@
   "sha256": "31ae6dfbe9061fc092b6c19086d22df2806fd39138551c6725a0bc6fd2c5d597"
  },
  "frontend/src/components/BacktestTab.tsx": {
-  "bytes": 13119,
-  "lines": 290,
-  "sha256": "2c0de62c151265bdc0185f35400f1f28dd966d9cde6faf69ed8e4614db154dd3"
+  "bytes": 13182,
+  "lines": 291,
+  "sha256": "da2cb016cfbb9d6d2350d0a2abfaf751ff189c0fd0956e1270b43d6c93189c10"
  },
  "frontend/src/components/BuilderTab.tsx": {
   "bytes": 20881,
@@ -1215,9 +1285,9 @@
   "sha256": "b2fa197b51e5b41cf40d770da3bafbff4b6e53e954b0f42a11d705eed8cbaff2"
  },
  "frontend/src/components/OptimizeTab.tsx": {
-  "bytes": 14608,
-  "lines": 323,
-  "sha256": "9288e7a7ef7825cc11c88f1caa4444693f929efa12de4b3148772a86fa7de6e1"
+  "bytes": 14781,
+  "lines": 325,
+  "sha256": "a879b7930651c04706902d49186bf056bc931a18e4321fa1f783645b59990518"
  },
  "frontend/src/components/PortfolioTab.tsx": {
   "bytes": 16265,
@@ -1230,9 +1300,9 @@
   "sha256": "4bbb3f934ab40ddbf7b8d4034647c5dd3438ed046a6afd9563b317fbc2d171b7"
  },
  "frontend/src/components/RobustnessTab.tsx": {
-  "bytes": 10175,
+  "bytes": 10205,
   "lines": 203,
-  "sha256": "96a2212fd07e1f7760f3f4c882b82fa6e2eb5add399536e74cf750f957f577e4"
+  "sha256": "df80bbdf11238e5ca31d67732121dd70b7389ab3e3706b62edd551f7a8da6fb0"
  },
  "frontend/src/components/SeriesChart.tsx": {
   "bytes": 2352,
@@ -1270,9 +1340,9 @@
   "sha256": "0f5c9b7ae322a22dacac2544488eba09f8fcfe26d8145511b18f155880598bb5"
  },
  "frontend/src/orderflow.test.ts": {
-  "bytes": 1067,
-  "lines": 26,
-  "sha256": "cbcbc9bf9f4dae132f9919b279b7227aa8bb1b4298971517b002ad4a489feb06"
+  "bytes": 1755,
+  "lines": 38,
+  "sha256": "d916fc96be9ad275bb42a6437d267bdfba96c2fbd825529185b299163d357155"
  },
  "frontend/src/portfolio.test.ts": {
   "bytes": 421,
@@ -1285,9 +1355,9 @@
   "sha256": "a1cc0274e06aec7128cda1dd15cc17093d2e66127a680affb212123e361cf6f1"
  },
  "frontend/src/setup.ts": {
-  "bytes": 3539,
-  "lines": 87,
-  "sha256": "71074fa6be0abe48fc3c3e24c3eba6ca1809dc9484178d55b65cbdc9693fdff7"
+  "bytes": 3844,
+  "lines": 93,
+  "sha256": "67c4387f70e7093f4d9a0b8f4c7b149cb2faaa829e66e808cb280c2588d95e9a"
  },
  "frontend/src/styles.css": {
   "bytes": 10042,
@@ -1355,14 +1425,19 @@
   "sha256": "d957a1db713a9f0b81f17eb303bc77717cd304d972e6d42797f4e5fd4c7cc1f9"
  },
  "scripts/run_backtest.py": {
-  "bytes": 4089,
-  "lines": 91,
-  "sha256": "27f30a0cd16523a92f7b614b50cb9d8934d37a5b88b86bc37dee177e5a743262"
+  "bytes": 6237,
+  "lines": 118,
+  "sha256": "d063358167594b523e2e3728976a5520b0576e07130da571ed3ae37392f39d20"
  },
  "scripts/smoke_live.py": {
   "bytes": 2673,
   "lines": 59,
   "sha256": "a25662762873f33641c591207371c34c8808aa6d70db0267438ef86cd6095006"
+ },
+ "scripts/system_check.py": {
+  "bytes": 9346,
+  "lines": 154,
+  "sha256": "a551c87fcc8556d42dd8baf98ebab87cb891cd21625d30960fbf8028c0e533d8"
  },
  "scripts/ui_check.mjs": {
   "bytes": 34561,
@@ -1400,9 +1475,9 @@
   "sha256": "67a4ba4b19e2de3aeb827e20f4b74f75c4f6883cef30733672fc1a19a3e945f7"
  },
  "src/tradinglab/api/backtest_routes.py": {
-  "bytes": 15295,
-  "lines": 301,
-  "sha256": "91c02043d304f27ed620e367cbe756432f1f9ec021335739ec6509b9cf4d1bbf"
+  "bytes": 15565,
+  "lines": 310,
+  "sha256": "6e5a6dbc0e6fc75600d531727d87d31131ce9e03eb27cd6c60ab2c3d6f9352ab"
  },
  "src/tradinglab/api/builder_routes.py": {
   "bytes": 2788,
@@ -1420,9 +1495,9 @@
   "sha256": "f72eb985f2d11db6bf4cf9b53e26e211c7ee50be4a20a1e9a711dc1a559499fc"
  },
  "src/tradinglab/api/portfolio_routes.py": {
-  "bytes": 6223,
-  "lines": 128,
-  "sha256": "5d6e6088a14d3015bcfc68613bd9638166565cfb97fd10f1b46a3dac7e223732"
+  "bytes": 6132,
+  "lines": 125,
+  "sha256": "07fd1a3cadf03aeefcad077649d8d53495c662dcbd37761a7e5e014eed087fd4"
  },
  "src/tradinglab/backtest/__init__.py": {
   "bytes": 79,
@@ -1440,14 +1515,14 @@
   "sha256": "9e162811a932bad7a899d56e53ccc301a4e1981b76b23aabb4f6ca7678b61d69"
  },
  "src/tradinglab/backtest/engine.py": {
-  "bytes": 14450,
+  "bytes": 14491,
   "lines": 303,
-  "sha256": "6e1bf20aba8d0d36cf623999d904b00e165779d9039ce3779c6d2b79c05adc79"
+  "sha256": "90da1e1b0c5c4a67553676b294b5a729d9e8ed97d51b2b4ca2f97f6e77ee0cca"
  },
  "src/tradinglab/backtest/evaluation.py": {
-  "bytes": 6594,
-  "lines": 153,
-  "sha256": "ae1c7f9766160b4f534c71402293e9d6ebbadbd3aa516ebbc8cd4b41cd31bbe7"
+  "bytes": 6941,
+  "lines": 158,
+  "sha256": "3e8536bcf80a71b4a9db21823e3b27f01e604ca142ba9c531d4453b59b230c18"
  },
  "src/tradinglab/backtest/lookahead.py": {
   "bytes": 3259,
@@ -1470,9 +1545,9 @@
   "sha256": "e731c0ea538f226e4be5c0227a7cada7bbbffb7d68f8b84783a63ddd908e5ba5"
  },
  "src/tradinglab/backtest/portfolio.py": {
-  "bytes": 6360,
-  "lines": 127,
-  "sha256": "45f5c10923b67de662b1e1aa4587c570049211773f4211bc188a2dfc564f9c25"
+  "bytes": 7752,
+  "lines": 147,
+  "sha256": "e9d9e683d6b80becf1dfade7890a063fbb83157c391f230cd17ce4bca034aab0"
  },
  "src/tradinglab/backtest/report.py": {
   "bytes": 4552,
@@ -1485,9 +1560,9 @@
   "sha256": "1bf801ecdd5b5207eeab9f6ecfa01bb9081ae783827bd97b69b8e830d9ffeff8"
  },
  "src/tradinglab/backtest/robustness.py": {
-  "bytes": 10242,
-  "lines": 211,
-  "sha256": "bb94a33b294b06fc60fbde2981b44871c0d244ce31ca1213786898f64375e2f5"
+  "bytes": 10356,
+  "lines": 212,
+  "sha256": "31a558806f6aa58dadf2aa8960dcaeb46fa94a0ba6ce2bcf78fa20857569414d"
  },
  "src/tradinglab/backtest/strategies.py": {
   "bytes": 5308,
@@ -1520,9 +1595,9 @@
   "sha256": "7f0d2a1c7d0a9b4c21e9aeb6ddc7c5856ecb68e8b7c6a2c4b81df224421a7ce6"
  },
  "src/tradinglab/builder/strategy.py": {
-  "bytes": 9927,
-  "lines": 220,
-  "sha256": "7666016f98107df239f7a58fa7a3787fec5a8d66df044e4ee6e8bb57f8f41b3c"
+  "bytes": 10038,
+  "lines": 221,
+  "sha256": "17f3dbb5ae6208f6c01d92b823d67ebb60e4541c90e52872639b0b80b81a940a"
  },
  "src/tradinglab/contracts.py": {
   "bytes": 7375,
@@ -1739,6 +1814,11 @@
   "lines": 163,
   "sha256": "d3c8bebde3e77c351dd0d05940de35a50a0152b747ae08b21515a60bbc7c5a04"
  },
+ "tests/test_integration.py": {
+  "bytes": 4639,
+  "lines": 83,
+  "sha256": "0b3e1a85e0cdaaa95c00f8404ddbf0127615ba0cd582065273f52a67eec994ac"
+ },
  "tests/test_lookahead.py": {
   "bytes": 6861,
   "lines": 182,
@@ -1760,9 +1840,9 @@
   "sha256": "70574ba7d9c0c8afba2d4d080fcea3b32c8c70db57e929503b09b34934221027"
  },
  "tests/test_portfolio.py": {
-  "bytes": 6155,
-  "lines": 122,
-  "sha256": "f0c6d3e9e22451465fd14cbdc046724717cb7ef466adac29e2ef16d27e5a2886"
+  "bytes": 7287,
+  "lines": 140,
+  "sha256": "821e752d7feb700c9899ea5a75407c5b32379e416866269579ea394192cbeb57"
  },
  "tests/test_risk.py": {
   "bytes": 8483,

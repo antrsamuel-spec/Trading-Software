@@ -11,8 +11,6 @@ from ..backtest.engine import run_backtest
 from ..backtest.evaluation import build_strategy
 from ..backtest.portfolio import APPROXIMATION_NOTE, INVERSE_VOL_NOTE, MAX_LEGS, combine, daily_pnl
 from ..backtest.robustness import MAX_RUNS, STRESS_SCENARIOS, sharpe_bootstrap, sharpe_tests, stressed_config
-from ..backtest.risk import RiskConfig
-from ..builder import store as builder_store
 from ..data.errors import InvalidRequest
 from .backtest_routes import BacktestRequest, _config, _load_any, _risk, _warnings
 
@@ -51,10 +49,7 @@ def build_portfolio_router(default_days: dict[str, int]) -> APIRouter:
                 raise InvalidRequest(f"{_label(leg, i)}: not enough bars in its window.")
             if fee_x != 1.0 or slip_x != 1.0:
                 config = stressed_config(config, spec, fee_x, slip_x)
-            risk = _risk(leg)
-            if risk is None and leg.strategy.startswith("builder:"):
-                # A builder strategy's own stops, targets and sizing travel with it (D-072).
-                risk = RiskConfig(**builder_store.load(leg.strategy.split(":", 1)[1])["risk"])
+            risk = _risk(leg)  # builder strategies bring their own risk settings (build_strategy, A-01)
             try:
                 result = run_backtest(bars, build_strategy(leg.strategy, leg.params, spec, risk), spec, config)
             except ValueError as exc:
@@ -68,7 +63,8 @@ def build_portfolio_router(default_days: dict[str, int]) -> APIRouter:
         pnls = [daily_pnl(r.equity, body.capital) for *_, r in legs]
         all_cme = all(not spec.session.always_open for _, spec, *_ in legs)
         try:
-            combined = combine(pnls, body.capital, body.weighting, body.weights, all_cme)
+            combined = combine(pnls, body.capital, body.weighting, body.weights, all_cme,
+                               leg_bars=[r.equity - body.capital for *_, r in legs])
         except ValueError as exc:
             raise InvalidRequest(str(exc)) from None
         returns = combined.pop("daily_returns")
@@ -96,7 +92,8 @@ def build_portfolio_router(default_days: dict[str, int]) -> APIRouter:
                 else:
                     stressed = run_legs(body, request, fee_x, slip_x)
                     m = combine([daily_pnl(r.equity, body.capital) for *_, r in stressed], body.capital,
-                                "custom", combined["weights"], all_cme)["metrics"]
+                                "custom", combined["weights"], all_cme,
+                                leg_bars=[r.equity - body.capital for *_, r in stressed])["metrics"]
                 stress.append({"label": label, "net_pnl": m["net_pnl"], "max_drawdown": m["max_drawdown"], "sharpe": m["sharpe"]})
             payload["robustness"] = {
                 "sharpe_interval": sharpe_bootstrap(returns, combined["periods_per_year"], body.runs, body.seed),

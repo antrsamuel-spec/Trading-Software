@@ -16,7 +16,7 @@ Up: [[Index]] · Session: [[2026-11-10 S6 Phase 5 build]] · Verification: [[202
 - Re-run on the same data repeats exactly
 
 ## Limits
-- No order flow for ES/NQ/CL/GC (no free trade data)
+- No order flow for ES/NQ/YM/RTY (no free trade data)
 - Today is never included (exact file published next day)
 - At most 14 days per test; long histories need many downloads (~20 MB per BTC day)
 - Imbalance ratio fixed at 3x

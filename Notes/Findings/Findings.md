@@ -49,3 +49,10 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-039 Pandas returned read-only arrays\|F-039]] | backtest | Pandas returned read-only arrays |
 | [[F-040 A test read the real strategies folder\|F-040]] | verification | A test read the real strategies folder |
 | [[F-041 Second Add to portfolio replaced the first leg\|F-041]] | ui | Second Add to portfolio replaced the first leg |
+| [[F-042 Builder risk settings depended on the button used\|F-042]] | integration | Builder risk settings depended on the button used |
+| [[F-043 Fingerprints changed without a version bump\|F-043]] | reproducibility | Fingerprints changed without a version bump |
+| [[F-044 Portfolio drawdown was understated\|F-044]] | portfolio | Portfolio drawdown was understated |
+| [[F-045 Drawdown sign differed between tabs\|F-045]] | integration | Drawdown sign differed between tabs |
+| [[F-046 Command line differed from the app\|F-046]] | integration | Command line differed from the app |
+| [[F-047 Notes named CL and GC, which are not configured\|F-047]] | docs | Notes named CL and GC, which are not configured |
+| [[F-048 File Catalog missed everything since Phase 4\|F-048]] | docs | File Catalog missed everything since Phase 4 |

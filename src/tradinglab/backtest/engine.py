@@ -37,7 +37,7 @@ from .metrics import Metrics, compute_metrics
 from .orders import BUY, LIMIT, MARKET, SELL, STOP, Fill, Order, Trade
 from .strategy import Strategy
 
-ENGINE_VERSION = "1.2.0"  # 1.1: percent commission, session Sharpe; 1.2: risk management layer
+ENGINE_VERSION = "1.3.0"  # 1.1: percent commission, session Sharpe; 1.2: risk layer; 1.3: builder prepare hook + definition hash (A-02)
 
 
 @dataclass

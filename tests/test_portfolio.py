@@ -120,3 +120,21 @@ def test_builder_leg_brings_its_own_risk_settings(tmp_path, monkeypatch):
     alone = c.post("/api/backtest", json={**leg("builder:stopped-rsi"), "risk": d["risk"]}).json()
     port = c.post("/api/portfolio", json={"legs": [leg("builder:stopped-rsi")], "robustness": False}).json()
     assert port["legs"][0]["fingerprint"] == alone["fingerprint"]  # same strategy, same stop, same result
+
+
+def test_drawdown_sees_losses_that_recover_within_the_day():
+    """A-03: a dip inside a day must count, even if the day closes flat."""
+    idx = pd.DatetimeIndex([utc(2026, 11, 2, 10), utc(2026, 11, 2, 12), utc(2026, 11, 2, 23)])
+    bars = pd.Series([0.0, -500.0, 0.0], index=idx)
+    daily_only = combine([daily_pnl(bars + 1000, 1000)], 1000.0)
+    with_bars = combine([daily_pnl(bars + 1000, 1000)], 1000.0, leg_bars=[bars])
+    assert daily_only["metrics"]["max_drawdown"] == 0.0
+    assert with_bars["metrics"]["max_drawdown"] == 500.0 and with_bars["drawdown_resolution"] == "every bar"
+    assert [p["value"] for p in with_bars["drawdown"]] == [-500.0]  # the day's worst point
+
+
+def test_one_leg_portfolio_has_the_backtests_drawdown(tmp_path):
+    c = client_for(tmp_path, wave_bars(600, start=utc(2026, 1, 14, 15)))
+    single = c.post("/api/backtest", json=leg("sma_crossover", fast=5, slow=20)).json()
+    port = c.post("/api/portfolio", json={"legs": [leg("sma_crossover", fast=5, slow=20)], "robustness": False}).json()
+    assert port["metrics"]["max_drawdown"] == pytest.approx(single["metrics"]["max_drawdown"])

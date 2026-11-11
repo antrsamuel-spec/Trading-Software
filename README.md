@@ -49,6 +49,18 @@ Check gamma against Deribit's own numbers: `python scripts/verify_gamma.py BTC 1
 python scripts/run_backtest.py --symbol ES --interval 5m --days 20 --strategy sma_crossover --param fast=10 --param slow=30 --csv trades.csv --check-repro
 ```
 
+It runs exactly the same code as the app, so any strategy works (built-in, order flow, `builder:<id>`), and
+`--start`/`--end` reproduce a result from the app with the same fingerprint:
+
+```
+python scripts/run_backtest.py --strategy builder:example-rsi-pullback --symbol ES --start 2026-10-22T00:00:00Z --end 2026-11-11T00:00:00Z
+```
+
+## Check that everything works
+
+With the app running: `python scripts/system_check.py` (or add the address, e.g. `http://localhost:8010`). It
+exercises every feature with real data and checks the tabs agree with each other (22 checks, a few minutes).
+
 Use the project's environment; see [[CLAUDE]] for the exact command. Fill rules: [[Fill Rules]].
 
 ## The freshness rule

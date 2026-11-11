@@ -40,6 +40,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `backtest/evaluation.py` | Train/test split, sweep, walk-forward |
 | `backtest/config.py`, `backtest/report.py` | Cost settings (per-contract or %); JSON and CSV output |
 | `data/binance_http.py` | Free Binance requests, rate limits, clear errors |
+| `data/adapters/base.py`, `yfinance_adapter.py`, `databento_adapter.py` | Provider interface; Yahoo; Databento |
 | `data/adapters/binance_adapter.py` | Crypto bars (BTC, ETH) |
 | `orderflow/trades.py` | Trade-data interface, Binance source, hourly cache |
 | `orderflow/footprint.py` | Footprint calculation and exact comparison with exchange bars |
@@ -70,11 +71,17 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tsconfig.json`, `vite.config.ts`, `index.html` | Build settings |
 | `src/api.ts`, `src/format.ts` | Typed API client; time and number formatting |
 | `src/chart/sessionShade.ts`, `src/chart/markers.ts` | Overnight shading; roll markers |
-| `src/components/*.tsx` | Tabs (Chart, Backtest, Optimize, Footprint), chart, badge, forms, tables |
-| `src/footprintGrid.ts` | Footprint grid layout and colours |
-| `src/logic.test.ts` | Frontend unit tests |
+| `src/setup.ts`, `src/builder.ts` | Shared setup/hand-over helpers; strategy-builder types and helpers |
+| `src/chart/footprintSeries.ts` | Footprint candles drawn inside the chart |
+| `src/footprintGrid.ts` | Footprint cell colours |
+| `src/components/ChartTab.tsx`, `PriceChart.tsx`, `FootprintPanel.tsx`, `FootprintChart.tsx`, `GammaPanel.tsx` | Chart tab: candles, footprint candles, gamma levels |
+| `src/components/BuilderTab.tsx`, `ComboBox.tsx` | Strategy builder and its searchable indicator boxes |
+| `src/components/BacktestTab.tsx`, `OptimizeTab.tsx`, `StabilityHeatmap.tsx` | Backtest; optimizer and stability map |
+| `src/components/RobustnessTab.tsx`, `PortfolioTab.tsx` | Robustness lab; portfolios |
+| `src/components/DataSelector.tsx`, `Forms.tsx`, `StrategyForm.tsx`, `FreshnessBadge.tsx`, `MetricsGrid.tsx`, `SeriesChart.tsx` | Shared controls, numbered steps, risk and fee forms, charts |
+| `src/*.test.ts` | Frontend unit tests (logic, order flow, robustness, builder, portfolio) |
 
-## Tests: `tests/` (478 tests)
+## Tests: `tests/` (483 tests)
 
 | File | Covers |
 |---|---|
@@ -88,6 +95,13 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `test_strategies_and_evaluation.py` | Example strategies, split, sweep, walk-forward |
 | `test_backtest_api.py` | Backtest API, CSV, reproducibility |
 | `test_orderflow.py` | Trade data, footprints, crypto sessions and fees |
+| `test_risk.py` | Risk layer by hand (stops, R targets, sizing, limits) |
+| `test_gamma.py` | Gamma estimates by hand; Deribit parsing; recorder |
+| `test_orderflow_strategies.py` | Order-flow features, strategies, look-ahead for order flow |
+| `test_robustness.py` | Monte Carlo, PSR/DSR (vs the paper), cost stress |
+| `test_builder.py` | Every indicator causal; rules; saving; API; negative control |
+| `test_portfolio.py` | Portfolio maths by hand; API; drawdown on every bar |
+| `test_integration.py` | Same setup, same result in every tab and the command line (audit) |
 
 ## Scripts: `scripts/`
 
@@ -97,7 +111,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `verify_footprint.py` | Footprint vs Binance's own bars, exactly | Network |
 | `record_gamma.py` | Record one gamma snapshot (for Task Scheduler) | Network |
 | `verify_gamma.py` | Our gamma vs Deribit's published gamma | Network |
-| `run_backtest.py` | Full backtest from the command line | Network |
+| `run_backtest.py` | Full backtest from the command line; same code as the app, any strategy | Network |
+| `system_check.py` | End-to-end check of a running app with real data (every feature, cross-tab agreement) | Running app, network |
 | `ui_check.mjs` | 72 browser checks in headless Edge | Running app |
 | `smoke_live.py`, `verify_against_provider.py` | Live Yahoo checks | Network |
 | `find_yahoo_rolls.py` | Finds Yahoo's own rolls | Network |

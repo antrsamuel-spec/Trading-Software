@@ -11,7 +11,7 @@ import {
   type StrategiesResponse,
 } from "../api";
 import { formatIso, money, type Zone } from "../format";
-import { costFields, orderflowSelection, standardCosts, type Costs, type RobustnessSeed, type Setup } from "../setup";
+import { costFields, orderflowSelection, ownRisk, standardCosts, type Costs, type RobustnessSeed, type Setup } from "../setup";
 import { DataSelector } from "./DataSelector";
 import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { FreshnessBadge } from "./FreshnessBadge";
@@ -69,6 +69,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
     if (!next) return;
     setStrategyName(name);
     setParamText(defaultParamText(next));
+    setRisk(ownRisk(next, strategies.risk_defaults));
     if (next.needs_orderflow) setSelection((s) => orderflowSelection(meta, s));
   };
 
