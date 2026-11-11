@@ -17,9 +17,11 @@ from ..backtest.evaluation import OVERFIT_WARNING, build_strategy, parameter_swe
 from ..backtest.robustness import MAX_RUNS, robustness_report
 from ..backtest.risk import SIZING_MODES, STOP_MODES, TARGET_MODES, RiskConfig
 from ..backtest.report import result_to_dict, sweep_to_dict, trades_to_csv, walk_forward_to_dict
-from ..backtest.strategies import STRATEGIES, make_strategy
+from ..backtest.lookahead import lookahead_violations
+from ..backtest.strategies import BUILDER_PREFIX, STRATEGIES, make_strategy, strategy_class
+from ..builder.store import list_saved
 from ..contracts import get_contract
-from ..data.errors import InvalidRequest, NotFound
+from ..data.errors import DataError, InvalidRequest, NotFound
 from ..data.schema import interval_delta
 from ..data.service import DEFAULT_SOURCE, MarketDataService
 from ..freshness import assess
@@ -60,6 +62,18 @@ class RobustnessRequest(BacktestRequest):
     trial_sharpes: list[float] | None = None            # their Sharpe ratios, if known (from the optimizer)
 
 
+LOOKAHEAD_CUTS = (0.3, 0.55, 0.8)
+
+
+def _builder_lookahead(body: BacktestRequest, bars: pd.DataFrame, spec, config: ExecutionConfig) -> dict:
+    """Every builder backtest re-runs on truncated and mirrored data at three cut points (D-066)."""
+    cuts = sorted({int(len(bars) * f) for f in LOOKAHEAD_CUTS if 1 <= int(len(bars) * f) < len(bars)})
+    if not cuts:
+        return {"passed": True, "cuts": [], "problems": [], "note": "too few bars to check"}
+    problems = lookahead_violations(lambda: make_strategy(body.strategy, body.params), bars, spec, config, cuts)
+    return {"passed": not problems, "cuts": cuts, "problems": problems[:5]}
+
+
 def _utc(value: datetime) -> datetime:
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
@@ -86,8 +100,10 @@ ORDERFLOW_DEFAULT_DAYS = 3
 
 
 def _needs_orderflow(name: str) -> bool:
-    cls = STRATEGIES.get(name)
-    return bool(cls and cls.needs_orderflow)
+    try:
+        return bool(strategy_class(name).needs_orderflow)
+    except (ValueError, DataError):
+        return False
 
 
 def _load_orderflow(app_state, request: BacktestRequest):
@@ -173,7 +189,13 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
     @router.get("/api/strategies")
     def strategies(request: Request) -> dict:
         config: ExecutionConfig = request.app.state.execution_config
-        return {"strategies": [cls.describe() for cls in STRATEGIES.values()],
+        builder = []
+        for saved in list_saved():
+            try:
+                builder.append({**strategy_class(BUILDER_PREFIX + saved["slug"]).describe(), "builder": True})
+            except (ValueError, DataError):
+                continue  # an unreadable file is listed in the builder, not offered for backtests
+        return {"strategies": [cls.describe() for cls in STRATEGIES.values()] + builder,
                 "execution_defaults": config.to_dict(),
                 "commission_is_placeholder": COMMISSION_IS_PLACEHOLDER,
                 "risk_defaults": RiskConfig().to_dict(),
@@ -210,6 +232,11 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
             "orderflow": _needs_orderflow(body.strategy),
             "skipped_entries": getattr(strategy, "skipped_entries", 0),
         })
+        if body.strategy.startswith(BUILDER_PREFIX):
+            payload["lookahead_check"] = _builder_lookahead(body, bars, spec, config)
+            if not payload["lookahead_check"]["passed"]:
+                payload["warnings"].insert(0, "LOOK-AHEAD CHECK FAILED: decisions changed when future bars were removed "
+                                              "or mirrored. Do not trust this result; see the details.")
         if payload["skipped_entries"]:
             payload["warnings"].append(
                 f"{payload['skipped_entries']} entries were skipped: at whole-contract size, the stop "

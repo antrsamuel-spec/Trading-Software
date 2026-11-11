@@ -101,9 +101,21 @@ from .orderflow_strategies import ORDERFLOW_STRATEGIES  # noqa: E402
 STRATEGIES: dict[str, type[Strategy]] = {cls.name: cls for cls in (SmaCrossover, BreakoutAtrStop, *ORDERFLOW_STRATEGIES)}
 
 
-def make_strategy(name: str, params: dict | None = None) -> Strategy:
+BUILDER_PREFIX = "builder:"
+
+
+def strategy_class(name: str) -> type[Strategy]:
+    """Built-in strategies by name; 'builder:<id>' loads a saved builder strategy (Phase 7)."""
+    if name.startswith(BUILDER_PREFIX):
+        from ..builder.store import load
+        from ..builder.strategy import make_builder_class
+        slug = name[len(BUILDER_PREFIX):]
+        return make_builder_class(slug, load(slug))
     try:
-        cls = STRATEGIES[name]
+        return STRATEGIES[name]
     except KeyError:
         raise ValueError(f"Unknown strategy '{name}'. Available: {', '.join(STRATEGIES)}.") from None
-    return cls(**(params or {}))
+
+
+def make_strategy(name: str, params: dict | None = None) -> Strategy:
+    return strategy_class(name)(**(params or {}))

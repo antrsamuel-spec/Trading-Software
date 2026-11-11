@@ -175,6 +175,7 @@ export interface StrategyInfo {
   description: string;
   parameters: ParamInfo[];
   needs_orderflow?: boolean;
+  builder?: boolean;
 }
 
 export interface ExecutionSettings {
@@ -269,6 +270,7 @@ export interface BacktestResponse {
   warnings: string[];
   risk: RiskSettings | null;
   skipped_entries: number;
+  lookahead_check?: { passed: boolean; cuts: number[]; problems: string[]; note?: string };
 }
 
 export interface DataSelection {
@@ -433,6 +435,16 @@ export interface RobustnessResponse {
   data_window: { start: string; end: string; bars: number };
 }
 
+export interface BuilderSaved {
+  slug: string;
+  strategy?: string;
+  definition: unknown;
+  tunables: { name: string; kind: string; value: number; description: string }[];
+  summary: Record<string, string[]>;
+}
+
+const put = (body: unknown): RequestInit => ({ ...post(body), method: "PUT" });
+
 export const api = {
   meta: () => request<Meta>("/api/meta"),
   bars: (selection: DataSelection) =>
@@ -444,6 +456,12 @@ export const api = {
   strategies: () => request<StrategiesResponse>("/api/strategies"),
   backtest: (body: BacktestRequest) => request<BacktestResponse>("/api/backtest", post(body)),
   optimize: (body: OptimizeRequest) => request<OptimizeResponse>("/api/optimize", post(body)),
+  builderCatalogue: () => request<import("./builder").Catalogue>("/api/builder/catalogue"),
+  builderList: () => request<{ strategies: { slug: string; name: string }[]; folder: string }>("/api/builder/strategies"),
+  builderLoad: (slug: string) => request<BuilderSaved>(`/api/builder/strategies/${encodeURIComponent(slug)}`),
+  builderSave: (definition: unknown, slug: string | null) =>
+    request<BuilderSaved>("/api/builder/strategies", put({ definition, slug })),
+  builderDelete: (slug: string) => request<{ deleted: string }>(`/api/builder/strategies/${encodeURIComponent(slug)}`, { method: "DELETE" }),
   robustness: (body: RobustnessRequest) => request<RobustnessResponse>("/api/robustness", post(body)),
   gamma: (symbol: string, maxDays: number) =>
     request<GammaResponse>(`/api/gamma?${new URLSearchParams({ symbol, max_days: String(maxDays) })}`),

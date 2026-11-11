@@ -341,6 +341,76 @@ try {
     sharpeText.slice(0, 160));
   await snap("17-robustness-from-optimizer");
 
+  // ---- Phase 7: strategy builder ---------------------------------------------------------
+  // Pick from a combo box: open it, type, then click the matching option.
+  const pickCombo = async (id, query, value) => {
+    await js(`(() => { const el = document.getElementById(${JSON.stringify(id)}); el.focus(); el.click(); })()`);
+    await sleep(150);
+    await setValue(id, query);
+    await sleep(200);
+    return js(`(() => {
+      const opt = document.querySelector('#${id}-list [data-value="${value}"]');
+      if (!opt) return false;
+      opt.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+      return true;
+    })()`);
+  };
+  await click("tab-builder");
+  await until(`!!document.getElementById("bd-name")`, 20000);
+  await js(`document.getElementById("bd-long_entry-0-left-ind").focus()`);
+  await sleep(200);
+  const optionCount = await js(`document.querySelectorAll("#bd-long_entry-0-left-ind-list [role=option]").length`);
+  check("builder combo box offers 160+ indicator choices", optionCount >= 160, `${optionCount} options`);
+  await js(`document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }))`);
+  await setValue("bd-name", "UI check RSI");
+  const picked = await pickCombo("bd-long_entry-0-left-ind", "rsi relative", "rsi|value");
+  await sleep(200);
+  await setValue("bd-long_entry-0-op", "lt");
+  await sleep(150);
+  await setValue("bd-long_entry-0-right-kind", "value");
+  await sleep(150);
+  await setValue("bd-long_entry-0-right-value", "30");
+  await click("bd-long_exit-add");
+  await sleep(200);
+  const picked2 = await pickCombo("bd-long_exit-0-left-ind", "rsi", "rsi|value");
+  await sleep(200);
+  await setValue("bd-long_exit-0-right-kind", "value");
+  await sleep(150);
+  await setValue("bd-long_exit-0-right-value", "60");
+  check("rules built with the combo box (search 'rsi relative' finds RSI)", picked && picked2
+    && (await js(`!!document.getElementById("bd-long_entry-0-left-p-period")`)),
+    `${picked} ${picked2}`);
+  await setValue("bd-symbol", "ES");
+  await sleep(200);
+  await setValue("bd-range", "20");
+  await click("bd-save");
+  await until(`(document.getElementById("bd-status")?.textContent || "").startsWith("Saved")`, 20000);
+  check("strategy saves and shows a readable summary", (await text("bd-status")).includes("ui-check-rsi.json")
+    && (await text("bd-summary")).includes("RSI(close,14) is below 30") && (await text("bd-summary")).includes("is above 60"),
+    `${await text("bd-status")} | ${await text("bd-summary")}`);
+  check("builder stages are numbered 1 to 8", await js(`[...document.querySelectorAll("#tab-builder, .builder .step-no")].length >= 8 &&
+    [...document.querySelectorAll(".builder section.step .step-no")].map(e => e.textContent).join("") === "12345678"`));
+  await snap("18-builder");
+  await click("bd-backtest");
+  await until(`document.getElementById("bt-strategy")?.value === "builder:ui-check-rsi"`, 20000);
+  check("Save and backtest opens Backtest with the builder strategy", (await js(`document.getElementById("bt-strategy").value`)) === "builder:ui-check-rsi"
+    && !!(await js(`document.getElementById("bt-param-le1.right")?.value === "30"`)), await js(`document.getElementById("bt-strategy").value`));
+  const beforeBd = await text("bt-fingerprint");
+  await click("bt-run");
+  const bdRan = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(beforeBd)}`, 300000);
+  check("builder strategy backtests and passes the automatic look-ahead check",
+    bdRan && (await text("bt-lookahead")).startsWith("Look-ahead check passed"), `${await text("bt-status")} | ${await text("bt-lookahead")}`);
+  await snap("19-backtest-builder");
+  await click("tab-builder");
+  await click("bd-optimize");
+  await until(`document.getElementById("opt-strategy")?.value === "builder:ui-check-rsi"`, 20000);
+  await setValue("opt-mode", "split");
+  await click("opt-run");
+  check("builder strategy optimizes (first two settings varied, stability map shown)",
+    await until(`!!document.getElementById("opt-heatmap")`, 300000), `${await js(`document.querySelectorAll("#opt-table tbody tr").length`)} rows`);
+  await snap("20-optimize-builder");
+  await js(`fetch("/api/builder/strategies/ui-check-rsi", { method: "DELETE" })`);
+
   // ---- footprint candles inside the Chart tab ------------------------------------------
   await click("tab-chart");
   await setValue("chart-type", "footprint");

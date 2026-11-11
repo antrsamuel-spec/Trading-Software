@@ -4,7 +4,7 @@ tags: [plain-english]
 
 # Robustness: skill, luck, or fragile?
 
-Up: [[Plain English Index]] · Previous: [[PE-18 Order-flow strategies]]
+Up: [[Plain English Index]] · Previous: [[PE-18 Order-flow strategies]] · Next: [[PE-20 Strategy builder]]
 
 A good backtest can be **luck**. The Robustness tab runs four kinds of checks.
 

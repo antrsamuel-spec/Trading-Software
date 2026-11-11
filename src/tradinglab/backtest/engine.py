@@ -219,6 +219,7 @@ def fingerprint(bars: pd.DataFrame, strategy: Strategy, config: ExecutionConfig,
         digest.update(np.ascontiguousarray(bars[column].to_numpy(dtype="float64")).tobytes())
     digest.update(json.dumps({"engine": ENGINE_VERSION, "strategy": strategy.name, "params": strategy.params,
                               "risk": risk_settings(strategy),
+                              "definition": getattr(strategy, "spec_digest", None),
                               "config": config.to_dict(), "trade_start": trade_start, "symbol": symbol},
                              sort_keys=True).encode())
     return digest.hexdigest()
@@ -250,6 +251,10 @@ def run_backtest(bars: pd.DataFrame, strategy: Strategy, spec: ContractSpec, con
             arrays[name] = bars[name].to_numpy(dtype="float64", copy=True)
     for array in arrays.values():
         array.flags.writeable = False
+    prepare = getattr(strategy, "prepare", None)
+    if prepare is not None:
+        # Builder strategies precompute causal indicators once (D-066); they get a copy.
+        prepare(bars.copy(), spec)
     o, h, l, c, times = arrays["open"], arrays["high"], arrays["low"], arrays["close"], arrays["time"]
 
     slip = config.slippage_ticks * spec.tick_size

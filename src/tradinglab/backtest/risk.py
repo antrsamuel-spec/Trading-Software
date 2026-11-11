@@ -88,6 +88,9 @@ class RiskManaged(Strategy):
         self.inner, self.risk, self.spec = inner, risk, spec
         self.name, self.label, self.description = inner.name, inner.label, inner.description
         self.params = inner.params
+        self.spec_digest = getattr(inner, "spec_digest", None)
+        if hasattr(inner, "prepare"):
+            self.prepare = inner.prepare
         self.skipped_entries = 0
         self._last_position = 0
         self._entry_bar: int | None = None

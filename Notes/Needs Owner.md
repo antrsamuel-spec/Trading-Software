@@ -12,11 +12,13 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 
 - [x] Phase 2 and Phase 3 pull requests merged (owner, 2026-11-10).
 - [x] Phase 4 and Phase 5 pull requests merged (owner, by 2026-11-11).
-- [ ] **Review and merge the gamma recorder pull request** (branch `gamma-recorder`), then the Phase 6 one (`phase-6-robustness-lab`, built on it, so merge in that order). Then restart the app.
+- [ ] **Review and merge the gamma recorder pull request** (branch `gamma-recorder`), then the Phase 6 one (`phase-6-robustness-lab`, built on it, so merge in that order), then the Phase 7 one (`phase-7-strategy-builder`, built on Phase 6). Then restart the app.
 - [ ] **Restart the app once** (Ctrl+C in its terminal, then `python run.py`). It rebuilds itself in a few minutes.
 - [ ] **Load the "Yahoo contracts" source at least once before 2026-12-18**, so ESZ26 is saved before Yahoo deletes it ([[F-005 Yahoo deletes expired contracts]]).
 
 ## Decisions
+
+- [x] **Phase 7?** Own strategy builder (owner, 2026-11-11).
 
 - [x] **Phase 6?** Robustness lab (owner, 2026-11-11).
 

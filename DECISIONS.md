@@ -69,3 +69,8 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-063 Deflated Sharpe uses the settings actually tried\|D-063]] | Deflated Sharpe uses the settings actually tried | The deflation is only as honest as the trial count | Active |
 | [[D-064 Robustness results are seeded and repeatable\|D-064]] | Robustness results are seeded and repeatable | Reproducibility rule from the original brief | Active |
 | [[D-065 Stability map instead of a single best setting\|D-065]] | Stability map instead of a single best setting | A lone good cell among bad neighbours is the classic sign of overfitting | Active |
+| [[D-066 Builder indicators are precomputed, guarded by two checks\|D-066]] | Builder indicators are precomputed, guarded by two checks | Computing indicators bar by bar inside the strategy would be O(n^2) and too slow for the optimizer | Active |
+| [[D-067 Saved strategies live in the project's strategies folder\|D-067]] | Saved strategies live in the project's strategies folder | Reproducibility: a backtest's strategy must be recoverable | Active |
+| [[D-068 Strategy definition format - stages, rules, operands\|D-068]] | Strategy definition format - stages, rules, operands | One explicit format that the UI, API, optimizer and fingerprint all share | Active |
+| [[D-069 Optimizing a builder strategy starts with two settings varied\|D-069]] | Optimizing a builder strategy starts with two settings varied | Varying every setting of a builder strategy at x0 | Active |
+| [[D-070 Indicator catalogue rules\|D-070]] | Indicator catalogue rules | Predictable, checkable definitions | Active |

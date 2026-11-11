@@ -44,3 +44,6 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-034 Re-run ignored the pinned window for order flow\|F-034]] | api | Re-run ignored the pinned window for order flow |
 | [[F-035 The commission warning still said placeholder\|F-035]] | backtest | The commission warning still said placeholder |
 | [[F-036 Order-flow tests failed before Binance published yesterday\|F-036]] | orderflow | Order-flow tests failed before Binance published yesterday |
+| [[F-037 Supertrend could read the last bar at the start\|F-037]] | backtest | Supertrend could read the last bar at the start |
+| [[F-038 RSI counted the first bar as no change\|F-038]] | backtest | RSI counted the first bar as no change |
+| [[F-039 Pandas returned read-only arrays\|F-039]] | backtest | Pandas returned read-only arrays |

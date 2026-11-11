@@ -15,6 +15,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 1 - Data and Charting]] | Complete; on GitHub `main` |
 | [[Phase 2 - Backtesting Engine]] | Complete; merged into `main` |
 | [[Phase 3 - Footprint Design]] | Complete for BTC and ETH; merged into `main` |
+| [[Phase 7 - Strategy Builder]] | Built; awaiting review as a pull request |
 | [[Phase 6 - Robustness Lab]] | Built; awaiting review as a pull request |
 | [[Phase 5 - Order-flow Strategies]] | Complete; merged into `main` |
 | [[Phase 4 - Charts, Risk and Gamma]] | Complete; merged into `main`. Gamma recorder added 2026-11-11 ([[D-061 Record gamma snapshots hourly\|D-061]]) |
@@ -32,6 +33,7 @@ Start here. Every note is reachable from this page.
 | 2026-11-10 S5 | [[2026-11-10 S5 Phase 4 build]] | [[PE-S5 Session 5 story]] |
 | 2026-11-10 S6 | [[2026-11-10 S6 Phase 5 build]] | [[PE-S6 Session 6 story]] |
 | 2026-11-11 S7 | [[2026-11-11 S7 Phase 6 build]] | [[PE-S7 Session 7 story]] |
+| 2026-11-11 S8 | [[2026-11-11 S8 Phase 7 build]] | [[PE-S8 Session 8 story]] |
 
 ## Knowledge
 
@@ -52,7 +54,7 @@ Every change has an ID from its UTC time, such as `CL-20261110T090000Z`.
 
 ## Verification
 
-[[2026-11-09 Phase 1 Verification]] · [[2026-11-09 S2 Verification]] · [[2026-11-10 S3 Verification]] · [[2026-11-10 S4 Verification]] · [[2026-11-10 S5 Verification]] · [[2026-11-10 S6 Verification]] · [[2026-11-11 S7 Verification]]
+[[2026-11-09 Phase 1 Verification]] · [[2026-11-09 S2 Verification]] · [[2026-11-10 S3 Verification]] · [[2026-11-10 S4 Verification]] · [[2026-11-10 S5 Verification]] · [[2026-11-10 S6 Verification]] · [[2026-11-11 S7 Verification]] · [[2026-11-11 S8 Verification]]
 
 ## Project documents
 
