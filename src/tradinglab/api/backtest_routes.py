@@ -25,6 +25,7 @@ from ..data.errors import DataError, InvalidRequest, NotFound
 from ..data.schema import interval_delta
 from ..data.service import DEFAULT_SOURCE, MarketDataService
 from ..freshness import assess
+from ..altdata.service import attach as attach_alt
 from ..orderflow.features import MAX_ORDERFLOW_DAYS, load_orderflow_bars, orderflow_days
 from ..quality import gap_report
 
@@ -147,10 +148,34 @@ def _load_orderflow(app_state, request: BacktestRequest):
     return spec, data, bars
 
 
+def _needs_alt(name: str) -> frozenset:
+    try:
+        return frozenset(strategy_class(name).needs_alt)
+    except (ValueError, DataError):
+        return frozenset()
+
+
+def with_alt(app_state, spec, data, bars: pd.DataFrame, interval: str, sources=("metrics", "funding", "dvol")):
+    """Attach positioning data (funding, open interest, long/short, DVOL) without look-ahead (D-080)."""
+    if bars.empty:
+        return data, bars
+    start = bars.index[0].to_pydatetime()
+    end = (bars.index[-1] + interval_delta(interval)).to_pydatetime()
+    frames, warnings = app_state.alt_service.frames(spec, start, end, sources)
+    data = SimpleNamespace(warnings=list(data.warnings) + warnings, observed_rolls=getattr(data, "observed_rolls", []),
+                           back_adjusted=getattr(data, "back_adjusted", True))
+    return data, attach_alt(bars, interval, frames)
+
+
 def _load_any(app_state, request: BacktestRequest, default_days: dict[str, int]):
     if _needs_orderflow(request.strategy):
-        return _load_orderflow(app_state, request)
-    return _load(app_state.service, request, default_days[request.interval])
+        spec, data, bars = _load_orderflow(app_state, request)
+    else:
+        spec, data, bars = _load(app_state.service, request, default_days[request.interval])
+    sources = _needs_alt(request.strategy)
+    if sources:
+        data, bars = with_alt(app_state, spec, data, bars, request.interval, sources)
+    return spec, data, bars
 
 
 def _load(svc: MarketDataService, request: BacktestRequest, default_days: int):
@@ -177,7 +202,7 @@ def _warnings(data, bars: pd.DataFrame, spec, interval: str) -> list[str]:
                 f"This data contains Yahoo's own roll {roll.from_contract} to {roll.to_contract} at "
                 f"{roll.first_bar_utc.isoformat()}: a ~{roll.approx_gap_points}-point jump that is NOT a real "
                 "move. Results around it are distorted; use the 'Yahoo contracts' source for adjusted data.")
-    if not data.back_adjusted:
+    if not data.back_adjusted and spec.roll is not None:  # F-051: perpetuals never roll
         warnings.append("Unadjusted continuous data: roll jumps can create fake profits or losses.")
     quality = gap_report(bars, interval, spec.session)
     if quality.missing:

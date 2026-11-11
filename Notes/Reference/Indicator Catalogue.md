@@ -5,11 +5,11 @@ generated: 2026-11-11
 
 # Indicator Catalogue
 
-Up: [[Index]] · Phase: [[Phase 7 - Strategy Builder]] · Rules: [[D-070 Indicator catalogue rules|D-070]]
+Up: [[Index]] · Rules: [[D-070 Indicator catalogue rules|D-070]] · Positioning: [[D-082 Positioning indicators in the builder, loading only what is needed|D-082]]
 
-> **In plain words:** every indicator you can pick in the strategy builder, grouped like in the combo box. All of them only use past bars.
+> **In plain words:** every indicator you can pick in the strategy builder and the signal lab, grouped like in the combo box. All of them only use past data.
 
-122 indicators, 162 combo-box choices (one per output). Generated from `src/tradinglab/builder/indicators.py`; regenerate after changes. Operators: gt (is above), ge (is at or above), lt (is below), le (is at or below), eq (equals), ne (does not equal), cross_above (crosses above), cross_below (crosses below), between (is between), outside (is outside), rising (has risen for N bars), falling (has fallen for N bars).
+139 indicators, 179 combo-box choices (one per output). Generated from `src/tradinglab/builder/indicators.py`; regenerate after changes. Operators: gt (is above), ge (is at or above), lt (is below), le (is at or below), eq (equals), ne (does not equal), cross_above (crosses above), cross_below (crosses below), between (is between), outside (is outside), rising (has risen for N bars), falling (has fallen for N bars).
 
 ## Price (17)
 
@@ -187,3 +187,25 @@ Up: [[Index]] · Phase: [[Phase 7 - Strategy Builder]] · Rules: [[D-070 Indicat
 | `of_delta_share` | Net aggressive share of volume over N bars | period=10 | value |
 | `of_cum_delta_slope` | Cumulative delta change over N bars | period=10 | value |
 | `of_poc_distance` | Close minus point of control | - | value |
+
+## Positioning (crypto) (17)
+
+| Id | Name | Settings | Outputs |
+|---|---|---|---|
+| `alt_open_interest` | Open interest (coins) (needs metrics) | - | value |
+| `alt_open_interest_usd` | Open interest (USD) (needs metrics) | - | value |
+| `alt_oi_change` | Open interest change % over N bars (needs metrics) | period=12 | value |
+| `alt_oi_zscore` | Open interest z-score over N bars (needs metrics) | period=288 | value |
+| `alt_funding_8h` | Funding rate (% per 8 hours) (needs funding) | - | value |
+| `alt_funding_annual` | Funding rate (annualised %) (needs funding) | - | value |
+| `alt_funding_zscore` | Funding rate z-score over N bars (needs funding) | period=500 | value |
+| `alt_top_account_ls` | Top traders: long/short ratio (accounts) (needs metrics) | - | value |
+| `alt_top_position_ls` | Top traders: long/short ratio (positions) (needs metrics) | - | value |
+| `alt_account_ls` | All accounts: long/short ratio (needs metrics) | - | value |
+| `alt_ls_zscore` | All accounts long/short ratio z-score over N bars (needs metrics) | period=288 | value |
+| `alt_smart_vs_crowd` | Top traders vs crowd (log of position ratio / account ratio) (needs metrics) | - | value |
+| `alt_taker_ls` | Taker buy/sell volume ratio (needs metrics) | - | value |
+| `alt_taker_ls_avg` | Taker buy/sell volume ratio, average over N bars (needs metrics) | period=12 | value |
+| `alt_dvol` | DVOL implied volatility (30-day, %) (needs dvol) | - | value |
+| `alt_dvol_change` | DVOL change over N bars (points) (needs dvol) | period=24 | value |
+| `alt_vol_premium` | Implied minus realised volatility (DVOL - realised, %) (needs dvol) | period=288 | value |

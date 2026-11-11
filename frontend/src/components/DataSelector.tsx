@@ -33,10 +33,11 @@ interface Props {
   timeframeButtons?: boolean;
   symbolAndIntervalOnly?: boolean; // footprint mode has its own window controls
   orderflow?: boolean;              // order-flow strategies: BTC/ETH, whole past days
+  positioning?: boolean;            // positioning data: BTC/ETH (Phase 9)
 }
 
-export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false, symbolAndIntervalOnly = false, orderflow = false }: Props) {
-  const symbols = orderflow ? meta.symbols.filter((s) => s.has_trade_data) : meta.symbols;
+export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false, symbolAndIntervalOnly = false, orderflow = false, positioning = false }: Props) {
+  const symbols = meta.symbols.filter((s) => (!orderflow || s.has_trade_data) && (!positioning || s.has_positioning_data));
   const dayOptions = orderflow ? ORDERFLOW_DAYS : (meta.lookback_options[value.interval] ?? []);
   const id = (name: string) => (idPrefix ? `${idPrefix}-${name}` : name);
   const setInterval_ = (interval: string) =>

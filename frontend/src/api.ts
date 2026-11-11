@@ -92,6 +92,7 @@ export interface SymbolInfo {
   has_trade_data: boolean;
   footprint_row_size: number | null;
   has_options_data?: boolean;
+  has_positioning_data?: boolean;
   always_open: boolean;
 }
 
@@ -176,6 +177,7 @@ export interface StrategyInfo {
   parameters: ParamInfo[];
   needs_orderflow?: boolean;
   builder?: boolean;
+  needs_alt?: boolean;
   risk?: RiskSettings;   // builder strategies: their own risk settings
 }
 
@@ -473,6 +475,25 @@ export interface PortfolioResponse {
   warnings: string[];
 }
 
+export interface SignalBucket { bucket: number; count: number; mean_bps: number | null; median_bps: number | null; hit_rate: number | null; t_stat: number | null }
+export interface SignalPart { ic: number | null; n: number; n_independent: number; t_stat: number | null; buckets: SignalBucket[]; spread_bps: number | null }
+export interface SignalVerdict { level: "promising" | "too_small" | "unstable" | "noise"; text: string; direction: string | null;
+  significant: boolean; out_of_sample_same_sign: boolean; beats_costs: boolean }
+export interface SignalHorizon {
+  horizon: number;
+  in_sample: SignalPart; out_of_sample: SignalPart; all: SignalPart;
+  stability: { periods: number; period: string; mean_ic: number | null; same_sign_pct: number | null; cumulative: { period: string; ic: number }[] };
+  by_hour: { hour: number; ic: number | null; n: number }[];
+  verdict: SignalVerdict;
+}
+export interface SignalResponse {
+  symbol: string; interval: string; feature: unknown; feature_label: string;
+  bars: number; in_sample_bars: number; out_of_sample_bars: number;
+  window: { start: string; end: string; split: string | null };
+  edges: number[]; buckets: number; feature_coverage_pct: number; round_trip_cost_bps: number;
+  trials: number; required_t: number; horizons: SignalHorizon[]; best_horizon: number; summary: SignalVerdict; warnings: string[];
+}
+
 const put = (body: unknown): RequestInit => ({ ...post(body), method: "PUT" });
 
 export const api = {
@@ -499,6 +520,7 @@ export const api = {
   portfolioSave: (body: unknown, slug: string | null) =>
     request<{ slug: string }>(`/api/portfolios${slug ? `?slug=${encodeURIComponent(slug)}` : ""}`, put(body)),
   portfolioDelete: (slug: string) => request<{ deleted: string }>(`/api/portfolios/${encodeURIComponent(slug)}`, { method: "DELETE" }),
+  signal: (body: unknown) => request<SignalResponse>("/api/signal", post(body)),
   robustness: (body: RobustnessRequest) => request<RobustnessResponse>("/api/robustness", post(body)),
   gamma: (symbol: string, maxDays: number) =>
     request<GammaResponse>(`/api/gamma?${new URLSearchParams({ symbol, max_days: String(maxDays) })}`),

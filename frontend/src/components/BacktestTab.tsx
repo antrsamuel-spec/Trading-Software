@@ -11,7 +11,7 @@ import {
   type StrategiesResponse,
 } from "../api";
 import { formatIso, money, type Zone } from "../format";
-import { costFields, orderflowSelection, ownRisk, standardCosts, type Costs, type RobustnessSeed, type Setup } from "../setup";
+import { costFields, orderflowSelection, ownRisk, positioningSelection, standardCosts, type Costs, type RobustnessSeed, type Setup } from "../setup";
 import { DataSelector } from "./DataSelector";
 import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { FreshnessBadge } from "./FreshnessBadge";
@@ -71,6 +71,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
     setParamText(defaultParamText(next));
     setRisk(ownRisk(next, strategies.risk_defaults));
     if (next.needs_orderflow) setSelection((s) => orderflowSelection(meta, s));
+    else if (next.needs_alt) setSelection((s) => positioningSelection(meta, s));
   };
 
   const currentSetup = (): Setup => ({
@@ -146,7 +147,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
 
       <Step n={2} title="Market and data" hint="Which instrument, bar size and how much history." id="bt-step-market">
         <div className="param-row">
-          <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="bt" orderflow={!!strategy.needs_orderflow} />
+          <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="bt" orderflow={!!strategy.needs_orderflow} positioning={!!strategy.needs_alt} />
         </div>
         {strategy.needs_orderflow && (
           <p id="bt-orderflow-note" className="muted small">

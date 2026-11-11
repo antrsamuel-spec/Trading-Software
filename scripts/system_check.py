@@ -138,6 +138,18 @@ def portfolio():
     check("portfolio saves", s == 200 and saved["slug"] == TEMP_PORTFOLIO)
 
 
+def research():
+    s, es = call("POST", "/api/signal", {"symbol": "ES", "interval": "1h", "source": "yfinance", "days": 180,
+                                         "feature": {"kind": "indicator", "id": "rsi", "params": {"period": 14}}, "horizons": [1, 6, 24]})
+    check("signal lab on ES (RSI)", s == 200 and len(es["horizons"]) == 3, es.get("message") or es["summary"]["level"])
+    s, btc = call("POST", "/api/signal", {"symbol": "BTC", "interval": "1h", "source": "binance", "days": 60,
+                                          "feature": {"kind": "indicator", "id": "alt_funding_8h"}, "horizons": [8, 24]}, timeout=900)
+    check("signal lab on BTC funding (positioning data)", s == 200 and btc["feature_coverage_pct"] > 95
+          and not any("roll" in w for w in btc["warnings"]), btc.get("message") or f"coverage {btc['feature_coverage_pct']:.0f}%")
+    s, no = call("POST", "/api/signal", {"symbol": "ES", "interval": "1h", "feature": {"kind": "indicator", "id": "alt_dvol"}})
+    check("positioning data refused for ES with a clear message", s == 503 and no["error"] == "alt_data_not_configured")
+
+
 def cleanup():
     s1, _ = call("DELETE", f"/api/builder/strategies/{TEMP_STRATEGY}")
     s2, _ = call("DELETE", f"/api/portfolios/{TEMP_PORTFOLIO}")
@@ -155,7 +167,7 @@ if __name__ == "__main__":
               "add its address, e.g.:  python scripts/system_check.py http://localhost:8010")
         sys.exit(2)
     for name, fn in (("core", core), ("agreement between tabs", agreement), ("builder", builder),
-                     ("order flow", orderflow), ("gamma", gamma), ("portfolio", portfolio), ("cleanup", cleanup)):
+                     ("order flow", orderflow), ("gamma", gamma), ("research", research), ("portfolio", portfolio), ("cleanup", cleanup)):
         step(name, fn)
     failed = [r for r in results if not r[0]]
     print(f"\n{len(results) - len(failed)} passed, {len(failed)} failed")

@@ -36,6 +36,7 @@ ws.onmessage = (event) => {
 const send = (method, params = {}) => new Promise((r) => { const id = nextId++; waiting.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
 const js = async (expression) => {
   const m = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+  if (m.error) throw new Error(`browser refused ${expression.slice(0, 80)}: ${m.error.message}`);
   if (m.result?.exceptionDetails) throw new Error(JSON.stringify(m.result.exceptionDetails).slice(0, 400));
   return m.result.result.value;
 };
@@ -250,8 +251,8 @@ try {
   check("backtest with risk management: summary shown and take-profit exits occur",
     riskRan && (await text("bt-risk-summary")).includes("2× the stop distance") && exits.includes("take profit"),
     `${await text("bt-risk-summary")} | exits: ${[...new Set(exits)].join(", ")}`);
-  check("steps are numbered 1 to 5 in order", await js(`[...document.querySelectorAll("#tab-backtest, .step-no")].length >= 5 &&
-    [...document.querySelectorAll("section.step .step-no")].slice(0, 5).map(e => e.textContent).join("") === "12345"`));
+  check("steps are numbered 1 to 5 in order", await js(`["strategy", "market", "risk", "costs", "run"]
+    .map((s) => document.querySelector("#bt-step-" + s + " .step-no")?.textContent).join("") === "12345"`));
   await snap("10-backtest-risk");
   await click("bt-optimize");
   const handed = await until(`!!document.getElementById("opt-seed-note")`, 10000);
@@ -450,6 +451,46 @@ try {
   await until(`(document.getElementById("pf-status")?.textContent || "").startsWith("Saved")`, 20000);
   check("portfolio saves", (await text("pf-status")).includes("ui-check-portfolio.json"), await text("pf-status"));
   await js(`fetch("/api/portfolios/ui-check-portfolio", { method: "DELETE" })`);
+
+  // ---- Phase 9: signal research with positioning data -------------------------------------
+  await click("tab-research");
+  await until(`!!document.getElementById("rs-feature-ind")`, 20000);
+  await click("rs-reset-trials");
+  const pickedFunding = await pickCombo("rs-feature-ind", "funding 8", "alt_funding_8h|value");
+  await sleep(500);
+  check("picking a positioning feature switches the market to BTC/ETH",
+    pickedFunding && ["BTC", "ETH"].includes(await js(`document.getElementById("rs-symbol").value`)),
+    await js(`document.getElementById("rs-symbol").value`));
+  await setValue("rs-symbol", "BTC");
+  await sleep(200);
+  await setValue("rs-interval", "1h");
+  await sleep(200);
+  await setValue("rs-range", "180");
+  await click("rs-run");
+  const rsDone = await until(`!!document.getElementById("rs-verdict") && !document.getElementById("rs-run").disabled`, 600000);
+  check("signal lab: verdict, horizon table and bucket chart",
+    rsDone && (await js(`document.querySelectorAll("#rs-table tbody tr").length`)) === 5
+      && (await js(`document.querySelectorAll("#rs-buckets-chart rect").length`)) >= 5 && !!(await text("rs-verdict")),
+    (await text("rs-verdict")).slice(0, 160));
+  check("signals-tried counter goes up after a run", (await js(`document.getElementById("rs-trials").value`)) === "2",
+    await js(`document.getElementById("rs-trials").value`));
+  await snap("22-research");
+  await click("rs-use");
+  await until(`(document.getElementById("bd-status")?.textContent || "").startsWith("Draft from the signal lab")`, 20000);
+  check("Use in a strategy opens a draft in the Builder",
+    (await js(`document.getElementById("bd-name").value`)).startsWith("Signal - Funding")
+      && (await js(`!!document.getElementById("bd-long_entry-0-left-ind")`)), await js(`document.getElementById("bd-name").value`));
+  await setValue("bd-name", "UI check signal");
+  await click("bd-backtest");
+  await until(`document.getElementById("bt-strategy")?.value === "builder:ui-check-signal"`, 30000);
+  const beforeSig = await text("bt-fingerprint");
+  await click("bt-run");
+  const sigRan = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(beforeSig)}`, 600000);
+  check("positioning strategy backtests on BTC and passes the look-ahead check",
+    sigRan && (await text("bt-lookahead")).startsWith("Look-ahead check passed")
+      && !(await text("bt-warnings")).includes("roll jumps"),
+    `${await text("bt-status")} | ${await text("bt-lookahead")}`);
+  await js(`fetch("/api/builder/strategies/ui-check-signal", { method: "DELETE" })`);
 
   // ---- footprint candles inside the Chart tab ------------------------------------------
   await click("tab-chart");

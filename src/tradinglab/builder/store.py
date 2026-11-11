@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..data.errors import InvalidRequest, NotFound
+from ..fileio import write_atomic
 from ..settings import CONFIG_DIR
 from .spec import validate
 
@@ -60,11 +61,9 @@ def save(definition: dict, slug: str | None = None) -> tuple[str, dict]:
         raise InvalidRequest(str(exc)) from None
     slug = slug or slugify(defn["name"])
     path = _path(slug)
-    path.parent.mkdir(parents=True, exist_ok=True)
     payload = {"format": 1, "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "definition": defn}
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, sort_keys=False) + "\n", encoding="utf-8", newline="\n")
-    tmp.replace(path)
+    text = json.dumps(payload, indent=2, sort_keys=False) + "\n"
+    write_atomic(path, lambda temporary: temporary.write_text(text, encoding="utf-8", newline="\n"))  # F-054
     return slug, defn
 
 

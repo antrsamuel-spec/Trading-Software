@@ -27,9 +27,7 @@ import hashlib
 import io
 import json
 import logging
-import os
 import re
-import uuid
 import zipfile
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
@@ -42,6 +40,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from ..fileio import write_atomic
 from ..contracts import ContractSpec
 from ..data.binance_http import DATA_ARCHIVE, FUTURES_API, BytesGetter, JsonGetter, get_bytes, get_json
 from ..data.cache import utc_now
@@ -218,12 +217,7 @@ class TradeStore:
                            "covered_from": partition.covered_from.isoformat() if partition.covered_from else None,
                            "exact": partition.exact})
         table = table.replace_schema_metadata({b"tradinglab": meta.encode()})
-        temporary = path.with_suffix(f".{uuid.uuid4().hex}.tmp")
-        try:
-            pq.write_table(table, temporary)
-            os.replace(temporary, path)
-        finally:
-            temporary.unlink(missing_ok=True)
+        write_atomic(path, lambda temporary: pq.write_table(table, temporary))  # F-054
 
 
 def _floor_hour(moment: datetime) -> datetime:

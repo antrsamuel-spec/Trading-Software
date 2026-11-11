@@ -148,6 +148,13 @@ def digest(defn: dict) -> str:
     return hashlib.sha256(json.dumps(defn, sort_keys=True).encode()).hexdigest()
 
 
+def uses_alt(defn: dict) -> frozenset[str]:
+    """The positioning sources a definition needs (empty: none)."""
+    return frozenset(src for section in SECTIONS for rule in defn[section]["rules"]
+                     for op in (rule.get("left"), rule.get("right"), rule.get("right2"))
+                     if op and op.get("kind") == "indicator" for src in CATALOGUE[op["id"]].alt)
+
+
 def uses_orderflow(defn: dict) -> bool:
     for section in SECTIONS:
         for rule in defn[section]["rules"]:

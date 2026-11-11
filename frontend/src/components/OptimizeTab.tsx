@@ -13,7 +13,7 @@ import {
   type StrategiesResponse,
 } from "../api";
 import { formatIso, money, parseNumberList, percent, ratio, type Zone } from "../format";
-import { costFields, gridAround, orderflowSelection, ownRisk, standardCosts, type Costs, type RobustnessSeed, type Setup } from "../setup";
+import { costFields, gridAround, orderflowSelection, ownRisk, positioningSelection, standardCosts, type Costs, type RobustnessSeed, type Setup } from "../setup";
 import { DataSelector } from "./DataSelector";
 import { StabilityHeatmap } from "./StabilityHeatmap";
 import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
@@ -146,13 +146,15 @@ export function OptimizeTab({ meta, strategies, zone, seed, onRobustness }: Prop
             if (picked?.builder) setRisk(ownRisk(picked, strategies.risk_defaults));
             if (strategies.strategies.find((s) => s.name === name)?.needs_orderflow) {
               setSelection((s) => orderflowSelection(meta, s));
+            } else if (picked?.needs_alt) {
+              setSelection((s) => positioningSelection(meta, s));
             }
             setResult(null);
             setSeededFrom(null);
           }}
         />
         <div className="param-row">
-          <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="opt" orderflow={!!strategy.needs_orderflow} />
+          <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="opt" orderflow={!!strategy.needs_orderflow} positioning={!!strategy.needs_alt} />
         </div>
       </Step>
 

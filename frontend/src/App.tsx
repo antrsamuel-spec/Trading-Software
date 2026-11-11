@@ -6,14 +6,17 @@ import { BuilderTab } from "./components/BuilderTab";
 import { ChartTab } from "./components/ChartTab";
 import { OptimizeTab } from "./components/OptimizeTab";
 import { PortfolioTab } from "./components/PortfolioTab";
+import { ResearchTab } from "./components/ResearchTab";
+import type { Definition } from "./builder";
 import { RobustnessTab } from "./components/RobustnessTab";
 import { ZONES, type Zone } from "./format";
 import type { RobustnessSeed, Setup } from "./setup";
 
-type Tab = "chart" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio";
+type Tab = "chart" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "chart", label: "Chart" },
+  { id: "research", label: "Research" },
   { id: "builder", label: "Builder" },
   { id: "backtest", label: "Backtest" },
   { id: "optimize", label: "Optimize" },
@@ -30,6 +33,7 @@ export function App() {
   // A setup handed from Backtest to Optimize; the version makes every hand-over count, even a repeat.
   const [seed, setSeed] = useState<{ setup: Setup; version: number } | null>(null);
   const [backtestSeed, setBacktestSeed] = useState<{ setup: Setup; version: number } | null>(null);
+  const [builderSeed, setBuilderSeed] = useState<{ definition: Definition; version: number } | null>(null);
   const [legSeed, setLegSeed] = useState<{ setup: Setup; version: number } | null>(null);
   const reloadStrategies = async () => setStrategies(await api.strategies());
   const [robustSeed, setRobustSeed] = useState<{ value: RobustnessSeed; version: number } | null>(null);
@@ -88,8 +92,14 @@ export function App() {
           <section className="tab-panel" hidden={tab !== "chart"}>
             <ChartTab meta={meta} zone={zone} visible={tab === "chart"} />
           </section>
+          <section className="tab-panel scroll" hidden={tab !== "research"}>
+            <ResearchTab meta={meta} zone={zone} onUseInBuilder={(definition) => {
+              setBuilderSeed((previous) => ({ definition, version: (previous?.version ?? 0) + 1 }));
+              setTab("builder");
+            }} />
+          </section>
           <section className="tab-panel scroll" hidden={tab !== "builder"}>
-            <BuilderTab meta={meta} strategies={strategies} onSaved={reloadStrategies}
+            <BuilderTab meta={meta} strategies={strategies} onSaved={reloadStrategies} seed={builderSeed}
               onBacktest={(setup) => {
                 setBacktestSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
                 setTab("backtest");

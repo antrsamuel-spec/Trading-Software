@@ -33,6 +33,7 @@ class Strategy:
     description: str = ""
     parameters: tuple[Param, ...] = ()
     needs_orderflow: bool = False   # True: needs exact trade data (BTC, ETH), see orderflow/features.py
+    needs_alt: frozenset = frozenset()   # positioning sources needed (BTC, ETH): metrics, funding, dvol
 
     def __init__(self, **params):
         self.params = self.validate(params)
@@ -65,4 +66,5 @@ class Strategy:
     @classmethod
     def describe(cls) -> dict:
         return {"name": cls.name, "label": cls.label, "description": cls.description,
-                "parameters": [p.to_dict() for p in cls.parameters], "needs_orderflow": cls.needs_orderflow}
+                "parameters": [p.to_dict() for p in cls.parameters], "needs_orderflow": cls.needs_orderflow,
+                "needs_alt": bool(cls.needs_alt), "alt_sources": sorted(cls.needs_alt)}

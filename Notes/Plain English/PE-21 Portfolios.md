@@ -4,7 +4,7 @@ tags: [plain-english]
 
 # Portfolios: strategies together
 
-Up: [[Plain English Index]] · Previous: [[PE-20 Strategy builder]]
+Up: [[Plain English Index]] · Previous: [[PE-20 Strategy builder]] · Next: [[PE-22 Positioning data and the signal lab]]
 
 ## Why
 

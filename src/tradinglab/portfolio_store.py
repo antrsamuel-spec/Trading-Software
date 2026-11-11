@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .data.errors import InvalidRequest, NotFound
+from .fileio import write_atomic
 from .settings import CONFIG_DIR
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
@@ -52,11 +53,9 @@ def save(portfolio: dict, slug: str | None = None) -> str:
         raise InvalidRequest("Give the portfolio a name.")
     slug = slug or slugify(name)
     path = _path(slug)
-    path.parent.mkdir(parents=True, exist_ok=True)
     payload = {"format": 1, "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "portfolio": portfolio}
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
-    tmp.replace(path)
+    text = json.dumps(payload, indent=2) + "\n"
+    write_atomic(path, lambda temporary: temporary.write_text(text, encoding="utf-8", newline="\n"))  # F-054
     return slug
 
 

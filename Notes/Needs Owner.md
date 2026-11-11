@@ -12,11 +12,13 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 
 - [x] Phase 2 and Phase 3 pull requests merged (owner, 2026-11-10).
 - [x] Phase 4 and Phase 5 pull requests merged (owner, by 2026-11-11).
-- [ ] **Review and merge the gamma recorder pull request** (branch `gamma-recorder`), then the Phase 6 one (`phase-6-robustness-lab`, built on it, so merge in that order), then the Phase 7 one (`phase-7-strategy-builder`, built on Phase 6), then the Phase 8 one (`phase-8-portfolio`, built on Phase 7), then the audit fixes (`audit`, built on Phase 8). Then restart the app.
+- [ ] **Review and merge the gamma recorder pull request** (branch `gamma-recorder`), then the Phase 6 one (`phase-6-robustness-lab`, built on it, so merge in that order), then the Phase 7 one (`phase-7-strategy-builder`, built on Phase 6), then the Phase 8 one (`phase-8-portfolio`, built on Phase 7), then the audit fixes (`audit`, built on Phase 8), then Phase 9 (`phase-9-signal-lab`, built on the audit). Then restart the app.
 - [ ] **Restart the app once** (Ctrl+C in its terminal, then `python run.py`). It rebuilds itself in a few minutes.
 - [ ] **Load the "Yahoo contracts" source at least once before 2026-12-18**, so ESZ26 is saved before Yahoo deletes it ([[F-005 Yahoo deletes expired contracts]]).
 
 ## Decisions
+
+- [x] **Phase 9?** Signal lab + free crypto positioning data (owner, 2026-11-11: "do whatever you need").
 
 - [ ] **After merging and restarting:** run `python scripts/system_check.py` once (a few minutes) to confirm everything on your machine.
 

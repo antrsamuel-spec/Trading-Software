@@ -18,6 +18,7 @@ export interface IndicatorInfo {
   outputs: string[];
   description: string;
   orderflow: boolean;
+  alt?: boolean;
 }
 
 export interface OperatorInfo {
@@ -138,6 +139,35 @@ export function usesOrderflow(defn: Definition, catalogue: Catalogue): boolean {
   const sections: SectionKey[] = ["filters", "long_entry", "short_entry", "long_exit", "short_exit"];
   return sections.some((s) => defn[s].rules.some((r) =>
     [r.left, r.right, r.right2].some((o) => o?.kind === "indicator" && flow.has(o.id))));
+}
+
+export function usesAlt(defn: Definition, catalogue: Catalogue): boolean {
+  const alt = new Set(catalogue.indicators.filter((i) => i.alt).map((i) => i.id));
+  const sections: SectionKey[] = ["filters", "long_entry", "short_entry", "long_exit", "short_exit"];
+  return sections.some((s) => defn[s].rules.some((r) =>
+    [r.left, r.right, r.right2].some((o) => o?.kind === "indicator" && alt.has(o.id))));
+}
+
+/**
+ * A first strategy from a signal-lab result: enter in the direction the signal pointed when the feature
+ * is in its most extreme in-sample bucket, hold for the tested horizon. A draft to review, not a finished strategy.
+ */
+export function signalToDefinition(catalogue: Catalogue, feature: Operand, label: string, edges: number[],
+                                   ic: number, horizon: number): Definition {
+  const defn: Definition = structuredClone(catalogue.empty);
+  defn.name = `Signal - ${label}`.slice(0, 80);
+  defn.description = `Draft from the signal lab: ${label}, ${horizon}-bar horizon, in-sample IC ${ic.toFixed(3)}. ` +
+    "Enters when the feature is in its most extreme in-sample bucket, in the direction the lab measured; " +
+    "exits after the tested horizon. Review before trusting; not advice.";
+  const high = edges[edges.length - 1]!;
+  const low = edges[0]!;
+  const above = { left: feature, op: "gt", right: { kind: "value" as const, value: high } };
+  const below = { left: feature, op: "lt", right: { kind: "value" as const, value: low } };
+  defn.long_entry.rules = [ic >= 0 ? above : below];
+  defn.short_entry.rules = [ic >= 0 ? below : above];
+  defn.exits.opposite_signal = true;
+  defn.risk = { ...defn.risk, max_bars_in_trade: horizon };
+  return defn;
 }
 
 export function ruleCount(defn: Definition): number {

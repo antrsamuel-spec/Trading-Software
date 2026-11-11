@@ -47,6 +47,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `api/footprint_routes.py` | Footprint endpoint |
 | `orderflow/features.py` | Per-bar order-flow columns and stacked imbalances for backtests |
 | `backtest/orderflow_strategies.py` | Three example order-flow strategies |
+| `altdata/sources.py`, `altdata/service.py` | Positioning and DVOL data: download, cache, timing-safe alignment |
+| `research/signal.py`, `api/research_routes.py` | Signal lab |
 | `backtest/portfolio.py` | Portfolio combination maths |
 | `api/portfolio_routes.py` | Portfolio endpoints |
 | `portfolio_store.py` | Saved portfolios in `portfolios/` |
@@ -77,11 +79,12 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/components/ChartTab.tsx`, `PriceChart.tsx`, `FootprintPanel.tsx`, `FootprintChart.tsx`, `GammaPanel.tsx` | Chart tab: candles, footprint candles, gamma levels |
 | `src/components/BuilderTab.tsx`, `ComboBox.tsx` | Strategy builder and its searchable indicator boxes |
 | `src/components/BacktestTab.tsx`, `OptimizeTab.tsx`, `StabilityHeatmap.tsx` | Backtest; optimizer and stability map |
+| `src/components/ResearchTab.tsx`, `MiniCharts.tsx` | Signal lab and its charts |
 | `src/components/RobustnessTab.tsx`, `PortfolioTab.tsx` | Robustness lab; portfolios |
 | `src/components/DataSelector.tsx`, `Forms.tsx`, `StrategyForm.tsx`, `FreshnessBadge.tsx`, `MetricsGrid.tsx`, `SeriesChart.tsx` | Shared controls, numbered steps, risk and fee forms, charts |
 | `src/*.test.ts` | Frontend unit tests (logic, order flow, robustness, builder, portfolio) |
 
-## Tests: `tests/` (483 tests)
+## Tests: `tests/` (524 tests)
 
 | File | Covers |
 |---|---|
@@ -101,6 +104,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `test_robustness.py` | Monte Carlo, PSR/DSR (vs the paper), cost stress |
 | `test_builder.py` | Every indicator causal; rules; saving; API; negative control |
 | `test_portfolio.py` | Portfolio maths by hand; API; drawdown on every bar |
+| `test_altdata.py` | Positioning sources, caching, alignment edge cases |
+| `test_signal.py` | Signal lab statistics by hand; positive and negative controls |
 | `test_integration.py` | Same setup, same result in every tab and the command line (audit) |
 
 ## Scripts: `scripts/`
@@ -112,8 +117,9 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `record_gamma.py` | Record one gamma snapshot (for Task Scheduler) | Network |
 | `verify_gamma.py` | Our gamma vs Deribit's published gamma | Network |
 | `run_backtest.py` | Full backtest from the command line; same code as the app, any strategy | Network |
+| `verify_alt_data.py` | Positioning data: files vs live, timing, leaks | Network |
 | `system_check.py` | End-to-end check of a running app with real data (every feature, cross-tab agreement) | Running app, network |
-| `ui_check.mjs` | 72 browser checks in headless Edge | Running app |
+| `ui_check.mjs` | 77 browser checks in headless Edge | Running app |
 | `smoke_live.py`, `verify_against_provider.py` | Live Yahoo checks | Network |
 | `find_yahoo_rolls.py` | Finds Yahoo's own rolls | Network |
 | `databento_check.py` | First real Databento test | API key |
