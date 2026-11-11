@@ -11,6 +11,10 @@ How legs are combined (D-071):
     forward on days it has no bars. Days on which no leg has a bar (weekends for
     an all-CME portfolio) are dropped before computing returns.
   * Sharpe uses 252 periods per year if every leg is a CME instrument, else 365.
+  * Drawdowns are measured on EVERY bar of every leg combined (each leg's equity
+    carried forward between its own bars), not on daily closes, which would hide
+    losses that recover within a day (A-03). The drawdown chart shows each day's
+    worst point.
 
 Weighting:
   equal        1/n each
@@ -70,6 +74,7 @@ def weights_for(mode: str, legs_pnl: pd.DataFrame, custom: list[float] | None) -
 
 
 def max_drawdown(path: np.ndarray, capital: float) -> tuple[float, float]:
+    """Deepest fall from a peak as (dollars, percent), both <= 0. Results report the positive size."""
     equity = capital + np.concatenate([[0.0], path])
     peak = np.maximum.accumulate(equity)
     dd = equity - peak
@@ -88,8 +93,16 @@ def correlation(changes: pd.DataFrame) -> list[list[float | None]]:
     return out
 
 
+def intraday_paths(leg_bars: list[pd.Series], weights: np.ndarray) -> pd.DataFrame:
+    """Weighted P&L of each leg on the union of all bar times (carried forward; 0 before a leg starts)."""
+    times = pd.DatetimeIndex(sorted(set().union(*[set(s.index) for s in leg_bars])))
+    frame = pd.DataFrame({i: s.reindex(times) for i, s in enumerate(leg_bars)}).ffill().fillna(0.0)
+    return frame * weights
+
+
 def combine(leg_pnls: list[pd.Series], capital: float, mode: str = "equal", custom: list[float] | None = None,
-            all_cme: bool = False) -> dict:
+            all_cme: bool = False, leg_bars: list[pd.Series] | None = None) -> dict:
+    """leg_pnls: daily P&L per leg (daily_pnl). leg_bars: the same legs' P&L at every bar, for drawdowns."""
     if not 1 <= len(leg_pnls) <= MAX_LEGS:
         raise ValueError(f"a portfolio has 1 to {MAX_LEGS} legs")
     frame, active = align(leg_pnls)
@@ -103,11 +116,17 @@ def combine(leg_pnls: list[pd.Series], capital: float, mode: str = "equal", cust
     periods = 252 if all_cme else 365
     sd = returns.std(ddof=1) if len(returns) > 1 else 0.0
     sharpe = float(returns.mean() / sd * math.sqrt(periods)) if sd > 0 else None
-    dd, dd_pct = max_drawdown(total.to_numpy(), capital)
-    leg_dds = [max_drawdown(weighted[i].to_numpy(), capital)[0] for i in weighted.columns]
+    fine = intraday_paths(leg_bars, w) if leg_bars is not None else weighted
+    fine_total = fine.sum(axis=1)
+    # Reported as positive amounts, like the single-backtest metrics (A-04).
+    low, low_pct = max_drawdown(fine_total.to_numpy(), capital)
+    dd, dd_pct = -low, -low_pct
+    leg_dds = [-max_drawdown(fine[i].to_numpy(), capital)[0] for i in fine.columns]
+    fine_equity = capital + fine_total
+    fine_dd = fine_equity - np.maximum(fine_equity.cummax(), capital)
+    worst_per_day = fine_dd.groupby(fine_dd.index.tz_convert("UTC").floor("D")).min()
     sum_dd = float(sum(leg_dds))
     changes = frame[active].diff().iloc[1:] if active.sum() > 1 else frame.iloc[0:0]
-    peak = equity.cummax()
     return {
         "weights": [float(x) for x in w],
         "days": int(active.sum()),
@@ -117,10 +136,11 @@ def combine(leg_pnls: list[pd.Series], capital: float, mode: str = "equal", cust
         "contributions": [float(x) for x in weighted.iloc[-1]],
         "leg_max_drawdowns": leg_dds,
         "diversification": {"sum_of_leg_drawdowns": sum_dd, "portfolio_drawdown": dd,
-                            "drawdown_reduction_pct": float((1 - dd / sum_dd) * 100) if sum_dd < 0 else None},
+                            "drawdown_reduction_pct": float((1 - dd / sum_dd) * 100) if sum_dd > 0 else None},
         "correlation": correlation(changes) if len(changes) > 2 else None,
         "equity": [{"time": int(t.value // 1_000_000_000), "value": float(v)} for t, v in equity.items()],
-        "drawdown": [{"time": int(t.value // 1_000_000_000), "value": float(v)} for t, v in (equity - peak).items()],
+        "drawdown": [{"time": int(t.value // 1_000_000_000), "value": float(v)} for t, v in worst_per_day.items()],
+        "drawdown_resolution": "every bar" if leg_bars is not None else "daily closes",
         "legs_equity": [[{"time": int(t.value // 1_000_000_000), "value": float(capital + v)} for t, v in weighted[i].items()]
                         for i in weighted.columns],
         "daily_returns": returns,

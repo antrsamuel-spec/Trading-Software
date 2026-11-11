@@ -40,6 +40,12 @@ export interface RobustnessSeed {
   origin: string;
 }
 
+/** A builder strategy's own risk settings, or null when it has none (A-01). */
+export function ownRisk(strategy: StrategyInfo, defaults: RiskSettings): RiskSettings | null {
+  if (!strategy.risk) return null;
+  return JSON.stringify(strategy.risk) === JSON.stringify(defaults) ? null : strategy.risk;
+}
+
 export function standardCosts(meta: Meta, strategies: StrategiesResponse): Costs {
   const d = strategies.execution_defaults;
   const crypto = meta.symbols.find((s) => s.commission_model === "percent");

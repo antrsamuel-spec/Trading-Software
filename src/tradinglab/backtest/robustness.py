@@ -205,7 +205,8 @@ def robustness_report(result: BacktestResult, bars: pd.DataFrame, make_strategy,
         "sharpe_interval": sharpe_bootstrap(returns, annual, runs, seed),
         "sharpe_tests": sharpe_tests(returns, annual, trials, trial_sharpes),
         "stress": [row.to_dict() for row in cost_stress(bars, make_strategy, spec, config)],
-        "actual": {"net_pnl": result.metrics.net_pnl, "max_drawdown": float(dd.min()) if len(dd) else 0.0,
+        # Positive size, like the backtest metrics (A-04); the reshuffle section keeps drawdowns as values <= 0.
+        "actual": {"net_pnl": result.metrics.net_pnl, "max_drawdown": -float(dd.min()) if len(dd) else 0.0,
                    "sharpe": result.metrics.sharpe},
         "warnings": warnings,
     }

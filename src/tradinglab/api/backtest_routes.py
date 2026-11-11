@@ -62,6 +62,11 @@ class RobustnessRequest(BacktestRequest):
     trial_sharpes: list[float] | None = None            # their Sharpe ratios, if known (from the optimizer)
 
 
+def _risk_used(strategy) -> dict | None:
+    risk = getattr(strategy, "risk", None)
+    return risk.to_dict() if risk is not None else None
+
+
 LOOKAHEAD_CUTS = (0.3, 0.55, 0.8)
 
 
@@ -228,7 +233,7 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
                             "bars": len(bars)},
             "freshness": assess((bars.index[-1] + delta).to_pydatetime(), svc.clock(), spec.session).to_dict(),
             "warnings": _warnings(data, bars, spec, body.interval),
-            "risk": risk.to_dict() if risk else None,
+            "risk": _risk_used(strategy),
             "orderflow": _needs_orderflow(body.strategy),
             "skipped_entries": getattr(strategy, "skipped_entries", 0),
         })
@@ -253,7 +258,8 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
         risk = _risk(body)
         make = lambda: build_strategy(body.strategy, body.params, spec, risk)  # noqa: E731
         try:
-            result = run_backtest(bars, make(), spec, config)
+            used = make()
+            result = run_backtest(bars, used, spec, config)
             payload = robustness_report(result, bars, make, spec, config, body.runs, body.seed, body.trials,
                                         body.trial_sharpes)
         except ValueError as exc:
@@ -261,7 +267,7 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
         delta = interval_delta(body.interval)
         payload.update({
             "strategy": body.strategy, "params": result.params, "symbol": body.symbol, "interval": body.interval,
-            "fingerprint": result.fingerprint, "risk": risk.to_dict() if risk else None,
+            "fingerprint": result.fingerprint, "risk": _risk_used(used),
             "data_window": {"start": bars.index[0].isoformat(), "end": (bars.index[-1] + delta).isoformat(),
                             "bars": len(bars)},
             "data_warnings": _warnings(data, bars, spec, body.interval),
@@ -295,7 +301,10 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
             raise InvalidRequest(str(exc)) from None
         payload["warnings"] = _warnings(data, bars, spec, body.interval)
         payload["strategy"] = body.strategy
-        payload["risk"] = risk.to_dict() if risk else None
+        try:
+            payload["risk"] = _risk_used(build_strategy(body.strategy, {}, spec, risk))
+        except ValueError:
+            payload["risk"] = risk.to_dict() if risk else None
         return payload
 
     return router

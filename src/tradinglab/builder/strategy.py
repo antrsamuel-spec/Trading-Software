@@ -217,4 +217,5 @@ def make_builder_class(slug: str, definition: dict) -> type[BuilderStrategy]:
         "name": f"builder:{slug}", "label": f"{defn['name']} (builder)", "slug": slug,
         "description": defn["description"] or "Made in the strategy builder. Not a recommendation; no claim of profitability.",
         "parameters": params, "definition": defn, "needs_orderflow": uses_orderflow(defn),
+        "describe": classmethod(lambda cls: {**BuilderStrategy.describe.__func__(cls), "risk": defn["risk"]}),
     })

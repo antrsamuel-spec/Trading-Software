@@ -16,7 +16,7 @@ Up: [[Index]] · Session: [[2026-11-10 S5 Phase 4 build]] · Verification: [[202
 - Gamma estimates for BTC/ETH: total GEX, zero gamma, call/put walls, by-strike plot, dashed lines on the chart, freshness badge, ESTIMATE label and assumptions
 
 ## What doesn't / limits
-- No gamma for ES/NQ/CL/GC: CME options open interest is not free
+- No gamma for ES/NQ/YM/RTY: CME options open interest is not free
 - Dealer positioning is assumed, not known ([[D-053 Gamma model and its assumptions|D-053]])
 - Gamma lines use Deribit's prices; Binance's perpetual can differ from Deribit's index by a few dollars
 - Stops/targets fill on the next bar's range under the existing fill rules; intrabar order of high and low is unknown, so stops are assumed first ([[Fill Rules]])

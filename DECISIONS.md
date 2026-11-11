@@ -75,5 +75,10 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-069 Optimizing a builder strategy starts with two settings varied\|D-069]] | Optimizing a builder strategy starts with two settings varied | Varying every setting of a builder strategy at x0 | Active |
 | [[D-070 Indicator catalogue rules\|D-070]] | Indicator catalogue rules | Predictable, checkable definitions | Active |
 | [[D-071 How portfolio legs are combined\|D-071]] | How portfolio legs are combined | CME and crypto trade on different calendars | Active |
-| [[D-072 Builder strategies keep their own risk settings in a portfolio\|D-072]] | Builder strategies keep their own risk settings in a portfolio | Otherwise a portfolio would test a different strategy than the one you built | Active |
+| [[D-072 Builder strategies keep their own risk settings in a portfolio\|D-072]] | Builder strategies keep their own risk settings in a portfolio | Otherwise a portfolio would test a different strategy than the one you built | Superseded by D-074 |
 | [[D-073 Portfolio robustness and saved portfolios\|D-073]] | Portfolio robustness and saved portfolios | Diversification can hide fragility | Active |
+| [[D-074 One rule for builder risk settings in every tab\|D-074]] | One rule for builder risk settings in every tab | The audit found the same strategy giving different results depending on which button opened it | Active |
+| [[D-075 Engine version 1.3.0\|D-075]] | Engine version 1.3.0 | Fingerprints from before and after Phase 7 differ for identical inputs | Active |
+| [[D-076 Portfolio drawdown measured on every bar\|D-076]] | Portfolio drawdown measured on every bar | Daily closes hid most of the drawdown: $1,300 shown versus $4,103 real for the ES + BTC check portfolio | Active |
+| [[D-077 Drawdowns are reported as positive amounts\|D-077]] | Drawdowns are reported as positive amounts | The same label had opposite signs in different tabs | Active |
+| [[D-078 The command line runs the app's own code\|D-078]] | The command line runs the app's own code | It had its own data loading, so results differed from the app, and it did not know builder or order-flow strategies | Active |

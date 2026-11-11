@@ -35,6 +35,7 @@ PY="$LOCALAPPDATA/TradingSoftware/venv/Scripts/python.exe"
 export PYTHONPYCACHEPREFIX="$LOCALAPPDATA/TradingSoftware/pycache"
 "$PY" scripts/smoke_live.py
 "$PY" scripts/verify_against_provider.py http://127.0.0.1:8000
+"$PY" scripts/system_check.py http://127.0.0.1:8000   # end-to-end: every feature, cross-tab agreement
 "$PY" scripts/roll_dates.py      # regenerates Notes/Reference/Roll Dates.md
 ```
 

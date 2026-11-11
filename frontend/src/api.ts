@@ -176,6 +176,7 @@ export interface StrategyInfo {
   parameters: ParamInfo[];
   needs_orderflow?: boolean;
   builder?: boolean;
+  risk?: RiskSettings;   // builder strategies: their own risk settings
 }
 
 export interface ExecutionSettings {

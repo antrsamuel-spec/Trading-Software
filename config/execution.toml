@@ -5,7 +5,7 @@
 # cost for one ES contract per side (broker + exchange + regulatory fees) is
 # roughly $2 to $3; $3.50 ($7 round trip) sits at the high end on purpose, so
 # backtests err towards too-expensive rather than too-cheap. Applies to all
-# per_contract instruments (ES, NQ, CL, GC). Crypto charges a percentage of
+# per_contract instruments (ES, NQ, YM, RTY). Crypto charges a percentage of
 # value instead; see config/contracts.toml.
 commission_per_contract_per_side = 3.50
 

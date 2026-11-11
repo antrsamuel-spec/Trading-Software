@@ -174,8 +174,8 @@ export function RobustnessTab({ meta, strategies, zone, seed }: Props) {
           <h4>C. How bad could the drawdown have been? (reshuffled order)</h4>
           {r.reshuffle ? (
             <p id="rb-reshuffle">
-              Same trades in random order: max drawdown median {money(r.reshuffle.max_drawdown.p50)}, worst 5%{" "}
-              {money(r.reshuffle.max_drawdown.p5)} (actual {money(r.reshuffle.actual_max_drawdown)};{" "}
+              Same trades in random order: max drawdown median {money(Math.abs(r.reshuffle.max_drawdown.p50))}, worst 5%{" "}
+              {money(Math.abs(r.reshuffle.max_drawdown.p5))} (actual {money(Math.abs(r.reshuffle.actual_max_drawdown))};{" "}
               {percent(r.reshuffle.worse_than_actual_pct)} of orders were worse). Plan for the worse number, not the actual one.
             </p>
           ) : <p className="muted">Needs at least 2 trades.</p>}

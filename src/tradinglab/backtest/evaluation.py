@@ -36,6 +36,11 @@ def build_strategy(strategy: str, params: dict, spec: ContractSpec, risk: RiskCo
     for key in ("atr_period", "max_bars_in_trade"):
         if key in overrides:
             overrides[key] = int(overrides[key])
+    if risk is None and strategy.startswith("builder:"):
+        # A builder strategy's own stops, targets and sizing apply unless the request
+        # sets different ones: same rule in Backtest, Optimize, Robustness, Portfolio (A-01).
+        from ..builder.store import load
+        risk = RiskConfig(**load(strategy.split(":", 1)[1])["risk"])
     settings = replace(risk or RiskConfig(), **overrides) if overrides else risk
     inner = make_strategy(strategy, plain)
     if settings is None or settings.is_default:
