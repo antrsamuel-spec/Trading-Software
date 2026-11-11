@@ -1,7 +1,7 @@
 ---
 id: D-031
 date: 2026-11-10
-status: active
+status: superseded
 tags: [decision]
 ---
 
@@ -16,3 +16,5 @@ Index: [[DECISIONS]] · Decided 2026-11-10
 **Why:** Typical retail all-in ES commission is roughly $2 to $3 per side. The owner hasn't supplied their broker's figure yet, so every result carries a placeholder warning.
 
 **Notes:** Starting capital only affects percentages (drawdown %, Sharpe), not dollar P&L.
+
+**Superseded (commission only):** [[D-055 Commission estimate raised to $3.50 per side|D-055]], 2026-11-10. Slippage and capital unchanged.

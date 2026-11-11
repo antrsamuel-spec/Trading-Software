@@ -1,11 +1,13 @@
 # Backtest execution assumptions. Every value can be overridden per run.
 
 [execution]
-# PLACEHOLDER - VERIFY WITH YOUR BROKER. Typical retail all-in cost for one ES
-# contract per side (broker + exchange + regulatory fees) is roughly $2 to $3.
-# Used by instruments with commission_model = "per_contract". Crypto instruments
-# charge a percentage of value instead; see config/contracts.toml.
-commission_per_contract_per_side = 2.50
+# CONSERVATIVE ESTIMATE (owner request 2026-11-10, D-055). Typical retail all-in
+# cost for one ES contract per side (broker + exchange + regulatory fees) is
+# roughly $2 to $3; $3.50 ($7 round trip) sits at the high end on purpose, so
+# backtests err towards too-expensive rather than too-cheap. Applies to all
+# per_contract instruments (ES, NQ, CL, GC). Crypto charges a percentage of
+# value instead; see config/contracts.toml.
+commission_per_contract_per_side = 3.50
 
 # Ticks of adverse slippage on every market fill and every triggered stop.
 # Limit orders never slip: they fill at the limit or better.

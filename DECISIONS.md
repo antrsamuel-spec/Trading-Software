@@ -58,3 +58,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-052 Gamma levels from Deribit's free options data, crypto only\|D-052]] | Gamma levels from Deribit's free options data, crypto only | Same reasoning as Phase 3: no money for paid data; Deribit carries most crypto options open interest | Active |
 | [[D-053 Gamma model and its assumptions\|D-053]] | Gamma model and its assumptions | The common public method; dealer positioning is not observable, so the sign is an assumption and is stated as one | Active |
 | [[D-054 Engine 1.2.0 - risk settings are part of the fingerprint\|D-054]] | Engine 1.2.0 - risk settings are part of the fingerprint | Reproducibility: the same code must mean the same result | Active |
+| [[D-055 Commission estimate raised to $3.50 per side\|D-055]] | Commission estimate $3.50 per side | Owner asked for a higher, conservative estimate | Active |

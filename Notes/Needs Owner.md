@@ -22,7 +22,7 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [x] **Git repository?** github.com/antrsamuel-spec/Trading-Software, private (owner, 2026-11-10). See [[D-029 Git database kept outside OneDrive|D-029]].
 - [x] **ES point value $50?** Confirmed (owner, 2026-11-10).
 - [x] **Phase 3 data source?** Crypto (BTC, ETH) via Binance's free data (owner, 2026-11-10). See [[D-039 Crypto order flow from Binance's free data|D-039]].
-- [ ] **Your broker's commission per contract per side** (ES etc.). Currently a $2.50 placeholder ([[D-031 Cost defaults - $2.50 commission, 1 tick slippage, $100,000 capital|D-031]]).
+- [x] **Commission:** owner asked for a reasonable, higher estimate: $3.50 per side (2026-11-10, [[D-055 Commission estimate raised to $3.50 per side|D-055]]). Change it if you open a broker account.
 - [x] **Binance fee:** 0.05% per side is fine (owner, 2026-11-10).
 - [x] **Phase 4?** Owner said to continue to the next stage (2026-11-10). Built with Deribit's free data ([[D-052 Gamma levels from Deribit's free options data, crypto only|D-052]]).
 

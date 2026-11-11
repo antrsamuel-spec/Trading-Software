@@ -20,9 +20,9 @@
   "sha256": "57d5a62f6b08fa3fad04ae09f544e6ca007b2e5e01c0a94aa83ffa8efeb61c6c"
  },
  "DECISIONS.md": {
-  "bytes": 8519,
-  "lines": 60,
-  "sha256": "ce8e887c07577e4293df922b766457f0e3d07b355b735d1e1135e2af514241a3"
+  "bytes": 8681,
+  "lines": 61,
+  "sha256": "875ce81637ab78124dcd044d25fb249bfb918859dcf60ac4ece5c9b4313b89d0"
  },
  "Notes/Decisions/D-001 Data sources.md": {
   "bytes": 505,
@@ -175,9 +175,9 @@
   "sha256": "19f6ecfd1626d0f60a48fcbcc54d3d5c5135622db5fa59e19895113b72e03bf8"
  },
  "Notes/Decisions/D-031 Cost defaults - $2.50 commission, 1 tick slippage, $100,000 capital.md": {
-  "bytes": 852,
-  "lines": 18,
-  "sha256": "2bba40dc5a21b45639076cf0db20d2e73b533eac6ee0e4617f209323f9650b33"
+  "bytes": 997,
+  "lines": 20,
+  "sha256": "7f1acc7c02e68e1f563dc1c2ca5857a62ffa49ebb14f86eb80efb581ee1e4c1d"
  },
  "Notes/Decisions/D-032 Metric definitions.md": {
   "bytes": 903,
@@ -293,6 +293,11 @@
   "bytes": 515,
   "lines": 16,
   "sha256": "17da67c2021a70ef1d95d887e2b7571c1f426b7e826513af8aac119a2c9b2d79"
+ },
+ "Notes/Decisions/D-055 Commission estimate raised to $3.50 per side.md": {
+  "bytes": 919,
+  "lines": 16,
+  "sha256": "551ae90c762619d5387554709a65351e16d79aa62c6a8de52ce50ddcf7848958"
  },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
@@ -465,9 +470,9 @@
   "sha256": "164c2c06908265c69e9a3794f8e00e0ebabd77a173c29bb383482428ed09426d"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 2497,
+  "bytes": 2512,
   "lines": 39,
-  "sha256": "a34875c5d4b131d3a00f1697dd6e23ffd586c5bc02ab32fe7ebb9db1d8b002f5"
+  "sha256": "1a3e6163582827e749eb69f9b952e375fa54bcb42649c21a3d01ab11e7d6ce40"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -800,9 +805,9 @@
   "sha256": "2cc0e2343ef35153f7a15443a25a224ce799bf7e64355cab7c7575dde11e5af0"
  },
  "config/execution.toml": {
-  "bytes": 1057,
-  "lines": 23,
-  "sha256": "08124639e36c990e387a6a10f49a1cd7520144d738f4d6e710fb20690bf83a10"
+  "bytes": 1183,
+  "lines": 25,
+  "sha256": "a78b21320a1fcb62f3bdd40891b1d67b2973333b738c723359b88ada9a873d40"
  },
  "config/holidays.toml": {
   "bytes": 4000,
