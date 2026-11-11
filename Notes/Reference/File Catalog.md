@@ -48,6 +48,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `backtest/orderflow_strategies.py` | Three example order-flow strategies |
 | `backtest/risk.py` | Risk layer: stops, targets, sizing, time exit, daily loss limit |
 | `options/gamma.py` | Gamma and GEX estimates, zero gamma, walls |
+| `options/recorder.py` | Hourly gamma snapshot recorder (D-061) |
 | `options/deribit.py` | Free Deribit options chain (BTC, ETH) |
 | `api/gamma_routes.py` | Gamma endpoint (every output an ESTIMATE) |
 | `api/app.py`, `api/backtest_routes.py` | FastAPI routes; serves the built web interface |
@@ -64,7 +65,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/footprintGrid.ts` | Footprint grid layout and colours |
 | `src/logic.test.ts` | Frontend unit tests |
 
-## Tests: `tests/` (321 tests)
+## Tests: `tests/` (323 tests)
 
 | File | Covers |
 |---|---|
@@ -85,6 +86,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 |---|---|---|
 | `notelog.py` | Timestamped changelog notes (requires `--plain`) | Nothing |
 | `verify_footprint.py` | Footprint vs Binance's own bars, exactly | Network |
+| `record_gamma.py` | Record one gamma snapshot (for Task Scheduler) | Network |
 | `verify_gamma.py` | Our gamma vs Deribit's published gamma | Network |
 | `run_backtest.py` | Full backtest from the command line | Network |
 | `ui_check.mjs` | 54 browser checks in headless Edge | Running app |

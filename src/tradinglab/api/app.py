@@ -5,6 +5,8 @@ Timestamps in responses are UTC. `time` fields are Unix seconds at the bar OPEN.
 from __future__ import annotations
 
 import mimetypes
+import os
+from contextlib import asynccontextmanager
 from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -25,6 +27,7 @@ from ..orderflow.trades import BinanceTradeAdapter, TradeService
 from .footprint_routes import build_footprint_router
 from .gamma_routes import build_gamma_router
 from ..options.deribit import DeribitOptions
+from ..options.recorder import GammaRecorder
 from ..data.cache import BarCache
 from ..data.errors import DataError
 from ..data.schema import INTERVALS, interval_delta
@@ -97,8 +100,27 @@ def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False) -> list[d
 
 
 def create_app(service: MarketDataService | None = None, web_dir: Path | None = None,
-               trade_service: TradeService | None = None, options_source=None) -> FastAPI:
-    app = FastAPI(title="Trading Research Platform", version=__version__)
+               trade_service: TradeService | None = None, options_source=None,
+               record_gamma: bool | None = None) -> FastAPI:
+    # The real app (started with no arguments) records gamma snapshots hourly (D-061);
+    # tests pass their own services and never record. TRADING_RECORD_GAMMA=0 turns it off.
+    if record_gamma is None:
+        record_gamma = service is None and os.environ.get("TRADING_RECORD_GAMMA", "1") != "0"
+    recorder: list[GammaRecorder] = []
+
+    @asynccontextmanager
+    async def lifespan(app_: FastAPI):
+        if record_gamma:
+            rec = GammaRecorder(app_.state.options_source, cache_root() / "gamma_snapshots")
+            rec.start()
+            recorder.append(rec)
+        yield
+        for rec in recorder:
+            rec.stop()
+
+    app = FastAPI(title="Trading Research Platform", version=__version__, lifespan=lifespan)
+    app.state.gamma_root = cache_root() / "gamma_snapshots"
+    app.state.gamma_recording = bool(record_gamma)
     app.state.service = service or build_default_service()
     app.state.trade_service = trade_service or build_default_trade_service()
     app.state.execution_config = load_execution_config()
