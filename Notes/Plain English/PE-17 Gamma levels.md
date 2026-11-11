@@ -29,3 +29,7 @@ Deribit, the largest crypto options exchange, publishes its full options list fo
 Chart tab -> tick **Gamma levels (estimate)**. Dashed lines appear on the chart; below it, a bar per strike shows put gamma (red, left) and call gamma (green, right).
 
 Technical: [[D-052 Gamma levels from Deribit's free options data, crypto only|D-052]], [[D-053 Gamma model and its assumptions|D-053]]
+
+## Saving history for later
+
+While the app runs, it saves the options data once an hour (about 44 KB each time). Under the gamma panel you can see how many hours are saved. After a few months, those saved hours make it possible to test whether the levels ever mattered. To keep saving while the app is closed, schedule `scripts/record_gamma.py` hourly in Windows Task Scheduler (optional). Technical: [[D-061 Record gamma snapshots hourly|D-061]]

@@ -64,3 +64,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-058 Stacked imbalance definition\|D-058]] | Stacked imbalance definition | A fixed definition computed once per bar keeps features independent of strategy settings and makes results comparable | Active |
 | [[D-059 Three example order-flow strategies\|D-059]] | Three example order-flow strategies | Each tests one classic order-flow idea in a few lines so it can be read and checked | Active |
 | [[D-060 Gamma levels are not backtested\|D-060]] | Gamma levels are not backtested | A backtest on data that didn't exist at the time would be look-ahead by construction | Active |
+| [[D-061 Record gamma snapshots hourly\|D-061]] | Record gamma snapshots hourly | Only honest route to gamma history | Active |

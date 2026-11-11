@@ -115,3 +115,24 @@ def test_gamma_for_es_says_options_data_not_configured(tmp_path):
 def test_perpetual_continuity_label_does_not_mention_yahoo(tmp_path):
     from tradinglab.data.service import CONTINUITY_PERPETUAL
     assert "Yahoo" not in CONTINUITY_PERPETUAL and "no rolls" in CONTINUITY_PERPETUAL
+
+
+# ---- hourly snapshot recorder (D-061) -------------------------------------------------
+def test_recorder_saves_one_file_per_hour_and_never_rewrites(tmp_path):
+    from tradinglab.options.recorder import load_snapshots, record_once, summary
+    source, calls = fake_deribit()
+    first = record_once(source, tmp_path, utc(2026, 11, 11, 14, 5), currencies=("BTC",))
+    assert [p.name for p in first] == ["14.parquet"] and first[0].parent.name == "date=2026-11-11"
+    assert record_once(source, tmp_path, utc(2026, 11, 11, 14, 59), currencies=("BTC",)) == []
+    record_once(source, tmp_path, utc(2026, 11, 11, 15, 0), currencies=("BTC",))
+    s = summary(tmp_path, "BTC")
+    assert (s.snapshots, s.first, s.last) == (2, "2026-11-11T14:00Z", "2026-11-11T15:00Z")
+    frame = load_snapshots(tmp_path, "BTC")
+    assert len(frame) == 4 and frame["open_interest"].tolist() == [1000.0, 800.0, 1000.0, 800.0]
+    assert frame["spot"].iloc[0] == 100000.0 and frame["hour"].iloc[-1] == pd.Timestamp("2026-11-11T15:00Z")
+    assert not list(tmp_path.rglob("*.tmp"))
+
+
+def test_tests_never_start_the_recorder_and_endpoint_reports_it(tmp_path):
+    data = client(tmp_path).get("/api/gamma", params={"symbol": "BTC"}).json()
+    assert data["recording"]["active"] is False and data["recording"]["snapshots"] >= 0

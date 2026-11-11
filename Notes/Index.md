@@ -15,8 +15,8 @@ Start here. Every note is reachable from this page.
 | [[Phase 1 - Data and Charting]] | Complete; on GitHub `main` |
 | [[Phase 2 - Backtesting Engine]] | Complete; merged into `main` |
 | [[Phase 3 - Footprint Design]] | Complete for BTC and ETH; merged into `main` |
-| [[Phase 5 - Order-flow Strategies]] | Built (order-flow strategies for BTC/ETH); awaiting review as a pull request |
-| [[Phase 4 - Charts, Risk and Gamma]] | Built (BTC/ETH gamma estimates, risk tools, footprint chart); awaiting review as a pull request |
+| [[Phase 5 - Order-flow Strategies]] | Complete; merged into `main` |
+| [[Phase 4 - Charts, Risk and Gamma]] | Complete; merged into `main`. Gamma recorder added 2026-11-11 ([[D-061 Record gamma snapshots hourly\|D-061]]) |
 
 **Open items for the owner:** [[Needs Owner]]
 

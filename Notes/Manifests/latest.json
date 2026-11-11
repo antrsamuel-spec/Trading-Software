@@ -20,9 +20,9 @@
   "sha256": "8344168ee93f29ee3f0a16f0c60f5f11d17f1d13c0fb0c6e41f83dc4f60f1fad"
  },
  "DECISIONS.md": {
-  "bytes": 9604,
-  "lines": 66,
-  "sha256": "55ee82c05f8fc109772853d68209e7b9c0266da5946dd81a76d38035f312a5e1"
+  "bytes": 9733,
+  "lines": 67,
+  "sha256": "ee9b187afeee34d4f641e7ee9bfced9f1c46538c9bfcf2e6e7572a1e75e6a951"
  },
  "Notes/Decisions/D-001 Data sources.md": {
   "bytes": 505,
@@ -324,6 +324,11 @@
   "lines": 16,
   "sha256": "e9ce59a9f8d977a5acc1ba4362493d85ae98093ee51b86fcac89fb1aa547a7d6"
  },
+ "Notes/Decisions/D-061 Record gamma snapshots hourly.md": {
+  "bytes": 1188,
+  "lines": 18,
+  "sha256": "46f42ba3efcb3654cbc6e4591dd6e5febf52ae4b965f2be50743c49a64af1f48"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -505,14 +510,14 @@
   "sha256": "0fc66e32d2ada225ee1bf7d0450e71052c1efe9953af4d03073d86321156804b"
  },
  "Notes/Index.md": {
-  "bytes": 2246,
+  "bytes": 2213,
   "lines": 57,
-  "sha256": "ba953f83a83d01b4add34bd9b9fb1098f29505d5321a40276d3008ae2aae30af"
+  "sha256": "081a10c3c2caf84094b3f829c62ca7a1130a371ef71c2f336a870abe2d6e9085"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 2893,
-  "lines": 42,
-  "sha256": "5a8a1a6f39553560f139f29167bf660413c6bc7b8b72c8773f9ceb4a71a20269"
+  "bytes": 2892,
+  "lines": 44,
+  "sha256": "cfecce8fc6a39d4e44aa216a502598fc8e894eab5ae0e1adf4ebfb38c555ab68"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -620,9 +625,9 @@
   "sha256": "5b992cc7d306b3d2838a822ec7e4bd1955168d90aa63f4e5c66821b029553101"
  },
  "Notes/Plain English/PE-17 Gamma levels.md": {
-  "bytes": 1609,
-  "lines": 31,
-  "sha256": "f46e30b80aca2fab2e70ce99c96514149d105991df5be1fd9ff6f41bf200c5fd"
+  "bytes": 2057,
+  "lines": 35,
+  "sha256": "549c6399ff9cc035ab0d7dd2b69bbb50c7def749a6951108d5ce7c5494759bf6"
  },
  "Notes/Plain English/PE-18 Order-flow strategies.md": {
   "bytes": 1741,
@@ -670,9 +675,9 @@
   "sha256": "529a7501dd59fbf63a5f1c84fa2e5837cef20d4c5e6637c070763da5a01e2cae"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 5066,
-  "lines": 94,
-  "sha256": "151fb9fc4b1261c6fcc842c48ea86d4b87f985b7e1248ada2d0a23640a3fc7d6"
+  "bytes": 5214,
+  "lines": 96,
+  "sha256": "68a92e71b425b4521af166d8e8ca1905c525f7d15f0c5337cb51460a5b94f3a9"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 1987,
@@ -915,9 +920,9 @@
   "sha256": "bf446048c55a772b22e55171bffa1adb48cbf3882ab81d454a106c238940f21d"
  },
  "frontend/src/api.ts": {
-  "bytes": 10604,
-  "lines": 431,
-  "sha256": "e355798bd540609ed372b4397eec011556c5d485ccf55ecd9e6c3fc1a9e03445"
+  "bytes": 10701,
+  "lines": 432,
+  "sha256": "5ebeff42a497dbcf1f2535dafcab2722391e3f947ca93cb371937522eb2c16af"
  },
  "frontend/src/chart/footprintSeries.ts": {
   "bytes": 5873,
@@ -975,9 +980,9 @@
   "sha256": "27f05fada1707979bb95070f8303aa100e7d706a631188cd2cdc78f90bab9ee5"
  },
  "frontend/src/components/GammaPanel.tsx": {
-  "bytes": 5228,
-  "lines": 118,
-  "sha256": "6c500002908ded64e27a1c9ee8b10163c34d29acac99fae12ddfa63dc6cee8c5"
+  "bytes": 5731,
+  "lines": 126,
+  "sha256": "01fe770268fe4b5503fb0308ba264f83053aa8e89063297cfb0abe19a1477995"
  },
  "frontend/src/components/MetricsGrid.tsx": {
   "bytes": 2112,
@@ -1089,6 +1094,11 @@
   "lines": 253,
   "sha256": "a9dbad6e475ea945d5f62f8d8fe3dca71fe8f4d9e9ea7b7e700459214245b0ae"
  },
+ "scripts/record_gamma.py": {
+  "bytes": 1252,
+  "lines": 35,
+  "sha256": "30616fe0dc889fb7bec7925794c644944ae68c0f4810a3cb288a9a9cb8924872"
+ },
  "scripts/roll_dates.py": {
   "bytes": 2206,
   "lines": 50,
@@ -1135,9 +1145,9 @@
   "sha256": "877b83bd7a9465203bfcf9bb287f45d4ab720c33d3fbe64f29b8da406c5d620b"
  },
  "src/tradinglab/api/app.py": {
-  "bytes": 8092,
-  "lines": 178,
-  "sha256": "c6e9e605da92f16d07137194c2bd6c88379fb3ff31dc9698cca57a11a62d879f"
+  "bytes": 9016,
+  "lines": 200,
+  "sha256": "fb3edd1205125381aa4ab5c8f8490cb691761958407a01d62695df7e87f037a2"
  },
  "src/tradinglab/api/backtest_routes.py": {
   "bytes": 11241,
@@ -1150,9 +1160,9 @@
   "sha256": "82ab8624348038c537d84a2887794438caf5088086d3e2ff5fe90207539dd241"
  },
  "src/tradinglab/api/gamma_routes.py": {
-  "bytes": 1881,
-  "lines": 43,
-  "sha256": "b3969d4b33390243765d292e3005a9e1a0de6c49d1ed8364e3031f6bf4d087ea"
+  "bytes": 2092,
+  "lines": 46,
+  "sha256": "f72eb985f2d11db6bf4cf9b53e26e211c7ee50be4a20a1e9a711dc1a559499fc"
  },
  "src/tradinglab/backtest/__init__.py": {
   "bytes": 79,
@@ -1309,6 +1319,11 @@
   "lines": 98,
   "sha256": "88816f9fe8453d9ef6d337c8d877c4f844e6c3303007c6989e01f49bdcfeb38f"
  },
+ "src/tradinglab/options/recorder.py": {
+  "bytes": 4412,
+  "lines": 116,
+  "sha256": "103ede1933a6a4820b5488b59c280cc646b360aa046a782eb4f7b4585a60759c"
+ },
  "src/tradinglab/orderflow/__init__.py": {
   "bytes": 61,
   "lines": 1,
@@ -1395,9 +1410,9 @@
   "sha256": "a8183a985e3c0bb69bd98983c588710c98031f1ece7c86645b80452be563172c"
  },
  "tests/test_gamma.py": {
-  "bytes": 5205,
-  "lines": 117,
-  "sha256": "3f2d17e787cebf83cca1db214e76bbedcb58b65cee82c780c9e942d5a17dc5b4"
+  "bytes": 6512,
+  "lines": 138,
+  "sha256": "5a69fd56868f37f3fc73c786578a9a48cc3da9b99b8af9f9f126990b9b8fd8e3"
  },
  "tests/test_holidays.py": {
   "bytes": 4274,

@@ -108,6 +108,14 @@ export function GammaPanel({ symbol, zone, visible, onData }: Props) {
             <span className="legend"><i className="swatch sellers" />Put gamma (counted negative)</span>
             <span className="legend"><i className="swatch buyers" />Call gamma (counted positive)</span>
           </div>
+          {data.recording && (
+            <div id="gamma-recording" className="muted small">
+              {data.recording.active ? "Recording hourly snapshots for future backtests" : "Snapshot recording is off"}
+              {data.recording.snapshots > 0
+                ? `: ${data.recording.snapshots} saved for ${symbol} since ${data.recording.first}.`
+                : ": none saved yet for this symbol (the first is saved within a minute of the app starting)."}
+            </div>
+          )}
           <ul id="gamma-assumptions" className="muted small">
             {data.assumptions.map((a) => <li key={a}>{a}</li>)}
           </ul>

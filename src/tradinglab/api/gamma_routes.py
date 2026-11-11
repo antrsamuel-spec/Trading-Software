@@ -7,6 +7,7 @@ from ..contracts import get_contract
 from ..data.errors import OptionsDataNotConfigured
 from ..freshness import assess
 from ..options.gamma import ASSUMPTIONS, gamma_levels
+from ..options.recorder import summary
 
 STRIKE_RANGE = 0.25  # strikes within +/-25% of the price are returned for display
 
@@ -37,6 +38,8 @@ def build_gamma_router() -> APIRouter:
             "as_of": snapshot.as_of.isoformat(),
             "freshness": assess(snapshot.as_of, svc.clock(), spec.session).to_dict(),
             "assumptions": ASSUMPTIONS,
+            "recording": {"active": request.app.state.gamma_recording,
+                          **summary(request.app.state.gamma_root, spec.options_currency).to_dict()},
         })
         return payload
 

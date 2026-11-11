@@ -400,6 +400,7 @@ export interface GammaResponse {
   as_of: string;
   freshness: Freshness;
   assumptions: string[];
+  recording?: { active: boolean; snapshots: number; first: string | null; last: string | null };
 }
 
 export const api = {
