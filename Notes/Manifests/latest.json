@@ -654,10 +654,15 @@
   "lines": 18,
   "sha256": "14edd0464dbdeb2b5947dacd11476b5339df7896837a996d1b9f2c9b59f7c632"
  },
+ "Notes/Findings/F-049 System check crashed when the app was not running.md": {
+  "bytes": 742,
+  "lines": 18,
+  "sha256": "498374a35fa19468b6628ce4810bb546d55396ce8b6deef4d932a9fac5104e40"
+ },
  "Notes/Findings/Findings.md": {
-  "bytes": 5907,
-  "lines": 58,
-  "sha256": "5eeda802f07ca8a938a26aade03c0ff36d3c7c9b1807d5f2f8ed85e2bb612502"
+  "bytes": 6040,
+  "lines": 59,
+  "sha256": "947c25b050370b1dacd9ab6a73506644644ea4edc38685b0e48a4972ba41c9f8"
  },
  "Notes/Index.md": {
   "bytes": 2914,
@@ -1435,9 +1440,9 @@
   "sha256": "a25662762873f33641c591207371c34c8808aa6d70db0267438ef86cd6095006"
  },
  "scripts/system_check.py": {
-  "bytes": 9346,
-  "lines": 154,
-  "sha256": "a551c87fcc8556d42dd8baf98ebab87cb891cd21625d30960fbf8028c0e533d8"
+  "bytes": 9866,
+  "lines": 162,
+  "sha256": "f3c16e847aa84415e42495638fd384e9de58daf63ab81805cbd53ee3e5ae7aab"
  },
  "scripts/ui_check.mjs": {
   "bytes": 34561,
