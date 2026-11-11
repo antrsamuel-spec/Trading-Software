@@ -4,7 +4,7 @@ tags: [plain-english]
 
 # Gamma levels (estimates)
 
-Up: [[Plain English Index]] · Previous: [[PE-16 Risk management]]
+Up: [[Plain English Index]] · Previous: [[PE-16 Risk management]] · Next: [[PE-18 Order-flow strategies]]
 
 ## The idea
 

@@ -42,6 +42,7 @@ Read them in order the first time; each one is short.
 - [[PE-S3 Session 3 story]]: the backtester, React and GitHub (10 Nov 2026)
 - [[PE-S4 Session 4 story]]: footprints on Bitcoin and Ethereum (10 Nov 2026)
 - [[PE-S5 Session 5 story]]: footprint charts, risk tools, gamma (10 Nov 2026)
-- [[PE-16 Risk management]] · [[PE-17 Gamma levels]]
+- [[PE-16 Risk management]] · [[PE-17 Gamma levels]] · [[PE-18 Order-flow strategies]]
+- [[PE-S6 Session 6 story]]: commissions and order-flow strategies (10 Nov 2026)
 
 Every technical note also starts with an **In plain words** line: each decision in [[DECISIONS]], each finding in [[Findings]], and each change in the [[Timeline]].

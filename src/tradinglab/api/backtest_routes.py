@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import OrderedDict
+from types import SimpleNamespace
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
@@ -21,6 +22,7 @@ from ..data.errors import InvalidRequest, NotFound
 from ..data.schema import interval_delta
 from ..data.service import DEFAULT_SOURCE, MarketDataService
 from ..freshness import assess
+from ..orderflow.features import MAX_ORDERFLOW_DAYS, load_orderflow_bars, orderflow_days
 from ..quality import gap_report
 
 STORED_RESULTS = 20
@@ -72,6 +74,44 @@ def _risk(request: BacktestRequest) -> RiskConfig | None:
         raise InvalidRequest(f"Risk settings: {exc}") from None
 
 
+ORDERFLOW_DEFAULT_DAYS = 3
+
+
+def _needs_orderflow(name: str) -> bool:
+    cls = STRATEGIES.get(name)
+    return bool(cls and cls.needs_orderflow)
+
+
+def _load_orderflow(app_state, request: BacktestRequest):
+    """Exact order-flow bars for whole past UTC days (D-057)."""
+    svc: MarketDataService = app_state.service
+    interval_delta(request.interval)
+    spec = get_contract(svc.contracts, request.symbol)
+    trades = app_state.trade_service
+    trades.adapter_for(spec)  # "Trade data not configured" for CME symbols
+    if request.start is not None and request.end is not None:
+        # A pinned window (re-run on the same data): exactly the whole days it covers.
+        first, last = _utc(request.start).date(), (_utc(request.end) - timedelta(microseconds=1)).date()
+        if first > last or last >= svc.clock().date():
+            raise InvalidRequest("Order-flow backtests cover whole past UTC days only.")
+        days = [first + timedelta(days=k) for k in range((last - first).days + 1)]
+        if len(days) > MAX_ORDERFLOW_DAYS:
+            raise InvalidRequest(f"Order-flow backtests use at most {MAX_ORDERFLOW_DAYS} days.")
+    else:
+        days = orderflow_days(svc.clock().date(), request.days or ORDERFLOW_DEFAULT_DAYS)
+    bars, warnings = load_orderflow_bars(trades, spec, request.interval, days)
+    warnings.insert(0, f"Order-flow data: exact Binance trade files for {days[0]} to {days[-1]} (whole UTC days; "
+                       "today is not included because its file is published tomorrow).")
+    data = SimpleNamespace(warnings=warnings, observed_rolls=[], back_adjusted=True)
+    return spec, data, bars
+
+
+def _load_any(app_state, request: BacktestRequest, default_days: dict[str, int]):
+    if _needs_orderflow(request.strategy):
+        return _load_orderflow(app_state, request)
+    return _load(app_state.service, request, default_days[request.interval])
+
+
 def _load(svc: MarketDataService, request: BacktestRequest, default_days: int):
     interval_delta(request.interval)
     spec = get_contract(svc.contracts, request.symbol)
@@ -101,8 +141,9 @@ def _warnings(data, bars: pd.DataFrame, spec, interval: str) -> list[str]:
     quality = gap_report(bars, interval, spec.session)
     if quality.missing:
         warnings.append(f"{quality.missing} expected bars are missing from this data ({quality.present_pct}% present).")
-    if COMMISSION_IS_PLACEHOLDER:
-        warnings.append("The default commission is a placeholder. Set your broker's real figure.")
+    if COMMISSION_IS_PLACEHOLDER and spec.commission_model == "per_contract":
+        warnings.append("The default commission is a deliberately high estimate ($3.50 per contract per side, "
+                        "D-055), not your broker's figure. Change it in the Fees step if you know your rate.")
     return warnings
 
 
@@ -122,7 +163,7 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
     def backtest(body: BacktestRequest, request: Request) -> dict:
         svc: MarketDataService = request.app.state.service
         config = _config(request.app.state.execution_config, body)
-        spec, data, bars = _load(svc, body, default_days[body.interval])
+        spec, data, bars = _load_any(request.app.state, body, default_days)
         if len(bars) < 2:
             raise InvalidRequest("Not enough bars in the chosen window to run a backtest.")
         risk = _risk(body)
@@ -146,6 +187,7 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
             "freshness": assess((bars.index[-1] + delta).to_pydatetime(), svc.clock(), spec.session).to_dict(),
             "warnings": _warnings(data, bars, spec, body.interval),
             "risk": risk.to_dict() if risk else None,
+            "orderflow": _needs_orderflow(body.strategy),
             "skipped_entries": getattr(strategy, "skipped_entries", 0),
         })
         if payload["skipped_entries"]:
@@ -167,7 +209,7 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
     def optimize(body: OptimizeRequest, request: Request) -> dict:
         svc: MarketDataService = request.app.state.service
         config = _config(request.app.state.execution_config, body)
-        spec, data, bars = _load(svc, body, default_days[body.interval])
+        spec, data, bars = _load_any(request.app.state, body, default_days)
         grid = {name: values for name, values in body.grid.items() if values}
         risk = _risk(body)
         try:

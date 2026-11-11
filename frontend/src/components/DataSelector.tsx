@@ -1,4 +1,5 @@
 import type { DataSelection, Meta } from "../api";
+import { ORDERFLOW_DAYS } from "../setup";
 
 const SOURCE_LABELS: Record<string, string> = {
   yfinance: "Yahoo continuous (unadjusted)",
@@ -31,12 +32,15 @@ interface Props {
   idPrefix: string;
   timeframeButtons?: boolean;
   symbolAndIntervalOnly?: boolean; // footprint mode has its own window controls
+  orderflow?: boolean;              // order-flow strategies: BTC/ETH, whole past days
 }
 
-export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false, symbolAndIntervalOnly = false }: Props) {
+export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false, symbolAndIntervalOnly = false, orderflow = false }: Props) {
+  const symbols = orderflow ? meta.symbols.filter((s) => s.has_trade_data) : meta.symbols;
+  const dayOptions = orderflow ? ORDERFLOW_DAYS : (meta.lookback_options[value.interval] ?? []);
   const id = (name: string) => (idPrefix ? `${idPrefix}-${name}` : name);
   const setInterval_ = (interval: string) =>
-    onChange({ ...value, interval, days: normalizeDays(meta, interval, value.days) });
+    onChange({ ...value, interval, days: orderflow ? value.days : normalizeDays(meta, interval, value.days) });
   const allowed = meta.symbols.find((s) => s.symbol === value.symbol)?.sources ?? [];
 
   return (
@@ -50,7 +54,7 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
             onChange({ ...value, symbol: e.target.value, source: sourceFor(meta, e.target.value, value.source) })
           }
         >
-          {meta.symbols.map((s) => (
+          {symbols.map((s) => (
             <option key={s.symbol} value={s.symbol}>
               {s.symbol} · {s.name}
             </option>
@@ -84,13 +88,13 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
       )}
       {!symbolAndIntervalOnly && (<>
       <label>
-        Range
+        {orderflow ? "Whole past days" : "Range"}
         <select
           id={id("range")}
           value={value.days}
           onChange={(e) => onChange({ ...value, days: Number(e.target.value) })}
         >
-          {(meta.lookback_options[value.interval] ?? []).map((days) => (
+          {dayOptions.map((days) => (
             <option key={days} value={days}>
               {days === 1 ? "1 day" : `${days} days`}
             </option>

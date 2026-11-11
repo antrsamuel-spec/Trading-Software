@@ -11,7 +11,7 @@ import {
   type StrategiesResponse,
 } from "../api";
 import { formatIso, money, type Zone } from "../format";
-import { costFields, standardCosts, type Costs, type Setup } from "../setup";
+import { costFields, orderflowSelection, standardCosts, type Costs, type Setup } from "../setup";
 import { DataSelector } from "./DataSelector";
 import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { FreshnessBadge } from "./FreshnessBadge";
@@ -50,6 +50,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize }: Props) {
     if (!next) return;
     setStrategyName(name);
     setParamText(defaultParamText(next));
+    if (next.needs_orderflow) setSelection((s) => orderflowSelection(meta, s));
   };
 
   const currentSetup = (): Setup => ({
@@ -105,7 +106,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize }: Props) {
     <div className="panel">
       <h2>Backtest</h2>
       <p className="muted small">
-        Work through the steps in order. The two strategies are examples for testing the engine: not recommendations,
+        Work through the steps in order. The strategies are examples for testing the engine: not recommendations,
         and no result here means a strategy makes money.
       </p>
 
@@ -125,8 +126,14 @@ export function BacktestTab({ meta, strategies, zone, onOptimize }: Props) {
 
       <Step n={2} title="Market and data" hint="Which instrument, bar size and how much history." id="bt-step-market">
         <div className="param-row">
-          <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="bt" />
+          <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="bt" orderflow={!!strategy.needs_orderflow} />
         </div>
+        {strategy.needs_orderflow && (
+          <p id="bt-orderflow-note" className="muted small">
+            Order-flow strategy: uses every trade from Binance's exact daily files (BTC, ETH), so it covers whole past
+            UTC days, not today. The first run of a day downloads it (about a minute per day); later runs use the cache.
+          </p>
+        )}
       </Step>
 
       <Step n={3} title="Risk management" hint="Stop, take-profit, position size and limits, applied to every entry." id="bt-step-risk">

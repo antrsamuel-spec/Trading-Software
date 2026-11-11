@@ -96,7 +96,9 @@ class BreakoutAtrStop(Strategy):
         return []
 
 
-STRATEGIES: dict[str, type[Strategy]] = {cls.name: cls for cls in (SmaCrossover, BreakoutAtrStop)}
+from .orderflow_strategies import ORDERFLOW_STRATEGIES  # noqa: E402
+
+STRATEGIES: dict[str, type[Strategy]] = {cls.name: cls for cls in (SmaCrossover, BreakoutAtrStop, *ORDERFLOW_STRATEGIES)}
 
 
 def make_strategy(name: str, params: dict | None = None) -> Strategy:

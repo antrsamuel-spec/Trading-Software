@@ -16,6 +16,22 @@ export interface Setup {
   costs: Costs;
 }
 
+/** Whole past days an order-flow backtest can use (each day is a large download). */
+export const ORDERFLOW_DAYS = [1, 2, 3, 5, 7, 10, 14];
+
+/** Order-flow strategies need trade data: BTC/ETH from Binance, whole past days. */
+export function orderflowSelection(meta: Meta, selection: DataSelection): DataSelection {
+  const withTrades = meta.symbols.filter((s) => s.has_trade_data);
+  const spec = withTrades.find((s) => s.symbol === selection.symbol) ?? withTrades[0];
+  if (!spec) return selection;
+  return {
+    ...selection,
+    symbol: spec.symbol,
+    source: spec.default_source,
+    days: ORDERFLOW_DAYS.includes(selection.days) ? selection.days : 3,
+  };
+}
+
 export function standardCosts(meta: Meta, strategies: StrategiesResponse): Costs {
   const d = strategies.execution_defaults;
   const crypto = meta.symbols.find((s) => s.commission_model === "percent");

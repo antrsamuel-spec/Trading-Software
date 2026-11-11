@@ -14,7 +14,7 @@ from pathlib import Path
 
 from ..settings import CONFIG_DIR
 
-COMMISSION_IS_PLACEHOLDER = True  # until the owner supplies their broker's real figure
+COMMISSION_IS_PLACEHOLDER = True  # an estimate (D-055), not the owner's broker figure
 
 
 @dataclass(frozen=True)
