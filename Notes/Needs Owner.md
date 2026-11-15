@@ -18,6 +18,8 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 
 ## Decisions
 
+- [ ] **Review and merge the interface redesign** (branch `ui-theme`), then restart the app (the first start reinstalls the frontend with the new fonts).
+
 - [x] **Phase 9?** Signal lab + free crypto positioning data (owner, 2026-11-11: "do whatever you need").
 
 - [ ] **After merging and restarting:** run `python scripts/system_check.py` once (a few minutes) to confirm everything on your machine.

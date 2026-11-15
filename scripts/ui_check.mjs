@@ -91,8 +91,9 @@ try {
     const ctx = c.getContext("2d"); let plain = 0, shaded = 0;
     for (const yf of [0.04, 0.5, 0.96]) for (let x = 0; x < c.width; x += 2) {
       const [r, g, b] = ctx.getImageData(x, Math.round(c.height * yf), 1, 1).data;
-      if (Math.abs(r - 15) <= 2 && Math.abs(g - 19) <= 2 && Math.abs(b - 24) <= 2) plain++;
-      if (Math.abs(r - 25) <= 3 && Math.abs(g - 33) <= 3 && Math.abs(b - 46) <= 3) shaded++;
+      // Theme (D-084): chart surface #0c0d10; overnight = surface + 3.5% of the yellow accent.
+      if (Math.abs(r - 12) <= 2 && Math.abs(g - 13) <= 2 && Math.abs(b - 16) <= 2) plain++;
+      if (Math.abs(r - 20) <= 3 && Math.abs(g - 19) <= 3 && Math.abs(b - 16) <= 3) shaded++;
     }
     return { plain, shaded };
   })()`);

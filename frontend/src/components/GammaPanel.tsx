@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ApiError, api, type GammaResponse } from "../api";
 import type { Zone } from "../format";
 import { FreshnessBadge } from "./FreshnessBadge";
+import { fonts, palette } from "../theme";
 
 const REFRESH_MS = 60_000;
 const DAY_CHOICES = [7, 30, 90, 180, 365];
@@ -10,9 +11,9 @@ const DAY_CHOICES = [7, 30, 90, 180, 365];
 /** Price lines for the candle chart. Every title carries "est." (Phase 4 rule). */
 export function gammaLines(g: GammaResponse): { price: number; title: string; color: string }[] {
   const out = [];
-  if (g.zero_gamma !== null) out.push({ price: g.zero_gamma, title: "zero gamma (est.)", color: "#f5c542" });
-  if (g.call_wall !== null) out.push({ price: g.call_wall, title: "call wall (est.)", color: "#26a69a" });
-  if (g.put_wall !== null) out.push({ price: g.put_wall, title: "put wall (est.)", color: "#ef5350" });
+  if (g.zero_gamma !== null) out.push({ price: g.zero_gamma, title: "zero gamma (est.)", color: palette.accent });
+  if (g.call_wall !== null) out.push({ price: g.call_wall, title: "call wall (est.)", color: palette.up });
+  if (g.put_wall !== null) out.push({ price: g.put_wall, title: "put wall (est.)", color: palette.down });
   return out;
 }
 
@@ -87,7 +88,7 @@ export function GammaPanel({ symbol, zone, visible, onData }: Props) {
           </div>
           <svg id="gamma-strikes" viewBox={`0 0 ${width} ${height}`} width="100%" role="img"
             aria-label="Estimated gamma exposure by strike">
-            <line x1={mid} x2={mid} y1={0} y2={height} stroke="#2a313b" />
+            <line x1={mid} x2={mid} y1={0} y2={height} stroke={palette.borderStrong} />
             {rows.map((r, i) => {
               const y = yOf(i);
               const callW = (r.call_gex / peak) * (mid - 70);
@@ -95,9 +96,9 @@ export function GammaPanel({ symbol, zone, visible, onData }: Props) {
               const near = Math.abs(r.strike - data.spot) === Math.min(...rows.map((x) => Math.abs(x.strike - data.spot)));
               return (
                 <g key={r.strike}>
-                  <rect x={mid - putW} y={y} width={putW} height={rowH - 3} fill="#ef5350" opacity={0.8} />
-                  <rect x={mid} y={y} width={callW} height={rowH - 3} fill="#26a69a" opacity={0.8} />
-                  <text x={4} y={y + rowH - 5} fontSize={10} fill={near ? "#f5c542" : "#8792a2"}>
+                  <rect x={mid - putW} y={y} width={putW} height={rowH - 3} fill={palette.down} opacity={0.75} />
+                  <rect x={mid} y={y} width={callW} height={rowH - 3} fill={palette.up} opacity={0.75} />
+                  <text x={4} y={y + rowH - 5} fontSize={10} fill={near ? palette.accent : palette.muted} fontFamily={fonts.mono}>
                     {r.strike}{near ? " ◀ price" : ""}
                   </text>
                 </g>

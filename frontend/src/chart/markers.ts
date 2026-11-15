@@ -1,8 +1,9 @@
 import type { SeriesMarker, Time, UTCTimestamp } from "lightweight-charts";
 
 import type { ObservedRoll, RollRecord } from "../api";
+import { palette } from "../theme";
 
-const ROLL_COLOR = "#f0b429";
+const ROLL_COLOR = palette.orange;
 
 function firstBarAtOrAfter(times: readonly number[], seconds: number): number | null {
   for (const t of times) if (t >= seconds) return t;

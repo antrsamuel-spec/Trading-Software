@@ -69,10 +69,12 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 
 | File | Purpose |
 |---|---|
-| `package.json`, `package-lock.json` | Exact npm pins (45 packages) |
+| `package.json`, `package-lock.json` | Exact npm pins (incl. two bundled font packages, D-084) |
 | `tsconfig.json`, `vite.config.ts`, `index.html` | Build settings |
 | `src/api.ts`, `src/format.ts` | Typed API client; time and number formatting |
 | `src/chart/sessionShade.ts`, `src/chart/markers.ts` | Overnight shading; roll markers |
+| `src/theme.ts` | The colour palette and fonts (D-084); mirrored as CSS variables in `styles.css` |
+| `src/components/Icons.tsx` | Navigation icons and brand mark |
 | `src/setup.ts`, `src/builder.ts` | Shared setup/hand-over helpers; strategy-builder types and helpers |
 | `src/chart/footprintSeries.ts` | Footprint candles drawn inside the chart |
 | `src/footprintGrid.ts` | Footprint cell colours |

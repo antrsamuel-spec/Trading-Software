@@ -8,20 +8,21 @@ import { OptimizeTab } from "./components/OptimizeTab";
 import { PortfolioTab } from "./components/PortfolioTab";
 import { ResearchTab } from "./components/ResearchTab";
 import type { Definition } from "./builder";
+import { BrandMark, ICONS } from "./components/Icons";
 import { RobustnessTab } from "./components/RobustnessTab";
 import { ZONES, type Zone } from "./format";
 import type { RobustnessSeed, Setup } from "./setup";
 
 type Tab = "chart" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "chart", label: "Chart" },
-  { id: "research", label: "Research" },
-  { id: "builder", label: "Builder" },
-  { id: "backtest", label: "Backtest" },
-  { id: "optimize", label: "Optimize" },
-  { id: "robustness", label: "Robustness" },
-  { id: "portfolio", label: "Portfolio" },
+const TABS: { id: Tab; label: string; hint: string }[] = [
+  { id: "chart", label: "Chart", hint: "Candles, footprints and gamma levels" },
+  { id: "research", label: "Research", hint: "Does a signal predict anything?" },
+  { id: "builder", label: "Builder", hint: "Build your own strategy" },
+  { id: "backtest", label: "Backtest", hint: "Test a strategy on past data" },
+  { id: "optimize", label: "Optimize", hint: "Compare settings, in-sample and unseen" },
+  { id: "robustness", label: "Robustness", hint: "Skill, luck or fragile?" },
+  { id: "portfolio", label: "Portfolio", hint: "Strategies together" },
 ];
 
 export function App() {
@@ -51,11 +52,13 @@ export function App() {
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : String(e)));
   }, []);
 
+  const current = TABS.find((x) => x.id === tab)!;
+
   return (
     <div className="app">
-      <header className="topbar">
-        <strong className="brand">Futures Research</strong>
-        <nav className="tabs" role="tablist">
+      <aside className="ribbon" aria-label="Sections">
+        <div className="ribbon-brand" title="Futures Research"><BrandMark /></div>
+        <nav className="tabs" role="tablist" aria-orientation="vertical">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -63,13 +66,24 @@ export function App() {
               type="button"
               role="tab"
               aria-selected={tab === t.id}
+              title={`${t.label}: ${t.hint}`}
               onClick={() => setTab(t.id)}
             >
-              {t.label}
+              {ICONS[t.id]}
+              <span>{t.label}</span>
             </button>
           ))}
         </nav>
-        <label>
+      </aside>
+      <div className="main">
+      <header className="topbar">
+        <div className="title">
+          <span className="brand">Futures<b>Research</b></span>
+          <span className="crumb">/</span>
+          <span className="page">{current.label}</span>
+          <span className="page-hint">{current.hint}</span>
+        </div>
+        <label className="zone">
           Time zone
           <select id="timezone" value={zone} onChange={(e) => setZone(e.target.value as Zone)}>
             {ZONES.map((z) => (
@@ -133,7 +147,8 @@ export function App() {
         </>
       )}
 
-      <footer className="disclaimer muted">Research and education only. Not trading advice.</footer>
+      <footer className="disclaimer muted">Research and education only · Not trading advice</footer>
+      </div>
     </div>
   );
 }

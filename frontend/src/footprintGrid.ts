@@ -1,5 +1,6 @@
 // Pure helpers for the footprint grid, kept apart from React so they can be tested.
 import type { FootprintBar } from "./api";
+import { palette, rgb } from "./theme";
 
 export interface Cell {
   bid: number;
@@ -42,9 +43,9 @@ export function cellColor(cell: Cell, maxTotal: number, strength = 1): string {
   const imbalance = cell.delta / cell.total; // -1 .. 1
   // Even a mild imbalance gets a visible tint; strength > 1 brightens (used on the chart).
   const alpha = (a: number) => Math.min(0.9, a * strength).toFixed(3);
-  if (Math.abs(imbalance) < 0.05) return `rgba(140, 150, 165, ${alpha(weight * 0.6)})`;
+  if (Math.abs(imbalance) < 0.05) return `rgba(${rgb(palette.neutral)}, ${alpha(weight * 0.6)})`;
   const tint = weight * (0.35 + 0.65 * Math.abs(imbalance));
-  return imbalance > 0 ? `rgba(38, 166, 154, ${alpha(tint)})` : `rgba(239, 83, 80, ${alpha(tint)})`;
+  return `rgba(${rgb(imbalance > 0 ? palette.up : palette.down)}, ${alpha(tint)})`;
 }
 
 /** Compact volume text: 0.5, 12.3, 1.2k. */

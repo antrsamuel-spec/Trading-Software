@@ -18,6 +18,7 @@ import { FreshnessBadge } from "./FreshnessBadge";
 import { MetricsGrid } from "./MetricsGrid";
 import { SeriesChart } from "./SeriesChart";
 import { defaultParamText, parseParams, StrategyPicker, type ParamText } from "./StrategyForm";
+import { palette } from "../theme";
 
 const MAX_TRADE_ROWS = 500;
 
@@ -233,8 +234,8 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
           <MetricsGrid metrics={result.metrics} id="bt-metrics" />
 
           <div className="chart-pair">
-            <SeriesChart id="bt-equity" title="Equity curve" points={result.equity} color="#4f8cff" zone={zone} />
-            <SeriesChart id="bt-drawdown" title="Drawdown ($)" points={result.drawdown} color="#ef5350" zone={zone} invert />
+            <SeriesChart id="bt-equity" title="Equity curve" points={result.equity} color={palette.accent} zone={zone} />
+            <SeriesChart id="bt-drawdown" title="Drawdown ($)" points={result.drawdown} color={palette.down} zone={zone} invert />
           </div>
 
           <div className="trades-head">

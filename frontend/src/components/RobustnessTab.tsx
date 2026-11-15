@@ -4,6 +4,7 @@ import { ApiError, api, type Meta, type RobustnessResponse, type StrategiesRespo
 import { formatIso, money, percent, ratio, type Zone } from "../format";
 import { costFields, type RobustnessSeed } from "../setup";
 import { describeRisk, Step } from "./Forms";
+import { fonts, palette } from "../theme";
 
 interface Props {
   meta: Meta;
@@ -28,12 +29,12 @@ function Histogram({ bins, actual }: { bins: { from: number; to: number; count: 
       aria-label="Distribution of bootstrapped net P&L">
       {bins.map((b) => (
         <rect key={b.from} x={x(b.from)} width={Math.max(1, x(b.to) - x(b.from) - 1)} y={h - (b.count / peak) * h}
-          height={(b.count / peak) * h} fill={b.to <= 0 ? "#ef5350" : b.from >= 0 ? "#26a69a" : "#8792a2"} opacity={0.8} />
+          height={(b.count / peak) * h} fill={b.to <= 0 ? palette.down : b.from >= 0 ? palette.up : palette.neutral} opacity={0.75} />
       ))}
-      {lo < 0 && hi > 0 && <line x1={x(0)} x2={x(0)} y1={0} y2={h} stroke="#dfe5ec" strokeDasharray="3 3" />}
-      {actual >= lo && actual <= hi && <line x1={x(actual)} x2={x(actual)} y1={0} y2={h} stroke="#f5c542" strokeWidth={2} />}
-      <text x={0} y={h + 13} fontSize={11} fill="#8792a2">{money(lo)}</text>
-      <text x={w} y={h + 13} fontSize={11} fill="#8792a2" textAnchor="end">{money(hi)}</text>
+      {lo < 0 && hi > 0 && <line x1={x(0)} x2={x(0)} y1={0} y2={h} stroke={palette.muted} strokeDasharray="3 3" />}
+      {actual >= lo && actual <= hi && <line x1={x(actual)} x2={x(actual)} y1={0} y2={h} stroke={palette.accent} strokeWidth={2} />}
+      <text x={0} y={h + 13} fontSize={11} fill={palette.muted} fontFamily={fonts.mono}>{money(lo)}</text>
+      <text x={w} y={h + 13} fontSize={11} fill={palette.muted} fontFamily={fonts.mono} textAnchor="end">{money(hi)}</text>
     </svg>
   );
 }

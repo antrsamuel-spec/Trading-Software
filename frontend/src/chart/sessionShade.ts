@@ -7,10 +7,11 @@ import type {
   SeriesAttachedParameter,
   Time,
 } from "lightweight-charts";
+import { palette, rgba } from "../theme";
 
 type DrawTarget = Parameters<IPrimitivePaneRenderer["draw"]>[0];
 
-export const ETH_SHADE = "rgba(70, 95, 145, 0.18)";
+export const ETH_SHADE = rgba(palette.accent, 0.035); // overnight: a faint warm tint
 
 /** Runs of consecutive overnight or closed bars as [firstIndex, lastIndex]. 24/7 markets are never shaded. */
 export function sessionRuns(bars: readonly { session: string }[]): [number, number][] {
