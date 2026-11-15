@@ -1,0 +1,31 @@
+/** Thin line icons for the navigation ribbon (inline SVG, no icon library). */
+import type { ReactNode } from "react";
+
+function Svg({ children }: { children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {children}
+    </svg>
+  );
+}
+
+export const ICONS: Record<string, ReactNode> = {
+  chart: <Svg><path d="M7 4v16M17 4v16" /><rect x="5" y="8" width="4" height="7" rx="0.5" /><rect x="15" y="6" width="4" height="9" rx="0.5" /></Svg>,
+  research: <Svg><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" /><path d="M8.5 12.5l1.8-2 1.6 1.4 2-2.4" /></Svg>,
+  builder: <Svg><rect x="4" y="4" width="7" height="7" rx="1" /><rect x="13" y="4" width="7" height="7" rx="1" /><rect x="4" y="13" width="7" height="7" rx="1" /><path d="M16.5 14v6M13.5 17h6" /></Svg>,
+  backtest: <Svg><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /><path d="M12 8v4l3 2" /></Svg>,
+  optimize: <Svg><path d="M5 6h9M18 6h1M5 12h3M12 12h7M5 18h11M20 18h-1" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></Svg>,
+  robustness: <Svg><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="m9 12 2 2 4-4" /></Svg>,
+  portfolio: <Svg><path d="M12 3a9 9 0 1 0 9 9h-9z" /><path d="M15 3.5A9 9 0 0 1 20.5 9H15z" /></Svg>,
+};
+
+/** The brand mark: a rotated square, Binance-style geometry. */
+export function BrandMark() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M12 2.5 21.5 12 12 21.5 2.5 12z" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M12 8 16 12 12 16 8 12z" fill="currentColor" />
+    </svg>
+  );
+}

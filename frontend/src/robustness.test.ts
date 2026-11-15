@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { dsrVerdict } from "./components/RobustnessTab";
 import { heatColor, variedKeys } from "./components/StabilityHeatmap";
+import { palette, rgb } from "./theme";
 
 const m = (net: number) => ({ net_pnl: net }) as never;
 
@@ -15,9 +16,9 @@ describe("robustness display", () => {
     expect(variedKeys(rows)).toEqual(["fast", "slow"]);
   });
   it("colours profit green, loss red, zero grey", () => {
-    expect(heatColor(100, 100)).toMatch(/^rgba\(38,166,154/);
-    expect(heatColor(-50, 100)).toMatch(/^rgba\(239,83,80/);
-    expect(heatColor(0, 100)).toMatch(/^rgba\(120/);
+    expect(heatColor(100, 100)).toContain(rgb(palette.up));
+    expect(heatColor(-50, 100)).toContain(rgb(palette.down));
+    expect(heatColor(0, 100)).toContain(rgb(palette.neutral));
   });
   it("reads the deflated Sharpe in plain words", () => {
     expect(dsrVerdict(0.97)).toMatch(/^Strong/);

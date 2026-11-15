@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 
 import type { Point } from "../api";
 import { formatFull, formatTick, type Zone } from "../format";
+import { chartLayout, crosshairColors, palette, rgba } from "../theme";
 
 interface Props {
   id: string;
@@ -23,15 +24,14 @@ export function SeriesChart({ id, title, points, color, zone, invert = false }: 
     if (!container.current) return;
     const chart = createChart(container.current, {
       autoSize: true,
-      layout: { background: { color: "#0f1318" }, textColor: "#b6c0cc" },
-      grid: { vertLines: { color: "#1a2029" }, horzLines: { color: "#1a2029" } },
-      rightPriceScale: { borderColor: "#2a313b" },
-      timeScale: { borderColor: "#2a313b", timeVisible: true },
+      ...chartLayout,
+      crosshair: crosshairColors,
+      timeScale: { borderColor: palette.border, timeVisible: true },
     });
     seriesRef.current = chart.addSeries(AreaSeries, {
       lineColor: color,
-      topColor: invert ? "rgba(0,0,0,0)" : `${color}55`,
-      bottomColor: invert ? `${color}55` : "rgba(0,0,0,0)",
+      topColor: invert ? "rgba(0,0,0,0)" : rgba(color, 0.22),
+      bottomColor: invert ? rgba(color, 0.22) : "rgba(0,0,0,0)",
       invertFilledArea: invert,
       lineWidth: 2,
       priceLineVisible: false,

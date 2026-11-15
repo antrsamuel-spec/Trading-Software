@@ -5,6 +5,7 @@ import { buildGrid, cellColor, compact } from "./footprintGrid";
 import { rollMarkers } from "./chart/markers";
 import { sessionRuns } from "./chart/sessionShade";
 import { formatFull, formatTick, money, parseNumberList, percent, pricePrecision } from "./format";
+import { palette, rgb } from "./theme";
 
 describe("time formatting", () => {
   it("shows Chicago winter time as CST", () => {
@@ -95,9 +96,9 @@ describe("footprint grid", () => {
   });
 
   it("colours buyers green, sellers red, balance grey", () => {
-    expect(cellColor({ bid: 0, ask: 5, total: 5, delta: 5, isPoc: false }, 5)).toContain("38, 166, 154");
-    expect(cellColor({ bid: 5, ask: 0, total: 5, delta: -5, isPoc: false }, 5)).toContain("239, 83, 80");
-    expect(cellColor({ bid: 5, ask: 5, total: 10, delta: 0, isPoc: false }, 10)).toContain("140, 150, 165");
+    expect(cellColor({ bid: 0, ask: 5, total: 5, delta: 5, isPoc: false }, 5)).toContain(rgb(palette.up));
+    expect(cellColor({ bid: 5, ask: 0, total: 5, delta: -5, isPoc: false }, 5)).toContain(rgb(palette.down));
+    expect(cellColor({ bid: 5, ask: 5, total: 10, delta: 0, isPoc: false }, 10)).toContain(rgb(palette.neutral));
   });
 
   it("formats volumes compactly", () => {

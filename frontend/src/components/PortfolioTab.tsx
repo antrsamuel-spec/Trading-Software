@@ -8,6 +8,7 @@ import { Step } from "./Forms";
 import { SeriesChart } from "./SeriesChart";
 import { heatColor } from "./StabilityHeatmap";
 import { defaultParamText, parseParams, type ParamText } from "./StrategyForm";
+import { palette, rgba } from "../theme";
 
 export interface LegDraft {
   key: number;
@@ -28,7 +29,7 @@ interface Props {
 
 /** Correlation as a colour: red for moving together (little diversification), green for opposite. */
 export function correlationColor(c: number | null): string {
-  if (c === null) return "rgba(120,130,145,0.25)";
+  if (c === null) return rgba(palette.neutral, 0.18);
   return heatColor(-c, 1);
 }
 
@@ -247,8 +248,8 @@ export function PortfolioTab({ meta, strategies, zone, legSeed }: Props) {
                   because the legs did not all lose at the same time.</>
               : "Diversification: no leg had a drawdown in this period."}
           </p>
-          <SeriesChart id="pf-equity" title="Portfolio equity (daily)" points={r.equity} color="#4f8cff" zone={zone} />
-          <SeriesChart id="pf-drawdown" title="Portfolio drawdown ($)" points={r.drawdown} color="#ef5350" zone={zone} invert />
+          <SeriesChart id="pf-equity" title="Portfolio equity (daily)" points={r.equity} color={palette.accent} zone={zone} />
+          <SeriesChart id="pf-drawdown" title="Portfolio drawdown ($)" points={r.drawdown} color={palette.down} zone={zone} invert />
 
           <h4>Legs</h4>
           <div className="table-wrap">

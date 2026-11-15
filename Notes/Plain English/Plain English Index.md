@@ -48,6 +48,7 @@ Read them in order the first time; each one is short.
 - [[PE-19 Robustness]] · [[PE-20 Strategy builder]] · [[PE-21 Portfolios]]
 - [[PE-S9 Session 9 story]]: portfolios (11 Nov 2026)
 - [[PE-S10 Session 10 story]]: checking the whole project (11 Nov 2026)
+- [[PE-S12 Session 12 story]]: a new look (15 Nov 2026)
 - [[PE-S11 Session 11 story]]: free positioning data and the signal lab (11 Nov 2026)
 - [[PE-22 Positioning data and the signal lab]]
 - [[PE-S8 Session 8 story]]: the strategy builder (11 Nov 2026)

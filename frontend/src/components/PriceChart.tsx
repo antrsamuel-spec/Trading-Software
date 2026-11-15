@@ -19,8 +19,9 @@ import type { Bar, BarsResponse, SymbolInfo } from "../api";
 import { rollMarkers } from "../chart/markers";
 import { SessionShade } from "../chart/sessionShade";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
+import { chartLayout, crosshairColors, palette, rgba } from "../theme";
 
-const PROVISIONAL_COLOR = "rgba(160, 170, 190, 0.45)";
+const PROVISIONAL_COLOR = rgba(palette.neutral, 0.45);
 const INITIAL_VISIBLE_BARS = 300;
 
 interface Props {
@@ -51,7 +52,7 @@ function candle(bar: Bar): CandlestickData<UTCTimestamp> {
 }
 
 function volumeBar(bar: Bar): HistogramData<UTCTimestamp> {
-  const color = bar.provisional ? PROVISIONAL_COLOR : bar.close >= bar.open ? "#26a69a80" : "#ef535080";
+  const color = bar.provisional ? PROVISIONAL_COLOR : bar.close >= bar.open ? rgba(palette.up, 0.45) : rgba(palette.down, 0.45);
   return { time: bar.time as UTCTimestamp, value: bar.volume, color };
 }
 
@@ -71,16 +72,10 @@ export function PriceChart({ payload, symbol, zone, keepView, levels }: Props) {
     if (!container.current) return;
     const chart = createChart(container.current, {
       autoSize: true,
-      layout: {
-        background: { color: "#0f1318" },
-        textColor: "#b6c0cc",
-        panes: { separatorColor: "#2a313b" },
-      },
-      grid: { vertLines: { color: "#1a2029" }, horzLines: { color: "#1a2029" } },
-      crosshair: { mode: CrosshairMode.Normal },
-      rightPriceScale: { borderColor: "#2a313b" },
+      ...chartLayout,
+      crosshair: { mode: CrosshairMode.Normal, ...crosshairColors },
       timeScale: {
-        borderColor: "#2a313b",
+        borderColor: palette.border,
         timeVisible: true,
         secondsVisible: false,
         tickMarkFormatter: (time: Time, type: number) => formatTick(time as number, type, zoneRef.current),
@@ -89,7 +84,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels }: Props) {
     });
     const candles = chart.addSeries(
       CandlestickSeries,
-      { upColor: "#26a69a", downColor: "#ef5350", wickUpColor: "#26a69a", wickDownColor: "#ef5350", borderVisible: false },
+      { upColor: palette.up, downColor: palette.down, wickUpColor: palette.up, wickDownColor: palette.down, borderVisible: false },
       0,
     );
     const shade = new SessionShade();

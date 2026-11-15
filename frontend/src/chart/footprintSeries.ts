@@ -15,6 +15,7 @@ import {
 
 import type { FootprintBar } from "../api";
 import { cellColor, compact } from "../footprintGrid";
+import { palette } from "../theme";
 
 export interface FootprintPoint extends CustomData<Time> {
   bar: FootprintBar;
@@ -24,9 +25,9 @@ export interface FootprintPoint extends CustomData<Time> {
 
 type DrawTarget = Parameters<ICustomSeriesPaneRenderer["draw"]>[0];
 
-const UP = "#26a69a";
-const DOWN = "#ef5350";
-const POC = "#f0b429";
+const UP = palette.up;
+const DOWN = palette.down;
+const POC = palette.accent;
 const TEXT_MIN_BAR_PX = 74;
 const TEXT_MIN_ROW_PX = 8;
 
@@ -71,7 +72,7 @@ class FootprintRenderer implements ICustomSeriesPaneRenderer {
             ctx.fillStyle = DOWN;
             ctx.textAlign = "right";
             ctx.fillText(compact(level.bid), middle - 4 * hr, y);
-            ctx.fillStyle = "#8a95a3";
+            ctx.fillStyle = palette.muted;
             ctx.textAlign = "center";
             ctx.fillText("×", middle, y);
             ctx.fillStyle = UP;
@@ -98,7 +99,7 @@ class FootprintRenderer implements ICustomSeriesPaneRenderer {
           const bottom = priceToY(Math.min(...bar.levels.map((l) => l.price)));
           if (top !== null && bottom !== null) {
             ctx.setLineDash([4 * hr, 3 * hr]);
-            ctx.strokeStyle = "#8a95a3";
+            ctx.strokeStyle = palette.muted;
             ctx.lineWidth = Math.max(1, Math.round(hr));
             ctx.strokeRect(left, Math.round(top * vr), right - left, Math.round((bottom - top) * vr));
             ctx.setLineDash([]);

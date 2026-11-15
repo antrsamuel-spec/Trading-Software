@@ -62,3 +62,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-052 Long-horizon t-values could contradict their IC\|F-052]] | research | Long-horizon t-values could contradict their IC |
 | [[F-053 Today's positioning arrived only the next morning\|F-053]] | data | Today's positioning arrived only the next morning |
 | [[F-054 Two requests writing the same file could crash on Windows\|F-054]] | reliability | Two requests writing the same file could crash on Windows |
+| [[F-055 Chart colours were scattered through the code\|F-055]] | ui | Chart colours were scattered through the code |

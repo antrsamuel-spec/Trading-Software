@@ -14,6 +14,7 @@ import type { FootprintBar, FootprintResponse, SymbolInfo } from "../api";
 import { FootprintSeries, type FootprintPoint } from "../chart/footprintSeries";
 import { compact } from "../footprintGrid";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
+import { chartLayout, crosshairColors, palette, rgba } from "../theme";
 
 interface Props {
   data: FootprintResponse | null;
@@ -44,19 +45,17 @@ export function FootprintChart({ data, symbol, zone }: Props) {
     if (!container.current) return;
     const chart = createChart(container.current, {
       autoSize: true,
-      layout: { background: { color: "#0f1318" }, textColor: "#b6c0cc", panes: { separatorColor: "#2a313b" } },
-      grid: { vertLines: { color: "#1a2029" }, horzLines: { color: "#1a2029" } },
-      crosshair: { mode: CrosshairMode.Normal },
-      rightPriceScale: { borderColor: "#2a313b" },
+      ...chartLayout,
+      crosshair: { mode: CrosshairMode.Normal, ...crosshairColors },
       timeScale: {
-        borderColor: "#2a313b", timeVisible: true, secondsVisible: false, barSpacing: 90, minBarSpacing: 8,
+        borderColor: palette.border, timeVisible: true, secondsVisible: false, barSpacing: 90, minBarSpacing: 8,
         tickMarkFormatter: (time: Time, type: number) => formatTick(time as number, type, zoneRef.current),
       },
       localization: { timeFormatter: (time: Time) => formatFull(time as number, zoneRef.current) },
     });
-    const fp = chart.addCustomSeries(new FootprintSeries(), {}, 0);
+    const fp = chart.addCustomSeries(new FootprintSeries(), { color: palette.accent, priceLineColor: palette.accent }, 0);
     const delta = chart.addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: false, title: "Delta" }, 1);
-    const cum = chart.addSeries(LineSeries, { color: "#4f8cff", lineWidth: 2, priceLineVisible: false, title: "Cum. delta" }, 2);
+    const cum = chart.addSeries(LineSeries, { color: palette.orange, lineWidth: 2, priceLineVisible: false, title: "Cum. delta" }, 2);
     chart.panes()[0]?.setStretchFactor(5);
     chart.panes()[1]?.setStretchFactor(1);
     chart.panes()[2]?.setStretchFactor(1);
@@ -101,7 +100,7 @@ export function FootprintChart({ data, symbol, zone }: Props) {
     if (symbol) {
       s.fp.applyOptions({ priceFormat: { type: "price", minMove: symbol.tick_size, precision: pricePrecision(symbol.tick_size) } });
     }
-    s.delta.setData(bars.map((b) => ({ time: b.time as UTCTimestamp, value: b.delta, color: b.delta >= 0 ? "#26a69a" : "#ef5350" })));
+    s.delta.setData(bars.map((b) => ({ time: b.time as UTCTimestamp, value: b.delta, color: b.delta >= 0 ? rgba(palette.up, 0.7) : rgba(palette.down, 0.7) })));
     s.cum.setData(bars.map((b) => ({ time: b.time as UTCTimestamp, value: b.cumulative_delta })));
     barsByTime.current = new Map(bars.map((b) => [b.time, b]));
     if (bars.length) chartRef.current?.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 12), to: bars.length });

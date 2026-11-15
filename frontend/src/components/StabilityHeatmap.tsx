@@ -1,4 +1,5 @@
 import type { Metrics } from "../api";
+import { palette, rgba } from "../theme";
 
 interface Row {
   params: Record<string, number>;
@@ -14,9 +15,9 @@ export function variedKeys(rows: Row[]): string[] {
 
 /** Cell colour: green for profit, red for loss, stronger the further from zero. */
 export function heatColor(value: number, maxAbs: number): string {
-  if (maxAbs <= 0 || value === 0) return "rgba(120,130,145,0.25)";
+  if (maxAbs <= 0 || value === 0) return rgba(palette.neutral, 0.18);
   const a = Math.min(1, Math.abs(value) / maxAbs) * 0.75 + 0.1;
-  return value > 0 ? `rgba(38,166,154,${a.toFixed(2)})` : `rgba(239,83,80,${a.toFixed(2)})`;
+  return rgba(value > 0 ? palette.up : palette.down, Number(a.toFixed(2)));
 }
 
 /**
