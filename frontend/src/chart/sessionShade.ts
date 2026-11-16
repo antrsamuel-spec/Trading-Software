@@ -11,7 +11,10 @@ import { palette, rgba } from "../theme";
 
 type DrawTarget = Parameters<IPrimitivePaneRenderer["draw"]>[0];
 
-export const ETH_SHADE = rgba(palette.accent, 0.035); // overnight: a faint warm tint
+/** Overnight shading: a faint tint of the accent colour, read when drawing so theme changes apply. */
+export function ethShade(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue("--eth-shade").trim() || rgba(palette.accent, 0.035);
+}
 
 /** Runs of consecutive overnight or closed bars as [firstIndex, lastIndex]. 24/7 markets are never shaded. */
 export function sessionRuns(bars: readonly { session: string }[]): [number, number][] {
@@ -71,7 +74,7 @@ export class SessionShade implements ISeriesPrimitive<Time> {
     if (origin === null || next === null) return;
     const half = (next - origin) / 2;
     target.useBitmapCoordinateSpace(({ context, bitmapSize, horizontalPixelRatio }) => {
-      context.fillStyle = ETH_SHADE;
+      context.fillStyle = ethShade();
       for (const [first, last] of this.runs) {
         const left = scale.logicalToCoordinate(first as never);
         const right = scale.logicalToCoordinate(last as never);

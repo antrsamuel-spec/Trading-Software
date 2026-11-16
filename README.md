@@ -32,6 +32,7 @@ The first run, and any run after pinned packages change, sets everything up, whi
 - **Chart:** candles, volume, overnight shading, freshness badge, roll markers, data check.
 - **Backtest:** run an example strategy with your costs (dollars per contract for CME, a percentage for crypto). Shows metrics, equity and drawdown charts, the trade list with CSV download, and a re-run that proves the result repeats.
 - **Optimize:** a parameter sweep with in-sample beside out-of-sample, or walk-forward, always under an overfitting warning.
+- **Appearance (gear at the bottom of the left bar):** five layouts (Ribbon, Wide sidebar, Top tabs, Compact, Focus), six colour themes including a light one, and a colour picker for every colour; remembered in your browser.
 - **Timeframes:** 1m, 5m, 15m, 30m, 1h, 2h, 4h, 1D (longer ones built from shorter bars; daily = one trading day).
 - **Chart -> Footprint:** pick "Footprint" in the Chart menu to draw footprint candles in the chart: bid x ask per price row (zoom in to read), delta, point of control and cumulative delta, for BTC and ETH. A past day is exact; live windows reach back up to 24 hours (newest part at once, older hours load in the background) and are marked approximate. CME symbols show "Trade data not configured".
 - **Chart -> Gamma levels (estimate):** options gamma levels for BTC and ETH from Deribit's free data: zero gamma, call wall, put wall and a by-strike plot. Every number is an ESTIMATE based on an assumption about who holds the options.

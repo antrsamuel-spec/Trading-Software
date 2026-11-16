@@ -1,24 +1,74 @@
 /**
- * One palette for the whole interface (D-084): very dark, with Binance-style yellow/orange accents.
- * The same values are CSS variables in styles.css (:root). Canvas charts cannot read CSS
- * variables, so they import these constants. Change a colour here AND in styles.css.
+ * Appearance (D-084, D-087): colour palette, presets, layout templates.
+ *
+ * `palette` holds the colours in use. It is a mutable object: applyAppearance() changes it,
+ * writes the matching CSS variables on <html>, and bumps a version number. Canvas charts read
+ * `palette` when they draw and re-apply their options when the version changes (useThemeVersion);
+ * everything else uses the CSS variables. Never hard-code a colour in a component.
  */
-export const palette = {
-  bg: "#07080a",          // app background, near black
-  surface: "#0c0d10",     // panels, chart background
-  raised: "#121318",      // inputs, hovered rows
-  border: "#1b1d23",
-  borderStrong: "#2a2d35",
-  grid: "#121419",        // chart grid lines: barely visible
-  text: "#e8e4da",        // warm white, used sparingly
-  muted: "#7f838c",
-  faint: "#4a4e57",
-  accent: "#f0b90b",      // Binance yellow: the one highlight colour
-  orange: "#f7931a",      // secondary accent (cumulative lines, second series)
-  up: "#0ecb81",          // gains, buyers
-  down: "#f6465d",        // losses, sellers
-  neutral: "#8a8d94",
-} as const;
+import { createContext, useContext } from "react";
+
+export const TOKENS = [
+  { key: "bg", label: "Background", group: "Surfaces" },
+  { key: "surface", label: "Panels and charts", group: "Surfaces" },
+  { key: "raised", label: "Inputs and hovered rows", group: "Surfaces" },
+  { key: "border", label: "Borders", group: "Surfaces" },
+  { key: "borderStrong", label: "Strong borders", group: "Surfaces" },
+  { key: "grid", label: "Chart grid lines", group: "Surfaces" },
+  { key: "text", label: "Text", group: "Text" },
+  { key: "muted", label: "Secondary text", group: "Text" },
+  { key: "faint", label: "Faint text", group: "Text" },
+  { key: "accent", label: "Accent (highlights, buttons)", group: "Accents" },
+  { key: "orange", label: "Second accent (second series)", group: "Accents" },
+  { key: "up", label: "Gains / buyers", group: "Market colours" },
+  { key: "down", label: "Losses / sellers", group: "Market colours" },
+  { key: "neutral", label: "Neutral (no clear side)", group: "Market colours" },
+] as const;
+
+export type TokenKey = (typeof TOKENS)[number]["key"];
+export type Palette = Record<TokenKey, string>;
+
+export interface ThemePreset { id: string; label: string; colors: Palette }
+
+const binance: Palette = {
+  bg: "#07080a", surface: "#0c0d10", raised: "#121318", border: "#1b1d23", borderStrong: "#2a2d35", grid: "#121419",
+  text: "#e8e4da", muted: "#7f838c", faint: "#4a4e57", accent: "#f0b90b", orange: "#f7931a",
+  up: "#0ecb81", down: "#f6465d", neutral: "#8a8d94",
+};
+
+export const PRESETS: ThemePreset[] = [
+  { id: "binance", label: "Binance Dark", colors: binance },
+  { id: "obsidian", label: "Obsidian Purple", colors: { ...binance, bg: "#0b0a10", surface: "#111018", raised: "#191723", border: "#221f2e",
+    borderStrong: "#34304a", grid: "#16141f", text: "#e4e0f0", muted: "#8b86a0", faint: "#55506a", accent: "#9b7cf6", orange: "#d97cf6" } },
+  { id: "midnight", label: "Midnight Blue", colors: { ...binance, bg: "#060a12", surface: "#0a1020", raised: "#111a2e", border: "#18233a",
+    borderStrong: "#263552", grid: "#0f1828", text: "#dfe7f5", muted: "#7c8aa5", faint: "#4a5770", accent: "#4f8cff", orange: "#22d3ee" } },
+  { id: "terminal", label: "Terminal Green", colors: { ...binance, bg: "#030604", surface: "#070c08", raised: "#0d150f", border: "#142017",
+    borderStrong: "#1f3324", grid: "#0b120c", text: "#d4f5dc", muted: "#6f9a79", faint: "#3e5a45", accent: "#39ff88", orange: "#c6ff3a",
+    up: "#39ff88", down: "#ff4d6d" } },
+  { id: "graphite", label: "Graphite", colors: { ...binance, bg: "#0e0e0f", surface: "#141416", raised: "#1b1b1e", border: "#242428",
+    borderStrong: "#34343a", grid: "#19191c", text: "#ececec", muted: "#8e8e93", faint: "#5a5a60", accent: "#e5e5e5", orange: "#a1a1aa" } },
+  { id: "paper", label: "Paper (light)", colors: { bg: "#f6f5f1", surface: "#ffffff", raised: "#efede7", border: "#e2dfd6", borderStrong: "#cdc9bd",
+    grid: "#f0eee8", text: "#1d1c19", muted: "#6b6860", faint: "#a29e94", accent: "#c98a00", orange: "#d9480f",
+    up: "#078a57", down: "#d6293e", neutral: "#8a877e" } },
+];
+
+export interface LayoutTemplate { id: string; label: string; description: string }
+
+export const LAYOUTS: LayoutTemplate[] = [
+  { id: "ribbon", label: "Ribbon", description: "Slim icon bar on the left with small labels (default)." },
+  { id: "sidebar", label: "Wide sidebar", description: "Left sidebar with names and a one-line description of each section." },
+  { id: "tabs", label: "Top tabs", description: "Sections as tabs along the top; the full width goes to the content." },
+  { id: "compact", label: "Compact", description: "Icons only and tighter spacing: more on screen at once." },
+  { id: "focus", label: "Focus", description: "Minimal: icons only, no page hints or footer, maximum space for charts." },
+];
+
+export interface Appearance { layout: string; preset: string; overrides: Partial<Palette> }
+
+export const DEFAULT_APPEARANCE: Appearance = { layout: "ribbon", preset: "binance", overrides: {} };
+const STORAGE_KEY = "appearance.v1";
+
+/** The colours currently in use (mutated by applyAppearance). */
+export const palette: Palette = { ...binance };
 
 export const fonts = {
   ui: '"Space Grotesk Variable", "Segoe UI", system-ui, sans-serif',
@@ -35,21 +85,107 @@ export function rgba(hex: string, alpha: number): string {
   return `rgba(${rgb(hex)}, ${Number(alpha.toFixed(3))})`;
 }
 
-/** Shared lightweight-charts options so every chart looks the same. */
-export const chartLayout = {
-  layout: {
-    background: { color: palette.surface },
-    textColor: palette.muted,
-    fontFamily: fonts.mono,
-    fontSize: 11,
-    panes: { separatorColor: palette.border },
-    attributionLogo: true,
-  },
-  grid: { vertLines: { color: palette.grid }, horzLines: { color: palette.grid } },
-  rightPriceScale: { borderColor: palette.border },
-};
+/** Relative luminance (0 dark .. 1 light), for picking readable text on a colour. */
+export function luminance(hex: string): number {
+  const [r, g, b] = rgb(hex).split(", ").map((v) => {
+    const c = Number(v) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
 
-export const crosshairColors = {
-  vertLine: { color: rgba(palette.accent, 0.35), labelBackgroundColor: palette.raised },
-  horzLine: { color: rgba(palette.accent, 0.35), labelBackgroundColor: palette.raised },
-};
+/** Mix two colours (t = 0: a, t = 1: b). */
+export function mix(a: string, b: string, t: number): string {
+  const pa = rgb(a).split(", ").map(Number), pb = rgb(b).split(", ").map(Number);
+  return "#" + pa.map((v, i) => Math.round(v + (pb[i]! - v) * t).toString(16).padStart(2, "0")).join("");
+}
+
+export function resolvePalette(a: Appearance): Palette {
+  const preset = PRESETS.find((p) => p.id === a.preset) ?? PRESETS[0]!;
+  return { ...preset.colors, ...a.overrides };
+}
+
+/** CSS variables for a palette, including the derived tints the stylesheet uses. */
+export function cssVariables(p: Palette): Record<string, string> {
+  const light = luminance(p.bg) > 0.5;
+  return {
+    "--bg": p.bg, "--surface": p.surface, "--raised": p.raised, "--border": p.border, "--border-strong": p.borderStrong,
+    "--grid": p.grid, "--text": p.text, "--muted": p.muted, "--faint": p.faint,
+    "--accent": p.accent, "--accent-hover": mix(p.accent, light ? "#000000" : "#ffffff", 0.18),
+    "--accent-soft": rgba(p.accent, light ? 0.14 : 0.10), "--accent-line": rgba(p.accent, 0.45),
+    "--on-accent": luminance(p.accent) > 0.35 ? "#0b0b0b" : "#ffffff",
+    "--orange": p.orange, "--up": p.up, "--down": p.down, "--neutral": p.neutral,
+    "--up-soft": rgba(p.up, 0.10), "--down-soft": rgba(p.down, 0.10),
+    "--up-line": rgba(p.up, 0.35), "--down-line": rgba(p.down, 0.40),
+    "--warn-soft": rgba(p.accent, light ? 0.10 : 0.07), "--eth-shade": rgba(p.accent, light ? 0.07 : 0.035),
+    "--shadow": light ? "rgba(0, 0, 0, 0.15)" : "rgba(0, 0, 0, 0.6)",
+  };
+}
+
+let version = 0;
+const listeners = new Set<(v: number) => void>();
+
+export function themeVersion(): number {
+  return version;
+}
+
+export function onThemeChange(fn: (v: number) => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/** Apply an appearance: palette, CSS variables, layout attribute; remember it in this browser. */
+export function applyAppearance(a: Appearance, persist = true): void {
+  Object.assign(palette, resolvePalette(a));
+  const root = document.documentElement;
+  for (const [k, v] of Object.entries(cssVariables(palette))) root.style.setProperty(k, v);
+  root.dataset.layout = LAYOUTS.some((l) => l.id === a.layout) ? a.layout : "ribbon";
+  root.style.colorScheme = luminance(palette.bg) > 0.5 ? "light" : "dark";
+  if (persist) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(a)); } catch { /* private window: not remembered */ }
+  }
+  version += 1;
+  listeners.forEach((fn) => fn(version));
+}
+
+export function loadAppearance(): Appearance {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_APPEARANCE;
+    const parsed = JSON.parse(raw) as Partial<Appearance>;
+    const overrides = Object.fromEntries(Object.entries(parsed.overrides ?? {})
+      .filter(([k, v]) => TOKENS.some((t) => t.key === k) && typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)));
+    return { layout: parsed.layout ?? "ribbon", preset: parsed.preset ?? "binance", overrides };
+  } catch {
+    return DEFAULT_APPEARANCE;
+  }
+}
+
+/** Charts and other imperative drawings re-apply their colours when this number changes. */
+export const ThemeVersionContext = createContext(0);
+export function useThemeVersion(): number {
+  return useContext(ThemeVersionContext);
+}
+
+/** Shared lightweight-charts options, read from the current palette. */
+export function chartLayout() {
+  return {
+    layout: {
+      background: { color: palette.surface },
+      textColor: palette.muted,
+      fontFamily: fonts.mono,
+      fontSize: 11,
+      panes: { separatorColor: palette.border },
+      attributionLogo: true,
+    },
+    grid: { vertLines: { color: palette.grid }, horzLines: { color: palette.grid } },
+    rightPriceScale: { borderColor: palette.border },
+  };
+}
+
+export function crosshairColors() {
+  return {
+    vertLine: { color: rgba(palette.accent, 0.35), labelBackgroundColor: palette.raised },
+    horzLine: { color: rgba(palette.accent, 0.35), labelBackgroundColor: palette.raised },
+  };
+}

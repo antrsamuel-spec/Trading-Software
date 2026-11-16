@@ -3,7 +3,6 @@ import type { SeriesMarker, Time, UTCTimestamp } from "lightweight-charts";
 import type { ObservedRoll, RollRecord } from "../api";
 import { palette } from "../theme";
 
-const ROLL_COLOR = palette.orange;
 
 function firstBarAtOrAfter(times: readonly number[], seconds: number): number | null {
   for (const t of times) if (t >= seconds) return t;
@@ -24,7 +23,7 @@ export function rollMarkers(
     markers.push({
       time: time as UTCTimestamp,
       position: "aboveBar",
-      color: ROLL_COLOR,
+      color: palette.orange,
       shape: "arrowDown",
       text: `Roll ${roll.from_contract}→${roll.to_contract} (adj ${sign}${roll.adjustment_points})`,
     });
@@ -35,7 +34,7 @@ export function rollMarkers(
     markers.push({
       time: time as UTCTimestamp,
       position: "aboveBar",
-      color: ROLL_COLOR,
+      color: palette.orange,
       shape: "arrowDown",
       text: `Yahoo roll ${roll.from_contract}→${roll.to_contract}: ~${roll.approx_gap_points} pt jump is NOT a real move`,
     });

@@ -2,9 +2,13 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./App";
+import { applyAppearance, loadAppearance } from "./theme";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "./styles.css";
+
+// Apply the saved layout and colours before the first paint (no flash of the default theme).
+applyAppearance(loadAppearance(), false);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root element missing from index.html");

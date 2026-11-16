@@ -74,7 +74,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tsconfig.json`, `vite.config.ts`, `index.html` | Build settings |
 | `src/api.ts`, `src/format.ts` | Typed API client; time and number formatting |
 | `src/chart/sessionShade.ts`, `src/chart/markers.ts` | Overnight shading; roll markers |
-| `src/theme.ts` | The colour palette and fonts (D-084); mirrored as CSS variables in `styles.css` |
+| `src/theme.ts` | Colours in use, themes, layout templates, CSS variables, live theme version (D-084, D-087) |
+| `src/components/AppearanceTab.tsx` | Appearance page: layouts, themes, colour pickers |
 | `src/components/Icons.tsx` | Navigation icons and brand mark |
 | `src/setup.ts`, `src/builder.ts` | Shared setup/hand-over helpers; strategy-builder types and helpers |
 | `src/chart/footprintSeries.ts` | Footprint candles drawn inside the chart |
@@ -123,7 +124,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `run_backtest.py` | Full backtest from the command line; same code as the app, any strategy | Network |
 | `verify_alt_data.py` | Positioning data: files vs live, timing, leaks | Network |
 | `system_check.py` | End-to-end check of a running app with real data (every feature, cross-tab agreement) | Running app, network |
-| `ui_check.mjs` | 81 browser checks in headless Edge | Running app |
+| `ui_check.mjs` | 89 browser checks in headless Edge | Running app |
 | `smoke_live.py`, `verify_against_provider.py` | Live Yahoo checks | Network |
 | `find_yahoo_rolls.py` | Finds Yahoo's own rolls | Network |
 | `databento_check.py` | First real Databento test | API key |

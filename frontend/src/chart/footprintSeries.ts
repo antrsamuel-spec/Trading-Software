@@ -25,9 +25,6 @@ export interface FootprintPoint extends CustomData<Time> {
 
 type DrawTarget = Parameters<ICustomSeriesPaneRenderer["draw"]>[0];
 
-const UP = palette.up;
-const DOWN = palette.down;
-const POC = palette.accent;
 const TEXT_MIN_BAR_PX = 74;
 const TEXT_MIN_ROW_PX = 8;
 
@@ -62,20 +59,20 @@ class FootprintRenderer implements ICustomSeriesPaneRenderer {
           ctx.fillStyle = cellColor(cell, maxTotal, 1.6);
           ctx.fillRect(left + candleWidth + 2, y0, right - left - candleWidth - 2, Math.max(1, y1 - y0));
           if (level.price === bar.poc) {
-            ctx.strokeStyle = POC;
+            ctx.strokeStyle = palette.accent;
             ctx.lineWidth = Math.max(1, Math.round(1.5 * hr));
             ctx.strokeRect(left + candleWidth + 2, y0, right - left - candleWidth - 2, Math.max(1, y1 - y0));
           }
           if (showText && (bottom - top) >= TEXT_MIN_ROW_PX) {
             const middle = (left + candleWidth + right) / 2;
             const y = (y0 + y1) / 2;
-            ctx.fillStyle = DOWN;
+            ctx.fillStyle = palette.down;
             ctx.textAlign = "right";
             ctx.fillText(compact(level.bid), middle - 4 * hr, y);
             ctx.fillStyle = palette.muted;
             ctx.textAlign = "center";
             ctx.fillText("×", middle, y);
-            ctx.fillStyle = UP;
+            ctx.fillStyle = palette.up;
             ctx.textAlign = "left";
             ctx.fillText(compact(level.ask), middle + 4 * hr, y);
             ctx.textAlign = "center";
@@ -83,7 +80,7 @@ class FootprintRenderer implements ICustomSeriesPaneRenderer {
         }
 
         // Thin candle at the left edge: wick high-low, body open-close.
-        const colour = bar.close >= bar.open ? UP : DOWN;
+        const colour = bar.close >= bar.open ? palette.up : palette.down;
         const high = priceToY(bar.high), low = priceToY(bar.low);
         const open = priceToY(bar.open), close = priceToY(bar.close);
         if (high !== null && low !== null && open !== null && close !== null) {
