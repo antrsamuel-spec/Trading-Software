@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
 
-from tradinglab.fileio import replace, write_atomic
+from tradinglab.fileio import read_retry, replace, write_atomic
 
 
 def test_many_threads_writing_and_reading_one_file(tmp_path):
@@ -21,7 +21,7 @@ def test_many_threads_writing_and_reading_one_file(tmp_path):
     def reader(_):
         try:
             if path.exists():
-                pd.read_parquet(path)
+                read_retry(lambda: pd.read_parquet(path))  # readers retry too (F-059)
         except Exception as exc:  # noqa: BLE001
             errors.append(repr(exc))
 
@@ -29,6 +29,17 @@ def test_many_threads_writing_and_reading_one_file(tmp_path):
         list(pool.map(lambda k: writer(k) if k % 2 else reader(k), range(200)))
     assert errors == [] and len(pd.read_parquet(path)) == 2000
     assert not list(tmp_path.glob("*.tmp"))  # no temporary files left behind
+
+
+def test_read_retries_while_the_file_is_busy():
+    calls = []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) < 3:
+            raise PermissionError("[WinError 32] The process cannot access the file because it is being used by another process")
+        return "data"
+    assert read_retry(flaky, pause=0) == "data" and len(calls) == 3
 
 
 def test_replace_retries_while_the_target_is_busy(tmp_path, monkeypatch):

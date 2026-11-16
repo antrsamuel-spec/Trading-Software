@@ -15,14 +15,14 @@
   "sha256": "63316be5347bdf1d2e20a2ae423fce852a8cac813ca9a723fc263d70f1400507"
  },
  "CLAUDE.md": {
-  "bytes": 6307,
+  "bytes": 6332,
   "lines": 94,
-  "sha256": "f87cf99c6260da0546278685da35490fcb08c8c42201fe2386f3f809ceff0161"
+  "sha256": "436505d05d55e1deadcbd45337fef05388d4209b3d5417f84c345f94494a38c2"
  },
  "DECISIONS.md": {
-  "bytes": 14607,
-  "lines": 93,
-  "sha256": "9a39a8038052b68e271c94108dd01a2da18a95b85810705c99fb54f0a2ea7bce"
+  "bytes": 14725,
+  "lines": 94,
+  "sha256": "e9e46d3b9ea7e95b603052aa84686433db72e1067e0931be9ece96aa375a9f0d"
  },
  "Notes/Decisions/D-001 Data sources.md": {
   "bytes": 505,
@@ -459,6 +459,11 @@
   "lines": 20,
   "sha256": "0d048b8758f046dc537c984d5cb4fbdfda506147ceb835b430318e80241d7638"
  },
+ "Notes/Decisions/D-088 The app is called Trading Research.md": {
+  "bytes": 648,
+  "lines": 18,
+  "sha256": "822937facaefeb2b9e77e3df6ce266f78c67aad2542c043d34fdbf778e877cfd"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -749,10 +754,15 @@
   "lines": 18,
   "sha256": "4a4c5421b7bedc983d418c40eadbce4cd2a929f9cc4d0f3a5c8a0ec57bff220f"
  },
+ "Notes/Findings/F-059 Reading a file while it was being replaced could fail.md": {
+  "bytes": 1136,
+  "lines": 18,
+  "sha256": "1239f5590d50d74a0d2e5f49b0118022cb76a297d145c04cdaf9b2c8979b4413"
+ },
  "Notes/Findings/Findings.md": {
-  "bytes": 7202,
-  "lines": 68,
-  "sha256": "08ad7cd38c2f5de30afd958c91e586fab9037cfc67bb85f1d686d7b16188832d"
+  "bytes": 7347,
+  "lines": 69,
+  "sha256": "5458ee963958388356ea115780d0547c77689328d03ed0f19bf905e5440f3d8c"
  },
  "Notes/Index.md": {
   "bytes": 3604,
@@ -760,9 +770,9 @@
   "sha256": "85eb63a800611dce7f87f41c34ee157b618e43dda6991c12b1083d4c87d0d3ed"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 3919,
+  "bytes": 3967,
   "lines": 58,
-  "sha256": "1e76db39a2d07f6539c1b8aadc13254a4f60f6085257cdca5b959e766462726b"
+  "sha256": "e63687c69a160278f286c6fe4537228088d13b30dc5572dced3b93b450c42dc2"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -1319,6 +1329,11 @@
   "lines": 362,
   "sha256": "f9af26da32ec45b7e70b189f96f89ad392862d7348211d67c47fa6104e836a58"
  },
+ "Notes/Verification/assets/2026-11-16-rename.png": {
+  "bytes": 77321,
+  "lines": 224,
+  "sha256": "49ce0b1ab8dea9baf4975fac81b4224a4d70a03ba9170c1990314328c9ee488f"
+ },
  "Notes/Verification/assets/2026-11-16-s14-appearance.png": {
   "bytes": 92670,
   "lines": 258,
@@ -1400,9 +1415,9 @@
   "sha256": "5dfa651b6c977f20955964b2fff3881810ffa39d55c164e7d5666eaf604fb2a4"
  },
  "README.md": {
-  "bytes": 7412,
+  "bytes": 7404,
   "lines": 101,
-  "sha256": "d289122aaafe0a51185b273be3fe53d4af193d501a95ed0bac107d5c56dea6f4"
+  "sha256": "a7ab5a105c228e5f0dbaf0ee4d74db7899e6430d369310cdd321872a3a4ce46b"
  },
  "config/contracts.toml": {
   "bytes": 4182,
@@ -1427,7 +1442,7 @@
  "frontend/index.html": {
   "bytes": 339,
   "lines": 13,
-  "sha256": "3ab3e62346036b42d1011334b58ac38f1fae65e45a409e92e509766c9a453c12"
+  "sha256": "7e472ad3ec5c22682f648048cb497d02bb6384ddb44d525cead97af5e50ab953"
  },
  "frontend/package-lock.json": {
   "bytes": 40822,
@@ -1442,7 +1457,7 @@
  "frontend/src/App.tsx": {
   "bytes": 8007,
   "lines": 179,
-  "sha256": "61a7641f00ada81837dd6786bd63073e1548d0b118d1df579ab1b127da2e4a9f"
+  "sha256": "6c084931e91d0a4bc5b2fba19b6a9779f23e0802bbdd8253ff3dde68e102fd81"
  },
  "frontend/src/api.ts": {
   "bytes": 17074,
@@ -1765,9 +1780,9 @@
   "sha256": "ebe56c097a585346fdcabb490e3c8c12bbb840c7c72890dd60180b814825b2dc"
  },
  "src/tradinglab/altdata/service.py": {
-  "bytes": 10143,
+  "bytes": 10184,
   "lines": 190,
-  "sha256": "7b15ac3105ddd9905042f1fd9c5a03ef5d94d68d94fcfdd8b2f594a3b9c4fa11"
+  "sha256": "ea82c89135397ceda8f81290e201ebd804b97260d619e327da5e6425e3711759"
  },
  "src/tradinglab/altdata/sources.py": {
   "bytes": 9539,
@@ -1905,9 +1920,9 @@
   "sha256": "d4e06598955c4bf0c958bd857f208f19dd03b39bb531c95bdb7fc3f6d615a754"
  },
  "src/tradinglab/builder/store.py": {
-  "bytes": 2552,
+  "bytes": 2604,
   "lines": 74,
-  "sha256": "0448989958300c1f94fcebd50e0fe0044c8631565056313cc736c51e4a7e0732"
+  "sha256": "aa1febe3e3b3ec0acc0cbd019fb182daf2dd4dcfdd47c8b7277ef74c54d1a170"
  },
  "src/tradinglab/builder/strategy.py": {
   "bytes": 10181,
@@ -1955,9 +1970,9 @@
   "sha256": "51565eb16770441eda5dfacca5312625c9d876d1a4ef8cecf9d5cb4e65ae983e"
  },
  "src/tradinglab/data/cache.py": {
-  "bytes": 10427,
+  "bytes": 10468,
   "lines": 254,
-  "sha256": "ee3e8b8deb6b7df88911fc764a293617d53179838d6d6f2e38e3a8efda631d1f"
+  "sha256": "f79b7e346cd6248bc8c3cd29ebf5f0959f816f22dea0d74052fd8512309774f4"
  },
  "src/tradinglab/data/continuous.py": {
   "bytes": 3883,
@@ -1990,9 +2005,9 @@
   "sha256": "a7fbcfcbf7b330aa3d4b013dc86b0ab0524bc990476accf6ac7dd430d639a5b5"
  },
  "src/tradinglab/fileio.py": {
-  "bytes": 1843,
-  "lines": 55,
-  "sha256": "9c9cc500af71e2fc342b26e4befbb21802dce0281fc39aa740876df54869b694"
+  "bytes": 2472,
+  "lines": 73,
+  "sha256": "bc37156b0ea1caacd8468a77e8d7a127e3e4d3d204cc3730d7b1b1b7b3f39890"
  },
  "src/tradinglab/freshness.py": {
   "bytes": 2397,
@@ -2015,9 +2030,9 @@
   "sha256": "88816f9fe8453d9ef6d337c8d877c4f844e6c3303007c6989e01f49bdcfeb38f"
  },
  "src/tradinglab/options/recorder.py": {
-  "bytes": 4350,
+  "bytes": 4391,
   "lines": 114,
-  "sha256": "f867422a7cd7fafb31eb5e32edfe52378d2a1f3f0bbb76284d4a8b190d66c88d"
+  "sha256": "24afb1dc38ec035af8408eacbe87ab29c263cb7373b6657ddc05ccfaee0485e9"
  },
  "src/tradinglab/orderflow/__init__.py": {
   "bytes": 61,
@@ -2035,14 +2050,14 @@
   "sha256": "3f91f48944e994b2cdaab4cc50b6feee86f3142ed301e4842f1f41aed5545322"
  },
  "src/tradinglab/orderflow/trades.py": {
-  "bytes": 23904,
+  "bytes": 23945,
   "lines": 475,
-  "sha256": "d567a30e59bdc847590df35a3998d39891a1da000285d262ab3bb1f753bec852"
+  "sha256": "8a74d63296266127e57c94af83844dde4e33e32600c4daa32d398326944a2486"
  },
  "src/tradinglab/portfolio_store.py": {
-  "bytes": 2261,
+  "bytes": 2313,
   "lines": 66,
-  "sha256": "5cfd62237944f7ee8819464130fcc6f6346432660b6a185ab7e653bb6566b1d6"
+  "sha256": "009b4075ec72e709edaa77e4c463db4ba8f3a81157d1704cd4fafac078f2bbb0"
  },
  "src/tradinglab/quality.py": {
   "bytes": 3097,
@@ -2135,9 +2150,9 @@
   "sha256": "0d220beb1318eee775feef419b75706fdfc1660fb4e6368ee0c9a04e042d1e8a"
  },
  "tests/test_fileio.py": {
-  "bytes": 1579,
-  "lines": 47,
-  "sha256": "20aa92bcfaa84b01561a5b6497d955d6c812f75457306aad65d39b0076736469"
+  "bytes": 1994,
+  "lines": 58,
+  "sha256": "a4a319fc9bef7be329b17a5292412f81d0ac7f164e46b3432472529e3424b2dc"
  },
  "tests/test_freshness.py": {
   "bytes": 2022,

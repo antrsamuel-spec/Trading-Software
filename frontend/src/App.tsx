@@ -91,14 +91,14 @@ export function App() {
     <div className="app">
       {appearance.layout !== "tabs" && (
         <aside className="ribbon" aria-label="Sections">
-          <div className="ribbon-brand" title="Futures Research"><BrandMark /></div>
+          <div className="ribbon-brand" title="Trading Research"><BrandMark /></div>
           {nav}
         </aside>
       )}
       <div className="main">
       <header className="topbar">
         <div className="title">
-          <span className="brand">Futures<b>Research</b></span>
+          <span className="brand">Trading<b>Research</b></span>
           <span className="crumb">/</span>
           <span className="page">{current.label}</span>
           <span className="page-hint">{current.hint}</span>

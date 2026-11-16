@@ -1,6 +1,6 @@
 # Conventions for future sessions
 
-Futures research platform for a student learning order flow and systematic trading. Correctness and verifiability come before feature count.
+Trading research platform (CME futures and crypto) for a student learning order flow and systematic trading. Correctness and verifiability come before feature count.
 
 ## Non-negotiable rules
 

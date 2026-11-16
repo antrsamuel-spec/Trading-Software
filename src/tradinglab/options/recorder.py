@@ -22,7 +22,7 @@ from typing import Callable
 import pandas as pd
 
 from ..data.errors import DataError
-from ..fileio import write_atomic
+from ..fileio import read_retry, write_atomic
 
 CURRENCIES = ("BTC", "ETH")
 COLUMNS = ["instrument_name", "strike", "option_type", "expiration_timestamp", "contract_size",
@@ -79,7 +79,7 @@ def load_snapshots(root: Path, currency: str) -> pd.DataFrame:
     files = sorted((root / f"currency={currency}").glob("date=*/*.parquet"))
     frames = []
     for p in files:
-        frame = pd.read_parquet(p)
+        frame = read_retry(lambda: pd.read_parquet(p))  # F-059
         frame["hour"] = pd.Timestamp(f"{p.parent.name[5:]}T{p.stem}:00", tz="UTC")
         frames.append(frame)
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=COLUMNS + ["as_of", "spot", "hour"])

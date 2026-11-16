@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .data.errors import InvalidRequest, NotFound
-from .fileio import write_atomic
+from .fileio import read_retry, write_atomic
 from .settings import CONFIG_DIR
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
@@ -33,7 +33,7 @@ def list_saved() -> list[dict]:
     out = []
     for path in sorted(portfolios_dir().glob("*.json")):
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = json.loads(read_retry(lambda: path.read_text(encoding="utf-8")))
             out.append({"slug": path.stem, "name": data["portfolio"]["name"], "legs": len(data["portfolio"]["legs"])})
         except (OSError, ValueError, KeyError):
             out.append({"slug": path.stem, "name": f"{path.stem} (unreadable file)", "legs": 0})
@@ -44,7 +44,7 @@ def load(slug: str) -> dict:
     path = _path(slug)
     if not path.exists():
         raise NotFound(f"No saved portfolio '{slug}'.")
-    return json.loads(path.read_text(encoding="utf-8"))["portfolio"]
+    return json.loads(read_retry(lambda: path.read_text(encoding="utf-8")))["portfolio"]
 
 
 def save(portfolio: dict, slug: str | None = None) -> str:

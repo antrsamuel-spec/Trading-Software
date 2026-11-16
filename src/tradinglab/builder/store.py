@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..data.errors import InvalidRequest, NotFound
-from ..fileio import write_atomic
+from ..fileio import read_retry, write_atomic
 from ..settings import CONFIG_DIR
 from .spec import validate
 
@@ -38,7 +38,7 @@ def list_saved() -> list[dict]:
     out = []
     for path in sorted(strategies_dir().glob("*.json")):
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = json.loads(read_retry(lambda: path.read_text(encoding="utf-8")))
             out.append({"slug": path.stem, "name": data["definition"]["name"], "saved_at": data.get("saved_at"),
                         "description": data["definition"].get("description", "")})
         except (OSError, ValueError, KeyError):
@@ -50,7 +50,7 @@ def load(slug: str) -> dict:
     path = _path(slug)
     if not path.exists():
         raise NotFound(f"No saved strategy '{slug}'.")
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(read_retry(lambda: path.read_text(encoding="utf-8")))
     return validate(data["definition"])
 
 
