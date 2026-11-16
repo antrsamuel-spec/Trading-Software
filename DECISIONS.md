@@ -92,3 +92,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-086 24-hour live footprints, loaded in the background\|D-086]] | 24-hour live footprints, loaded in the background | Owner request | Active |
 | [[D-087 Layout templates and colour customisation\|D-087]] | Layout templates and colour customisation | Owner request | Active |
 | [[D-088 The app is called Trading Research\|D-088]] | The app is called Trading Research | Owner request | Active |
+| [[D-089 Vercel hosts the interface, the engine stays on the PC\|D-089]] | Vercel hosts the interface, the engine stays on the PC | Owner request | Active |

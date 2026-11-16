@@ -53,6 +53,8 @@ CME's website timed out from here every time.
 - [ ] Holiday rows with a single source: 2026-01-01, 2026-04-03, 2026-06-19, 2026-07-03, 2027-06-18, 2027-11-25, 2027-11-26, 2027-12-24. Compare with [CME holiday hours](https://www.cmegroup.com/trading-hours.html).
 - [ ] Labor Day 2026: did Globex trade Sunday evening to Monday noon? ([[F-011 Yahoo has no bars for the Labor Day 2026 session]])
 
+- [ ] **Vercel tunnel address**: each time `cloudflared` restarts, put the new address in `frontend/vercel.json` and push ([[D-089 Vercel hosts the interface, the engine stays on the PC|D-089]]).
+
 ## Optional, costs money
 
 - [ ] **Databento API key**, for deep CME history and CME footprints. Then run `python scripts/databento_check.py` (free) and `--fetch` (cents).
