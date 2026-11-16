@@ -6,6 +6,16 @@ import { FootprintChart } from "./FootprintChart";
 import { FreshnessBadge } from "./FreshnessBadge";
 
 const LIVE_REFRESH_MS = 30_000;
+const LOADING_REFRESH_MS = 10_000;  // refresh faster while older hours load in the background
+
+/** Live window choices: 5 minutes to 24 hours (D-086). */
+export const LIVE_WINDOWS = [5, 15, 30, 60, 120, 240, 480, 720, 1440];
+
+export function windowLabel(minutes: number): string {
+  if (minutes < 60) return `${minutes} minutes`;
+  const h = minutes / 60;
+  return h === 1 ? "1 hour" : `${h} hours`;
+}
 
 interface Props {
   meta: Meta;
@@ -55,7 +65,8 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible }: Props)
 
   useEffect(() => {
     if (mode !== "live" || !visible || !data) return;
-    const timer = window.setInterval(() => void load(), LIVE_REFRESH_MS);
+    const every = data.history?.loading ? LOADING_REFRESH_MS : LIVE_REFRESH_MS;
+    const timer = window.setInterval(() => void load(), every);
     return () => window.clearInterval(timer);
   }, [mode, visible, data, load]);
 
@@ -72,10 +83,10 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible }: Props)
           </select>
         </label>
         {mode === "live" ? (
-          <label title="The live feed is slow; at most 30 minutes per request">
+          <label title="Up to 24 hours. The newest 30 minutes load at once; older hours load in the background">
             Last
             <select id="fp-minutes" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-              {[5, 10, 15, 30].map((m) => <option key={m} value={m}>{m} minutes</option>)}
+              {LIVE_WINDOWS.map((m) => <option key={m} value={m}>{windowLabel(m)}</option>)}
             </select>
           </label>
         ) : (
@@ -106,10 +117,18 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible }: Props)
         {data && <FreshnessBadge freshness={data.freshness} zone={zone} id="fp-freshness" />}
       </div>
       {error && <div id="fp-message" className="banner" role="alert">{error}</div>}
-      {data && (approximate || data.warnings.length > 0) && (
+      {data?.history?.loading && (
+        <div id="fp-history" className="banner subtle">
+          Loading older trades in the background: {data.history.ready_hours} of {data.history.total_hours} hours ready
+          {data.history.eta_minutes > 0 && ` · about ${Math.max(1, Math.round(data.history.eta_minutes))} min left`}.
+          The chart fills in automatically; Binance's live feed is slow, and each hour is only downloaded once.
+          {data.history.error && ` Last problem: ${data.history.error}`}
+        </div>
+      )}
+      {data && (approximate || data.warnings.some((w) => !w.startsWith("Loading "))) && (
         <div id="fp-warnings" className="banner subtle">
           {approximate && "Bars with a dashed outline come from the free live feed, which merges fills: a few can land in the neighbouring bar. "}
-          {data.warnings.join(" ")}
+          {data.warnings.filter((w) => !w.startsWith("Loading ")).join(" ")}
         </div>
       )}
       {!data && !error && (

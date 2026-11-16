@@ -1,6 +1,6 @@
 // Typed client for the FastAPI backend. Shapes mirror src/tradinglab/api/*.py.
 
-export type Session = "rth" | "eth" | "closed" | "continuous";
+export type Session = "rth" | "eth" | "closed" | "continuous" | "day";
 
 export interface Freshness {
   status: "fresh" | "stale" | "no_data";
@@ -22,6 +22,7 @@ export interface Bar {
   volume: number;
   session: Session;
   provisional: boolean;
+  trade_date?: string;   // daily bars: the trading day they cover
 }
 
 export interface RollRecord {
@@ -138,6 +139,8 @@ export interface FootprintResponse {
   cache: { hours_from_cache: number; hours_from_daily_files: number; hours_from_live: number };
   warnings: string[];
   notes: string[];
+  history?: { total_hours: number; missing_hours: number; ready_hours: number; loading: boolean;
+              eta_minutes: number; error: string | null };
 }
 
 export type FootprintQuery =

@@ -160,4 +160,7 @@ def test_observed_roll_returned_only_when_in_range(tmp_path):
 # ---- lookback options -------------------------------------------------------------
 @pytest.mark.parametrize("interval", list(LOOKBACK_OPTIONS))
 def test_lookback_options_respect_yahoo_limits(interval):
-    assert max(LOOKBACK_OPTIONS[interval]) <= YFinanceAdapter.MAX_AGE[interval].days
+    from tradinglab.data.resample import DERIVED
+    base = DERIVED.get(interval, interval)
+    lead = 2 if interval == "1d" else (1 if interval in DERIVED else 0)  # derived bars need history before the window
+    assert max(LOOKBACK_OPTIONS[interval]) + lead <= YFinanceAdapter.MAX_AGE[base].days

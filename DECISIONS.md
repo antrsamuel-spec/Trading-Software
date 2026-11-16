@@ -88,3 +88,5 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-082 Positioning indicators in the builder, loading only what is needed\|D-082]] | Positioning indicators in the builder, loading only what is needed | A three-year funding study would otherwise download ~1,100 unneeded metrics files | Active |
 | [[D-083 From a signal to a draft strategy\|D-083]] | From a signal to a draft strategy | Keeps the research -> build -> backtest -> robustness path one click per step, without pretending the draft is finished | Active |
 | [[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]] | Interface design: dark, Obsidian layout, Binance accents | Owner request | Active |
+| [[D-085 Longer timeframes built from shorter bars\|D-085]] | Longer timeframes built from shorter bars | Owner request | Active |
+| [[D-086 24-hour live footprints, loaded in the background\|D-086]] | 24-hour live footprints, loaded in the background | Owner request | Active |

@@ -2,7 +2,9 @@
 
 Two ways to choose the window, because Binance's two free sources differ so much
 in speed (F-024):
-  live      the last `minutes` (5 to 30) from the live feed, topped up incrementally
+  live      the last `minutes` (5 minutes to 24 hours) from the live feed, topped up incrementally.
+            Up to 30 new minutes load while you wait; older hours load in the background,
+            newest first, and the chart fills in on each refresh (D-086)
   past day  `date` + `start_hour` + `hours` (up to 24) from the daily files, which
             Binance publishes the next morning (UTC) and which load in seconds
 """
@@ -18,9 +20,9 @@ from ..data.errors import InvalidRequest
 from ..data.schema import interval_delta
 from ..freshness import assess
 from ..orderflow.footprint import build_footprint, row_ticks
-from ..orderflow.trades import MAX_NEW_LIVE_MINUTES, TradeService
+from ..orderflow.trades import HOUR, MAX_LIVE_WINDOW_MINUTES, MAX_NEW_LIVE_MINUTES, TradeService
 
-FOOTPRINT_INTERVALS = ("1m", "5m", "15m", "1h")
+FOOTPRINT_INTERVALS = ("1m", "5m", "15m", "30m", "1h", "2h", "4h")
 MAX_ROWS_PER_BAR = 400
 
 
@@ -29,7 +31,7 @@ def build_footprint_router() -> APIRouter:
 
     @router.get("/api/footprint")
     def footprint(request: Request, symbol: str = "BTC", interval: str = "5m",
-                  minutes: int = Query(default=30, ge=5, le=MAX_NEW_LIVE_MINUTES),
+                  minutes: int = Query(default=30, ge=5, le=MAX_LIVE_WINDOW_MINUTES),
                   day: date | None = Query(default=None, alias="date"),
                   start_hour: int = Query(default=0, ge=0, le=23),
                   hours: int = Query(default=24, ge=1, le=24),
@@ -49,9 +51,6 @@ def build_footprint_router() -> APIRouter:
             mode = "live"
             end = now
             start = pd.Timestamp(now - timedelta(minutes=minutes)).floor(delta).to_pydatetime()
-            # Flooring to the bar can add up to one bar; stay inside the live limit.
-            if (end - start) > timedelta(minutes=MAX_NEW_LIVE_MINUTES):
-                start = pd.Timestamp(now - timedelta(minutes=minutes)).ceil(delta).to_pydatetime()
         else:
             mode = "past day"
             start = datetime(day.year, day.month, day.day, start_hour, tzinfo=timezone.utc)
@@ -60,9 +59,21 @@ def build_footprint_router() -> APIRouter:
             if start >= now:
                 raise InvalidRequest("That day is in the future.")
 
-        result = trades_service.get_trades(spec, start, end)
+        result = trades_service.get_trades(spec, start, end, defer=(mode == "live"))
+        if result.missing_hours:
+            trades_service.history.schedule(spec, result.missing_hours)
         approx = pd.Timestamp(result.approximate_from) if result.approximate_from else None
         bars = build_footprint(result.trades, spec, interval, size, pd.Timestamp(result.covered_until), approx)
+        if result.missing_hours:
+            # Never show a bar that overlaps an hour still being loaded: it would look complete but is not.
+            gaps = [(pd.Timestamp(h), pd.Timestamp(h + HOUR)) for h in result.missing_hours]
+            bars = [b for b in bars if not any(b.time < hi and b.time + delta > lo for lo, hi in gaps)]
+        total_hours = max(1, int(((pd.Timestamp(end) - pd.Timestamp(start).floor("h")) / pd.Timedelta(hours=1)) + 0.999))
+        loading = trades_service.history.pending(spec.symbol) if result.missing_hours else 0
+        history = {"total_hours": total_hours, "missing_hours": len(result.missing_hours),
+                   "ready_hours": total_hours - len(result.missing_hours), "loading": bool(result.missing_hours),
+                   "eta_minutes": trades_service.history.eta_minutes(spec.symbol) if loading else 0,
+                   "error": trades_service.history.last_error.get(spec.symbol)}
         widest = max((len(b.levels) for b in bars), default=0)
         if widest > MAX_ROWS_PER_BAR:
             raise InvalidRequest(f"A bar would need {widest} price rows; use a larger row size "
@@ -82,7 +93,11 @@ def build_footprint_router() -> APIRouter:
             "cache": {"hours_from_cache": result.hours_from_cache,
                       "hours_from_daily_files": result.hours_from_daily_files,
                       "hours_from_live": result.hours_from_live},
-            "warnings": result.warnings,
+            "warnings": result.warnings + ([
+                f"Loading {len(result.missing_hours)} older hour(s) of trades in the background (Binance's live feed is slow); "
+                "the chart fills in on each refresh. Cumulative delta counts only the hours loaded so far."]
+                if result.missing_hours else []),
+            "history": history,
             "notes": [
                 "Ask = bought by aggressive buyers; Bid = sold by aggressive sellers; Delta = Ask - Bid.",
                 "Cumulative delta restarts at each trading day (UTC midnight for crypto).",

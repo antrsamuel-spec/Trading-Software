@@ -54,13 +54,18 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
 mimetypes.add_type("text/css", ".css")
 
-DEFAULT_LOOKBACK_DAYS = {"1m": 5, "5m": 20, "15m": 45, "1h": 180}
+DEFAULT_LOOKBACK_DAYS = {"1m": 5, "5m": 20, "15m": 45, "30m": 45, "1h": 180, "2h": 365, "4h": 365, "1d": 720}
 # Offered in the UI. Yahoo's limits cap each list (D-011).
 LOOKBACK_OPTIONS = {
     "1m": [1, 2, 5, 10, 20, 29],
     "5m": [2, 5, 10, 20, 40, 59],
     "15m": [5, 10, 20, 45, 59],
+    # Built from shorter bars, which need a little history before the window: stay inside Yahoo's limits.
+    "30m": [5, 10, 20, 45, 58],
     "1h": [30, 90, 180, 365, 729],
+    "2h": [30, 90, 180, 365, 720],
+    "4h": [90, 180, 365, 720],
+    "1d": [180, 365, 720],
 }
 
 
@@ -90,16 +95,24 @@ def describe_symbol(c) -> dict:
             "has_positioning_data": c.positioning_source is not None}
 
 
-def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False) -> list[dict]:
+def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False, interval: str = "") -> list[dict]:
     if bars is None or bars.empty:
         return []
-    sessions = classify_bars(bars.index, spec.session)["session"].to_numpy()
+    classified = classify_bars(bars.index, spec.session)
     seconds = bars.index.asi8 // 1_000_000_000
+    if interval == "1d":
+        # A daily bar is a whole trading day: label it by its trade date, never "overnight" (D-085).
+        days = [d.strftime("%Y-%m-%d") if pd.notna(d) else None for d in classified["trading_day"]]
+        sessions = ["day"] * len(bars)
+    else:
+        days = [None] * len(bars)
+        sessions = classified["session"].to_numpy()
     return [
         {"time": int(t), "open": float(o), "high": float(h), "low": float(l),
-         "close": float(c), "volume": float(v), "session": str(s), "provisional": provisional}
-        for t, o, h, l, c, v, s in zip(
-            seconds, bars["open"], bars["high"], bars["low"], bars["close"], bars["volume"], sessions
+         "close": float(c), "volume": float(v), "session": str(s), "provisional": provisional,
+         **({"trade_date": d} if d else {})}
+        for t, o, h, l, c, v, s, d in zip(
+            seconds, bars["open"], bars["high"], bars["low"], bars["close"], bars["volume"], sessions, days
         )
     ]
 
@@ -183,7 +196,8 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
             "back_adjusted": result.back_adjusted,
             "rolls": [record.to_dict() for record in result.rolls],
             "observed_rolls": [roll.to_dict() for roll in result.observed_rolls],
-            "bars": _bars_payload(result.bars, spec) + _bars_payload(result.provisional, spec, provisional=True),
+            "bars": _bars_payload(result.bars, spec, interval=interval)
+                    + _bars_payload(result.provisional, spec, provisional=True, interval=interval),
             "freshness": assess(result.as_of, svc.clock(), spec.session).to_dict(),
             "quality": gap_report(result.bars, interval, spec.session).to_dict(),
             "cache": result.stats.to_dict(),

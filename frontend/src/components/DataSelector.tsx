@@ -8,6 +8,11 @@ const SOURCE_LABELS: Record<string, string> = {
   binance: "Binance perpetual (free)",
 };
 
+/** "1d" is shown as "1D", as on most charting platforms. */
+export function intervalLabel(interval: string): string {
+  return interval === "1d" ? "1D" : interval;
+}
+
 export function sourceLabel(name: string): string {
   return SOURCE_LABELS[name] ?? name;
 }
@@ -34,9 +39,11 @@ interface Props {
   symbolAndIntervalOnly?: boolean; // footprint mode has its own window controls
   orderflow?: boolean;              // order-flow strategies: BTC/ETH, whole past days
   positioning?: boolean;            // positioning data: BTC/ETH (Phase 9)
+  exclude?: string[];               // intervals not offered here (footprints: no 1d)
 }
 
-export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false, symbolAndIntervalOnly = false, orderflow = false, positioning = false }: Props) {
+export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false, symbolAndIntervalOnly = false, orderflow = false, positioning = false, exclude = [] }: Props) {
+  const intervals = meta.intervals.filter((i) => !exclude.includes(i));
   const symbols = meta.symbols.filter((s) => (!orderflow || s.has_trade_data) && (!positioning || s.has_positioning_data));
   const dayOptions = orderflow ? ORDERFLOW_DAYS : (meta.lookback_options[value.interval] ?? []);
   const id = (name: string) => (idPrefix ? `${idPrefix}-${name}` : name);
@@ -64,14 +71,14 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
       </label>
       {timeframeButtons ? (
         <div className="timeframes" id={id("timeframes")} role="group" aria-label="Timeframe">
-          {meta.intervals.map((interval) => (
+          {intervals.map((interval) => (
             <button
               key={interval}
               type="button"
               aria-pressed={interval === value.interval}
               onClick={() => setInterval_(interval)}
             >
-              {interval}
+              {intervalLabel(interval)}
             </button>
           ))}
         </div>
@@ -79,9 +86,9 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
         <label>
           Interval
           <select id={id("interval")} value={value.interval} onChange={(e) => setInterval_(e.target.value)}>
-            {meta.intervals.map((interval) => (
+            {intervals.map((interval) => (
               <option key={interval} value={interval}>
-                {interval}
+                {intervalLabel(interval)}
               </option>
             ))}
           </select>

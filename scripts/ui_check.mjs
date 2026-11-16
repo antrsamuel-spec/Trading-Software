@@ -98,6 +98,18 @@ try {
     return { plain, shaded };
   })()`);
   check("session shading is painted", shading.plain > 50 && shading.shaded > 50, JSON.stringify(shading));
+
+  // Longer timeframes (D-085): every button present, 4h and 1D load.
+  check("timeframes 1m to 1D offered", (await js(`[...document.querySelectorAll("#timeframes button")].map(b => b.textContent).join(",")`)) === "1m,5m,15m,30m,1h,2h,4h,1D",
+    await js(`[...document.querySelectorAll("#timeframes button")].map(b => b.textContent).join(",")`));
+  for (const tf of ["4h", "1D"]) {
+    await clickTimeframe(tf);
+    const label = tf === "1D" ? "ES 1d" : `ES ${tf}`;
+    const ok = await until(`(document.getElementById("readout")?.textContent || "").startsWith(${JSON.stringify(label)})`, 120000);
+    check(`ES ${tf} chart loads`, ok, await text("readout"));
+  }
+  await clickTimeframe("5m");
+  await until(`(document.getElementById("readout")?.textContent || "").startsWith("ES 5m")`, 60000);
   await snap("01-chart-es-5m");
   
   const a = await hover(500, 350), b = await hover(900, 350);
@@ -535,6 +547,16 @@ try {
     live && (await text("readout")).includes("approximate") && (await text("fp-freshness")).startsWith("FRESH"),
     `${await text("fp-freshness")} | ${(await text("readout")).slice(0, 120)}`);
   await snap("09-footprint-chart-live");
+  // 24-hour live window (D-086): shows what is ready at once, loads older hours in the background.
+  await setValue("fp-minutes", "1440");
+  await clickTimeframe("1h");
+  await click("fp-load");
+  const day = await until(`(document.getElementById("readout")?.textContent || "").includes("footprint") && !document.getElementById("fp-load").disabled`, 240000);
+  const historyText = await text("fp-history");
+  check("24-hour live footprint loads at once and reports background loading",
+    day && (historyText.includes("hours ready") || (await text("fp-info")).length > 0),
+    historyText.slice(0, 160) || (await text("fp-info")));
+  await snap("09b-footprint-24h");
   await setValue("chart-type", "candles");
 
   // ---- Phase 4: gamma levels (estimates) -----------------------------------------------
