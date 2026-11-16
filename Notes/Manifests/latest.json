@@ -465,9 +465,9 @@
   "sha256": "822937facaefeb2b9e77e3df6ce266f78c67aad2542c043d34fdbf778e877cfd"
  },
  "Notes/Decisions/D-089 Vercel hosts the interface, the engine stays on the PC.md": {
-  "bytes": 1211,
+  "bytes": 1344,
   "lines": 20,
-  "sha256": "b32f41b132a7b527c9131431dfdb70309af3c8ba3ae1c4f709981ffc90a3ea21"
+  "sha256": "8460e89e81dfd9628489f3637735ba8e0676d9b40c2b0dac33480d17667e9acf"
  },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
@@ -775,9 +775,9 @@
   "sha256": "85eb63a800611dce7f87f41c34ee157b618e43dda6991c12b1083d4c87d0d3ed"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 4164,
-  "lines": 60,
-  "sha256": "d9265cd1600a104cc9e4a282bc9f14ebb5adb898b4be11e091ca453518890fbd"
+  "bytes": 3968,
+  "lines": 59,
+  "sha256": "80da904c8dc615f264d50f0f6bb757159951c22102d18fe52eef28b58cd95eb0"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -1680,9 +1680,9 @@
   "sha256": "4c47beea8123dc80b6c8912767981294723faaf476c52e0a57f299c444a4c022"
  },
  "frontend/vercel.json": {
-  "bytes": 165,
+  "bytes": 143,
   "lines": 8,
-  "sha256": "0b8611d76f08ab852763b478c1a91c4ff639510ac38d7ff6e466615513f52ca3"
+  "sha256": "9486826fcaa717f1233ab3265e499cebc29c1127ab76fbc2416d95e7b8087a9e"
  },
  "frontend/vite.config.ts": {
   "bytes": 352,
