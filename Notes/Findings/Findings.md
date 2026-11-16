@@ -63,3 +63,5 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-053 Today's positioning arrived only the next morning\|F-053]] | data | Today's positioning arrived only the next morning |
 | [[F-054 Two requests writing the same file could crash on Windows\|F-054]] | reliability | Two requests writing the same file could crash on Windows |
 | [[F-055 Chart colours were scattered through the code\|F-055]] | ui | Chart colours were scattered through the code |
+| [[F-056 One missing bar crashed the chart request\|F-056]] | data quality | One missing bar crashed the chart request |
+| [[F-057 A bar ending at the CME reopening looked unfinished\|F-057]] | timeframes | A bar ending at the CME reopening looked unfinished |

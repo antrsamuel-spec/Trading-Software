@@ -104,12 +104,18 @@ export function ChartTab({ meta, zone, visible }: Props) {
       <div className="toolbar">
         <label title="Footprint candles need every individual trade (BTC and ETH)">
           Chart
-          <select id="chart-type" value={chartType} onChange={(e) => setChartType(e.target.value as "candles" | "footprint")}>
+          <select id="chart-type" value={chartType} onChange={(e) => {
+            const next = e.target.value as "candles" | "footprint";
+            setChartType(next);
+            // Footprints need intraday bars: a daily selection moves to 4h.
+            if (next === "footprint" && selection.interval === "1d") setSelection({ ...selection, interval: "4h" });
+          }}>
             <option value="candles">Candles</option>
             <option value="footprint">Footprint</option>
           </select>
         </label>
         <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="" timeframeButtons
+          exclude={chartType === "footprint" ? ["1d"] : []}
           symbolAndIntervalOnly={chartType === "footprint"} />
         {chartType === "candles" && (
           <label title="Estimated options gamma levels (BTC and ETH, from Deribit)">

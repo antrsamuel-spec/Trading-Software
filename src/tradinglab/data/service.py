@@ -13,6 +13,7 @@ from .cache import BarCache, CacheStats, utc_now
 from .continuous import RollRecord, back_adjust
 from .errors import NoDataAvailable, UnknownSource
 from .rolls import front_month_segments
+from .resample import DERIVED, aggregate, split_complete
 from .schema import COLUMNS, interval_delta
 
 # Bars requested from before a contract's front-month period, to find the
@@ -113,8 +114,35 @@ class MarketDataService:
             return cached.bars, [], list(cached.warnings), cached.stats
         return self._build_continuous(adapter, spec, interval, start, end)
 
+    def _get_derived(self, symbol: str, interval: str, source: str, start: datetime, end: datetime,
+                     include_provisional: bool) -> BarsResult:
+        """30m/2h/4h/1d from shorter bars (D-085). Completed bars only, plus a display-only forming bar."""
+        spec = get_contract(self.contracts, symbol)
+        base_interval = DERIVED[interval]
+        lead = timedelta(days=2) if interval == "1d" else interval_delta(interval).to_pytimedelta()
+        base = self.get_bars(symbol, base_interval, source, start - lead, end, include_provisional)
+        derived = aggregate(base.bars, interval, spec.session)
+        # The first bar is partial if the base data starts inside it; drop it.
+        if len(derived) and derived.index[0] < base.bars.index[0]:
+            derived = derived.iloc[1:]
+        complete, forming = split_complete(derived, interval, spec.session, base.as_of)
+        complete = complete[complete.index + interval_delta(interval) > pd.Timestamp(start)]  # bars overlapping the window
+        provisional = None
+        if include_provisional:
+            pieces = [p for p in (forming, base.provisional) if p is not None and len(p)]
+            if pieces:
+                after = complete.index[-1] + interval_delta(interval) if len(complete) else pd.Timestamp(start)
+                tail = pd.concat([base.bars[base.bars.index >= after]] + ([base.provisional] if base.provisional is not None else []))
+                provisional = aggregate(tail.sort_index(), interval, spec.session)
+        if complete.empty and (provisional is None or provisional.empty):
+            raise NoDataAvailable(f"Not enough {base_interval} bars to build any {interval} bar for {symbol} in this window.")
+        return BarsResult(symbol, interval, source, complete, base.as_of, base.continuity, base.back_adjusted,
+                          base.rolls, base.stats, base.warnings, provisional, base.observed_rolls)
+
     def get_bars(self, symbol: str, interval: str, source: str, start: datetime, end: datetime,
                  include_provisional: bool = False) -> BarsResult:
+        if interval in DERIVED:
+            return self._get_derived(symbol, interval, source, start, end, include_provisional)
         spec = get_contract(self.contracts, symbol)
         delta = interval_delta(interval)
         adapter = self._adapter(source, spec)

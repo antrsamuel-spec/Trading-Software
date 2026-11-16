@@ -28,7 +28,10 @@ import io
 import json
 import logging
 import re
+import threading
+import time
 import zipfile
+from contextlib import contextmanager, nullcontext
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
@@ -44,7 +47,7 @@ from ..fileio import write_atomic
 from ..contracts import ContractSpec
 from ..data.binance_http import DATA_ARCHIVE, FUTURES_API, BytesGetter, JsonGetter, get_bytes, get_json
 from ..data.cache import utc_now
-from ..data.errors import DataLimitExceeded, ProviderError, TradeDataNotConfigured
+from ..data.errors import DataError, DataLimitExceeded, ProviderError, TradeDataNotConfigured
 
 log = logging.getLogger(__name__)
 
@@ -53,6 +56,9 @@ HOUR = timedelta(hours=1)
 FINAL_MARGIN = timedelta(minutes=2)   # an hour is final once fetched this long after it ended
 LIVE_TTL = timedelta(seconds=30)      # the current hour is topped up at most this often
 MAX_NEW_LIVE_MINUTES = 30             # new live-feed minutes per request (a busy hour = 246 calls)
+MAX_LIVE_WINDOW_MINUTES = 24 * 60     # live footprints reach back 24 hours; older hours load in the background
+BACKGROUND_PACE = 0.25                # pause between background requests: ~50 requests/min with network time, under half of Binance's 2,400 weight/min (20 per request)
+BACKGROUND_IDLE = timedelta(minutes=15)  # stop loading when nobody has asked for 15 minutes
 PAGE = 1000
 
 _ARROW_SCHEMA = pa.schema([
@@ -113,6 +119,16 @@ class BinanceTradeAdapter(TradeAdapter):
     def __init__(self, json_getter: JsonGetter = get_json, bytes_getter: BytesGetter = get_bytes):
         self._json = json_getter
         self._bytes = bytes_getter
+        self._local = threading.local()
+
+    @contextmanager
+    def paced(self, seconds: float):
+        """Inside this block, wait `seconds` between live-feed requests (background history loading)."""
+        self._local.pace = seconds
+        try:
+            yield
+        finally:
+            self._local.pace = 0.0
 
     def day_published(self, symbol: str, day: date) -> bool:
         name = f"{symbol}-trades-{day.isoformat()}.zip"
@@ -160,6 +176,9 @@ class BinanceTradeAdapter(TradeAdapter):
             last = page[-1]
             if len(page) < PAGE or int(last["T"]) >= end_ms:
                 break
+            pace = getattr(self._local, "pace", 0.0)
+            if pace:
+                time.sleep(pace)
             page, _ = self._json(url, {"symbol": symbol, "fromId": int(last["a"]) + 1, "limit": PAGE})
         rows = [r for r in rows if start_ms <= int(r["T"]) < end_ms]
         if not rows:
@@ -233,6 +252,81 @@ class TradesResult:
     hours_from_live: int = 0
     warnings: list[str] = field(default_factory=list)
     approximate_from: datetime | None = None  # trades from here on came merged from the live feed
+    missing_hours: list[datetime] = field(default_factory=list)  # left to background loading (defer mode)
+
+
+class HistoryLoader:
+    """Loads missing live-feed hours in the background, newest first, at a gentle pace (D-086).
+
+    The live feed is slow (a busy BTC hour = ~250 requests, F-024) and rate-limited, so a 24-hour
+    window cannot be fetched while the page waits. The footprint shows what is ready and asks for
+    the rest; this thread fills it in and the page picks it up on its next refresh. Hours stay in
+    the hourly cache, so they are only downloaded once.
+    """
+
+    def __init__(self, service: "TradeService", pace: float = BACKGROUND_PACE):
+        self.service, self.pace = service, pace
+        self._lock = threading.Lock()
+        self._pending: dict[str, tuple[ContractSpec, set[datetime]]] = {}
+        self._last_request: dict[str, datetime] = {}
+        self._started: float | None = None   # when the current loading run began (monotonic)
+        self._done = 0                        # hours finished in the current run
+        self.last_error: dict[str, str] = {}
+        self._thread: threading.Thread | None = None
+
+    def schedule(self, spec: ContractSpec, hours: list[datetime]) -> None:
+        with self._lock:
+            entry = self._pending.setdefault(spec.symbol, (spec, set()))
+            entry[1].update(hours)
+            self._last_request[spec.symbol] = self.service.clock()
+            if self._thread is None or not self._thread.is_alive():
+                self._thread = threading.Thread(target=self._run, name="footprint-history", daemon=True)
+                self._thread.start()
+
+    def pending(self, symbol: str) -> int:
+        with self._lock:
+            entry = self._pending.get(symbol)
+            return len(entry[1]) if entry else 0
+
+    def eta_minutes(self, symbol: str) -> float:
+        """From actual throughput (hours finished / time elapsed), so every delay is included."""
+        if self._started is not None and self._done:
+            per_hour = (time.monotonic() - self._started) / self._done
+        else:
+            per_hour = 120.0  # before the first hour finishes: a measured typical BTC hour (D-086)
+        return round(self.pending(symbol) * per_hour / 60, 1)
+
+    def _next(self) -> tuple[ContractSpec, datetime] | None:
+        with self._lock:
+            now = self.service.clock()
+            for symbol, (spec, hours) in list(self._pending.items()):
+                if not hours or now - self._last_request.get(symbol, now) > BACKGROUND_IDLE:
+                    del self._pending[symbol]  # done, or nobody is looking any more
+                    continue
+                hour = max(hours)
+                hours.discard(hour)
+                return spec, hour
+            return None
+
+    def _run(self) -> None:
+        self._started, self._done = time.monotonic(), 0
+        while True:
+            job = self._next()
+            if job is None:
+                self._started = None
+                return
+            spec, hour = job
+            adapter = self.service.adapter_for(spec)
+            try:
+                paced = adapter.paced(self.pace) if hasattr(adapter, "paced") else nullcontext()
+                with paced:
+                    self.service.get_trades(spec, hour, min(hour + HOUR, self.service.clock()), max_new_minutes=None)
+                self._done += 1
+                self.last_error.pop(spec.symbol, None)
+            except DataError as exc:
+                self.last_error[spec.symbol] = str(exc)
+                log.warning("footprint history %s %s: %s", spec.symbol, hour, exc)
+                time.sleep(30)  # back off, then carry on with the other hours
 
 
 class TradeService:
@@ -240,6 +334,7 @@ class TradeService:
         self.adapters = adapters
         self.store = TradeStore(root)
         self.clock = clock
+        self.history = HistoryLoader(self)
 
     def adapter_for(self, spec: ContractSpec) -> TradeAdapter:
         if not spec.trade_source or spec.trade_source not in self.adapters:
@@ -262,7 +357,13 @@ class TradeService:
             return True
         return adapter.day_published(symbol, day)
 
-    def get_trades(self, spec: ContractSpec, start: datetime, end: datetime) -> TradesResult:
+    def get_trades(self, spec: ContractSpec, start: datetime, end: datetime,
+                   max_new_minutes: float | None | str = "default", defer: bool = False) -> TradesResult:
+        """Trades in [start, end). Live-feed downloads are limited to `max_new_minutes` of new data
+        per call (None: no limit). With defer=True, whole hours beyond the limit are not refused but
+        listed in `missing_hours` for background loading (D-086)."""
+        if max_new_minutes == "default":
+            max_new_minutes = MAX_NEW_LIVE_MINUTES  # read at call time (tests and settings can change it)
         adapter = self.adapter_for(spec)
         symbol = spec.binance_symbol or spec.symbol
         now = self.clock()
@@ -317,14 +418,18 @@ class TradeService:
         # was measured at 246 requests and 223 s, so new live spans are capped (F-024).
         plans = []
         new_minutes = 0.0
-        for hour in stale:
+        for hour in sorted(stale, reverse=True):  # newest first: the most recent data matters most
             existing = parts[hour]
             lo, hi = needed_from(hour), min(hour + HOUR, now)
             extend = existing is not None and (existing.covered_from or hour) <= lo
-            if not extend:
-                new_minutes += (hi - lo).total_seconds() / 60
+            cost = 0.0 if extend else (hi - lo).total_seconds() / 60
+            if defer and max_new_minutes is not None and new_minutes + cost > max_new_minutes:
+                if existing is None:
+                    result.missing_hours.append(hour)
+                continue
+            new_minutes += cost
             plans.append((hour, existing, lo, hi, extend))
-        if new_minutes > MAX_NEW_LIVE_MINUTES:
+        if not defer and max_new_minutes is not None and new_minutes > max_new_minutes:
             raise DataLimitExceeded(
                 f"That needs {new_minutes:.0f} minutes of trades from Binance's live feed, which is slow "
                 f"(a busy hour takes several minutes). The limit is {MAX_NEW_LIVE_MINUTES} new minutes per "
@@ -359,6 +464,8 @@ class TradeService:
         for hour in hours:
             p = parts[hour]
             if p is None:
+                if hour in result.missing_hours:
+                    continue  # a known gap being loaded in the background, not "incomplete"
                 covered = min(covered, hour)
             elif not p.final:
                 covered = min(covered, p.fetched_at, hour + HOUR)

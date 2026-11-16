@@ -56,7 +56,7 @@ function volumeBar(bar: Bar): HistogramData<UTCTimestamp> {
   return { time: bar.time as UTCTimestamp, value: bar.volume, color };
 }
 
-const SESSION_NAMES: Record<string, string> = { rth: "RTH", eth: "Overnight", closed: "Closed", continuous: "24/7" };
+const SESSION_NAMES: Record<string, string> = { rth: "RTH", eth: "Overnight", closed: "Closed", continuous: "24/7", day: "Trading day" };
 
 export function PriceChart({ payload, symbol, zone, keepView, levels }: Props) {
   const lines = useRef<IPriceLine[]>([]);
@@ -164,7 +164,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels }: Props) {
             <b>
               {payload.symbol} {payload.interval}
             </b>
-            <b>{formatFull(bar.time, zone)}</b>
+            <b>{bar.trade_date ? `Trade date ${bar.trade_date}` : formatFull(bar.time, zone)}</b>
             <b className={direction}>O {bar.open.toFixed(digits)}</b>
             <b className={direction}>H {bar.high.toFixed(digits)}</b>
             <b className={direction}>L {bar.low.toFixed(digits)}</b>

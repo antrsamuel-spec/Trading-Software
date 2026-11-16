@@ -40,6 +40,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `backtest/evaluation.py` | Train/test split, sweep, walk-forward |
 | `backtest/config.py`, `backtest/report.py` | Cost settings (per-contract or %); JSON and CSV output |
 | `data/binance_http.py` | Free Binance requests, rate limits, clear errors |
+| `data/resample.py` | 30m/2h/4h/1D bars built from shorter bars (D-085) |
 | `data/adapters/base.py`, `yfinance_adapter.py`, `databento_adapter.py` | Provider interface; Yahoo; Databento |
 | `data/adapters/binance_adapter.py` | Crypto bars (BTC, ETH) |
 | `orderflow/trades.py` | Trade-data interface, Binance source, hourly cache |
@@ -86,7 +87,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/components/DataSelector.tsx`, `Forms.tsx`, `StrategyForm.tsx`, `FreshnessBadge.tsx`, `MetricsGrid.tsx`, `SeriesChart.tsx` | Shared controls, numbered steps, risk and fee forms, charts |
 | `src/*.test.ts` | Frontend unit tests (logic, order flow, robustness, builder, portfolio) |
 
-## Tests: `tests/` (524 tests)
+## Tests: `tests/` (545 tests)
 
 | File | Covers |
 |---|---|
@@ -108,6 +109,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `test_portfolio.py` | Portfolio maths by hand; API; drawdown on every bar |
 | `test_altdata.py` | Positioning sources, caching, alignment edge cases |
 | `test_signal.py` | Signal lab statistics by hand; positive and negative controls |
+| `test_timeframes.py` | Longer timeframes; 24-hour footprints with background loading |
 | `test_integration.py` | Same setup, same result in every tab and the command line (audit) |
 
 ## Scripts: `scripts/`
@@ -121,7 +123,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `run_backtest.py` | Full backtest from the command line; same code as the app, any strategy | Network |
 | `verify_alt_data.py` | Positioning data: files vs live, timing, leaks | Network |
 | `system_check.py` | End-to-end check of a running app with real data (every feature, cross-tab agreement) | Running app, network |
-| `ui_check.mjs` | 77 browser checks in headless Edge | Running app |
+| `ui_check.mjs` | 81 browser checks in headless Edge | Running app |
 | `smoke_live.py`, `verify_against_provider.py` | Live Yahoo checks | Network |
 | `find_yahoo_rolls.py` | Finds Yahoo's own rolls | Network |
 | `databento_check.py` | First real Databento test | API key |
