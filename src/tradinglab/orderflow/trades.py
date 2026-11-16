@@ -43,7 +43,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from ..fileio import write_atomic
+from ..fileio import read_retry, write_atomic
 from ..contracts import ContractSpec
 from ..data.binance_http import DATA_ARCHIVE, FUTURES_API, BytesGetter, JsonGetter, get_bytes, get_json
 from ..data.cache import utc_now
@@ -215,7 +215,7 @@ class TradeStore:
         if not path.exists():
             return None
         try:
-            table = pq.read_table(path)
+            table = read_retry(lambda: pq.read_table(path))  # F-059
             meta = json.loads(table.schema.metadata[b"tradinglab"].decode())
             frame = table.cast(_ARROW_SCHEMA).to_pandas()
         except (OSError, KeyError, TypeError, ValueError, pa.ArrowException) as exc:

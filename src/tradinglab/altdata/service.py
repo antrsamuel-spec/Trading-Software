@@ -25,7 +25,7 @@ from ..contracts import ContractSpec
 from ..data.errors import DataLimitExceeded, InvalidRequest
 from ..data.schema import interval_delta
 from ..data.cache import utc_now
-from ..fileio import write_atomic
+from ..fileio import read_retry, write_atomic
 from .sources import DVOL_START, LIVE_METRICS_DAYS, METRICS_START, BinancePositioning, DeribitVolatility
 
 MAX_AGE = {"metrics": pd.Timedelta(minutes=30), "funding": pd.Timedelta(hours=9), "dvol": pd.Timedelta(hours=3)}
@@ -67,7 +67,7 @@ class AltDataService:
 
     def _cached(self, path: Path, fetch: Callable[[], pd.DataFrame | None], final: bool) -> pd.DataFrame | None:
         if path.exists():
-            return pd.read_parquet(path)
+            return read_retry(lambda: pd.read_parquet(path))  # F-059
         frame = fetch()
         if frame is not None and final:
             write_atomic(path, lambda temporary: frame.to_parquet(temporary))  # F-054

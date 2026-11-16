@@ -13,7 +13,9 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from typing import Callable
+from typing import Callable, TypeVar
+
+T = TypeVar("T")
 
 _GUARD = threading.Lock()
 _LOCKS: dict[str, threading.Lock] = {}
@@ -41,6 +43,22 @@ def replace(temporary: Path, path: Path, retries: int = RETRIES, pause: float = 
             if attempt + 1 == retries:
                 raise
             time.sleep(pause)
+
+
+def read_retry(read: Callable[[], T], retries: int = RETRIES, pause: float = PAUSE) -> T:
+    """Run a file read, retrying briefly if Windows reports the file busy (F-059).
+
+    Opening a file at the instant another thread swaps a new version into place can fail
+    with a sharing violation ("being used by another process"); a moment later it succeeds.
+    """
+    for attempt in range(retries):
+        try:
+            return read()
+        except PermissionError:
+            if attempt + 1 == retries:
+                raise
+            time.sleep(pause)
+    raise AssertionError("unreachable")
 
 
 def write_atomic(path: Path, write: Callable[[Path], None]) -> None:

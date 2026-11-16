@@ -1,4 +1,4 @@
-# Futures Trading Research Platform
+# Trading Research Platform
 
 Charting, backtesting and order-flow footprints for CME equity index futures and crypto perpetuals (BTC, ETH): a Python backend and a React + TypeScript web interface.
 Research and education only. Nothing here is trading advice, and the example strategies make no claim of profitability.
