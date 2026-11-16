@@ -41,6 +41,7 @@ Start here. Every note is reachable from this page.
 | 2026-11-11 S11 | [[2026-11-11 S11 Phase 9 build]] | [[PE-S11 Session 11 story]] |
 | 2026-11-15 S12 | [[2026-11-15 S12 Interface design]] | [[PE-S12 Session 12 story]] |
 | 2026-11-15 S13 | [[2026-11-15 S13 Timeframes and 24-hour footprints]] | [[PE-S13 Session 13 story]] |
+| 2026-11-16 S14 | [[2026-11-16 S14 Layouts and colours]] | [[PE-S14 Session 14 story]] |
 
 ## Knowledge
 
@@ -65,7 +66,7 @@ Every change has an ID from its UTC time, such as `CL-20261110T090000Z`.
 
 ## Verification
 
-[[2026-11-09 Phase 1 Verification]] · [[2026-11-09 S2 Verification]] · [[2026-11-10 S3 Verification]] · [[2026-11-10 S4 Verification]] · [[2026-11-10 S5 Verification]] · [[2026-11-10 S6 Verification]] · [[2026-11-11 S7 Verification]] · [[2026-11-11 S8 Verification]] · [[2026-11-11 S9 Verification]] · [[2026-11-11 Full Project Audit]] · [[2026-11-11 S11 Verification]] · [[2026-11-15 S12 Verification]] · [[2026-11-15 S13 Verification]]
+[[2026-11-09 Phase 1 Verification]] · [[2026-11-09 S2 Verification]] · [[2026-11-10 S3 Verification]] · [[2026-11-10 S4 Verification]] · [[2026-11-10 S5 Verification]] · [[2026-11-10 S6 Verification]] · [[2026-11-11 S7 Verification]] · [[2026-11-11 S8 Verification]] · [[2026-11-11 S9 Verification]] · [[2026-11-11 Full Project Audit]] · [[2026-11-11 S11 Verification]] · [[2026-11-15 S12 Verification]] · [[2026-11-15 S13 Verification]] · [[2026-11-16 S14 Verification]]
 
 ## Project documents
 

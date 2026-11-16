@@ -14,7 +14,7 @@ import type { FootprintBar, FootprintResponse, SymbolInfo } from "../api";
 import { FootprintSeries, type FootprintPoint } from "../chart/footprintSeries";
 import { compact } from "../footprintGrid";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
-import { chartLayout, crosshairColors, palette, rgba } from "../theme";
+import { chartLayout, crosshairColors, palette, rgba, useThemeVersion } from "../theme";
 
 interface Props {
   data: FootprintResponse | null;
@@ -38,6 +38,7 @@ export function FootprintChart({ data, symbol, zone }: Props) {
   // stuck at the first render's row size (no data yet) and never match a row.
   const rowSizeRef = useRef(0);
   const [hover, setHover] = useState<Hover | null>(null);
+  const themeVersion = useThemeVersion();
   zoneRef.current = zone;
   rowSizeRef.current = data?.row_size ?? 0;
 
@@ -45,8 +46,8 @@ export function FootprintChart({ data, symbol, zone }: Props) {
     if (!container.current) return;
     const chart = createChart(container.current, {
       autoSize: true,
-      ...chartLayout,
-      crosshair: { mode: CrosshairMode.Normal, ...crosshairColors },
+      ...chartLayout(),
+      crosshair: { mode: CrosshairMode.Normal, ...crosshairColors() },
       timeScale: {
         borderColor: palette.border, timeVisible: true, secondsVisible: false, barSpacing: 90, minBarSpacing: 8,
         tickMarkFormatter: (time: Time, type: number) => formatTick(time as number, type, zoneRef.current),
@@ -106,6 +107,18 @@ export function FootprintChart({ data, symbol, zone }: Props) {
     if (bars.length) chartRef.current?.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 12), to: bars.length });
     setHover(null);
   }, [data, symbol]);
+
+  // Theme changed (D-087): re-apply colours; the footprint cells read the palette when drawn.
+  useEffect(() => {
+    const s = series.current;
+    if (!s || !chartRef.current) return;
+    chartRef.current.applyOptions({ ...chartLayout(), crosshair: crosshairColors(), timeScale: { borderColor: palette.border } });
+    s.fp.applyOptions({ color: palette.accent, priceLineColor: palette.accent });
+    s.cum.applyOptions({ color: palette.orange });
+    const bars = data?.bars ?? [];
+    s.delta.setData(bars.map((b) => ({ time: b.time as UTCTimestamp, value: b.delta, color: b.delta >= 0 ? rgba(palette.up, 0.7) : rgba(palette.down, 0.7) })));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [themeVersion]);
 
   const bar = hover?.bar ?? data?.bars[data.bars.length - 1] ?? null;
   const level = hover?.rowPrice != null ? bar?.levels.find((l) => l.price === hover.rowPrice) : undefined;

@@ -6,6 +6,7 @@ import { DataSelector } from "./DataSelector";
 import { FootprintPanel } from "./FootprintPanel";
 import { GammaPanel, gammaLines } from "./GammaPanel";
 import { FreshnessBadge } from "./FreshnessBadge";
+import { useThemeVersion } from "../theme";
 import { PriceChart } from "./PriceChart";
 
 const FRESHNESS_POLL_MS = 30_000;
@@ -32,6 +33,7 @@ export function ChartTab({ meta, zone, visible }: Props) {
   const [unreachable, setUnreachable] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showGamma, setShowGamma] = useState(false);
+  const themeVersion = useThemeVersion();
   const [gamma, setGamma] = useState<GammaResponse | null>(null);
   const requestId = useRef(0);
   const signature = useRef<string | null>(null);
@@ -94,7 +96,7 @@ export function ChartTab({ meta, zone, visible }: Props) {
 
   const levels = useMemo(
     () => (showGamma && gamma && gamma.symbol === selection.symbol ? gammaLines(gamma) : []),
-    [showGamma, gamma, selection.symbol],
+    [showGamma, gamma, selection.symbol, themeVersion],
   );
   const stale = freshness?.status === "stale";
   const quality = payload?.quality;

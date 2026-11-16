@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 
 import type { Point } from "../api";
 import { formatFull, formatTick, type Zone } from "../format";
-import { chartLayout, crosshairColors, palette, rgba } from "../theme";
+import { chartLayout, crosshairColors, palette, rgba, useThemeVersion } from "../theme";
 
 interface Props {
   id: string;
@@ -19,30 +19,30 @@ export function SeriesChart({ id, title, points, color, zone, invert = false }: 
   const container = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<"Area"> | null>(null);
+  const themeVersion = useThemeVersion();
 
   useEffect(() => {
     if (!container.current) return;
-    const chart = createChart(container.current, {
-      autoSize: true,
-      ...chartLayout,
-      crosshair: crosshairColors,
-      timeScale: { borderColor: palette.border, timeVisible: true },
-    });
-    seriesRef.current = chart.addSeries(AreaSeries, {
-      lineColor: color,
-      topColor: invert ? "rgba(0,0,0,0)" : rgba(color, 0.22),
-      bottomColor: invert ? rgba(color, 0.22) : "rgba(0,0,0,0)",
-      invertFilledArea: invert,
-      lineWidth: 2,
-      priceLineVisible: false,
-    });
+    const chart = createChart(container.current, { autoSize: true, timeScale: { timeVisible: true } });
+    seriesRef.current = chart.addSeries(AreaSeries, { lineWidth: 2, priceLineVisible: false });
     chartRef.current = chart;
     return () => {
       chartRef.current = null;
       seriesRef.current = null;
       chart.remove();
     };
-  }, [color, invert]);
+  }, []);
+
+  // Colours: on first render, when the colour prop changes, and when the theme changes (D-087).
+  useEffect(() => {
+    chartRef.current?.applyOptions({ ...chartLayout(), crosshair: crosshairColors(), timeScale: { borderColor: palette.border } });
+    seriesRef.current?.applyOptions({
+      lineColor: color,
+      topColor: invert ? "rgba(0,0,0,0)" : rgba(color, 0.22),
+      bottomColor: invert ? rgba(color, 0.22) : "rgba(0,0,0,0)",
+      invertFilledArea: invert,
+    });
+  }, [color, invert, themeVersion]);
 
   useEffect(() => {
     chartRef.current?.applyOptions({

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { AppearanceTab } from "./components/AppearanceTab";
+
 import { ApiError, api, type Meta, type StrategiesResponse } from "./api";
 import { BacktestTab } from "./components/BacktestTab";
 import { BuilderTab } from "./components/BuilderTab";
@@ -12,8 +14,9 @@ import { BrandMark, ICONS } from "./components/Icons";
 import { RobustnessTab } from "./components/RobustnessTab";
 import { ZONES, type Zone } from "./format";
 import type { RobustnessSeed, Setup } from "./setup";
+import { applyAppearance, loadAppearance, ThemeVersionContext, themeVersion, type Appearance } from "./theme";
 
-type Tab = "chart" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio";
+type Tab = "chart" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "appearance";
 
 const TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "chart", label: "Chart", hint: "Candles, footprints and gamma levels" },
@@ -23,10 +26,19 @@ const TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "optimize", label: "Optimize", hint: "Compare settings, in-sample and unseen" },
   { id: "robustness", label: "Robustness", hint: "Skill, luck or fragile?" },
   { id: "portfolio", label: "Portfolio", hint: "Strategies together" },
+  { id: "appearance", label: "Appearance", hint: "Layout and colours" },
 ];
 
 export function App() {
   const [meta, setMeta] = useState<Meta | null>(null);
+  // Appearance (D-087): applied before the first paint in main.tsx; changes re-render everything.
+  const [appearance, setAppearance] = useState<Appearance>(loadAppearance);
+  const [version, setVersion] = useState(themeVersion);
+  const changeAppearance = (next: Appearance) => {
+    applyAppearance(next);
+    setAppearance(next);
+    setVersion(themeVersion());
+  };
   const [strategies, setStrategies] = useState<StrategiesResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("chart");
@@ -53,28 +65,36 @@ export function App() {
   }, []);
 
   const current = TABS.find((x) => x.id === tab)!;
+  const nav = (
+    <nav className="tabs" role="tablist" aria-orientation={appearance.layout === "tabs" ? "horizontal" : "vertical"}>
+      {TABS.map((t) => (
+        <button
+          key={t.id}
+          id={`tab-${t.id}`}
+          type="button"
+          role="tab"
+          className={t.id === "appearance" ? "settings" : undefined}
+          aria-selected={tab === t.id}
+          title={`${t.label}: ${t.hint}`}
+          onClick={() => setTab(t.id)}
+        >
+          {ICONS[t.id]}
+          <span>{t.label}</span>
+          <span className="tab-hint">{t.hint}</span>
+        </button>
+      ))}
+    </nav>
+  );
 
   return (
+    <ThemeVersionContext.Provider value={version}>
     <div className="app">
-      <aside className="ribbon" aria-label="Sections">
-        <div className="ribbon-brand" title="Futures Research"><BrandMark /></div>
-        <nav className="tabs" role="tablist" aria-orientation="vertical">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              id={`tab-${t.id}`}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.id}
-              title={`${t.label}: ${t.hint}`}
-              onClick={() => setTab(t.id)}
-            >
-              {ICONS[t.id]}
-              <span>{t.label}</span>
-            </button>
-          ))}
-        </nav>
-      </aside>
+      {appearance.layout !== "tabs" && (
+        <aside className="ribbon" aria-label="Sections">
+          <div className="ribbon-brand" title="Futures Research"><BrandMark /></div>
+          {nav}
+        </aside>
+      )}
       <div className="main">
       <header className="topbar">
         <div className="title">
@@ -83,6 +103,7 @@ export function App() {
           <span className="page">{current.label}</span>
           <span className="page-hint">{current.hint}</span>
         </div>
+        {appearance.layout === "tabs" && nav}
         <label className="zone">
           Time zone
           <select id="timezone" value={zone} onChange={(e) => setZone(e.target.value as Zone)}>
@@ -147,8 +168,12 @@ export function App() {
         </>
       )}
 
+      <section className="tab-panel scroll" hidden={tab !== "appearance"}>
+        <AppearanceTab appearance={appearance} onChange={changeAppearance} />
+      </section>
       <footer className="disclaimer muted">Research and education only · Not trading advice</footer>
       </div>
     </div>
+    </ThemeVersionContext.Provider>
   );
 }

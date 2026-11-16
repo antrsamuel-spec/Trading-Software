@@ -7,7 +7,7 @@ export interface BarGroup {
   values: (number | null)[];   // one per series
 }
 
-const COLORS = [palette.accent, palette.text, palette.up, palette.down];
+const colors = () => [palette.accent, palette.text, palette.up, palette.down];
 
 export function GroupedBars({ id, groups, series, unit = "", reference, referenceLabel }: {
   id: string; groups: BarGroup[]; series: string[]; unit?: string; reference?: number; referenceLabel?: string;
@@ -32,7 +32,7 @@ export function GroupedBars({ id, groups, series, unit = "", reference, referenc
         <g key={g.label}>
           {g.values.map((v, j) => v === null || !Number.isFinite(v) ? null : (
             <rect key={j} x={pad + i * gw + 4 + j * bw} width={bw - 1} y={Math.min(y(v), h / 2)} height={Math.abs(y(v) - h / 2)}
-              fill={COLORS[j % COLORS.length]} opacity={0.85}>
+              fill={colors()[j % 4]} opacity={0.85}>
               <title>{`${g.label} · ${series[j]}: ${v.toFixed(2)}${unit}`}</title>
             </rect>
           ))}
@@ -46,7 +46,7 @@ export function GroupedBars({ id, groups, series, unit = "", reference, referenc
 export function Legend({ series }: { series: string[] }) {
   return (
     <div className="footer">
-      {series.map((s, i) => <span key={s} className="legend"><i className="swatch" style={{ background: COLORS[i % COLORS.length] }} />{s}</span>)}
+      {series.map((s, i) => <span key={s} className="legend"><i className="swatch" style={{ background: colors()[i % 4] }} />{s}</span>)}
     </div>
   );
 }

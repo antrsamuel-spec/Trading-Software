@@ -90,3 +90,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]] | Interface design: dark, Obsidian layout, Binance accents | Owner request | Active |
 | [[D-085 Longer timeframes built from shorter bars\|D-085]] | Longer timeframes built from shorter bars | Owner request | Active |
 | [[D-086 24-hour live footprints, loaded in the background\|D-086]] | 24-hour live footprints, loaded in the background | Owner request | Active |
+| [[D-087 Layout templates and colour customisation\|D-087]] | Layout templates and colour customisation | Owner request | Active |

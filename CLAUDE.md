@@ -59,7 +59,7 @@ EOF
 
 - Source in `frontend/` (React 19, TypeScript 5.9 strict, Vite 8). `run.py` builds it in `%LOCALAPPDATA%\TradingSoftware\frontend-build` and serves `web-dist` (D-028).
 - Keep element IDs stable: `scripts/ui_check.mjs` drives the page by ID.
-- Colours and fonts come only from `frontend/src/theme.ts` and the CSS variables in `styles.css` (keep them in sync, D-084). Never hard-code a colour in a component.
+- Colours and fonts come only from `frontend/src/theme.ts` and CSS variables (D-084, D-087). Never hard-code a colour. Colours change at runtime: canvas code must read `palette` when it draws, and charts must re-apply options when `useThemeVersion()` changes.
 - React selects only notice events that bubble; the check script uses the native value setter.
 
 ## Structure

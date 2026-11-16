@@ -577,6 +577,54 @@ try {
   check("ES gamma says options data not configured", (await text("gamma-message")).includes("Options data not configured"),
     await text("gamma-message"));
   await click("gamma-toggle");
+  // ---- Appearance: layout templates and colours (D-087) -------------------------------------
+  const cssVar = (name) => js(`getComputedStyle(document.documentElement).getPropertyValue("${name}").trim()`);
+  await click("tab-appearance");
+  await until(`!!document.getElementById("layout-tabs")`, 10000);
+  check("appearance page: 5 layouts, 6 themes, 14 colour pickers",
+    (await js(`document.querySelectorAll("[id^=layout-]").length`)) === 5 && (await js(`document.querySelectorAll("[id^=theme-]").length`)) === 6
+      && (await js(`document.querySelectorAll("input[type=color]").length`)) === 14,
+    `${await js(`document.querySelectorAll("[id^=layout-]").length`)} / ${await js(`document.querySelectorAll("[id^=theme-]").length`)} / ${await js(`document.querySelectorAll("input[type=color]").length`)}`);
+  await snap("23-appearance");
+  await click("layout-tabs");
+  await sleep(300);
+  check("Top tabs layout: sections move into the top bar, no ribbon",
+    (await js(`document.documentElement.dataset.layout`)) === "tabs" && (await js(`!!document.querySelector(".topbar #tab-chart") && !document.querySelector(".ribbon")`)));
+  await snap("24-layout-tabs");
+  await click("layout-sidebar");
+  await sleep(300);
+  check("Wide sidebar layout shows names and descriptions",
+    (await js(`document.querySelector(".ribbon").getBoundingClientRect().width`)) >= 200
+      && (await js(`getComputedStyle(document.querySelector("#tab-research .tab-hint")).display`)) !== "none",
+    `${await js(`document.querySelector(".ribbon").getBoundingClientRect().width`)} px`);
+  await click("theme-paper");
+  await sleep(300);
+  check("light theme applies to the page", (await cssVar("--bg")) === "#f6f5f1" && (await js(`getComputedStyle(document.body).backgroundColor`)) === "rgb(246, 245, 241)",
+    `${await cssVar("--bg")} | ${await js(`getComputedStyle(document.body).backgroundColor`)}`);
+  await click("tab-chart");
+  await sleep(1500);
+  const chartBg = await js(`(() => {
+    const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    const d = c.getContext("2d").getImageData(Math.round(c.width * 0.98), Math.round(c.height * 0.02), 1, 1).data;
+    return [d[0], d[1], d[2]];
+  })()`);
+  check("charts follow the theme (light chart background)", chartBg[0] > 200 && chartBg[1] > 200 && chartBg[2] > 200, JSON.stringify(chartBg));
+  await snap("25-theme-paper-chart");
+  await click("tab-appearance");
+  await setValue("color-accent", "#ff00ff");
+  await sleep(300);
+  check("a custom colour applies everywhere", (await cssVar("--accent")) === "#ff00ff" && (await js(`!!document.querySelector("code.changed")`)), await cssVar("--accent"));
+  await send("Page.reload");
+  await until(`!!document.getElementById("tab-appearance")`, 30000);
+  await sleep(800);
+  check("layout and colours are remembered after a reload",
+    (await js(`document.documentElement.dataset.layout`)) === "sidebar" && (await cssVar("--accent")) === "#ff00ff" && (await cssVar("--bg")) === "#f6f5f1");
+  await click("tab-appearance");
+  await until(`!!document.getElementById("appearance-reset")`, 10000);
+  await click("appearance-reset");
+  await sleep(300);
+  check("restore all defaults", (await cssVar("--accent")) === "#f0b90b" && (await js(`document.documentElement.dataset.layout`)) === "ribbon"
+    && (await cssVar("--bg")) === "#07080a", `${await cssVar("--accent")} ${await js(`document.documentElement.dataset.layout`)}`);
 } catch (error) {
   check("checker ran to the end", false, error.message);
 }

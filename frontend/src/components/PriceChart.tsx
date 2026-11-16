@@ -19,9 +19,9 @@ import type { Bar, BarsResponse, SymbolInfo } from "../api";
 import { rollMarkers } from "../chart/markers";
 import { SessionShade } from "../chart/sessionShade";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
-import { chartLayout, crosshairColors, palette, rgba } from "../theme";
+import { chartLayout, crosshairColors, palette, rgba, useThemeVersion } from "../theme";
 
-const PROVISIONAL_COLOR = rgba(palette.neutral, 0.45);
+const provisionalColor = () => rgba(palette.neutral, 0.45);
 const INITIAL_VISIBLE_BARS = 300;
 
 interface Props {
@@ -48,11 +48,11 @@ function candle(bar: Bar): CandlestickData<UTCTimestamp> {
     low: bar.low,
     close: bar.close,
   };
-  return bar.provisional ? { ...point, color: PROVISIONAL_COLOR, wickColor: PROVISIONAL_COLOR } : point;
+  return bar.provisional ? { ...point, color: provisionalColor(), wickColor: provisionalColor() } : point;
 }
 
 function volumeBar(bar: Bar): HistogramData<UTCTimestamp> {
-  const color = bar.provisional ? PROVISIONAL_COLOR : bar.close >= bar.open ? rgba(palette.up, 0.45) : rgba(palette.down, 0.45);
+  const color = bar.provisional ? provisionalColor() : bar.close >= bar.open ? rgba(palette.up, 0.45) : rgba(palette.down, 0.45);
   return { time: bar.time as UTCTimestamp, value: bar.volume, color };
 }
 
@@ -65,6 +65,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels }: Props) {
   const zoneRef = useRef(zone);
   const barsByTime = useRef(new Map<number, Bar>());
   const [hovered, setHovered] = useState<Bar | null>(null);
+  const themeVersion = useThemeVersion();
 
   zoneRef.current = zone;
 
@@ -72,8 +73,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels }: Props) {
     if (!container.current) return;
     const chart = createChart(container.current, {
       autoSize: true,
-      ...chartLayout,
-      crosshair: { mode: CrosshairMode.Normal, ...crosshairColors },
+      ...chartLayout(),
+      crosshair: { mode: CrosshairMode.Normal, ...crosshairColors() },
       timeScale: {
         borderColor: palette.border,
         timeVisible: true,
@@ -137,6 +138,23 @@ export function PriceChart({ payload, symbol, zone, keepView, levels }: Props) {
     }
     setHovered(null);
   }, [payload, symbol, keepView]);
+
+  // Theme changed (D-087): re-apply colours without moving the view.
+  useEffect(() => {
+    const h = handles.current;
+    if (!h) return;
+    h.chart.applyOptions({ ...chartLayout(), crosshair: crosshairColors(), timeScale: { borderColor: palette.border } });
+    h.candles.applyOptions({ upColor: palette.up, downColor: palette.down, wickUpColor: palette.up, wickDownColor: palette.down });
+    const bars = payload?.bars ?? [];
+    if (bars.length) {
+      const view = h.chart.timeScale().getVisibleLogicalRange();
+      h.candles.setData(bars.map(candle));
+      h.volume.setData(bars.map(volumeBar));
+      h.markers.setMarkers(payload ? rollMarkers(bars.map((b) => b.time), payload.rolls, payload.observed_rolls) : []);
+      if (view) h.chart.timeScale().setVisibleLogicalRange(view);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [themeVersion]);
 
   // Gamma levels are ESTIMATES: dashed lines, every title says so.
   useEffect(() => {

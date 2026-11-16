@@ -48,6 +48,8 @@ Read them in order the first time; each one is short.
 - [[PE-19 Robustness]] · [[PE-20 Strategy builder]] · [[PE-21 Portfolios]]
 - [[PE-S9 Session 9 story]]: portfolios (11 Nov 2026)
 - [[PE-S10 Session 10 story]]: checking the whole project (11 Nov 2026)
+- [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)
+- [[PE-24 Customising the look]]
 - [[PE-S13 Session 13 story]]: timeframes and 24-hour footprints (15 Nov 2026)
 - [[PE-23 What is this app worth]]
 - [[PE-S12 Session 12 story]]: a new look (15 Nov 2026)
