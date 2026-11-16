@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://encountered-telephony-patch-champagne.trycloudflare.com/api/:path*"
+    }
+  ]
+}
