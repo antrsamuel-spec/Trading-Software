@@ -1,0 +1,167 @@
+---
+tags: [academy, index]
+---
+
+# Academy Index
+
+> **In plain words:** the app's built-in course: trading from the ground up and every tool in the app, step by step. Each lesson below is written out in full here; in the app the same lessons point at real candles and footprints and walk you through each screen.
+
+Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
+
+**42 lessons**, about 4.9 hours in all. Open it in the app with the cap icon above the settings gear.
+
+## How it is organised
+
+- **Core path**: five required phases, learned in order. Each builds on the one before.
+- **Electives**: optional tracks, sorted by how relevant they are to working with this app.
+- Every lesson has numbered steps, diagrams, a "Go deeper" section where useful, demonstrations on the live chart or guided tours of the app, and a short quiz.
+
+## Core path (required, in this order)
+
+### Phase 1 · Market foundations
+
+What you are trading, how prices move and how to read a candle. Everything else in the app assumes you can read a chart and know what a move is worth.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| 1.1 | [[AC 1.1 What you are trading\|What you are trading]] | General | 7 |
+| 1.2 | [[AC 1.2 Ticks, points and what a move is worth\|Ticks, points and what a move is worth]] | General | 6 |
+| 1.3 | [[AC 1.3 Reading a candlestick\|Reading a candlestick]] | General | 7 |
+| 1.4 | [[AC 1.4 Timeframes\|Timeframes]] | General | 6 |
+| 1.5 | [[AC 1.5 Trading hours and sessions\|Trading hours and sessions]] | General | 6 |
+| 1.6 | [[AC 1.6 Volume\|Volume]] | General | 5 |
+
+### Phase 2 · Reading this app's chart
+
+Freshness, provisional bars, contract rolls and data checks. The chart tells you how old and how complete its data is. Misreading that misleads every later step.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| 2.1 | [[AC 2.1 The chart screen, piece by piece\|The chart screen, piece by piece]] | This app | 6 |
+| 2.2 | [[AC 2.2 Fresh, stale and provisional data\|Fresh, stale and provisional data]] | This app | 6 |
+| 2.3 | [[AC 2.3 Contract rolls and continuous charts\|Contract rolls and continuous charts]] | This app | 7 |
+| 2.4 | [[AC 2.4 Where the data comes from and how it is checked\|Where the data comes from and how it is checked]] | This app | 6 |
+
+### Phase 3 · Order flow
+
+Who was aggressive, where: bid, ask, delta, footprints and imbalances. Order flow is the app's focus. Footprints show what a candle hides.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| 3.1 | [[AC 3.1 Bid, ask and the aggressor\|Bid, ask and the aggressor]] | General | 7 |
+| 3.2 | [[AC 3.2 Reading a footprint chart\|Reading a footprint chart]] | General | 8 |
+| 3.3 | [[AC 3.3 Delta and cumulative delta\|Delta and cumulative delta]] | General | 6 |
+| 3.4 | [[AC 3.4 Imbalances and stacked imbalances\|Imbalances and stacked imbalances]] | General | 7 |
+| 3.5 | [[AC 3.5 Point of control and volume at price\|Point of control and volume at price]] | General | 5 |
+| 3.6 | [[AC 3.6 Using the footprint tool\|Using the footprint tool]] | This app | 6 |
+
+### Phase 4 · Orders, costs and risk
+
+How orders fill, what trading costs, stops, targets, sizing and drawdowns. Costs and risk decide whether an idea survives. Most ideas die here, and that is useful to know early.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| 4.1 | [[AC 4.1 Orders and how the backtester fills them\|Orders and how the backtester fills them]] | General | 7 |
+| 4.2 | [[AC 4.2 Trading costs\|Trading costs]] | General | 6 |
+| 4.3 | [[AC 4.3 Stops, targets and R\|Stops, targets and R]] | General | 7 |
+| 4.4 | [[AC 4.4 Position sizing\|Position sizing]] | General | 6 |
+| 4.5 | [[AC 4.5 Drawdowns and losing streaks\|Drawdowns and losing streaks]] | General | 6 |
+
+### Phase 5 · Testing ideas honestly
+
+Backtests, results, optimisation, robustness and the statistics behind them. A backtest can lie in many ways. This phase teaches you to catch it.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| 5.1 | [[AC 5.1 What a backtest is, and the no-peeking rule\|What a backtest is, and the no-peeking rule]] | This app | 8 |
+| 5.2 | [[AC 5.2 Reading backtest results\|Reading backtest results]] | This app | 8 |
+| 5.3 | [[AC 5.3 Optimizing without fooling yourself\|Optimizing without fooling yourself]] | This app | 9 |
+| 5.4 | [[AC 5.4 Skill, luck or fragile - the robustness lab\|Skill, luck or fragile: the robustness lab]] | This app | 9 |
+| 5.5 | [[AC 5.5 The statistics you need\|The statistics you need]] | General | 8 |
+
+## Electives (optional, by relevance)
+
+### Strategy builder workshop · Essential for this app
+
+Build, save, test and optimise your own strategies without code. The fastest way to turn an idea into a test in this app.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E1.1 | [[AC E1.1 Building a strategy without code\|Building a strategy without code]] | This app | 9 |
+| E1.2 | [[AC E1.2 Three recipes, step by step\|Three recipes, step by step]] | This app | 10 |
+| E1.3 | [[AC E1.3 Order-flow strategies and their limits\|Order-flow strategies and their limits]] | This app | 7 |
+
+### Technical indicators · Essential for this app
+
+Moving averages, momentum, volatility bands and VWAP, drawn on real data. The builder offers 139 indicators; these few are the ones most strategies start from.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E2.1 | [[AC E2.1 Moving averages and crossovers\|Moving averages and crossovers]] | General | 7 |
+| E2.2 | [[AC E2.2 RSI, MACD and momentum\|RSI, MACD and momentum]] | General | 7 |
+| E2.3 | [[AC E2.3 ATR and Bollinger Bands\|ATR and Bollinger Bands]] | General | 7 |
+| E2.4 | [[AC E2.4 VWAP, the average price paid\|VWAP, the average price paid]] | General | 6 |
+
+### Signal lab · Essential for this app
+
+Check whether a number predicts anything before you build on it. Cheap, honest answers before you spend time on a strategy.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E3.1 | [[AC E3.1 Does this signal predict anything\|Does this signal predict anything?]] | This app | 10 |
+
+### Crypto positioning data · Highly relevant
+
+Funding, open interest, long/short ratios and DVOL: free data few people use well. Free information about how other traders are positioned, with the timing traps handled.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E4.1 | [[AC E4.1 Funding, open interest, long-short ratios and DVOL\|Funding, open interest, long/short ratios and DVOL]] | This app | 9 |
+
+### Market structure · Highly relevant
+
+Trends, ranges, swing points, support, resistance and key prior levels. The vocabulary most discretionary traders use, made precise enough to test.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E5.1 | [[AC E5.1 Trends, ranges and swing points\|Trends, ranges and swing points]] | General | 7 |
+| E5.2 | [[AC E5.2 Support, resistance and prior-day levels\|Support, resistance and prior-day levels]] | General | 6 |
+
+### Portfolios · Relevant
+
+Combining strategies and markets; correlation and diversification. Several modest, unrelated strategies are often steadier than one great-looking one.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E6.1 | [[AC E6.1 Combining strategies\|Combining strategies]] | This app | 8 |
+
+### Options gamma levels · Relevant
+
+What dealer hedging is, how the estimates are made and their limits. A popular idea on crypto charts; useful context once you know what it assumes.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E7.1 | [[AC E7.1 Options gamma levels (estimates)\|Options gamma levels (estimates)]] | This app | 8 |
+
+### Process and psychology · Useful
+
+A research routine, a journal, and the mental side of trading. Good tools only help with a process that stops you fooling yourself.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E8.1 | [[AC E8.1 From idea to evidence - a research routine\|From idea to evidence: a research routine]] | General | 7 |
+| E8.2 | [[AC E8.2 The mental side of trading\|The mental side of trading]] | General | 6 |
+
+### Make the app yours · Nice to have
+
+Layouts, colour themes and how the Academy itself works. Comfort matters when you spend hours looking at charts.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E9.1 | [[AC E9.1 Layouts, colours and the Academy itself\|Layouts, colours and the Academy itself]] | This app | 5 |
+
+## For whoever edits the lessons
+
+- Source: `frontend/src/academy/lessons/*.lesson` (format described at the top of `frontend/src/academy/parse.ts`).
+- After editing, run `node scripts/academy_notes.ts`. `python run.py test` fails if these notes are out of date.
+- Chart demonstrations live in `frontend/src/academy/demos.ts`, diagrams in `figures.ts`, the track list in `curriculum.ts`.

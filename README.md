@@ -32,6 +32,7 @@ The first run, and any run after pinned packages change, sets everything up, whi
 - **Chart:** candles, volume, overnight shading, freshness badge, roll markers, data check.
 - **Backtest:** run an example strategy with your costs (dollars per contract for CME, a percentage for crypto). Shows metrics, equity and drawdown charts, the trade list with CSV download, and a re-run that proves the result repeats.
 - **Optimize:** a parameter sweep with in-sample beside out-of-sample, or walk-forward, always under an overfitting warning.
+- **Academy (cap icon above the gear):** a built-in course: five required phases (market basics, this app's chart, order flow, costs and risk, testing honestly) and optional tracks sorted by relevance. Lessons show their ideas on the live chart and walk through each tab; every lesson is also a full note in `Notes/Academy`.
 - **Appearance (gear at the bottom of the left bar):** five layouts (Ribbon, Wide sidebar, Top tabs, Compact, Focus), six colour themes including a light one, and a colour picker for every colour; remembered in your browser.
 - **Timeframes:** 1m, 5m, 15m, 30m, 1h, 2h, 4h, 1D (longer ones built from shorter bars; daily = one trading day).
 - **Chart -> Footprint:** pick "Footprint" in the Chart menu to draw footprint candles in the chart: bid x ask per price row (zoom in to read), delta, point of control and cumulative delta, for BTC and ETH. A past day is exact; live windows reach back up to 24 hours (newest part at once, older hours load in the background) and are marked approximate. CME symbols show "Trade data not configured".
@@ -93,6 +94,7 @@ Details: [[Data Sources]].
 | `scripts/` | Live checks, CLI backtest, documentation tools |
 | [[DECISIONS]] | Index of every non-obvious choice |
 | `Notes/` | Changelog, findings, decisions, references, plain-English explanations |
+| `Notes/Academy/` | The Academy's lessons as notes (generated from `frontend/src/academy/lessons/`) |
 
 Python environment, npm packages, built web interface, price cache and git database all live in `%LOCALAPPDATA%\TradingSoftware`, outside OneDrive. Set `TRADING_HOME` to move them.
 

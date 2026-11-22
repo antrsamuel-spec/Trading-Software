@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { LearnLink } from "../academy/LearnLink";
 import { ApiError, api, type DataSelection, type Meta, type PortfolioResponse, type RiskSettings, type StrategiesResponse } from "../api";
 import { money, percent, ratio, type Zone } from "../format";
 import { costFields, orderflowSelection, positioningSelection, standardCosts, type Costs, type Setup } from "../setup";
@@ -138,7 +139,7 @@ export function PortfolioTab({ meta, strategies, zone, legSeed }: Props) {
   const r = result;
   return (
     <div className="panel">
-      <h2>Portfolio</h2>
+      <h2 className="with-learn">Portfolio <LearnLink lesson="portfolios" label="Learn" /></h2>
       <p className="muted small">
         Combine several strategies and markets with shared capital to see how they behave together: the combined
         equity curve, how correlated the legs are, and how much diversification reduces drawdowns. Research only.

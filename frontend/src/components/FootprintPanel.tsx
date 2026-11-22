@@ -1,5 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { FOOTPRINT_DEMOS, type DemoResult } from "../academy/demos";
+import type { DemoRequest } from "../academy/guide";
+import { LearnLink } from "../academy/LearnLink";
 import { ApiError, api, type FootprintQuery, type FootprintResponse, type Meta } from "../api";
 import { formatIso, type Zone } from "../format";
 import { FootprintChart } from "./FootprintChart";
@@ -23,6 +26,9 @@ interface Props {
   interval: string;
   zone: Zone;
   visible: boolean;
+  /** Academy demonstration (D-090): loads data on its own and reports what it found. */
+  demo?: DemoRequest | null;
+  onDemo?: (key: string, result: DemoResult | "loading") => void;
 }
 
 function twoDaysAgoUtc(): string {
@@ -30,7 +36,7 @@ function twoDaysAgoUtc(): string {
 }
 
 /** Window controls plus the footprint chart; replaces the candle chart when "Footprint" is chosen. */
-export function FootprintPanel({ meta, symbol, interval, zone, visible }: Props) {
+export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = null, onDemo }: Props) {
   const spec = meta.symbols.find((s) => s.symbol === symbol);
   const [mode, setMode] = useState<"live" | "day">("day");
   const [minutes, setMinutes] = useState(30);
@@ -69,6 +75,28 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible }: Props)
     const timer = window.setInterval(() => void load(), every);
     return () => window.clearInterval(timer);
   }, [mode, visible, data, load]);
+
+  // A demonstration loads the data by itself once, as if Load had been pressed.
+  const [autoLoad, setAutoLoad] = useState<string | null>(null);
+  useEffect(() => {
+    if (demo?.stop.type === "footprint") setAutoLoad(demo.key);
+  }, [demo?.key, demo?.stop.type]);
+  useEffect(() => {
+    if (!autoLoad || busy) return;
+    setAutoLoad(null);
+    void load();
+  }, [autoLoad, busy, load]);
+
+  const demoResult = useMemo(() => {
+    const fn = demo ? FOOTPRINT_DEMOS[demo.stop.demo] : undefined;
+    if (!demo || !fn || !data || data.symbol !== symbol) return null;
+    return fn({ bars: data.bars, rowSize: data.row_size, symbol: spec, zone });
+  }, [demo, data, symbol, spec, zone]);
+  useEffect(() => {
+    if (!demo || demo.stop.type !== "footprint") return;
+    onDemo?.(demo.key, demoResult ?? (error ? { annotations: { markers: [], lines: [], overlays: [], bands: [], zones: [], focus: null },
+      notes: [error], ok: false } : "loading"));
+  }, [demo, demoResult, error, onDemo]);
 
   const approximate = data?.bars.some((b) => !b.exact) ?? false;
 
@@ -115,6 +143,7 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible }: Props)
           {busy ? "Loading…" : "Load"}
         </button>
         {data && <FreshnessBadge freshness={data.freshness} zone={zone} id="fp-freshness" />}
+        <LearnLink lesson="footprint-reading" />
       </div>
       {error && <div id="fp-message" className="banner" role="alert">{error}</div>}
       {data?.history?.loading && (
@@ -137,7 +166,7 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible }: Props)
             : "Choose a window and press Load. Scroll to zoom in until each row shows bid × ask; hover a row for its numbers."}
         </p>
       )}
-      <FootprintChart data={data} symbol={spec} zone={zone} />
+      <FootprintChart data={data} symbol={spec} zone={zone} annotations={demoResult?.annotations ?? null} annotationKey={demo?.key ?? null} />
       <div className="footer">
         <span className="legend"><i className="swatch buyers" />Aggressive buyers dominated</span>
         <span className="legend"><i className="swatch sellers" />Aggressive sellers dominated</span>

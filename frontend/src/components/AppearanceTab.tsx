@@ -2,6 +2,7 @@ import {
   DEFAULT_APPEARANCE, LAYOUTS, PRESETS, TOKENS, resolvePalette,
   type Appearance, type TokenKey,
 } from "../theme";
+import { LearnLink } from "../academy/LearnLink";
 import { Step } from "./Forms";
 
 interface Props {
@@ -35,7 +36,7 @@ export function AppearanceTab({ appearance, onChange }: Props) {
 
   return (
     <div className="panel">
-      <h2>Appearance</h2>
+      <h2 className="with-learn">Appearance <LearnLink lesson="workspace" label="Learn" /></h2>
       <p className="muted small">
         Choose a layout and colours. Changes apply immediately to every tab and chart and are remembered in this browser.
       </p>

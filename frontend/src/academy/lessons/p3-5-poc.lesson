@@ -1,0 +1,63 @@
+---
+id: poc
+track: p3
+order: 5
+title: Point of control and volume at price
+minutes: 5
+scope: general
+tools: chart
+summary: Where most volume traded is where buyers and sellers agreed most. Learn to read the point of control in each bar.
+---
+
+# Volume at each price
+
+A footprint does more than split volume into buying and selling: it shows **how much traded at each price**. Adding bid and ask per row gives the bar's **volume profile**: a little histogram of where trading happened.
+
+The row with the most volume is the **point of control (POC)**. In this app it is outlined in yellow, and the readout shows it as POC.
+
+# What the POC tells you
+
+The POC is the price both sides were most willing to trade at during that bar: the area of **agreement**. Comparing it with the close gives a quick read:
+
+- **Close near the POC**: the bar ended where most business happened. Balanced.
+- **Close far above the POC**: most volume traded lower, then the price moved up and left that area before the bar ended.
+- **Close far below the POC**: the mirror image.
+
+:::chart BTC 5m fp-poc type=footprint
+Every bar's POC is marked with a yellow dot. Bars that closed far from their POC (more than 60% of the range away) are marked in orange.
+:::
+
+# From one bar to a whole session
+
+The same idea scales up. Add up the volume at each price over a whole session and you get a session **volume profile**. Its POC is the most-traded price of the day, and the area around it where (typically) 70% of the volume traded is called the **value area**. Many traders watch:
+
+- the previous day's POC and value area as reference prices;
+- whether the price is accepted (trades for a while) or rejected (moves away fast) outside the value area.
+
+This app shows per-bar POCs. For longer reference prices, the builder offers related daily levels such as **VWAP** (lesson [[vwap]]), **Previous day high / low / close** and **Classic pivot points**.
+
+:::deeper Why prices return to high-volume areas, sometimes
+A common belief is that prices are "drawn back" to high-volume prices. The reasoning: those are prices where many participants hold positions, and they may defend them or exit there. Low-volume areas, where the price moved quickly, are thought to be crossed quickly again.
+
+There is some logic to it, but it is not a law. Whether "close far from the POC" or "return to the prior POC" has any predictive value on a given market is exactly the kind of question to test with the signal lab or the backtester before relying on it.
+:::
+
+# Quiz
+
+? A bar has rows 99.0: 35 × 28, 99.5: 12 × 20, 100.0: 9 × 41. Where is the POC?
+* 99.0, with 63 in total
+- 100.0, because it has the most buying
+- 99.5, the middle row
+> Add bid and ask per row: 63, 32 and 50. The most volume traded at 99.0.
+
+? A bar closes far above its POC. What does that describe?
+- Most volume traded at the close
+* Most volume traded lower, then the price moved away upward before the bar ended
+- The bar had no volume
+> The POC marks where most trading happened. A close far above it means the price left that area of agreement.
+
+? What is a value area?
+- The price range of one candle
+* The price range around the POC where most of a session's volume traded (often 70%)
+- The area between the bid and the ask
+> A session's volume profile has a POC and a surrounding value area where the bulk of the volume traded.

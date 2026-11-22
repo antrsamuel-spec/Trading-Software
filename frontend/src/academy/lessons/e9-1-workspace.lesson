@@ -1,0 +1,68 @@
+---
+id: workspace
+track: e-workspace
+order: 1
+title: Layouts, colours and the Academy itself
+minutes: 5
+scope: app
+tools: appearance, academy
+summary: Arrange the app the way you like it, change every colour, and get the most out of the Academy's demonstrations and tours.
+---
+
+# Layout templates
+
+The **Appearance** tab (the gear at the bottom of the ribbon) offers five layouts:
+
+| Layout | Description |
+|---|---|
+| Ribbon | Slim icon bar on the left with small labels (the default) |
+| Wide sidebar | Names and a one-line description of each section |
+| Top tabs | Sections along the top; the full width goes to the content |
+| Compact | Icons only and tighter spacing |
+| Focus | Minimal: icons only, no page hints or footer, maximum space for charts |
+
+:::tour appearance #ap-step-layout
+Step 1: choose a layout. It applies immediately and is remembered in this browser.
+:::
+
+# Colour themes and custom colours
+
+Six starting themes are included (Binance Dark, Obsidian Purple, Midnight Blue, Terminal Green, Graphite and a light Paper theme). On top of any theme you can change **every colour** in the app: backgrounds, text, the accent, and the market colours for gains and losses, which the charts use too.
+
+:::tour appearance #ap-step-colors
+Step 3: every colour, grouped by purpose. Changed colours are highlighted; reset one, or all of them.
+:::
+
+:::tip
+If red and green are hard to tell apart for you, change **Gains / buyers** and **Losses / sellers** to colours you distinguish easily, for example blue and orange. Candles, footprints, delta and every result use them.
+:::
+
+# Getting the most out of the Academy
+
+- **Core path first.** The five required phases build on each other. Electives are sorted by how relevant they are to this app; take them in any order.
+- **Show on the chart.** Demonstrations work on the live data you have. The card under them reads the actual numbers, so the same demonstration shows something new on another day. You can change the symbol or timeframe while a demonstration is open: it recalculates.
+- **Show me in the app.** Tours open the real tab and outline the part a step is about. Your clicks go through to the app, so you can try things while the guide is open. Some outlined parts (like results) only exist after you run the tab once.
+- **The guide card** can move to the other side (⇆), shrink (▾) or close (× or Esc). **◂ Lesson** returns to the step you came from.
+- **Cap buttons** next to tools in every tab open the lesson that explains them.
+- **Progress** is kept in this browser. **Reset progress** on the Academy page starts over.
+- **Every lesson is also in Obsidian**, in the project's `Notes/Academy` folder, written out in full with the same diagrams, for reading away from the app.
+
+# Quiz
+
+? Red and green are hard for you to tell apart. What can you do?
+* Change the Gains / buyers and Losses / sellers colours in the Appearance tab
+- Nothing: chart colours are fixed
+- Switch to the Focus layout
+> Every colour is customisable, including the market colours used by candles, footprints and results.
+
+? A tour step outlines nothing and says the part is not on screen yet. Why?
+- The Academy is broken
+* That part only appears after you run the tab once (for example, results)
+- Tours only work in the Ribbon layout
+> Results and similar sections only exist after a run. Run the tab and the outline appears.
+
+? Where are the Academy's lessons written out in full?
+- Only inside the app
+* In the project's Notes/Academy folder in Obsidian
+- In the browser's downloads folder
+> Each lesson has a full Obsidian note with every step, the extra detail, the diagrams and the quiz answers.

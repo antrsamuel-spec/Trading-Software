@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
+import { LearnLink } from "../academy/LearnLink";
 import {
   ApiError,
   api,
@@ -125,7 +126,7 @@ export function OptimizeTab({ meta, strategies, zone, seed, onRobustness }: Prop
 
   return (
     <div className="panel">
-      <h2>Optimize</h2>
+      <h2 className="with-learn">Optimize <LearnLink lesson="overfitting" label="Learn" /></h2>
       <div id="opt-warning" className="overfit" role="note">
         <strong>Warning:</strong> {result?.warning ?? OVERFIT_WARNING}
       </div>

@@ -1,0 +1,138 @@
+---
+tags: [academy, lesson]
+lesson: chart-tour
+path: required
+minutes: 6
+source: frontend/src/academy/lessons/p2-1-chart-tour.lesson
+---
+
+# 2.1 The chart screen, piece by piece
+
+> **In plain words:** A guided tour of the Chart tab: chart type, market, timeframe, range, data source, the readout, the badge and the footer.
+
+Up: [[Academy Index]] · Previous: [[AC 1.6 Volume|Volume]] · Next: [[AC 2.2 Fresh, stale and provisional data|Fresh, stale and provisional data]]
+
+| | |
+|---|---|
+| Path | Phase 2 · Reading this app's chart · required, in order |
+| Kind | A tool of this app |
+| Time | about 6 minutes |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.1 · about the Chart tab |
+| Demonstrations | 0 on the chart, 7 guided tour stop(s) |
+
+*Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
+
+## What you will learn
+
+1. The toolbar
+2. Moving around the chart
+3. The footer
+4. The time zone
+5. Check yourself (3 questions)
+
+## Step 1: The toolbar
+
+The Chart tab is where you look at a market. Everything is set in the toolbar along the top, from left to right:
+
+1. **Chart**: candles, or footprint candles (lesson [[AC 3.6 Using the footprint tool|Using the footprint tool]]).
+2. **Symbol**: the market (ES, NQ, YM, RTY, BTC, ETH).
+3. **Timeframe buttons**: 1m to 1D, the time each candle covers (lesson [[AC 1.4 Timeframes|Timeframes]]).
+4. **Range**: how many days of history to load.
+5. **Source**: where the prices come from.
+6. **Gamma levels (estimate)**: dashed option levels for BTC and ETH (lesson [[AC E7.1 Options gamma levels (estimates)|Options gamma levels (estimates)]]).
+7. **Freshness badge**: how old the newest price is (lesson [[AC 2.2 Fresh, stale and provisional data|Fresh, stale and provisional data]]).
+
+Each of these is shown in the app in the tour below. Use the **Next** button on the guide card to move through it; you can click the real controls at any time.
+
+> [!example] In the app: Chart tab
+> The *Show me* button opens the Chart tab and outlines the part described here.
+>
+> **Symbol.** Choose the market here. Changing it keeps the timeframe and picks a data source that exists for that market.
+
+> [!example] In the app: Chart tab
+> The *Show me* button opens the Chart tab and outlines the part described here.
+>
+> **Timeframe.** Each button sets how much time one candle covers. The range menu next to it changes to what the data source offers for that timeframe.
+
+> [!example] In the app: Chart tab
+> The *Show me* button opens the Chart tab and outlines the part described here.
+>
+> **Range.** How many days of history to load. Longer timeframes allow longer ranges: up to two years of hourly bars, but only 29 days of 1-minute bars.
+
+> [!example] In the app: Chart tab
+> The *Show me* button opens the Chart tab and outlines the part described here.
+>
+> **Source.** Where the prices come from. For ES, NQ, YM and RTY, Yahoo is free; Databento is paid and not set up. For BTC and ETH, Binance's free data is used.
+
+## Step 2: Moving around the chart
+
+- **Scroll** with the mouse wheel to zoom in and out in time.
+- **Drag** to move back and forth.
+- **Drag the price axis** on the right to stretch prices vertically; double-click it to reset.
+- **Hover** over a candle to read its numbers.
+
+The chart refreshes on its own every minute and keeps your view while it does.
+
+> [!example] In the app: Chart tab
+> The *Show me* button opens the Chart tab and outlines the part described here.
+>
+> **The readout.** Shows the candle under your mouse: market and timeframe, its time in your chosen time zone, open, high, low, close, volume and session. With no candle hovered, it shows the newest one.
+
+## Step 3: The footer
+
+Under the chart, the footer explains what you are looking at:
+
+- the **legend**: plain background for regular hours, a faint tint for overnight, faded candles for provisional bars;
+- the **continuity** line: whether the price line is adjusted for contract rolls (lesson [[AC 2.3 Contract rolls and continuous charts|Contract rolls and continuous charts]]);
+- the **data check**: how many of the expected bars are present, and the longest gap (lesson [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]]);
+- the **cache** line: how many days came from your computer's saved copy and how many downloads were needed.
+
+> [!example] In the app: Chart tab
+> The *Show me* button opens the Chart tab and outlines the part described here.
+>
+> **Data check.** Missing bars are counted and shown here, never filled in with invented prices.
+
+> [!example] In the app: Chart tab
+> The *Show me* button opens the Chart tab and outlines the part described here.
+>
+> **Freshness badge.** Green FRESH means the newest price is within 60 minutes of the market; red STALE adds a warning banner. The next lesson explains it in detail.
+
+## Step 4: The time zone
+
+The menu at the very top right sets the time zone for every time shown in the app: Chicago (the exchange's own time), New York, UTC or your browser's local time. Prices and results are stored in UTC and never change when you switch; only the labels do.
+
+> [!tip] Tip
+> Every lesson in the Academy has a small cap button next to the matching tool, like the one next to the Chart menu. Click it any time to come back to the explanation.
+
+## Check yourself
+
+**1. You want two years of history. Which timeframe can give you that from the free source?**
+
+- A. 1m
+- B. 5m
+- C. 1h
+
+> [!success]- Answer
+> **C. 1h** Yahoo keeps hourly bars for about two years, but 1-minute bars for about 30 days and 5-minute bars for about 60.
+
+**2. What happens to stored prices when you switch the time zone to New York?**
+
+- A. Nothing: only the times shown change; data stays in UTC
+- B. The candles are rebuilt for New York hours
+- C. Backtest results change
+
+> [!success]- Answer
+> **A. Nothing: only the times shown change; data stays in UTC** All data is stored in UTC and converted only for display, so the time zone never changes a result.
+
+**3. Where can you see whether bars are missing from the data?**
+
+- A. In the Range menu
+- B. In the data check line in the footer under the chart
+- C. Nowhere: missing bars are filled in automatically
+
+> [!success]- Answer
+> **B. In the data check line in the footer under the chart** The footer's data check counts expected and present bars and reports the longest gap. Missing bars are never invented.
+
+---
+
+Up: [[Academy Index]] · Previous: [[AC 1.6 Volume|Volume]] · Next: [[AC 2.2 Fresh, stale and provisional data|Fresh, stale and provisional data]]

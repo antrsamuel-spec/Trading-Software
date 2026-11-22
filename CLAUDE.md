@@ -79,6 +79,7 @@ EOF
 - `strategies/`: saved builder strategies (JSON); tests use TRADING_STRATEGIES_DIR
 - `src/tradinglab/backtest/robustness.py`: robustness tests; every random draw must take the request's seed
 - `src/tradinglab/options/`: gamma estimates (Deribit); every output must stay labelled ESTIMATE
+- `frontend/src/academy/`: the Academy (D-090). Lessons are `lessons/*.lesson` (format at the top of `parse.ts`). After editing a lesson, a demo or a figure, run `node scripts/academy_notes.ts`; `run.py test` fails if `Notes/Academy/` is out of date. Tour targets are element ids: renaming an id breaks a tour (the frontend tests check them). Lessons must describe the app as it is: update the matching lesson when a tool changes
 - `frontend/`: React + TypeScript interface
 - `config/contracts.toml`: all contract specs; never hardcode them in Python
 

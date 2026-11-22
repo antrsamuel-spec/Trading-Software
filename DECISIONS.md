@@ -93,3 +93,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-087 Layout templates and colour customisation\|D-087]] | Layout templates and colour customisation | Owner request | Active |
 | [[D-088 The app is called Trading Research\|D-088]] | The app is called Trading Research | Owner request | Active |
 | [[D-089 Vercel hosts the interface, the engine stays on the PC\|D-089]] | Vercel hosts the interface, the engine stays on the PC | Owner request | Active |
+| [[D-090 The Academy - lessons in the app and in the vault\|D-090]] | The Academy: lessons in the app and in the vault | Owner request | Active |

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
+import { LearnLink } from "../academy/LearnLink";
 import { ApiError, api, type DataSelection, type Meta, type SignalResponse } from "../api";
 import { comboOptions, indicatorOperand, signalToDefinition, type Catalogue, type Definition, type Operand } from "../builder";
 import { formatIso, percent, ratio, type Zone } from "../format";
@@ -90,7 +91,7 @@ export function ResearchTab({ meta, zone, onUseInBuilder }: Props) {
   const level = r ? LEVELS[r.summary.level]! : null;
   return (
     <div className="panel">
-      <h2>Signal research</h2>
+      <h2 className="with-learn">Signal research <LearnLink lesson="signal-lab" label="Learn" /></h2>
       <p className="muted small">
         Does a number predict anything? Test one feature at a time before building a strategy around it: returns after
         each level of the feature, in-sample beside unseen data, against trading costs, corrected for how many ideas you

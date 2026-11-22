@@ -1,0 +1,98 @@
+---
+id: chart-tour
+track: p2
+order: 1
+title: The chart screen, piece by piece
+minutes: 6
+scope: app
+tools: chart
+summary: A guided tour of the Chart tab: chart type, market, timeframe, range, data source, the readout, the badge and the footer.
+---
+
+# The toolbar
+
+The Chart tab is where you look at a market. Everything is set in the toolbar along the top, from left to right:
+
+1. **Chart**: candles, or footprint candles (lesson [[footprint-app]]).
+2. **Symbol**: the market (ES, NQ, YM, RTY, BTC, ETH).
+3. **Timeframe buttons**: 1m to 1D, the time each candle covers (lesson [[timeframes]]).
+4. **Range**: how many days of history to load.
+5. **Source**: where the prices come from.
+6. **Gamma levels (estimate)**: dashed option levels for BTC and ETH (lesson [[gamma]]).
+7. **Freshness badge**: how old the newest price is (lesson [[freshness]]).
+
+Each of these is shown in the app in the tour below. Use the **Next** button on the guide card to move through it; you can click the real controls at any time.
+
+:::tour chart #symbol
+**Symbol.** Choose the market here. Changing it keeps the timeframe and picks a data source that exists for that market.
+:::
+
+:::tour chart #timeframes
+**Timeframe.** Each button sets how much time one candle covers. The range menu next to it changes to what the data source offers for that timeframe.
+:::
+
+:::tour chart #range
+**Range.** How many days of history to load. Longer timeframes allow longer ranges: up to two years of hourly bars, but only 29 days of 1-minute bars.
+:::
+
+:::tour chart #source
+**Source.** Where the prices come from. For ES, NQ, YM and RTY, Yahoo is free; Databento is paid and not set up. For BTC and ETH, Binance's free data is used.
+:::
+
+# Moving around the chart
+
+- **Scroll** with the mouse wheel to zoom in and out in time.
+- **Drag** to move back and forth.
+- **Drag the price axis** on the right to stretch prices vertically; double-click it to reset.
+- **Hover** over a candle to read its numbers.
+
+The chart refreshes on its own every minute and keeps your view while it does.
+
+:::tour chart #readout
+**The readout.** Shows the candle under your mouse: market and timeframe, its time in your chosen time zone, open, high, low, close, volume and session. With no candle hovered, it shows the newest one.
+:::
+
+# The footer
+
+Under the chart, the footer explains what you are looking at:
+
+- the **legend**: plain background for regular hours, a faint tint for overnight, faded candles for provisional bars;
+- the **continuity** line: whether the price line is adjusted for contract rolls (lesson [[rolls]]);
+- the **data check**: how many of the expected bars are present, and the longest gap (lesson [[data-quality]]);
+- the **cache** line: how many days came from your computer's saved copy and how many downloads were needed.
+
+:::tour chart #quality-info
+**Data check.** Missing bars are counted and shown here, never filled in with invented prices.
+:::
+
+:::tour chart #freshness
+**Freshness badge.** Green FRESH means the newest price is within 60 minutes of the market; red STALE adds a warning banner. The next lesson explains it in detail.
+:::
+
+# The time zone
+
+The menu at the very top right sets the time zone for every time shown in the app: Chicago (the exchange's own time), New York, UTC or your browser's local time. Prices and results are stored in UTC and never change when you switch; only the labels do.
+
+:::tip
+Every lesson in the Academy has a small cap button next to the matching tool, like the one next to the Chart menu. Click it any time to come back to the explanation.
+:::
+
+# Quiz
+
+? You want two years of history. Which timeframe can give you that from the free source?
+- 1m
+- 5m
+* 1h
+> Yahoo keeps hourly bars for about two years, but 1-minute bars for about 30 days and 5-minute bars for about 60.
+
+? What happens to stored prices when you switch the time zone to New York?
+* Nothing: only the times shown change; data stays in UTC
+- The candles are rebuilt for New York hours
+- Backtest results change
+> All data is stored in UTC and converted only for display, so the time zone never changes a result.
+
+? Where can you see whether bars are missing from the data?
+- In the Range menu
+* In the data check line in the footer under the chart
+- Nowhere: missing bars are filled in automatically
+> The footer's data check counts expected and present bars and reports the longest gap. Missing bars are never invented.

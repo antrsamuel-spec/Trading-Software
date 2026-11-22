@@ -1,0 +1,75 @@
+---
+id: sizing
+track: p4
+order: 4
+title: Position sizing
+minutes: 6
+scope: general
+tools: backtest, builder
+summary: How much to trade decides how much a losing streak hurts. Sizing from the stop keeps the money at risk the same on every trade.
+---
+
+# Size matters more than entries
+
+Two traders take exactly the same trades. One risks 1% of the account per trade, the other 10%. After ten losses in a row (which happens, lesson [[drawdown]]):
+
+- the first account is down about 10%;
+- the second is down about 65%, and needs to almost triple just to get back.
+
+Position size does not change whether a strategy has an edge. It changes whether you survive long enough for the edge to show.
+
+# Fixed size
+
+The simplest method: always trade the same quantity, for example one contract. The app's **fixed** sizing does this (the quantity comes from the strategy or the builder).
+
+Fixed size is easy to understand and good for comparing strategies. Its weakness: the money at risk changes with every trade, because stop distances differ. A 20-point stop on one ES contract risks $1,000; a 4-point stop risks $200.
+
+# Sizing from the stop
+
+**Risk % sizing** picks the quantity so that hitting the stop loses about a chosen share of the account:
+
+**quantity = (account × risk %) ÷ (stop distance × value per point)**
+
+Example: $100,000 account, risk 1% = $1,000. Stop 8 points on ES: 8 × $50 = $400 per contract. $1,000 ÷ $400 = 2.5, so **2 contracts** (futures trade in whole contracts, so it rounds down).
+
+:::chart ES 15m sizing
+The same example trade as in the previous lesson, with the number of contracts (or coins, for crypto) that would risk 1% of a $100,000 account.
+:::
+
+:::tour backtest #bt-step-risk
+In the risk step, choose "Risk %" sizing and set the percentage. It needs a stop, because the risk per trade is the distance to the stop.
+:::
+
+# What the app does at the edges
+
+- If even **one contract** would risk more than the chosen percentage, the trade is **skipped**, and the result tells you how many were skipped. That is common with small accounts or wide stops on ES.
+- Crypto can trade fractions (0.001 BTC steps), so sizing is much finer.
+- The account value used is the current equity, so positions shrink after losses and grow after gains.
+
+:::deeper Why 1%, and why not more
+Many professional guidelines suggest risking 0.5% to 2% per trade. The reason is the arithmetic of losses: a 50% loss needs a 100% gain to recover. Small risk per trade keeps drawdowns recoverable even through long losing streaks, which every strategy has.
+
+There are mathematical formulas for "optimal" sizing (the Kelly criterion is the best known). They need the true win rate and payoff, which you never know exactly; using backtest numbers overstates them. In practice most traders use a fraction of what such formulas suggest, or simply a small fixed percentage.
+
+Leverage makes this urgent in futures: one ES contract controls about $300,000 of the index on a deposit of a few percent, so a small account can lose a lot very quickly.
+:::
+
+# Quiz
+
+? Account $50,000, risk 1%, stop 5 points on ES ($50 per point). How many contracts?
+- 1
+* 2
+- 5
+> Risk budget $500. Each contract risks 5 × $50 = $250. $500 ÷ $250 = 2 contracts.
+
+? With risk % sizing, what happens if one contract would already risk more than the budget?
+- The app trades one contract anyway
+* The trade is skipped and counted in the result
+- The stop is moved closer
+> The app never exceeds the chosen risk. It skips the trade and tells you how many trades were skipped.
+
+? Why does risk % sizing need a stop?
+* The risk per trade is defined by the distance to the stop
+- Because the app cannot trade without a stop
+- To pay less commission
+> Without a stop, the loss on a trade has no defined size, so there is nothing to divide the risk budget by.

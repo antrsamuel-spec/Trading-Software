@@ -1,0 +1,2937 @@
+{
+ ".git": {
+  "bytes": 57,
+  "lines": 1,
+  "sha256": "aeaeeda93cde7190caa249bd1d68bed504bb08fbb1621d25d286d8052ca33049"
+ },
+ ".gitattributes": {
+  "bytes": 176,
+  "lines": 4,
+  "sha256": "0bd51394d5c7b641e3d797aae577e0b978c7891a9ad83377f253dc9d96d2fa65"
+ },
+ ".gitignore": {
+  "bytes": 236,
+  "lines": 10,
+  "sha256": "63316be5347bdf1d2e20a2ae423fce852a8cac813ca9a723fc263d70f1400507"
+ },
+ "CLAUDE.md": {
+  "bytes": 6762,
+  "lines": 95,
+  "sha256": "5d42e678c02685d057b39dd07ffa2794be68ebad286975c5bc26713b82cde2e7"
+ },
+ "DECISIONS.md": {
+  "bytes": 15030,
+  "lines": 96,
+  "sha256": "3c41ae6fd0c66313c024b29c5a60417e3316b1a3915c7c105ff5b2d82902babe"
+ },
+ "Notes/Academy/Academy Index.md": {
+  "bytes": 8838,
+  "lines": 167,
+  "sha256": "9724c835b489260f5114c345db9343cc3c917efd093a4b65c936eb93cddcc78f"
+ },
+ "Notes/Academy/Elective - Crypto positioning data/AC E4.1 Funding, open interest, long-short ratios and DVOL.md": {
+  "bytes": 7245,
+  "lines": 132,
+  "sha256": "08f8240056d5b3f7419bf34850101fbfbfd337bb5e49cd69e529b3792ed12dfa"
+ },
+ "Notes/Academy/Elective - Make the app yours/AC E9.1 Layouts, colours and the Academy itself.md": {
+  "bytes": 5041,
+  "lines": 102,
+  "sha256": "c9d25d88bf598ea3e43918a777313442af7fce878673b5ade617305263e4ce3e"
+ },
+ "Notes/Academy/Elective - Market structure/AC E5.1 Trends, ranges and swing points.md": {
+  "bytes": 6055,
+  "lines": 122,
+  "sha256": "2f3495520d1afd6477b3d61b59157ba5b97228e093efb362c65489640a70179e"
+ },
+ "Notes/Academy/Elective - Market structure/AC E5.2 Support, resistance and prior-day levels.md": {
+  "bytes": 5184,
+  "lines": 108,
+  "sha256": "16f0368bfc7e68e1d120bf81e2abcd7434977af596f3481264bdb492c5a8c046"
+ },
+ "Notes/Academy/Elective - Options gamma levels/AC E7.1 Options gamma levels (estimates).md": {
+  "bytes": 6682,
+  "lines": 113,
+  "sha256": "8535e5e876934e0fb2aabfe6aca5cf468fe7268f664b79d54653ebfde12639f0"
+ },
+ "Notes/Academy/Elective - Portfolios/AC E6.1 Combining strategies.md": {
+  "bytes": 5800,
+  "lines": 123,
+  "sha256": "1b7a31727d8cf8a181d28b1753f69bf9d6e6c64c89f52f1d7b9a035498db0db0"
+ },
+ "Notes/Academy/Elective - Process and psychology/AC E8.1 From idea to evidence - a research routine.md": {
+  "bytes": 6155,
+  "lines": 105,
+  "sha256": "76aa5eaf7b885d708b870519074433456c70d5b62ea4b6370580c208bae6ab0b"
+ },
+ "Notes/Academy/Elective - Process and psychology/AC E8.2 The mental side of trading.md": {
+  "bytes": 5293,
+  "lines": 95,
+  "sha256": "d0bf6b55264c619f13e0a63c9f53d1ee134473d387235ad38ec2a0cbc9bee766"
+ },
+ "Notes/Academy/Elective - Signal lab/AC E3.1 Does this signal predict anything.md": {
+  "bytes": 7098,
+  "lines": 130,
+  "sha256": "d3d1b2495451fe19f2dc77974addaa3d365d48c3f548a62971676ae33268681b"
+ },
+ "Notes/Academy/Elective - Strategy builder workshop/AC E1.1 Building a strategy without code.md": {
+  "bytes": 7013,
+  "lines": 144,
+  "sha256": "07864a6149eea30837c49aaec14d81a1f96c6413b09574da1867bdfb567fe71d"
+ },
+ "Notes/Academy/Elective - Strategy builder workshop/AC E1.2 Three recipes, step by step.md": {
+  "bytes": 6758,
+  "lines": 134,
+  "sha256": "e9f1f1c48cab0edfe12728f35e38494da545dd4cbe1e8cc33cccf37e4456e324"
+ },
+ "Notes/Academy/Elective - Strategy builder workshop/AC E1.3 Order-flow strategies and their limits.md": {
+  "bytes": 6726,
+  "lines": 117,
+  "sha256": "16f19a34e1292987a07d27c5c2e7ef468c09a03f6b9cad504f290cfdf7c1a098"
+ },
+ "Notes/Academy/Elective - Technical indicators/AC E2.1 Moving averages and crossovers.md": {
+  "bytes": 6319,
+  "lines": 120,
+  "sha256": "9da7e0aaa38ae5a5066e2e1554b120b94013e71e6305b89213cc69e5bb20ae75"
+ },
+ "Notes/Academy/Elective - Technical indicators/AC E2.2 RSI, MACD and momentum.md": {
+  "bytes": 6153,
+  "lines": 122,
+  "sha256": "2e1af8d4d66dc680485813f18d8a32ee97b1fb95f8afc32ea94dee7ed1cf11bb"
+ },
+ "Notes/Academy/Elective - Technical indicators/AC E2.3 ATR and Bollinger Bands.md": {
+  "bytes": 6466,
+  "lines": 122,
+  "sha256": "29b9dbaef535d6dbb4418ee66fef52aac4c3a75b120fab523a3eb5c527d4d619"
+ },
+ "Notes/Academy/Elective - Technical indicators/AC E2.4 VWAP, the average price paid.md": {
+  "bytes": 4750,
+  "lines": 96,
+  "sha256": "89b6f627137fd6a4c51df0b2db84b8f002a0cf7ba0002226818ecfe5f388fdeb"
+ },
+ "Notes/Academy/Phase 1 - Market foundations/AC 1.1 What you are trading.md": {
+  "bytes": 9025,
+  "lines": 152,
+  "sha256": "b82eede6dad010632f6522eb1db37692c7899d7025a9ed765d63bc709a7aee98"
+ },
+ "Notes/Academy/Phase 1 - Market foundations/AC 1.2 Ticks, points and what a move is worth.md": {
+  "bytes": 6974,
+  "lines": 137,
+  "sha256": "27bda72c22b673f8d12a7f92addc107aceb18f7117ccca655585519d88a326b0"
+ },
+ "Notes/Academy/Phase 1 - Market foundations/AC 1.3 Reading a candlestick.md": {
+  "bytes": 7024,
+  "lines": 136,
+  "sha256": "696b8793b1926c0ca7ea2d4ee955a068ae9bd1062df5f558b5fccc2b27c77046"
+ },
+ "Notes/Academy/Phase 1 - Market foundations/AC 1.4 Timeframes.md": {
+  "bytes": 6734,
+  "lines": 128,
+  "sha256": "567cddd0389a95cdba967751002274a2305d9bf7701e5483acb44b09b65f65a3"
+ },
+ "Notes/Academy/Phase 1 - Market foundations/AC 1.5 Trading hours and sessions.md": {
+  "bytes": 6438,
+  "lines": 120,
+  "sha256": "6e281ddcfbc1069d55a846f24cb715488f96c689a099a547a819ca52929bc788"
+ },
+ "Notes/Academy/Phase 1 - Market foundations/AC 1.6 Volume.md": {
+  "bytes": 5299,
+  "lines": 96,
+  "sha256": "04c21fb598bbf717e5856161e233f9ae4ccd78421cb3e945b3e3cc08cfd778b6"
+ },
+ "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.1 The chart screen, piece by piece.md": {
+  "bytes": 6623,
+  "lines": 138,
+  "sha256": "a6ef9ecff2185b03915f7dc6d14f1b5de28c27060baccd54df9663d65c69cd45"
+ },
+ "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.2 Fresh, stale and provisional data.md": {
+  "bytes": 6600,
+  "lines": 122,
+  "sha256": "7f88487badec2f0871cce0db182a1efbff79be731f75cfaa02d0d74b689a8dbc"
+ },
+ "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.3 Contract rolls and continuous charts.md": {
+  "bytes": 6427,
+  "lines": 114,
+  "sha256": "6e254d4b16aecd6590a08561045134761b943ecd0718479501df6ab28e2d8338"
+ },
+ "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.4 Where the data comes from and how it is checked.md": {
+  "bytes": 6459,
+  "lines": 126,
+  "sha256": "e324de794023d82a84c5f1d0b83ae6e70e3ee03715e1118cfdeb4fc6c0c56e42"
+ },
+ "Notes/Academy/Phase 3 - Order flow/AC 3.1 Bid, ask and the aggressor.md": {
+  "bytes": 6374,
+  "lines": 120,
+  "sha256": "a7c8b986c602fc05b4af4f0dc12caa60e7ff13f0060ee53608cb68867d419776"
+ },
+ "Notes/Academy/Phase 3 - Order flow/AC 3.2 Reading a footprint chart.md": {
+  "bytes": 6554,
+  "lines": 116,
+  "sha256": "ad6b16900c3a3bb4e6c9e8ab1e084f03ded9a8ff1e0c41e9de1e0340ec34bd34"
+ },
+ "Notes/Academy/Phase 3 - Order flow/AC 3.3 Delta and cumulative delta.md": {
+  "bytes": 5423,
+  "lines": 116,
+  "sha256": "9d64ae82cf73ca36b0929110e5e13bffcfd6c3a827dd01cfe89b2778de5dd774"
+ },
+ "Notes/Academy/Phase 3 - Order flow/AC 3.4 Imbalances and stacked imbalances.md": {
+  "bytes": 6391,
+  "lines": 124,
+  "sha256": "86950c7c91bdd5ecbdf93c717125c698c59f14be8856faa910d531645ccffbcf"
+ },
+ "Notes/Academy/Phase 3 - Order flow/AC 3.5 Point of control and volume at price.md": {
+  "bytes": 5135,
+  "lines": 98,
+  "sha256": "6b37528f6b6cc569c5b0e23b893353d0aa34fec28059f72db987bb5fe2d79d3d"
+ },
+ "Notes/Academy/Phase 3 - Order flow/AC 3.6 Using the footprint tool.md": {
+  "bytes": 6234,
+  "lines": 121,
+  "sha256": "4977b764bb157be2eed0c21be82c49ea08bd0c5df3193569a01ef06ff03d8e49"
+ },
+ "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.1 Orders and how the backtester fills them.md": {
+  "bytes": 6281,
+  "lines": 115,
+  "sha256": "c9fa95fa200e94062df59fb1fb9bd4770791373d05975738e641dd5a09f3e1b1"
+ },
+ "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.2 Trading costs.md": {
+  "bytes": 5903,
+  "lines": 115,
+  "sha256": "b5ceb50201668f4766342d6ace5a46c7bc368fe4dfa7094af6f799ffecb37b6a"
+ },
+ "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.3 Stops, targets and R.md": {
+  "bytes": 5936,
+  "lines": 129,
+  "sha256": "23f2c7ce186e4d4633acc63df28e13a58014740def2b44f1c428aa32bd8a3fbd"
+ },
+ "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.4 Position sizing.md": {
+  "bytes": 5613,
+  "lines": 112,
+  "sha256": "ba2fa4a68f0af402907b4012eb51a9780ceb6748a5d9bfb55b426dcf3cf0eaa9"
+ },
+ "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.5 Drawdowns and losing streaks.md": {
+  "bytes": 5390,
+  "lines": 110,
+  "sha256": "935392d84e3c683c8cf19abdef6f84eb36992d349f88442d0aa2c32f98d49ace"
+ },
+ "Notes/Academy/Phase 5 - Testing ideas honestly/AC 5.1 What a backtest is, and the no-peeking rule.md": {
+  "bytes": 7818,
+  "lines": 138,
+  "sha256": "e858e2bb8aab6ec7abf469a427eaf634520ac8adfa00c1f8d000802377173b8c"
+ },
+ "Notes/Academy/Phase 5 - Testing ideas honestly/AC 5.2 Reading backtest results.md": {
+  "bytes": 6914,
+  "lines": 123,
+  "sha256": "71a6be9637646636fec47ab139d2476c470da1af0183851477b32c334fc0959f"
+ },
+ "Notes/Academy/Phase 5 - Testing ideas honestly/AC 5.3 Optimizing without fooling yourself.md": {
+  "bytes": 6605,
+  "lines": 120,
+  "sha256": "3e69dc26d46fbfa136ca2061fe04a71f10b2d4f44da06c0ebde8664da39000fd"
+ },
+ "Notes/Academy/Phase 5 - Testing ideas honestly/AC 5.4 Skill, luck or fragile - the robustness lab.md": {
+  "bytes": 6748,
+  "lines": 123,
+  "sha256": "70bb29010e10c517d5a198a79547ece1683095092f184c682859e27e98dfd97b"
+ },
+ "Notes/Academy/Phase 5 - Testing ideas honestly/AC 5.5 The statistics you need.md": {
+  "bytes": 5684,
+  "lines": 115,
+  "sha256": "34dd88dbc7a7926c265ba450bdc96dddd440f5f2860a7d016a6ecc24b13f4f24"
+ },
+ "Notes/Academy/assets/fig-bands.svg": {
+  "bytes": 9749,
+  "lines": 7,
+  "sha256": "855b2c58869951358fa8a3049e45e6c5912aad08b4d1abc2e619fe47ee204f45"
+ },
+ "Notes/Academy/assets/fig-bootstrap.svg": {
+  "bytes": 12174,
+  "lines": 7,
+  "sha256": "3a379db0b3148cd6eef57f9e7318877b54e9674113e4ea77e5e1b89f7036e43b"
+ },
+ "Notes/Academy/assets/fig-buckets.svg": {
+  "bytes": 2025,
+  "lines": 7,
+  "sha256": "b6b97952f1bf56b10a7c21c1ae69d7010f82e0acc56824efc0ca410f4e816f7e"
+ },
+ "Notes/Academy/assets/fig-candle.svg": {
+  "bytes": 2421,
+  "lines": 7,
+  "sha256": "b2c1c501853db2a4bd7cccba4be4261781f862f569c989813c1f01682d5e7b11"
+ },
+ "Notes/Academy/assets/fig-correlation.svg": {
+  "bytes": 3193,
+  "lines": 7,
+  "sha256": "1f768c8294a2122384cf3bea850f115e7689a279f3e8d7cedb30d0ce300fcad1"
+ },
+ "Notes/Academy/assets/fig-costs.svg": {
+  "bytes": 1661,
+  "lines": 7,
+  "sha256": "5998288d002e8e310aaaf810f75dd9924ebedaf03b9dbee403fac1024c34dc54"
+ },
+ "Notes/Academy/assets/fig-delta.svg": {
+  "bytes": 1741,
+  "lines": 7,
+  "sha256": "62cc47870737617e07a8f0524ee123608f53965556aed727ffb1f5cdbac48fb0"
+ },
+ "Notes/Academy/assets/fig-drawdown.svg": {
+  "bytes": 6886,
+  "lines": 7,
+  "sha256": "140a030fadc321b8051ef1fe09662e182146f2fc44c2b7a9ca689f8173262701"
+ },
+ "Notes/Academy/assets/fig-footprint.svg": {
+  "bytes": 2856,
+  "lines": 7,
+  "sha256": "1254cd4eb5ea5b2a6b29bc94a1ebc7982abc9a6456a15bfa02ff40746047d6af"
+ },
+ "Notes/Academy/assets/fig-funding.svg": {
+  "bytes": 1697,
+  "lines": 7,
+  "sha256": "6dedbe18c972e42d782c74ae8152a99af347d0c5e214727de9d0e540e1169620"
+ },
+ "Notes/Academy/assets/fig-gamma.svg": {
+  "bytes": 2439,
+  "lines": 7,
+  "sha256": "1ef58caaaaabd671ef8e816926edd6a758a07013e28049b093fff5bdb707de09"
+ },
+ "Notes/Academy/assets/fig-lookahead.svg": {
+  "bytes": 1598,
+  "lines": 7,
+  "sha256": "cff988d323333a2cb8c8df7f6996d9faaaff0f34095433409b641a0f84572787"
+ },
+ "Notes/Academy/assets/fig-ma.svg": {
+  "bytes": 4267,
+  "lines": 7,
+  "sha256": "093da1783b52501262d5fa42e7ebb02c9c995d867f3dd9d9ac7ec36ea144b15f"
+ },
+ "Notes/Academy/assets/fig-orderbook.svg": {
+  "bytes": 2965,
+  "lines": 7,
+  "sha256": "0684823c0d6d1073bce3ba1ea61f3e46b54e707db3507a8ab929ac740d5186bc"
+ },
+ "Notes/Academy/assets/fig-rolls.svg": {
+  "bytes": 2370,
+  "lines": 7,
+  "sha256": "c350b3a6f769fe09244e0f52ed93eb989d4c3cf2d4c6ac9449de8cdec71c2370"
+ },
+ "Notes/Academy/assets/fig-rr.svg": {
+  "bytes": 1430,
+  "lines": 7,
+  "sha256": "686438f1a338e4cafd2e6efd942fee1a781ea39afa5c536cd2a6f55c113509dd"
+ },
+ "Notes/Academy/assets/fig-sessions.svg": {
+  "bytes": 2150,
+  "lines": 7,
+  "sha256": "a3163d55ccb7bc0d55ad5d55fc4f2fccaee6cf7618d484423525dc6c85de3a0b"
+ },
+ "Notes/Academy/assets/fig-split.svg": {
+  "bytes": 2432,
+  "lines": 7,
+  "sha256": "d433746dcce884e0431dcf990497c4aabbb59ff814da5fdd5db798d234c2ca21"
+ },
+ "Notes/Academy/assets/fig-stages.svg": {
+  "bytes": 3217,
+  "lines": 7,
+  "sha256": "ffdaf960272cd1d57801765e003d24687b709ffb957b37265ed67ecd7ebb1e6f"
+ },
+ "Notes/Academy/assets/fig-structure.svg": {
+  "bytes": 1497,
+  "lines": 7,
+  "sha256": "ae4d64f70046b9775dd2fd38f6e2a753328026916507108bf407342a4afc2b67"
+ },
+ "Notes/Academy/assets/fig-ticks.svg": {
+  "bytes": 1779,
+  "lines": 7,
+  "sha256": "c64c37467aa2ed16beaa1d093bb3fd0f5ffad2daae2f6083c822be2e0d556600"
+ },
+ "Notes/Academy/assets/fig-timeframes.svg": {
+  "bytes": 3343,
+  "lines": 7,
+  "sha256": "44fdc0428a0f49bb52a72b07a6191c7cca22cd1dfa3c5990e80e22b01570d448"
+ },
+ "Notes/Decisions/D-001 Data sources.md": {
+  "bytes": 505,
+  "lines": 15,
+  "sha256": "5e0beb086cbaae8fff51c3f6745ceb8a7f0f6718f8848be66b4bf4d46f0a8009"
+ },
+ "Notes/Decisions/D-002 Static page instead of React + Vite + TypeScript.md": {
+  "bytes": 742,
+  "lines": 16,
+  "sha256": "6dfedc1e48076844f701a76192a61037921cef3354b0c3accbfe7410e6a8bc39"
+ },
+ "Notes/Decisions/D-003 Lightweight Charts 5.2.1, vendored.md": {
+  "bytes": 589,
+  "lines": 15,
+  "sha256": "f71d415ba0790a5f5f9713c7470f332d6e3e9a4edcd5dc944e5da22a6a033c4d"
+ },
+ "Notes/Decisions/D-004 Working state lives outside OneDrive.md": {
+  "bytes": 616,
+  "lines": 16,
+  "sha256": "3f1482b282733523d870013a07833f4bfe349b0bf275e35f9369fa9f5abfcf00"
+ },
+ "Notes/Decisions/D-005 Cache format and partitioning.md": {
+  "bytes": 927,
+  "lines": 17,
+  "sha256": "340c62f0b60121de1329cf8a46d6bc3b5581e53ca1b73b98989c6d106e0ee00f"
+ },
+ "Notes/Decisions/D-006 Only completed bars are stored or shown.md": {
+  "bytes": 622,
+  "lines": 16,
+  "sha256": "eec5ba74e95f37af12f6dc1ac76ef41cb1fcc165d41d484b4db6fd9e83d8078a"
+ },
+ "Notes/Decisions/D-007 Difference back-adjustment.md": {
+  "bytes": 862,
+  "lines": 16,
+  "sha256": "c3189c4396c5435ea8fe6a533e1c1438ac6aa712ceba58e1753dd6b7fb1e0936"
+ },
+ "Notes/Decisions/D-008 Roll on the Monday before the third Friday.md": {
+  "bytes": 734,
+  "lines": 16,
+  "sha256": "0caab25edd16e2096c0010cf2f385b25cf19e3f6fe119181ecfbe72b895a0de1"
+ },
+ "Notes/Decisions/D-009 Session definitions; holidays not modelled.md": {
+  "bytes": 931,
+  "lines": 18,
+  "sha256": "04d00f37403f04943c19130f79ee67ba8267a98fe4e096c0db9033adda49227d"
+ },
+ "Notes/Decisions/D-010 Freshness is measured against the market.md": {
+  "bytes": 544,
+  "lines": 15,
+  "sha256": "71d8b8af098f1e38782387a044fcdd76db68c2f782a2e641bed9b067ef464b82"
+ },
+ "Notes/Decisions/D-011 Yahoo limits enforced before requesting.md": {
+  "bytes": 667,
+  "lines": 15,
+  "sha256": "cb68859e0cbbd4a7b079298c39533cccf6e18e178f7c2e863a68af686b6d5828"
+ },
+ "Notes/Decisions/D-012 Display time zones use formatters, not shifted timestamps.md": {
+  "bytes": 475,
+  "lines": 15,
+  "sha256": "01d200a2e64efc97c2312435be5564d7307bbb58bcf6a039196b55fed1ec633b"
+ },
+ "Notes/Decisions/D-013 Dependencies.md": {
+  "bytes": 899,
+  "lines": 17,
+  "sha256": "9cc4036a199a48658d25c2d66ecffb1f4ae80d9e053c07cb0fc9fab4270d56ea"
+ },
+ "Notes/Decisions/D-014 ES tick value and point value are separate.md": {
+  "bytes": 575,
+  "lines": 17,
+  "sha256": "9ef47443be1568f7231066b3bdeee14cb9d9108acad184fe920896817195ee8e"
+ },
+ "Notes/Decisions/D-015 Databento cost guard.md": {
+  "bytes": 417,
+  "lines": 15,
+  "sha256": "185ec7a0a393be64b72a141b5883df917b8214cc0864e4ce638b58ab55327c93"
+ },
+ "Notes/Decisions/D-016 Invalid bars are dropped, never repaired.md": {
+  "bytes": 444,
+  "lines": 15,
+  "sha256": "38e8d9c4219baea45f9a2b9b5d6703ce4c2ce1998d8796181b5aa8e79e46bdc3"
+ },
+ "Notes/Decisions/D-017 Symbols limited to four equity index futures.md": {
+  "bytes": 404,
+  "lines": 15,
+  "sha256": "61e44f153547125f70f8a52dbedc1c374bd48b80d156018753e368f39bd820f2"
+ },
+ "Notes/Decisions/D-018 Documentation system.md": {
+  "bytes": 539,
+  "lines": 15,
+  "sha256": "27eeecb838c371d1f382d007c37a5173fe3390d7ac0991ba6aa0dc722430c6f8"
+ },
+ "Notes/Decisions/D-019 No git repository yet.md": {
+  "bytes": 400,
+  "lines": 15,
+  "sha256": "2bc7efed6c81a854e3a82183404fd7f5047d26aae71c916216d7297b911e5d47"
+ },
+ "Notes/Decisions/D-020 Holiday calendar from secondary sources.md": {
+  "bytes": 1101,
+  "lines": 20,
+  "sha256": "dcde4162c88af14acff56e875f429eaa2cd518b72d1b219637cd6a888a2d0ff1"
+ },
+ "Notes/Decisions/D-021 Provisional bars from completed 5m bars.md": {
+  "bytes": 1015,
+  "lines": 20,
+  "sha256": "698e1e24ae7dfea240888fa6398fa9750db58f9154efd6214fb7c6302fce97cc"
+ },
+ "Notes/Decisions/D-022 Yahoo per-contract source.md": {
+  "bytes": 932,
+  "lines": 18,
+  "sha256": "a9c9e36effbc9919ce842f0949b892949ae67b7ab07ca69236bdb8d615ec2b6f"
+ },
+ "Notes/Decisions/D-023 Yahoo's own rolls are recorded and marked.md": {
+  "bytes": 850,
+  "lines": 18,
+  "sha256": "ff99f1cda3fd9a71601087e85fdda9b4641e9a207349b83b7fc2b5fd8adda24a"
+ },
+ "Notes/Decisions/D-024 Gap report counts, never fills.md": {
+  "bytes": 879,
+  "lines": 20,
+  "sha256": "b6dc4f4c4620830fe873827f4b5aa0039aeda075f227d9ab7bae9cf726ac211c"
+ },
+ "Notes/Decisions/D-025 Environment rebuilt from empty when pins change.md": {
+  "bytes": 884,
+  "lines": 20,
+  "sha256": "7843b17bd08abde8966d80b1925e7866c2f5a0f25cb76d5f5b305b51520067ab"
+ },
+ "Notes/Decisions/D-026 Session shading drawn as a chart primitive.md": {
+  "bytes": 858,
+  "lines": 18,
+  "sha256": "2f8f43f76309e05906ad931cbd79d74a8ea0154e88dffd590d72a3afb5963d7c"
+ },
+ "Notes/Decisions/D-027 One note per item, indexes regenerated.md": {
+  "bytes": 819,
+  "lines": 21,
+  "sha256": "bf47d1c7917c8386dfb649f8f7638695fbf9841bc8be43f215fe5886515db74b"
+ },
+ "Notes/Decisions/D-028 React frontend built outside the vault.md": {
+  "bytes": 1224,
+  "lines": 18,
+  "sha256": "5dc0684735d556ebee96257319f8e9c157ba1032fe2ea544c70922382f8cb0f0"
+ },
+ "Notes/Decisions/D-029 Git database kept outside OneDrive.md": {
+  "bytes": 1106,
+  "lines": 18,
+  "sha256": "97859f5aba8482a1badc03a8120f5ff44abebddd1332597e75a6cb21bd3b9b42"
+ },
+ "Notes/Decisions/D-030 Fill rules.md": {
+  "bytes": 1065,
+  "lines": 18,
+  "sha256": "19f6ecfd1626d0f60a48fcbcc54d3d5c5135622db5fa59e19895113b72e03bf8"
+ },
+ "Notes/Decisions/D-031 Cost defaults - $2.50 commission, 1 tick slippage, $100,000 capital.md": {
+  "bytes": 997,
+  "lines": 20,
+  "sha256": "7f1acc7c02e68e1f563dc1c2ca5857a62ffa49ebb14f86eb80efb581ee1e4c1d"
+ },
+ "Notes/Decisions/D-032 Metric definitions.md": {
+  "bytes": 903,
+  "lines": 18,
+  "sha256": "8d1fa1e2c809362a37a826ed643b56f8ba37b5d763af86f22347ccea99a3f095"
+ },
+ "Notes/Decisions/D-033 Look-ahead guard - copies, truncation and mirroring.md": {
+  "bytes": 980,
+  "lines": 18,
+  "sha256": "c6f1a5483ffc10e2e181c5f663f7276771a1dc054330a8a772d46e84f5e0c232"
+ },
+ "Notes/Decisions/D-034 Walk-forward and sweep design.md": {
+  "bytes": 870,
+  "lines": 18,
+  "sha256": "45a453f5de81373f54f3593a9e718d2f67430de4eeb440a1d27ea60fb717f7d5"
+ },
+ "Notes/Decisions/D-035 Example strategy definitions.md": {
+  "bytes": 838,
+  "lines": 16,
+  "sha256": "e9799039ff7fbf2b589e0d1f17dc68a39556fbf60082533c48f9acd1d20cf9f8"
+ },
+ "Notes/Decisions/D-036 Reproducibility fingerprint and pinned re-runs.md": {
+  "bytes": 860,
+  "lines": 18,
+  "sha256": "cc0f93468618f839b7a7032efa04315738e8be2635680d33a544a5c97aea4564"
+ },
+ "Notes/Decisions/D-037 Open positions closed at the end of the data.md": {
+  "bytes": 615,
+  "lines": 18,
+  "sha256": "a4465a8bed27d8ff6862ab069d67b5370b6cec6820b462c9e5116b73c77a111d"
+ },
+ "Notes/Decisions/D-038 Plain-English layer in the notes.md": {
+  "bytes": 585,
+  "lines": 16,
+  "sha256": "4352faa17fd930022643bdf21a2466e77f80c040aaab8a64a88be2d0d871a58c"
+ },
+ "Notes/Decisions/D-039 Crypto order flow from Binance's free data.md": {
+  "bytes": 895,
+  "lines": 18,
+  "sha256": "0a1ca354fda47a9a97ce606d094a6056622ba25b6c853b2766e3683c692571b7"
+ },
+ "Notes/Decisions/D-040 24-7 session model.md": {
+  "bytes": 791,
+  "lines": 18,
+  "sha256": "aae58b8640ff185ab7a71826521a913a30ef64f03eb0248095d330783418b10c"
+ },
+ "Notes/Decisions/D-041 Volume stored as a decimal.md": {
+  "bytes": 696,
+  "lines": 18,
+  "sha256": "a531db2e2131c2990f015b91fdda30f834f630af3a171712a1147faa31e43e52"
+ },
+ "Notes/Decisions/D-042 Percentage commission for crypto.md": {
+  "bytes": 878,
+  "lines": 18,
+  "sha256": "0ea7c1a9bba5a98372668439d3af3bad61ce25495a38383ef63fba8c001982da"
+ },
+ "Notes/Decisions/D-043 Trade data - exact daily files, approximate live feed.md": {
+  "bytes": 1077,
+  "lines": 18,
+  "sha256": "374fd2c4b4dfb74902e32185141e040ae190f2d4c2dc2fbf28e14aee03f0fa15"
+ },
+ "Notes/Decisions/D-044 Footprint definitions.md": {
+  "bytes": 995,
+  "lines": 18,
+  "sha256": "0ad6fb3a7d453ca6bb3ad9b9a5020b36b993191bc48605262e7e3bc26b1a7ef8"
+ },
+ "Notes/Decisions/D-045 Footprint windows - live up to 30 minutes, or a past day.md": {
+  "bytes": 756,
+  "lines": 18,
+  "sha256": "1184840ba98244f28f960965c10301099a4145c7466c64346fbfe20a4aeebe87"
+ },
+ "Notes/Decisions/D-046 Data sources chosen per instrument.md": {
+  "bytes": 571,
+  "lines": 16,
+  "sha256": "8f440d63c1d279ad253b5eaea6d3b724ee93164380aeefadbc386f0966b3af27"
+ },
+ "Notes/Decisions/D-047 Fingerprints hash a fixed number type.md": {
+  "bytes": 629,
+  "lines": 16,
+  "sha256": "7a0740172771697bfec72f557928cf06b0434cd919d7df1c747cd6b497a99873"
+ },
+ "Notes/Decisions/D-048 Footprint candles drawn inside the chart.md": {
+  "bytes": 832,
+  "lines": 16,
+  "sha256": "18b4afc446fe15939d686ecde41fa1a6f8368bed18fa47c1199b81b8f24ba561"
+ },
+ "Notes/Decisions/D-049 Risk management is a layer around any strategy.md": {
+  "bytes": 915,
+  "lines": 16,
+  "sha256": "5137e129409e8b46b1828fa85b9516bc5361419f39fb0ad467007c0ca80829f3"
+ },
+ "Notes/Decisions/D-050 Backtest in numbered steps, hand-over to the optimizer.md": {
+  "bytes": 823,
+  "lines": 16,
+  "sha256": "08f751e49464cef1d6ceffee972912d874035326cf003030aab945a3b75efcb5"
+ },
+ "Notes/Decisions/D-051 Standard fees filled in, always editable.md": {
+  "bytes": 630,
+  "lines": 16,
+  "sha256": "07261b7850395aec8d9a89819dc5fd606a189263443452767eaab0f36dd2f809"
+ },
+ "Notes/Decisions/D-052 Gamma levels from Deribit's free options data, crypto only.md": {
+  "bytes": 712,
+  "lines": 16,
+  "sha256": "7dd77fe724f102879dddb95028efd196bcebd826afe9577d506b31055dad0764"
+ },
+ "Notes/Decisions/D-053 Gamma model and its assumptions.md": {
+  "bytes": 892,
+  "lines": 16,
+  "sha256": "4ec60c887e4e35050cf3839ba71a1c329b785f5af39405ebec82cd71a5d79c85"
+ },
+ "Notes/Decisions/D-054 Engine 1.2.0 - risk settings are part of the fingerprint.md": {
+  "bytes": 515,
+  "lines": 16,
+  "sha256": "17da67c2021a70ef1d95d887e2b7571c1f426b7e826513af8aac119a2c9b2d79"
+ },
+ "Notes/Decisions/D-055 Commission estimate raised to $3.50 per side.md": {
+  "bytes": 920,
+  "lines": 16,
+  "sha256": "d3331e540405e1f5113c66cf0e9d292275d047ff3a787f8e824e5a19ba3ce2dc"
+ },
+ "Notes/Decisions/D-056 Strategies can read order-flow columns.md": {
+  "bytes": 803,
+  "lines": 16,
+  "sha256": "c667669a3bea8935079b701f61e94d0103f3ca6f652ab8853656d8adf2f7d5ff"
+ },
+ "Notes/Decisions/D-057 Order-flow backtests use whole past days, at most 14.md": {
+  "bytes": 781,
+  "lines": 16,
+  "sha256": "494e2abbee747486c2f8fa62bf6afa51305f68499a7bf4530f1aa88ba76bbfb4"
+ },
+ "Notes/Decisions/D-058 Stacked imbalance definition.md": {
+  "bytes": 813,
+  "lines": 16,
+  "sha256": "bf717683e23a2f034ae64b6073718c33ec5f627bcd95b5858c85b3c56093b737"
+ },
+ "Notes/Decisions/D-059 Three example order-flow strategies.md": {
+  "bytes": 797,
+  "lines": 16,
+  "sha256": "68cf5a9b230d7b904bc703caf07c06596d0f1779a1bad432f10802cc0c0b5ec9"
+ },
+ "Notes/Decisions/D-060 Gamma levels are not backtested.md": {
+  "bytes": 667,
+  "lines": 16,
+  "sha256": "e9ce59a9f8d977a5acc1ba4362493d85ae98093ee51b86fcac89fb1aa547a7d6"
+ },
+ "Notes/Decisions/D-061 Record gamma snapshots hourly.md": {
+  "bytes": 1188,
+  "lines": 18,
+  "sha256": "46f42ba3efcb3654cbc6e4591dd6e5febf52ae4b965f2be50743c49a64af1f48"
+ },
+ "Notes/Decisions/D-062 Robustness tests and their formulas.md": {
+  "bytes": 831,
+  "lines": 16,
+  "sha256": "1a118d3c5f3e5b1f30f9e16e71d52f723403b69e993e589f41bc5a7d9601a31c"
+ },
+ "Notes/Decisions/D-063 Deflated Sharpe uses the settings actually tried.md": {
+  "bytes": 755,
+  "lines": 16,
+  "sha256": "7a0ee374b82b54b4068d370a5ae1fd804f7f3afcb72b2af96740510d83a0c899"
+ },
+ "Notes/Decisions/D-064 Robustness results are seeded and repeatable.md": {
+  "bytes": 500,
+  "lines": 16,
+  "sha256": "27ae36989e1c6d4314de7650e745ed286c8af64b4c4b3f3af039bb054b5b38d3"
+ },
+ "Notes/Decisions/D-065 Stability map instead of a single best setting.md": {
+  "bytes": 579,
+  "lines": 16,
+  "sha256": "41eadb877f413f79de0e0a85aa76e7e218e12ecac764df89401eefbbaea666cf"
+ },
+ "Notes/Decisions/D-066 Builder indicators are precomputed, guarded by two checks.md": {
+  "bytes": 978,
+  "lines": 16,
+  "sha256": "dc9745b0573bcb9171a5d1092768cab805afd25bd4093cc9479e01c19dd77ce4"
+ },
+ "Notes/Decisions/D-067 Saved strategies live in the project's strategies folder.md": {
+  "bytes": 735,
+  "lines": 16,
+  "sha256": "4e9bb0f332658bc0a1feebbeac403b8d278f991ceab1f1df5a318d92b9aa8fcf"
+ },
+ "Notes/Decisions/D-068 Strategy definition format - stages, rules, operands.md": {
+  "bytes": 1102,
+  "lines": 16,
+  "sha256": "5144cc77a8d25241f8195ca3c98500a5bdbc23a253099ce20778ec4d1416b596"
+ },
+ "Notes/Decisions/D-069 Optimizing a builder strategy starts with two settings varied.md": {
+  "bytes": 664,
+  "lines": 16,
+  "sha256": "de300f83312c1d8a89b14b0c4eb2b2e0355f0f984c3efee93ad85187965f55c8"
+ },
+ "Notes/Decisions/D-070 Indicator catalogue rules.md": {
+  "bytes": 772,
+  "lines": 16,
+  "sha256": "5c1f506aeca48eb8881b693ef5c8326fa157224eba889cc960b03c5830fb601b"
+ },
+ "Notes/Decisions/D-071 How portfolio legs are combined.md": {
+  "bytes": 906,
+  "lines": 16,
+  "sha256": "0974a131187529ed55d284935206331be74779286582b6d97fcd52edffc9bc9f"
+ },
+ "Notes/Decisions/D-072 Builder strategies keep their own risk settings in a portfolio.md": {
+  "bytes": 769,
+  "lines": 18,
+  "sha256": "f431f049ccb0c926b3e79ebd6a860ae7996c4bb6a547363812dc0271df5daca1"
+ },
+ "Notes/Decisions/D-073 Portfolio robustness and saved portfolios.md": {
+  "bytes": 819,
+  "lines": 16,
+  "sha256": "af425fb265091b711edb0093561ef8a437427a804ae302ae540c85c4778b4684"
+ },
+ "Notes/Decisions/D-074 One rule for builder risk settings in every tab.md": {
+  "bytes": 851,
+  "lines": 16,
+  "sha256": "0c267ca1ba2c72908d3b6938a1064af94d18139946e91b0113b194bfc99295f0"
+ },
+ "Notes/Decisions/D-075 Engine version 1.3.0.md": {
+  "bytes": 563,
+  "lines": 16,
+  "sha256": "79ba0df5b7011d94ed6a750c3a4e8bf484e44278d62b7fb3b223262789a2bc3b"
+ },
+ "Notes/Decisions/D-076 Portfolio drawdown measured on every bar.md": {
+  "bytes": 817,
+  "lines": 16,
+  "sha256": "cfa2f2e1d7ffa7f02c33e6548df42934932d31f2ba3b13cd3e8a8ebeaeda4ae0"
+ },
+ "Notes/Decisions/D-077 Drawdowns are reported as positive amounts.md": {
+  "bytes": 680,
+  "lines": 16,
+  "sha256": "e1e9d505deab73216d883e67b4f6518d53fbaa3eede90d29d71b23dea6dcb795"
+ },
+ "Notes/Decisions/D-078 The command line runs the app's own code.md": {
+  "bytes": 777,
+  "lines": 16,
+  "sha256": "0f6baba2493cd28b8dec4e43bf19e54cec6a8d59bd78f37498cb93c5ec436188"
+ },
+ "Notes/Decisions/D-079 Free positioning and volatility data for BTC and ETH.md": {
+  "bytes": 997,
+  "lines": 16,
+  "sha256": "71670bd7568fda64a1d10c5046b493307542da46ccb480773b50aa01f241641c"
+ },
+ "Notes/Decisions/D-080 Positioning data is used only once it was public.md": {
+  "bytes": 939,
+  "lines": 16,
+  "sha256": "d4003fe1bf141a078dd77cd98ef93ddc5d7979d555d404f9a5bb84c97815aaa1"
+ },
+ "Notes/Decisions/D-081 Signal lab method.md": {
+  "bytes": 1053,
+  "lines": 16,
+  "sha256": "fe04e76800da0ea8cb91ab7ade6a85ed3d08dae9c4191fd94ac251029ab4ba57"
+ },
+ "Notes/Decisions/D-082 Positioning indicators in the builder, loading only what is needed.md": {
+  "bytes": 781,
+  "lines": 16,
+  "sha256": "6710af7b63ad6cf042ffdc5f6f58c1dcf9f7fb84faae13e01fa59eaa18b39729"
+ },
+ "Notes/Decisions/D-083 From a signal to a draft strategy.md": {
+  "bytes": 721,
+  "lines": 16,
+  "sha256": "ecd4845d0b281a97902860db5aef432e540b860bb984424d83408d18274ceade"
+ },
+ "Notes/Decisions/D-084 Interface design - dark, Obsidian layout, Binance accents.md": {
+  "bytes": 1775,
+  "lines": 20,
+  "sha256": "30580f77c11bc0834f83b6ed7e8691d35c378bb1a25ecc222edc7f883fdb1730"
+ },
+ "Notes/Decisions/D-085 Longer timeframes built from shorter bars.md": {
+  "bytes": 1366,
+  "lines": 16,
+  "sha256": "e43a8f8289ff4dba459d81a03d20b585abcbf7b5fff33674d91ce7fc12cf5d17"
+ },
+ "Notes/Decisions/D-086 24-hour live footprints, loaded in the background.md": {
+  "bytes": 1465,
+  "lines": 16,
+  "sha256": "f73cab5937ecf460ee4afb0ba1330a523b4dbde5a4bee024a01c751a38b8495d"
+ },
+ "Notes/Decisions/D-087 Layout templates and colour customisation.md": {
+  "bytes": 1931,
+  "lines": 20,
+  "sha256": "0d048b8758f046dc537c984d5cb4fbdfda506147ceb835b430318e80241d7638"
+ },
+ "Notes/Decisions/D-088 The app is called Trading Research.md": {
+  "bytes": 648,
+  "lines": 18,
+  "sha256": "822937facaefeb2b9e77e3df6ce266f78c67aad2542c043d34fdbf778e877cfd"
+ },
+ "Notes/Decisions/D-089 Vercel hosts the interface, the engine stays on the PC.md": {
+  "bytes": 1344,
+  "lines": 20,
+  "sha256": "8460e89e81dfd9628489f3637735ba8e0676d9b40c2b0dac33480d17667e9acf"
+ },
+ "Notes/Decisions/D-090 The Academy - lessons in the app and in the vault.md": {
+  "bytes": 3100,
+  "lines": 27,
+  "sha256": "33b9cd3d634e59ba28105791f08fa1cc2a7ee4a6277c919d7e66ea00933c21cd"
+ },
+ "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
+  "bytes": 740,
+  "lines": 20,
+  "sha256": "0c128c9b67272cc57c6d6fd38f2b970cedbb0112bab91d002dcbeb99e42bba27"
+ },
+ "Notes/Findings/F-002 Yahoo over-limit requests return empty.md": {
+  "bytes": 702,
+  "lines": 20,
+  "sha256": "e923f927e9c818f20f203625d22a699f7fbc4fa4b7bdf942561e0e2531a45e59"
+ },
+ "Notes/Findings/F-003 ES $12.50 is the tick value, not the point value.md": {
+  "bytes": 688,
+  "lines": 20,
+  "sha256": "1e2ccc8306ae1224ff8e9f47f48af9206cfa9e594130556aa7317c57730a98fb"
+ },
+ "Notes/Findings/F-004 CME roll rule is the Monday before the third Friday.md": {
+  "bytes": 857,
+  "lines": 20,
+  "sha256": "813ba6de90bf13e1a95ccf0336f0d74ad46bc6b3719c11a1b45b7f7e44b31452"
+ },
+ "Notes/Findings/F-005 Yahoo deletes expired contracts.md": {
+  "bytes": 592,
+  "lines": 20,
+  "sha256": "40e9eac7ad0612ac25d3ae0bb9f23361c6b9571e16afc1ee2b541de1aac3b71b"
+ },
+ "Notes/Findings/F-006 Yahoo rolled ES=F and NQ=F on 2026-09-14.md": {
+  "bytes": 746,
+  "lines": 20,
+  "sha256": "55b1d04af1b79480479795d5bec579795fc2163da1fdd705c542b0d16c9144f7"
+ },
+ "Notes/Findings/F-007 Yahoo has a 100-minute hole on 2026-11-05.md": {
+  "bytes": 667,
+  "lines": 20,
+  "sha256": "50d93684217d127d207eef28f86650faa181689c2ff954c2a80b5e637eed92cd"
+ },
+ "Notes/Findings/F-008 logicalToCoordinate returns 0 for fractional positions.md": {
+  "bytes": 754,
+  "lines": 20,
+  "sha256": "132d61d1169a67b090629758d87c79cafb39e69b89d7f638763c4f5496d86f7f"
+ },
+ "Notes/Findings/F-009 Parquet read with a schema drops file metadata.md": {
+  "bytes": 588,
+  "lines": 20,
+  "sha256": "052f4c6a1c021aee7641566bcea2a36cec2ef6e84128a180d8bd588af38c337a"
+ },
+ "Notes/Findings/F-010 Holiday hour sources disagree.md": {
+  "bytes": 769,
+  "lines": 20,
+  "sha256": "a4f70faf05dbd8913f369244b9d36a6ad6daa105d79adaaa469cc7629926695b"
+ },
+ "Notes/Findings/F-011 Yahoo has no bars for the Labor Day 2026 session.md": {
+  "bytes": 681,
+  "lines": 20,
+  "sha256": "dba18a0b086daf4a83e73b2ea979d83156296f96317ce90c342f43b3aac7780b"
+ },
+ "Notes/Findings/F-012 Shifting timestamps for time zones breaks charts.md": {
+  "bytes": 673,
+  "lines": 20,
+  "sha256": "81ccf79673262296a838981abd52a59a4ec36a55a8f358313ed5960b183dcefd"
+ },
+ "Notes/Findings/F-013 Yahoo hourly bars align to half past on holiday sessions.md": {
+  "bytes": 636,
+  "lines": 20,
+  "sha256": "27cc3c0de54647eacb34bcf5bfc8c969af358215b4f24bde052eecac9817274d"
+ },
+ "Notes/Findings/F-014 June 2026 ES expiry date conflict.md": {
+  "bytes": 612,
+  "lines": 20,
+  "sha256": "98215e2d9cbe38b6ed0bf468074779a1d01188dbdc745a81b6e5ad309f7ce0e2"
+ },
+ "Notes/Findings/F-015 NumPy slices expose the full array through base.md": {
+  "bytes": 835,
+  "lines": 20,
+  "sha256": "e9598037d0c5c338cec2a1fe5aaefde7f21a24604af24b94286835a4bd86e576"
+ },
+ "Notes/Findings/F-016 Truncating the future misses one-bar peeks.md": {
+  "bytes": 873,
+  "lines": 20,
+  "sha256": "926ab98b312b6f0e2819e227cb5f6db2ab9c5e2707f0d630d41ff18ed040c1e7"
+ },
+ "Notes/Findings/F-017 Windows can serve js files as plain text.md": {
+  "bytes": 850,
+  "lines": 20,
+  "sha256": "0d683e545054b12c7c6e20ef212e0e6c41f3c27ead7b7eb5afddf61955910f06"
+ },
+ "Notes/Findings/F-018 Readout showed the previous symbol's prices.md": {
+  "bytes": 826,
+  "lines": 20,
+  "sha256": "a9f64c6cdf030cf8a9e5d15801c8dbc7d87329f8b55e0bce5942110755446f91"
+ },
+ "Notes/Findings/F-019 A Phase 1 browser check passed for the wrong reason.md": {
+  "bytes": 759,
+  "lines": 20,
+  "sha256": "8770d0aa8c11fdd12078d69b4685dc125b390864de17e13f39ca4d0b5b594ddf"
+ },
+ "Notes/Findings/F-020 Stops at entry plus or minus ATR produced impossible prices.md": {
+  "bytes": 739,
+  "lines": 20,
+  "sha256": "0ea7044d9e64ff4b7623a7bd3bcfb3b3e8c3a0971bebc563ea49944b450eed43"
+ },
+ "Notes/Findings/F-021 Vite 8 needs only 45 npm packages.md": {
+  "bytes": 597,
+  "lines": 20,
+  "sha256": "dd26543bbaa7e1d7c9e8c8a386a4888a731b4f9a9159e875bc9009ef6ddb7d15"
+ },
+ "Notes/Findings/F-022 Python on Windows writes Windows line endings.md": {
+  "bytes": 700,
+  "lines": 20,
+  "sha256": "4f95ed96bd06a629a289c08a40784f9a14c50e830c65fa1de94fa1cf4a0d2434"
+ },
+ "Notes/Findings/F-023 Same numbers, different types, different fingerprint.md": {
+  "bytes": 862,
+  "lines": 20,
+  "sha256": "c516fbc241efd9f73ab6e1fad9f5da626797c2582a3c8917a86cb3113da65ba8"
+ },
+ "Notes/Findings/F-024 Binance's live trade feed is slow.md": {
+  "bytes": 741,
+  "lines": 20,
+  "sha256": "d1e899d8d4cbbc249764628809361a16be5acde541829d12200a887fd3f458b1"
+ },
+ "Notes/Findings/F-025 Merged trades don't match bars - per-fill files do.md": {
+  "bytes": 1298,
+  "lines": 20,
+  "sha256": "be2b1708d90abb24ca8ce4bbfc5d0447ca6735e8925c25080b2831e62e2285b6"
+ },
+ "Notes/Findings/F-026 A browser check read Bitcoin's close as 5.md": {
+  "bytes": 827,
+  "lines": 20,
+  "sha256": "f0ff4022c6e9717d29c516e009f5cc74bffdb8929790fe9407c59cc9e6eed568"
+ },
+ "Notes/Findings/F-027 Crypto fees are a percentage of value.md": {
+  "bytes": 662,
+  "lines": 20,
+  "sha256": "0a4c9e31980b9bf8cad11b562a6d67451ebd4431c1ee855967ede6254788df82"
+ },
+ "Notes/Findings/F-028 No free CME trade data, but free crypto trade data.md": {
+  "bytes": 714,
+  "lines": 20,
+  "sha256": "babc09a65b1d983925c95a7874c323cc0f50c0c58be349c34ad0dd47e410ae86"
+ },
+ "Notes/Findings/F-029 Deribit rounds the gamma it publishes.md": {
+  "bytes": 635,
+  "lines": 18,
+  "sha256": "d6dee96591fa302e34a51dd3154ce7bcda0890787fd183b596c8fbf6acef903a"
+ },
+ "Notes/Findings/F-030 Bitcoin chart footer mentioned Yahoo.md": {
+  "bytes": 504,
+  "lines": 18,
+  "sha256": "381df885c10c514fa7e475384119ba267922d90174781e05a86a6e13f1a54f10"
+ },
+ "Notes/Findings/F-031 Footprint hover read old data.md": {
+  "bytes": 483,
+  "lines": 18,
+  "sha256": "48acdd150f948d34f27ba07c2759c0065ebf6b8e9bfa8a5e47649d7e362f50bc"
+ },
+ "Notes/Findings/F-032 Footprint cells were too faint to read.md": {
+  "bytes": 440,
+  "lines": 18,
+  "sha256": "ff2506ac35e95fce1260ef3e1edde7801dfd92e66e921e3b218950ce5fefb8a7"
+ },
+ "Notes/Findings/F-033 The look-ahead check had to mirror order flow too.md": {
+  "bytes": 754,
+  "lines": 18,
+  "sha256": "a7416f5dfaaad24e5206c60c84687fa82da7e2c3eb52e912aacef716cb76b529"
+ },
+ "Notes/Findings/F-034 Re-run ignored the pinned window for order flow.md": {
+  "bytes": 571,
+  "lines": 18,
+  "sha256": "cae99bba8fe5b2c3d4ce2a9b944b7bb14d83a1501b80837be6d63678c2a18285"
+ },
+ "Notes/Findings/F-035 The commission warning still said placeholder.md": {
+  "bytes": 550,
+  "lines": 18,
+  "sha256": "d417de6f33885bbaf5e64f8381f0b8b15a60e8df95bde6f531e6da6935c9f3bf"
+ },
+ "Notes/Findings/F-036 Order-flow tests failed before Binance published yesterday.md": {
+  "bytes": 919,
+  "lines": 18,
+  "sha256": "8a6b99d3ee87f631c51a6f24cb47b85e3564a822a5d9310b53c2d26d97e76f2b"
+ },
+ "Notes/Findings/F-037 Supertrend could read the last bar at the start.md": {
+  "bytes": 561,
+  "lines": 18,
+  "sha256": "638b8aa3b2451ce37cd8ce275c5bf387f42166daa07e3ed2e0626e1c17ecebf9"
+ },
+ "Notes/Findings/F-038 RSI counted the first bar as no change.md": {
+  "bytes": 504,
+  "lines": 18,
+  "sha256": "1fdaf8e2742243f260286a472967b92d9f35cdf128eea1173c714f4522974d04"
+ },
+ "Notes/Findings/F-039 Pandas returned read-only arrays.md": {
+  "bytes": 479,
+  "lines": 18,
+  "sha256": "99ef9dfc52d98fdb4d69692c113573e5f97e1c3222249059b2efe9738fbd45ef"
+ },
+ "Notes/Findings/F-040 A test read the real strategies folder.md": {
+  "bytes": 597,
+  "lines": 18,
+  "sha256": "be2973a9fa9465d8a5d010fa99837ff1656c725775cf35bd7970e0d808c217bb"
+ },
+ "Notes/Findings/F-041 Second Add to portfolio replaced the first leg.md": {
+  "bytes": 708,
+  "lines": 18,
+  "sha256": "fc9a601c57824627ae05b6e1f025cd1bcf0b7ecb21fd08805ba312102a19a6ad"
+ },
+ "Notes/Findings/F-042 Builder risk settings depended on the button used.md": {
+  "bytes": 810,
+  "lines": 18,
+  "sha256": "b37e3765f95656df47803dda14955775ada372f8cb52088681409e4ac6b8c1a3"
+ },
+ "Notes/Findings/F-043 Fingerprints changed without a version bump.md": {
+  "bytes": 550,
+  "lines": 18,
+  "sha256": "f07861362b3d15a7ba7a3b74b22daa31c14c8af7a6b6ce212ef3decae11cfd68"
+ },
+ "Notes/Findings/F-044 Portfolio drawdown was understated.md": {
+  "bytes": 645,
+  "lines": 18,
+  "sha256": "7aa7028dbd5b5245d1094f8c72048347dabc7d3c347c5528a4546edea51ad1c5"
+ },
+ "Notes/Findings/F-045 Drawdown sign differed between tabs.md": {
+  "bytes": 616,
+  "lines": 18,
+  "sha256": "ef3963c3e951a05da86e4be04ad6ad063b111b7c71b4d6e0946931c6e81f6134"
+ },
+ "Notes/Findings/F-046 Command line differed from the app.md": {
+  "bytes": 603,
+  "lines": 18,
+  "sha256": "2cad2c9d196a23c6bbfa1d8fc6b08fddee3cc4226b70d0db0f6978ac870171bc"
+ },
+ "Notes/Findings/F-047 Notes named CL and GC, which are not configured.md": {
+  "bytes": 550,
+  "lines": 18,
+  "sha256": "a211954d20e170b4b51f93b70d68a73cf3fc029199615757e0062e58a217cf14"
+ },
+ "Notes/Findings/F-048 File Catalog missed everything since Phase 4.md": {
+  "bytes": 563,
+  "lines": 18,
+  "sha256": "14edd0464dbdeb2b5947dacd11476b5339df7896837a996d1b9f2c9b59f7c632"
+ },
+ "Notes/Findings/F-049 System check crashed when the app was not running.md": {
+  "bytes": 742,
+  "lines": 18,
+  "sha256": "498374a35fa19468b6628ce4810bb546d55396ce8b6deef4d932a9fac5104e40"
+ },
+ "Notes/Findings/F-050 Binance metrics are stamped 5 minutes early.md": {
+  "bytes": 898,
+  "lines": 18,
+  "sha256": "0a5559b91bd80cddf8f694d960d29d56710a9650a2dd210fc514fd2a577386e6"
+ },
+ "Notes/Findings/F-051 Crypto results showed a roll-jump warning.md": {
+  "bytes": 563,
+  "lines": 18,
+  "sha256": "f75edb8a8c16eeb033be8c4dbc69bde2350d21e5ce1f36eb42449f1b97730ee2"
+ },
+ "Notes/Findings/F-052 Long-horizon t-values could contradict their IC.md": {
+  "bytes": 583,
+  "lines": 18,
+  "sha256": "c2fb02d23ba3925dd7360ffc5d6f3f8ce462aa53fabd9222d3e73f120a46629c"
+ },
+ "Notes/Findings/F-053 Today's positioning arrived only the next morning.md": {
+  "bytes": 650,
+  "lines": 18,
+  "sha256": "04d3d796b04154357a879168719a0bf5d9f3fe2df0bed389adf39739f65acff2"
+ },
+ "Notes/Findings/F-054 Two requests writing the same file could crash on Windows.md": {
+  "bytes": 1004,
+  "lines": 18,
+  "sha256": "23b27b57f650feb4048a2d0aa94465a0966c08c9977c8f1f1d1f269dac40b0c6"
+ },
+ "Notes/Findings/F-055 Chart colours were scattered through the code.md": {
+  "bytes": 809,
+  "lines": 18,
+  "sha256": "508f8ea10dc641de7919aefd5ad718f843d77efb43fc93aafebfa49f1ea48d3d"
+ },
+ "Notes/Findings/F-056 One missing bar crashed the chart request.md": {
+  "bytes": 815,
+  "lines": 18,
+  "sha256": "d648b934884e2ca99a975a45fc1825bc3854b1bab580fe91e70d7a2e46df642f"
+ },
+ "Notes/Findings/F-057 A bar ending at the CME reopening looked unfinished.md": {
+  "bytes": 642,
+  "lines": 18,
+  "sha256": "ae2884c07769294cbb6511fec5faeeb9e6de6e63309e94c6c2feff88c1ddd8d7"
+ },
+ "Notes/Findings/F-058 Equity charts went blank after a colour change.md": {
+  "bytes": 780,
+  "lines": 18,
+  "sha256": "4a4c5421b7bedc983d418c40eadbce4cd2a929f9cc4d0f3a5c8a0ec57bff220f"
+ },
+ "Notes/Findings/F-059 Reading a file while it was being replaced could fail.md": {
+  "bytes": 1136,
+  "lines": 18,
+  "sha256": "1239f5590d50d74a0d2e5f49b0118022cb76a297d145c04cdaf9b2c8979b4413"
+ },
+ "Notes/Findings/Findings.md": {
+  "bytes": 7347,
+  "lines": 69,
+  "sha256": "5458ee963958388356ea115780d0547c77689328d03ed0f19bf905e5440f3d8c"
+ },
+ "Notes/Index.md": {
+  "bytes": 4128,
+  "lines": 79,
+  "sha256": "7287d120e820816fbb690319878503cfd3322c636bee505bcadc3c6275d276a2"
+ },
+ "Notes/Needs Owner.md": {
+  "bytes": 3968,
+  "lines": 59,
+  "sha256": "80da904c8dc615f264d50f0f6bb757159951c22102d18fe52eef28b58cd95eb0"
+ },
+ "Notes/Phases/Phase 1 - Data and Charting.md": {
+  "bytes": 2714,
+  "lines": 57,
+  "sha256": "38ff971f1639103336fa9998d403a360fb6f60f190b8182f0a6c08e90db6af27"
+ },
+ "Notes/Phases/Phase 10 - Academy.md": {
+  "bytes": 2202,
+  "lines": 29,
+  "sha256": "10870dcf321b659d9126aa298d77e0320955fcd7b249e80a9e3b23995ec0ce2e"
+ },
+ "Notes/Phases/Phase 2 - Backtesting Engine.md": {
+  "bytes": 2949,
+  "lines": 50,
+  "sha256": "11a86192bdd07505519df50699555bad38f5a0628e82e2b78887c34a7b02ffbd"
+ },
+ "Notes/Phases/Phase 3 - Footprint Design.md": {
+  "bytes": 2407,
+  "lines": 48,
+  "sha256": "85d1bbfa1aecb7cdef3ea50410a7fcf03c5ce735603149b330fd14b6664b997f"
+ },
+ "Notes/Phases/Phase 4 - Charts, Risk and Gamma.md": {
+  "bytes": 1299,
+  "lines": 22,
+  "sha256": "a5ba0c3cb43c47ac34e51df91d748196aa2a0e6f3d1ef9a365b71f7e92830b58"
+ },
+ "Notes/Phases/Phase 5 - Order-flow Strategies.md": {
+  "bytes": 927,
+  "lines": 23,
+  "sha256": "baf35fa7f0c0aec92d308268d178a67bf9d1fd055b6fba8f42f66db348abd2dc"
+ },
+ "Notes/Phases/Phase 6 - Robustness Lab.md": {
+  "bytes": 941,
+  "lines": 22,
+  "sha256": "63f5c236093b5067c1f86c52c1a03b7e91ca7a58a8c75b4664039c1431b6faf4"
+ },
+ "Notes/Phases/Phase 7 - Strategy Builder.md": {
+  "bytes": 1097,
+  "lines": 23,
+  "sha256": "1483b2bd320160ebefff1e23f85429af0e91ea33b47546aee8e4f0edc62064cf"
+ },
+ "Notes/Phases/Phase 8 - Portfolio Backtesting.md": {
+  "bytes": 939,
+  "lines": 23,
+  "sha256": "ba432b6040f0e60bc201e4bae4d4cfc159cd62574c195624968066f803690b28"
+ },
+ "Notes/Phases/Phase 9 - Signal Lab and Positioning Data.md": {
+  "bytes": 1216,
+  "lines": 22,
+  "sha256": "1fce3646c101bf5ae6b6ce0ed2f8c67887092d0b9156f801d970a849537f8156"
+ },
+ "Notes/Plain English/PE-01 What this project is.md": {
+  "bytes": 1273,
+  "lines": 29,
+  "sha256": "a0b1fbb558ef59a44afd251991804a6ad97067d0fcff6bdbcdd1d6e92bd97e88"
+ },
+ "Notes/Plain English/PE-02 Futures, contracts and rolls.md": {
+  "bytes": 1756,
+  "lines": 32,
+  "sha256": "45a2fa84917dc002851ae74056da3178583284a92cafa620cc1814f512d0fa07"
+ },
+ "Notes/Plain English/PE-03 Where the prices come from.md": {
+  "bytes": 1573,
+  "lines": 31,
+  "sha256": "52c2bbcb156790c2039580dfe09c55e59906f6f7886defd0257b7ed9977f3f70"
+ },
+ "Notes/Plain English/PE-04 Is the data fresh.md": {
+  "bytes": 1425,
+  "lines": 32,
+  "sha256": "485924e2eb10db313c49026a4366ffd6136ebcd2bf5749c8c284db718beafeef"
+ },
+ "Notes/Plain English/PE-05 Trading hours and holidays.md": {
+  "bytes": 1227,
+  "lines": 30,
+  "sha256": "4c8b9cba11c175bbe3cbb7bedb9e9d67209989f7de066a1992f7e7e072eeeccb"
+ },
+ "Notes/Plain English/PE-06 What a backtest is.md": {
+  "bytes": 1575,
+  "lines": 32,
+  "sha256": "7c927527352d6c293f7a916450d00ce4486ff48edcf48cc39c341ea99534c006"
+ },
+ "Notes/Plain English/PE-07 No peeking into the future.md": {
+  "bytes": 1921,
+  "lines": 28,
+  "sha256": "abb1d14710f87233ea92916f6845eae23fbde8fccb50fa996ee72c91f36ecd1f"
+ },
+ "Notes/Plain English/PE-08 How pretend trades get filled.md": {
+  "bytes": 1635,
+  "lines": 30,
+  "sha256": "a7ea2ae9e0a57f40752dca34ec22d15089d92605759fa14154a7049727e7c4d7"
+ },
+ "Notes/Plain English/PE-09 Reading the results.md": {
+  "bytes": 1646,
+  "lines": 34,
+  "sha256": "10b47bcdf9c481a5d292dd66d92bf22c406ef96e1f29dae1407c7c938e8ffdc9"
+ },
+ "Notes/Plain English/PE-10 Why optimizing can fool you.md": {
+  "bytes": 1469,
+  "lines": 30,
+  "sha256": "4fdbcc96d6d28d5206b578a3389b74891852e9ccbdf1fd8dc055fc6938da8f0c"
+ },
+ "Notes/Plain English/PE-11 The screen you see.md": {
+  "bytes": 1746,
+  "lines": 29,
+  "sha256": "6189d9facc0bdb0ec000cbd543efe79c91d4477573e2c47db1aceb868ea51347"
+ },
+ "Notes/Plain English/PE-12 How we check things work.md": {
+  "bytes": 1607,
+  "lines": 29,
+  "sha256": "7bc29cff40c3ef8b5c39c5e40421f8ab1a4d57c00318c426af5494ae15641ca4"
+ },
+ "Notes/Plain English/PE-13 Where everything is saved.md": {
+  "bytes": 1546,
+  "lines": 29,
+  "sha256": "42801c24a487529648ed635c8c728c9509e81f3f13b6318de390ecee46443bc3"
+ },
+ "Notes/Plain English/PE-14 Order flow and footprints.md": {
+  "bytes": 2188,
+  "lines": 46,
+  "sha256": "7114d7995f888177b7f2d3a37b7d2b7d29ef03dbf41d125c59bc9c62d9c71d85"
+ },
+ "Notes/Plain English/PE-15 Crypto versus futures.md": {
+  "bytes": 1817,
+  "lines": 43,
+  "sha256": "fdc78abb6e13e61e0abf5ef2f5017b3e3539095657a2fb7d1365113e650ae9aa"
+ },
+ "Notes/Plain English/PE-16 Risk management.md": {
+  "bytes": 1589,
+  "lines": 27,
+  "sha256": "5b992cc7d306b3d2838a822ec7e4bd1955168d90aa63f4e5c66821b029553101"
+ },
+ "Notes/Plain English/PE-17 Gamma levels.md": {
+  "bytes": 2057,
+  "lines": 35,
+  "sha256": "549c6399ff9cc035ab0d7dd2b69bbb50c7def749a6951108d5ce7c5494759bf6"
+ },
+ "Notes/Plain English/PE-18 Order-flow strategies.md": {
+  "bytes": 1771,
+  "lines": 31,
+  "sha256": "f6d629ff07466cf67f1fc2a86dd83ef56ff9c52b9c90176e08c51d99a4dff807"
+ },
+ "Notes/Plain English/PE-19 Robustness.md": {
+  "bytes": 1780,
+  "lines": 33,
+  "sha256": "b274a0239172bc5872ebcb85531e9e2bad74607d75cb94b0917a478ed05f3373"
+ },
+ "Notes/Plain English/PE-20 Strategy builder.md": {
+  "bytes": 2042,
+  "lines": 42,
+  "sha256": "8008c308639c5b16d28011b236a8c6ef2128106e748cd5e14b2ee9b0fb6e663d"
+ },
+ "Notes/Plain English/PE-21 Portfolios.md": {
+  "bytes": 1565,
+  "lines": 32,
+  "sha256": "ed178a6a1cadf2f4648b9110ae63460e5098d379afb1a594288edf0a7911ac88"
+ },
+ "Notes/Plain English/PE-22 Positioning data and the signal lab.md": {
+  "bytes": 2670,
+  "lines": 43,
+  "sha256": "318ae8099487dc28dc2fbe8727f0c04ed611a0d50d2b029a56cf99522e1b827e"
+ },
+ "Notes/Plain English/PE-23 What is this app worth.md": {
+  "bytes": 1287,
+  "lines": 33,
+  "sha256": "b9f4fb045cfb7f7c6d29952a77fc62d3b088f168838c671b719f764ac6c30d53"
+ },
+ "Notes/Plain English/PE-24 Customising the look.md": {
+  "bytes": 864,
+  "lines": 15,
+  "sha256": "1c37010a730299efbc4ca2dd48e7256d52dedccbe439dbfaa6cbcc880ed99efd"
+ },
+ "Notes/Plain English/PE-25 The Academy.md": {
+  "bytes": 2638,
+  "lines": 41,
+  "sha256": "b10e18f2999180c0a931397022cb7eee1d656f1a105fe43fd188cd96e9302098"
+ },
+ "Notes/Plain English/PE-S1 Session 1 story.md": {
+  "bytes": 1422,
+  "lines": 25,
+  "sha256": "b4dd6b1d137c4f657f0aa2208d068d61e033f29ba09cfa6a69c6256c3ad720f9"
+ },
+ "Notes/Plain English/PE-S10 Session 10 story.md": {
+  "bytes": 1098,
+  "lines": 18,
+  "sha256": "8d11134f3ca139ed13eb8505c092083716097199b2d97fb61da5d8cce70f7f91"
+ },
+ "Notes/Plain English/PE-S11 Session 11 story.md": {
+  "bytes": 1111,
+  "lines": 13,
+  "sha256": "33b35ff26bddaee1aee16920041baabf46c64ad9e23d19b33ab2614441e95c8e"
+ },
+ "Notes/Plain English/PE-S12 Session 12 story.md": {
+  "bytes": 881,
+  "lines": 13,
+  "sha256": "6de5faab692ba6030412b77bc42e02a1da09d9e8e3a5c25b53ae92e9fa8999ba"
+ },
+ "Notes/Plain English/PE-S13 Session 13 story.md": {
+  "bytes": 972,
+  "lines": 12,
+  "sha256": "1d1799a84ebc29fc7f0977a4d956ddffef8a2fea1f1e70803d5a44c7ed935849"
+ },
+ "Notes/Plain English/PE-S14 Session 14 story.md": {
+  "bytes": 662,
+  "lines": 12,
+  "sha256": "5b4b371547a753d9a3b751d177471558dd8d31d7df0c4d36e6ed4f3567332d1f"
+ },
+ "Notes/Plain English/PE-S15 Session 15 story.md": {
+  "bytes": 1046,
+  "lines": 13,
+  "sha256": "99253282454061e9d51ff9f525b8e6f288f50a472f2ce801a058f7c72178893d"
+ },
+ "Notes/Plain English/PE-S2 Session 2 story.md": {
+  "bytes": 1500,
+  "lines": 27,
+  "sha256": "a4bbe0ffa031c44b590df0990b36536315f1a950f985992fe7dd9591966a0a70"
+ },
+ "Notes/Plain English/PE-S3 Session 3 story.md": {
+  "bytes": 1737,
+  "lines": 30,
+  "sha256": "3f24c3aa4aa7c4380635434c3bf933836f13a9ea202468658f19ba4df0870569"
+ },
+ "Notes/Plain English/PE-S4 Session 4 story.md": {
+  "bytes": 2089,
+  "lines": 30,
+  "sha256": "d665f14966367edd56cc167ef9c0d35b5a1eb79b086ee4f909f5b2cda6417962"
+ },
+ "Notes/Plain English/PE-S5 Session 5 story.md": {
+  "bytes": 983,
+  "lines": 15,
+  "sha256": "daac11c979a30e8c6a280aab36f07686fbd76804fb7835c92e3375f08302d5aa"
+ },
+ "Notes/Plain English/PE-S6 Session 6 story.md": {
+  "bytes": 897,
+  "lines": 13,
+  "sha256": "f276db08549d68e839674e9121618ddef13aa8cadf0b46ec7e6bb6d4f95601d1"
+ },
+ "Notes/Plain English/PE-S7 Session 7 story.md": {
+  "bytes": 811,
+  "lines": 13,
+  "sha256": "ab4726eead8db25d35e205613ed7b8edfaa00a04d19c5cb4a7dec9e61e12de5e"
+ },
+ "Notes/Plain English/PE-S8 Session 8 story.md": {
+  "bytes": 773,
+  "lines": 13,
+  "sha256": "adb4126c80ad581ae0bcf3d326e618156e8bb914537e3cb6ac750158c05d906b"
+ },
+ "Notes/Plain English/PE-S9 Session 9 story.md": {
+  "bytes": 662,
+  "lines": 13,
+  "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
+ },
+ "Notes/Plain English/Plain English Index.md": {
+  "bytes": 2575,
+  "lines": 65,
+  "sha256": "c639c06dd327bfbc4a3c2bb0abcf1008d589944f46938f2789b58e52e96f2201"
+ },
+ "Notes/Reference/App Value.md": {
+  "bytes": 3816,
+  "lines": 46,
+  "sha256": "6448bcc82afa33275c5d61be099388dfa0c39e02d7ebf8721c9a6da52d912b9d"
+ },
+ "Notes/Reference/Data Sources.md": {
+  "bytes": 3287,
+  "lines": 61,
+  "sha256": "529a7501dd59fbf63a5f1c84fa2e5837cef20d4c5e6637c070763da5a01e2cae"
+ },
+ "Notes/Reference/File Catalog.md": {
+  "bytes": 9344,
+  "lines": 137,
+  "sha256": "66a0945e21f028894b6afe9a12f6853ac9801d5d2f212d91d1167022c60c7fd2"
+ },
+ "Notes/Reference/Fill Rules.md": {
+  "bytes": 1987,
+  "lines": 42,
+  "sha256": "f9856985334fe97dbc258c216624536e34e589222cc1488515ebb48ae2f51805"
+ },
+ "Notes/Reference/Holiday Calendar.md": {
+  "bytes": 2137,
+  "lines": 43,
+  "sha256": "557f628fb939a099ba1c2caf7144a01f2016c32f47f29cf68b5bebed450d6f76"
+ },
+ "Notes/Reference/Indicator Catalogue.md": {
+  "bytes": 11563,
+  "lines": 211,
+  "sha256": "d875c7057c518b04a0d9a5e581e8e48d7c63e3d94a9ea6be7e27a7c680048f97"
+ },
+ "Notes/Reference/Research Sources.md": {
+  "bytes": 2946,
+  "lines": 47,
+  "sha256": "27e274b989b893b5c71e16712624d3a85c110444622b05baec81735f10e2af38"
+ },
+ "Notes/Reference/Roll Dates.md": {
+  "bytes": 1981,
+  "lines": 36,
+  "sha256": "bca6aa88b4244a02433711869e049fbb81ab3b5726e27771c9311a5634b4d2e4"
+ },
+ "Notes/Reference/Sessions.md": {
+  "bytes": 1433,
+  "lines": 41,
+  "sha256": "8a5133b0db84964d41906361527c0fdb0836acec428a9fba3b76838e7927be32"
+ },
+ "Notes/Verification/2026-11-09 Phase 1 Verification.md": {
+  "bytes": 3409,
+  "lines": 94,
+  "sha256": "d6d41d42c8f309340d36a11261cfb4a0e8897497b687e811839e5ffa237b0d78"
+ },
+ "Notes/Verification/2026-11-09 S2 Verification.md": {
+  "bytes": 1788,
+  "lines": 50,
+  "sha256": "8ab002b235797d5384571065fdcd5ca4183040271ff0dbe594bedcf499b3b021"
+ },
+ "Notes/Verification/2026-11-10 S3 Verification.md": {
+  "bytes": 2276,
+  "lines": 58,
+  "sha256": "b89f2c9c08b7875831fa7286df2def99071af0da5fc60659e0c67c25607205f1"
+ },
+ "Notes/Verification/2026-11-10 S4 Verification.md": {
+  "bytes": 1493,
+  "lines": 58,
+  "sha256": "aac542c17df9e3c6330aeefa228bea3e1cb31bc5b8a291c04e2c6945a851ed8d"
+ },
+ "Notes/Verification/2026-11-10 S5 Verification.md": {
+  "bytes": 8701,
+  "lines": 86,
+  "sha256": "38dff8d6b15b9806a5d5402916e4f9f166b265fba963db114f2bbf373208fc2e"
+ },
+ "Notes/Verification/2026-11-10 S6 Verification.md": {
+  "bytes": 8817,
+  "lines": 86,
+  "sha256": "b0d03e6640a2f8f9481556876342b2c1c26e9df1b83d6252807d9128ab0dcf59"
+ },
+ "Notes/Verification/2026-11-11 Full Project Audit.md": {
+  "bytes": 16052,
+  "lines": 158,
+  "sha256": "b52e4a924ef8a0c5b89a2e7157d6186ea003470a6656fa2f30b7a076b4594bb1"
+ },
+ "Notes/Verification/2026-11-11 S11 Verification.md": {
+  "bytes": 14490,
+  "lines": 148,
+  "sha256": "70759f67fdb991d8f3e78ffac676c3d1476cba86af7396246e20e098c6b6d91d"
+ },
+ "Notes/Verification/2026-11-11 S7 Verification.md": {
+  "bytes": 9544,
+  "lines": 91,
+  "sha256": "5a3a60407b9a4e15dd47063ceef1eca94a4b2c6481c4402d4c3765ad9a25c8f3"
+ },
+ "Notes/Verification/2026-11-11 S8 Verification.md": {
+  "bytes": 10331,
+  "lines": 99,
+  "sha256": "beae316afab57fe4d0eb686e431034c2beb7ee4cf7ec27f03743376cb904760b"
+ },
+ "Notes/Verification/2026-11-11 S9 Verification.md": {
+  "bytes": 10703,
+  "lines": 101,
+  "sha256": "5405ca473cceed98d4a043d15080cef3c3432a2f6a582fb7fc4f43f6e4a97172"
+ },
+ "Notes/Verification/2026-11-15 S12 Verification.md": {
+  "bytes": 1063,
+  "lines": 29,
+  "sha256": "cb395aa52580d79342ce42e572d5f4031db6db3462b273e866ed36614136a3ca"
+ },
+ "Notes/Verification/2026-11-15 S13 Verification.md": {
+  "bytes": 15866,
+  "lines": 163,
+  "sha256": "a0cdf44c33f268800919c64ea01e807443e1fb8be31323726f6cf7e27aaee901"
+ },
+ "Notes/Verification/2026-11-16 S14 Verification.md": {
+  "bytes": 1759,
+  "lines": 37,
+  "sha256": "19b1a0c46e4961f67b60d12e4d62b402bfb5954156a9b023a1255bca411de4b3"
+ },
+ "Notes/Verification/2026-11-22 S15 Verification.md": {
+  "bytes": 3859,
+  "lines": 61,
+  "sha256": "a5dde36f7684cb0d3f61474186f392cc88590d3cb3039251567bf6c6587f1fa0"
+ },
+ "Notes/Verification/assets/2026-11-09-phase1-01-es-5m.png": {
+  "bytes": 60145,
+  "lines": 150,
+  "sha256": "784d315b17f7a535218f9625430f790c7a77543642d996a05ceb9089a05a94f3"
+ },
+ "Notes/Verification/assets/2026-11-09-phase1-02-crosshair.png": {
+  "bytes": 62401,
+  "lines": 162,
+  "sha256": "70fdeee3e29249590c614f33a2bfc338772450214a26dab4d7737c17d94fbab0"
+ },
+ "Notes/Verification/assets/2026-11-09-phase1-04-es-1h.png": {
+  "bytes": 61486,
+  "lines": 160,
+  "sha256": "98845b07ab6392342e3c42e93c549e997e48d2208e1a0dac36b69e66f83083b9"
+ },
+ "Notes/Verification/assets/2026-11-09-phase1-06-stale-warning.png": {
+  "bytes": 63534,
+  "lines": 186,
+  "sha256": "a52481ecb46375e82ec1f2ac9083c2881dbf62c99b46a5ce12836f9e2ba557cb"
+ },
+ "Notes/Verification/assets/2026-11-09-phase1-07-error-state.png": {
+  "bytes": 17938,
+  "lines": 29,
+  "sha256": "d172dd0688ed88447bca25b9aebc336813f88321ceef3c8e38d0f4622c8d649d"
+ },
+ "Notes/Verification/assets/2026-11-09-s2-provisional-1h.png": {
+  "bytes": 71052,
+  "lines": 243,
+  "sha256": "0e6d5be9a8ebbecaec7418ca9f54100eb9307c2f5715195c8a60e8f9ae699347"
+ },
+ "Notes/Verification/assets/2026-11-09-s2-solid-shading.png": {
+  "bytes": 58403,
+  "lines": 150,
+  "sha256": "2c7d61f9cc7f20faa7a3809dcc1495d348d0d297f3a84a71db099cd3525046e7"
+ },
+ "Notes/Verification/assets/2026-11-09-s2-yahoo-contracts.png": {
+  "bytes": 73690,
+  "lines": 261,
+  "sha256": "6217b6d1b8837e4939386b626a62f61b721911196a3db3ed5f6c515a6c46aded"
+ },
+ "Notes/Verification/assets/2026-11-09-s2-yahoo-roll-marker.png": {
+  "bytes": 69542,
+  "lines": 219,
+  "sha256": "52d34df44727d7f331e245473ba03e3ddc6495923f22ed3eac31af849aa1a543"
+ },
+ "Notes/Verification/assets/2026-11-10-s3-backtest.png": {
+  "bytes": 120044,
+  "lines": 407,
+  "sha256": "03dbd67cb447eab3689d004cfdf39dd14cae1ecbb4beff39fc938e66e29786e6"
+ },
+ "Notes/Verification/assets/2026-11-10-s3-chart.png": {
+  "bytes": 62444,
+  "lines": 172,
+  "sha256": "fc2f27e5f380a20f18f9df59fb517db28a0b16216899e1ad1a4f356e5fec2a2b"
+ },
+ "Notes/Verification/assets/2026-11-10-s3-optimize.png": {
+  "bytes": 92421,
+  "lines": 282,
+  "sha256": "4f0814894891e534ea177dc8862b34af06d6e3f9aca328835ecaec36487f733c"
+ },
+ "Notes/Verification/assets/2026-11-10-s4-chart-btc.png": {
+  "bytes": 61143,
+  "lines": 179,
+  "sha256": "e601cd638f67cca74c1fb0e78bfa5eafc24d6ca04e2a7716995f9006cc1a8ca6"
+ },
+ "Notes/Verification/assets/2026-11-10-s4-footprint-day.png": {
+  "bytes": 118333,
+  "lines": 409,
+  "sha256": "65188d46e6ad494d1b65136434553905885a5e052e0cd170a41caa68927b05e8"
+ },
+ "Notes/Verification/assets/2026-11-10-s4-footprint-live.png": {
+  "bytes": 90188,
+  "lines": 272,
+  "sha256": "507845d27f45f5d8d7867068e1a788ceb1bc2dd8472ec0384d644149af5fd91d"
+ },
+ "Notes/Verification/assets/2026-11-10-s5-backtest-risk.png": {
+  "bytes": 73605,
+  "lines": 254,
+  "sha256": "69a9e00c6c1b90156e0fc5b2a60159853887cb8129b6fc702e6c81f58b6176c7"
+ },
+ "Notes/Verification/assets/2026-11-10-s5-footprint-chart.png": {
+  "bytes": 136125,
+  "lines": 477,
+  "sha256": "c05e76c8599bc8e31c77ea652a62c2bfa9d67c68c8e9e6bd5a61650bbc3e305a"
+ },
+ "Notes/Verification/assets/2026-11-10-s5-footprint-live.png": {
+  "bytes": 85646,
+  "lines": 245,
+  "sha256": "4f7410ac261e7bcf6a1e71f2a723f08da14dd57e1c7fcd111ae6e69ede9bd1a5"
+ },
+ "Notes/Verification/assets/2026-11-10-s5-gamma-btc.png": {
+  "bytes": 89174,
+  "lines": 272,
+  "sha256": "651e42b0fd134706b8dc349fb1be2bd08d34d38aecad1212c28fb49da3aa9661"
+ },
+ "Notes/Verification/assets/2026-11-10-s5-optimize-seeded.png": {
+  "bytes": 83249,
+  "lines": 257,
+  "sha256": "8b27a9dafef74b7a161acb806d550281a5c477bdc1cc0e078310766943e96fdd"
+ },
+ "Notes/Verification/assets/2026-11-10-s6-backtest-orderflow.png": {
+  "bytes": 75857,
+  "lines": 232,
+  "sha256": "25cc52f25b9283a0fd80c056e6b0e3fd80ea02ac551f27eb2f2af661e1e49a3f"
+ },
+ "Notes/Verification/assets/2026-11-10-s6-optimize-orderflow.png": {
+  "bytes": 79860,
+  "lines": 258,
+  "sha256": "ed64c8f38ecabe6e43a0524f74324c98b0d3ac355024bc7fdab2ed51c0a9aebc"
+ },
+ "Notes/Verification/assets/2026-11-11-s11-research.png": {
+  "bytes": 74407,
+  "lines": 203,
+  "sha256": "1178e91248f327c3bbcec3ddee0c31527e4b8313bea4fe1025e5f3452d415e3d"
+ },
+ "Notes/Verification/assets/2026-11-11-s7-heatmap.png": {
+  "bytes": 79419,
+  "lines": 257,
+  "sha256": "6ff5c15b10a12f55160762d099c71e337be8216eb4d06dd2b84ab887d25b61da"
+ },
+ "Notes/Verification/assets/2026-11-11-s7-robustness-optimizer.png": {
+  "bytes": 72181,
+  "lines": 223,
+  "sha256": "72d415ba3393111cb6a430d1a9ca0256d4d01efdde80e27c2771534913361d76"
+ },
+ "Notes/Verification/assets/2026-11-11-s7-robustness.png": {
+  "bytes": 70810,
+  "lines": 195,
+  "sha256": "26bde5cc8cac61a566298123b047bcb761d8e27d8cf21ad7712a9526c6567c71"
+ },
+ "Notes/Verification/assets/2026-11-11-s8-backtest-builder.png": {
+  "bytes": 66479,
+  "lines": 227,
+  "sha256": "10da73522fd69cf51a2bf83d4cb635806fcfde5d67ffe4bd515f2d7350c2970e"
+ },
+ "Notes/Verification/assets/2026-11-11-s8-builder.png": {
+  "bytes": 51149,
+  "lines": 120,
+  "sha256": "20823fdf271bbfdd50da4585812b5c7fcf2f7088f0d38bace70f0eb7699f8010"
+ },
+ "Notes/Verification/assets/2026-11-11-s8-optimize-builder.png": {
+  "bytes": 76382,
+  "lines": 221,
+  "sha256": "099a357fe99f2b64172b09189c1605029769b893798253adbab5155a457bae80"
+ },
+ "Notes/Verification/assets/2026-11-11-s9-portfolio.png": {
+  "bytes": 63400,
+  "lines": 169,
+  "sha256": "a9d25d7e80e6aae20f88eff6f34f929cc3f54bb6cb77d56f25eeb2a4fb0452df"
+ },
+ "Notes/Verification/assets/2026-11-15-s12-backtest.png": {
+  "bytes": 102170,
+  "lines": 302,
+  "sha256": "66d88150e436a0feccd4359211347ef46877d3680147ea29bef8d1233ef9917d"
+ },
+ "Notes/Verification/assets/2026-11-15-s12-builder.png": {
+  "bytes": 78863,
+  "lines": 231,
+  "sha256": "66d32627f8a3356eeed71de872fb7245d038d0c0060e67c7a8eff6a4b72bd88b"
+ },
+ "Notes/Verification/assets/2026-11-15-s12-chart.png": {
+  "bytes": 92513,
+  "lines": 261,
+  "sha256": "aa886143df1dbbdffdaa5986d6b43ce780ad22bab297a1bd3a1cbf983a73fa09"
+ },
+ "Notes/Verification/assets/2026-11-15-s12-footprint.png": {
+  "bytes": 101354,
+  "lines": 330,
+  "sha256": "c709d5513667cc4eb162dab85cad335e52f565bf907609d0ef88ef4b6589901d"
+ },
+ "Notes/Verification/assets/2026-11-15-s12-gamma.png": {
+  "bytes": 112139,
+  "lines": 301,
+  "sha256": "27174a540ad8083cbedae3378c2de0283f0c858b45464624ecdf111cda1f7656"
+ },
+ "Notes/Verification/assets/2026-11-15-s12-portfolio.png": {
+  "bytes": 91774,
+  "lines": 223,
+  "sha256": "193d9be15c91fe85b99be56d4e44fe8638cfa44b1667fe71f1e0bcf325fc2560"
+ },
+ "Notes/Verification/assets/2026-11-15-s12-research.png": {
+  "bytes": 100021,
+  "lines": 282,
+  "sha256": "21d7d5fb26aa2776193eb3eeca5609b6854aedb4cb142022cbf7ccaeb08eb622"
+ },
+ "Notes/Verification/assets/2026-11-15-s12-robustness.png": {
+  "bytes": 109774,
+  "lines": 287,
+  "sha256": "5dadd4e246344fe491f48d58d12f7bbadcd5861c552f927d47062f2817fdc116"
+ },
+ "Notes/Verification/assets/2026-11-15-s13-chart.png": {
+  "bytes": 94284,
+  "lines": 268,
+  "sha256": "527e980827b8b2995f04981d7de3406bef0b2279b9adb7a4f3bde1e08605f5a2"
+ },
+ "Notes/Verification/assets/2026-11-15-s13-footprint-24h.png": {
+  "bytes": 119188,
+  "lines": 362,
+  "sha256": "f9af26da32ec45b7e70b189f96f89ad392862d7348211d67c47fa6104e836a58"
+ },
+ "Notes/Verification/assets/2026-11-16-rename.png": {
+  "bytes": 77321,
+  "lines": 224,
+  "sha256": "49ce0b1ab8dea9baf4975fac81b4224a4d70a03ba9170c1990314328c9ee488f"
+ },
+ "Notes/Verification/assets/2026-11-16-s14-appearance.png": {
+  "bytes": 92670,
+  "lines": 258,
+  "sha256": "4c87640fee8dd74b668d4386f11fac22e53482d42bfb8c6d2634fc75582950b0"
+ },
+ "Notes/Verification/assets/2026-11-16-s14-layout-tabs.png": {
+  "bytes": 87633,
+  "lines": 249,
+  "sha256": "5681208d9bb0a86bfae3d7cf8877236fdbedfe5b9f37e2ed2acb5465a19ae706"
+ },
+ "Notes/Verification/assets/2026-11-16-s14-theme-paper.png": {
+  "bytes": 116380,
+  "lines": 335,
+  "sha256": "0836c8ca6bd1b81bde8a1fb79c5f5df52deca5f3e6fd772e9e4677c555bc26b0"
+ },
+ "Notes/Verification/assets/2026-11-22-s15-demo-footprint.png": {
+  "bytes": 165559,
+  "lines": 549,
+  "sha256": "009f21dfd1755b3c98e167d755d50768dcf331e81c3ac16208f601b5c7798b7c"
+ },
+ "Notes/Verification/assets/2026-11-22-s15-demo-stop-target.png": {
+  "bytes": 159180,
+  "lines": 516,
+  "sha256": "0d97285117655de0ecbf46509b75aa2b0057147aae36560bcf85ce5c8e10be4c"
+ },
+ "Notes/Verification/assets/2026-11-22-s15-home.png": {
+  "bytes": 210555,
+  "lines": 757,
+  "sha256": "551d98cf2acedd67f21f4c2b8671185f64fa8179ab8f21bf7bdbe31e713c414c"
+ },
+ "Notes/Verification/assets/2026-11-22-s15-lesson.png": {
+  "bytes": 108536,
+  "lines": 339,
+  "sha256": "f5ff8c4039150cfab85bea26f5cf5a180c8a480bcef5a89985ca9646687c3fcb"
+ },
+ "Notes/Verification/assets/2026-11-22-s15-light-theme.png": {
+  "bytes": 117172,
+  "lines": 303,
+  "sha256": "df7f9974bba52930ec90ba0138b0cc0bc59cfaec3d8f3a2c11882160450ecbfd"
+ },
+ "Notes/Verification/assets/2026-11-22-s15-tour.png": {
+  "bytes": 124096,
+  "lines": 401,
+  "sha256": "566ffd421f60216827b38459e8f5872f50969e4a8b3927b1cb07356b164e9871"
+ },
+ "Notes/Work Sessions/2026-11-09 S1 Phase 1 build.md": {
+  "bytes": 805,
+  "lines": 18,
+  "sha256": "0cce6c4d81b3ac216aa90d775db0dcc67812f3c5d9d408d287cbfb9ae31b952a"
+ },
+ "Notes/Work Sessions/2026-11-09 S2 Improvements.md": {
+  "bytes": 1768,
+  "lines": 31,
+  "sha256": "51963e8560e43238dfd695918691dc182ccdc60f020aea96f8da57ee3b9085d4"
+ },
+ "Notes/Work Sessions/2026-11-10 S3 Phase 2 build.md": {
+  "bytes": 1337,
+  "lines": 22,
+  "sha256": "feaebf1397847cce23c35c6db3264ee3373a382e6b0548716d0b7cd9fd1cd1b0"
+ },
+ "Notes/Work Sessions/2026-11-10 S4 Phase 3 build.md": {
+  "bytes": 1010,
+  "lines": 23,
+  "sha256": "ab088f86ddfc1c4f667d50f804eed6c9dfc6ef4c984ae2dd806164f7e541480e"
+ },
+ "Notes/Work Sessions/2026-11-10 S5 Phase 4 build.md": {
+  "bytes": 1781,
+  "lines": 24,
+  "sha256": "763846e82f647fe2f5bf11488aa8061c3c11100a2110d8f4d28b3ca683529754"
+ },
+ "Notes/Work Sessions/2026-11-10 S6 Phase 5 build.md": {
+  "bytes": 1633,
+  "lines": 26,
+  "sha256": "7ab535af763a2635ea119b4b3ee4a112eba0a317342710239a9aca903c4493da"
+ },
+ "Notes/Work Sessions/2026-11-11 S11 Phase 9 build.md": {
+  "bytes": 1620,
+  "lines": 24,
+  "sha256": "5a539b11112fc7d190a03a7d3e3225dea68a232964f2f867a174076ed05f69e3"
+ },
+ "Notes/Work Sessions/2026-11-11 S7 Phase 6 build.md": {
+  "bytes": 1188,
+  "lines": 23,
+  "sha256": "14827e171278b13f647fb9aedaef9445e190145467fc48bc82ee7d681ddb9fba"
+ },
+ "Notes/Work Sessions/2026-11-11 S8 Phase 7 build.md": {
+  "bytes": 1825,
+  "lines": 27,
+  "sha256": "20e6a9104939d57e13981e6fdd836947e9c9cc240b3e9a5291d57dd1549b16f9"
+ },
+ "Notes/Work Sessions/2026-11-11 S9 Phase 8 build.md": {
+  "bytes": 1121,
+  "lines": 23,
+  "sha256": "56c9cc4d1662198ad1224cf6e232043e191621d3dfcfe2763c35c357576021fc"
+ },
+ "Notes/Work Sessions/2026-11-15 S12 Interface design.md": {
+  "bytes": 1228,
+  "lines": 24,
+  "sha256": "f1ba07a2dd0778fbe79be6edc5e5d7a190f3c9136a47b9fbd92739d6f0921e0b"
+ },
+ "Notes/Work Sessions/2026-11-15 S13 Timeframes and 24-hour footprints.md": {
+  "bytes": 1122,
+  "lines": 24,
+  "sha256": "e2237fad762f1216969008e404e0fa68ed64a1a126b6b08b8237c835dff5dbf6"
+ },
+ "Notes/Work Sessions/2026-11-16 S14 Layouts and colours.md": {
+  "bytes": 955,
+  "lines": 20,
+  "sha256": "5dfa651b6c977f20955964b2fff3881810ffa39d55c164e7d5666eaf604fb2a4"
+ },
+ "Notes/Work Sessions/2026-11-22 S15 Academy.md": {
+  "bytes": 2457,
+  "lines": 27,
+  "sha256": "80374bf3d2f8287b658d84cb77eea05a405e9299383fd209fa80169f59ea81c6"
+ },
+ "README.md": {
+  "bytes": 7832,
+  "lines": 103,
+  "sha256": "17aa9122892460bbc5ad97c4c09e4a75cc80aa0c6d223825552343771301fd80"
+ },
+ "config/contracts.toml": {
+  "bytes": 4182,
+  "lines": 125,
+  "sha256": "98b72e39e6e11c035e6f85853eeec429b4f578af3baaee8ee5ca60f25834d596"
+ },
+ "config/execution.toml": {
+  "bytes": 1184,
+  "lines": 25,
+  "sha256": "1e1ae56cab3282f8653c37b479ec0f0cc5d5da43ab9aafa2a6c25910d29d6d25"
+ },
+ "config/holidays.toml": {
+  "bytes": 4000,
+  "lines": 151,
+  "sha256": "60719d8848897ca3a7d9b5a4bdbcf1da2835109c23d20e3e3a0d9dfbeee96af5"
+ },
+ "config/observed_rolls.toml": {
+  "bytes": 914,
+  "lines": 20,
+  "sha256": "ba41ca752bfd974da3bd0166b7fd9b614b4af3c819f8aa5de8dd584ad7960d1d"
+ },
+ "frontend/index.html": {
+  "bytes": 339,
+  "lines": 13,
+  "sha256": "7e472ad3ec5c22682f648048cb497d02bb6384ddb44d525cead97af5e50ab953"
+ },
+ "frontend/package-lock.json": {
+  "bytes": 40822,
+  "lines": 1259,
+  "sha256": "88bce83ca5ff8014ad7cb2645e162023494997e0432b326d009e09198d5a0bde"
+ },
+ "frontend/package.json": {
+  "bytes": 823,
+  "lines": 31,
+  "sha256": "2ecfd034a072f63ec313d40080e22d3b1e554e98d22542dcc4bc8d7eb01b40ef"
+ },
+ "frontend/src/App.tsx": {
+  "bytes": 10934,
+  "lines": 226,
+  "sha256": "18b79cab1a4bcd5f6a98e7a893a1371d04f51b0e7f024473b53a5d516eef71ae"
+ },
+ "frontend/src/academy.test.ts": {
+  "bytes": 15588,
+  "lines": 274,
+  "sha256": "42195f5e89da298497225934628d92f818ac53591d5e521c5f109630d202713a"
+ },
+ "frontend/src/academy/AcademyTab.tsx": {
+  "bytes": 18161,
+  "lines": 373,
+  "sha256": "0f58cb4d6069bd73ed9f2e38c6ad4ceb2ed00c6ca0280c6f84ab5a5ec86f275a"
+ },
+ "frontend/src/academy/GuideCard.tsx": {
+  "bytes": 5999,
+  "lines": 129,
+  "sha256": "ed85196592e34cb165fb32ffc3925b73d7b656c818719fbd1eddb02c9af9d3cf"
+ },
+ "frontend/src/academy/LearnLink.tsx": {
+  "bytes": 823,
+  "lines": 20,
+  "sha256": "88bf4cfed357ef5e41c743a9e2a2ebf8498743a5c5e50e08b92c8fcf5566c9a1"
+ },
+ "frontend/src/academy/Markdown.tsx": {
+  "bytes": 2160,
+  "lines": 55,
+  "sha256": "1eef86acca659733ecdb07a4794e445d1c4ffe12f3eb9b4a1dde1bf1dce5afe7"
+ },
+ "frontend/src/academy/academy.css": {
+  "bytes": 16531,
+  "lines": 238,
+  "sha256": "3c9f3f69610278f90f481b3f77f9455f5b212ea39a861962ae179b0b8d94c677"
+ },
+ "frontend/src/academy/curriculum.ts": {
+  "bytes": 5662,
+  "lines": 89,
+  "sha256": "f6ea9b6b203c9a49c2b2703f0c085f92df2b8918505cfceae9c37b5c8b3fe149"
+ },
+ "frontend/src/academy/demoInfo.ts": {
+  "bytes": 5770,
+  "lines": 71,
+  "sha256": "12ac7e91dc685ef2cdedc34a0f7a40962ac1fae4565b43e0aea3ab6f87679884"
+ },
+ "frontend/src/academy/demos.ts": {
+  "bytes": 51970,
+  "lines": 959,
+  "sha256": "c0febec3078d786ea9997a256b3f9f17d2f9d4e6a45fa0f7381e0eab9f58ffd4"
+ },
+ "frontend/src/academy/figures.ts": {
+  "bytes": 21874,
+  "lines": 350,
+  "sha256": "634532d996abfb7fb162846c50f846a5cbba988040bbb54b83f14c7adcb9d851"
+ },
+ "frontend/src/academy/guide.ts": {
+  "bytes": 789,
+  "lines": 23,
+  "sha256": "e2c1a3daa1ec34186bb0e1bb0a81a3ffa8181454a08c8f459e1577a8ce564bf2"
+ },
+ "frontend/src/academy/lessons.ts": {
+  "bytes": 790,
+  "lines": 14,
+  "sha256": "ce7832f7d7ed50cdb97355611a90630575897ccafe5a806faab64742e0b68845"
+ },
+ "frontend/src/academy/lessons/e1-1-builder-basics.lesson": {
+  "bytes": 5418,
+  "lines": 109,
+  "sha256": "e3f70a4753bb1fbc104b9c46173e441279c9951d15b74e00cc9f7dcf3f52c764"
+ },
+ "frontend/src/academy/lessons/e1-2-builder-recipes.lesson": {
+  "bytes": 4752,
+  "lines": 98,
+  "sha256": "216b2f0930bdc8c6cc96361f6cb622a901febedddf7e88c6d08fb022f9184497"
+ },
+ "frontend/src/academy/lessons/e1-3-orderflow-strategies.lesson": {
+  "bytes": 4791,
+  "lines": 84,
+  "sha256": "90a91bfaddc8aad68f4ab02604574528d113ef7383c688a32a920e222f8e5f0f"
+ },
+ "frontend/src/academy/lessons/e2-1-moving-averages.lesson": {
+  "bytes": 4114,
+  "lines": 82,
+  "sha256": "b795cdaf9147222171ece8ee47f17ab385cfdb1b042e1c7e4e15c1c2bace9664"
+ },
+ "frontend/src/academy/lessons/e2-2-momentum.lesson": {
+  "bytes": 4277,
+  "lines": 87,
+  "sha256": "66fb182d714c1adc8d248d5f5f3beea1b57b208d22410bf00efed2c888356ace"
+ },
+ "frontend/src/academy/lessons/e2-3-volatility.lesson": {
+  "bytes": 4381,
+  "lines": 85,
+  "sha256": "4b9f73a1d9c1a944ba1523753c47338c339fc55501049364da25ccc91521cb20"
+ },
+ "frontend/src/academy/lessons/e2-4-vwap.lesson": {
+  "bytes": 3032,
+  "lines": 61,
+  "sha256": "4e52460710868bc3b261b6f88edc277470cee91f0f56c8a3edbc906efc01db00"
+ },
+ "frontend/src/academy/lessons/e3-1-signal-lab.lesson": {
+  "bytes": 5320,
+  "lines": 94,
+  "sha256": "b5e82d5c16fcbf9844d92d2bf28d3617d3d6824d41331ab86a165dd6f35b41f3"
+ },
+ "frontend/src/academy/lessons/e4-1-positioning.lesson": {
+  "bytes": 5583,
+  "lines": 97,
+  "sha256": "1bfe1e0530083192b05841fc71d3713dd48fc97b8921ce73a2ab7d9fb2d832a1"
+ },
+ "frontend/src/academy/lessons/e5-1-structure.lesson": {
+  "bytes": 4050,
+  "lines": 89,
+  "sha256": "b063d12562ef000824a2c51205d2894f729245bd1722671136087335b4bdf33e"
+ },
+ "frontend/src/academy/lessons/e5-2-levels.lesson": {
+  "bytes": 3454,
+  "lines": 73,
+  "sha256": "3847868ad2a468be6606df4987b694acb33bc359cf49397d888e7a6a7f948bfd"
+ },
+ "frontend/src/academy/lessons/e6-1-portfolios.lesson": {
+  "bytes": 4057,
+  "lines": 88,
+  "sha256": "a66152adf6bffec41d54f82826e343f87a4f6664cdff9a91ecf16f4159ece967"
+ },
+ "frontend/src/academy/lessons/e7-1-gamma.lesson": {
+  "bytes": 4681,
+  "lines": 77,
+  "sha256": "d0c573dadaa53af1e827db30424d047de510816284dd347f3b83387100146a31"
+ },
+ "frontend/src/academy/lessons/e8-1-process.lesson": {
+  "bytes": 4365,
+  "lines": 74,
+  "sha256": "ef5b9926c4f258b99296da2fbeddaf24787f6119618dbce8c0ab06b7966cbba6"
+ },
+ "frontend/src/academy/lessons/e8-2-psychology.lesson": {
+  "bytes": 3821,
+  "lines": 64,
+  "sha256": "9ad66a081a6b759ab4eccfffe20da7b1455f049792565acbe56315c517187581"
+ },
+ "frontend/src/academy/lessons/e9-1-workspace.lesson": {
+  "bytes": 3660,
+  "lines": 68,
+  "sha256": "fe592a0b918b83cec46ee2e8d50f686965277134065839c507f43fff0999d2d8"
+ },
+ "frontend/src/academy/lessons/p1-1-markets.lesson": {
+  "bytes": 6717,
+  "lines": 114,
+  "sha256": "f6fbaf4f25b12b8bb4bb654bb2ae395732e710d1d31f59333eeb58a7f277030b"
+ },
+ "frontend/src/academy/lessons/p1-2-ticks.lesson": {
+  "bytes": 4715,
+  "lines": 100,
+  "sha256": "13dcb1e0a59d467cdeb09c7743e922f221056efd91e449ea949720ff2274955a"
+ },
+ "frontend/src/academy/lessons/p1-3-candles.lesson": {
+  "bytes": 4811,
+  "lines": 99,
+  "sha256": "ddfadff60291f17afba29f2dd369e3db10bedd0932d5a3dca5bc87d9ef70fdcf"
+ },
+ "frontend/src/academy/lessons/p1-4-timeframes.lesson": {
+  "bytes": 4756,
+  "lines": 94,
+  "sha256": "499469545fe5b9cad40af9f45a4de789968b2bbe04d70a6a10c5676bac0adf94"
+ },
+ "frontend/src/academy/lessons/p1-5-sessions.lesson": {
+  "bytes": 4642,
+  "lines": 86,
+  "sha256": "d4268ca26fc32d45f3f2c4469acd3419bef704fc593a620a04a81c67a3fcc045"
+ },
+ "frontend/src/academy/lessons/p1-6-volume.lesson": {
+  "bytes": 3593,
+  "lines": 62,
+  "sha256": "6aa22e9b7099b4fbaae5f7c7c5a5a3fb1b03f00e18c253f774f526ade319542e"
+ },
+ "frontend/src/academy/lessons/p2-1-chart-tour.lesson": {
+  "bytes": 4412,
+  "lines": 98,
+  "sha256": "d6cae9da56e07ad4f85a4b52bc10670f01b976e01a4f7b2b4dd011b3753766bf"
+ },
+ "frontend/src/academy/lessons/p2-2-freshness.lesson": {
+  "bytes": 4596,
+  "lines": 86,
+  "sha256": "e8995d344b0580ccb45e7ce1dee049687cda531815c24c3cefd58b2e97328ee0"
+ },
+ "frontend/src/academy/lessons/p2-3-rolls.lesson": {
+  "bytes": 4516,
+  "lines": 80,
+  "sha256": "3bd6ebc304d1e33f32bedd6a1f169715482b72da1ebfad568b379588fcbed332"
+ },
+ "frontend/src/academy/lessons/p2-4-data-quality.lesson": {
+  "bytes": 4599,
+  "lines": 92,
+  "sha256": "a384cdcdbb36251dd1ed29db81e5f994a65863c4e3639e3f7e4e23b3b03dff03"
+ },
+ "frontend/src/academy/lessons/p3-1-aggressor.lesson": {
+  "bytes": 4928,
+  "lines": 89,
+  "sha256": "594c8f83c2e56e9af182a0cd29038c2a4f696317ec5dee3ca60b0d4f0ccb8c0b"
+ },
+ "frontend/src/academy/lessons/p3-2-footprint-reading.lesson": {
+  "bytes": 4519,
+  "lines": 82,
+  "sha256": "654e2a1a2a168b1f705bb564d49bd01d44e33307463a7f426de370f11a108c8b"
+ },
+ "frontend/src/academy/lessons/p3-3-delta.lesson": {
+  "bytes": 3763,
+  "lines": 83,
+  "sha256": "858e9fdc6ac361e93e4e2751d08e3a905f9a851e3c67d2e3a2e245809f8791f1"
+ },
+ "frontend/src/academy/lessons/p3-4-imbalances.lesson": {
+  "bytes": 4496,
+  "lines": 89,
+  "sha256": "e40d19bfc41945de29b8e5837980c0f53521d707877afae60590dd0007cda1e6"
+ },
+ "frontend/src/academy/lessons/p3-5-poc.lesson": {
+  "bytes": 3363,
+  "lines": 63,
+  "sha256": "dfb1cc065b60fae176e69d9d4e40b9b112aa8315b0aaa45c5d6ae8b768636b5f"
+ },
+ "frontend/src/academy/lessons/p3-6-footprint-app.lesson": {
+  "bytes": 4338,
+  "lines": 83,
+  "sha256": "419d8440ab266aadf3e0d40a578f61714d6cdcc6cc29e9d74109520f17bb6332"
+ },
+ "frontend/src/academy/lessons/p4-1-orders.lesson": {
+  "bytes": 4762,
+  "lines": 81,
+  "sha256": "c755215523129d204e218cae3b586353ed619495ec4488784e08574ac540d499"
+ },
+ "frontend/src/academy/lessons/p4-2-costs.lesson": {
+  "bytes": 3922,
+  "lines": 82,
+  "sha256": "e02cc51a96d3e6f14844fbb6d89e5ebae77f747b53c3e2c6ff6d8fe0773f5ac5"
+ },
+ "frontend/src/academy/lessons/p4-3-stops-targets.lesson": {
+  "bytes": 4118,
+  "lines": 93,
+  "sha256": "57fdf34806577a9a924414675bdd89634088e543d28cd42a24ad249a44781030"
+ },
+ "frontend/src/academy/lessons/p4-4-sizing.lesson": {
+  "bytes": 3825,
+  "lines": 75,
+  "sha256": "cb10d8051a3e0195c6cb8950f01a234cf2edc4b7a42a3a4462a45f75eacc1221"
+ },
+ "frontend/src/academy/lessons/p4-5-drawdown.lesson": {
+  "bytes": 3471,
+  "lines": 75,
+  "sha256": "d1f0c0ea1ef169a264d20a2a38902955787e6787da24dd2917a03d9aa0f69f3e"
+ },
+ "frontend/src/academy/lessons/p5-1-backtest-basics.lesson": {
+  "bytes": 5266,
+  "lines": 98,
+  "sha256": "35ebac2acca0a8a3c3286d08fb2e1d13abe7796ae4c32d0393b9dc20e2298a30"
+ },
+ "frontend/src/academy/lessons/p5-2-backtest-results.lesson": {
+  "bytes": 4867,
+  "lines": 88,
+  "sha256": "a3af9be06432d86ee6234a1c35e77f0adad788f3dae64a547b94428399f4e2ed"
+ },
+ "frontend/src/academy/lessons/p5-3-overfitting.lesson": {
+  "bytes": 4868,
+  "lines": 86,
+  "sha256": "677fa454df4da3d2007c3e4b525b4926378c48ed878c05dd11a1f7723862edba"
+ },
+ "frontend/src/academy/lessons/p5-4-robustness.lesson": {
+  "bytes": 4867,
+  "lines": 88,
+  "sha256": "38cc2ccd81f5fc6bc011a504c4ffb25bf4489bf266ee26e67f4097a676b7fa87"
+ },
+ "frontend/src/academy/lessons/p5-5-statistics.lesson": {
+  "bytes": 4137,
+  "lines": 83,
+  "sha256": "45386b43685f6e71e803e96e5eae34b461e6ff12bb6a7ec5bb5d846061ee8884"
+ },
+ "frontend/src/academy/parse.ts": {
+  "bytes": 13766,
+  "lines": 363,
+  "sha256": "313700bf68a9c0b5a42dee16a62fa4a30f76a8612ab2196fcddf73bebe7b3d11"
+ },
+ "frontend/src/academy/progress.ts": {
+  "bytes": 2272,
+  "lines": 71,
+  "sha256": "59e232abebb092f2262c67b301775d9542e61374e727fc6bf3c03e5178003340"
+ },
+ "frontend/src/api.ts": {
+  "bytes": 17074,
+  "lines": 543,
+  "sha256": "664ce23e3d19acd488e70ec1f72f9e8decd9305d2643d905a80e08cbb255196e"
+ },
+ "frontend/src/appearance.test.ts": {
+  "bytes": 1486,
+  "lines": 29,
+  "sha256": "7c7c59d2749fdd8f6289456346c31bcdc4055bb0ee15294d53a8e66b7de51c25"
+ },
+ "frontend/src/builder.test.ts": {
+  "bytes": 3005,
+  "lines": 54,
+  "sha256": "463fce018b2cf5f7cf42f716e9fb1d26c7444bf94f8e85014f3b4f73a90a647c"
+ },
+ "frontend/src/builder.ts": {
+  "bytes": 6925,
+  "lines": 176,
+  "sha256": "a79f9e41ccea31eae415bb2b93a9f7b00fef8b21e3b8c8840774b3605076569d"
+ },
+ "frontend/src/chart/annotate.ts": {
+  "bytes": 3110,
+  "lines": 71,
+  "sha256": "79c1fcb67f8d6134d4ab719760a2616cb6a169d0bf2fe65902f76ac900831611"
+ },
+ "frontend/src/chart/footprintSeries.ts": {
+  "bytes": 5891,
+  "lines": 135,
+  "sha256": "eff06fee28ccbe31ca6c1e9cdeb6f4d32d5af51292d36d68a07f60ca60c508b3"
+ },
+ "frontend/src/chart/highlight.ts": {
+  "bytes": 4984,
+  "lines": 127,
+  "sha256": "02257da520a7783a3f9f27e6f62179a279441a6022835ae02d0a8782882baa5c"
+ },
+ "frontend/src/chart/markers.ts": {
+  "bytes": 1560,
+  "lines": 43,
+  "sha256": "a52f18bef1882236975567b8fa18f05c0723840b4e9d44196ed02342dff58565"
+ },
+ "frontend/src/chart/sessionShade.ts": {
+  "bytes": 3152,
+  "lines": 89,
+  "sha256": "43c7caaa786d4f16339049930ab2a29ae2e49892cedd780556c8f82781cd5dba"
+ },
+ "frontend/src/components/AppearanceTab.tsx": {
+  "bytes": 5564,
+  "lines": 116,
+  "sha256": "33323aa9ff1137efe7f9e51cf9f0a913d5c23e6cc5b26550b586a75e3f569150"
+ },
+ "frontend/src/components/BacktestTab.tsx": {
+  "bytes": 13494,
+  "lines": 294,
+  "sha256": "b07eb43d8b477e203bf6a0f2053ee16eeace73fd22c8cbdef51eddbfc635a657"
+ },
+ "frontend/src/components/BuilderTab.tsx": {
+  "bytes": 21681,
+  "lines": 399,
+  "sha256": "6f0318012b54d8b723fba7edf79a648b835c6e4fc60f86b66bcca9b7885618a1"
+ },
+ "frontend/src/components/ChartTab.tsx": {
+  "bytes": 9348,
+  "lines": 207,
+  "sha256": "81d9eabbe585bc8add595ecb7b88834a517f48ebb5d3ef8138ce75f915399bd8"
+ },
+ "frontend/src/components/ComboBox.tsx": {
+  "bytes": 3413,
+  "lines": 88,
+  "sha256": "4f35cb6c16f9831f4477a7398203c319dbf5e2069a7898331699165dff2c79f2"
+ },
+ "frontend/src/components/DataSelector.tsx": {
+  "bytes": 4863,
+  "lines": 127,
+  "sha256": "fa8d93ae2183dda96991a2f53175e2fda8a9e05cbae33a48e09c55d2999c6f19"
+ },
+ "frontend/src/components/FootprintChart.tsx": {
+  "bytes": 7685,
+  "lines": 169,
+  "sha256": "f7ff0109c43ed031f3bf42ddc2692c3398d2dddbf33a6a2f373aa0ba3224c6f8"
+ },
+ "frontend/src/components/FootprintPanel.tsx": {
+  "bytes": 8387,
+  "lines": 183,
+  "sha256": "168e6ba0f878850edf540edb088d18c3c8ffb59d8130a4b3f510c5ac4facc431"
+ },
+ "frontend/src/components/Forms.tsx": {
+  "bytes": 7529,
+  "lines": 144,
+  "sha256": "fd405beb5d9f92c9e17ea141fb1e71a6c360042f840741921ec820751f14f126"
+ },
+ "frontend/src/components/FreshnessBadge.tsx": {
+  "bytes": 1213,
+  "lines": 35,
+  "sha256": "ff433cbe9d720d54f2613f26e1c3fbfc2ca192e7c063a311b4743320f92f5cec"
+ },
+ "frontend/src/components/GammaPanel.test.ts": {
+  "bytes": 703,
+  "lines": 18,
+  "sha256": "27f05fada1707979bb95070f8303aa100e7d706a631188cd2cdc78f90bab9ee5"
+ },
+ "frontend/src/components/GammaPanel.tsx": {
+  "bytes": 5839,
+  "lines": 127,
+  "sha256": "322bb0abe07cf3311d60e7cb9f7416be0389faccda28a478c55c58f53ec33e8c"
+ },
+ "frontend/src/components/Icons.tsx": {
+  "bytes": 2646,
+  "lines": 43,
+  "sha256": "661bea386d5dcd4de0d00f3d415acae3fce53800e7a26b87026935f42f10ac71"
+ },
+ "frontend/src/components/MetricsGrid.tsx": {
+  "bytes": 2112,
+  "lines": 29,
+  "sha256": "b2fa197b51e5b41cf40d770da3bafbff4b6e53e954b0f42a11d705eed8cbaff2"
+ },
+ "frontend/src/components/MiniCharts.tsx": {
+  "bytes": 4060,
+  "lines": 72,
+  "sha256": "cfc1f5daba2f589dd541137676a9431a97be69e364bf08ee66dd5df60d40fc8b"
+ },
+ "frontend/src/components/OptimizeTab.tsx": {
+  "bytes": 15070,
+  "lines": 328,
+  "sha256": "9ccfe830777c80936e8815e93d6ded2590af0d0bddb8fc5a25f13f708626fe9e"
+ },
+ "frontend/src/components/PortfolioTab.tsx": {
+  "bytes": 16593,
+  "lines": 310,
+  "sha256": "2b36014a8ad568b7b36d60d12f0d4d81c40a5c018074c8c5dbd5895c780a36be"
+ },
+ "frontend/src/components/PriceChart.tsx": {
+  "bytes": 8675,
+  "lines": 216,
+  "sha256": "2094dae3e69c17018aa08695048bc044341e2fd4fa35655f7b894620911e49cd"
+ },
+ "frontend/src/components/ResearchTab.tsx": {
+  "bytes": 11992,
+  "lines": 204,
+  "sha256": "f34b5679a8eb78b5e225e5601e9b8d58cceb1bf8de7167d4836d33aa3dc232a5"
+ },
+ "frontend/src/components/RobustnessTab.tsx": {
+  "bytes": 10453,
+  "lines": 205,
+  "sha256": "86ef370115443c243b782e3cdf205e6269163419dbcd3feadb0ad0e78cbe7cc2"
+ },
+ "frontend/src/components/SeriesChart.tsx": {
+  "bytes": 2548,
+  "lines": 68,
+  "sha256": "61cd398310887703e43bf56110a73022e488d836284c563ede4edd225d189400"
+ },
+ "frontend/src/components/StabilityHeatmap.tsx": {
+  "bytes": 3235,
+  "lines": 79,
+  "sha256": "b1c27b7ef31fb97dd6d59440d74342522814edff087a180582bf0582c2036b06"
+ },
+ "frontend/src/components/StrategyForm.tsx": {
+  "bytes": 1586,
+  "lines": 49,
+  "sha256": "fb6ffbc49845bc29cc2054d71092fa8d782f4326d172c70915cbb45b0f8904b2"
+ },
+ "frontend/src/footprintGrid.ts": {
+  "bytes": 2456,
+  "lines": 59,
+  "sha256": "ee483e7c48fd56a6a4e7343c0b5da95d1385e09d86b0edf347df037cedc58124"
+ },
+ "frontend/src/format.ts": {
+  "bytes": 3194,
+  "lines": 73,
+  "sha256": "9680820dfed4eb4c487986cadb2cd5063d317f16be91ae07778b10a91c08e2c6"
+ },
+ "frontend/src/logic.test.ts": {
+  "bytes": 4977,
+  "lines": 115,
+  "sha256": "73f426c649add5bf80e02fb983077d8b95d01fd7eb5dd44b620a3424a3fd601f"
+ },
+ "frontend/src/main.tsx": {
+  "bytes": 644,
+  "lines": 21,
+  "sha256": "56a6d469ed12c5b3064e308a3a62f257d3ceb0cba7d9e659efe2a9f87a642e00"
+ },
+ "frontend/src/orderflow.test.ts": {
+  "bytes": 1755,
+  "lines": 38,
+  "sha256": "d916fc96be9ad275bb42a6437d267bdfba96c2fbd825529185b299163d357155"
+ },
+ "frontend/src/portfolio.test.ts": {
+  "bytes": 470,
+  "lines": 12,
+  "sha256": "f5bf56cfbd5a73217838218f5745b9402638267955914c3414016eecf421ef13"
+ },
+ "frontend/src/research.test.ts": {
+  "bytes": 1565,
+  "lines": 29,
+  "sha256": "206271d441f13ca078307adb4652fb43518770c8fd6d8d81b3e0926aabbe883a"
+ },
+ "frontend/src/robustness.test.ts": {
+  "bytes": 1191,
+  "lines": 28,
+  "sha256": "e50f419d0b737dd40e55724fc993d49230709d0d155fe6618a410719a61d6768"
+ },
+ "frontend/src/setup.ts": {
+  "bytes": 4411,
+  "lines": 103,
+  "sha256": "8f817039fdbef2fe023a414ccb59613949583bcc0f11297ce85e3047b1b4edc0"
+ },
+ "frontend/src/styles.css": {
+  "bytes": 24322,
+  "lines": 419,
+  "sha256": "9186f6e340e6152d0e7d442bcc3fd8da271843fb145bda65c2dc950a790ec33c"
+ },
+ "frontend/src/theme.ts": {
+  "bytes": 9501,
+  "lines": 191,
+  "sha256": "bb7db2bfc8b57c84578b3cdb8494ba393a45401b4e72ebb09de6028e7f3db90e"
+ },
+ "frontend/src/timeframes.test.ts": {
+  "bytes": 630,
+  "lines": 17,
+  "sha256": "6ad7d774eb4e22216801b2b7d20af3d61e1d73036b2fabd9f9262defc0dc96bd"
+ },
+ "frontend/src/vite-env.d.ts": {
+  "bytes": 38,
+  "lines": 1,
+  "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+ },
+ "frontend/tsconfig.json": {
+  "bytes": 455,
+  "lines": 19,
+  "sha256": "4c47beea8123dc80b6c8912767981294723faaf476c52e0a57f299c444a4c022"
+ },
+ "frontend/vercel.json": {
+  "bytes": 143,
+  "lines": 8,
+  "sha256": "9486826fcaa717f1233ab3265e499cebc29c1127ab76fbc2416d95e7b8087a9e"
+ },
+ "frontend/vite.config.ts": {
+  "bytes": 352,
+  "lines": 9,
+  "sha256": "5f18877f923926f83e81d7be156847fdcdef83162ea695621624173cb316564e"
+ },
+ "pyproject.toml": {
+  "bytes": 342,
+  "lines": 11,
+  "sha256": "d3bcd9ef01248cc2c08d1577604baed22e67146e7d85852d69119b3b05b952a5"
+ },
+ "requirements-databento.txt": {
+  "bytes": 287,
+  "lines": 13,
+  "sha256": "3e788328561a9f3efddddb657b44990507851e591cb61c2c1310e694674afb56"
+ },
+ "requirements.in": {
+  "bytes": 748,
+  "lines": 10,
+  "sha256": "511d55260e0136c3d8198b1965ba7b989e47c7484ad96fad02dce0b30f332ef2"
+ },
+ "requirements.txt": {
+  "bytes": 846,
+  "lines": 45,
+  "sha256": "2e5139ecb3478fd945fa9e0117bd6188dfbcc9a95f4a8ac3d7e26804d328e663"
+ },
+ "run.py": {
+  "bytes": 9876,
+  "lines": 248,
+  "sha256": "10ce4f6af9478cd8235e837aa2254d9901ceaa63232ce097caf884a5b83a83e4"
+ },
+ "scripts/academy_notes.ts": {
+  "bytes": 12101,
+  "lines": 226,
+  "sha256": "0dbd1b68cc3365cd165d8e00e659d0800e74a221f5384b33cba0f1854ec11eaf"
+ },
+ "scripts/databento_check.py": {
+  "bytes": 5311,
+  "lines": 109,
+  "sha256": "4cbc7908d29c60eeac08c86c31775e30cfef5979abc9c96471b66e248910bd9d"
+ },
+ "scripts/find_yahoo_rolls.py": {
+  "bytes": 3819,
+  "lines": 84,
+  "sha256": "6f5723e7c406d25f73ac73e90827e2ef8aa5120ef28b99495856e44a80782d99"
+ },
+ "scripts/notelog.py": {
+  "bytes": 11088,
+  "lines": 253,
+  "sha256": "a9dbad6e475ea945d5f62f8d8fe3dca71fe8f4d9e9ea7b7e700459214245b0ae"
+ },
+ "scripts/record_gamma.py": {
+  "bytes": 1252,
+  "lines": 35,
+  "sha256": "30616fe0dc889fb7bec7925794c644944ae68c0f4810a3cb288a9a9cb8924872"
+ },
+ "scripts/roll_dates.py": {
+  "bytes": 2206,
+  "lines": 50,
+  "sha256": "d957a1db713a9f0b81f17eb303bc77717cd304d972e6d42797f4e5fd4c7cc1f9"
+ },
+ "scripts/run_backtest.py": {
+  "bytes": 6237,
+  "lines": 118,
+  "sha256": "d063358167594b523e2e3728976a5520b0576e07130da571ed3ae37392f39d20"
+ },
+ "scripts/smoke_live.py": {
+  "bytes": 2673,
+  "lines": 59,
+  "sha256": "a25662762873f33641c591207371c34c8808aa6d70db0267438ef86cd6095006"
+ },
+ "scripts/system_check.py": {
+  "bytes": 11006,
+  "lines": 174,
+  "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
+ },
+ "scripts/ui_check.mjs": {
+  "bytes": 46047,
+  "lines": 698,
+  "sha256": "101a1720ce7e6dabf96c07db458822b475796ca6e9da3c4055b00ec2a1291da1"
+ },
+ "scripts/verify_against_provider.py": {
+  "bytes": 2814,
+  "lines": 70,
+  "sha256": "aa4714ca65d67095ffc57b8837bfad52b1b822be8b669507059e7e0f18842e0b"
+ },
+ "scripts/verify_alt_data.py": {
+  "bytes": 4220,
+  "lines": 89,
+  "sha256": "32231c8cb45042dc1c2227ed740344cd55711b72d9c77c918862f621f46506f7"
+ },
+ "scripts/verify_footprint.py": {
+  "bytes": 4590,
+  "lines": 91,
+  "sha256": "b9458080df267b1c20e26192ccece22d5b48b9b8eb5e3e8bcbb7018c23a3c70b"
+ },
+ "scripts/verify_gamma.py": {
+  "bytes": 1689,
+  "lines": 41,
+  "sha256": "3e1e7669aa32ae6fbf2a1bce9d11b6ca691f995434f2e0ff1a076d05e2e3e3c4"
+ },
+ "src/tradinglab/__init__.py": {
+  "bytes": 93,
+  "lines": 3,
+  "sha256": "ef0bc17af0732cc627f72acdb6b61152a171f8a08979801d67b9d28ba30d4ded"
+ },
+ "src/tradinglab/altdata/__init__.py": {
+  "bytes": 107,
+  "lines": 1,
+  "sha256": "ebe56c097a585346fdcabb490e3c8c12bbb840c7c72890dd60180b814825b2dc"
+ },
+ "src/tradinglab/altdata/service.py": {
+  "bytes": 10184,
+  "lines": 190,
+  "sha256": "ea82c89135397ceda8f81290e201ebd804b97260d619e327da5e6425e3711759"
+ },
+ "src/tradinglab/altdata/sources.py": {
+  "bytes": 9539,
+  "lines": 177,
+  "sha256": "8dbf0be284e1a40b1d6c1b6e5f2a98455381f29cf92eb1513700fe1dedb0b89d"
+ },
+ "src/tradinglab/api/__init__.py": {
+  "bytes": 34,
+  "lines": 1,
+  "sha256": "877b83bd7a9465203bfcf9bb287f45d4ab720c33d3fbe64f29b8da406c5d620b"
+ },
+ "src/tradinglab/api/app.py": {
+  "bytes": 10341,
+  "lines": 223,
+  "sha256": "253e14bdf4a082781cbc3cfeddea3952a429293ea2dd485f6c67262842c2ad10"
+ },
+ "src/tradinglab/api/backtest_routes.py": {
+  "bytes": 16762,
+  "lines": 335,
+  "sha256": "4cc385a3cb404ffab86bf206dd73433d4f09336a19a4c9b16e65e67428da17b7"
+ },
+ "src/tradinglab/api/builder_routes.py": {
+  "bytes": 2788,
+  "lines": 70,
+  "sha256": "9a6c3609e2544003f278da297b0ba23633de0005462061493ce0ec9e0c2e2d7f"
+ },
+ "src/tradinglab/api/footprint_routes.py": {
+  "bytes": 5924,
+  "lines": 108,
+  "sha256": "21ef696b31d66887987e1e78cd543e23a6e956ff95fe09556c220869a3c22780"
+ },
+ "src/tradinglab/api/gamma_routes.py": {
+  "bytes": 2092,
+  "lines": 46,
+  "sha256": "f72eb985f2d11db6bf4cf9b53e26e211c7ee50be4a20a1e9a711dc1a559499fc"
+ },
+ "src/tradinglab/api/portfolio_routes.py": {
+  "bytes": 6132,
+  "lines": 125,
+  "sha256": "07fd1a3cadf03aeefcad077649d8d53495c662dcbd37761a7e5e014eed087fd4"
+ },
+ "src/tradinglab/api/research_routes.py": {
+  "bytes": 2229,
+  "lines": 51,
+  "sha256": "65b00bb3229fc455419736c9ed330d78f937d67752299e949f9b7afd2da9eb54"
+ },
+ "src/tradinglab/backtest/__init__.py": {
+  "bytes": 79,
+  "lines": 1,
+  "sha256": "a1739402451dbd6d69e151a5c01a6371a362544fb6622325bfff5d6639700dbc"
+ },
+ "src/tradinglab/backtest/config.py": {
+  "bytes": 2296,
+  "lines": 55,
+  "sha256": "bc469c765cdf97c72384817c8b725d61880d5835108300198f655a9a308ecada"
+ },
+ "src/tradinglab/backtest/context.py": {
+  "bytes": 4201,
+  "lines": 110,
+  "sha256": "9e162811a932bad7a899d56e53ccc301a4e1981b76b23aabb4f6ca7678b61d69"
+ },
+ "src/tradinglab/backtest/engine.py": {
+  "bytes": 14491,
+  "lines": 303,
+  "sha256": "90da1e1b0c5c4a67553676b294b5a729d9e8ed97d51b2b4ca2f97f6e77ee0cca"
+ },
+ "src/tradinglab/backtest/evaluation.py": {
+  "bytes": 6941,
+  "lines": 158,
+  "sha256": "3e8536bcf80a71b4a9db21823e3b27f01e604ca142ba9c531d4453b59b230c18"
+ },
+ "src/tradinglab/backtest/lookahead.py": {
+  "bytes": 3259,
+  "lines": 68,
+  "sha256": "6f8919a7b2eb0afef9e4a90b44ace19a195c94e3b36aa83f0c3d7c7f642fd6f4"
+ },
+ "src/tradinglab/backtest/metrics.py": {
+  "bytes": 4496,
+  "lines": 109,
+  "sha256": "0ea48c2b5634982eae2fa3444197d62ed5187d5b8e05b4db18bf345535120ae4"
+ },
+ "src/tradinglab/backtest/orderflow_strategies.py": {
+  "bytes": 5430,
+  "lines": 116,
+  "sha256": "969ef9acfc21d60ca6741b55dc35ec994a443cbaade574dde74060d25de91b8e"
+ },
+ "src/tradinglab/backtest/orders.py": {
+  "bytes": 3041,
+  "lines": 96,
+  "sha256": "e731c0ea538f226e4be5c0227a7cada7bbbffb7d68f8b84783a63ddd908e5ba5"
+ },
+ "src/tradinglab/backtest/portfolio.py": {
+  "bytes": 7752,
+  "lines": 147,
+  "sha256": "e9d9e683d6b80becf1dfade7890a063fbb83157c391f230cd17ce4bca034aab0"
+ },
+ "src/tradinglab/backtest/report.py": {
+  "bytes": 4552,
+  "lines": 110,
+  "sha256": "2fe36c71bed8b875c57af87313c513c90069331f1b2fa10bcc6225e2596d8a75"
+ },
+ "src/tradinglab/backtest/risk.py": {
+  "bytes": 9421,
+  "lines": 193,
+  "sha256": "1bf801ecdd5b5207eeab9f6ecfa01bb9081ae783827bd97b69b8e830d9ffeff8"
+ },
+ "src/tradinglab/backtest/robustness.py": {
+  "bytes": 10356,
+  "lines": 212,
+  "sha256": "31a558806f6aa58dadf2aa8960dcaeb46fa94a0ba6ce2bcf78fa20857569414d"
+ },
+ "src/tradinglab/backtest/strategies.py": {
+  "bytes": 5308,
+  "lines": 121,
+  "sha256": "1b490949a00e8c81360a1c6ae15205ac8986ac31e84c175d7a5151c95a77fe4a"
+ },
+ "src/tradinglab/backtest/strategy.py": {
+  "bytes": 2604,
+  "lines": 70,
+  "sha256": "b02631e1477507d12827fad879b403eae58eab52a1103905c586017c23effc3c"
+ },
+ "src/tradinglab/builder/__init__.py": {
+  "bytes": 97,
+  "lines": 1,
+  "sha256": "fdadaac4f9a65aac458380439debe9ef8588d7da11bd68ec9e8494003c1fdec6"
+ },
+ "src/tradinglab/builder/indicators.py": {
+  "bytes": 45568,
+  "lines": 885,
+  "sha256": "4c2e620bc00d9530c9f9fdeb10502c5c75bf84cbc72d870722226612b0d4a67e"
+ },
+ "src/tradinglab/builder/spec.py": {
+  "bytes": 12833,
+  "lines": 248,
+  "sha256": "d4e06598955c4bf0c958bd857f208f19dd03b39bb531c95bdb7fc3f6d615a754"
+ },
+ "src/tradinglab/builder/store.py": {
+  "bytes": 2604,
+  "lines": 74,
+  "sha256": "aa1febe3e3b3ec0acc0cbd019fb182daf2dd4dcfdd47c8b7277ef74c54d1a170"
+ },
+ "src/tradinglab/builder/strategy.py": {
+  "bytes": 10181,
+  "lines": 222,
+  "sha256": "b754a5fe52749540d2147f38ebeb6677776e95488fcb9262ae2fb47576ffa881"
+ },
+ "src/tradinglab/contracts.py": {
+  "bytes": 7526,
+  "lines": 197,
+  "sha256": "a1f2c8d48f5701126d802ffd4667554f34078b3a92ded35a5788aacdd329ea22"
+ },
+ "src/tradinglab/data/__init__.py": {
+  "bytes": 80,
+  "lines": 1,
+  "sha256": "80f74f8468865b59a468f661fcfe71152770b6fc2f77c0247325bd6db18fc6b9"
+ },
+ "src/tradinglab/data/adapters/__init__.py": {
+  "bytes": 68,
+  "lines": 1,
+  "sha256": "fe44991f927112f31da6c643d1af2509ba9d584be74528912a76180bf822e37c"
+ },
+ "src/tradinglab/data/adapters/base.py": {
+  "bytes": 1745,
+  "lines": 48,
+  "sha256": "6c9406b34842fbbe31608d8f235cdb917b42a31aac0ec25f54b4484638bcb6ab"
+ },
+ "src/tradinglab/data/adapters/binance_adapter.py": {
+  "bytes": 2863,
+  "lines": 66,
+  "sha256": "4c3be5f054c492220a8407fde5158659831f0e36536ebeb5d912c61be3690d80"
+ },
+ "src/tradinglab/data/adapters/databento_adapter.py": {
+  "bytes": 4896,
+  "lines": 111,
+  "sha256": "f4878fea908723f56856447c1fb8d4a66c6720f71902de518bb09d9bf235114d"
+ },
+ "src/tradinglab/data/adapters/yfinance_adapter.py": {
+  "bytes": 6337,
+  "lines": 149,
+  "sha256": "021967a90dbf516df20b81b5de1dd2367c6ad9209b64c86ceb3c7871be2e6d76"
+ },
+ "src/tradinglab/data/binance_http.py": {
+  "bytes": 3215,
+  "lines": 75,
+  "sha256": "51565eb16770441eda5dfacca5312625c9d876d1a4ef8cecf9d5cb4e65ae983e"
+ },
+ "src/tradinglab/data/cache.py": {
+  "bytes": 10468,
+  "lines": 254,
+  "sha256": "f79b7e346cd6248bc8c3cd29ebf5f0959f816f22dea0d74052fd8512309774f4"
+ },
+ "src/tradinglab/data/continuous.py": {
+  "bytes": 3883,
+  "lines": 104,
+  "sha256": "77325484137d2fc8d7964f3fd07e07c1f1f27ad65c8766bc9c542c80696b88b3"
+ },
+ "src/tradinglab/data/errors.py": {
+  "bytes": 1487,
+  "lines": 79,
+  "sha256": "953fba6aa4fb33fafc0f1f7d2c5823ab73bbd4179439c3fd669442d5971d5295"
+ },
+ "src/tradinglab/data/resample.py": {
+  "bytes": 4033,
+  "lines": 87,
+  "sha256": "8187c39ee5f5f41ebff49e6e442b4d88298a0332124b68b397c65acc6506fb78"
+ },
+ "src/tradinglab/data/rolls.py": {
+  "bytes": 3189,
+  "lines": 87,
+  "sha256": "ee58bba46af67b3b4254fcfbb0effb2cf92986fcb227c53ffdd04fc116d0b568"
+ },
+ "src/tradinglab/data/schema.py": {
+  "bytes": 2822,
+  "lines": 78,
+  "sha256": "ee00fb780ec41cea9a68960ffd27c715e44040c42587284a09f3dd932a95a26a"
+ },
+ "src/tradinglab/data/service.py": {
+  "bytes": 10476,
+  "lines": 212,
+  "sha256": "a7fbcfcbf7b330aa3d4b013dc86b0ab0524bc990476accf6ac7dd430d639a5b5"
+ },
+ "src/tradinglab/fileio.py": {
+  "bytes": 2472,
+  "lines": 73,
+  "sha256": "bc37156b0ea1caacd8468a77e8d7a127e3e4d3d204cc3730d7b1b1b7b3f39890"
+ },
+ "src/tradinglab/freshness.py": {
+  "bytes": 2397,
+  "lines": 68,
+  "sha256": "41594e03cb60c8c7175d3b53815c2c31455dc39aebdfd119b5b6effad1a80677"
+ },
+ "src/tradinglab/options/__init__.py": {
+  "bytes": 67,
+  "lines": 1,
+  "sha256": "b6a73a920bb9fd9ec58087573400d0c90a8cb604a42d2c8c1811c2acebf072a4"
+ },
+ "src/tradinglab/options/deribit.py": {
+  "bytes": 3288,
+  "lines": 75,
+  "sha256": "2329e8b6dc9799d1d7a9b2a4715e4f9900573a8f68bc5f69d59c9710cdfd3f12"
+ },
+ "src/tradinglab/options/gamma.py": {
+  "bytes": 5037,
+  "lines": 98,
+  "sha256": "88816f9fe8453d9ef6d337c8d877c4f844e6c3303007c6989e01f49bdcfeb38f"
+ },
+ "src/tradinglab/options/recorder.py": {
+  "bytes": 4391,
+  "lines": 114,
+  "sha256": "24afb1dc38ec035af8408eacbe87ab29c263cb7373b6657ddc05ccfaee0485e9"
+ },
+ "src/tradinglab/orderflow/__init__.py": {
+  "bytes": 61,
+  "lines": 1,
+  "sha256": "ce0e23c12330b2fd0b085b160f20355d836fc1e9db5746fd9ba6556867d1d68d"
+ },
+ "src/tradinglab/orderflow/features.py": {
+  "bytes": 5215,
+  "lines": 108,
+  "sha256": "761a5a51f0fe0651459a2fc48ea29b0e732a6c36f24a0059a4ff19a6aa76e985"
+ },
+ "src/tradinglab/orderflow/footprint.py": {
+  "bytes": 7013,
+  "lines": 172,
+  "sha256": "3f91f48944e994b2cdaab4cc50b6feee86f3142ed301e4842f1f41aed5545322"
+ },
+ "src/tradinglab/orderflow/trades.py": {
+  "bytes": 23945,
+  "lines": 475,
+  "sha256": "8a74d63296266127e57c94af83844dde4e33e32600c4daa32d398326944a2486"
+ },
+ "src/tradinglab/portfolio_store.py": {
+  "bytes": 2313,
+  "lines": 66,
+  "sha256": "009b4075ec72e709edaa77e4c463db4ba8f3a81157d1704cd4fafac078f2bbb0"
+ },
+ "src/tradinglab/quality.py": {
+  "bytes": 3097,
+  "lines": 70,
+  "sha256": "a4cedd6c81d5727fbd1b6e7d78a08d7ac73a4ec338588092e4ded30f560d6088"
+ },
+ "src/tradinglab/research/__init__.py": {
+  "bytes": 100,
+  "lines": 1,
+  "sha256": "8ffbcea80904499afee77fa283e4f1b03154394f9bfa798c8ed21ac356e32611"
+ },
+ "src/tradinglab/research/signal.py": {
+  "bytes": 10909,
+  "lines": 218,
+  "sha256": "392baeac0b1b9f139812cd48ace45d058ad9da3e989b099a1a0b3a2c1b3d817d"
+ },
+ "src/tradinglab/sessions.py": {
+  "bytes": 6353,
+  "lines": 151,
+  "sha256": "d09511a76212b367f32c56332c6b2f252d94f1b7fb3ebb67d33b13e2ef981335"
+ },
+ "src/tradinglab/settings.py": {
+  "bytes": 1181,
+  "lines": 38,
+  "sha256": "2f94407c1ab700fb3c38c6ba8ad2de258b96dea15f0780f26a50401ff4e812cf"
+ },
+ "strategies/example-rsi-pullback.json": {
+  "bytes": 2769,
+  "lines": 125,
+  "sha256": "ffb36457cf980cf98df24be2a5a9a4a67fe9ac803df8e1243f9633b4958c1068"
+ },
+ "strategies/example-squeeze-breakout.json": {
+  "bytes": 3055,
+  "lines": 132,
+  "sha256": "ac3548900474c9f0ada5d5d491890efb342d54842b9e7e532a8e28fc48e83adf"
+ },
+ "tests/backtest_helpers.py": {
+  "bytes": 2217,
+  "lines": 59,
+  "sha256": "5a1eb10f2faadd88315a871c933a2dbe0b9c868f64d817223d28ba8016601493"
+ },
+ "tests/conftest.py": {
+  "bytes": 2529,
+  "lines": 80,
+  "sha256": "453b86ee493827f4f532bf384d7cacef7e8da13865ee27918265026885736faf"
+ },
+ "tests/test_adapters.py": {
+  "bytes": 9102,
+  "lines": 214,
+  "sha256": "436eb608d078d3f756a38675ee686495788d5b12f28b9958e25f478b8a777af7"
+ },
+ "tests/test_altdata.py": {
+  "bytes": 11699,
+  "lines": 235,
+  "sha256": "948bae63d6efdfee4129d2c61c7b468e77a75ad7b022d3caaae55b282d5a4b6a"
+ },
+ "tests/test_api.py": {
+  "bytes": 6721,
+  "lines": 156,
+  "sha256": "b44e5a457d4f0c4dfd556d02c6113c7190f52825f75be1ffb5bdbf53d268e5c0"
+ },
+ "tests/test_backtest_api.py": {
+  "bytes": 6566,
+  "lines": 147,
+  "sha256": "f259e7ea6c3b870ca16df1ee3990ddb85da9bd1d9c737ce2b0f9e365dd4344e5"
+ },
+ "tests/test_builder.py": {
+  "bytes": 12432,
+  "lines": 221,
+  "sha256": "ae9d2ae68806c4401fc9fb07e65cb27748b611079eeea189615d4b8e7fadeff9"
+ },
+ "tests/test_cache.py": {
+  "bytes": 10352,
+  "lines": 254,
+  "sha256": "843a7f30873cf50861d7e6f260bd7c250ae932157f0137df1e6e62d373ecc6e1"
+ },
+ "tests/test_continuous.py": {
+  "bytes": 6945,
+  "lines": 166,
+  "sha256": "7772c21bc4d8d72632e23f46371c12c1147f0b215036156e02b2b05184f00d76"
+ },
+ "tests/test_contracts_and_schema.py": {
+  "bytes": 2696,
+  "lines": 77,
+  "sha256": "ee6e80f2e540b3cb81aa5b7462f047b05543ff73f5a752ed6a1e3e70714eedd8"
+ },
+ "tests/test_engine_fills.py": {
+  "bytes": 10070,
+  "lines": 236,
+  "sha256": "0d220beb1318eee775feef419b75706fdfc1660fb4e6368ee0c9a04e042d1e8a"
+ },
+ "tests/test_fileio.py": {
+  "bytes": 1994,
+  "lines": 58,
+  "sha256": "a4a319fc9bef7be329b17a5292412f81d0ac7f164e46b3432472529e3424b2dc"
+ },
+ "tests/test_freshness.py": {
+  "bytes": 2022,
+  "lines": 58,
+  "sha256": "a8183a985e3c0bb69bd98983c588710c98031f1ece7c86645b80452be563172c"
+ },
+ "tests/test_gamma.py": {
+  "bytes": 6512,
+  "lines": 138,
+  "sha256": "5a69fd56868f37f3fc73c786578a9a48cc3da9b99b8af9f9f126990b9b8fd8e3"
+ },
+ "tests/test_holidays.py": {
+  "bytes": 4274,
+  "lines": 99,
+  "sha256": "00847fbb197239f60f344a16681bac94e941baf505afa297266bf0109326e9de"
+ },
+ "tests/test_improvements.py": {
+  "bytes": 8363,
+  "lines": 166,
+  "sha256": "e4c70329df5e2cc38ee841bafb81443ba75888b20fd4a948d1b1a1b2bc3a5bd2"
+ },
+ "tests/test_integration.py": {
+  "bytes": 4639,
+  "lines": 83,
+  "sha256": "0b3e1a85e0cdaaa95c00f8404ddbf0127615ba0cd582065273f52a67eec994ac"
+ },
+ "tests/test_lookahead.py": {
+  "bytes": 6861,
+  "lines": 182,
+  "sha256": "8fa601f9a80b78b8fd1637ac8808271c63c1450da80b6a658b1ac57e06b18346"
+ },
+ "tests/test_metrics.py": {
+  "bytes": 4050,
+  "lines": 89,
+  "sha256": "a408f839889ed959e3d7ac3138d6d21495809c1fa47ac6246342b1783896036d"
+ },
+ "tests/test_orderflow.py": {
+  "bytes": 21726,
+  "lines": 445,
+  "sha256": "38e54e4a2b4dbe5be443790af5c9efc5f6ab1f1fdc5a8d38b63f6833ac5a457b"
+ },
+ "tests/test_orderflow_strategies.py": {
+  "bytes": 14997,
+  "lines": 316,
+  "sha256": "70574ba7d9c0c8afba2d4d080fcea3b32c8c70db57e929503b09b34934221027"
+ },
+ "tests/test_portfolio.py": {
+  "bytes": 7287,
+  "lines": 140,
+  "sha256": "821e752d7feb700c9899ea5a75407c5b32379e416866269579ea394192cbeb57"
+ },
+ "tests/test_risk.py": {
+  "bytes": 8483,
+  "lines": 166,
+  "sha256": "26accedebe7210301c984e08f747fa504bfbca76bc40a5e2e00b86868ec83968"
+ },
+ "tests/test_robustness.py": {
+  "bytes": 4949,
+  "lines": 106,
+  "sha256": "c9d2546250b66c0bcb4af512e7f1ef4ce76f36f0657f4e848f72ca06cca8996c"
+ },
+ "tests/test_rolls.py": {
+  "bytes": 2506,
+  "lines": 70,
+  "sha256": "635a64cbd2a54547832b87b8fbfc0f25b21ab3d658d8d4b883473d061f7b17c5"
+ },
+ "tests/test_sessions.py": {
+  "bytes": 5102,
+  "lines": 130,
+  "sha256": "573534ab4c0096a864cf45d5b451ff864c985368ea2c1e2c78deefdbb042b502"
+ },
+ "tests/test_signal.py": {
+  "bytes": 9709,
+  "lines": 171,
+  "sha256": "92b7d953661da4a8af81401b6faf5a5f2d3b4bdecde662214a3e0f9d7dd1c61b"
+ },
+ "tests/test_strategies_and_evaluation.py": {
+  "bytes": 6969,
+  "lines": 149,
+  "sha256": "1ef8d315f0f71a0560950bcf8f55968018bc000bc0ed65279908b4db82d8f8c6"
+ },
+ "tests/test_timeframes.py": {
+  "bytes": 9296,
+  "lines": 175,
+  "sha256": "b73b50506756cda7d58af738496b534b5e996b7dab704ae78ddac473b2369114"
+ }
+}

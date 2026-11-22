@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { LearnLink } from "../academy/LearnLink";
 import { ApiError, api, type DataSelection, type Meta, type RiskSettings, type StrategiesResponse } from "../api";
 import {
   comboOptions, indicatorOperand, newRule, ruleCount, suggestRight, usesAlt, usesOrderflow, withOperator,
@@ -256,7 +257,7 @@ export function BuilderTab({ meta, strategies, onSaved, onBacktest, onOptimize, 
 
   return (
     <div className="panel builder">
-      <h2>Strategy builder</h2>
+      <h2 className="with-learn">Strategy builder <LearnLink lesson="builder-basics" label="Learn" /></h2>
       <p className="muted small">
         Build a strategy from {catalogue.choices} indicator choices in {new Set(catalogue.indicators.map((i) => i.category)).size} groups.
         Work down the stages; every number can later be optimized. Saved strategies appear in Backtest and Optimize.

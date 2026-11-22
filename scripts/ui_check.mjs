@@ -625,6 +625,66 @@ try {
   await sleep(300);
   check("restore all defaults", (await cssVar("--accent")) === "#f0b90b" && (await js(`document.documentElement.dataset.layout`)) === "ribbon"
     && (await cssVar("--bg")) === "#07080a", `${await cssVar("--accent")} ${await js(`document.documentElement.dataset.layout`)}`);
+
+  // ---- Academy (D-090) ----------------------------------------------------------------------
+  const accentPixels = () => js(`(() => {
+    const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 8) if (d[i] > 170 && d[i + 1] > 120 && d[i + 2] < 70) n++;
+    return n;
+  })()`);
+  await click("tab-academy");
+  await until(`!!document.getElementById("academy-home")`, 10000);
+  const cards = await js(`document.querySelectorAll(".ac-card").length`);
+  check("Academy: cap tab sits right above the settings gear, 40+ lessons on the home page",
+    (await js(`document.getElementById("tab-academy").nextElementSibling?.id`)) === "tab-appearance" && cards >= 40, `${cards} lessons`);
+  check("Academy: five required phases first, then electives by relevance",
+    (await js(`[...document.querySelectorAll(".ac-track")].slice(0, 5).every((t) => t.classList.contains("core"))`))
+    && (await js(`document.querySelectorAll(".ac-track.elective").length`)) >= 8);
+  await click("lesson-candles");
+  await until(`document.getElementById("academy-lesson")?.dataset.lesson === "candles"`, 5000);
+  check("Academy: a lesson opens with steps, a diagram and step navigation",
+    (await js(`!!document.querySelector("#ac-step .figure svg")`)) && (await js(`document.querySelectorAll(".ac-outline li").length`)) >= 4);
+  await snap("27-academy-lesson");
+  await click("ac-step-1");
+  await sleep(200);
+  await click("ac-show-0");
+  const demoNotes = await until(`!!document.querySelector("#guide-notes ul li")`, 60000);
+  await sleep(1200);
+  const withDemo = await accentPixels();
+  check("Academy: Show on the chart opens the chart with a guide card reading real numbers",
+    demoNotes && (await text("guide-notes")).includes("opened at"), (await text("guide-notes")).slice(0, 140));
+  await snap("28-academy-demo");
+  await click("guide-close");
+  await sleep(800);
+  const withoutDemo = await accentPixels();
+  check("Academy: the demonstration draws on the chart and is removed when the guide closes", withDemo > withoutDemo * 1.2 + 20,
+    `${withDemo} vs ${withoutDemo} highlight pixels`);
+  await click("learn-backtest-basics");
+  await until(`document.getElementById("academy-lesson")?.dataset.lesson === "backtest-basics"`, 5000);
+  await click("ac-step-1");
+  await sleep(200);
+  await click("ac-show-0");
+  await sleep(1200);
+  check("Academy: a tour opens its tab and outlines the element", (await js(`document.querySelector('[role="tab"][aria-selected="true"]')?.id`)) === "tab-backtest"
+    && (await js(`!!document.getElementById("spotlight")`)));
+  await snap("29-academy-tour");
+  await click("guide-lesson");
+  await until(`!!document.getElementById("academy-lesson")`, 5000);
+  await click("ac-step-quiz");
+  await sleep(200);
+  const questions = await js(`document.querySelectorAll(".ac-question").length`);
+  for (let q = 0; q < questions; q++) await click(`ac-q-${q}-0`);
+  await sleep(300);
+  check("Academy: the quiz scores and marks the lesson done", !!(await js(`document.getElementById("ac-result")?.textContent`)), await js(`document.getElementById("ac-result")?.textContent ?? ""`));
+  await click("ac-home");
+  await sleep(300);
+  check("Academy: progress is shown on the home page", await js(`document.getElementById("lesson-backtest-basics").classList.contains("done")`));
+  await click("ac-reset");
+  await click("ac-reset");
+  await sleep(200);
+  check("Academy: progress can be reset", !(await js(`document.getElementById("lesson-backtest-basics").classList.contains("done")`)));
 } catch (error) {
   check("checker ran to the end", false, error.message);
 }
