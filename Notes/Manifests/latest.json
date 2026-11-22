@@ -1830,9 +1830,9 @@
   "sha256": "ba41ca752bfd974da3bd0166b7fd9b614b4af3c819f8aa5de8dd584ad7960d1d"
  },
  "frontend/index.html": {
-  "bytes": 339,
-  "lines": 13,
-  "sha256": "7e472ad3ec5c22682f648048cb497d02bb6384ddb44d525cead97af5e50ab953"
+  "bytes": 687,
+  "lines": 14,
+  "sha256": "0adc282f86dbf5283483db6072d63121d15167dd6037e29d2444742e4655625c"
  },
  "frontend/package-lock.json": {
   "bytes": 40822,
