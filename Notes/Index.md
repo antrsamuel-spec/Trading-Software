@@ -15,6 +15,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 1 - Data and Charting]] | Complete; on GitHub `main` |
 | [[Phase 2 - Backtesting Engine]] | Complete; merged into `main` |
 | [[Phase 3 - Footprint Design]] | Complete for BTC and ETH; merged into `main` |
+| [[Phase 10 - Academy]] | Built; awaiting review as a pull request (branch `academy`) |
 | [[Phase 9 - Signal Lab and Positioning Data]] | Built; awaiting review as a pull request |
 | [[Phase 8 - Portfolio Backtesting]] | Built; awaiting review as a pull request |
 | [[Phase 7 - Strategy Builder]] | Built; awaiting review as a pull request |
@@ -42,6 +43,11 @@ Start here. Every note is reachable from this page.
 | 2026-11-15 S12 | [[2026-11-15 S12 Interface design]] | [[PE-S12 Session 12 story]] |
 | 2026-11-15 S13 | [[2026-11-15 S13 Timeframes and 24-hour footprints]] | [[PE-S13 Session 13 story]] |
 | 2026-11-16 S14 | [[2026-11-16 S14 Layouts and colours]] | [[PE-S14 Session 14 story]] |
+| 2026-11-22 S15 | [[2026-11-22 S15 Academy]] | [[PE-S15 Session 15 story]] |
+
+## Academy (learn trading and every tool)
+
+[[Academy Index]]: 42 lessons, required phases then optional tracks by relevance, each written out step by step. In the app: the cap icon above the settings gear. Plain English: [[PE-25 The Academy]] · decision [[D-090 The Academy - lessons in the app and in the vault|D-090]]
 
 ## Knowledge
 
@@ -66,7 +72,7 @@ Every change has an ID from its UTC time, such as `CL-20261110T090000Z`.
 
 ## Verification
 
-[[2026-11-09 Phase 1 Verification]] · [[2026-11-09 S2 Verification]] · [[2026-11-10 S3 Verification]] · [[2026-11-10 S4 Verification]] · [[2026-11-10 S5 Verification]] · [[2026-11-10 S6 Verification]] · [[2026-11-11 S7 Verification]] · [[2026-11-11 S8 Verification]] · [[2026-11-11 S9 Verification]] · [[2026-11-11 Full Project Audit]] · [[2026-11-11 S11 Verification]] · [[2026-11-15 S12 Verification]] · [[2026-11-15 S13 Verification]] · [[2026-11-16 S14 Verification]]
+[[2026-11-09 Phase 1 Verification]] · [[2026-11-09 S2 Verification]] · [[2026-11-10 S3 Verification]] · [[2026-11-10 S4 Verification]] · [[2026-11-10 S5 Verification]] · [[2026-11-10 S6 Verification]] · [[2026-11-11 S7 Verification]] · [[2026-11-11 S8 Verification]] · [[2026-11-11 S9 Verification]] · [[2026-11-11 Full Project Audit]] · [[2026-11-11 S11 Verification]] · [[2026-11-15 S12 Verification]] · [[2026-11-15 S13 Verification]] · [[2026-11-16 S14 Verification]] · [[2026-11-22 S15 Verification]]
 
 ## Project documents
 

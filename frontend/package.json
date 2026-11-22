@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "React + TypeScript interface for the futures research platform. Built by run.py outside the vault.",
+  "description": "React + TypeScript interface for the trading research platform. Built by run.py outside the vault.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

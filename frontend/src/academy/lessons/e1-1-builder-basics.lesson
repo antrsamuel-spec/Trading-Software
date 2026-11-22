@@ -1,0 +1,109 @@
+---
+id: builder-basics
+track: e-builder
+order: 1
+title: Building a strategy without code
+minutes: 9
+scope: app
+tools: builder
+summary: The builder's stages, how a rule is put together, ALL versus ANY, and how to save, backtest and optimise what you built.
+---
+
+# What the builder is
+
+The **Builder** tab turns trading ideas into strategies the backtester can run, without writing code. You pick indicators from a searchable list (139 indicators, 179 choices counting their separate outputs) and combine them into rules such as "RSI is below 30" or "Close crosses above the 50-bar EMA".
+
+A strategy is organised into **stages**, from top to bottom, matching the life of a trade:
+
+:::figure stages
+Each stage can hold as many rules as you like.
+:::
+
+1. **When to trade (filters)**: conditions that must hold before any entry, such as trading hours, trend or volatility.
+2. **Long entry**: when to buy.
+3. **Short entry**: when to sell short.
+4. **Exit rules**: when to close a position, besides stops and targets.
+5. **Stops, targets and trailing stop**: protection for every trade.
+6. **Position sizing**: fixed size, or sized from the risk (lesson [[sizing]]).
+7. **Risk limits**: close after N bars, a daily loss limit, a maximum number of entries per day.
+8. **Save, backtest and optimize**.
+
+:::tour builder #bd-step-filters
+Stage 1, filters. Leave it empty to always allow entries.
+:::
+
+# Anatomy of a rule
+
+Every rule compares a **left side** with a **right side** using an **operator**:
+
+**[indicator] [operator] [indicator or number]**
+
+- **Indicator**: type in the box to search ("boll up" finds the Bollinger upper band). Each indicator shows its settings, such as the period.
+- **bars ago**: use an earlier value; 1 means the previous bar. "Close is above High, 1 bar ago" means a new high above the last bar.
+- **×** (multiplier): scale a value; "Close is above SMA(50) × 1.01" means more than 1% above the average.
+- **Number**: compare with a plain value instead of an indicator.
+
+The operators:
+
+| Operator | True when |
+|---|---|
+| is above / is at or above | left > right / left ≥ right |
+| is below / is at or below | left < right / left ≤ right |
+| equals / does not equal | left = right / left ≠ right |
+| crosses above / crosses below | left was below (above) the right side on the previous bar and is above (below) now |
+| is between / is outside | inside / outside a range given by two values (both ends count as inside) |
+| has risen for N bars / has fallen for N bars | rose (fell) on each of the last N bars |
+
+:::tour builder #bd-step-long
+Stage 2, long entry. Add a rule, choose an indicator, an operator and the right side.
+:::
+
+# ALL or ANY
+
+Each stage has a switch:
+
+- **ALL must be true**: every rule in the stage has to hold. Use it for combinations, such as "uptrend AND pullback".
+- **ANY one is enough**: one true rule suffices. Use it for alternatives, such as exiting on "RSI above 70 OR 20 bars passed".
+
+An empty entry stage means "never enter on this side", so a long-only strategy simply leaves the short entry empty.
+
+:::deeper The two included examples
+The builder comes with two examples to study (both clearly labelled as examples, not recommendations):
+
+- **Example - RSI pullback in an uptrend**: filters "Close above its 200-bar average" and "ADX above 20" (a trend that is strong enough), enters long when RSI(2) drops below 10 (short-term weakness), exits when RSI(2) recovers above 70, with a 2 ATR stop and a 20-bar time exit.
+- **Example - Bollinger squeeze breakout**: on the previous bar the Bollinger Bands sat inside the Keltner Channels (a quiet "squeeze"), and volume is above average; long on a close above the upper band, short below the lower band; a 2.5 ATR trailing stop, a 2R target and at most 3 entries a day.
+
+Open one, read each stage, then press Backtest. It is the fastest way to see how a full definition fits together.
+:::
+
+# Saving, testing, optimising
+
+- **Save** writes the strategy to the project's `strategies` folder, one file each, so it is kept with the project and appears in the Backtest tab's strategy list.
+- **Backtest** opens the Backtest tab with the strategy and its own risk settings filled in.
+- **Optimize** opens the Optimize tab, where any number in your rules can be varied.
+
+Every backtest of a builder strategy also runs the look-ahead check and shows **Look-ahead check passed**. Every indicator in the catalogue is tested automatically to make sure it only uses past bars.
+
+:::tour builder #bd-step-save
+Stage 8: name, save, backtest or optimise. Write down in the description why the idea should work; it helps when you review results later.
+:::
+
+# Quiz
+
+? Your entry stage has two rules and is set to ALL. When does the strategy enter?
+* Only when both rules are true on the same bar
+- When either rule is true
+- After both rules have been true at some point
+> ALL means every rule in the stage must hold at once. ANY would enter when either one holds.
+
+? What does "Close is above High, 1 bar ago" mean?
+- The close is above today's high
+* The close is above the previous bar's high
+- The close rose for one bar
+> "bars ago" takes the value from that many bars earlier. 1 bar ago is the previous bar.
+
+? How do you build a long-only strategy?
+- Set the short entry to ANY
+* Leave the short entry stage empty
+- Add a filter for long trades
+> An empty entry stage never triggers, so no short trades are taken.

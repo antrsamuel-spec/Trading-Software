@@ -35,6 +35,10 @@ Read them in order the first time; each one is short.
 14. [[PE-14 Order flow and footprints]]
 15. [[PE-15 Crypto versus futures]]
 
+## Learning in the app
+
+25. [[PE-25 The Academy]]: the built-in course, also written out in [[Academy Index]]
+
 ## What happened, session by session
 
 - [[PE-S1 Session 1 story]]: building the chart (9 Nov 2026)
@@ -48,6 +52,7 @@ Read them in order the first time; each one is short.
 - [[PE-19 Robustness]] · [[PE-20 Strategy builder]] · [[PE-21 Portfolios]]
 - [[PE-S9 Session 9 story]]: portfolios (11 Nov 2026)
 - [[PE-S10 Session 10 story]]: checking the whole project (11 Nov 2026)
+- [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)
 - [[PE-24 Customising the look]]
 - [[PE-S13 Session 13 story]]: timeframes and 24-hour footprints (15 Nov 2026)

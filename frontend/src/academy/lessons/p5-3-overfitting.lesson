@@ -1,0 +1,86 @@
+---
+id: overfitting
+track: p5
+order: 3
+title: Optimizing without fooling yourself
+minutes: 9
+scope: app
+tools: optimize
+summary: Trying many settings always finds one that looked great. In-sample versus out-of-sample, walk-forward and the stability map keep that honest.
+---
+
+# The temptation
+
+Every strategy has settings: how many bars to average, how far away the stop sits, which hours to trade. It is tempting to try dozens of combinations and keep whichever did best. That is **optimizing**.
+
+The trap: try enough combinations and one will look great **by luck alone**. Flip 50 coins five times each, and one of them will probably land heads five times in a row. It is not a skilled coin. Settings chosen this way fit the past's random wiggles, not something that repeats. This is **overfitting**.
+
+:::warn
+The best in-sample result of an optimisation is always too optimistic. The question is never "which setting was best?" but "does anything still work on data the choice never saw?"
+:::
+
+# In-sample and out-of-sample
+
+The Optimize tab always splits history in two:
+
+- **In-sample**: the first part, used to choose the settings.
+- **Out-of-sample**: a later part the choice never saw. It is the honest exam.
+
+Both are shown **side by side** for every setting tried. The table is sorted by the in-sample result, so you can see at a glance whether the in-sample winners are also good out-of-sample, or whether the ranking falls apart.
+
+:::figure split
+Choose on the yellow part, judge only on the green part.
+:::
+
+:::tour optimize #opt-step-grid
+Step 3: the settings to vary, as lists of values separated by commas. At most 60 combinations in total, on purpose.
+:::
+
+:::tour optimize #opt-step-run
+Step 4: the method (train/test split or walk-forward) and the split. Results always show in-sample beside out-of-sample.
+:::
+
+# Walk-forward
+
+A single split depends on where you cut. **Walk-forward** repeats the process: choose the best setting on one stretch, test it on the next, step forward, and repeat. The out-of-sample pieces are joined into one combined result, which is the closest thing to how the strategy would have been used in real time.
+
+In the app, the history is cut into equal parts; each fold chooses the best setting on three consecutive parts and tests it on the part right after them, then the window moves on by one part. The result shows each fold's chosen setting and its out-of-sample outcome. If the chosen setting jumps around wildly from fold to fold, the "best" setting is mostly noise.
+
+:::deeper A real example from this project
+In a test run on 10 November 2026, the four combinations of the moving-average crossover all **lost** money in-sample and then all **made** money out-of-sample. The in-sample ranking said nothing about the out-of-sample ranking.
+
+That is not a reason to trust the out-of-sample half either: it was a few weeks of data. It shows how noisy these numbers are over short periods, and why the app keeps the two halves side by side instead of reporting one "best" number.
+:::
+
+# The stability map
+
+Vary two settings at once and the Optimize tab draws a **stability map**: a coloured grid with one cell per combination.
+
+- A **broad area of green** means the idea works across many nearby settings. That is what a real effect tends to look like.
+- **One bright cell surrounded by red** is usually luck. Small changes destroy it, and the future will be a small change.
+
+Prefer a setting in the middle of a broad good area over the single best cell.
+
+# Counting your trials honestly
+
+Every combination tried, every strategy idea tested and dropped, every tweak "just to see": all of them are trials. The more trials, the better the best one looks by chance. The robustness lab corrects for this with the **deflated Sharpe ratio** (lesson [[robustness]]); when you come from the optimizer, the number of settings tried is passed along automatically. Ideas you tried in your head count too.
+
+# Quiz
+
+? Why is the best in-sample setting too optimistic?
+* Part of its result is luck, and choosing the best of many picks up the luckiest
+- Because in-sample data is wrong
+- Because the optimizer has a bug
+> Among many settings, the top one is partly there by chance. That luck does not repeat out-of-sample.
+
+? The stability map shows one bright green cell surrounded by red. What does this suggest?
+- That cell is the setting to use
+* The result is fragile and probably luck
+- The strategy has no costs
+> Real effects tend to work across neighbouring settings. An isolated peak usually disappears with the smallest change.
+
+? What makes walk-forward closer to real trading than a single split?
+- It uses more settings
+* It repeatedly chooses on past data and tests on the following, unseen period
+- It ignores costs
+> Like a trader re-optimising over time, it only ever uses data available before each test period.

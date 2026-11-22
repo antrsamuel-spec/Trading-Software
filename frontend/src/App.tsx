@@ -1,5 +1,12 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { AcademyTab, type AcademyRoute } from "./academy/AcademyTab";
+import type { DemoResult } from "./academy/demos";
+import { AcademyNavContext, type AcademyNav } from "./academy/guide";
+import { GuideCard } from "./academy/GuideCard";
+import { LESSON_BY_ID } from "./academy/lessons";
+import { lessonStops } from "./academy/parse";
+import { progress } from "./academy/progress";
 import { AppearanceTab } from "./components/AppearanceTab";
 
 import { ApiError, api, type Meta, type StrategiesResponse } from "./api";
@@ -16,7 +23,7 @@ import { ZONES, type Zone } from "./format";
 import type { RobustnessSeed, Setup } from "./setup";
 import { applyAppearance, loadAppearance, ThemeVersionContext, themeVersion, type Appearance } from "./theme";
 
-type Tab = "chart" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "appearance";
+type Tab = "chart" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "academy" | "appearance";
 
 const TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "chart", label: "Chart", hint: "Candles, footprints and gamma levels" },
@@ -26,6 +33,7 @@ const TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "optimize", label: "Optimize", hint: "Compare settings, in-sample and unseen" },
   { id: "robustness", label: "Robustness", hint: "Skill, luck or fragile?" },
   { id: "portfolio", label: "Portfolio", hint: "Strategies together" },
+  { id: "academy", label: "Academy", hint: "Learn trading and every tool, step by step" },
   { id: "appearance", label: "Appearance", hint: "Layout and colours" },
 ];
 
@@ -50,6 +58,32 @@ export function App() {
   const [legSeed, setLegSeed] = useState<{ setup: Setup; version: number } | null>(null);
   const reloadStrategies = async () => setStrategies(await api.strategies());
   const [robustSeed, setRobustSeed] = useState<{ value: RobustnessSeed; version: number } | null>(null);
+  // Academy (D-090): the open lesson, and the guide walking through its demonstrations.
+  const [academy, setAcademy] = useState<AcademyRoute>({ lesson: null, step: 0 });
+  const [guide, setGuide] = useState<{ lesson: string; index: number } | null>(null);
+  const [demoResult, setDemoResult] = useState<{ key: string; result: DemoResult | "loading" } | null>(null);
+  const guideLesson = guide ? LESSON_BY_ID.get(guide.lesson) : undefined;
+  const guideStops = useMemo(() => (guideLesson ? lessonStops(guideLesson) : []), [guideLesson]);
+  const guideStop = guide ? guideStops[guide.index]?.stop : undefined;
+  const demoKey = guide && guideStop?.kind === "chart" ? `${guide.lesson}:${guide.index}` : null;
+  const demo = useMemo(() => (demoKey && guideStop?.kind === "chart" ? { stop: guideStop, key: demoKey } : null), [demoKey, guideStop]);
+  const showStop = useCallback((lesson: string, index: number) => {
+    const target = LESSON_BY_ID.get(lesson);
+    const stop = target ? lessonStops(target)[index]?.stop : undefined;
+    if (!stop) return;
+    setGuide({ lesson, index });
+    setTab((stop.kind === "chart" ? "chart" : stop.tab) as Tab);
+  }, []);
+  const academyNav: AcademyNav = useMemo(() => ({
+    openLesson: (id, step) => {
+      setGuide(null);
+      const p = progress();
+      setAcademy({ lesson: id, step: step ?? (p.done[id] ? 0 : p.step[id] ?? 0) });
+      setTab("academy");
+    },
+    startGuide: showStop,
+  }), [showStop]);
+  const onDemo = useCallback((key: string, result: DemoResult | "loading") => setDemoResult({ key, result }), []);
   const testRobustness = (value: RobustnessSeed) => {
     setRobustSeed((previous) => ({ value, version: (previous?.version ?? 0) + 1 }));
     setTab("robustness");
@@ -73,7 +107,7 @@ export function App() {
           id={`tab-${t.id}`}
           type="button"
           role="tab"
-          className={t.id === "appearance" ? "settings" : undefined}
+          className={t.id === "appearance" ? "settings" : t.id === "academy" ? "academy" : undefined}
           aria-selected={tab === t.id}
           title={`${t.label}: ${t.hint}`}
           onClick={() => setTab(t.id)}
@@ -88,6 +122,7 @@ export function App() {
 
   return (
     <ThemeVersionContext.Provider value={version}>
+    <AcademyNavContext.Provider value={academyNav}>
     <div className="app">
       {appearance.layout !== "tabs" && (
         <aside className="ribbon" aria-label="Sections">
@@ -125,7 +160,8 @@ export function App() {
       {meta && strategies && (
         <>
           <section className="tab-panel" hidden={tab !== "chart"}>
-            <ChartTab meta={meta} zone={zone} visible={tab === "chart"} />
+            <ChartTab meta={meta} zone={zone} visible={tab === "chart"} demo={demo}
+              execution={strategies.execution_defaults} onDemo={onDemo} />
           </section>
           <section className="tab-panel scroll" hidden={tab !== "research"}>
             <ResearchTab meta={meta} zone={zone} onUseInBuilder={(definition) => {
@@ -168,12 +204,23 @@ export function App() {
         </>
       )}
 
+      <section className="tab-panel scroll" id="academy-panel" hidden={tab !== "academy"}>
+        <AcademyTab route={academy} visible={tab === "academy"} onRoute={(r) => { setGuide(null); setAcademy(r); }} />
+      </section>
+      {guide && guideLesson && (
+        <GuideCard lesson={guideLesson} stops={guideStops} index={guide.index} activeTab={tab}
+          result={demoKey && demoResult?.key === demoKey ? demoResult.result : null}
+          onIndex={(i) => showStop(guide.lesson, i)}
+          onLesson={() => academyNav.openLesson(guide.lesson, guideStops[guide.index]?.step ?? 0)}
+          onClose={() => setGuide(null)} />
+      )}
       <section className="tab-panel scroll" hidden={tab !== "appearance"}>
         <AppearanceTab appearance={appearance} onChange={changeAppearance} />
       </section>
       <footer className="disclaimer muted">Research and education only · Not trading advice</footer>
       </div>
     </div>
+    </AcademyNavContext.Provider>
     </ThemeVersionContext.Provider>
   );
 }

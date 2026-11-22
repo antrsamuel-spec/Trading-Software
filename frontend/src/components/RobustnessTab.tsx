@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { LearnLink } from "../academy/LearnLink";
 import { ApiError, api, type Meta, type RobustnessResponse, type StrategiesResponse } from "../api";
 import { formatIso, money, percent, ratio, type Zone } from "../format";
 import { costFields, type RobustnessSeed } from "../setup";
@@ -79,7 +80,7 @@ export function RobustnessTab({ meta, strategies, zone, seed }: Props) {
   const r = result;
   return (
     <div className="panel">
-      <h2>Robustness</h2>
+      <h2 className="with-learn">Robustness <LearnLink lesson="robustness" label="Learn" /></h2>
       <p className="muted small">
         Is a backtest result skill, luck, or fragile? These tests can't prove a strategy works; they can show
         when a result is likely luck or breaks under slightly worse conditions. Research only, not advice.

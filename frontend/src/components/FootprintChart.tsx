@@ -1,16 +1,20 @@
 import {
   createChart,
+  createSeriesMarkers,
   CrosshairMode,
   HistogramSeries,
   LineSeries,
   type IChartApi,
   type ISeriesApi,
+  type ISeriesMarkersPluginApi,
   type Time,
   type UTCTimestamp,
 } from "lightweight-charts";
 import { useEffect, useRef, useState } from "react";
 
+import type { Annotations } from "../academy/demos";
 import type { FootprintBar, FootprintResponse, SymbolInfo } from "../api";
+import { AnnotationLayer } from "../chart/annotate";
 import { FootprintSeries, type FootprintPoint } from "../chart/footprintSeries";
 import { compact } from "../footprintGrid";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
@@ -20,6 +24,9 @@ interface Props {
   data: FootprintResponse | null;
   symbol: SymbolInfo | undefined;
   zone: Zone;
+  /** Academy demonstration (D-090). */
+  annotations?: Annotations | null;
+  annotationKey?: string | null;
 }
 
 interface Hover {
@@ -28,10 +35,11 @@ interface Hover {
 }
 
 /** Footprint candles in the same chart style as the candle chart, with delta panes below. */
-export function FootprintChart({ data, symbol, zone }: Props) {
+export function FootprintChart({ data, symbol, zone, annotations = null, annotationKey = null }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
-  const series = useRef<{ fp: ISeriesApi<"Custom">; delta: ISeriesApi<"Histogram">; cum: ISeriesApi<"Line"> } | null>(null);
+  const series = useRef<{ fp: ISeriesApi<"Custom">; delta: ISeriesApi<"Histogram">; cum: ISeriesApi<"Line">;
+    layer: AnnotationLayer; markers: ISeriesMarkersPluginApi<Time> } | null>(null);
   const zoneRef = useRef(zone);
   const barsByTime = useRef(new Map<number, FootprintBar>());
   // Read by the crosshair handler, which is created once: a plain value would stay
@@ -72,7 +80,8 @@ export function FootprintChart({ data, symbol, zone }: Props) {
       setHover({ bar, rowPrice: row });
     });
     chartRef.current = chart;
-    series.current = { fp, delta, cum };
+    // Highlights draw above the cells here: the cells are opaque enough to hide anything below.
+    series.current = { fp, delta, cum, layer: new AnnotationLayer(chart, fp, "top"), markers: createSeriesMarkers(fp, []) };
     return () => {
       series.current = null;
       chartRef.current = null;
@@ -119,6 +128,15 @@ export function FootprintChart({ data, symbol, zone }: Props) {
     s.delta.setData(bars.map((b) => ({ time: b.time as UTCTimestamp, value: b.delta, color: b.delta >= 0 ? rgba(palette.up, 0.7) : rgba(palette.down, 0.7) })));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [themeVersion]);
+
+  useEffect(() => {
+    const s = series.current;
+    if (!s) return;
+    const times = (data?.bars ?? []).map((b) => b.time);
+    s.markers.setMarkers(s.layer.apply(annotations, times));
+    if (!annotations) s.layer.resetFocus();
+    s.layer.focus(annotations, times, annotationKey);
+  }, [data, annotations, annotationKey, themeVersion]);
 
   const bar = hover?.bar ?? data?.bars[data.bars.length - 1] ?? null;
   const level = hover?.rowPrice != null ? bar?.levels.find((l) => l.price === hover.rowPrice) : undefined;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { LearnLink } from "../academy/LearnLink";
 import {
   ApiError,
   api,
@@ -126,7 +127,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
 
   return (
     <div className="panel">
-      <h2>Backtest</h2>
+      <h2 className="with-learn">Backtest <LearnLink lesson="backtest-basics" label="Learn" /></h2>
       <p className="muted small">
         Work through the steps in order. The strategies are examples for testing the engine: not recommendations,
         and no result here means a strategy makes money.

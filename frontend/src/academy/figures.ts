@@ -1,0 +1,350 @@
+/**
+ * Academy diagrams (D-090) as SVG text. Colours come from class names: the app maps them to
+ * the theme's CSS variables (styles.css, .figure), the Obsidian export embeds fixed colours
+ * (FIGURE_STYLE). No imports: also used by the note generator under Node.
+ *
+ * Classes: t text, tm muted text, fu/fd/fa/fo/fn fill up/down/accent/orange/neutral,
+ * fs raised surface, su/sd/sa/so/sn/sg/st stroke up/down/accent/orange/neutral/grid/text.
+ */
+
+export interface Figure { title: string; svg: string }
+
+const W = 560;
+
+function svg(height: number, body: string, width = W): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img">${body}</svg>`;
+}
+const text = (x: number, y: number, s: string, cls = "t", anchor = "start", size = 11) =>
+  `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" font-size="${size}">${s}</text>`;
+const lineEl = (x1: number, y1: number, x2: number, y2: number, cls = "sg", extra = "") =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}" ${extra}/>`;
+const rect = (x: number, y: number, w: number, h: number, cls: string, extra = "") =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${cls}" ${extra}/>`;
+
+/** A candle: x centre, prices as y coordinates (smaller y = higher price). */
+function candle(x: number, open: number, high: number, low: number, close: number, w = 12): string {
+  const up = close <= open;
+  const cls = up ? "fu" : "fd";
+  const top = Math.min(open, close), h = Math.max(2, Math.abs(open - close));
+  return lineEl(x, high, x, low, up ? "su" : "sd", 'stroke-width="1.5"') + rect(x - w / 2, top, w, h, cls, 'rx="1"');
+}
+
+function path(points: [number, number][], cls: string, extra = ""): string {
+  return `<path d="M${points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L")}" class="${cls}" fill="none" ${extra}/>`;
+}
+
+function wave(n: number, x0: number, x1: number, f: (t: number) => number): [number, number][] {
+  return Array.from({ length: n }, (_, i) => {
+    const t = i / (n - 1);
+    return [x0 + (x1 - x0) * t, f(t)] as [number, number];
+  });
+}
+
+const leader = (x1: number, y: number, x2: number, label: string, anchor: "start" | "end") =>
+  lineEl(x1, y, x2, y, "sn", 'stroke-dasharray="3 3"') + text(anchor === "end" ? x2 - 6 : x2 + 6, y + 4, label, "t", anchor);
+
+export const FIGURES: Record<string, Figure> = {
+  candle: {
+    title: "Anatomy of a candlestick",
+    svg: svg(250,
+      candle(170, 165, 30, 205, 75, 46) +
+      leader(147, 30, 100, "High", "end") + leader(147, 75, 100, "Close", "end") +
+      leader(147, 165, 100, "Open", "end") + leader(147, 205, 100, "Low", "end") +
+      text(205, 125, "Body", "tm") + text(180, 52, "Upper wick", "tm") + text(180, 190, "Lower wick", "tm") +
+      text(170, 236, "Rising: close above open", "t", "middle") +
+      candle(420, 70, 40, 200, 155, 46) +
+      leader(443, 40, 490, "High", "start") + leader(443, 70, 490, "Open", "start") +
+      leader(443, 155, 490, "Close", "start") + leader(443, 200, 490, "Low", "start") +
+      text(420, 236, "Falling: close below open", "t", "middle")),
+  },
+  ticks: {
+    title: "Ticks and points on ES",
+    svg: svg(230,
+      [0, 1, 2, 3, 4].map((k) => {
+        const y = 190 - k * 36;
+        return lineEl(150, y, 330, y, k === 0 || k === 4 ? "sa" : "sg", 'stroke-width="1.2"') +
+          text(140, y + 4, (6000 + k * 0.25).toFixed(2), k === 0 || k === 4 ? "t" : "tm", "end");
+      }).join("") +
+      `<path d="M345,190 h10 v-36 h-10" class="so" fill="none"/>` + text(362, 176, "1 tick = 0.25 points = $12.50", "t") +
+      `<path d="M345,190 h40 v-144 h-40" class="sa" fill="none" stroke-width="1.4"/>` + text(392, 122, "4 ticks = 1 point = $50", "t") +
+      text(392, 138, "per contract", "tm") + text(150, 222, "The price can only move in these steps", "tm")),
+  },
+  timeframes: {
+    title: "Twelve 5-minute candles make one 1-hour candle",
+    svg: svg(230,
+      [[150, 140, 160, 120], [120, 110, 150, 135], [135, 100, 145, 105], [105, 95, 125, 118], [118, 90, 122, 96], [96, 70, 110, 80],
+       [80, 75, 120, 112], [112, 105, 140, 132], [132, 100, 150, 104], [104, 85, 115, 88], [88, 60, 95, 70], [70, 58, 100, 90]]
+        .map(([o, h, l, c], i) => candle(40 + i * 20, o!, h!, l!, c!, 10)).join("") +
+      text(150, 205, "12 × 5-minute bars", "tm", "middle") +
+      `<path d="M300,120 h50" class="sa" stroke-width="1.5" marker-end="url(#arrow)"/>` +
+      `<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fa"/></marker></defs>` +
+      candle(420, 150, 58, 160, 90, 36) +
+      leader(440, 150, 470, "Open = first open", "start") + leader(440, 58, 470, "High = highest high", "start") +
+      leader(440, 160, 470, "Low = lowest low", "start") + leader(440, 90, 470, "Close = last close", "start") +
+      text(420, 205, "1 × 1-hour bar", "tm", "middle")),
+  },
+  sessions: {
+    title: "A CME trading day in Chicago time",
+    svg: svg(170,
+      rect(20, 60, 186, 44, "fa", 'fill-opacity="0.08"') + rect(206, 60, 168, 44, "fa", 'fill-opacity="0.35"') +
+      rect(374, 60, 26, 44, "fa", 'fill-opacity="0.08"') + rect(400, 60, 26, 44, "fn", 'fill-opacity="0.35"') +
+      rect(426, 60, 114, 44, "fa", 'fill-opacity="0.08"') +
+      text(113, 87, "Overnight (ETH)", "t", "middle") + text(290, 87, "Regular hours (RTH)", "t", "middle") +
+      text(413, 52, "break", "tm", "middle") + text(483, 87, "next day's ETH", "tm", "middle") +
+      [["17:00", 20], ["08:30", 206], ["15:00", 374], ["16:00", 400], ["17:00", 426]].map(([s, x]) =>
+        lineEl(x as number, 56, x as number, 112, "sn") + text(x as number, 128, s as string, "tm", "middle")).join("") +
+      text(20, 30, "Trading day = 17:00 the evening before → 16:00", "t") +
+      text(20, 156, "Crypto: no sessions at all, it trades every minute of every day", "tm")),
+  },
+  orderbook: {
+    title: "The order book and an aggressive buyer",
+    svg: svg(260,
+      text(120, 20, "Bids (want to buy)", "tm", "middle") + text(300, 20, "Price", "tm", "middle") + text(470, 20, "Asks (want to sell)", "tm", "middle") +
+      [[100.4, 0, 14], [100.35, 0, 9], [100.3, 0, 22], [100.25, 0, 6], [100.2, 18, 0], [100.15, 25, 0], [100.1, 11, 0], [100.05, 30, 0]]
+        .map(([p, bid, ask], i) => {
+          const y = 34 + i * 26;
+          return (bid ? rect(200 - bid! * 4, y, bid! * 4, 18, "fu", 'fill-opacity="0.45"') + text(196, y + 13, String(bid), "t", "end") : "") +
+            (ask ? rect(400, y, ask! * 4, 18, "fd", 'fill-opacity="0.45"') + text(404, y + 13, String(ask), "t") : "") +
+            text(300, y + 13, p!.toFixed(2), p === 100.25 || p === 100.2 ? "t" : "tm", "middle");
+        }).join("") +
+      rect(392, 110, 70, 22, "sa", 'fill="none" stroke-width="1.5"') +
+      text(300, 236, "Spread: best bid 100.20, best ask 100.25", "tm", "middle") +
+      text(300, 254, "A market BUY order takes the 6 offered at 100.25: counted as ASK volume", "t", "middle")),
+  },
+  footprint: {
+    title: "One footprint bar: bid × ask per price",
+    svg: svg(270, (() => {
+      const rows = [[101.0, 2, 15], [100.5, 4, 38], [100.0, 9, 41], [99.5, 12, 20], [99.0, 35, 28], [98.5, 18, 6]];
+      let out = "";
+      rows.forEach(([p, bid, ask], i) => {
+        const y = 20 + i * 34;
+        const buy = ask! > bid!;
+        out += rect(170, y, 160, 30, buy ? "fu" : "fd", `fill-opacity="${0.12 + 0.5 * Math.abs(ask! - bid!) / 40}"`);
+        out += text(160, y + 19, p!.toFixed(1), "tm", "end") + text(250, y + 19, `${bid} × ${ask}`, "t", "middle", 12);
+        if (p === 99.0) out += rect(170, y, 160, 30, "sa", 'fill="none" stroke-width="2"');
+      });
+      out += text(345, 39, "← 15 ≥ 3 × 4: buy imbalance", "tm") + text(345, 73, "← 38 ≥ 3 × 9: buy imbalance", "tm") +
+        text(345, 107, "← 41 ≥ 3 × 12: buy imbalance", "tm") + text(345, 175, "← point of control (most volume)", "t");
+      out += `<path d="M335,25 v88" class="su" stroke-width="3"/>` + text(345, 128, "3 in a row = stacked", "t", "start", 10);
+      out += text(250, 236, "bid = sold by aggressive sellers · ask = bought by aggressive buyers", "tm", "middle");
+      out += text(250, 256, "Delta = total ask − total bid = 148 − 80 = +68", "t", "middle");
+      return out;
+    })()),
+  },
+  delta: {
+    title: "Delta per bar and cumulative delta",
+    svg: svg(240, (() => {
+      const d = [40, 25, -10, 30, 15, -35, -20, -30, 10, -25];
+      let cum = 0, out = "";
+      const pts: [number, number][] = [];
+      d.forEach((v, i) => {
+        const x = 60 + i * 48;
+        out += rect(x - 12, v >= 0 ? 120 - v : 120, 24, Math.abs(v), v >= 0 ? "fu" : "fd", 'fill-opacity="0.75"');
+        cum += v;
+        pts.push([x, 200 - cum * 0.8]);
+      });
+      out += lineEl(30, 120, 540, 120, "sg");
+      out += path(pts, "so", 'stroke-width="2"');
+      out += text(30, 24, "Bars: delta (green = buyers won the bar, red = sellers)", "t");
+      out += text(30, 230, "Line: cumulative delta, the running total of all bars", "tm");
+      return out;
+    })()),
+  },
+  rr: {
+    title: "Stop, target and R",
+    svg: svg(250,
+      rect(80, 40, 300, 100, "fu", 'fill-opacity="0.16"') + rect(80, 140, 300, 50, "fd", 'fill-opacity="0.2"') +
+      lineEl(80, 40, 380, 40, "su", 'stroke-width="1.5"') + lineEl(80, 140, 380, 140, "sa", 'stroke-width="1.5"') + lineEl(80, 190, 380, 190, "sd", 'stroke-width="1.5"') +
+      text(390, 44, "Target  +2R", "t") + text(390, 144, "Entry", "t") + text(390, 194, "Stop  −1R", "t") +
+      text(230, 95, "reward = 2 × risk", "t", "middle") + text(230, 170, "risk = 1R", "t", "middle") +
+      text(80, 226, "R = the distance from entry to stop. Results in R compare trades of any size.", "tm")),
+  },
+  costs: {
+    title: "What one round trip costs on ES",
+    svg: svg(190,
+      rect(40, 50, 70, 40, "fo", 'fill-opacity="0.6"') + rect(110, 50, 250, 40, "fd", 'fill-opacity="0.45"') +
+      rect(360, 50, 70, 40, "fo", 'fill-opacity="0.6"') + rect(430, 50, 70, 40, "fn", 'fill-opacity="0.35"') +
+      text(75, 75, "$3.50", "t", "middle") + text(235, 75, "slippage 2 × 1 tick = $25", "t", "middle") +
+      text(395, 75, "$3.50", "t", "middle") + text(465, 75, "= $32", "t", "middle") +
+      text(75, 112, "commission in", "tm", "middle") + text(235, 112, "entry and exit", "tm", "middle") + text(395, 112, "commission out", "tm", "middle") +
+      text(40, 30, "Before a trade makes a cent, it must move 0.64 points (2.6 ticks)", "t") +
+      text(40, 160, "Crypto: about 0.05% of the value each way, plus slippage", "tm")),
+  },
+  drawdown: {
+    title: "Drawdown on an equity curve",
+    svg: svg(240, (() => {
+      const pts = wave(60, 40, 520, (t) => 190 - 120 * t - 26 * Math.sin(t * 14) - (t > 0.45 && t < 0.72 ? 70 * Math.sin((t - 0.45) / 0.27 * Math.PI) : 0));
+      let peak = Infinity;
+      const max = pts.map(([x, y]) => { peak = Math.min(peak, y); return [x, peak] as [number, number]; });
+      const area = `<path d="M${pts.map(([x, y]) => `${x},${y}`).join(" L")} L${[...max].reverse().map(([x, y]) => `${x},${y}`).join(" L")} z" class="fd" fill-opacity="0.18"/>`;
+      return area + path(max, "sn", 'stroke-dasharray="4 3"') + path(pts, "sa", 'stroke-width="2"') +
+        text(40, 24, "Yellow: account value. Dashed: its highest point so far.", "t") +
+        text(40, 228, "Red: the drawdown, how far below its best the account was", "tm");
+    })()),
+  },
+  lookahead: {
+    title: "Decide at the close, fill at the next open",
+    svg: svg(220,
+      candle(150, 140, 60, 160, 80, 34) + candle(250, 95, 50, 120, 60, 34) +
+      text(150, 186, "bar t", "tm", "middle") + text(250, 186, "bar t + 1", "tm", "middle") +
+      `<circle cx="150" cy="80" r="6" class="fa"/>` + text(60, 30, "Signal known at the CLOSE of bar t", "t") +
+      lineEl(150, 74, 150, 38, "sa") +
+      `<circle cx="250" cy="95" r="6" class="fu"/>` + text(300, 99, "Earliest honest fill: OPEN of bar t + 1", "t") +
+      `<path d="M150,80 L250,95" class="sa" stroke-dasharray="4 3" fill="none"/>` +
+      text(300, 140, "Filling at the close of bar t would use a price", "tm") + text(300, 156, "that was already gone when you knew: look-ahead", "tm")),
+  },
+  split: {
+    title: "In-sample, out-of-sample and walk-forward",
+    svg: svg(250,
+      rect(30, 30, 340, 30, "fa", 'fill-opacity="0.4"') + rect(370, 30, 160, 30, "fu", 'fill-opacity="0.45"') +
+      text(200, 50, "in-sample: choose settings here", "t", "middle") + text(450, 50, "out-of-sample: the exam", "t", "middle") +
+      text(30, 22, "Simple split", "tm") + text(30, 98, "Walk-forward: choose, test, step forward, repeat", "tm") +
+      [0, 1, 2, 3].map((k) => {
+        const y = 108 + k * 30, x = 30 + k * 80;
+        return rect(x, y, 240, 22, "fa", 'fill-opacity="0.3"') + rect(x + 240, y, 80, 22, "fu", 'fill-opacity="0.45"') +
+          text(x + 120, y + 15, `choose ${k + 1}`, "t", "middle") + text(x + 280, y + 15, `test ${k + 1}`, "t", "middle");
+      }).join("") + text(30, 238, "Only the green parts count as evidence.", "tm")),
+  },
+  bootstrap: {
+    title: "The same trades, re-drawn many times",
+    svg: svg(240, (() => {
+      let out = "";
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      for (let k = 0; k < 24; k++) {
+        let y = 170;
+        const pts: [number, number][] = [[40, 170]];
+        for (let i = 1; i <= 30; i++) { y -= (rnd() - 0.42) * 16; pts.push([40 + i * 16, y]); }
+        out += path(pts, "sn", 'stroke-opacity="0.35"');
+      }
+      out += path(wave(31, 40, 520, (t) => 170 - 90 * t - 8 * Math.sin(t * 20)), "sa", 'stroke-width="2.2"');
+      out += lineEl(40, 170, 520, 170, "sg", 'stroke-dasharray="3 3"');
+      return out + text(40, 24, "Yellow: the backtest. Grey: the same trades in random draws.", "t") +
+        text(40, 228, "If many grey paths end below the dashed start line, luck mattered a lot", "tm");
+    })()),
+  },
+  gamma: {
+    title: "Estimated gamma by strike",
+    svg: svg(270, (() => {
+      const strikes = [[105, 4, 30], [100, 10, 62], [95, 14, 34], [90, 28, 18], [85, 55, 8], [80, 22, 3]];
+      let out = lineEl(280, 20, 280, 228, "sg");
+      strikes.forEach(([k, put, call], i) => {
+        const y = 28 + i * 34;
+        out += rect(280 - put! * 3, y, put! * 3, 22, "fd", 'fill-opacity="0.6"') + rect(280, y, call! * 3, 22, "fu", 'fill-opacity="0.6"');
+        out += text(20, y + 15, `strike ${k}`, "tm");
+      });
+      out += text(472, 77, "call wall", "t") + text(197, 160, "put wall", "t", "middle");
+      out += lineEl(150, 125, 520, 125, "so", 'stroke-dasharray="5 4" stroke-width="1.5"') + text(470, 120, "zero gamma", "t");
+      return out + text(280, 252, "red: put gamma · green: call gamma · ESTIMATES (dealer side assumed)", "tm", "middle");
+    })()),
+  },
+  ma: {
+    title: "A fast and a slow moving average",
+    svg: svg(230, (() => {
+      const price = (t: number) => 120 + 60 * Math.sin(t * 6) - 30 * t + 10 * Math.sin(t * 31);
+      const pts = wave(90, 30, 530, price);
+      const avg = (n: number) => pts.map((_, i) => {
+        const s = pts.slice(Math.max(0, i - n + 1), i + 1);
+        return [pts[i]![0], s.reduce((a, p) => a + p[1], 0) / s.length] as [number, number];
+      });
+      return path(pts, "sn", 'stroke-width="1"') + path(avg(8), "sa", 'stroke-width="2"') + path(avg(22), "so", 'stroke-width="2"') +
+        text(30, 22, "Grey: price. Yellow: fast average. Orange: slow average.", "t") +
+        text(30, 222, "A crossover is where the yellow line passes through the orange one", "tm");
+    })()),
+  },
+  bands: {
+    title: "Bollinger Bands widen and narrow",
+    svg: svg(230, (() => {
+      const vol = (t: number) => 14 + 40 * Math.abs(Math.sin(t * 3.2));
+      const mid = (t: number) => 115 - 20 * Math.sin(t * 2.4);
+      const up = wave(80, 30, 530, (t) => mid(t) - vol(t)), lo = wave(80, 30, 530, (t) => mid(t) + vol(t));
+      const area = `<path d="M${up.map(([x, y]) => `${x},${y}`).join(" L")} L${[...lo].reverse().map(([x, y]) => `${x},${y}`).join(" L")} z" class="fo" fill-opacity="0.08"/>`;
+      return area + path(up, "so", 'stroke-dasharray="4 3"') + path(lo, "so", 'stroke-dasharray="4 3"') + path(wave(80, 30, 530, mid), "sa", 'stroke-width="1.8"') +
+        text(30, 222, "Narrow bands: a quiet market. Wide bands: a volatile one.", "tm");
+    })()),
+  },
+  structure: {
+    title: "Trend structure: higher highs and higher lows",
+    svg: svg(230, (() => {
+      const pts: [number, number][] = [[40, 190], [110, 120], [160, 160], [250, 80], [300, 125], [390, 45], [440, 95], [520, 60]];
+      const labels = ["", "HH", "HL", "HH", "HL", "HH", "HL", ""];
+      return path(pts, "sa", 'stroke-width="2"') + pts.map(([x, y], i) => labels[i] ?
+        `<circle cx="${x}" cy="${y}" r="4" class="${labels[i] === "HH" ? "fu" : "fa"}"/>` + text(x, labels[i] === "HH" ? y - 10 : y + 20, labels[i]!, "t", "middle") : "").join("") +
+        text(40, 222, "Uptrend: each high beats the last, each low stays above the last", "tm");
+    })()),
+  },
+  correlation: {
+    title: "Two strategies and their combination",
+    svg: svg(230, (() => {
+      const a = wave(60, 30, 530, (t) => 160 - 80 * t - 30 * Math.sin(t * 9));
+      const b = wave(60, 30, 530, (t) => 160 - 80 * t + 30 * Math.sin(t * 9 + 0.6));
+      const c = a.map(([x, y], i) => [x, (y + b[i]![1]) / 2] as [number, number]);
+      return path(a, "sn", 'stroke-width="1.3"') + path(b, "so", 'stroke-width="1.3"') + path(c, "sa", 'stroke-width="2.4"') +
+        text(30, 22, "Grey and orange: two legs that lose at different times. Yellow: half of each.", "t") +
+        text(30, 222, "Low correlation is what makes the combined line smoother", "tm");
+    })()),
+  },
+  funding: {
+    title: "Funding on a perpetual future",
+    svg: svg(220,
+      rect(40, 70, 170, 70, "fu", 'fill-opacity="0.2" rx="8"') + rect(350, 70, 170, 70, "fd", 'fill-opacity="0.2" rx="8"') +
+      text(125, 100, "Longs", "t", "middle", 14) + text(125, 120, "(bet on a rise)", "tm", "middle") +
+      text(435, 100, "Shorts", "t", "middle", 14) + text(435, 120, "(bet on a fall)", "tm", "middle") +
+      `<path d="M215,95 h125" class="sa" stroke-width="2" marker-end="url(#arrowf)"/>` +
+      `<defs><marker id="arrowf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fa"/></marker></defs>` +
+      text(280, 86, "positive funding", "t", "middle") + text(280, 116, "paid every 8 hours", "tm", "middle") +
+      text(40, 36, "Perpetual above the spot price → longs pay shorts", "t") +
+      text(40, 190, "Persistently high funding = a crowded long side; negative = crowded shorts", "tm")),
+  },
+  buckets: {
+    title: "Signal lab: what followed each bucket",
+    svg: svg(250, (() => {
+      const ins = [-14, -6, 1, 7, 16], oos = [-9, -2, 2, 3, 8];
+      let out = lineEl(40, 130, 530, 130, "sg");
+      ins.forEach((v, i) => {
+        const x = 70 + i * 95;
+        out += rect(x, v >= 0 ? 130 - v * 5 : 130, 26, Math.abs(v) * 5, "fa", 'fill-opacity="0.7"');
+        out += rect(x + 30, oos[i]! >= 0 ? 130 - oos[i]! * 5 : 130, 26, Math.abs(oos[i]!) * 5, "fu", 'fill-opacity="0.7"');
+        out += text(x + 28, 228, `bucket ${i + 1}`, "tm", "middle");
+      });
+      return out + text(40, 24, "Average return after each fifth of the signal's values (lowest → highest)", "t") +
+        text(40, 246, "yellow: in-sample · green: out-of-sample; same shape in both = a sign of something real", "tm");
+    })()),
+  },
+  stages: {
+    title: "The builder's stages, top to bottom",
+    svg: svg(150, ["When to trade", "Long entry", "Short entry", "Exit rules", "Stops & targets", "Sizing", "Risk limits"].map((s, i) => {
+      const x = 14 + i * 78;
+      return rect(x, 50, 70, 46, "fa", 'fill-opacity="0.14" rx="6"') + rect(x, 50, 70, 46, "sa", 'fill="none" rx="6"') +
+        s.split(" ").map((w, k, a) => text(x + 35, 73 + (k - (a.length - 1) / 2) * 13, w, "t", "middle", 10)).join("") +
+        (i < 6 ? `<path d="M${x + 70},73 h8" class="sa"/>` : "");
+    }).join("") + text(14, 30, "Each stage holds any number of rules: ALL must hold, or ANY one", "t") +
+      text(14, 130, "Then: save, backtest, optimise", "tm")),
+  },
+  rolls: {
+    title: "A contract roll: raw versus back-adjusted",
+    svg: svg(240,
+      path(wave(30, 40, 280, (t) => 150 - 30 * t - 8 * Math.sin(t * 12)), "sn", 'stroke-width="1.8"') +
+      path(wave(30, 280, 520, (t) => 90 - 30 * t - 8 * Math.sin(t * 12 + 2)), "so", 'stroke-width="1.8"') +
+      lineEl(280, 120, 280, 90, "sd", 'stroke-width="2" stroke-dasharray="3 2"') + text(290, 110, "fake jump", "t") +
+      path(wave(30, 40, 280, (t) => 120 - 30 * t - 8 * Math.sin(t * 12)), "sa", 'stroke-width="1.5" stroke-dasharray="5 3"') +
+      text(40, 24, "Grey: old contract · orange: new contract (trades higher)", "t") +
+      text(40, 208, "Yellow dashed: old prices shifted by the difference (back-adjusted)", "tm") +
+      text(40, 226, "Glued without adjusting, the chart shows a move nobody experienced", "tm")),
+  },
+};
+
+/** Fixed colours for figures exported to the vault (readable on light and dark themes). */
+export const FIGURE_STYLE = `<style>
+text{font-family:ui-monospace,Consolas,monospace}
+.t{fill:#9aa0a8}.tm{fill:#7c8089}
+.fu{fill:#0ecb81}.fd{fill:#f6465d}.fa{fill:#f0b90b}.fo{fill:#f7931a}.fn{fill:#8a8d94}.fs{fill:#2a2d35}
+.su{stroke:#0ecb81;fill:none}.sd{stroke:#f6465d;fill:none}.sa{stroke:#f0b90b;fill:none}.so{stroke:#f7931a;fill:none}
+.sn{stroke:#8a8d94;fill:none}.sg{stroke:#5a5e66;fill:none}.st{stroke:#9aa0a8;fill:none}
+</style>`;
+
+export function exportFigure(name: string): string {
+  const f = FIGURES[name];
+  if (!f) throw new Error(`unknown figure ${name}`);
+  return f.svg.replace(/(<svg[^>]*>)/, `$1${FIGURE_STYLE}`) + "\n";
+}

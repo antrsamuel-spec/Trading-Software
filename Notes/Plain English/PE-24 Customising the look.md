@@ -4,7 +4,7 @@ tags: [plain-english]
 
 # Customising the look
 
-Up: [[Plain English Index]] · Technical: [[D-087 Layout templates and colour customisation]]
+Up: [[Plain English Index]] · Technical: [[D-087 Layout templates and colour customisation]] · Next: [[PE-25 The Academy]]
 
 > **In plain words:** click the gear at the bottom of the left bar to change the layout and every colour.
 

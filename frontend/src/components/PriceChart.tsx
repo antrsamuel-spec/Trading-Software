@@ -15,7 +15,9 @@ import {
 } from "lightweight-charts";
 import { useEffect, useRef, useState } from "react";
 
+import type { Annotations } from "../academy/demos";
 import type { Bar, BarsResponse, SymbolInfo } from "../api";
+import { AnnotationLayer } from "../chart/annotate";
 import { rollMarkers } from "../chart/markers";
 import { SessionShade } from "../chart/sessionShade";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
@@ -30,6 +32,9 @@ interface Props {
   zone: Zone;
   keepView: boolean;
   levels?: { price: number; title: string; color: string }[];
+  /** Academy demonstration drawn on top (D-090); `annotationKey` changes once per demonstration. */
+  annotations?: Annotations | null;
+  annotationKey?: string | null;
 }
 
 interface Handles {
@@ -38,6 +43,7 @@ interface Handles {
   volume: ISeriesApi<"Histogram">;
   shade: SessionShade;
   markers: ISeriesMarkersPluginApi<Time>;
+  layer: AnnotationLayer;
 }
 
 function candle(bar: Bar): CandlestickData<UTCTimestamp> {
@@ -58,7 +64,7 @@ function volumeBar(bar: Bar): HistogramData<UTCTimestamp> {
 
 const SESSION_NAMES: Record<string, string> = { rth: "RTH", eth: "Overnight", closed: "Closed", continuous: "24/7", day: "Trading day" };
 
-export function PriceChart({ payload, symbol, zone, keepView, levels }: Props) {
+export function PriceChart({ payload, symbol, zone, keepView, levels, annotations = null, annotationKey = null }: Props) {
   const lines = useRef<IPriceLine[]>([]);
   const container = useRef<HTMLDivElement>(null);
   const handles = useRef<Handles | null>(null);
@@ -102,7 +108,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels }: Props) {
       const bar = param.time !== undefined ? barsByTime.current.get(param.time as number) : undefined;
       setHovered(bar ?? null);
     });
-    handles.current = { chart, candles, volume, shade, markers };
+    const layer = new AnnotationLayer(chart, candles);
+    handles.current = { chart, candles, volume, shade, markers, layer };
     return () => {
       handles.current = null;
       chart.remove();
@@ -130,7 +137,6 @@ export function PriceChart({ payload, symbol, zone, keepView, levels }: Props) {
     h.candles.setData(bars.map(candle));
     h.volume.setData(bars.map(volumeBar));
     h.shade.setBars(bars);
-    h.markers.setMarkers(payload ? rollMarkers(bars.map((b) => b.time), payload.rolls, payload.observed_rolls) : []);
     barsByTime.current = new Map(bars.map((b) => [b.time, b]));
     if (bars.length) {
       if (view) h.chart.timeScale().setVisibleLogicalRange(view);
@@ -150,11 +156,22 @@ export function PriceChart({ payload, symbol, zone, keepView, levels }: Props) {
       const view = h.chart.timeScale().getVisibleLogicalRange();
       h.candles.setData(bars.map(candle));
       h.volume.setData(bars.map(volumeBar));
-      h.markers.setMarkers(payload ? rollMarkers(bars.map((b) => b.time), payload.rolls, payload.observed_rolls) : []);
       if (view) h.chart.timeScale().setVisibleLogicalRange(view);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [themeVersion]);
+
+  // Roll markers plus any Academy annotations; re-applied on new data and theme changes.
+  useEffect(() => {
+    const h = handles.current;
+    if (!h) return;
+    const times = (payload?.bars ?? []).map((b) => b.time);
+    const extra = h.layer.apply(annotations, times);
+    const rolls = payload ? rollMarkers(times, payload.rolls, payload.observed_rolls) : [];
+    h.markers.setMarkers([...rolls, ...extra].sort((a, b) => (a.time as number) - (b.time as number)));
+    if (!annotations) h.layer.resetFocus();
+    h.layer.focus(annotations, times, annotationKey);
+  }, [payload, annotations, annotationKey, themeVersion]);
 
   // Gamma levels are ESTIMATES: dashed lines, every title says so.
   useEffect(() => {

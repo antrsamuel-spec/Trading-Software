@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { ApiError, api, type BarsResponse, type DataSelection, type Freshness, type GammaResponse, type Meta } from "../api";
+import { CANDLE_DEMOS, type DemoResult } from "../academy/demos";
+import type { DemoRequest } from "../academy/guide";
+import { LearnLink } from "../academy/LearnLink";
+import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
 import { formatIso, type Zone } from "../format";
-import { DataSelector } from "./DataSelector";
+import { DataSelector, normalizeDays, sourceFor } from "./DataSelector";
 import { FootprintPanel } from "./FootprintPanel";
 import { GammaPanel, gammaLines } from "./GammaPanel";
 import { FreshnessBadge } from "./FreshnessBadge";
@@ -16,9 +19,13 @@ interface Props {
   meta: Meta;
   zone: Zone;
   visible: boolean;
+  /** Academy demonstration (D-090): sets market, timeframe and chart type, then annotates. */
+  demo?: DemoRequest | null;
+  execution?: ExecutionSettings;
+  onDemo?: (key: string, result: DemoResult | "loading") => void;
 }
 
-export function ChartTab({ meta, zone, visible }: Props) {
+export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo }: Props) {
   // "footprint" swaps the candle chart for footprint candles in the same style.
   const [chartType, setChartType] = useState<"candles" | "footprint">("candles");
   const [selection, setSelection] = useState<DataSelection>({
@@ -98,6 +105,31 @@ export function ChartTab({ meta, zone, visible }: Props) {
     () => (showGamma && gamma && gamma.symbol === selection.symbol ? gammaLines(gamma) : []),
     [showGamma, gamma, selection.symbol, themeVersion],
   );
+  // A new demonstration switches the chart to what it needs (the user can change it afterwards).
+  useEffect(() => {
+    if (!demo) return;
+    const s = demo.stop;
+    setChartType(s.type);
+    if (s.type === "candles") setShowGamma(s.gamma);
+    setSelection((previous) => ({
+      symbol: s.symbol,
+      interval: s.interval,
+      source: sourceFor(meta, s.symbol, previous.source),
+      days: normalizeDays(meta, s.interval, s.days ?? meta.default_lookback_days[s.interval] ?? previous.days),
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo?.key]);
+
+  const demoResult = useMemo(() => {
+    const fn = demo && demo.stop.type === "candles" ? CANDLE_DEMOS[demo.stop.demo] : undefined;
+    if (!fn || !payload || payload.symbol !== selection.symbol || payload.interval !== selection.interval) return null;
+    return fn({ bars: payload.bars, symbol: meta.symbols.find((x) => x.symbol === payload.symbol), interval: payload.interval, zone,
+      rolls: payload.rolls, observed: payload.observed_rolls, execution });
+  }, [demo, payload, selection.symbol, selection.interval, meta.symbols, zone, execution]);
+  useEffect(() => {
+    if (demo && demo.stop.type === "candles") onDemo?.(demo.key, demoResult ?? "loading");
+  }, [demo, demoResult, onDemo]);
+
   const stale = freshness?.status === "stale";
   const quality = payload?.quality;
 
@@ -116,6 +148,7 @@ export function ChartTab({ meta, zone, visible }: Props) {
             <option value="footprint">Footprint</option>
           </select>
         </label>
+        <LearnLink lesson="chart-tour" />
         <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="" timeframeButtons
           exclude={chartType === "footprint" ? ["1d"] : []}
           symbolAndIntervalOnly={chartType === "footprint"} />
@@ -125,10 +158,13 @@ export function ChartTab({ meta, zone, visible }: Props) {
             Gamma levels (estimate)
           </label>
         )}
+        {chartType === "candles" && showGamma && <LearnLink lesson="gamma" />}
         {chartType === "candles" && <FreshnessBadge freshness={freshness} unreachable={unreachable} zone={zone} />}
+        {chartType === "candles" && <LearnLink lesson="freshness" />}
       </div>
       {chartType === "footprint" && (
-        <FootprintPanel meta={meta} symbol={selection.symbol} interval={selection.interval} zone={zone} visible={visible} />
+        <FootprintPanel meta={meta} symbol={selection.symbol} interval={selection.interval} zone={zone} visible={visible}
+          demo={demo} onDemo={onDemo} />
       )}
       {chartType === "candles" && (<>
       {(error || stale) && (
@@ -142,6 +178,8 @@ export function ChartTab({ meta, zone, visible }: Props) {
         zone={zone}
         keepView={keepView}
         levels={levels}
+        annotations={demoResult?.annotations ?? null}
+        annotationKey={demo ? `${demo.key}:${selection.symbol}:${selection.interval}` : null}
       />
       {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
       <div className="footer">

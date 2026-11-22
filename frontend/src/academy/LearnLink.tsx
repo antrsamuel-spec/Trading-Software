@@ -1,0 +1,20 @@
+/** A small cap button next to a tool: opens the lesson that explains it (D-090). */
+import { CapIcon } from "../components/Icons";
+import { useAcademyNav } from "./guide";
+import { LESSON_BY_ID } from "./lessons";
+import { useProgress } from "./progress";
+
+export function LearnLink({ lesson, label }: { lesson: string; label?: string }) {
+  const nav = useAcademyNav();
+  const progress = useProgress();
+  const target = LESSON_BY_ID.get(lesson);
+  if (!target) return null;
+  const done = Boolean(progress.done[lesson]);
+  return (
+    <button type="button" className={`learn-link${done ? " done" : ""}`} id={`learn-${lesson}`}
+      title={`Academy: ${target.title}${done ? " (done)" : ""}`} onClick={() => nav.openLesson(lesson)}>
+      <CapIcon size={13} />
+      {label && <span>{label}</span>}
+    </button>
+  );
+}

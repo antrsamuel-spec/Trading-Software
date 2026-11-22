@@ -1,0 +1,62 @@
+---
+id: volume
+track: p1
+order: 6
+title: Volume
+minutes: 5
+scope: general
+tools: chart
+summary: Volume counts how much traded in each candle. It shows when the market is busy, and gives price moves their weight.
+---
+
+# How much traded
+
+**Volume** is the total quantity traded during a candle: the number of contracts for ES, or the number of coins for BTC and ETH. Every trade has a buyer and a seller, so one contract changing hands counts once, not twice.
+
+On the Chart tab, volume is the histogram in the small pane under the candles. Each bar is coloured like its candle: green when the candle closed up, red when it closed down. The colour does not mean buyers or sellers did the trading (every trade has both); it only repeats the candle's direction.
+
+# Why volume matters
+
+Volume tells you how much participation stands behind a price:
+
+- A large move on **high volume** involved many traders and a lot of money.
+- A large move on **low volume** may only mean that few orders were waiting, so a small amount of trading moved the price far.
+- **Volume spikes** show where attention was: the session open, the close, and scheduled news (economic data releases, central bank decisions).
+
+:::chart ES 5m volume-spikes
+The three busiest candles among the latest bars are marked, with how many times the average volume each traded. Look for them in the volume pane too.
+:::
+
+# Volume has a daily rhythm
+
+For ES, volume follows a reliable pattern: low overnight, a burst at 08:30 CT when the regular session opens, quieter around midday, and another burst into the 15:00 close. That means "high volume" only means something compared with the **same time of day**. A volume of 20,000 contracts might be low at the open and huge at 03:00.
+
+:::tip
+In the builder, **Relative volume (volume / its average)** turns this into one number: "Relative volume is above 2" finds bars that traded more than twice their recent average. Combine it with **Hour of day** to compare like with like.
+:::
+
+:::deeper Volume versus order flow
+Plain volume tells you **how much** traded, not **who was in a hurry**. Every trade has a passive side (an order that was waiting in the book) and an aggressive side (an order that arrived and took it). Order flow splits volume into aggressive buying and aggressive selling, which is the subject of Phase 3, starting with [[aggressor]].
+
+Volume figures also differ between data sources. Yahoo's ES volume is for the contract on screen; Binance's is for its perpetual only, not all exchanges combined. Comparing volume between markets or sources is rarely meaningful; comparing a market with its own recent history is.
+:::
+
+# Quiz
+
+? A trader buys 3 ES contracts from another trader who sells 3. What volume does this add?
+* 3 contracts
+- 6 contracts
+- 0, because buying and selling cancel out
+> Volume counts each contract that changes hands once. The buyer's 3 and the seller's 3 are the same 3 contracts.
+
+? A volume bar is red. What does that mean?
+- Sellers did all the trading
+* The candle above it closed lower than it opened
+- Volume fell compared with the previous bar
+> Every trade has a buyer and a seller. The colour only repeats the candle's direction. Footprints show who was aggressive.
+
+? Why compare volume with the same time on other days?
+* Volume has a daily rhythm, so a number that is high at night can be ordinary at the open
+- Because the exchange resets volume every day
+- Because volume is only reported once a day
+> Activity rises and falls through the day in a regular pattern. "High" only means something against the usual level for that time.

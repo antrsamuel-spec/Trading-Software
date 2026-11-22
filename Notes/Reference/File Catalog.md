@@ -86,7 +86,12 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/components/ResearchTab.tsx`, `MiniCharts.tsx` | Signal lab and its charts |
 | `src/components/RobustnessTab.tsx`, `PortfolioTab.tsx` | Robustness lab; portfolios |
 | `src/components/DataSelector.tsx`, `Forms.tsx`, `StrategyForm.tsx`, `FreshnessBadge.tsx`, `MetricsGrid.tsx`, `SeriesChart.tsx` | Shared controls, numbered steps, risk and fee forms, charts |
-| `src/*.test.ts` | Frontend unit tests (logic, order flow, robustness, builder, portfolio) |
+| `src/academy/parse.ts`, `curriculum.ts` | Lesson file format and parser; required phases and optional tracks (D-090) |
+| `src/academy/lessons/*.lesson` | The 42 lessons (source of the app's Academy and of `Notes/Academy/`) |
+| `src/academy/figures.ts`, `demoInfo.ts`, `demos.ts` | Lesson diagrams (SVG); chart demonstrations computed from the bars on screen |
+| `src/academy/AcademyTab.tsx`, `GuideCard.tsx`, `LearnLink.tsx`, `Markdown.tsx`, `guide.ts`, `lessons.ts`, `progress.ts`, `academy.css` | Academy home and lesson reader, guide card and spotlight, Learn buttons, rendering, navigation, progress, styles |
+| `src/chart/highlight.ts`, `src/chart/annotate.ts` | Shaded bars and price zones; overlays, lines and markers for demonstrations |
+| `src/*.test.ts` | Frontend unit tests (logic, order flow, robustness, builder, portfolio, appearance, Academy) |
 
 ## Tests: `tests/` (545 tests)
 
@@ -118,13 +123,14 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | File | Purpose | Needs |
 |---|---|---|
 | `notelog.py` | Timestamped changelog notes (requires `--plain`) | Nothing |
+| `academy_notes.ts` | Writes `Notes/Academy/` from the lesson files; `--check` fails if out of date (run by `run.py test`) | Node 22.18+ |
 | `verify_footprint.py` | Footprint vs Binance's own bars, exactly | Network |
 | `record_gamma.py` | Record one gamma snapshot (for Task Scheduler) | Network |
 | `verify_gamma.py` | Our gamma vs Deribit's published gamma | Network |
 | `run_backtest.py` | Full backtest from the command line; same code as the app, any strategy | Network |
 | `verify_alt_data.py` | Positioning data: files vs live, timing, leaks | Network |
 | `system_check.py` | End-to-end check of a running app with real data (every feature, cross-tab agreement) | Running app, network |
-| `ui_check.mjs` | 89 browser checks in headless Edge | Running app |
+| `ui_check.mjs` | 98 browser checks in headless Edge (incl. the Academy) | Running app |
 | `smoke_live.py`, `verify_against_provider.py` | Live Yahoo checks | Network |
 | `find_yahoo_rolls.py` | Finds Yahoo's own rolls | Network |
 | `databento_check.py` | First real Databento test | API key |

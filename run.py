@@ -196,6 +196,8 @@ def run_tests(python: Path) -> int:
         return code or 1
     code = code or subprocess.call([npm, "run", "typecheck"], cwd=work)
     code = code or subprocess.call([npm, "test"], cwd=work)
+    print("== Academy notes match the lessons (D-090)")
+    code = code or subprocess.call([shutil.which("node") or "node", str(ROOT / "scripts" / "academy_notes.ts"), "--check"], cwd=ROOT)
     return code
 
 
