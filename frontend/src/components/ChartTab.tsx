@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CANDLE_DEMOS, type DemoResult } from "../academy/demos";
 import type { DemoRequest } from "../academy/guide";
 import { LearnLink } from "../academy/LearnLink";
+import { DataCredit } from "../legal/Notices";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
 import { formatIso, type Zone } from "../format";
 import { DataSelector, normalizeDays, sourceFor } from "./DataSelector";
@@ -23,13 +24,15 @@ interface Props {
   demo?: DemoRequest | null;
   execution?: ExecutionSettings;
   onDemo?: (key: string, result: DemoResult | "loading") => void;
+  /** First market shown (public visitors start on a market they may see, D-091). */
+  initialSymbol?: string;
 }
 
-export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo }: Props) {
+export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, initialSymbol = "ES" }: Props) {
   // "footprint" swaps the candle chart for footprint candles in the same style.
   const [chartType, setChartType] = useState<"candles" | "footprint">("candles");
   const [selection, setSelection] = useState<DataSelection>({
-    symbol: "ES",
+    symbol: initialSymbol,
     interval: "5m",
     source: meta.default_source,
     days: meta.default_lookback_days["5m"] ?? 20,
@@ -196,6 +199,7 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo }
               ")" +
               (quality.calendar_covers_range ? "" : "; holidays before 2026 count as gaps")}
         </span>
+        {payload && <DataCredit source={payload.source} id="data-credit" />}
         <span id="cache-info" className="muted">
           {payload &&
             `Cache: ${payload.cache.days_from_cache}/${payload.cache.days_total} days local, ${payload.cache.provider_calls} provider call(s)`}

@@ -1,0 +1,30 @@
+---
+id: licences
+title: Open-source licences
+summary: The free software this site is built with, and the notices its licences require.
+---
+
+## TradingView Lightweight Charts™
+
+The charts on this site are made with TradingView Lightweight Charts™, licensed under the Apache License 2.0. Each chart shows the TradingView logo with a link to tradingview.com.
+
+> TradingView Lightweight Charts™
+> Copyright (c) 2025 TradingView, Inc. https://www.tradingview.com/
+
+## Fonts
+
+Space Grotesk (© The Space Grotesk Project Authors) and JetBrains Mono (© The JetBrains Mono Project Authors) are licensed under the SIL Open Font License 1.1 and are served with the site, so no font requests go to third parties.
+
+## All packages
+
+The site's interface (sent to your browser) and its server use the open-source packages listed below, each under its own licence. Copyright belongs to their respective authors. The full licence texts are available at opensource.org/licenses and spdx.org/licenses under the licence names shown.
+
+{{packages}}
+
+## Licence texts in brief
+
+- **MIT, ISC, BSD**: use, copy, modify and distribute freely, provided the copyright and licence notice are kept; no warranty.
+- **Apache-2.0**: as above, plus keep any NOTICE file and state changes; includes a patent licence.
+- **OFL-1.1**: fonts may be used, embedded and redistributed, but not sold on their own.
+- **MPL-2.0**: files under this licence must stay open if modified; using them unchanged has no further duties.
+- **PSF-2.0**: the Python Software Foundation's permissive licence.

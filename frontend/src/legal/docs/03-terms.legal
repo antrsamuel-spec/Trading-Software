@@ -1,0 +1,72 @@
+---
+id: terms
+title: Terms of use
+summary: The rules for using this site.
+version: terms
+---
+
+Version {{terms_version}}, last updated {{updated}}. By using this site you accept these terms.
+
+## 1. What this site is
+
+Trading Research (the "site") is a free research and education tool operated privately by {{name}} ("I", "me"). It displays market data, simulates trading strategies on past data ("backtests") and contains educational lessons (the "Academy"). The site does not execute trades, hold money, open accounts or connect to any broker.
+
+## 2. No advice
+
+Nothing on the site is investment, financial, legal or tax advice, or a recommendation or solicitation to buy, sell or hold any financial instrument or crypto-asset. Example strategies, lessons, signals, verdicts and indicators are general information for education. I am not licensed to give investment advice and do not give personal recommendations. You alone are responsible for your decisions. See [[risk|Risk and no advice]].
+
+## 3. Risk
+
+Trading futures, perpetual futures and crypto-assets involves a high risk of loss, including losses larger than your deposit. Only use money you can afford to lose. See [[risk|Risk and no advice]].
+
+## 4. Simulated results and estimates
+
+Backtests, optimisations, robustness tests, portfolio results and signal tests are hypothetical. They are made with the benefit of hindsight, do not represent real trading and do not predict future results. Estimates such as options gamma levels rely on assumptions that may be wrong. See [[hypothetical|Hypothetical performance]].
+
+## 5. Data
+
+Market data comes from third parties ([[data-sources|Data sources]]) and may be delayed, incomplete or wrong. It is shown for research and education only and must not be relied on for trading. Third-party data remains subject to its providers' terms; you may not copy, resell or redistribute it from this site. Some data is licensed for the site owner's personal use only and is therefore not shown to public visitors.
+
+## 6. Acceptable use
+
+You must not:
+- access the site with automated tools (scrapers, bots) or in a way that overloads it;
+- try to bypass access limits, test for vulnerabilities or access data you are not meant to see;
+- copy, sell or redistribute the site's content or data;
+- use the site for any unlawful purpose.
+
+I may block access that breaks these rules.
+
+## 7. Availability
+
+The site runs on a private computer and is provided free of charge. It may be unavailable, changed or discontinued at any time without notice.
+
+## 8. Intellectual property
+
+The site's software, design and Academy content are © {{year}} {{name}}. You may use them for your personal education; you may not copy or republish them without permission. Third-party software and data are subject to their own licences ([[licences|Open-source licences]], [[data-sources|Data sources]]). Names of companies and products belong to their owners ([[trademarks|Trademarks]]).
+
+## 9. Liability
+
+The site is provided free of charge, "as is" and "as available", without any warranty of accuracy, completeness, availability or fitness for a particular purpose.
+
+I am liable without limitation for damage caused intentionally or by gross negligence, for injury to life, body or health, and where liability is mandatory by law (for example under product liability law). Otherwise, liability for slight negligence is excluded. In particular, I am not liable for trading or investment decisions, trading losses, lost profits or losses caused by inaccurate, delayed or missing data.
+
+## 10. Age
+
+The site is intended for adults (18 years or older). Minors should only use it with the consent of a parent or guardian.
+
+## 11. Privacy
+
+How data is handled is described in the [[privacy|Privacy policy]].
+
+## 12. Changes
+
+I may change these terms. The current version and date are shown at the top. If you keep using the site after a change, the new version applies from then on; earlier use stays governed by the version in force at the time.
+
+## 13. Governing law
+
+These terms are governed by {{governing_law}}. If you are a consumer, this choice of law does not deprive you of the protection of the mandatory provisions of the law of your country of residence. If any provision is invalid, the rest remains in force.
+
+## 14. Contact
+
+{{name}}, {{email}}. See the [[imprint|Imprint]].

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FOOTPRINT_DEMOS, type DemoResult } from "../academy/demos";
 import type { DemoRequest } from "../academy/guide";
 import { LearnLink } from "../academy/LearnLink";
+import { DataCredit } from "../legal/Notices";
 import { ApiError, api, type FootprintQuery, type FootprintResponse, type Meta } from "../api";
 import { formatIso, type Zone } from "../format";
 import { FootprintChart } from "./FootprintChart";
@@ -171,6 +172,7 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
         <span className="legend"><i className="swatch buyers" />Aggressive buyers dominated</span>
         <span className="legend"><i className="swatch sellers" />Aggressive sellers dominated</span>
         <span className="legend"><i className="swatch poc" />Point of control</span>
+        {data && <DataCredit source="binance" id="fp-credit" />}
         {data && (
           <span id="fp-info" className="muted">
             {data.trades.toLocaleString("en-US")} trades · {formatIso(data.window.start, zone)} to{" "}

@@ -4,7 +4,7 @@ tags: [plain-english]
 
 # The Academy
 
-Up: [[Plain English Index]] · Previous: [[PE-24 Customising the look]] · Technical: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · The course: [[Academy Index]]
+Up: [[Plain English Index]] · Previous: [[PE-24 Customising the look]] · Technical: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · The course: [[Academy Index]] · Next: [[PE-26 The legal side]]
 
 > **In plain words:** the app now teaches itself. A graduation-cap button opens a course that starts from "what is a futures contract" and ends with every tool in the app, and it can point at the real chart while it explains.
 

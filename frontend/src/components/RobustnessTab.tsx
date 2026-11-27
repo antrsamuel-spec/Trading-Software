@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { LearnLink } from "../academy/LearnLink";
+import { HypotheticalNotice } from "../legal/Notices";
 import { ApiError, api, type Meta, type RobustnessResponse, type StrategiesResponse } from "../api";
 import { formatIso, money, percent, ratio, type Zone } from "../format";
 import { costFields, type RobustnessSeed } from "../setup";
@@ -127,6 +128,7 @@ export function RobustnessTab({ meta, strategies, zone, seed }: Props) {
       {r && (
         <section id="rb-results" className="results">
           <h3 className="results-title">Results</h3>
+          <HypotheticalNotice />
           <p className="small muted">
             {r.trades} trades over {r.days} days, {formatIso(r.data_window.start, zone)} to {formatIso(r.data_window.end, zone)} ·
             actual net {money(r.actual.net_pnl)}, max drawdown {money(r.actual.max_drawdown)} · fingerprint {r.fingerprint.slice(0, 12)}

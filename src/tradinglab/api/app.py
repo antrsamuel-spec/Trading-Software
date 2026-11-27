@@ -20,6 +20,8 @@ from .. import __version__
 from ..backtest.config import load_execution_config
 from .backtest_routes import build_router
 from ..contracts import get_contract, load_contracts, load_observed_rolls
+from ..legal import (PublicAccessMiddleware, access_code_path, current_access, load_or_create_access_code,
+                     load_settings, PROVIDER_NAMES)
 from ..data.adapters.binance_adapter import BinanceBarAdapter
 from ..data.adapters.databento_adapter import DatabentoAdapter
 from ..data.adapters.yfinance_adapter import YFinanceAdapter, YFinanceContractAdapter
@@ -119,15 +121,27 @@ def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False, interval:
 
 def create_app(service: MarketDataService | None = None, web_dir: Path | None = None,
                trade_service: TradeService | None = None, options_source=None,
-               record_gamma: bool | None = None, alt_service: AltDataService | None = None) -> FastAPI:
+               record_gamma: bool | None = None, alt_service: AltDataService | None = None,
+               public_access: bool | None = None, legal_settings=None, access_code: str | None = None) -> FastAPI:
     # The real app (started with no arguments) records gamma snapshots hourly (D-061);
     # tests pass their own services and never record. TRADING_RECORD_GAMMA=0 turns it off.
     if record_gamma is None:
         record_gamma = service is None and os.environ.get("TRADING_RECORD_GAMMA", "1") != "0"
     recorder: list[GammaRecorder] = []
+    # Public-access rules (D-091): on in the real app; tests switch them on explicitly.
+    if public_access is None:
+        public_access = service is None
+    settings = legal_settings or load_settings()
+    code_created = False
+    if access_code is None and public_access:
+        access_code, code_created = load_or_create_access_code()
 
     @asynccontextmanager
     async def lifespan(app_: FastAPI):
+        if public_access and access_code:
+            where = "set by TRADING_ACCESS_CODE" if os.environ.get("TRADING_ACCESS_CODE") else f"saved in {access_code_path()}"
+            print(f"Owner access code for the public site: {access_code}  ({where}{', new' if code_created else ''}; "
+                  "enter it under Legal -> Owner access)", flush=True)
         if record_gamma:
             rec = GammaRecorder(app_.state.options_source, cache_root() / "gamma_snapshots")
             rec.start()
@@ -137,6 +151,8 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
             rec.stop()
 
     app = FastAPI(title="Trading Research Platform", version=__version__, lifespan=lifespan)
+    app.add_middleware(PublicAccessMiddleware, settings=settings, code=access_code, enforce=bool(public_access))
+    app.state.legal = settings
     app.state.gamma_root = cache_root() / "gamma_snapshots"
     app.state.alt_service = alt_service or AltDataService(cache_root() / "alt")
     app.state.gamma_recording = bool(record_gamma)
@@ -155,6 +171,20 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
     @app.exception_handler(DataError)
     async def handle_data_error(_: Request, exc: DataError) -> JSONResponse:
         return JSONResponse(status_code=exc.http_status, content={"error": exc.code, "message": str(exc)})
+
+    @app.get("/api/legal")
+    def legal() -> dict:
+        """Operator details and text versions for the Legal tab (public: that is what an imprint is)."""
+        return app.state.legal.to_public_dict()
+
+    @app.get("/api/access")
+    def access() -> dict:
+        """How the server sees this request: lets the owner check the public site (LG-32)."""
+        a = current_access()
+        public = list(a.public_sources)
+        return {"remote": a.remote, "owner": a.owner, "reason": a.reason, "read_only": a.read_only,
+                "public_sources": public, "owner_only_sources": [p for p in PROVIDER_NAMES if p not in public],
+                "code_configured": bool(access_code)}
 
     @app.get("/api/health")
     def health() -> dict:

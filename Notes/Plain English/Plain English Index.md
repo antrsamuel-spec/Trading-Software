@@ -38,6 +38,7 @@ Read them in order the first time; each one is short.
 ## Learning in the app
 
 25. [[PE-25 The Academy]]: the built-in course, also written out in [[Academy Index]]
+26. [[PE-26 The legal side]]: the Legal tab, owner access and why visitors see less data
 
 ## What happened, session by session
 
@@ -52,6 +53,7 @@ Read them in order the first time; each one is short.
 - [[PE-19 Robustness]] · [[PE-20 Strategy builder]] · [[PE-21 Portfolios]]
 - [[PE-S9 Session 9 story]]: portfolios (11 Nov 2026)
 - [[PE-S10 Session 10 story]]: checking the whole project (11 Nov 2026)
+- [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)
 - [[PE-24 Customising the look]]

@@ -1,0 +1,36 @@
+# Legal settings (D-091). Read by the app; shown in Legal -> Imprint, Privacy policy and Terms.
+# Fill in [operator] before sharing the public address (Notes/Legal/LG-35 Owner checklist).
+# Restart the app after editing.
+
+[operator]
+# The person responsible for the site (you). Shown publicly in the imprint.
+name = ""
+# A postal address where letters reach you (street, postcode, town). A P.O. box is usually not enough in Germany.
+address = ""
+email = ""
+# Your country of residence, e.g. "Germany" or "Austria".
+country = ""
+# Person responsible for the content (§ 18 Abs. 2 MStV); leave empty to use `name`.
+content_responsible = ""
+
+[site]
+# The law that governs the terms. Leave empty to use the law of `country`.
+governing_law = ""
+# Must stay false while the site uses free data sources and Vercel's Hobby plan (LG-30).
+commercial = false
+
+[public_access]
+# Data sources public visitors may see. Yahoo, Deribit and Databento are licensed for the owner's
+# personal use and are never public. "binance" may be added for a strictly non-commercial,
+# educational site, which then shows the CC BY-NC-SA 4.0 attribution (Notes/Legal/LG-19).
+public_data_sources = []
+# Public visitors cannot save or delete strategies and portfolios (LG-32).
+read_only = true
+# Requests per address per 5 minutes for public visitors (LG-33).
+rate_limit_per_5_minutes = 300
+
+[versions]
+# Raise a version when you change that text; the first-visit notice reappears when "terms" changes.
+terms = "1.0"
+privacy = "1.0"
+updated = "2026-11-27"

@@ -67,3 +67,7 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-057 A bar ending at the CME reopening looked unfinished\|F-057]] | timeframes | A bar ending at the CME reopening looked unfinished |
 | [[F-058 Equity charts went blank after a colour change\|F-058]] | ui | Equity charts went blank after a colour change |
 | [[F-059 Reading a file while it was being replaced could fail\|F-059]] | reliability | Reading a file while it was being replaced could fail |
+| [[F-060 Market data licences do not allow showing the data to the public\|F-060]] | legal | Market data licences do not allow showing the data to the public |
+| [[F-061 Public API answers showed a local folder path\|F-061]] | privacy | Public API answers showed a local folder path |
+| [[F-062 The app's branding resembled Binance's\|F-062]] | legal | The app's branding resembled Binance's |
+| [[F-063 Public visitors could save and delete files on the owner's PC\|F-063]] | security | Public visitors could save and delete files on the owner's PC |

@@ -7,6 +7,7 @@ import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "./styles.css";
 import "./academy/academy.css";
+import "./legal/legal.css";
 
 // Apply the saved layout and colours before the first paint (no flash of the default theme).
 applyAppearance(loadAppearance(), false);

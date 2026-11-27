@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { LearnLink } from "../academy/LearnLink";
+import { HypotheticalNotice } from "../legal/Notices";
 import {
   ApiError,
   api,
@@ -235,6 +236,7 @@ export function OptimizeTab({ meta, strategies, zone, seed, onRobustness }: Prop
       )}
 
       {result && <h3 className="results-title">Results</h3>}
+      {result && <HypotheticalNotice />}
       {result?.mode === "split" && (
         <>
           <p className="small muted">

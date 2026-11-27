@@ -1,5 +1,6 @@
 /**
  * Appearance (D-084, D-087): colour palette, presets, layout templates.
+ * Preset labels never use other companies' names (D-091, F-062); ids stay for saved settings.
  *
  * `palette` holds the colours in use. It is a mutable object: applyAppearance() changes it,
  * writes the matching CSS variables on <html>, and bumps a version number. Canvas charts read
@@ -37,7 +38,7 @@ const binance: Palette = {
 };
 
 export const PRESETS: ThemePreset[] = [
-  { id: "binance", label: "Binance Dark", colors: binance },
+  { id: "binance", label: "Gold Dark", colors: binance },
   { id: "obsidian", label: "Obsidian Purple", colors: { ...binance, bg: "#0b0a10", surface: "#111018", raised: "#191723", border: "#221f2e",
     borderStrong: "#34304a", grid: "#16141f", text: "#e4e0f0", muted: "#8b86a0", faint: "#55506a", accent: "#9b7cf6", orange: "#d97cf6" } },
   { id: "midnight", label: "Midnight Blue", colors: { ...binance, bg: "#060a12", surface: "#0a1020", raised: "#111a2e", border: "#18233a",

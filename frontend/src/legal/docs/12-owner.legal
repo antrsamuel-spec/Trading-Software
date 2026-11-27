@@ -1,0 +1,11 @@
+---
+id: owner
+title: Owner access
+summary: For the site owner: how the site sees you, and signing in on the public site.
+---
+
+Visitors of the public site get a read-only view without the data that is licensed for the owner's personal use ([[data-sources|Data sources]]). The site owner can sign in with the **owner access code** to use everything, as on their own computer.
+
+- The code is shown in the console window when the app starts, and saved in the app's data folder (`access_code.txt`). It is never part of the website.
+- Entering it here stores it in this browser only ([[storage|Browser storage]]). Use **Sign out** on shared computers.
+- After 10 wrong codes, further attempts are blocked for 15 minutes.

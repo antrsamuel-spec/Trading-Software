@@ -77,11 +77,19 @@ try {
   
   // ---- chart tab ---------------------------------------------------------------------
   check("page loads and data arrives", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`));
+  // First visit (D-091): the notice states the essentials and closes; it does not come back after a reload.
+  const notice = await until(`!!document.getElementById("first-visit")`, 15000);
+  check("first-visit notice: education only, high risk, hypothetical results", notice
+    && /Research and education only.*High risk.*Simulated results/.test(await text("first-visit")), (await text("first-visit")).slice(0, 120));
+  await click("first-visit-ok");
+  await sleep(200);
+  check("first-visit notice closes when confirmed", !(await js(`!!document.getElementById("first-visit")`)));
   await until(`(document.getElementById("readout")?.textContent || "").length > 0`);
   await sleep(800);
   check("freshness badge shows data-as-of and staleness", /data as of .*staleness \d+ min/.test(await text("freshness")), await text("freshness"));
   check("readout shows OHLCV for ES 5m", /ES 5m.*O .*H .*L .*C .*V /.test(await text("readout")), await text("readout"));
   check("price and volume panes render", (await js(`document.querySelectorAll("#chart table tr td canvas").length`)) >= 4);
+  check("chart credits its data source (Yahoo, owner's personal use)", (await text("data-credit")).includes("Yahoo Finance"), await text("data-credit"));
   check("attribution notice present", await js(`!!document.querySelector("#chart a[href*='tradingview']")`));
   check("continuity disclosure shown", (await text("continuity")).includes("NOT back-adjusted"), await text("continuity"));
   check("data-check line shown", /Data check: [\d.]+% of expected bars present/.test(await text("quality-info")), await text("quality-info"));
@@ -180,6 +188,7 @@ try {
   await sleep(800);
   const btMetrics = await text("bt-metrics");
   check("SMA crossover runs end to end from the UI", ran && /Net P&L.*Trades\d+/.test(btMetrics), btMetrics);
+  check("backtest results carry the hypothetical-results notice", await js(`!!document.querySelector("#bt-results [data-notice=hypothetical]")`));
   check("equity and drawdown charts render", await js(`document.querySelectorAll("#bt-equity canvas").length > 0 && document.querySelectorAll("#bt-drawdown canvas").length > 0`));
   const tradeRows = await js(`document.querySelectorAll("#bt-trades tbody tr").length`);
   check("trade list shown", tradeRows > 0, `${tradeRows} rows`);
@@ -685,12 +694,63 @@ try {
   await click("ac-reset");
   await sleep(200);
   check("Academy: progress can be reset", !(await js(`document.getElementById("lesson-backtest-basics").classList.contains("done")`)));
+
+  // ---- Legal (D-091) ------------------------------------------------------------------------
+  await click("tab-legal");
+  await until(`!!document.getElementById("legal-page")`, 10000);
+  check("Legal: scales tab sits right above the Academy cap, 12 texts",
+    (await js(`document.getElementById("tab-legal").nextElementSibling?.id`)) === "tab-academy"
+    && (await js(`document.querySelectorAll("[id^=lg-doc-]").length`)) === 12);
+  check("Legal: new logo (three candles) in the ribbon and as the tab icon",
+    (await js(`document.querySelectorAll(".ribbon-brand svg rect").length`)) === 4
+    && (await js(`document.querySelector("link[rel=icon]").href.includes("rect")`)));
+  await click("lg-doc-imprint");
+  await sleep(150);
+  check("Legal: imprint marks missing details; only the owner sees the reminder",
+    (await text("lg-doc")).includes("not provided yet") && (await js(`!!document.getElementById("lg-reminder")`)), (await text("lg-reminder")).slice(0, 100));
+  await snap("30-legal-imprint");
+  await click("footer-privacy");
+  await sleep(150);
+  check("Legal: footer link opens the privacy policy", (await js(`document.getElementById("lg-doc").dataset.doc`)) === "privacy"
+    && /Art\. 6\(1\)\(f\)/.test(await text("lg-doc")));
+  await click("lg-doc-licences");
+  await sleep(150);
+  const licenceRows = await js(`document.querySelectorAll("#lg-doc table tbody tr").length`);
+  check("Legal: licence list with the TradingView notice", licenceRows >= 40 && (await text("lg-doc")).includes("TradingView Lightweight Charts"), `${licenceRows} packages`);
+  await click("lg-doc-owner");
+  await sleep(300);
+  check("Legal: owner access says this computer has full access", (await text("lg-whoami")).includes("on this computer"), await text("lg-whoami"));
+  const pageHeaders = await js(`fetch("/").then(r => [r.headers.get("content-security-policy"), r.headers.get("x-frame-options"), r.headers.get("referrer-policy")])`);
+  check("security headers on the page", pageHeaders[0]?.includes("frame-ancestors 'none'") && pageHeaders[1] === "DENY" && pageHeaders[2] === "no-referrer",
+    JSON.stringify(pageHeaders));
+  // A visitor relayed by a proxy (as Vercel and Funnel do): licensed data refused, read-only, no local paths.
+  const visitor = await js(`(async () => {
+    const h = { "X-Forwarded-For": "203.0.113.9" };
+    const bars = await fetch("/api/bars?symbol=ES&interval=5m&days=2", { headers: h });
+    const access = await (await fetch("/api/access", { headers: h })).json();
+    const save = await fetch("/api/portfolios", { method: "PUT", headers: { ...h, "Content-Type": "application/json" }, body: "{}" });
+    const folder = (await (await fetch("/api/builder/strategies", { headers: h })).json()).folder;
+    return { bars: bars.status, error: (await bars.json()).error, remote: access.remote, save: save.status, folder };
+  })()`);
+  check("public visitor: Yahoo data refused, read-only, folder path hidden",
+    visitor.bars === 403 && visitor.error === "owner_only_data" && visitor.remote === true && visitor.save === 403 && visitor.folder === null, JSON.stringify(visitor));
+  await click("lg-doc-storage");
+  await sleep(150);
+  await click("lg-clear-storage");
+  check("Legal: clearing the site's browser storage removes every key",
+    await js(`["appearance.v1", "academy.v1", "legal.ack", "research.trials"].every((k) => localStorage.getItem(k) === null)`));
+  await send("Page.reload");
+  check("first-visit notice returns after the storage was cleared", await until(`!!document.getElementById("first-visit")`, 30000));
+  await click("first-visit-ok");
 } catch (error) {
   check("checker ran to the end", false, error.message);
 }
-// Expected errors: the simulated 502, and the 503 the ES footprint check triggers on purpose.
-check("no JavaScript or browser errors", problems.filter((p) => !/502|Simulated|Bad Gateway/.test(p)
-  && !(/status of 503/.test(p) && /api\/(footprint|gamma)\?symbol=ES/.test(p))).length === 0, problems.join(" ; "));
+// Expected errors: the simulated 502, the 503 the ES footprint/gamma checks trigger on purpose, and the
+// 403s of the simulated public visitor (D-091). Only the others are reported.
+const unexpected = problems.filter((p) => !/502|Simulated|Bad Gateway/.test(p)
+  && !(/status of 503/.test(p) && /api\/(footprint|gamma)\?symbol=ES/.test(p))
+  && !(/status of 403/.test(p) && /api\/(bars\?symbol=ES&interval=5m&days=2|portfolios)/.test(p)));
+check("no JavaScript or browser errors", unexpected.length === 0, unexpected.join(" ; "));
 const report = results.join("\n");
 console.log(report);
 writeFileSync(`${OUT}/results.txt`, report + "\n");

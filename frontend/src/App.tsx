@@ -8,8 +8,11 @@ import { LESSON_BY_ID } from "./academy/lessons";
 import { lessonStops } from "./academy/parse";
 import { progress } from "./academy/progress";
 import { AppearanceTab } from "./components/AppearanceTab";
+import { isRestricted, LegalContext, loadLegalState, type LegalState } from "./legal/access";
+import { LegalTab } from "./legal/LegalTab";
+import { FirstVisitNotice, LegalFooter, PublicBanner } from "./legal/Notices";
 
-import { ApiError, api, type Meta, type StrategiesResponse } from "./api";
+import { ApiError, api, type AccessInfo, type LegalInfo, type Meta, type StrategiesResponse } from "./api";
 import { BacktestTab } from "./components/BacktestTab";
 import { BuilderTab } from "./components/BuilderTab";
 import { ChartTab } from "./components/ChartTab";
@@ -23,7 +26,7 @@ import { ZONES, type Zone } from "./format";
 import type { RobustnessSeed, Setup } from "./setup";
 import { applyAppearance, loadAppearance, ThemeVersionContext, themeVersion, type Appearance } from "./theme";
 
-type Tab = "chart" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "academy" | "appearance";
+type Tab = "chart" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "legal" | "academy" | "appearance";
 
 const TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "chart", label: "Chart", hint: "Candles, footprints and gamma levels" },
@@ -33,6 +36,7 @@ const TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "optimize", label: "Optimize", hint: "Compare settings, in-sample and unseen" },
   { id: "robustness", label: "Robustness", hint: "Skill, luck or fragile?" },
   { id: "portfolio", label: "Portfolio", hint: "Strategies together" },
+  { id: "legal", label: "Legal", hint: "Imprint, terms, privacy and licences" },
   { id: "academy", label: "Academy", hint: "Learn trading and every tool, step by step" },
   { id: "appearance", label: "Appearance", hint: "Layout and colours" },
 ];
@@ -83,6 +87,27 @@ export function App() {
     },
     startGuide: showStop,
   }), [showStop]);
+  // Legal (D-091): how the server sees this browser, the operator details, and which text is open.
+  const [legalInfo, setLegalInfo] = useState<{ access: AccessInfo | null; legal: LegalInfo | null }>({ access: null, legal: null });
+  const [legalDoc, setLegalDoc] = useState("overview");
+  const refreshLegal = useCallback(async () => setLegalInfo(await loadLegalState()), []);
+  const [landed, setLanded] = useState(false);
+  useEffect(() => {
+    void refreshLegal().then(() => setLanded(true));
+  }, [refreshLegal]);
+  // A public visitor with no market data to see starts in the Academy, which works fully for them (D-091).
+  useEffect(() => {
+    if (!landed) return;
+    const a = legalInfo.access;
+    if (isRestricted(a) && !a?.public_sources.length) setTab((t) => (t === "chart" ? "academy" : t));
+    // Only on arrival; later changes (signing in) leave the tab alone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [landed]);
+  const legalState: LegalState = useMemo(() => ({
+    ...legalInfo,
+    refresh: refreshLegal,
+    openLegal: (id: string) => { setGuide(null); setLegalDoc(id); setTab("legal"); },
+  }), [legalInfo, refreshLegal]);
   const onDemo = useCallback((key: string, result: DemoResult | "loading") => setDemoResult({ key, result }), []);
   const testRobustness = (value: RobustnessSeed) => {
     setRobustSeed((previous) => ({ value, version: (previous?.version ?? 0) + 1 }));
@@ -107,7 +132,7 @@ export function App() {
           id={`tab-${t.id}`}
           type="button"
           role="tab"
-          className={t.id === "appearance" ? "settings" : t.id === "academy" ? "academy" : undefined}
+          className={t.id === "appearance" ? "settings" : t.id === "academy" ? "academy" : t.id === "legal" ? "legal" : undefined}
           aria-selected={tab === t.id}
           title={`${t.label}: ${t.hint}`}
           onClick={() => setTab(t.id)}
@@ -123,6 +148,7 @@ export function App() {
   return (
     <ThemeVersionContext.Provider value={version}>
     <AcademyNavContext.Provider value={academyNav}>
+    <LegalContext.Provider value={legalState}>
     <div className="app">
       {appearance.layout !== "tabs" && (
         <aside className="ribbon" aria-label="Sections">
@@ -151,6 +177,7 @@ export function App() {
         </label>
       </header>
 
+      <PublicBanner />
       {error && (
         <div id="banner" className="banner" role="alert">
           {error}
@@ -161,6 +188,7 @@ export function App() {
         <>
           <section className="tab-panel" hidden={tab !== "chart"}>
             <ChartTab meta={meta} zone={zone} visible={tab === "chart"} demo={demo}
+              initialSymbol={isRestricted(legalInfo.access) && legalInfo.access?.public_sources.includes("binance") ? "BTC" : "ES"}
               execution={strategies.execution_defaults} onDemo={onDemo} />
           </section>
           <section className="tab-panel scroll" hidden={tab !== "research"}>
@@ -204,6 +232,9 @@ export function App() {
         </>
       )}
 
+      <section className="tab-panel scroll" id="legal-panel" hidden={tab !== "legal"}>
+        <LegalTab doc={legalDoc} onDoc={setLegalDoc} />
+      </section>
       <section className="tab-panel scroll" id="academy-panel" hidden={tab !== "academy"}>
         <AcademyTab route={academy} visible={tab === "academy"} onRoute={(r) => { setGuide(null); setAcademy(r); }} />
       </section>
@@ -217,9 +248,11 @@ export function App() {
       <section className="tab-panel scroll" hidden={tab !== "appearance"}>
         <AppearanceTab appearance={appearance} onChange={changeAppearance} />
       </section>
-      <footer className="disclaimer muted">Research and education only · Not trading advice</footer>
+      <LegalFooter />
+      <FirstVisitNotice />
       </div>
     </div>
+    </LegalContext.Provider>
     </AcademyNavContext.Provider>
     </ThemeVersionContext.Provider>
   );
