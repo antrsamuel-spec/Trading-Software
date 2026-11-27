@@ -6,6 +6,7 @@ from typing import Literal
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
+from ..legal import hide_local_path
 from .. import portfolio_store
 from ..backtest.engine import run_backtest
 from ..backtest.evaluation import build_strategy
@@ -106,7 +107,7 @@ def build_portfolio_router(default_days: dict[str, int]) -> APIRouter:
 
     @router.get("/api/portfolios")
     def saved() -> dict:
-        return {"portfolios": portfolio_store.list_saved(), "folder": str(portfolio_store.portfolios_dir())}
+        return {"portfolios": portfolio_store.list_saved(), "folder": hide_local_path(portfolio_store.portfolios_dir())}  # F-061
 
     @router.get("/api/portfolios/{slug}")
     def load(slug: str) -> dict:

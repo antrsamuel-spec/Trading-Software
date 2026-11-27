@@ -94,3 +94,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-088 The app is called Trading Research\|D-088]] | The app is called Trading Research | Owner request | Active |
 | [[D-089 Vercel hosts the interface, the engine stays on the PC\|D-089]] | Vercel hosts the interface, the engine stays on the PC | Owner request | Active |
 | [[D-090 The Academy - lessons in the app and in the vault\|D-090]] | The Academy: lessons in the app and in the vault | Owner request | Active |
+| [[D-091 Legal framework and public access\|D-091]] | Legal framework and public access | Owner request | Active |

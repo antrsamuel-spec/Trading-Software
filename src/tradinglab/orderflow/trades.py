@@ -43,6 +43,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from ..legal import require_data
 from ..fileio import read_retry, write_atomic
 from ..contracts import ContractSpec
 from ..data.binance_http import DATA_ARCHIVE, FUTURES_API, BytesGetter, JsonGetter, get_bytes, get_json
@@ -362,6 +363,7 @@ class TradeService:
         """Trades in [start, end). Live-feed downloads are limited to `max_new_minutes` of new data
         per call (None: no limit). With defer=True, whole hours beyond the limit are not refused but
         listed in `missing_hours` for background loading (D-086)."""
+        require_data("binance")  # D-091
         if max_new_minutes == "default":
             max_new_minutes = MAX_NEW_LIVE_MINUTES  # read at call time (tests and settings can change it)
         adapter = self.adapter_for(spec)

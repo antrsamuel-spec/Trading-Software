@@ -10,6 +10,9 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 
 ## Root and config
 
+- `config/legal.toml`: operator details for the imprint and privacy policy, which data visitors may see, text versions (D-091)
+- `src/tradinglab/legal.py`: public-access rules, owner access code, rate limits, security headers (D-091)
+
 | File | Purpose |
 |---|---|
 | `run.py` | One command: set up, build the web interface, serve, or test |
@@ -90,6 +93,9 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/academy/lessons/*.lesson` | The 42 lessons (source of the app's Academy and of `Notes/Academy/`) |
 | `src/academy/figures.ts`, `demoInfo.ts`, `demos.ts` | Lesson diagrams (SVG); chart demonstrations computed from the bars on screen |
 | `src/academy/AcademyTab.tsx`, `GuideCard.tsx`, `LearnLink.tsx`, `Markdown.tsx`, `guide.ts`, `lessons.ts`, `progress.ts`, `academy.css` | Academy home and lesson reader, guide card and spotlight, Learn buttons, rendering, navigation, progress, styles |
+| `src/legal/docs/*.legal`, `texts.ts`, `docs.ts`, `licenses.json` | Legal texts with placeholders; parser; filled values; generated licence list (D-091) |
+| `src/legal/LegalTab.tsx`, `Notices.tsx`, `access.ts`, `legal.css` | Legal tab, first-visit notice, public banner, results notice, data credits, footer, owner sign-in |
+| `vercel.json` | Forwards `/api` to the engine (D-089); security headers (D-091) |
 | `src/chart/highlight.ts`, `src/chart/annotate.ts` | Shaded bars and price zones; overlays, lines and markers for demonstrations |
 | `src/*.test.ts` | Frontend unit tests (logic, order flow, robustness, builder, portfolio, appearance, Academy) |
 
@@ -123,6 +129,9 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | File | Purpose | Needs |
 |---|---|---|
 | `notelog.py` | Timestamped changelog notes (requires `--plain`) | Nothing |
+| `licenses.py` | Writes `frontend/src/legal/licenses.json` from the lock files; `--check` (run by `run.py test`) | Project venv |
+| `legal_texts.ts` | Copies the legal texts to `Notes/Legal/Texts/`; `--check` (run by `run.py test`) | Node 22.18+ |
+| `public_check.mjs` | Browser check of the public site: visitor view, owner sign-in and sign-out | Running app, access code |
 | `academy_notes.ts` | Writes `Notes/Academy/` from the lesson files; `--check` fails if out of date (run by `run.py test`) | Node 22.18+ |
 | `verify_footprint.py` | Footprint vs Binance's own bars, exactly | Network |
 | `record_gamma.py` | Record one gamma snapshot (for Task Scheduler) | Network |
@@ -130,7 +139,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `run_backtest.py` | Full backtest from the command line; same code as the app, any strategy | Network |
 | `verify_alt_data.py` | Positioning data: files vs live, timing, leaks | Network |
 | `system_check.py` | End-to-end check of a running app with real data (every feature, cross-tab agreement) | Running app, network |
-| `ui_check.mjs` | 98 browser checks in headless Edge (incl. the Academy) | Running app |
+| `ui_check.mjs` | 112 browser checks in headless Edge (incl. the Academy and Legal) | Running app |
 | `smoke_live.py`, `verify_against_provider.py` | Live Yahoo checks | Network |
 | `find_yahoo_rolls.py` | Finds Yahoo's own rolls | Network |
 | `databento_check.py` | First real Databento test | API key |

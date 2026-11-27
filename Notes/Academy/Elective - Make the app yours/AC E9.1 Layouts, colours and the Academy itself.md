@@ -48,7 +48,7 @@ The **Appearance** tab (the gear at the bottom of the ribbon) offers five layout
 
 ## Step 2: Colour themes and custom colours
 
-Six starting themes are included (Binance Dark, Obsidian Purple, Midnight Blue, Terminal Green, Graphite and a light Paper theme). On top of any theme you can change **every colour** in the app: backgrounds, text, the accent, and the market colours for gains and losses, which the charts use too.
+Six starting themes are included (Gold Dark, Obsidian Purple, Midnight Blue, Terminal Green, Graphite and a light Paper theme). On top of any theme you can change **every colour** in the app: backgrounds, text, the accent, and the market colours for gains and losses, which the charts use too.
 
 > [!example] In the app: Appearance tab
 > The *Show me* button opens the Appearance tab and outlines the part described here.

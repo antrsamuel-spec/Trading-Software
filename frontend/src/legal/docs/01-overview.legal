@@ -1,0 +1,31 @@
+---
+id: overview
+title: Overview
+summary: What this site is, in five sentences, and where to find each legal text.
+---
+
+**Trading Research** is a free research and education tool for futures and crypto markets, run privately by {{name}}. It shows charts, tests trading ideas on past data and teaches how markets work.
+
+- **No advice.** Nothing here is investment advice or a recommendation to buy or sell anything. See [[risk|Risk and no advice]].
+- **High risk.** Futures and crypto can lose more than you put in. Most traders lose money.
+- **Simulated results.** Backtests and similar results are hypothetical, made with hindsight. See [[hypothetical|Hypothetical performance]].
+- **Your privacy.** No accounts, no cookies, no tracking. See [[privacy|Privacy policy]] and [[storage|Browser storage]].
+- **Licensed data.** Some market data may only be used by the site owner and is not shown to public visitors. See [[data-sources|Data sources]].
+
+## All texts
+
+| Text | What it covers |
+|---|---|
+| [[imprint|Imprint]] | Who runs the site and how to reach them |
+| [[terms|Terms of use]] | The rules for using the site |
+| [[risk|Risk and no advice]] | Why nothing here is advice, and the risks of trading |
+| [[hypothetical|Hypothetical performance]] | The limits of backtests and simulations |
+| [[privacy|Privacy policy]] | What happens to data about you |
+| [[storage|Browser storage]] | The settings this site keeps in your browser |
+| [[data-sources|Data sources]] | Where the market data comes from and its licences |
+| [[licences|Open-source licences]] | The software this site is built with |
+| [[trademarks|Trademarks]] | Names that belong to others |
+| [[accessibility|Accessibility]] | Using the site with assistive technology |
+| [[owner|Owner access]] | For the site owner: sign in on the public site |
+
+Version: terms {{terms_version}}, privacy policy {{privacy_version}}, last updated {{updated}}.

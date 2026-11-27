@@ -1,12 +1,17 @@
 /** Renders the lessons' Markdown subset as React elements (no HTML injection). */
-import { Fragment, type ReactNode } from "react";
+import { createContext, Fragment, useContext, type ReactNode } from "react";
 
 import { useAcademyNav } from "./guide";
 import { LESSON_BY_ID } from "./lessons";
 import { inline, mdBlocks } from "./parse";
 
+/** Where [[id]] links lead. Default: Academy lessons; the Legal tab points them at legal texts. */
+export interface LinkTarget { open: (id: string) => void; label: (id: string) => string | undefined }
+export const MarkdownLinks = createContext<LinkTarget | null>(null);
+
 function Inline({ text }: { text: string }) {
   const nav = useAcademyNav();
+  const links = useContext(MarkdownLinks);
   return (
     <>
       {inline(text).map((tok, i): ReactNode => {
@@ -15,6 +20,13 @@ function Inline({ text }: { text: string }) {
           case "i": return <em key={i}>{tok.v}</em>;
           case "code": return <code key={i}>{tok.v}</code>;
           case "link": {
+            if (links) {
+              return (
+                <button key={i} type="button" className="ac-link" onClick={() => links.open(tok.lesson)}>
+                  {tok.label ?? links.label(tok.lesson) ?? tok.lesson}
+                </button>
+              );
+            }
             const target = LESSON_BY_ID.get(tok.lesson);
             return (
               <button key={i} type="button" className="ac-link" onClick={() => nav.openLesson(tok.lesson)}>

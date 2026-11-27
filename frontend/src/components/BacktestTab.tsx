@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { LearnLink } from "../academy/LearnLink";
+import { HypotheticalNotice } from "../legal/Notices";
 import {
   ApiError,
   api,
@@ -206,6 +207,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
       {result && (
         <section className="results" id="bt-results">
           <h3>Results</h3>
+          <HypotheticalNotice />
           {result.warnings.length > 0 && (
             <ul className="warnings" id="bt-warnings">{result.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
           )}

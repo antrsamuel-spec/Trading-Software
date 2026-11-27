@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { LearnLink } from "../academy/LearnLink";
+import { HypotheticalNotice } from "../legal/Notices";
 import { ApiError, api, type DataSelection, type Meta, type PortfolioResponse, type RiskSettings, type StrategiesResponse } from "../api";
 import { money, percent, ratio, type Zone } from "../format";
 import { costFields, orderflowSelection, positioningSelection, standardCosts, type Costs, type Setup } from "../setup";
@@ -234,6 +235,7 @@ export function PortfolioTab({ meta, strategies, zone, legSeed }: Props) {
       {r && (
         <section id="pf-results" className="results">
           <h3 className="results-title">Results</h3>
+          <HypotheticalNotice />
           <ul id="pf-warnings" className="warnings">{r.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
           <div id="pf-metrics" className="metrics">
             <div><span>Net P&amp;L</span><b className={r.metrics.net_pnl >= 0 ? "up" : "down"}>{money(r.metrics.net_pnl)}</b></div>

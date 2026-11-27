@@ -54,6 +54,13 @@ CME's website timed out from here every time.
 - [ ] Labor Day 2026: did Globex trade Sunday evening to Monday noon? ([[F-011 Yahoo has no bars for the Labor Day 2026 session]])
 
 
+## Legal (before sharing the public address)
+
+- [ ] **Fill in `config/legal.toml`** (name, postal address, email, country) for the imprint and privacy policy ([[LG-35 Owner checklist]]).
+- [ ] **Note the owner access code** printed when the app starts and enter it once under Legal → Owner access on the public site; first check that page says "public visitor" ([[LG-32 Public visitors - owner-only data and read-only]]).
+- [ ] **Decide about Binance data for visitors** (owner-only by default) ([[LG-19 Binance data]]).
+- [ ] Read Deribit's terms clause 4.6 once; check Vercel's DPA covers your account ([[LG-20 Deribit data]], [[LG-15 Hosting chain - your PC, Tailscale, Vercel]]).
+
 ## Optional, costs money
 
 - [ ] **Databento API key**, for deep CME history and CME footprints. Then run `python scripts/databento_check.py` (free) and `--fetch` (cents).

@@ -154,6 +154,26 @@ export interface SourceInfo {
   back_adjusted: boolean;
 }
 
+export interface LegalInfo {
+  operator: { name: string; address: string; email: string; country: string; content_responsible: string };
+  governing_law: string;
+  commercial: boolean;
+  public_sources: string[];
+  versions: { terms: string; privacy: string; updated: string };
+  complete: boolean;
+  missing: string[];
+}
+
+export interface AccessInfo {
+  remote: boolean;
+  owner: boolean;
+  reason: string;
+  read_only: boolean;
+  public_sources: string[];
+  owner_only_sources: string[];
+  code_configured: boolean;
+}
+
 export interface Meta {
   symbols: SymbolInfo[];
   intervals: string[];
@@ -363,10 +383,20 @@ export function errorMessage(body: unknown, status: number): string {
   return `Request failed (HTTP ${status})`;
 }
 
+/** The owner access code (D-091), sent with every request when the owner signed in on the public site. */
+export const ACCESS_KEY = "access.code";
+export function accessCode(): string {
+  try { return localStorage.getItem(ACCESS_KEY) ?? ""; } catch { return ""; }
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   let response: Response;
+  const code = accessCode();
+  const withCode: RequestInit | undefined = code
+    ? { ...init, headers: { ...(init?.headers as Record<string, string> | undefined), "X-Access-Code": code } }
+    : init;
   try {
-    response = await fetch(url, init);
+    response = await fetch(url, withCode);
   } catch (error) {
     throw new ApiError(`Cannot reach the backend: ${(error as Error).message}`);
   }
@@ -501,6 +531,8 @@ const put = (body: unknown): RequestInit => ({ ...post(body), method: "PUT" });
 
 export const api = {
   meta: () => request<Meta>("/api/meta"),
+  legal: () => request<LegalInfo>("/api/legal"),
+  access: () => request<AccessInfo>("/api/access"),
   bars: (selection: DataSelection) =>
     request<BarsResponse>(
       `/api/bars?${new URLSearchParams({ ...stringify(selection), provisional: "true" })}`,
@@ -511,7 +543,7 @@ export const api = {
   backtest: (body: BacktestRequest) => request<BacktestResponse>("/api/backtest", post(body)),
   optimize: (body: OptimizeRequest) => request<OptimizeResponse>("/api/optimize", post(body)),
   builderCatalogue: () => request<import("./builder").Catalogue>("/api/builder/catalogue"),
-  builderList: () => request<{ strategies: { slug: string; name: string }[]; folder: string }>("/api/builder/strategies"),
+  builderList: () => request<{ strategies: { slug: string; name: string }[]; folder: string | null }>("/api/builder/strategies"),
   builderLoad: (slug: string) => request<BuilderSaved>(`/api/builder/strategies/${encodeURIComponent(slug)}`),
   builderSave: (definition: unknown, slug: string | null) =>
     request<BuilderSaved>("/api/builder/strategies", put({ definition, slug })),

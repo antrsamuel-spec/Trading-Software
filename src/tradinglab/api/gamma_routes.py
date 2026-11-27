@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Query, Request
 
+from ..legal import require_data
 from ..contracts import get_contract
 from ..data.errors import OptionsDataNotConfigured
 from ..freshness import assess
@@ -23,6 +24,7 @@ def build_gamma_router() -> APIRouter:
             raise OptionsDataNotConfigured(
                 f"Options data not configured for {spec.symbol}. Gamma levels need the full options chain with "
                 "open interest; no free source exists for CME options. BTC and ETH use Deribit's free data.")
+        require_data("deribit")  # Deribit data and anything derived from it: personal use only (D-091)
         snapshot = request.app.state.options_source.snapshot(spec.options_currency)
         chain = snapshot.chain[snapshot.chain["years"] <= max_days / 365.0]
         levels = gamma_levels(chain, snapshot.spot)

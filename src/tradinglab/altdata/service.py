@@ -21,6 +21,7 @@ from typing import Callable
 
 import pandas as pd
 
+from ..legal import require_data
 from ..contracts import ContractSpec
 from ..data.errors import DataLimitExceeded, InvalidRequest
 from ..data.schema import interval_delta
@@ -162,6 +163,8 @@ class AltDataService:
         unknown = set(sources) - set(loaders)
         if unknown:
             raise InvalidRequest(f"Unknown positioning source(s): {sorted(unknown)}")
+        for name in sources:  # licensed data stays with the owner on the public site (D-091)
+            require_data("deribit" if name == "dvol" else "binance")
         return {name: loaders[name]() for name in loaders if name in sources}, warnings
 
 

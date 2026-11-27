@@ -4,6 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter
 from pydantic import BaseModel
 
+from ..legal import hide_local_path
 from ..backtest.risk import SIZING_MODES, STOP_MODES, TARGET_MODES
 from ..builder import store
 from ..builder.indicators import CATALOGUE, SOURCES, choice_count
@@ -37,7 +38,7 @@ def build_builder_router() -> APIRouter:
 
     @router.get("/api/builder/strategies")
     def saved() -> dict:
-        return {"strategies": store.list_saved(), "folder": str(store.strategies_dir())}
+        return {"strategies": store.list_saved(), "folder": hide_local_path(store.strategies_dir())}  # F-061
 
     @router.get("/api/builder/strategies/{slug}")
     def load(slug: str) -> dict:

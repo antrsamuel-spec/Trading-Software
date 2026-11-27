@@ -79,6 +79,7 @@ EOF
 - `strategies/`: saved builder strategies (JSON); tests use TRADING_STRATEGIES_DIR
 - `src/tradinglab/backtest/robustness.py`: robustness tests; every random draw must take the request's seed
 - `src/tradinglab/options/`: gamma estimates (Deribit); every output must stay labelled ESTIMATE
+- `src/tradinglab/legal.py`, `config/legal.toml`, `frontend/src/legal/`: legal texts and public access (D-091). Every new data source must call `require_data(<source>)` where it is used, and its licence must be checked (Notes/Legal LG-18 to LG-21) before visitors may see it. Never add cookies, analytics, external fonts or third-party scripts without updating the privacy policy (LG-14). After editing a legal text run `node scripts/legal_texts.ts`; after changing dependencies run `python scripts/licenses.py`; `run.py test` checks both. Theme names and the logo must not use other companies' names or marks (F-062)
 - `frontend/src/academy/`: the Academy (D-090). Lessons are `lessons/*.lesson` (format at the top of `parse.ts`). After editing a lesson, a demo or a figure, run `node scripts/academy_notes.ts`; `run.py test` fails if `Notes/Academy/` is out of date. Tour targets are element ids: renaming an id breaks a tour (the frontend tests check them). Lessons must describe the app as it is: update the matching lesson when a tool changes
 - `frontend/`: React + TypeScript interface
 - `config/contracts.toml`: all contract specs; never hardcode them in Python

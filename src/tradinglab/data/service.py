@@ -11,6 +11,7 @@ from ..contracts import ContractSpec, ObservedRoll, get_contract
 from .adapters.base import BarAdapter
 from .cache import BarCache, CacheStats, utc_now
 from .continuous import RollRecord, back_adjust
+from ..legal import require_data
 from .errors import NoDataAvailable, UnknownSource
 from .rolls import front_month_segments
 from .resample import DERIVED, aggregate, split_complete
@@ -95,6 +96,7 @@ class MarketDataService:
         ]
 
     def _adapter(self, source: str, spec: ContractSpec) -> BarAdapter:
+        require_data(source)  # licensed data stays with the owner on the public site (D-091)
         try:
             adapter = self.adapters[source]
         except KeyError:

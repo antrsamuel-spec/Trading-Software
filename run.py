@@ -198,6 +198,9 @@ def run_tests(python: Path) -> int:
     code = code or subprocess.call([npm, "test"], cwd=work)
     print("== Academy notes match the lessons (D-090)")
     code = code or subprocess.call([shutil.which("node") or "node", str(ROOT / "scripts" / "academy_notes.ts"), "--check"], cwd=ROOT)
+    print("== Legal texts and licence list are up to date (D-091)")
+    code = code or subprocess.call([shutil.which("node") or "node", str(ROOT / "scripts" / "legal_texts.ts"), "--check"], cwd=ROOT)
+    code = code or subprocess.call([str(python), str(ROOT / "scripts" / "licenses.py"), "--check"], cwd=ROOT)
     return code
 
 

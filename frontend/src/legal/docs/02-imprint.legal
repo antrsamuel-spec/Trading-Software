@@ -1,0 +1,28 @@
+---
+id: imprint
+title: Imprint
+summary: Who runs this site and how to reach them.
+---
+
+## Provider
+
+- **Name:** {{name}}
+- **Address:** {{address}}
+- **Country:** {{country}}
+- **Email:** {{email}}
+
+## Responsible for the content
+
+{{content_responsible}} (address as above).
+
+## About this site
+
+A private, non-commercial website for research and education. No goods or services are sold. Nothing on this site is investment advice ([[risk|Risk and no advice]]).
+
+## Disputes
+
+The provider is not obliged and not willing to take part in dispute resolution proceedings before a consumer arbitration board.
+
+## Liability for links
+
+The site links to other websites (for example data providers). Their content is the responsibility of their operators. When links were set, no illegal content was apparent; if you notice a problem, please write to the email above and the link will be removed.

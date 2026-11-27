@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { DataCredit } from "../legal/Notices";
 import { ApiError, api, type GammaResponse } from "../api";
 import type { Zone } from "../format";
 import { FreshnessBadge } from "./FreshnessBadge";
@@ -120,6 +121,7 @@ export function GammaPanel({ symbol, zone, visible, onData }: Props) {
           <ul id="gamma-assumptions" className="muted small">
             {data.assumptions.map((a) => <li key={a}>{a}</li>)}
           </ul>
+          <DataCredit source="deribit" id="gamma-credit" />
         </>
       )}
     </section>

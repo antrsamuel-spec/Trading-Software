@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { LearnLink } from "../academy/LearnLink";
+import { HypotheticalNotice } from "../legal/Notices";
 import { ApiError, api, type DataSelection, type Meta, type SignalResponse } from "../api";
 import { comboOptions, indicatorOperand, signalToDefinition, type Catalogue, type Definition, type Operand } from "../builder";
 import { formatIso, percent, ratio, type Zone } from "../format";
@@ -139,6 +140,7 @@ export function ResearchTab({ meta, zone, onUseInBuilder }: Props) {
       {r && h && level && (
         <section id="rs-results" className="results">
           <h3 className="results-title">Results: {r.feature_label} on {r.symbol} {r.interval}</h3>
+          <HypotheticalNotice />
           <div id="rs-verdict" className={level.className}>
             <b>{level.label}</b> (best horizon {r.best_horizon} bars). {r.summary.text} {r.summary.direction && <>In-sample, {r.summary.direction}.</>}
           </div>
