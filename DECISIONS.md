@@ -92,6 +92,10 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-086 24-hour live footprints, loaded in the background\|D-086]] | 24-hour live footprints, loaded in the background | Owner request | Active |
 | [[D-087 Layout templates and colour customisation\|D-087]] | Layout templates and colour customisation | Owner request | Active |
 | [[D-088 The app is called Trading Research\|D-088]] | The app is called Trading Research | Owner request | Active |
-| [[D-089 Vercel hosts the interface, the engine stays on the PC\|D-089]] | Vercel hosts the interface, the engine stays on the PC | Owner request | Active |
+| [[D-089 Vercel hosts the interface, the engine stays on the PC\|D-089]] | Vercel hosts the interface, the engine stays on the PC | Owner request | Engine part superseded by D-092 |
 | [[D-090 The Academy - lessons in the app and in the vault\|D-090]] | The Academy: lessons in the app and in the vault | Owner request | Active |
 | [[D-091 Legal framework and public access\|D-091]] | Legal framework and public access | Owner request | Active |
+| [[D-092 The engine runs in the visitor's browser\|D-092]] | The engine runs in the visitor's browser (Pyodide) | Owner request; site works without the PC | Active |
+| [[D-093 Crypto only, markets from Binance's list\|D-093]] | Crypto only, every Binance perpetual | Only CORS-enabled, personal-use sources work in a browser | Active |
+| [[D-094 Direct connections, consent first, new legal model\|D-094]] | Direct connections after consent; legal texts 2.0 | Operator handles no data; visitors are told first | Active |
+| [[D-095 Ticker search instead of a drop-down\|D-095]] | Ticker search with related coins | Owner request; 520 markets | Active |

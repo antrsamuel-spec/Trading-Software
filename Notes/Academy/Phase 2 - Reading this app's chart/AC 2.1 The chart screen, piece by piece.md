@@ -35,7 +35,7 @@ Up: [[Academy Index]] · Previous: [[AC 1.6 Volume|Volume]] · Next: [[AC 2.2 Fr
 The Chart tab is where you look at a market. Everything is set in the toolbar along the top, from left to right:
 
 1. **Chart**: candles, or footprint candles (lesson [[AC 3.6 Using the footprint tool|Using the footprint tool]]).
-2. **Symbol**: the market (ES, NQ, YM, RTY, BTC, ETH).
+2. **Symbol**: the market. Type a ticker or name; the box suggests matches and related coins (more than 500 perpetuals).
 3. **Timeframe buttons**: 1m to 1D, the time each candle covers (lesson [[AC 1.4 Timeframes|Timeframes]]).
 4. **Range**: how many days of history to load.
 5. **Source**: where the prices come from.
@@ -47,7 +47,7 @@ Each of these is shown in the app in the tour below. Use the **Next** button on 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
-> **Symbol.** Choose the market here. Changing it keeps the timeframe and picks a data source that exists for that market.
+> **Symbol.** Type a ticker ("sol"), a name ("solana") or a category ("ai"). Matches come first, related coins from the same categories below them; ↑ ↓ and Enter pick one. With an empty box it lists the most followed coins and category chips.
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
@@ -62,7 +62,7 @@ Each of these is shown in the app in the tour below. Use the **Next** button on 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
-> **Source.** Where the prices come from. For ES, NQ, YM and RTY, Yahoo is free; Databento is paid and not set up. For BTC and ETH, Binance's free data is used.
+> **Source.** Where the prices come from: Binance's perpetual futures, downloaded by your browser.
 
 ## Step 2: Moving around the chart
 
@@ -83,7 +83,7 @@ The chart refreshes on its own every minute and keeps your view while it does.
 Under the chart, the footer explains what you are looking at:
 
 - the **legend**: plain background for regular hours, a faint tint for overnight, faded candles for provisional bars;
-- the **continuity** line: whether the price line is adjusted for contract rolls (lesson [[AC 2.3 Contract rolls and continuous charts|Contract rolls and continuous charts]]);
+- the **continuity** line: for perpetuals, a single continuous contract (lesson [[AC 2.3 Perpetuals versus expiring futures|Perpetuals versus expiring futures]]);
 - the **data check**: how many of the expected bars are present, and the longest gap (lesson [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]]);
 - the **cache** line: how many days came from your computer's saved copy and how many downloads were needed.
 
@@ -99,21 +99,21 @@ Under the chart, the footer explains what you are looking at:
 
 ## Step 4: The time zone
 
-The menu at the very top right sets the time zone for every time shown in the app: Chicago (the exchange's own time), New York, UTC or your browser's local time. Prices and results are stored in UTC and never change when you switch; only the labels do.
+The menu at the very top right sets the time zone for every time shown in the app: Chicago, New York, UTC (the crypto day's own time) or your browser's local time. Prices and results are stored in UTC and never change when you switch; only the labels do.
 
 > [!tip] Tip
 > Every lesson in the Academy has a small cap button next to the matching tool, like the one next to the Chart menu. Click it any time to come back to the explanation.
 
 ## Check yourself
 
-**1. You want two years of history. Which timeframe can give you that from the free source?**
+**1. You want two years of history. Which timeframe offers that?**
 
 - A. 1m
 - B. 5m
 - C. 1h
 
 > [!success]- Answer
-> **C. 1h** Yahoo keeps hourly bars for about two years, but 1-minute bars for about 30 days and 5-minute bars for about 60.
+> **C. 1h** The Range menu offers up to about two years of hourly bars, but only 29 days of 1-minute bars, because your browser downloads every bar.
 
 **2. What happens to stored prices when you switch the time zone to New York?**
 

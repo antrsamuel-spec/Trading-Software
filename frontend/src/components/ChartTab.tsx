@@ -6,7 +6,7 @@ import { LearnLink } from "../academy/LearnLink";
 import { DataCredit } from "../legal/Notices";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
 import { formatIso, type Zone } from "../format";
-import { DataSelector, normalizeDays, sourceFor } from "./DataSelector";
+import { DataSelector, defaultSymbol, normalizeDays, sourceFor } from "./DataSelector";
 import { FootprintPanel } from "./FootprintPanel";
 import { GammaPanel, gammaLines } from "./GammaPanel";
 import { FreshnessBadge } from "./FreshnessBadge";
@@ -28,11 +28,11 @@ interface Props {
   initialSymbol?: string;
 }
 
-export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, initialSymbol = "ES" }: Props) {
+export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, initialSymbol }: Props) {
   // "footprint" swaps the candle chart for footprint candles in the same style.
   const [chartType, setChartType] = useState<"candles" | "footprint">("candles");
   const [selection, setSelection] = useState<DataSelection>({
-    symbol: initialSymbol,
+    symbol: initialSymbol ?? defaultSymbol(meta),
     interval: "5m",
     source: meta.default_source,
     days: meta.default_lookback_days["5m"] ?? 20,
@@ -47,6 +47,9 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
   const [gamma, setGamma] = useState<GammaResponse | null>(null);
   const requestId = useRef(0);
   const signature = useRef<string | null>(null);
+  // Bars of another market or timeframe are never shown under the current selection's name, not even
+  // while the new ones load (F-066): a slow load used to leave BTC's prices under "ETH 5m".
+  const shown = payload && payload.symbol === selection.symbol && payload.interval === selection.interval ? payload : null;
 
   const load = useCallback(
     async (refresh: boolean) => {
@@ -92,7 +95,7 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
   // Re-ask the server how old the data on screen is, without refetching it.
   useEffect(() => {
     const timer = window.setInterval(async () => {
-      const asOf = payload?.freshness.data_as_of;
+      const asOf = shown?.freshness.data_as_of;
       if (!asOf) return;
       try {
         setFreshness(await api.freshness(selection.symbol, asOf));
@@ -102,7 +105,7 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
       }
     }, FRESHNESS_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [payload, selection.symbol]);
+  }, [shown, selection.symbol]);
 
   const levels = useMemo(
     () => (showGamma && gamma && gamma.symbol === selection.symbol ? gammaLines(gamma) : []),
@@ -134,7 +137,7 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
   }, [demo, demoResult, onDemo]);
 
   const stale = freshness?.status === "stale";
-  const quality = payload?.quality;
+  const quality = shown?.quality;
 
   return (
     <div className="chart-tab">
@@ -162,7 +165,7 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
           </label>
         )}
         {chartType === "candles" && showGamma && <LearnLink lesson="gamma" />}
-        {chartType === "candles" && <FreshnessBadge freshness={freshness} unreachable={unreachable} zone={zone} />}
+        {chartType === "candles" && <FreshnessBadge freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone} />}
         {chartType === "candles" && <LearnLink lesson="freshness" />}
       </div>
       {chartType === "footprint" && (
@@ -176,7 +179,7 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
         </div>
       )}
       <PriceChart
-        payload={payload}
+        payload={shown}
         symbol={meta.symbols.find((s) => s.symbol === selection.symbol)}
         zone={zone}
         keepView={keepView}
@@ -186,10 +189,12 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
       />
       {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
       <div className="footer">
-        <span className="legend"><i className="swatch rth" />RTH 08:30–15:00 CT</span>
-        <span className="legend"><i className="swatch eth" />Overnight (ETH)</span>
+        {!meta.symbols.find((x) => x.symbol === selection.symbol)?.always_open && (<>
+          <span className="legend"><i className="swatch rth" />RTH 08:30–15:00 CT</span>
+          <span className="legend"><i className="swatch eth" />Overnight (ETH)</span>
+        </>)}
         <span className="legend"><i className="swatch provisional" />Provisional bar (from completed 5m bars)</span>
-        <span id="continuity">{payload?.continuity ?? ""}</span>
+        <span id="continuity">{shown?.continuity ?? ""}</span>
         <span id="quality-info" className="muted">
           {quality &&
             `Data check: ${quality.present_pct}% of expected bars present (${quality.missing} missing` +
@@ -199,10 +204,10 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
               ")" +
               (quality.calendar_covers_range ? "" : "; holidays before 2026 count as gaps")}
         </span>
-        {payload && <DataCredit source={payload.source} id="data-credit" />}
+        {shown && <DataCredit source={shown.source} id="data-credit" />}
         <span id="cache-info" className="muted">
-          {payload &&
-            `Cache: ${payload.cache.days_from_cache}/${payload.cache.days_total} days local, ${payload.cache.provider_calls} provider call(s)`}
+          {shown &&
+            `Cache: ${shown.cache.days_from_cache}/${shown.cache.days_total} days local, ${shown.cache.provider_calls} provider call(s)`}
         </span>
       </div>
       </>)}

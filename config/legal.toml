@@ -20,6 +20,8 @@ governing_law = ""
 commercial = false
 
 [public_access]
+# Server mode only (python run.py with public access). The website on Vercel runs the engine in each
+# visitor's browser (D-092, D-094): visitors load crypto data themselves, so this section does not apply there.
 # Data sources public visitors may see. Yahoo, Deribit and Databento are licensed for the owner's
 # personal use and are never public. "binance" may be added for a strictly non-commercial,
 # educational site, which then shows the CC BY-NC-SA 4.0 attribution (Notes/Legal/LG-19).
@@ -31,6 +33,6 @@ rate_limit_per_5_minutes = 300
 
 [versions]
 # Raise a version when you change that text; the first-visit notice reappears when "terms" changes.
-terms = "1.0"
-privacy = "1.0"
-updated = "2026-11-27"
+terms = "2.0"
+privacy = "2.0"
+updated = "2026-11-30"

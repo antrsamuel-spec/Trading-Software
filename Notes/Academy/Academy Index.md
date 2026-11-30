@@ -28,7 +28,7 @@ What you are trading, how prices move and how to read a candle. Everything else 
 | 1.2 | [[AC 1.2 Ticks, points and what a move is worth\|Ticks, points and what a move is worth]] | General | 6 |
 | 1.3 | [[AC 1.3 Reading a candlestick\|Reading a candlestick]] | General | 7 |
 | 1.4 | [[AC 1.4 Timeframes\|Timeframes]] | General | 6 |
-| 1.5 | [[AC 1.5 Trading hours and sessions\|Trading hours and sessions]] | General | 6 |
+| 1.5 | [[AC 1.5 Trading hours and the crypto day\|Trading hours and the crypto day]] | General | 6 |
 | 1.6 | [[AC 1.6 Volume\|Volume]] | General | 5 |
 
 ### Phase 2 · Reading this app's chart
@@ -39,7 +39,7 @@ Freshness, provisional bars, contract rolls and data checks. The chart tells you
 |---|---|---|---|
 | 2.1 | [[AC 2.1 The chart screen, piece by piece\|The chart screen, piece by piece]] | This app | 6 |
 | 2.2 | [[AC 2.2 Fresh, stale and provisional data\|Fresh, stale and provisional data]] | This app | 6 |
-| 2.3 | [[AC 2.3 Contract rolls and continuous charts\|Contract rolls and continuous charts]] | This app | 7 |
+| 2.3 | [[AC 2.3 Perpetuals versus expiring futures\|Perpetuals versus expiring futures]] | General | 6 |
 | 2.4 | [[AC 2.4 Where the data comes from and how it is checked\|Where the data comes from and how it is checked]] | This app | 6 |
 
 ### Phase 3 · Order flow

@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-2-freshness.lesson
 
 > **In plain words:** The freshness badge tells you how far behind the market the chart is. Provisional bars keep long timeframes current without pretending.
 
-Up: [[Academy Index]] · Previous: [[AC 2.1 The chart screen, piece by piece|The chart screen, piece by piece]] · Next: [[AC 2.3 Contract rolls and continuous charts|Contract rolls and continuous charts]]
+Up: [[Academy Index]] · Previous: [[AC 2.1 The chart screen, piece by piece|The chart screen, piece by piece]] · Next: [[AC 2.3 Perpetuals versus expiring futures|Perpetuals versus expiring futures]]
 
 | | |
 |---|---|
@@ -50,7 +50,7 @@ When the data is stale, a banner across the chart says so as well.
 
 ## Step 2: Behind the market, not behind the clock
 
-On a Sunday morning, Friday's closing price is the newest ES price that exists, because the market is closed. It would be wrong to call it "two days old". So staleness is measured from **the last moment the market was open**, not from the current time:
+Crypto never closes, so for crypto "behind the market" simply means behind the clock. The rule is written for any market, though, including ones that close: there, staleness is measured from **the last moment the market was open**:
 
 - **Market open**: staleness = now minus the time of the newest bar.
 - **Market closed**: staleness = the market's last open moment minus the time of the newest bar.
@@ -59,10 +59,10 @@ Holidays and the daily break are handled the same way, using the trading calenda
 
 > [!info] What the badge does when something breaks
 > - **UNKNOWN** (red): the page cannot reach the app's own server, so it cannot know how old the data is. It says so rather than quietly keeping old prices on screen.
-> - **NO DATA**: nothing could be loaded for this selection; the banner gives the reason (for example, Yahoo returned nothing for a holiday).
-> - The badge re-checks every 30 seconds without re-downloading, and the chart reloads every minute. If the newest price stops changing (for instance, Yahoo stops updating), the staleness keeps growing until the badge turns red.
+> - **NO DATA**: nothing could be loaded for this selection; the banner gives the reason (for example, Binance could not be reached).
+> - The badge re-checks every 30 seconds without re-downloading, and the chart reloads every minute. If the newest price stops changing (for instance, the connection to Binance drops), the staleness keeps growing until the badge turns red.
 >
-> Yahoo's free data typically arrives a few minutes late and its newest bar keeps changing for a while, so the app ignores a bar until it has settled. Freshness of a few minutes is therefore normal for ES; for BTC and ETH from Binance it is usually under a minute.
+> Binance publishes each bar as soon as it closes, so freshness for crypto is usually under a minute or two.
 
 ## Step 3: Provisional bars
 
@@ -75,11 +75,11 @@ So the app draws the hour still in progress as a **provisional** bar:
 - it becomes a normal candle once the hour is over.
 
 > [!example] On the chart: The provisional bar
-> **In the app:** this step's *Show on the chart* button opens **ES** on **1-hour candles** and marks the bar still forming (faded), if there is one, and when it will be complete. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **1-hour candles** and marks the bar still forming (faded), if there is one, and when it will be complete. A card beside the chart reads out the actual numbers.
 >
 > If the current hour is in progress (during trading hours), the faded candle at the right edge is provisional. The card says when it will be complete. If the market is closed, it explains why there is none.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 1h.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 1h.
 
 > [!warning] Careful
 > Provisional bars are for looking only. A backtest never uses them, because their close is not known yet. Using a bar that has not finished is one of the classic ways a backtest cheats (lesson [[AC 5.1 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
@@ -90,14 +90,14 @@ The footprint panel shows its own freshness badge (next to the Load button), bec
 
 ## Check yourself
 
-**1. It is Sunday 10:00. The newest ES bar is Friday's 15:55 bar. What does the badge show?**
+**1. It is Sunday 10:00 UTC. The newest Bitcoin bar is from 07:00 UTC. What does the badge show?**
 
-- A. FRESH, because the market has been closed since Friday 16:00 and nothing newer exists
-- B. STALE, because the data is two days old
+- A. FRESH, because it is the weekend
+- B. STALE, because crypto trades all weekend and three hours is far over the 60-minute limit
 - C. UNKNOWN
 
 > [!success]- Answer
-> **A. FRESH, because the market has been closed since Friday 16:00 and nothing newer exists** Staleness is measured from the last moment the market was open. Friday's last bar is a few minutes before that moment, so it is fresh.
+> **B. STALE, because crypto trades all weekend and three hours is far over the 60-minute limit** Crypto never closes, so staleness is measured against the clock: the data is three hours behind the market.
 
 **2. What is a provisional bar built from?**
 
@@ -119,4 +119,4 @@ The footprint panel shows its own freshness badge (next to the Load button), bec
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.1 The chart screen, piece by piece|The chart screen, piece by piece]] · Next: [[AC 2.3 Contract rolls and continuous charts|Contract rolls and continuous charts]]
+Up: [[Academy Index]] · Previous: [[AC 2.1 The chart screen, piece by piece|The chart screen, piece by piece]] · Next: [[AC 2.3 Perpetuals versus expiring futures|Perpetuals versus expiring futures]]

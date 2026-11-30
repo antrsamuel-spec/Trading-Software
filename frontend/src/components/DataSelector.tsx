@@ -1,4 +1,5 @@
 import type { DataSelection, Meta } from "../api";
+import { TickerSearch } from "./TickerSearch";
 import { ORDERFLOW_DAYS } from "../setup";
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -15,6 +16,11 @@ export function intervalLabel(interval: string): string {
 
 export function sourceLabel(name: string): string {
   return SOURCE_LABELS[name] ?? name;
+}
+
+/** The market a tab starts on: BTC when available (crypto-only version, D-093), else the first one listed. */
+export function defaultSymbol(meta: Meta): string {
+  return meta.symbols.some((s) => s.symbol === "BTC") ? "BTC" : meta.symbols[0]?.symbol ?? "BTC";
 }
 
 /** Keep the lookback valid for the interval (Yahoo limits differ per interval). */
@@ -37,8 +43,8 @@ interface Props {
   idPrefix: string;
   timeframeButtons?: boolean;
   symbolAndIntervalOnly?: boolean; // footprint mode has its own window controls
-  orderflow?: boolean;              // order-flow strategies: BTC/ETH, whole past days
-  positioning?: boolean;            // positioning data: BTC/ETH (Phase 9)
+  orderflow?: boolean;              // order-flow strategies: coins with trade files, whole past days
+  positioning?: boolean;            // positioning data: coins with Binance positioning data (Phase 9)
   exclude?: string[];               // intervals not offered here (footprints: no 1d)
 }
 
@@ -55,19 +61,8 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
     <>
       <label>
         Symbol
-        <select
-          id={id("symbol")}
-          value={value.symbol}
-          onChange={(e) =>
-            onChange({ ...value, symbol: e.target.value, source: sourceFor(meta, e.target.value, value.source) })
-          }
-        >
-          {symbols.map((s) => (
-            <option key={s.symbol} value={s.symbol}>
-              {s.symbol} · {s.name}
-            </option>
-          ))}
-        </select>
+        <TickerSearch id={id("symbol")} symbols={symbols} value={value.symbol}
+          onChange={(symbol) => onChange({ ...value, symbol, source: sourceFor(meta, symbol, value.source) })} />
       </label>
       {timeframeButtons ? (
         <div className="timeframes" id={id("timeframes")} role="group" aria-label="Timeframe">

@@ -64,7 +64,7 @@ Changing the row size changes everything that depends on rows: the POC, which ro
 # Quiz
 
 ? A footprint row reads 8 × 31. What happened at that price?
-- 8 contracts were bought and 31 sold
+- 8 coins were bought and 31 sold
 * Aggressive sellers sold 8 and aggressive buyers bought 31
 - The bid was 8 and the ask was 31
 > The format is bid × ask: volume sold into the bid by aggressive sellers × volume bought at the ask by aggressive buyers.

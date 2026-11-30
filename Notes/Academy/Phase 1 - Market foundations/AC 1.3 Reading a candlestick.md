@@ -54,11 +54,11 @@ The colour tells you the direction within that period only:
 The colour says nothing about the previous candle. A green candle can still close below the previous candle's close if it opened even lower. Always read a candle in its context.
 
 > [!example] On the chart: One candle, labelled
-> **In the app:** this step's *Show on the chart* button opens **ES** on **5-minute candles** and marks a recent candle with a clear body, highlighted, with its open, high, low and close marked and explained. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **5-minute candles** and marks a recent candle with a clear body, highlighted, with its open, high, low and close marked and explained. A card beside the chart reads out the actual numbers.
 >
 > One recent candle with a clear body is highlighted. The labels mark its open, high, low and close; the card reads the numbers out.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 5m.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 5m.
 
 > [!tip] Tip
 > Hover over any candle on the Chart tab: the readout at the top left shows its exact O, H, L, C and volume, in the time zone you chose at the top right.
@@ -73,11 +73,11 @@ A candle is a tiny summary of a fight between buyers and sellers:
 - A **tiny body with wicks on both sides** (a "doji") means neither side won: the period ended near where it began.
 
 > [!example] On the chart: Long wicks
-> **In the app:** this step's *Show on the chart* button opens **ES** on **5-minute candles** and marks the candles with the longest upper wick and the longest lower wick, where the price was pushed back. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **5-minute candles** and marks the candles with the longest upper wick and the longest lower wick, where the price was pushed back. A card beside the chart reads out the actual numbers.
 >
 > The longest upper and lower wicks among recent candles are marked: the places where the price was pushed far and then came back.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 5m.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 5m.
 
 > [!info] What a candle cannot tell you
 > Four numbers lose a lot of information. A candle cannot show:

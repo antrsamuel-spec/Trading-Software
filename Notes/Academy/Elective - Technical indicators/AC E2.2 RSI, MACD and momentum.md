@@ -51,11 +51,11 @@ The **relative strength index** compares the size of recent gains with recent lo
 The standard period is 14 bars. Short periods (2 to 5) make RSI swing to extremes often, which is used by short-term mean-reversion ideas such as the builder's example RSI pullback (RSI(2) below 10).
 
 > [!example] On the chart: RSI extremes
-> **In the app:** this step's *Show on the chart* button opens **ES** on **1-hour candles** and marks the start of every stretch where the 14-bar RSI fell below 30 or rose above 70, and the current RSI. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **1-hour candles** and marks the start of every stretch where the 14-bar RSI fell below 30 or rose above 70, and the current RSI. A card beside the chart reads out the actual numbers.
 >
 > The start of every stretch with RSI(14) below 30 (green) or above 70 (red), and the current value.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 1h.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 1h.
 
 > [!warning] Careful
 > "Overbought" does not mean "about to fall". In a strong uptrend RSI can stay above 70 for a long time while the price keeps rising. The labels describe the past, not the future.

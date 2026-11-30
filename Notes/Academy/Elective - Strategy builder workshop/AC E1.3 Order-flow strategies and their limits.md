@@ -32,7 +32,7 @@ Up: [[Academy Index]] · Previous: [[AC E1.2 Three recipes, step by step|Three r
 
 ## Step 1: Strategies that see who was pushing
 
-Most strategies only see prices. In this app, strategies can also see **order flow** for BTC and ETH: in every bar, how much was bought by aggressive buyers and sold by aggressive sellers, the delta, and the stacked imbalances (Phase 3).
+Most strategies only see prices. In this app, strategies can also see **order flow** for every coin: in every bar, how much was bought by aggressive buyers and sold by aggressive sellers, the delta, and the stacked imbalances (Phase 3).
 
 The Backtest tab includes three examples, all clearly marked as examples:
 
@@ -107,7 +107,7 @@ Gamma levels (lesson [[AC E7.1 Options gamma levels (estimates)|Options gamma le
 
 - A. The calculation is too slow
 - B. There is no free history of options open interest, so past levels would use today's data
-- C. Gamma only exists for ES
+- C. Gamma only exists for small coins
 
 > [!success]- Answer
 > **B. There is no free history of options open interest, so past levels would use today's data** Without historical snapshots, any test would use information from the future. The hourly recorder is building that history.

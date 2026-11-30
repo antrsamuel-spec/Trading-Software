@@ -35,7 +35,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.1 Does this signal predict anything|D
 
 ## Step 1: Data few people use well
 
-Prices tell you what happened. **Positioning data** tells you how other traders are positioned: who is crowded on which side, and how much money is involved. For Bitcoin and Ether, a lot of this is published free by Binance and Deribit, going back to 2020–2021. The app collects it, stores it, and makes it available in the builder and the signal lab under **Positioning (crypto)**.
+Prices tell you what happened. **Positioning data** tells you how other traders are positioned: who is crowded on which side, and how much money is involved. For every Binance perpetual, funding, open interest and long/short ratios are published free (for the major coins back to 2020); Deribit's DVOL covers Bitcoin and Ether. The app collects it, stores it, and makes it available in the builder and the signal lab under **Positioning (crypto)**.
 
 ## Step 2: Funding rate
 

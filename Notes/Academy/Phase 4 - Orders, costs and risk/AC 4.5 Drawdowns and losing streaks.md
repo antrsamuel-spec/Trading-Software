@@ -41,11 +41,11 @@ The **maximum drawdown** is the deepest such fall over the whole test. It tells 
 *Figure: The red area is the drawdown: how far below its best level the account was at each moment.*
 
 > [!example] On the chart: The deepest drop
-> **In the app:** this step's *Show on the chart* button opens **ES** on **1-hour candles** and marks the largest fall from a peak to a later low in the visible data, with its size in points and percent. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **1-hour candles** and marks the largest fall from a peak to a later low in the visible data, with its size in points and percent. A card beside the chart reads out the actual numbers.
 >
 > The same measurement on the price itself: the largest fall from a peak to a later low in the data on screen, in points and percent.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 1h.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 1h.
 
 ## Step 2: Losses are harder to recover than they look
 

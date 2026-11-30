@@ -39,3 +39,7 @@ Nothing. Keep Windows and the app updated, and stop Funnel when you do not need 
 ## Sources
 
 - OWASP Secure Headers Project: https://owasp.org/www-project-secure-headers/
+
+## Update 2026-11-30 (D-094)
+
+CSP updated for the browser engine: `script-src 'self' 'wasm-unsafe-eval'`, `worker-src 'self'`, `connect-src` limited to the site, Binance and Deribit. Rate limits apply only to the local server; the website has no server to limit.

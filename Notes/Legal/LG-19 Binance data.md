@@ -43,3 +43,7 @@ Decide whether public visitors may see Binance data. If yes: keep the site free 
 - Binance Vision Dataset Terms: https://data.binance.vision/Binance_Vision-Terms_of_Use.pdf
 - Binance FAQ on historical market data: https://www.binance.com/en-BH/support/faq/how-to-download-historical-market-data-on-binance-5810ae42176b4770b880ce1f14932262
 - CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+## Update 2026-11-30 (D-094)
+
+Each visitor's browser now downloads Binance data itself, for that visitor's own non-commercial use (D-094). The site shows the CC BY-NC-SA 4.0 attribution under charts and in Data sources, and must stay free and non-commercial. The full list of about 520 perpetuals comes from Binance's public `exchangeInfo` (D-093).

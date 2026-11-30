@@ -44,9 +44,9 @@ describe("academy lessons", () => {
           const info = DEMO_INFO[stop.demo];
           expect(info, `${l.id}: demo ${stop.demo}`).toBeDefined();
           expect(info!.chart, `${l.id}: ${stop.demo} chart type`).toBe(stop.type);
-          expect(["ES", "NQ", "YM", "RTY", "BTC", "ETH"]).toContain(stop.symbol);
+          // Crypto-only version (D-093): demonstrations use the two coins every visitor can load quickly.
+          expect(["BTC", "ETH"], `${l.id}: ${stop.symbol}`).toContain(stop.symbol);
           if (stop.type === "footprint") {
-            expect(["BTC", "ETH"], `${l.id}: footprints need trade data`).toContain(stop.symbol);
             expect(stop.interval).not.toBe("1d");
           }
         } else {
@@ -120,7 +120,7 @@ describe("lesson format", () => {
 const ES: SymbolInfo = {
   symbol: "ES", name: "E-mini S&P 500", exchange: "CME", tick_size: 0.25, tick_value: 12.5, point_value: 50, sources: ["yfinance"],
   default_source: "yfinance", quantity_step: 1, commission_model: "per_contract", commission_rate_per_side: 0, has_trade_data: false,
-  footprint_row_size: null, always_open: false,
+  footprint_row_size: null, always_open: false, tags: [],
 };
 const BTC: SymbolInfo = { ...ES, symbol: "BTC", name: "Bitcoin", tick_size: 0.1, tick_value: 0.1, point_value: 1, quantity_step: 0.001,
   commission_model: "percent", commission_rate_per_side: 0.0005, has_trade_data: true, footprint_row_size: 10, always_open: true };
@@ -191,10 +191,16 @@ describe("chart demonstrations", () => {
     expect(small.notes[1]).toContain("skip");
   });
 
-  it("crypto has no sessions: the session demos say so instead of drawing nonsense", () => {
+  it("crypto has no sessions: the day demos use the UTC day instead (D-093)", () => {
     const crypto = bars.map((b) => ({ ...b, session: "continuous" as const }));
-    expect(CANDLE_DEMOS.sessions!({ bars: crypto, symbol: BTC, interval: "15m", zone: "UTC" }).ok).toBe(false);
-    expect(CANDLE_DEMOS["opening-range"]!({ bars: crypto, symbol: BTC, interval: "15m", zone: "UTC" }).ok).toBe(false);
+    const day = CANDLE_DEMOS.sessions!({ bars: crypto, symbol: BTC, interval: "15m", zone: "UTC" });
+    expect(day.ok).toBe(true);
+    expect(day.notes[0]).toContain("UTC day");
+    const band = day.annotations.bands[0]!;
+    expect(new Date(band.from * 1000).getUTCHours()).toBe(0);              // the day starts at 00:00 UTC
+    const or = CANDLE_DEMOS["opening-range"]!({ bars: crypto, symbol: BTC, interval: "15m", zone: "UTC" });
+    expect(or.ok).toBe(true);
+    expect(new Date(or.annotations.bands[0]!.from * 1000).getUTCHours()).toBe(0);
   });
 
   it("rolls are found from the roll records", () => {

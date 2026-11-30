@@ -29,7 +29,7 @@ The **relative strength index** compares the size of recent gains with recent lo
 
 The standard period is 14 bars. Short periods (2 to 5) make RSI swing to extremes often, which is used by short-term mean-reversion ideas such as the builder's example RSI pullback (RSI(2) below 10).
 
-:::chart ES 1h rsi-extremes
+:::chart BTC 1h rsi-extremes
 The start of every stretch with RSI(14) below 30 (green) or above 70 (red), and the current value.
 :::
 

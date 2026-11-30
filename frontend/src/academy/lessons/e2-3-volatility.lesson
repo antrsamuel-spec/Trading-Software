@@ -11,7 +11,7 @@ summary: Volatility is how much the market moves. ATR measures it in points; Bol
 
 # Volatility: how much the market moves
 
-**Volatility** describes the size of price moves, regardless of direction. A calm week might see ES move 15 points a day; a turbulent week, 80. Almost everything in trading scales with volatility: sensible stop distances, expected profits, position sizes and the costs as a share of a move.
+**Volatility** describes the size of price moves, regardless of direction. A calm week might see Bitcoin move 1.5% a day; a turbulent week, 6%. Almost everything in trading scales with volatility: sensible stop distances, expected profits, position sizes and the costs as a share of a move.
 
 Volatility also **clusters**: calm periods tend to follow calm periods, and wild periods follow wild ones. That makes recent volatility a useful guide to near-term volatility, which is not true of direction.
 
@@ -27,14 +27,14 @@ So a gap between bars is included. The **ATR** is the average true range over th
 
 There are two common ways to average it, and the app uses both, so it is worth knowing: the builder's **ATR - average true range** indicator uses Wilder's smoothing (each new bar counts 1/N, older bars fade gradually); the ATR stops in the Backtest risk step and in the breakout example use a **simple** average of the last N true ranges. The two give similar but not identical values.
 
-:::chart ES 1h atr
-Lines one ATR above and below the latest close, with the 14-bar ATR in points and dollars per contract.
+:::chart BTC 1h atr
+Lines one ATR above and below the latest close, with the 14-bar ATR in points and dollars per coin.
 :::
 
 Uses of ATR in this app:
 
 - **Stops in ATR**: a stop 2 × ATR away adapts automatically to the market (lesson [[stops-targets]]).
-- **Sizing**: with risk % sizing, a wider ATR stop means fewer contracts, so the money at risk stays the same (lesson [[sizing]]).
+- **Sizing**: with risk % sizing, a wider ATR stop means a smaller position, so the money at risk stays the same (lesson [[sizing]]).
 - **Filters**: "ATR as % of price is above X" restricts a strategy to active markets. The builder's **NATR** is ATR as a percentage of price, which compares across markets.
 
 # Bollinger Bands
@@ -50,7 +50,7 @@ When volatility rises, the bands widen; when the market calms, they narrow.
 Narrow bands: a quiet market. Wide bands: a volatile one.
 :::
 
-:::chart ES 1h bollinger
+:::chart BTC 1h bollinger
 The bands on real data, with closes outside them marked. Notice how the band width changes over time.
 :::
 

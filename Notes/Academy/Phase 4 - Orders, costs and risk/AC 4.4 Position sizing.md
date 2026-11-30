@@ -41,9 +41,9 @@ Position size does not change whether a strategy has an edge. It changes whether
 
 ## Step 2: Fixed size
 
-The simplest method: always trade the same quantity, for example one contract. The app's **fixed** sizing does this (the quantity comes from the strategy or the builder).
+The simplest method: always trade the same quantity, for example 0.01 BTC. The app's **fixed** sizing does this (the quantity comes from the strategy or the builder).
 
-Fixed size is easy to understand and good for comparing strategies. Its weakness: the money at risk changes with every trade, because stop distances differ. A 20-point stop on one ES contract risks $1,000; a 4-point stop risks $200.
+Fixed size is easy to understand and good for comparing strategies. Its weakness: the money at risk changes with every trade, because stop distances differ. A $2,000 stop on 0.1 BTC risks $200; a $400 stop risks $40.
 
 ## Step 3: Sizing from the stop
 
@@ -51,14 +51,14 @@ Fixed size is easy to understand and good for comparing strategies. Its weakness
 
 **quantity = (account × risk %) ÷ (stop distance × value per point)**
 
-Example: $100,000 account, risk 1% = $1,000. Stop 8 points on ES: 8 × $50 = $400 per contract. $1,000 ÷ $400 = 2.5, so **2 contracts** (futures trade in whole contracts, so it rounds down).
+Example: $100,000 account, risk 1% = $1,000. Stop $1,500 below the entry on Bitcoin: one coin risks $1,500. $1,000 ÷ $1,500 = 0.6667, so **0.666 BTC** (rounded down to Binance's quantity step of 0.001).
 
 > [!example] On the chart: Sizing from the stop
-> **In the app:** this step's *Show on the chart* button opens **ES** on **15-minute candles** and marks the same example trade, with how many contracts or coins would risk 1% of a $100,000 account. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **15-minute candles** and marks the same example trade, with how many contracts or coins would risk 1% of a $100,000 account. A card beside the chart reads out the actual numbers.
 >
-> The same example trade as in the previous lesson, with the number of contracts (or coins, for crypto) that would risk 1% of a $100,000 account.
+> The same example trade as in the previous lesson, with the number of coins that would risk 1% of a $100,000 account.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 15m.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 15m.
 
 > [!example] In the app: Backtest tab
 > The *Show me* button opens the Backtest tab and outlines the part described here.
@@ -67,8 +67,7 @@ Example: $100,000 account, risk 1% = $1,000. Stop 8 points on ES: 8 × $50 = $40
 
 ## Step 4: What the app does at the edges
 
-- If even **one contract** would risk more than the chosen percentage, the trade is **skipped**, and the result tells you how many were skipped. That is common with small accounts or wide stops on ES.
-- Crypto can trade fractions (0.001 BTC steps), so sizing is much finer.
+- If even the **smallest quantity** would risk more than the chosen percentage, the trade is **skipped**, and the result tells you how many were skipped. On crypto that is rare, because quantities come in small steps (0.001 BTC).
 - The account value used is the current equity, so positions shrink after losses and grow after gains.
 
 > [!info] Why 1%, and why not more
@@ -76,22 +75,22 @@ Example: $100,000 account, risk 1% = $1,000. Stop 8 points on ES: 8 × $50 = $40
 >
 > There are mathematical formulas for "optimal" sizing (the Kelly criterion is the best known). They need the true win rate and payoff, which you never know exactly; using backtest numbers overstates them. In practice most traders use a fraction of what such formulas suggest, or simply a small fixed percentage.
 >
-> Leverage makes this urgent in futures: one ES contract controls about $300,000 of the index on a deposit of a few percent, so a small account can lose a lot very quickly.
+> Leverage makes this urgent on perpetuals: exchanges let traders control positions many times their deposit, so a small account can lose a lot very quickly, or be liquidated.
 
 ## Check yourself
 
-**1. Account $50,000, risk 1%, stop 5 points on ES ($50 per point). How many contracts?**
+**1. Account $50,000, risk 1%, stop $250 away on ETH. How many ETH?**
 
-- A. 1
+- A. 0.5
 - B. 2
 - C. 5
 
 > [!success]- Answer
-> **B. 2** Risk budget $500. Each contract risks 5 × $50 = $250. $500 ÷ $250 = 2 contracts.
+> **B. 2** Risk budget $500. Each ETH risks $250. $500 ÷ $250 = 2 ETH.
 
-**2. With risk % sizing, what happens if one contract would already risk more than the budget?**
+**2. With risk % sizing, what happens if even the smallest quantity would risk more than the budget?**
 
-- A. The app trades one contract anyway
+- A. The app trades the smallest quantity anyway
 - B. The trade is skipped and counted in the result
 - C. The stop is moved closer
 

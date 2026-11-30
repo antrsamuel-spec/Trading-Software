@@ -8,7 +8,7 @@ source: frontend/src/legal/docs/11-accessibility.legal
 
 > **In plain words:** How the site supports different needs, its known limits, and how to report problems.
 
-Up: [[Legal Texts Index]] · Previous: [[LT 10 Trademarks|Trademarks]] · Next: [[LT 12 Owner access|Owner access]]
+Up: [[Legal Texts Index]] · Previous: [[LT 10 Trademarks|Trademarks]]
 
 *The exact text visitors see in the app's Legal tab. Values in «» come from `config/legal.toml`. Edit the source file, then run `node scripts/legal_texts.ts`.*
 

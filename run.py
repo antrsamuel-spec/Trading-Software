@@ -30,7 +30,8 @@ ROOT = Path(__file__).resolve().parent
 REQUIREMENTS = ROOT / "requirements.txt"
 DATABENTO_REQUIREMENTS = ROOT / "requirements-databento.txt"
 FRONTEND = ROOT / "frontend"
-FRONTEND_SKIP = {"node_modules", "dist"}
+FRONTEND_SKIP = {"node_modules", "dist", "engine-src", "public"}
+# public/ only holds files generated in the workspace by scripts/build_engine.mjs (D-092); never copy a stray one
 MIN_NODE = (20, 19)
 HOST = "127.0.0.1"
 
@@ -96,6 +97,15 @@ def _frontend_files() -> list[Path]:
                   if p.is_file() and not FRONTEND_SKIP.intersection(p.relative_to(FRONTEND).parts))
 
 
+# The engine that runs in the browser (D-092): copied into the workspace as engine-src/.
+ENGINE_DIRS = ("src/tradinglab", "config", "strategies")
+
+
+def _engine_files() -> list[Path]:
+    return sorted(p for d in ENGINE_DIRS for p in (ROOT / d).rglob("*")
+                  if p.is_file() and "__pycache__" not in p.parts and p.suffix in (".py", ".toml", ".json"))
+
+
 def _digest(paths: list[Path], base: Path) -> str:
     digest = hashlib.sha256()
     for path in paths:
@@ -129,6 +139,10 @@ def prepare_frontend_workspace() -> tuple[str, Path]:
         target = work / path.relative_to(FRONTEND)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target)
+    for path in _engine_files():
+        target = work / "engine-src" / path.relative_to(ROOT)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
 
     lock_digest = hashlib.sha256((FRONTEND / "package-lock.json").read_bytes()).hexdigest()
     lock_stamp = work / "node_modules" / ".lock.sha256"
@@ -142,7 +156,7 @@ def prepare_frontend_workspace() -> tuple[str, Path]:
 def build_frontend() -> Path:
     """Build the web interface if its source changed. Returns the folder to serve."""
     dist = data_home() / "web-dist"
-    source_digest = _digest(_frontend_files(), FRONTEND)
+    source_digest = _digest(_frontend_files(), FRONTEND) + _digest(_engine_files(), ROOT)
     stamp = dist / ".source.sha256"
     if (dist / "index.html").exists() and stamp.exists() and stamp.read_text().strip() == source_digest:
         return dist

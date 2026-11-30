@@ -49,10 +49,13 @@ WRITE_ROUTES = (("PUT", "/api/builder/strategies"), ("DELETE", "/api/builder/str
                 ("PUT", "/api/portfolios"), ("DELETE", "/api/portfolios/"))
 
 # Vite inlines small font files as data: URIs, hence font-src data: (found by the browser check).
+# The engine runs in the browser (D-092): WebAssembly needs 'wasm-unsafe-eval', the worker needs worker-src,
+# and the visitor's browser fetches market data from Binance and Deribit only (D-094).
 SECURITY_HEADERS = {
-    "content-security-policy": ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-                                "font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; "
-                                "frame-ancestors 'none'; form-action 'self'"),
+    "content-security-policy": ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
+                                "img-src 'self' data:; font-src 'self' data:; "
+                                "connect-src 'self' https://fapi.binance.com https://data.binance.vision https://www.deribit.com; "
+                                "worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"),
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
     "x-frame-options": "DENY",
@@ -194,7 +197,7 @@ def require_data(source: str) -> None:
     name = PROVIDER_NAMES.get(provider, provider)
     raise OwnerOnlyData(
         f"{name} data is licensed for the site owner's personal use, so it is not shown to visitors of the public site "
-        "(see Legal → Data sources). If you are the owner, enter your access code under Legal → Owner access.")
+        "(see Legal → Data sources). If you are the owner, send your access code in the X-Access-Code header.")
 
 
 def hide_local_path(path: object) -> str | None:
@@ -292,7 +295,7 @@ class PublicAccessMiddleware:
             if access.read_only and any(method == m and (path == p or (p.endswith("/") and path.startswith(p))) for m, p in WRITE_ROUTES):
                 return await self._reject(send_with_headers, 403, "read_only",
                                           "The public site is read-only: saving and deleting are only possible for the site owner "
-                                          "(Legal → Owner access).")
+                                          "(send the owner access code in the X-Access-Code header).")
         token = _current.set(access)
         try:
             await self.app(scope, receive, send_with_headers)

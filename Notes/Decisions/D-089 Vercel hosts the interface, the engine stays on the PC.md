@@ -1,7 +1,7 @@
 ---
 id: D-089
 date: 2026-11-16
-status: active
+status: superseded-in-part
 tags: [decision, deploy]
 ---
 
@@ -18,3 +18,5 @@ Index: [[DECISIONS]] · Decided 2026-11-16
 **Limits:** the PC must be on and the app running. There is no login: anyone with the link can use the app.
 
 **Evidence:** `https://encountered-telephony-patch-champagne.trycloudflare.com/api/meta` answered 200 on 2026-11-16 before the file was added; the Tailscale address answered 200 the same day.
+
+**Update 2026-11-30:** the engine now runs in the visitor's browser ([[D-092 The engine runs in the visitor's browser|D-092]]); Vercel still hosts the files, the Funnel relay is no longer used.

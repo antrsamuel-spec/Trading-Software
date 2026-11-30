@@ -2,85 +2,63 @@
 id: sessions
 track: p1
 order: 5
-title: Trading hours and sessions
+title: Trading hours and the crypto day
 minutes: 6
 scope: general
 tools: chart
-summary: CME futures trade nearly 24 hours with a daily break; the regular session is the busiest part. Crypto never stops.
+summary: Crypto never closes, but activity still has a daily rhythm. Learn how the app defines a day, and how sessions work on traditional markets.
 ---
 
-# Nearly round the clock
+# A market that never closes
 
-CME equity futures (ES, NQ, YM, RTY) trade from **Sunday 17:00 to Friday 16:00 Chicago time**, with a one-hour break every weekday from 16:00 to 17:00. All times in this lesson are Chicago time (CT), where the exchange is.
+Crypto perpetuals trade **every minute of every day**: no opening bell, no close, no weekends, no holidays. On the chart there are no gaps between days, and the price at Saturday 03:00 is as real as any other.
 
-The day is split into two sessions:
+Because there is no natural break, the app needs a convention for "a day". It uses Binance's own: a crypto day runs from **00:00 to 24:00 UTC**. That definition matters whenever results are grouped by day: daily bars, VWAP that restarts each day (lesson [[vwap]]), prior-day levels (lesson [[levels]]), the daily loss limit in the backtester and the opening range (lesson [[builder-recipes]]).
 
-- **Regular trading hours (RTH): 08:30 to 15:00 CT**, while the US stock market is open. This is usually the busiest and most volatile part of the day.
-- **Extended or overnight hours (ETH)**: everything else, from 17:00 the evening before until 08:30, plus 15:00 to 16:00.
-
-:::figure sessions
-A trading day runs from 17:00 the evening before to 16:00. The regular session sits in the middle.
-:::
-
-On the chart, overnight bars have a faint tinted background and regular hours are plain. The footer legend explains the shading.
-
-# The trading day starts the evening before
-
-Because trading restarts at 17:00, **Monday's trading day begins on Sunday evening**. This matters whenever results are grouped by day: a daily loss limit in the backtester, daily bars, VWAP that restarts each day, and the prior-day levels in lesson [[levels]].
-
-:::chart ES 15m sessions
-The last regular session is shaded, with its open (08:30 CT) and close (15:00 CT) marked. The card compares its range and volume with the overnight hours before it.
+:::chart BTC 15m sessions
+The last full UTC day is shaded. The card gives its range and the busiest and quietest hours of the day in the data loaded.
 :::
 
 :::tip
-The time-zone menu at the top right changes how times are shown (Chicago, New York, UTC or your browser's zone). The data itself is always stored in UTC, so changing the display never changes a result.
+The time-zone menu at the top right changes how times are shown (Chicago, New York, UTC or your browser's zone). The data is always stored in UTC, so changing the display never changes a result. For crypto, UTC is the most natural choice because days start at 00:00 UTC.
 :::
 
-# Why the sessions behave differently
+# Activity still has a rhythm
 
-The regular session overlaps with the stock market, so it carries most of the volume: index funds, institutions and the news flow of the US day. The overnight session is thinner. Prices can still move a lot overnight (for example on news from Asia or Europe), but with fewer traders a single large order moves the price more.
+Even without sessions, crypto activity follows the world's working hours:
 
-Some practical consequences:
+- Volume and volatility tend to rise when the **US and European** stock markets are open, especially around 13:30–16:00 UTC when both overlap.
+- Asian hours and **weekends** are usually quieter, and thin markets can move further on less trading.
+- Scheduled **economic news** (US inflation figures, interest-rate decisions) moves crypto too.
 
-- **The open (08:30 CT)** often brings a burst of volume and the day's widest bars. The **opening range** (lesson [[builder-recipes]]) is built on that.
-- **The close (15:00 CT)** often brings another burst, as funds trade at the closing price.
-- Strategies tested on all hours mix two very different markets. The builder's "When to trade" stage can restrict a strategy to certain hours.
+A strategy tested on all hours mixes busy and quiet periods. The builder's **When to trade** stage can restrict a strategy to certain hours (Hour of day, in UTC for crypto), and the signal lab shows a signal's effect **by hour of day** (lesson [[signal-lab]]).
 
-:::deeper Holidays, early closes and the freshness badge
-On some US holidays the exchange closes early or does not open at all (for example, Thanksgiving trading stops at noon). The app has a holiday table for 2026 and 2027 so that:
+:::deeper Sessions on traditional futures
+Exchanges such as the CME in Chicago do close. US stock-index futures trade from Sunday 17:00 to Friday 16:00 Chicago time with a one-hour break every weekday, and the day splits into **regular trading hours** (08:30–15:00, when the stock market is open and most volume trades) and the thinner **overnight** session. Their trading day starts the evening before, so Monday begins on Sunday evening.
 
-- the freshness badge knows the market is shut, and does not call the data stale;
-- the data check does not count closed hours as missing bars.
-
-Before 2026 the table has no entries, so the data check may count old holidays as gaps; the footer says so when that applies. A few holiday rows come from a single source and are listed in the project's Needs Owner note for a check against the CME's own calendar.
+Those rules shaped the earlier, futures-and-crypto version of this app (session shading, holiday calendar). The crypto-only version keeps the code but has no use for it: every crypto bar belongs to one continuous 24/7 market.
 :::
 
-# Crypto: no sessions at all
+# What the freshness badge does for 24/7 markets
 
-Bitcoin and Ether trade every minute of every day. There is no open, no close and no weekend gap. In the app:
-
-- A crypto "day" runs from 00:00 to 24:00 **UTC**, Binance's own convention.
-- The freshness badge can say STALE for crypto on a Saturday if data stops arriving, while ES is legitimately closed.
-- Annualised figures such as the Sharpe ratio use 365 days a year for crypto, 252 trading days for CME futures.
-
-Activity still has rhythms: crypto volume tends to rise when the US and European stock markets are open, and to be thinner at weekends.
+Because crypto never closes, "behind the market" simply means behind the clock: if the newest bar is more than 60 minutes old, the badge turns **STALE**, any day of the week (lesson [[freshness]]).
 
 # Quiz
 
-? A trade happens on Sunday at 18:00 Chicago time. Which trading day does it belong to?
-- Sunday
-* Monday
-- The previous Friday
-> The CME trading day starts at 17:00 the evening before, so Sunday 18:00 is part of Monday's trading day.
+? When does a crypto day start in this app?
+- At midnight in your own time zone
+* At 00:00 UTC, Binance's convention
+- At 17:00 Chicago time
+> Binance defines days in UTC; the app follows it for daily bars, VWAP, prior-day levels and limits.
 
-? When are regular trading hours for ES?
-- 00:00 to 24:00 UTC
-* 08:30 to 15:00 Chicago time
-- 17:00 to 16:00 Chicago time
-> 08:30 to 15:00 CT is the regular session. The whole trading day runs from 17:00 the evening before to 16:00.
+? Why can a 24/7 market still have quiet and busy hours?
+* People trade when they are awake and working; activity follows US, European and Asian hours
+- Binance slows trading at night
+- Crypto closes for a few hours each day
+> There is no exchange schedule, but traders' habits create a clear daily pattern of volume and volatility.
 
-? Why can the badge say STALE for Bitcoin on a Saturday but not for ES?
-* Crypto trades all weekend, so missing data is a real delay; ES is closed and its Friday close is the newest price that exists
-- Bitcoin data is lower quality
-- The badge ignores ES at weekends
-> Staleness is measured from the last moment the market was open. ES is shut at weekends; Bitcoin never is.
+? The newest Bitcoin bar is 90 minutes old on a Sunday. What does the badge show?
+- FRESH, because it is the weekend
+* STALE, because crypto trades all weekend and data that old is behind the market
+- UNKNOWN
+> Crypto never closes, so data more than 60 minutes old is stale on any day.

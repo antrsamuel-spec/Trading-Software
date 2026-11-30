@@ -78,6 +78,8 @@ class ContractSpec:
     options_source: str | None = None            # None: gamma levels not configured
     options_currency: str | None = None
     positioning_source: str | None = None          # None: no positioning data (Phase 9)
+    base_asset: str | None = None                  # crypto: the coin, e.g. "SOL" (D-093)
+    tags: tuple[str, ...] = ()                     # crypto: Binance's categories, e.g. ("Layer-1",) (D-093)
 
     @property
     def point_value(self) -> float:

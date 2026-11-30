@@ -44,3 +44,7 @@ A request counts as **local** only if it comes from your own computer (127.0.0.1
 ## Sources
 
 - Tailscale Serve/Funnel headers: https://tailscale.com/kb/1312/serve
+
+## Update 2026-11-30 (D-094)
+
+On the website these rules no longer apply: visitors fetch data themselves, and saved work stays in their own browser, so nothing on your PC can be read or changed (D-094). The rules still protect the API of `python run.py` if you ever expose it.

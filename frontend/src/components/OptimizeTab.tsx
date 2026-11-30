@@ -16,7 +16,7 @@ import {
 } from "../api";
 import { formatIso, money, parseNumberList, percent, ratio, type Zone } from "../format";
 import { costFields, gridAround, orderflowSelection, ownRisk, positioningSelection, standardCosts, type Costs, type RobustnessSeed, type Setup } from "../setup";
-import { DataSelector } from "./DataSelector";
+import { DataSelector, defaultSymbol } from "./DataSelector";
 import { StabilityHeatmap } from "./StabilityHeatmap";
 import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { StrategyPicker } from "./StrategyForm";
@@ -64,7 +64,7 @@ export function OptimizeTab({ meta, strategies, zone, seed, onRobustness }: Prop
   const strategy = strategies.strategies.find((s) => s.name === strategyName) ?? first;
   const [grid, setGrid] = useState<Record<string, string>>(defaultGrid(first.name));
   const [selection, setSelection] = useState<DataSelection>({
-    symbol: "ES", interval: "5m", source: meta.default_source, days: meta.default_lookback_days["5m"] ?? 20,
+    symbol: defaultSymbol(meta), interval: "5m", source: meta.default_source, days: meta.default_lookback_days["5m"] ?? 20,
   });
   const [mode, setMode] = useState<"split" | "walk_forward">("split");
   const [trainFraction, setTrainFraction] = useState("0.7");

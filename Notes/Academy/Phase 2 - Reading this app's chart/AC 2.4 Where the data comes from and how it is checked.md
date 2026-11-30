@@ -8,9 +8,9 @@ source: frontend/src/academy/lessons/p2-4-data-quality.lesson
 
 # 2.4 Where the data comes from and how it is checked
 
-> **In plain words:** Free data has gaps and quirks. The app saves what it downloads, counts missing bars, and never invents a price.
+> **In plain words:** Your browser downloads market data directly from Binance and Deribit, keeps a copy, counts missing bars and never invents a price.
 
-Up: [[Academy Index]] · Previous: [[AC 2.3 Contract rolls and continuous charts|Contract rolls and continuous charts]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.3 Perpetuals versus expiring futures|Perpetuals versus expiring futures]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
 
 | | |
 |---|---|
@@ -24,103 +24,92 @@ Up: [[Academy Index]] · Previous: [[AC 2.3 Contract rolls and continuous charts
 
 ## What you will learn
 
-1. Three kinds of source
-2. The cache: download once, keep forever
+1. Sources, fetched by your own browser
+2. The cache: download once, keep in your browser
 3. The data check
 4. Why this matters for research
 5. Check yourself (3 questions)
 
-## Step 1: Three kinds of source
+## Step 1: Sources, fetched by your own browser
 
-| Source | Markets | Cost | Notes |
-|---|---|---|---|
-| Yahoo Finance | ES, NQ, YM, RTY | Free | Delayed a few minutes; limited history for short timeframes |
-| Binance | BTC, ETH | Free | Every trade available; long history |
-| Databento | ES, NQ, YM, RTY | Paid | Official exchange data; needs an account key (not set up) |
+| Source | Data | Notes |
+|---|---|---|
+| Binance (USD-M futures) | Candles, every individual trade, funding, open interest, long/short ratios, the list of markets | Free; complete daily files for past days, live endpoints for today |
+| Deribit | Bitcoin and Ether options (gamma levels), the DVOL volatility index | Free public data |
 
-Deribit (options, lesson [[AC E7.1 Options gamma levels (estimates)|Options gamma levels (estimates)]]) and Binance's positioning statistics (lesson [[AC E4.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]]) are further free sources for crypto.
+The whole engine runs **in your browser**: when you open a chart, your browser asks Binance for the bars, and the calculations happen on your device. Nothing goes through the site's operator. The data remains under the providers' terms: for your own personal research and education (Legal → Data sources).
 
 > [!warning] Careful
-> Yahoo's data is for personal use. Do not publish or sell anything built from it.
+> Binance's services are not available in some countries (for example the USA). There, the market list and charts cannot load.
 
-## Step 2: The cache: download once, keep forever
+## Step 2: The cache: download once, keep in your browser
 
-Every downloaded day is saved on your computer, one file per day, in the app's data folder (`%LOCALAPPDATA%\TradingSoftware`, outside OneDrive so syncing never interferes). Asking for the same day again reads the file instead of downloading.
+Every downloaded day is saved in your browser's own storage (IndexedDB), one file per day. Asking for the same day again reads the saved copy instead of downloading. That makes repeat visits fast and lowers the load on Binance.
 
-This has two benefits:
-
-1. **Speed**: a 60-day chart that is already cached loads in a moment.
-2. **History that would otherwise disappear**: Yahoo only offers 1-minute bars for about 30 days. Days you have loaded stay on your computer after Yahoo drops them.
-
-Only finished bars are stored. Today's file keeps being refreshed (at most once every few minutes) until the day is over; a finished day is marked final and never downloaded again.
+Only finished bars are stored. Today's file keeps being refreshed (at most once every few minutes) until the day is over; a finished day is marked final and never downloaded again. **Legal → Browser storage** has a button that deletes everything this site stored, including these copies.
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
-> The cache line under the chart: how many days came from your computer, and how many calls to the data provider were needed.
+> The cache line under the chart: how many days came from your browser's saved copy, and how many requests to Binance were needed.
 
 ## Step 3: The data check
 
-Free data has holes. During testing, Yahoo was missing 100 minutes of ES in the middle of 5 November 2026. The app never fills such holes with invented prices. Instead, the footer reports:
+Even good data can have holes, for example during an exchange outage. The app never fills them with invented prices. Instead, the footer reports:
 
-- the share of expected bars that are present (for example "99.6% of expected bars present");
+- the share of expected bars that are present;
 - how many are missing;
 - the longest gap and when it started.
 
-"Expected" comes from the trading calendar: the app knows when each market is open, including holidays from 2026 on, so a closed market is not counted as missing data.
+For crypto every minute is expected (the market never closes), so any gap is real.
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
 > The data check line. If it shows a large gap, results that depend on that period deserve suspicion.
 
-> [!info] Yahoo's quirks, found by testing
-> - **The newest bar keeps changing** for a few minutes after it first appears, so the app ignores it until it has settled.
-> - **Asking for too much history** makes Yahoo silently return nothing; the app only asks for what each timeframe allows, which is why the Range menu differs per timeframe.
-> - **Unannounced rolls**: Yahoo's continuous ES series switches contracts without saying when. The app detects the known jumps and marks them (lesson [[AC 2.3 Contract rolls and continuous charts|Contract rolls and continuous charts]]).
-> - **Volume on the continuous series** follows whichever contract Yahoo is showing, so it can step up or down at a roll.
+> [!info] How the order-flow data is checked
+> Footprints are built from every individual trade in Binance's daily files. In this project's verification, the totals of a whole day of Bitcoin and Ether trades (volume, aggressive buying, number of trades, open, high, low, close) matched Binance's own 5-minute candles for **all 288 bars** exactly. Live data from the faster feed groups some trades, so live bars are marked ≈.
 >
-> All of these are documented as findings in the project's Obsidian vault, with the tests that check them.
+> Positioning statistics needed a timing correction: Binance stamps them 5 minutes before they are published, and the app shifts them so a bar only sees values that already existed (finding F-050).
 
 ## Step 4: Why this matters for research
 
-A backtest is only as good as its data. A missing hour can hide a large move; a fake roll jump can create one. Before trusting any result, look at:
+A backtest is only as good as its data. A missing hour can hide a large move. Before trusting any result, look at:
 
 1. the **data check** for the period you tested;
-2. the **continuity** line for rolls;
-3. the backtest's own **warnings** (the Backtest tab repeats any data problem it found).
-
-For order flow, Binance's daily trade files are compared with Binance's own 5-minute candles: in the project's verification all 288 bars of a test day matched exactly for both BTC and ETH.
+2. the backtest's own **warnings** (the Backtest tab repeats any data problem it found);
+3. the **freshness** of the newest bar (lesson [[AC 2.2 Fresh, stale and provisional data|Fresh, stale and provisional data]]).
 
 ## Check yourself
 
-**1. Yahoo is missing 40 minutes of ES bars. What does the app do?**
+**1. Who downloads the market data when you open a chart?**
 
-- A. Fills them with the average of the neighbouring bars
-- B. Leaves them missing and reports the gap in the data check
+- A. The site's operator, who then sends it to you
+- B. Your own browser, directly from Binance
+- C. Nobody: the data is built into the site
+
+> [!success]- Answer
+> **B. Your own browser, directly from Binance** The engine runs in your browser and fetches the data itself. The site only delivers the program.
+
+**2. Binance's data has a 40-minute gap. What does the app do?**
+
+- A. Fills it with the average of the neighbouring bars
+- B. Leaves it missing and reports the gap in the data check
 - C. Hides the whole day
 
 > [!success]- Answer
-> **B. Leaves them missing and reports the gap in the data check** Missing data is never invented. The footer shows how much is missing and where the longest gap is.
+> **B. Leaves it missing and reports the gap in the data check** Missing data is never invented. The footer shows how much is missing and where the longest gap is.
 
-**2. Why are downloaded days saved on your computer?**
+**3. How do you remove all market data this site saved in your browser?**
 
-- A. To load faster and to keep history the provider later deletes
-- B. Because the provider charges per download
-- C. To change the prices later
-
-> [!success]- Answer
-> **A. To load faster and to keep history the provider later deletes** Yahoo keeps short-timeframe data only for weeks. The local copy keeps it, and repeated requests are instant.
-
-**3. Which day does the app keep asking the provider for?**
-
-- A. Every day, every time
-- B. Today, until it is over; finished days are final and read from the cache
-- C. Only weekends
+- A. Legal → Browser storage → "Clear all data stored by this site"
+- B. It is deleted every time you close the tab
+- C. Only by reinstalling the browser
 
 > [!success]- Answer
-> **B. Today, until it is over; finished days are final and read from the cache** A finished day is marked final and never requested again. Today is still changing, so it is refreshed (at most once every few minutes) until it ends.
+> **A. Legal → Browser storage → "Clear all data stored by this site"** The saved copies stay until you delete them; the Legal tab has a button for it (or your browser's "clear site data").
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.3 Contract rolls and continuous charts|Contract rolls and continuous charts]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.3 Perpetuals versus expiring futures|Perpetuals versus expiring futures]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]

@@ -29,3 +29,7 @@ The site processes only **technical connection data** (IP address, time, request
 ## Sources
 
 - GDPR Art. 4(1) (IP addresses can be personal data: CJEU C-582/14 *Breyer*), Art. 6(1)(f)
+
+## Update 2026-11-30 (D-094)
+
+The website no longer runs on your PC (D-092): you process no visitor data at all. Vercel sees requests for the site's files; after the first-visit notice, the visitor's browser contacts Binance and Deribit directly, which see the IP address. See [[LG-37 The browser engine - legal consequences|LG-37]].

@@ -15,9 +15,9 @@ summary: VWAP is the average price of everything traded today, weighted by size.
 
 **VWAP = Σ (typical price × volume) ÷ Σ volume**, where typical price = (high + low + close) ÷ 3, summed over all of today's bars so far.
 
-It starts fresh every trading day: after the daily break (17:00 Chicago time) for CME futures, and at 00:00 UTC for crypto.
+It starts fresh every day at 00:00 UTC, Binance's definition of a crypto day. (On CME futures it restarts after the daily break, 17:00 Chicago time.)
 
-:::chart ES 5m vwap
+:::chart BTC 5m vwap
 VWAP on 5-minute bars, restarting each trading day (grey squares mark the restarts), and where the price is relative to it now.
 :::
 
@@ -42,11 +42,11 @@ That is why VWAP near the open is less meaningful than VWAP in the afternoon, an
 
 # Quiz
 
-? When does VWAP restart for ES?
-- At midnight in Chicago
-* After the daily break, at 17:00 Chicago time
+? When does VWAP restart for a crypto perpetual?
+- At midnight in your own time zone
+* At 00:00 UTC, when the crypto day begins
 - Never
-> The CME trading day starts at 17:00 the evening before, and VWAP restarts with it.
+> Crypto days run from 00:00 to 24:00 UTC, and VWAP restarts with each one.
 
 ? The price is below VWAP. What does that say?
 * The average price paid today is above the current price, so the average buyer today is losing

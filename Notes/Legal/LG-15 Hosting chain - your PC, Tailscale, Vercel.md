@@ -34,3 +34,7 @@ The privacy policy names both, explains the chain and links to their privacy pol
 - Vercel Privacy Policy and DPA: https://vercel.com/legal/privacy-policy, https://vercel.com/legal/dpa
 - Tailscale Funnel: https://tailscale.com/kb/1223/
 - Tailscale Privacy Policy: https://tailscale.com/privacy-policy
+
+## Update 2026-11-30 (D-094)
+
+The chain is now one step: **Vercel** delivers static files. Tailscale Funnel and your PC are no longer involved in the website (they matter only if you use `python run.py` locally). Market data requests go from the visitor's browser straight to Binance and Deribit (D-094).

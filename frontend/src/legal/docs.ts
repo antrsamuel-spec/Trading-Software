@@ -8,11 +8,12 @@ const files = import.meta.glob("./docs/*.legal", { query: "?raw", import: "defau
 export const LEGAL_DOCS: LegalDoc[] = Object.entries(files).sort(([a], [b]) => a.localeCompare(b)).map(([path, text]) => parseLegal(text, path));
 export const LEGAL_BY_ID = new Map(LEGAL_DOCS.map((d) => [d.id, d]));
 
-export interface LicencePackage { name: string; version: string; license: string; where: "browser" | "server" }
+export interface LicencePackage { name: string; version: string; license: string; where: "browser" | "browser-python" | "server" }
 export const PACKAGES: LicencePackage[] = (licences as { packages: LicencePackage[] }).packages;
 
 export function packagesTable(): string {
-  const rows = PACKAGES.map((p) => `| ${p.name} | ${p.version} | ${p.license} | ${p.where === "browser" ? "Interface (your browser)" : "Server"} |`);
+  const where = { browser: "Interface (your browser)", "browser-python": "Engine (Python in your browser)", server: "Local server and tests (not part of the website)" };
+  const rows = PACKAGES.map((p) => `| ${p.name} | ${p.version} | ${p.license} | ${where[p.where]} |`);
   return ["| Package | Version | Licence | Used in |", "|---|---|---|---|", ...rows].join("\n");
 }
 

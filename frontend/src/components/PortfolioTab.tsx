@@ -5,7 +5,7 @@ import { HypotheticalNotice } from "../legal/Notices";
 import { ApiError, api, type DataSelection, type Meta, type PortfolioResponse, type RiskSettings, type StrategiesResponse } from "../api";
 import { money, percent, ratio, type Zone } from "../format";
 import { costFields, orderflowSelection, positioningSelection, standardCosts, type Costs, type Setup } from "../setup";
-import { DataSelector } from "./DataSelector";
+import { DataSelector, defaultSymbol } from "./DataSelector";
 import { Step } from "./Forms";
 import { SeriesChart } from "./SeriesChart";
 import { heatColor } from "./StabilityHeatmap";
@@ -44,7 +44,7 @@ export function PortfolioTab({ meta, strategies, zone, legSeed }: Props) {
     return {
       key: nextKey++, label: "", strategy: info.name,
       paramText: { ...defaultParamText(info), ...Object.fromEntries(Object.entries(setup?.params ?? {}).map(([k, v]) => [k, String(v)])) },
-      selection: setup?.selection ?? { symbol: "ES", interval: "5m", source: meta.default_source, days: meta.default_lookback_days["5m"] ?? 20 },
+      selection: setup?.selection ?? { symbol: defaultSymbol(meta), interval: "5m", source: meta.default_source, days: meta.default_lookback_days["5m"] ?? 20 },
       risk: setup?.risk ?? null, costs: setup?.costs ?? standard,
     };
   };

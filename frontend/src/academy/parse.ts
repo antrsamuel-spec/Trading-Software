@@ -25,7 +25,7 @@
  *   :::figure candle            a diagram from figures.ts; the inner text is its caption
  *   :::deeper Optional title    "Go deeper" text: folded in the app, written out in the notes
  *   :::tip / :::warn            highlighted remarks
- *   :::chart ES 5m candle-anatomy [type=footprint] [gamma=on] [days=30]
+ *   :::chart BTC 5m candle-anatomy [type=footprint] [gamma=on] [days=30]
  *                               a "Show on the chart" stop; the inner text is the guide caption
  *   :::tour backtest #bt-step-risk
  *                               a "Show me in the app" stop: opens the tab, highlights the element

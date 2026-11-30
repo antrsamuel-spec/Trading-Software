@@ -8,9 +8,11 @@ import { LESSON_BY_ID } from "./academy/lessons";
 import { lessonStops } from "./academy/parse";
 import { progress } from "./academy/progress";
 import { AppearanceTab } from "./components/AppearanceTab";
-import { isRestricted, LegalContext, loadLegalState, type LegalState } from "./legal/access";
+import { engineReady, connectMarkets, startEngine, useEngineStatus } from "./engine/client";
+import { EngineBanner } from "./engine/EngineBanner";
+import { LegalContext, loadLegalState, type LegalState } from "./legal/access";
 import { LegalTab } from "./legal/LegalTab";
-import { FirstVisitNotice, LegalFooter, PublicBanner } from "./legal/Notices";
+import { FirstVisitNotice, LegalFooter } from "./legal/Notices";
 
 import { ApiError, api, type AccessInfo, type LegalInfo, type Meta, type StrategiesResponse } from "./api";
 import { BacktestTab } from "./components/BacktestTab";
@@ -91,18 +93,11 @@ export function App() {
   const [legalInfo, setLegalInfo] = useState<{ access: AccessInfo | null; legal: LegalInfo | null }>({ access: null, legal: null });
   const [legalDoc, setLegalDoc] = useState("overview");
   const refreshLegal = useCallback(async () => setLegalInfo(await loadLegalState()), []);
-  const [landed, setLanded] = useState(false);
-  useEffect(() => {
-    void refreshLegal().then(() => setLanded(true));
-  }, [refreshLegal]);
-  // A public visitor with no market data to see starts in the Academy, which works fully for them (D-091).
-  useEffect(() => {
-    if (!landed) return;
-    const a = legalInfo.access;
-    if (isRestricted(a) && !a?.public_sources.length) setTab((t) => (t === "chart" ? "academy" : t));
-    // Only on arrival; later changes (signing in) leave the tab alone.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [landed]);
+  // The engine starts with the page (D-092); legal texts need no market data.
+  const engine = useEngineStatus();
+  useEffect(() => { startEngine(); void engineReady().then(refreshLegal).catch(() => {}); }, [refreshLegal]);
+  // Market data only after the visitor confirmed the notice, which says their browser contacts Binance and Deribit (D-094).
+  const [consented, setConsented] = useState(false);
   const legalState: LegalState = useMemo(() => ({
     ...legalInfo,
     refresh: refreshLegal,
@@ -115,13 +110,17 @@ export function App() {
   };
 
   useEffect(() => {
-    Promise.all([api.meta(), api.strategies()])
+    if (!consented) return;
+    connectMarkets()
+      .catch((e: unknown) => setError(`Could not load the list of markets from Binance: ${e instanceof Error ? e.message : String(e)}. `
+        + "Check the connection; Binance's services are not available in some countries (Legal → Data sources). Bitcoin and Ether remain listed."))
+      .then(() => Promise.all([api.meta(), api.strategies()]))
       .then(([m, s]) => {
         setMeta(m);
         setStrategies(s);
       })
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : String(e)));
-  }, []);
+  }, [consented]);
 
   const current = TABS.find((x) => x.id === tab)!;
   const nav = (
@@ -177,7 +176,7 @@ export function App() {
         </label>
       </header>
 
-      <PublicBanner />
+      <EngineBanner status={engine} waitingForConsent={engine.state === "ready" && !consented} />
       {error && (
         <div id="banner" className="banner" role="alert">
           {error}
@@ -188,7 +187,6 @@ export function App() {
         <>
           <section className="tab-panel" hidden={tab !== "chart"}>
             <ChartTab meta={meta} zone={zone} visible={tab === "chart"} demo={demo}
-              initialSymbol={isRestricted(legalInfo.access) && legalInfo.access?.public_sources.includes("binance") ? "BTC" : "ES"}
               execution={strategies.execution_defaults} onDemo={onDemo} />
           </section>
           <section className="tab-panel scroll" hidden={tab !== "research"}>
@@ -249,7 +247,7 @@ export function App() {
         <AppearanceTab appearance={appearance} onChange={changeAppearance} />
       </section>
       <LegalFooter />
-      <FirstVisitNotice />
+      <FirstVisitNotice onAccepted={() => setConsented(true)} />
       </div>
     </div>
     </LegalContext.Provider>

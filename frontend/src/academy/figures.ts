@@ -58,16 +58,16 @@ export const FIGURES: Record<string, Figure> = {
       text(420, 236, "Falling: close below open", "t", "middle")),
   },
   ticks: {
-    title: "Ticks and points on ES",
+    title: "Ticks and points on Bitcoin's perpetual",
     svg: svg(230,
       [0, 1, 2, 3, 4].map((k) => {
         const y = 190 - k * 36;
         return lineEl(150, y, 330, y, k === 0 || k === 4 ? "sa" : "sg", 'stroke-width="1.2"') +
-          text(140, y + 4, (6000 + k * 0.25).toFixed(2), k === 0 || k === 4 ? "t" : "tm", "end");
+          text(140, y + 4, (60000 + k * 0.25).toFixed(2), k === 0 || k === 4 ? "t" : "tm", "end");
       }).join("") +
-      `<path d="M345,190 h10 v-36 h-10" class="so" fill="none"/>` + text(362, 176, "1 tick = 0.25 points = $12.50", "t") +
-      `<path d="M345,190 h40 v-144 h-40" class="sa" fill="none" stroke-width="1.4"/>` + text(392, 122, "4 ticks = 1 point = $50", "t") +
-      text(392, 138, "per contract", "tm") + text(150, 222, "The price can only move in these steps", "tm")),
+      `<path d="M345,190 h10 v-36 h-10" class="so" fill="none"/>` + text(362, 176, "a step on the ladder = $0.25 here", "t") +
+      `<path d="M345,190 h40 v-144 h-40" class="sa" fill="none" stroke-width="1.4"/>` + text(392, 122, "4 steps = $1 = 1 point", "t") +
+      text(392, 138, "worth $1 per coin held", "tm") + text(150, 222, "BTC's real tick is $0.10: ten ticks to a point", "tm")),
   },
   timeframes: {
     title: "Twelve 5-minute candles make one 1-hour candle",
@@ -160,15 +160,15 @@ export const FIGURES: Record<string, Figure> = {
       text(80, 226, "R = the distance from entry to stop. Results in R compare trades of any size.", "tm")),
   },
   costs: {
-    title: "What one round trip costs on ES",
+    title: "What one round trip costs on Bitcoin",
     svg: svg(190,
-      rect(40, 50, 70, 40, "fo", 'fill-opacity="0.6"') + rect(110, 50, 250, 40, "fd", 'fill-opacity="0.45"') +
-      rect(360, 50, 70, 40, "fo", 'fill-opacity="0.6"') + rect(430, 50, 70, 40, "fn", 'fill-opacity="0.35"') +
-      text(75, 75, "$3.50", "t", "middle") + text(235, 75, "slippage 2 × 1 tick = $25", "t", "middle") +
-      text(395, 75, "$3.50", "t", "middle") + text(465, 75, "= $32", "t", "middle") +
-      text(75, 112, "commission in", "tm", "middle") + text(235, 112, "entry and exit", "tm", "middle") + text(395, 112, "commission out", "tm", "middle") +
-      text(40, 30, "Before a trade makes a cent, it must move 0.64 points (2.6 ticks)", "t") +
-      text(40, 160, "Crypto: about 0.05% of the value each way, plus slippage", "tm")),
+      rect(40, 50, 150, 40, "fo", 'fill-opacity="0.6"') + rect(190, 50, 30, 40, "fd", 'fill-opacity="0.45"') +
+      rect(220, 50, 30, 40, "fd", 'fill-opacity="0.45"') + rect(250, 50, 150, 40, "fo", 'fill-opacity="0.6"') + rect(400, 50, 100, 40, "fn", 'fill-opacity="0.35"') +
+      text(115, 75, "0.05% = $30", "t", "middle") + text(220, 75, "2 ticks", "t", "middle") +
+      text(325, 75, "0.05% = $30", "t", "middle") + text(450, 75, "≈ $60.20", "t", "middle") +
+      text(115, 112, "commission in", "tm", "middle") + text(220, 112, "slippage", "tm", "middle") + text(325, 112, "commission out", "tm", "middle") +
+      text(40, 30, "Per coin at $60,000: the price must move about 0.1% to break even", "t") +
+      text(40, 160, "On thin coins slippage is often several ticks: raise it in the backtest", "tm")),
   },
   drawdown: {
     title: "Drawdown on an equity curve",

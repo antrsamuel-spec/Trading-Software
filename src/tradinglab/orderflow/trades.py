@@ -44,7 +44,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from ..legal import require_data
-from ..fileio import read_retry, write_atomic
+from ..browser import IN_BROWSER
+from ..fileio import read_parquet_table, write_atomic
 from ..contracts import ContractSpec
 from ..data.binance_http import DATA_ARCHIVE, FUTURES_API, BytesGetter, JsonGetter, get_bytes, get_json
 from ..data.cache import utc_now
@@ -216,7 +217,7 @@ class TradeStore:
         if not path.exists():
             return None
         try:
-            table = read_retry(lambda: pq.read_table(path))  # F-059
+            table = read_parquet_table(path)  # F-059, F-064
             meta = json.loads(table.schema.metadata[b"tradinglab"].decode())
             frame = table.cast(_ARROW_SCHEMA).to_pandas()
         except (OSError, KeyError, TypeError, ValueError, pa.ArrowException) as exc:
@@ -280,9 +281,15 @@ class HistoryLoader:
             entry = self._pending.setdefault(spec.symbol, (spec, set()))
             entry[1].update(hours)
             self._last_request[spec.symbol] = self.service.clock()
+            if IN_BROWSER:
+                return  # no threads in the browser: the page's engine calls step() while idle (D-092)
             if self._thread is None or not self._thread.is_alive():
                 self._thread = threading.Thread(target=self._run, name="footprint-history", daemon=True)
                 self._thread.start()
+
+    def has_pending(self) -> bool:
+        with self._lock:
+            return any(hours for _, hours in self._pending.values())
 
     def pending(self, symbol: str) -> int:
         with self._lock:
@@ -309,24 +316,35 @@ class HistoryLoader:
                 return spec, hour
             return None
 
+    def step(self) -> str:
+        """Load one pending hour. Returns "done" (nothing left), "ok" or "error" (back off before the next)."""
+        if self._started is None:
+            self._started, self._done = time.monotonic(), 0
+        job = self._next()
+        if job is None:
+            self._started = None
+            return "done"
+        spec, hour = job
+        adapter = self.service.adapter_for(spec)
+        try:
+            paced = adapter.paced(self.pace) if hasattr(adapter, "paced") else nullcontext()
+            with paced:
+                self.service.get_trades(spec, hour, min(hour + HOUR, self.service.clock()), max_new_minutes=None)
+            self._done += 1
+            self.last_error.pop(spec.symbol, None)
+            return "ok"
+        except DataError as exc:
+            self.last_error[spec.symbol] = str(exc)
+            log.warning("footprint history %s %s: %s", spec.symbol, hour, exc)
+            return "error"
+
     def _run(self) -> None:
-        self._started, self._done = time.monotonic(), 0
+        self._started = None
         while True:
-            job = self._next()
-            if job is None:
-                self._started = None
+            status = self.step()
+            if status == "done":
                 return
-            spec, hour = job
-            adapter = self.service.adapter_for(spec)
-            try:
-                paced = adapter.paced(self.pace) if hasattr(adapter, "paced") else nullcontext()
-                with paced:
-                    self.service.get_trades(spec, hour, min(hour + HOUR, self.service.clock()), max_new_minutes=None)
-                self._done += 1
-                self.last_error.pop(spec.symbol, None)
-            except DataError as exc:
-                self.last_error[spec.symbol] = str(exc)
-                log.warning("footprint history %s %s: %s", spec.symbol, hour, exc)
+            if status == "error":
                 time.sleep(30)  # back off, then carry on with the other hours
 
 

@@ -1,13 +1,12 @@
 /**
- * The Legal tab (D-091): imprint, terms, risk and no-advice, hypothetical performance, privacy
- * policy, browser storage, data sources, licences, trademarks, accessibility and owner access.
+ * The Legal tab (D-091, D-094): imprint, terms, risk and no-advice, hypothetical performance,
+ * privacy policy, browser storage, data sources, licences, trademarks and accessibility.
  */
 import { useEffect, useMemo, useState } from "react";
 
-import { api, accessCode } from "../api";
 import { Markdown, MarkdownLinks, type LinkTarget } from "../academy/Markdown";
 import { ScalesIcon } from "../components/Icons";
-import { clearAccessCode, clearSiteStorage, isRestricted, saveAccessCode, STORAGE_KEYS, useLegal } from "./access";
+import { clearSiteStorage, STORAGE_KEYS, useLegal } from "./access";
 import { LEGAL_BY_ID, LEGAL_DOCS, placeholderValues } from "./docs";
 import { fill } from "./texts";
 
@@ -18,78 +17,33 @@ interface Props {
 
 const FIELD_NAMES: Record<string, string> = { name: "name", address: "postal address", email: "email", country: "country" };
 
-function OwnerAccess() {
-  const { access, refresh } = useLegal();
-  const [code, setCode] = useState("");
-  const [status, setStatus] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const signedIn = Boolean(accessCode());
-  const signIn = async () => {
-    setBusy(true);
-    setStatus(null);
-    const previous = accessCode();
-    saveAccessCode(code);
-    try {
-      const result = await api.access();
-      if (result.owner) {
-        setStatus("Signed in as the owner on this browser.");
-        setCode("");
-      } else {
-        if (previous) saveAccessCode(previous); else clearAccessCode();
-        setStatus("That code is not correct.");
-      }
-    } catch (e) {
-      if (previous) saveAccessCode(previous); else clearAccessCode();
-      setStatus(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-      await refresh();
-    }
-  };
-  return (
-    <div className="lg-owner" id="lg-owner">
-      <dl className="lg-status">
-        <div><dt>The server sees you as</dt><dd id="lg-whoami">{access ? (access.remote ? (access.owner ? "the owner, on the public site" : "a public visitor") : "the owner, on this computer") : "…"}</dd></div>
-        <div><dt>Reason</dt><dd>{access?.reason ?? "…"}</dd></div>
-        <div><dt>Public visitors can see</dt><dd>{access?.public_sources.length ? access.public_sources.join(", ") : "no licensed market data"}</dd></div>
-      </dl>
-      {access?.remote && !access.owner && (
-        <div className="lg-signin">
-          <input id="lg-code" type="password" autoComplete="current-password" placeholder="Owner access code" value={code}
-            onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && code.trim()) void signIn(); }} />
-          <button type="button" className="primary" id="lg-signin" disabled={busy || !code.trim()} onClick={() => void signIn()}>Sign in</button>
-        </div>
-      )}
-      {signedIn && (
-        <button type="button" id="lg-signout" onClick={async () => { clearAccessCode(); setStatus("Signed out."); await refresh(); }}>
-          Sign out on this browser
-        </button>
-      )}
-      {!access?.remote && <p className="muted small">You are on the computer that runs the app, so you already have full access. The code is only needed on the public address.</p>}
-      {status && <p className="lg-msg" id="lg-msg">{status}</p>}
-    </div>
-  );
+/** The operator's own computer (run.py or a dev server): the only place the reminder belongs. */
+export function onOwnComputer(hostname = typeof location === "undefined" ? "" : location.hostname): boolean {
+  return ["localhost", "127.0.0.1", "[::1]", "::1"].includes(hostname);
 }
 
 function StorageTools() {
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<"ok" | "partly" | null>(null);
   const stored = STORAGE_KEYS.filter((k) => { try { return localStorage.getItem(k) !== null; } catch { return false; } });
   return (
     <div className="lg-tools">
-      <span className="muted small">Stored in this browser right now: {stored.length ? stored.map((k) => <code key={k}>{k}</code>) : "nothing"}</span>
-      <button type="button" id="lg-clear-storage" onClick={() => { clearSiteStorage(); setDone(true); }}>Clear all data stored by this site</button>
-      {done && <span className="small" id="lg-cleared">Cleared. Reload the page to start fresh.</span>}
+      <span className="muted small">Settings stored in this browser right now: {stored.length ? stored.map((k) => <code key={k}>{k}</code>) : "none"}</span>
+      <button type="button" id="lg-clear-storage" onClick={() => { void clearSiteStorage().then((ok) => setDone(ok ? "ok" : "partly")); }}>
+        Clear all data stored by this site
+      </button>
+      {done === "ok" && <span className="small" id="lg-cleared">Cleared, including downloaded prices and saved strategies. Reload the page to start fresh.</span>}
+      {done === "partly" && <span className="small" id="lg-cleared">Settings cleared, but the browser did not delete the engine's data yet. Close other tabs of this site, then use your browser's "Clear site data".</span>}
     </div>
   );
 }
 
 export function LegalTab({ doc, onDoc }: Props) {
-  const { legal, access } = useLegal();
+  const { legal } = useLegal();
   const current = LEGAL_BY_ID.get(doc) ?? LEGAL_DOCS[0]!;
   const values = useMemo(() => placeholderValues(legal), [legal]);
   const links: LinkTarget = useMemo(() => ({ open: onDoc, label: (id) => LEGAL_BY_ID.get(id)?.title }), [onDoc]);
   useEffect(() => { document.getElementById("legal-panel")?.scrollTo({ top: 0 }); }, [doc]);
-  const showReminder = legal && !legal.complete && !isRestricted(access);
+  const showReminder = legal && !legal.complete && onOwnComputer();
   return (
     <div className="panel legal" id="legal-page">
       <header className="lg-head">
@@ -102,8 +56,8 @@ export function LegalTab({ doc, onDoc }: Props) {
       </header>
       {showReminder && (
         <div className="banner" id="lg-reminder" role="status">
-          Only you see this: the imprint and privacy policy are missing your {legal!.missing.map((m) => FIELD_NAMES[m] ?? m).join(", ")}.
-          Fill them in in <code>config/legal.toml</code> and restart the app before sharing the public address.
+          Shown only on your own computer: the imprint and privacy policy are missing your {legal!.missing.map((m) => FIELD_NAMES[m] ?? m).join(", ")}.
+          Enter them in <code>config/legal.toml</code> and redeploy before sharing the site.
         </div>
       )}
       <div className="lg-layout">
@@ -121,7 +75,6 @@ export function LegalTab({ doc, onDoc }: Props) {
             <Markdown text={fill(current.body, values)} className="md lg-md" />
           </MarkdownLinks.Provider>
           {current.id === "storage" && <StorageTools />}
-          {current.id === "owner" && <OwnerAccess />}
         </article>
       </div>
     </div>

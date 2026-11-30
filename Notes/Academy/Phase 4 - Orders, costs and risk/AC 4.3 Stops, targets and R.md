@@ -38,7 +38,7 @@ Without a stop, one bad trade can wipe out many good ones. With a stop, the wors
 
 ## Step 2: R: the unit of risk
 
-**R** is the distance from the entry to the stop. If you buy ES at 6,000 with a stop at 5,990, then 1R = 10 points = $500 per contract.
+**R** is the distance from the entry to the stop. If you buy 0.5 BTC at 60,000 with a stop at 59,400, then 1R = 600 points = $300 for your position.
 
 Results measured in R compare trades of any size and market:
 
@@ -65,11 +65,11 @@ The target and the win rate are linked. Before costs, a strategy breaks even whe
 A bigger target needs fewer winners, but is reached less often. Neither choice is better by itself; what matters is whether the actual win rate beats the break-even rate after costs.
 
 > [!example] On the chart: Stop, target and R
-> **In the app:** this step's *Show on the chart* button opens **ES** on **15-minute candles** and marks an example long trade at the latest close with a stop 1.5 ATR below and a 2R target, shaded red and green, with the dollar risk and reward per contract. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **15-minute candles** and marks an example long trade at the latest close with a stop 1.5 ATR below and a 2R target, shaded red and green, with the dollar risk and reward per contract. A card beside the chart reads out the actual numbers.
 >
-> An example long at the latest close (not a recommendation): stop 1.5 ATR below, target at 2R, with the dollar risk and reward per contract.
+> An example long at the latest close (not a recommendation): stop 1.5 ATR below, target at 2R, with the dollar risk and reward per coin.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 15m.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 15m.
 
 ## Step 4: Ways to place a stop
 
@@ -90,7 +90,7 @@ The builder adds a **trailing stop**, which follows the price at a set distance 
 > The risk step: stop, target, position sizing, time exit and daily loss limit, applied to every entry of the chosen strategy.
 
 > [!info] Common mistakes with stops and targets
-> - **Stops too tight for the timeframe.** A 2-point stop on 1-hour ES bars is inside normal noise and gets hit constantly. Measuring stops in ATR avoids this.
+> - **Stops too tight for the timeframe.** A $20 stop on 1-hour Bitcoin bars is inside normal noise and gets hit constantly. Measuring stops in ATR avoids this.
 > - **Optimising the stop to the past.** The best stop distance in a backtest is often just the one that happened to dodge a few spikes. Look for a broad range of stop values that all work (the stability map, lesson [[AC 5.3 Optimizing without fooling yourself|Optimizing without fooling yourself]]).
 > - **Moving stops away when the price approaches.** In real trading this turns small losses into big ones. A backtest cannot do this, which is one reason live results fall short of backtests.
 > - **Forgetting that stops can slip.** The app fills triggered stops with slippage and fills gaps at the open.

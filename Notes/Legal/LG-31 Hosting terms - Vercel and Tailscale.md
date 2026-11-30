@@ -29,3 +29,7 @@ Keep the site non-commercial, or move to Vercel Pro first.
 - Vercel fair use guidelines: https://vercel.com/docs/limits/fair-use-guidelines
 - Vercel Terms of Service: https://vercel.com/terms
 - Tailscale Funnel: https://tailscale.com/kb/1223/
+
+## Update 2026-11-30 (D-094)
+
+Tailscale is no longer part of the website. Vercel serves a static site of about 33 MB (the Python runtime is cached with long-lived headers); well within the Hobby plan's fair use. The project must build with access to the folder above `frontend/` (see [[Needs Owner]]).

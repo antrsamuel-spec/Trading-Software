@@ -56,7 +56,7 @@ It often sneaks in innocently: using a bar's close to decide and also to fill; u
 The signal is only known when bar t closes. The earliest honest fill is the open of bar t + 1.
 :::
 
-:::chart ES 15m next-bar-fill
+:::chart BTC 15m next-bar-fill
 The latest crossover of a 10-bar and a 30-bar average: the decision bar and the fill bar are marked, with how far apart the decision price and the honest fill price are.
 :::
 

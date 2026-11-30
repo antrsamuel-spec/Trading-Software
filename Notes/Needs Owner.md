@@ -10,6 +10,11 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 
 ## Do soon
 
+- [ ] **Review and merge `browser-engine`** ([[Phase 12 - Browser Engine]]). After that the website runs entirely in visitors' browsers: you no longer need `python run.py` or Tailscale Funnel for it.
+- [ ] **Vercel setting (once):** Project → Settings → Build and Deployment → Root Directory stays `frontend`, and **"Include source files outside of the Root Directory in the Build Step"** must be on (Vercel's default), because the build packs `../src` and `../config` into the site. Then redeploy and open the site once to check it starts.
+- [ ] **Optional:** turn Tailscale Funnel off (`tailscale funnel reset`); the website no longer uses it.
+- [ ] **Know the trade-off:** the first visit downloads about 33 MB; where Binance is blocked (e.g. the USA) markets do not load; ES/NQ futures are only in the old local server code, not on the site.
+
 - [x] Phase 2 and Phase 3 pull requests merged (owner, 2026-11-10).
 - [x] Phase 4 and Phase 5 pull requests merged (owner, by 2026-11-11).
 - [ ] **Review and merge the gamma recorder pull request** (branch `gamma-recorder`), then the Phase 6 one (`phase-6-robustness-lab`, built on it, so merge in that order), then the Phase 7 one (`phase-7-strategy-builder`, built on Phase 6), then the Phase 8 one (`phase-8-portfolio`, built on Phase 7), then the audit fixes (`audit`, built on Phase 8), then Phase 9 (`phase-9-signal-lab`, built on the audit). Then restart the app.

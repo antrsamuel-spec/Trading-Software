@@ -27,7 +27,7 @@ The fast average (yellow) follows the price closely; the slow one (orange) shows
 
 The EMA reacts faster to a new move, and is also fooled more often by moves that reverse quickly. Neither is better; they trade speed against stability.
 
-:::chart ES 1h ma-types
+:::chart BTC 1h ma-types
 A 20-bar SMA (yellow) and a 20-bar EMA (orange) on the same candles. After a sharp move, see which one turns first.
 :::
 
@@ -41,7 +41,7 @@ There is no free lunch: anything that only uses past prices (which every honest 
 
 The most classic rule in trading: go long when a **fast** average crosses **above** a **slow** one, and short when it crosses below. The idea is that the fast average reacts to a new trend first.
 
-:::chart ES 1h ma-cross
+:::chart BTC 1h ma-cross
 A 20-bar and a 50-bar SMA with every crossover marked. Count how many crossovers came in sideways stretches and reversed quickly.
 :::
 

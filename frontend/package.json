@@ -3,9 +3,11 @@
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "React + TypeScript interface for the trading research platform. Built by run.py outside the vault.",
+  "description": "React + TypeScript interface for the trading research platform; the Python engine runs in the browser (Pyodide, D-092).",
   "scripts": {
+    "predev": "node scripts/build_engine.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/build_engine.mjs",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

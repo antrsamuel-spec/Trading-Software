@@ -60,11 +60,11 @@ Comparing each swing with the previous one of the same kind gives four labels:
 *Figure: In an uptrend, each high beats the last and each low holds above the last.*
 
 > [!example] On the chart: Swing highs and lows
-> **In the app:** this step's *Show on the chart* button opens **ES** on **1-hour candles** and marks confirmed swing highs and lows, labelled higher high (HH), lower high (LH), higher low (HL) and lower low (LL). A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **1-hour candles** and marks confirmed swing highs and lows, labelled higher high (HH), lower high (LH), higher low (HL) and lower low (LL). A card beside the chart reads out the actual numbers.
 >
 > Confirmed swing highs and lows on real data, labelled HH, LH, HL and LL. The card reads the latest structure.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 1h.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 1h.
 
 ## Step 3: Trend or range: why it matters
 

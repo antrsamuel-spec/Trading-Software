@@ -8,7 +8,7 @@ source: frontend/src/academy/lessons/p3-6-footprint-app.lesson
 
 # 3.6 Using the footprint tool
 
-> **In plain words:** Past days versus live data, row size, the 24-hour history and why footprints work for crypto but not for free ES data.
+> **In plain words:** Past days versus live data, row size, the 24-hour history, and footprints for every coin.
 
 Up: [[Academy Index]] · Previous: [[AC 3.5 Point of control and volume at price|Point of control and volume at price]] · Next: [[AC 4.1 Orders and how the backtester fills them|Orders and how the backtester fills them]]
 
@@ -33,7 +33,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.5 Point of control and volume at price
 
 ## Step 1: Opening footprints
 
-On the Chart tab, set **Chart** to **Footprint**. The candle chart is replaced by footprint candles in the same style, with delta and cumulative delta panes below. Footprints work for **BTC** and **ETH** on timeframes from 1 minute to 4 hours.
+On the Chart tab, set **Chart** to **Footprint**. The candle chart is replaced by footprint candles in the same style, with delta and cumulative delta panes below. Footprints work for every coin on timeframes from 1 minute to 4 hours.
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
@@ -78,10 +78,10 @@ Each hour is downloaded only once and saved, so the next visit is fast. On a cal
 >
 > Row size: the price range each row covers. Try doubling it and compare.
 
-> [!info] Why there are no free ES footprints
-> A footprint needs every individual trade with its aggressor side. For CME futures that data exists, but it is sold by data vendors (Databento in this project, once a key is set up). Yahoo, the free source, only provides candles. Binance publishes every crypto trade for free, so BTC and ETH are where order flow can be learned and tested without paying.
+> [!info] Why footprints are free here
+> A footprint needs every individual trade with its aggressor side. Binance publishes that for every one of its perpetuals, for free, so order flow can be learned and tested here without paying. For classic exchange futures the same data is sold by data vendors. Your browser downloads and processes the trades: a busy past day of Bitcoin is a 15–30 MB file, so small coins load much faster.
 >
-> The methods carry over: how to read a footprint, what delta and imbalances mean, how to test an order-flow rule honestly. The behaviour of the market does not automatically carry over, so a pattern found on BTC is a hypothesis for ES.
+> The methods carry over to any market: how to read a footprint, what delta and imbalances mean, how to test an order-flow rule honestly. The behaviour of one market does not automatically carry over to another, so a pattern found on Bitcoin is a hypothesis for other coins.
 
 ## Step 5: Footprints in backtests
 
@@ -107,14 +107,14 @@ Order-flow strategies in the Backtest tab use the same calculations as the chart
 > [!success]- Answer
 > **B. The newest 30 minutes appear at once; older hours fill in in the background** The app answers quickly with recent data and keeps loading older hours, showing progress, until the window is complete.
 
-**3. Why does ES show "Trade data not configured" for footprints?**
+**3. Why can this app show footprints for every coin?**
 
-- A. ES has no aggressive traders
-- B. Individual CME trades with their aggressor side are paid data, which is not set up
+- A. It estimates them from candles
+- B. Binance publishes every individual trade, with its aggressor side, for free
 - C. Footprints only work at weekends
 
 > [!success]- Answer
-> **B. Individual CME trades with their aggressor side are paid data, which is not set up** The free ES source only has candles. Footprints need every trade, which for CME requires a paid data vendor.
+> **B. Binance publishes every individual trade, with its aggressor side, for free** Footprints need every trade and who was aggressive. Binance's free trade files and live feed provide exactly that for all its perpetuals.
 
 ---
 

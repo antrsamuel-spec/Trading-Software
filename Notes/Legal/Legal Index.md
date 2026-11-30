@@ -6,10 +6,13 @@ tags: [legal, index]
 
 > **In plain words:** what the law expects from this website and how the app meets it: one short note per topic, then the texts visitors see, then what is left for you to do.
 
-Up: [[Index]] · Decision: [[D-091 Legal framework and public access|D-091]] · Plain English: [[PE-26 The legal side]] · Texts shown in the app: [[Legal Texts Index]]
+Up: [[Index]] · Decisions: [[D-091 Legal framework and public access|D-091]], [[D-094 Direct connections, consent first, new legal model|D-094]] · Plain English: [[PE-26 The legal side]] · Texts shown in the app: [[Legal Texts Index]]
 
 > [!warning] Not legal advice
 > Careful research from public sources on 2026-11-27, not a lawyer's review. Start with [[LG-00 Read this first - not legal advice]].
+
+> [!info] 2026-11-30: the app now runs in each visitor's browser
+> Visitors fetch crypto data themselves after confirming the notice; your PC is no longer involved. Read [[LG-37 The browser engine - legal consequences|LG-37]] first; notes LG-12 to LG-35 carry an "Update 2026-11-30" section.
 
 ## The four most important findings
 
@@ -78,6 +81,8 @@ Up: [[Index]] · Decision: [[D-091 Legal framework and public access|D-091]] · 
 - [[LG-32 Public visitors - owner-only data and read-only]]
 - [[LG-33 Security headers and rate limits]]
 - [[LG-34 What never to put on the site]]
+
+- [[LG-37 The browser engine - legal consequences]] (added 2026-11-30)
 
 ### Finish
 

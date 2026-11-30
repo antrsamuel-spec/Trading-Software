@@ -35,14 +35,14 @@ Up: [[Academy Index]] · Previous: [[AC E2.3 ATR and Bollinger Bands|ATR and Bol
 
 **VWAP = Σ (typical price × volume) ÷ Σ volume**, where typical price = (high + low + close) ÷ 3, summed over all of today's bars so far.
 
-It starts fresh every trading day: after the daily break (17:00 Chicago time) for CME futures, and at 00:00 UTC for crypto.
+It starts fresh every day at 00:00 UTC, Binance's definition of a crypto day. (On CME futures it restarts after the daily break, 17:00 Chicago time.)
 
 > [!example] On the chart: VWAP
-> **In the app:** this step's *Show on the chart* button opens **ES** on **5-minute candles** and marks the volume-weighted average price, restarting each trading day, and where the price is relative to it. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **5-minute candles** and marks the volume-weighted average price, restarting each trading day, and where the price is relative to it. A card beside the chart reads out the actual numbers.
 >
 > VWAP on 5-minute bars, restarting each trading day (grey squares mark the restarts), and where the price is relative to it now.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 5m.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 5m.
 
 ## Step 2: Why traders watch it
 
@@ -64,14 +64,14 @@ The builder's **VWAP (resets each trading day)** has two outputs:
 
 ## Check yourself
 
-**1. When does VWAP restart for ES?**
+**1. When does VWAP restart for a crypto perpetual?**
 
-- A. At midnight in Chicago
-- B. After the daily break, at 17:00 Chicago time
+- A. At midnight in your own time zone
+- B. At 00:00 UTC, when the crypto day begins
 - C. Never
 
 > [!success]- Answer
-> **B. After the daily break, at 17:00 Chicago time** The CME trading day starts at 17:00 the evening before, and VWAP restarts with it.
+> **B. At 00:00 UTC, when the crypto day begins** Crypto days run from 00:00 to 24:00 UTC, and VWAP restarts with each one.
 
 **2. The price is below VWAP. What does that say?**
 
