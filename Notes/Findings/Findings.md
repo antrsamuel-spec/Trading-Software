@@ -77,3 +77,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-067 Clearing site data could not delete the engine's database\|F-067]] | privacy | Clearing site data could not delete the engine's database |
 | [[F-068 Crypto daily bars were a day early and the forming day counted as complete\|F-068]] | data | Crypto daily bars were a day early and the forming day counted as complete |
 | [[F-069 There is no free history of the full order book\|F-069]] | data | There is no free history of the full order book |
+| [[F-070 Binance futures streams moved to separate paths\|F-070]] | data | Binance futures streams moved to separate paths |

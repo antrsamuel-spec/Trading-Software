@@ -101,3 +101,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-095 Ticker search instead of a drop-down\|D-095]] | Ticker search with related coins | Owner request; 520 markets | Active |
 | [[D-096 Liquidity heatmap from the order book and Binance's depth archive\|D-096]] | Liquidity heatmap: recorded order book + daily depth archive | Owner request; no free book history (F-069) | Active |
 | [[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]] | Up to four charts, resizable; indicators in resizable panes | Owner request | Active |
+| [[D-098 Live order-book heatmap\|D-098]] | Live order-book heatmap as its own chart type (WebSocket stream, half-second columns, memory only) | Owner request | Active |

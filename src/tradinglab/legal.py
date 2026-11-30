@@ -54,7 +54,7 @@ WRITE_ROUTES = (("PUT", "/api/builder/strategies"), ("DELETE", "/api/builder/str
 SECURITY_HEADERS = {
     "content-security-policy": ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
                                 "img-src 'self' data:; font-src 'self' data:; "
-                                "connect-src 'self' https://fapi.binance.com https://data.binance.vision https://www.deribit.com; "
+                                "connect-src 'self' https://fapi.binance.com wss://fstream.binance.com https://data.binance.vision https://www.deribit.com; "
                                 "worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"),
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",

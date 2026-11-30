@@ -26,12 +26,37 @@ export const MIN_SHARE = 0.12;
 /** Everything one chart remembers. */
 export interface CellSettings {
   selection: DataSelection;
-  chartType: "candles" | "footprint";
+  chartType: ChartType;
   gamma: boolean;
   heatmap: HeatmapMode;
   indicators: IndicatorConfig[];
   /** Pane heights as stretch factors, by "price" and indicator id. */
   paneSizes: Record<string, number>;
+  /** Live order-book heatmap view (D-098) */
+  live: LiveSettings;
+}
+
+/** Candles, footprint candles, or the live order-book heatmap (D-098). */
+export type ChartType = "candles" | "footprint" | "liveheat";
+
+export interface LiveSettings {
+  /** Brightness of thin liquidity, 0.25 to 4 */
+  contrast: number;
+  /** Price rows grouped by this many base rows */
+  group: number;
+  trades: boolean;
+}
+
+export const LIVE_GROUPS = [1, 2, 5, 10, 25] as const;
+export const DEFAULT_LIVE: LiveSettings = { contrast: 1, group: 1, trades: true };
+
+export function cleanLive(raw: unknown): LiveSettings {
+  const r = (raw ?? {}) as Partial<LiveSettings>;
+  return {
+    contrast: typeof r.contrast === "number" && Number.isFinite(r.contrast) ? Math.min(4, Math.max(0.25, r.contrast)) : DEFAULT_LIVE.contrast,
+    group: (LIVE_GROUPS as readonly number[]).includes(r.group as number) ? (r.group as number) : DEFAULT_LIVE.group,
+    trades: typeof r.trades === "boolean" ? r.trades : DEFAULT_LIVE.trades,
+  };
 }
 
 export interface Workspace {
@@ -85,17 +110,19 @@ export function cleanCell(raw: unknown, fallback: CellSettings): CellSettings {
       source: typeof s.source === "string" ? s.source : fallback.selection.source,
       days: typeof s.days === "number" ? s.days : fallback.selection.days,
     },
-    chartType: r.chartType === "footprint" ? "footprint" : "candles",
+    chartType: r.chartType === "footprint" || r.chartType === "liveheat" ? r.chartType : "candles",
     gamma: r.gamma === true,
     heatmap: r.heatmap === "book" || r.heatmap === "bands" ? r.heatmap : "off",
     indicators,
     paneSizes: r.paneSizes && typeof r.paneSizes === "object" ? Object.fromEntries(Object.entries(r.paneSizes)
       .filter(([, v]) => typeof v === "number" && v > 0 && v < 100)) : {},
+    live: cleanLive(r.live),
   };
 }
 
 export function defaultCell(selection: DataSelection): CellSettings {
-  return { selection, chartType: "candles", gamma: false, heatmap: "off", indicators: DEFAULT_INDICATORS.map((i) => ({ ...i })), paneSizes: {} };
+  return { selection, chartType: "candles", gamma: false, heatmap: "off", indicators: DEFAULT_INDICATORS.map((i) => ({ ...i })), paneSizes: {},
+    live: { ...DEFAULT_LIVE } };
 }
 
 /** A saved workspace, or the default one (a single chart). */

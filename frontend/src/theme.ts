@@ -101,6 +101,17 @@ export function mix(a: string, b: string, t: number): string {
   return "#" + pa.map((v, i) => Math.round(v + (pb[i]! - v) * t).toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * Colour ramp of the live order-book heatmap (D-098), from little to much resting liquidity: the chart
+ * background, then blue, cyan, yellow, orange, red and finally white (dark themes) or deep red (light themes).
+ * A ramp with this many steps keeps both a thin book and a wall readable.
+ */
+export function heatRamp(p: Palette = palette): string[] {
+  return luminance(p.surface) > 0.5
+    ? [p.surface, "#cfe0f7", "#6aa3e6", "#21a6b5", "#d9b92a", "#ec8a1d", "#d4302a", "#5c0b0b"]
+    : [p.surface, "#0d2a63", "#1765c9", "#16b8cf", "#e8dc45", "#f2992b", "#e5432f", "#fff3dc"];
+}
+
 export function resolvePalette(a: Appearance): Palette {
   const preset = PRESETS.find((p) => p.id === a.preset) ?? PRESETS[0]!;
   return { ...preset.colors, ...a.overrides };
@@ -119,6 +130,7 @@ export function cssVariables(p: Palette): Record<string, string> {
     "--up-soft": rgba(p.up, 0.10), "--down-soft": rgba(p.down, 0.10),
     "--up-line": rgba(p.up, 0.35), "--down-line": rgba(p.down, 0.40),
     "--warn-soft": rgba(p.accent, light ? 0.10 : 0.07), "--eth-shade": rgba(p.accent, light ? 0.07 : 0.035),
+    "--heat-ramp": `linear-gradient(90deg, ${heatRamp(p).join(", ")})`,
     "--shadow": light ? "rgba(0, 0, 0, 0.15)" : "rgba(0, 0, 0, 0.6)",
   };
 }

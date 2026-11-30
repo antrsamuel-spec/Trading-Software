@@ -6,7 +6,7 @@ import { LearnLink } from "../academy/LearnLink";
 import { DataCredit } from "../legal/Notices";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
 import { defaultCell, LAYOUT_PRESETS, loadWorkspace, presetById, saveWorkspace,
-  type CellSettings, type Workspace } from "../chart/layouts";
+  type CellSettings, type ChartType, type Workspace } from "../chart/layouts";
 import { formatIso, type Zone } from "../format";
 import { IdPrefix, usePid } from "../ids";
 import { DataSelector, defaultSymbol, normalizeDays, sourceFor } from "./DataSelector";
@@ -15,6 +15,7 @@ import { GammaPanel, gammaLines } from "./GammaPanel";
 import { HEATMAP_MODES, HeatmapStatus, useHeatmap, type HeatmapMode } from "./HeatmapPanel";
 import { FreshnessBadge } from "./FreshnessBadge";
 import { IndicatorMenu } from "./IndicatorMenu";
+import { LiveHeatmapPanel } from "./LiveHeatmapPanel";
 import { LayoutIcon } from "./LayoutIcon";
 import { SplitView } from "./SplitView";
 import { useThemeVersion } from "../theme";
@@ -159,7 +160,7 @@ interface PanelProps {
 /** One chart of the layout: its own market, timeframe, chart type, gamma, heatmap and indicators. */
 function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize }: PanelProps) {
   const pid = usePid();
-  const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes } = settings;
+  const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes, live } = settings;
   const setSelection = (next: DataSelection) => onSettings({ selection: next });
   const [payload, setPayload] = useState<BarsResponse | null>(null);
   const [keepView, setKeepView] = useState(false);
@@ -276,21 +277,23 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
   return (
     <div className={`chart-cell${multi ? " framed" : ""}`} id={pid("chart-cell")} data-cell={index}>
       <div className="toolbar">
-        {full && <label title="Footprint candles need every individual trade (BTC and ETH)">
+        {full && <label title="Footprint candles need every individual trade; the live heatmap shows Binance's order book as it changes (crypto)">
           Chart
           <select id={pid("chart-type")} value={chartType} onChange={(e) => {
-            const next = e.target.value as "candles" | "footprint";
+            const next = e.target.value as ChartType;
             // Footprints need intraday bars: a daily selection moves to 4h.
             onSettings({ chartType: next, ...(next === "footprint" && selection.interval === "1d" ? { selection: { ...selection, interval: "4h" } } : {}) });
           }}>
             <option value="candles">Candles</option>
             <option value="footprint">Footprint</option>
+            <option value="liveheat">Live heatmap (order book)</option>
           </select>
         </label>}
+        {chartType === "liveheat" && full && <LearnLink lesson="heatmap" />}
         {index === 0 && full && <LearnLink lesson="chart-tour" />}
         <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} timeframeButtons
           exclude={chartType === "footprint" ? ["1d"] : []}
-          symbolAndIntervalOnly={chartType === "footprint" || !full} />
+          symbolAndIntervalOnly={chartType === "footprint" || !full} symbolOnly={chartType === "liveheat"} />
         {chartType === "candles" && full && (
           <label title="Estimated options gamma levels (BTC and ETH, from Deribit)">
             <input id={pid("gamma-toggle")} type="checkbox" checked={showGamma} onChange={(e) => onSettings({ gamma: e.target.checked })} />
@@ -327,6 +330,10 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
       {chartType === "footprint" && (
         <FootprintPanel meta={meta} symbol={selection.symbol} interval={selection.interval} zone={zone} visible={visible}
           demo={demo} onDemo={onDemo} />
+      )}
+      {chartType === "liveheat" && (
+        <LiveHeatmapPanel symbol={meta.symbols.find((s) => s.symbol === selection.symbol)} zone={zone} visible={visible}
+          settings={live} onSettings={(next) => onSettings({ live: next })} />
       )}
       {chartType === "candles" && (<>
       {(error || stale) && (

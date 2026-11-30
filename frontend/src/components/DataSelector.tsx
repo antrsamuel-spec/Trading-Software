@@ -46,9 +46,10 @@ interface Props {
   orderflow?: boolean;              // order-flow strategies: coins with trade files, whole past days
   positioning?: boolean;            // positioning data: coins with Binance positioning data (Phase 9)
   exclude?: string[];               // intervals not offered here (footprints: no 1d)
+  symbolOnly?: boolean;             // the live order-book heatmap has no timeframe (D-098)
 }
 
-export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false, symbolAndIntervalOnly = false, orderflow = false, positioning = false, exclude = [] }: Props) {
+export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false, symbolAndIntervalOnly = false, orderflow = false, positioning = false, exclude = [], symbolOnly = false }: Props) {
   const intervals = meta.intervals.filter((i) => !exclude.includes(i));
   const symbols = meta.symbols.filter((s) => (!orderflow || s.has_trade_data) && (!positioning || s.has_positioning_data));
   const dayOptions = orderflow ? ORDERFLOW_DAYS : (meta.lookback_options[value.interval] ?? []);
@@ -64,7 +65,7 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
         <TickerSearch id={id("symbol")} symbols={symbols} value={value.symbol}
           onChange={(symbol) => onChange({ ...value, symbol, source: sourceFor(meta, symbol, value.source) })} />
       </label>
-      {timeframeButtons ? (
+      {symbolOnly ? null : timeframeButtons ? (
         <div className="timeframes" id={id("timeframes")} role="group" aria-label="Timeframe">
           {intervals.map((interval) => (
             <button
@@ -89,7 +90,7 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
           </select>
         </label>
       )}
-      {!symbolAndIntervalOnly && (<>
+      {!symbolAndIntervalOnly && !symbolOnly && (<>
       <label>
         {orderflow ? "Whole past days" : "Range"}
         <select
