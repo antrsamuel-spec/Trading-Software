@@ -61,7 +61,7 @@ All figures include commission and slippage.
 | **Commission paid, slippage cost** | What costs took | Compare with net P&L: costs larger than profit is a warning |
 
 > [!info] The Sharpe ratio in plain words
-> Take the strategy's daily returns. Sharpe = their average ÷ their standard deviation, scaled to a year (× √252 for CME, × √365 for crypto, risk-free rate 0).
+> Take the strategy's daily returns. Sharpe = their average ÷ their standard deviation, scaled to a year (× √365 for crypto, which trades every day; risk-free rate 0).
 >
 > It rewards steady returns over lumpy ones. A Sharpe of 1 means the yearly return roughly equals one yearly standard deviation of returns. Backtested Sharpe ratios are almost always higher than what is achieved live, because of the choices made while building the strategy (lesson [[AC 5.3 Optimizing without fooling yourself|Optimizing without fooling yourself]]).
 >

@@ -154,3 +154,11 @@ def test_web_ui_is_served(tmp_path, yahoo):
     assert response.status_code == 200
     assert 'id="root"' in response.text
     assert client.get("/api/health").json()["status"] == "ok"  # API routes still win over static files
+
+
+def test_default_source_is_one_the_service_has(tmp_path):
+    """The browser version has only Binance (D-093): the page must not start on Yahoo."""
+    binance = FakeAdapter({})
+    binance.name = "binance"
+    client, _ = build(tmp_path, {"binance": binance})
+    assert client.get("/api/meta").json()["default_source"] == "binance"

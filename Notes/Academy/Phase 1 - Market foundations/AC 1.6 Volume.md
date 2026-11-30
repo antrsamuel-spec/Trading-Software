@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p1-6-volume.lesson
 
 > **In plain words:** Volume counts how much traded in each candle. It shows when the market is busy, and gives price moves their weight.
 
-Up: [[Academy Index]] · Previous: [[AC 1.5 Trading hours and sessions|Trading hours and sessions]] · Next: [[AC 2.1 The chart screen, piece by piece|The chart screen, piece by piece]]
+Up: [[Academy Index]] · Previous: [[AC 1.5 Trading hours and the crypto day|Trading hours and the crypto day]] · Next: [[AC 2.1 The chart screen, piece by piece|The chart screen, piece by piece]]
 
 | | |
 |---|---|
@@ -31,7 +31,7 @@ Up: [[Academy Index]] · Previous: [[AC 1.5 Trading hours and sessions|Trading h
 
 ## Step 1: How much traded
 
-**Volume** is the total quantity traded during a candle: the number of contracts for ES, or the number of coins for BTC and ETH. Every trade has a buyer and a seller, so one contract changing hands counts once, not twice.
+**Volume** is the total quantity traded during a candle: the number of coins for a crypto perpetual (or of contracts on classic futures). Every trade has a buyer and a seller, so one coin changing hands counts once, not twice.
 
 On the Chart tab, volume is the histogram in the small pane under the candles. Each bar is coloured like its candle: green when the candle closed up, red when it closed down. The colour does not mean buyers or sellers did the trading (every trade has both); it only repeats the candle's direction.
 
@@ -44,15 +44,15 @@ Volume tells you how much participation stands behind a price:
 - **Volume spikes** show where attention was: the session open, the close, and scheduled news (economic data releases, central bank decisions).
 
 > [!example] On the chart: Volume spikes
-> **In the app:** this step's *Show on the chart* button opens **ES** on **5-minute candles** and marks the three bars with the most volume, with how many times the average volume each one traded. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **5-minute candles** and marks the three bars with the most volume, with how many times the average volume each one traded. A card beside the chart reads out the actual numbers.
 >
 > The three busiest candles among the latest bars are marked, with how many times the average volume each traded. Look for them in the volume pane too.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 5m.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 5m.
 
 ## Step 3: Volume has a daily rhythm
 
-For ES, volume follows a reliable pattern: low overnight, a burst at 08:30 CT when the regular session opens, quieter around midday, and another burst into the 15:00 close. That means "high volume" only means something compared with the **same time of day**. A volume of 20,000 contracts might be low at the open and huge at 03:00.
+Crypto volume follows the world's working hours: thinner in Asian night hours and at weekends, heavier when the US and European stock markets are open, with bursts around scheduled US economic news (lesson [[AC 1.5 Trading hours and the crypto day|Trading hours and the crypto day]]). That means "high volume" only means something compared with the **same time of day**: a volume that is ordinary at 14:30 UTC can be huge at 03:00 UTC.
 
 > [!tip] Tip
 > In the builder, **Relative volume (volume / its average)** turns this into one number: "Relative volume is above 2" finds bars that traded more than twice their recent average. Combine it with **Hour of day** to compare like with like.
@@ -60,18 +60,18 @@ For ES, volume follows a reliable pattern: low overnight, a burst at 08:30 CT wh
 > [!info] Volume versus order flow
 > Plain volume tells you **how much** traded, not **who was in a hurry**. Every trade has a passive side (an order that was waiting in the book) and an aggressive side (an order that arrived and took it). Order flow splits volume into aggressive buying and aggressive selling, which is the subject of Phase 3, starting with [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]].
 >
-> Volume figures also differ between data sources. Yahoo's ES volume is for the contract on screen; Binance's is for its perpetual only, not all exchanges combined. Comparing volume between markets or sources is rarely meaningful; comparing a market with its own recent history is.
+> Volume figures also differ between sources: Binance's is for its own perpetual only, not all exchanges combined. Comparing volume between markets or sources is rarely meaningful; comparing a market with its own recent history is.
 
 ## Check yourself
 
-**1. A trader buys 3 ES contracts from another trader who sells 3. What volume does this add?**
+**1. A trader buys 3 BTC on the perpetual from another trader who sells 3. What volume does this add?**
 
-- A. 3 contracts
-- B. 6 contracts
+- A. 3 BTC
+- B. 6 BTC
 - C. 0, because buying and selling cancel out
 
 > [!success]- Answer
-> **A. 3 contracts** Volume counts each contract that changes hands once. The buyer's 3 and the seller's 3 are the same 3 contracts.
+> **A. 3 BTC** Volume counts each coin that changes hands once. The buyer's 3 and the seller's 3 are the same 3 coins.
 
 **2. A volume bar is red. What does that mean?**
 
@@ -93,4 +93,4 @@ For ES, volume follows a reliable pattern: low overnight, a burst at 08:30 CT wh
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 1.5 Trading hours and sessions|Trading hours and sessions]] · Next: [[AC 2.1 The chart screen, piece by piece|The chart screen, piece by piece]]
+Up: [[Academy Index]] · Previous: [[AC 1.5 Trading hours and the crypto day|Trading hours and the crypto day]] · Next: [[AC 2.1 The chart screen, piece by piece|The chart screen, piece by piece]]

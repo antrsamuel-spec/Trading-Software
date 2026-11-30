@@ -21,7 +21,7 @@ The **maximum drawdown** is the deepest such fall over the whole test. It tells 
 The red area is the drawdown: how far below its best level the account was at each moment.
 :::
 
-:::chart ES 1h price-drawdown
+:::chart BTC 1h price-drawdown
 The same measurement on the price itself: the largest fall from a peak to a later low in the data on screen, in points and percent.
 :::
 

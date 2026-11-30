@@ -2,79 +2,65 @@
 id: rolls
 track: p2
 order: 3
-title: Contract rolls and continuous charts
-minutes: 7
-scope: app
-tools: chart, backtest
-summary: Futures expire every three months. Gluing contracts together creates fake jumps unless the history is adjusted. Learn to spot and handle them.
+title: Perpetuals versus expiring futures
+minutes: 6
+scope: general
+tools: chart
+summary: Classic futures expire and must be rolled, which leaves seams in long charts. Perpetuals avoid that with funding. Know the difference before you compare charts.
 ---
 
-# Why futures charts have seams
+# Why classic futures charts have seams
 
-Each ES contract expires. The exchange lists one for March, June, September and December, and almost all trading happens in the one closest to expiry, the **front month**.
+A classic futures contract expires. US index futures, for example, list one contract per quarter, and almost all trading happens in the one closest to expiry. Shortly before it expires, traders switch to the next contract: a **roll**.
 
-Shortly before expiry, traders move to the next contract. That switch is called a **roll**. For ES the exchange's rule is the **Monday before the third Friday** of the expiry month (for example, 14 December 2026).
-
-A long chart of "ES" is therefore several contracts glued together, one after another.
-
-# The fake jump
-
-The next contract usually trades at a slightly different price from the expiring one, mostly because of interest rates and dividends until expiry. For ES the gap is often tens of points.
-
-If you simply glue the two price histories together, the chart shows a sudden jump at the roll **that never happened to anyone holding a contract**. A backtest would treat it as a real move and book a profit or loss nobody could have made.
+The next contract usually trades at a slightly different price, mostly because of interest rates and dividends until expiry. Gluing the two price histories together creates a jump at the roll **that never happened to anyone holding a contract**. A backtest would treat it as a real move.
 
 :::figure rolls
-Glued without adjusting, the chart shows a move nobody experienced. Shifting the older prices removes it.
+Glued without adjusting, a classic futures chart shows a move nobody experienced. Shifting the older prices (back-adjusting) removes it.
 :::
 
-# Two ways the app handles it
+The usual fixes are **back-adjusting** (shifting all older prices by the gap at each roll) or **marking** the jumps so nobody mistakes them for moves.
 
-**Back-adjusting.** All older prices are shifted by the difference at each roll, so the glued line has no jump. Moves and profits are correct; the oldest price **levels** are not the prices that actually traded. The sources "Yahoo contracts (back-adjusted)" and "Databento (back-adjusted)" do this, and draw an orange arrow at each roll with the adjustment.
+# Why perpetuals have none
 
-**Marking.** Yahoo's default ES series ("Yahoo continuous (unadjusted)") is already glued by Yahoo without adjustment, and Yahoo does not publish when it switched. The app finds known jumps and puts an orange arrow above them saying "NOT a real move".
+A **perpetual** never expires, so there is nothing to roll and the price history is one continuous series. That is why every chart in this app is seamless: the Bitcoin perpetual you see today is the same contract that traded years ago.
 
-:::chart ES 1d rolls days=365
-A year of daily ES bars. The most recent roll is centred and highlighted, with the arrow and the size of the jump or adjustment.
+Its price is kept near the coin's own price by **funding**: every 8 hours, if the perpetual trades above the coin, longs pay shorts; if below, shorts pay longs. The payments push the contract back towards the coin.
+
+:::chart BTC 1d last-price
+A long daily chart of Bitcoin's perpetual: one contract, no seams, no adjustments.
 :::
 
-:::deeper Which source to use for what
-| Source | Cost | Rolls | Best for |
-|---|---|---|---|
-| Yahoo continuous (unadjusted) | Free | Jumps left in, known ones marked | Looking at recent price levels |
-| Yahoo contracts (back-adjusted) | Free | Adjusted properly by the app | Backtests over a roll, if Yahoo still lists the contracts |
-| Databento (back-adjusted) | Paid | Adjusted, deep history | Long, exact futures research |
+:::deeper What funding means for you
+- **Holding costs.** A long position held through funding times pays the rate when it is positive (and receives it when negative). Over weeks of persistently positive funding this adds up. The backtester in this app does **not** charge funding; long holding-period results are therefore slightly optimistic for longs in bullish periods.
+- **Information.** Funding shows how crowded each side is (lesson [[positioning]]): high positive funding means many leveraged longs.
+- **Price differences.** The perpetual can trade a little above or below the coin's own price (the basis). For research on the perpetual's own chart, as here, that does not matter.
 
-Yahoo only lists contracts that are still trading or recently expired, so the back-adjusted Yahoo source cannot reach far back. For long ES backtests, the honest choice is either to stay within one contract's life or to pay for deeper data.
-
-The footer's **continuity** line always tells you which situation you are in.
+The earlier futures-and-crypto version of this app handled CME rolls in detail (back-adjusted series, roll markers, Yahoo's unannounced roll jumps). That code is kept for a possible futures version but is not part of this crypto-only one.
 :::
 
-:::warn
-A backtest on the unadjusted series that spans a roll can show a large false profit or loss on the roll day. The Backtest tab warns when this applies. Crypto perpetuals never roll, so BTC and ETH have no seams at all.
-:::
+# Comparing with other charts
 
-# Rolls in your own research
-
-- When comparing a level from months ago (a "support" level, say) with today's price on a back-adjusted chart, remember the old level has been shifted.
-- Percentage changes across a roll on an adjusted chart are slightly off, because the adjustment adds points, not percent. For short-term research this is negligible.
-- Volume drops in the expiring contract and rises in the new one around the roll; on a continuous chart that can look like a volume change that is really just traders moving.
+- Other sites may show the **coin's spot price** rather than the perpetual. The two differ slightly; a support level on one is not exactly the same price on the other.
+- Different exchanges' perpetuals also differ slightly, and their volume figures are not comparable.
+- Volume in this app is Binance's perpetual only, not all of crypto.
 
 # Quiz
 
-? Why does an unadjusted continuous chart show a jump at a roll?
-* The new contract trades at a different price, and gluing the two series together creates a move nobody experienced
+? Why does a glued classic futures chart show a jump at a roll?
+* The new contract trades at a different price, and gluing the two series creates a move nobody experienced
 - Because of a crash on that day
 - Because the exchange closes for a day
 > The jump is the price difference between two contracts, not a real move in any one contract.
 
-? What does back-adjusting do?
-- Deletes the days around the roll
-* Shifts all older prices by the difference at each roll, so there is no fake jump
-- Averages the two contracts
-> The whole older history moves up or down by the roll gap. Moves are kept correct; old price levels are shifted.
+? How does a perpetual stay close to the coin's price without expiring?
+- Binance resets its price every day
+* Funding payments between longs and shorts push it back towards the coin's price
+- It is rolled automatically every month
+> When the perpetual trades above the coin, longs pay shorts, which discourages buying and pulls the price down; and the reverse.
 
-? Which market in this app never rolls?
-- ES
-- NQ
-* BTC
-> Binance's BTC perpetual never expires, so there is nothing to roll. A funding payment keeps it near the coin's price instead.
+? What does the backtester leave out for long holding periods on perpetuals?
+- Commissions
+- Slippage
+* Funding payments
+> Funding is not charged in backtests, so results of positions held across many funding times are slightly off.

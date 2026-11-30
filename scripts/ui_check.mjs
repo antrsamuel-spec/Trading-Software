@@ -1,8 +1,12 @@
 // Drives the real web interface in headless Edge (or Chrome) over the DevTools protocol.
 // Node built-ins only. Usage: node scripts/ui_check.mjs http://127.0.0.1:8000/ <output-folder>
+// The research engine runs inside the page (D-092): requests go to a Web Worker, not to the
+// server, so simulated failures use the window.__engineIntercept hook (frontend/src/engine/client.ts).
+// Use a new output folder each time: the checks expect a first visit (empty browser profile).
 // Set BROWSER to another Chromium-based browser executable if Edge is elsewhere.
 import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 const [APP, OUT] = [process.argv[2], process.argv[3]];
 if (!APP || !OUT) { console.error("usage: node scripts/ui_check.mjs <url> <output-folder>"); process.exit(2); }
@@ -25,14 +29,23 @@ await new Promise((r) => (ws.onopen = r));
 let nextId = 1;
 const waiting = new Map();
 const problems = [];
+const results = [];
 ws.onmessage = (event) => {
   const m = JSON.parse(event.data);
   if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); }
-  if (m.method === "Runtime.exceptionThrown") problems.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+  // Each problem is labelled with the last check before it, so the step that caused it is known.
+  const after = () => `[after: ${(results.at(-1) ?? "start").slice(6, 70)}] `;
+  if (m.method === "Runtime.exceptionThrown") problems.push(after() + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
   // Browser-generated errors (blocked scripts, failed loads) arrive here, not as exceptions.
-  if (m.method === "Log.entryAdded" && m.params.entry.level === "error") problems.push(`${m.params.entry.text} ${m.params.entry.url || ""}`);
-  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") problems.push(m.params.args.map((a) => a.value ?? a.description).join(" "));
+  if (m.method === "Log.entryAdded" && m.params.entry.level === "error") problems.push(after() + `${m.params.entry.text} ${m.params.entry.url || ""}`);
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") problems.push(after() + m.params.args.map((a) => a.value ?? a.description).join(" "));
+  // Every host the page or its engine worker contacts, and when (D-094: nothing third-party before consent).
+  if (m.method === "Network.requestWillBeSent") {
+    try { const u = new URL(m.params.request.url); if (u.protocol.startsWith("http")) hosts.push({ host: u.host, consented }); } catch { /* data: or blob: */ }
+  }
 };
+const hosts = [];
+let consented = false;
 const send = (method, params = {}) => new Promise((r) => { const id = nextId++; waiting.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
 const js = async (expression) => {
   const m = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
@@ -66,32 +79,50 @@ const readoutClose = async () => Number(await js(`(() => {
   const piece = [...document.querySelectorAll("#readout b")].map((b) => b.textContent).find((t) => /^C [\\d.]+$/.test(t));
   return piece ? piece.slice(2) : "NaN";
 })()`));
+// The ticker search (D-095): type into the box, then press an option like a mouse would.
+const pickTicker = async (id, query, ticker = query.toUpperCase()) => {
+  await js(`document.getElementById(${JSON.stringify(id)}).focus()`);
+  await setValue(id, query);
+  const option = `document.querySelector('#${id}-list li[data-ticker="${ticker}"]')`;
+  if (!(await until(`!!${option}`, 5000))) throw new Error(`ticker search ${id}: no option ${ticker} for "${query}"`);
+  await js(`${option}.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }))`);
+  if (!(await until(`document.getElementById(${JSON.stringify(id)}).dataset.symbol === ${JSON.stringify(ticker)}`, 5000)))
+    throw new Error(`ticker search ${id}: picking ${ticker} did not change the selection`);
+};
+const symbolValue = (id) => js(`(() => { const el = document.getElementById(${JSON.stringify(id)}); return el.dataset.symbol || el.value; })()`);
+const engine = (url, init) => js(`window.__engineFetch(${JSON.stringify(url)}, ${JSON.stringify(init ?? {})}).then(async (r) => ({ status: r.status, body: await r.text() }))`);
 const clickTimeframe = (tf) => js(`[...document.querySelectorAll("#timeframes button")].find(b => b.textContent === "${tf}").click()`);
 
-const results = [];
 const check = (name, ok, detail = "") => results.push(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  ->  " + String(detail).slice(0, 300) : ""}`);
 
-await send("Page.enable"); await send("Runtime.enable"); await send("Log.enable");
+await send("Page.enable"); await send("Runtime.enable"); await send("Log.enable"); await send("Network.enable");
+mkdirSync(`${OUT}/downloads`, { recursive: true });
+await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: resolve(`${OUT}/downloads`), eventsEnabled: true });
 try {
   await send("Page.navigate", { url: APP });
   
   // ---- chart tab ---------------------------------------------------------------------
-  check("page loads and data arrives", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`));
-  // First visit (D-091): the notice states the essentials and closes; it does not come back after a reload.
-  const notice = await until(`!!document.getElementById("first-visit")`, 15000);
-  check("first-visit notice: education only, high risk, hypothetical results", notice
-    && /Research and education only.*High risk.*Simulated results/.test(await text("first-visit")), (await text("first-visit")).slice(0, 120));
+  // The engine starts in the browser (D-092) and asks before contacting any data provider (D-094).
+  check("engine start-up banner shown", await until(`!!document.getElementById("engine-status")`, 20000), await text("engine-status"));
+  const notice = await until(`!!document.getElementById("first-visit")`, 240000);
+  check("first-visit notice: education only, high risk, hypothetical results, runs in your browser", notice
+    && /Research and education only.*High risk.*Simulated results.*Runs in your browser/.test(await text("first-visit")), (await text("first-visit")).slice(0, 160));
+  await sleep(2000);
+  const early = [...new Set(hosts.map((h) => h.host))];
+  check("nothing is requested from third parties before the notice is confirmed", early.every((h) => h === new URL(APP).host), early.join(", "));
+  consented = true;
   await click("first-visit-ok");
   await sleep(200);
   check("first-visit notice closes when confirmed", !(await js(`!!document.getElementById("first-visit")`)));
+  check("market data arrives after confirming", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000), await text("freshness"));
   await until(`(document.getElementById("readout")?.textContent || "").length > 0`);
   await sleep(800);
   check("freshness badge shows data-as-of and staleness", /data as of .*staleness \d+ min/.test(await text("freshness")), await text("freshness"));
-  check("readout shows OHLCV for ES 5m", /ES 5m.*O .*H .*L .*C .*V /.test(await text("readout")), await text("readout"));
+  check("readout shows OHLCV for BTC 5m, 24/7", /BTC 5m.*O .*H .*L .*C .*V .*24\/7/.test(await text("readout")), await text("readout"));
   check("price and volume panes render", (await js(`document.querySelectorAll("#chart table tr td canvas").length`)) >= 4);
-  check("chart credits its data source (Yahoo, owner's personal use)", (await text("data-credit")).includes("Yahoo Finance"), await text("data-credit"));
+  check("chart credits its data source (Binance)", /Binance/.test(await text("data-credit")), await text("data-credit"));
   check("attribution notice present", await js(`!!document.querySelector("#chart a[href*='tradingview']")`));
-  check("continuity disclosure shown", (await text("continuity")).includes("NOT back-adjusted"), await text("continuity"));
+  check("continuity disclosure shown", (await text("continuity")).length > 10, await text("continuity"));
   check("data-check line shown", /Data check: [\d.]+% of expected bars present/.test(await text("quality-info")), await text("quality-info"));
   
   const shading = await js(`(() => {
@@ -105,20 +136,21 @@ try {
     }
     return { plain, shaded };
   })()`);
-  check("session shading is painted", shading.plain > 50 && shading.shaded > 50, JSON.stringify(shading));
+  // Crypto trades around the clock: the chart surface is painted and no overnight shading appears.
+  check("no session shading on an always-open market", shading.plain > 50 && shading.shaded < 10, JSON.stringify(shading));
 
   // Longer timeframes (D-085): every button present, 4h and 1D load.
   check("timeframes 1m to 1D offered", (await js(`[...document.querySelectorAll("#timeframes button")].map(b => b.textContent).join(",")`)) === "1m,5m,15m,30m,1h,2h,4h,1D",
     await js(`[...document.querySelectorAll("#timeframes button")].map(b => b.textContent).join(",")`));
   for (const tf of ["4h", "1D"]) {
     await clickTimeframe(tf);
-    const label = tf === "1D" ? "ES 1d" : `ES ${tf}`;
+    const label = tf === "1D" ? "BTC 1d" : `BTC ${tf}`;
     const ok = await until(`(document.getElementById("readout")?.textContent || "").startsWith(${JSON.stringify(label)})`, 120000);
-    check(`ES ${tf} chart loads`, ok, await text("readout"));
+    check(`BTC ${tf} chart loads`, ok, await text("readout"));
   }
   await clickTimeframe("5m");
-  await until(`(document.getElementById("readout")?.textContent || "").startsWith("ES 5m")`, 60000);
-  await snap("01-chart-es-5m");
+  await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 5m")`, 60000);
+  await snap("01-chart-btc-5m");
   
   const a = await hover(500, 350), b = await hover(900, 350);
   check("crosshair updates readout", a !== b && /O .*H .*L .*C .*V /.test(b), `${a} || ${b}`);
@@ -139,45 +171,75 @@ try {
   
   for (const tf of ["1m", "15m", "1h", "5m"]) {
     await clickTimeframe(tf);
-    const ok = await until(`(document.getElementById("readout")?.textContent || "").includes("ES ${tf}")`);
+    const ok = await until(`(document.getElementById("readout")?.textContent || "").includes("BTC ${tf}")`, 120000);
     await sleep(400);
     check(`timeframe switch to ${tf}`, ok, `${await text("freshness")} | ${await text("cache-info")}`);
   }
   await setValue("range", 5);
   check("range selector changes the loaded period", await until(`/\\/(5|6) days local/.test(document.getElementById("cache-info").textContent)`), await text("cache-info"));
-  const esClose = await readoutClose();
-  await setValue("symbol", "NQ");
-  const nqShown = await until(`(document.getElementById("readout")?.textContent || "").includes("NQ 5m")`);
+  const btcClose = await readoutClose();
+  // ---- ticker search (D-095) ----------------------------------------------------------
+  await js(`document.getElementById("symbol").focus()`);
+  await setValue("symbol", "");
+  await sleep(200);
+  const popular = await js(`[...document.querySelectorAll("#symbol-list li[data-ticker]")].map((li) => li.dataset.ticker).slice(0, 3).join(",")`);
+  check("ticker search: an empty box lists the most followed coins", popular.startsWith("BTC,ETH"), popular);
+  check("ticker search: the footer counts every Binance perpetual", /\d{3}/.test(await text("symbol-list")), (await text("symbol-list")).slice(-80));
+  await setValue("symbol", "sol");
+  await sleep(200);
+  const solList = await js(`[...document.querySelectorAll("#symbol-list li[data-ticker]")].map((li) => li.dataset.ticker)`);
+  check("ticker search: 'sol' puts SOL first and shows related coins",
+    solList[0] === "SOL" && (await text("symbol-list")).includes("Related"), solList.slice(0, 8).join(","));
+  await setValue("symbol", "doge");
+  await sleep(200);
+  check("ticker search: a coin's name finds it too ('dogecoin' -> DOGE)", (await (async () => { await setValue("symbol", "dogecoin"); await sleep(200);
+    return js(`document.querySelector("#symbol-list li[data-ticker]")?.dataset.ticker`); })()) === "DOGE");
+  await setValue("symbol", "cat:Meme");
+  await sleep(200);
+  const memes = await js(`document.querySelectorAll("#symbol-list li[data-ticker]").length`);
+  check("ticker search: a category lists its coins", memes >= 3 && (await text("symbol-list")).includes("DOGE"), `${memes} coins`);
+  await setValue("symbol", "zzzzqx");
+  await sleep(200);
+  check("ticker search: no match lists nothing and says so", (await js(`document.querySelectorAll("#symbol-list li[data-ticker]").length`)) === 0,
+    (await text("symbol-list")).slice(0, 80));
+  await snap("01b-ticker-search");
+  await js(`document.getElementById("symbol").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+  await pickTicker("symbol", "eth");
+  const ethShown = await until(`(document.getElementById("readout")?.textContent || "").includes("ETH 5m")`, 120000);
   await sleep(600);
-  const nqClose = await readoutClose();
-  // NQ trades near 28,000 and ES near 7,500: the readout must show NQ's own prices.
-  check("symbol switch to NQ shows NQ prices", nqShown && nqClose > 15000 && nqClose !== esClose, `ES close ${esClose}, NQ close ${nqClose}`);
-  await setValue("symbol", "ES");
-  await until(`(document.getElementById("readout")?.textContent || "").includes("ES 5m")`);
+  const ethClose = await readoutClose();
+  check("picking ETH shows ETH's own prices", ethShown && ethClose > 300 && ethClose < 30000 && ethClose !== btcClose, `BTC ${btcClose}, ETH ${ethClose}`);
+  await pickTicker("symbol", "sol");
+  const solShown = await until(`(document.getElementById("readout")?.textContent || "").includes("SOL 5m")`, 120000);
+  check("a coin from Binance's market list (SOL, not in contracts.toml) charts", solShown, await text("readout"));
+  await sleep(600);
+  await snap("01c-chart-sol");
+  // Keyboard: type, then Enter picks the highlighted (first) coin.
+  await js(`document.getElementById("symbol").focus()`);
+  await setValue("symbol", "btc");
+  await sleep(150);
+  await js(`document.getElementById("symbol").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))`);
+  check("Enter picks the highlighted coin", await until(`(document.getElementById("readout")?.textContent || "").includes("BTC 5m")`, 120000), await text("readout"));
   await sleep(400);
   const ct = await text("readout");
   await setValue("timezone", "UTC");
   await sleep(700);
   check("time zone switch changes display", ct !== await text("readout") && (await text("readout")).includes("UTC"), await text("readout"));
   await setValue("timezone", "America/Chicago");
-  check("Databento option disabled without a key", await js(`[...document.getElementById("source").options].find(o => o.value === "databento").disabled`));
-  await setValue("source", "yfinance-contracts");
-  check("Yahoo contracts source loads a back-adjusted series", await until(`document.getElementById("continuity").textContent.includes("Back-adjusted")`), await text("continuity"));
-  await setValue("source", "yfinance");
-  await until(`document.getElementById("continuity").textContent.includes("NOT back-adjusted")`);
+  check("source list offers only Binance", await js(`[...document.getElementById("source").options].map(o => o.value).join(",")`) === "binance",
+    await js(`[...document.getElementById("source").options].map(o => o.value).join(",")`));
   
   // Real server and freshness rule; only the as_of being asked about is made old.
-  await js(`(() => { const real = window.fetch; window.__realFetch = real; window.fetch = (u, o) => real(String(u).replace(/as_of=[^&]*/, "as_of=2026-11-01T00%3A00%3A00Z"), o); })()`);
+  await js(`window.__engineIntercept = (u) => u.includes("as_of=") ? u.replace(/as_of=[^&]*/, "as_of=2026-11-01T00%3A00%3A00Z") : undefined`);
   const staleSeen = await until(`document.getElementById("freshness").className.includes("stale")`, 40000);
   check("stale data turns badge red with a banner", staleSeen && await js(`!!document.getElementById("banner")`), `${await text("freshness")} | ${await text("banner")}`);
   await snap("02-stale-warning");
-  await js(`window.fetch = window.__realFetch`);
-  await js(`(() => { const real = window.fetch; window.fetch = (u, o) => String(u).includes("/api/bars") ? Promise.resolve(new Response(JSON.stringify({error:"x",message:"Simulated provider failure"}),{status:502})) : real(u,o); })()`);
+  await js(`window.__engineIntercept = (u) => u.includes("/api/bars") ? { status: 502, body: JSON.stringify({ error: "x", message: "Simulated provider failure" }) } : undefined`);
   await clickTimeframe("15m");
   await until(`(document.getElementById("banner")?.textContent || "").includes("Simulated")`, 8000);
   await sleep(300);
   check("failed load clears chart and says NO DATA", (await text("freshness")) === "NO DATA" && (await text("readout")) === "", await text("banner"));
-  await js(`window.fetch = window.__realFetch`);
+  await js(`window.__engineIntercept = undefined`);
   await clickTimeframe("5m");
   
   // ---- backtest tab ------------------------------------------------------------------
@@ -192,8 +254,14 @@ try {
   check("equity and drawdown charts render", await js(`document.querySelectorAll("#bt-equity canvas").length > 0 && document.querySelectorAll("#bt-drawdown canvas").length > 0`));
   const tradeRows = await js(`document.querySelectorAll("#bt-trades tbody tr").length`);
   check("trade list shown", tradeRows > 0, `${tradeRows} rows`);
-  const csv = await js(`fetch(document.getElementById("bt-csv").href).then(r => r.text())`);
-  check("CSV export downloads the trade list", csv.startsWith("direction,quantity,entry_time") && csv.trim().split("\n").length === tradeRows + 1 || csv.trim().split("\n").length > 500, csv.split("\n")[0]);
+  await click("bt-csv");
+  let csv = "";
+  for (let i = 0; i < 40 && !csv; i++) {
+    await sleep(250);
+    const file = readdirSync(`${OUT}/downloads`).find((f) => f.startsWith("trades-") && f.endsWith(".csv"));
+    if (file) csv = readFileSync(`${OUT}/downloads/${file}`, "utf-8");
+  }
+  check("CSV export downloads the trade list as a file", csv.startsWith("direction,quantity,entry_time") && (csv.trim().split("\n").length === tradeRows + 1 || csv.trim().split("\n").length > 500), csv.split("\n")[0]);
   await snap("03-backtest-sma");
   const firstFingerprint = await text("bt-fingerprint");
   await click("bt-rerun");
@@ -204,7 +272,8 @@ try {
   await click("bt-run");
   const breakout = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(firstFingerprint)}`, 90000);
   check("breakout with ATR stop runs end to end from the UI", breakout && /Trades\d+/.test(await text("bt-metrics")), await text("bt-status"));
-  check("backtest says the commission is an estimate", (await text("bt-warnings")).includes("high estimate"), await text("bt-warnings"));
+  check("crypto commission is a percentage, Binance's standard 0.05 %", (await js(`document.getElementById("bt-commission-rate")?.value`)) === "0.05",
+    await js(`document.getElementById("bt-commission-rate")?.value`));
   await snap("04-backtest-breakout");
   
   // ---- optimize tab ------------------------------------------------------------------
@@ -224,35 +293,20 @@ try {
   check("walk-forward runs and reports combined out-of-sample", await until(`!!document.getElementById("opt-combined")`, 120000), await text("opt-combined"));
   await snap("06-optimize-walk-forward");
 
-  // ---- crypto on the chart (Phase 3) ------------------------------------------------
-  await click("tab-chart");
-  await setValue("symbol", "BTC");
-  const btcShown = await until(`(document.getElementById("readout")?.textContent || "").includes("BTC 5m")`, 60000);
-  await sleep(600);
-  const btcReadout = await text("readout");
-  const btcClose = await readoutClose();
-  const btcSource = await js(`document.getElementById("source").value`);
-  const btcParts = { shown: btcShown, label: btcReadout.includes("24/7"), close: btcClose, source: btcSource };
-  check("BTC chart loads from Binance with 24/7 session and BTC prices",
-    btcParts.shown && btcParts.label && btcClose > 10000 && btcSource === "binance", `${JSON.stringify(btcParts)} | ${btcReadout}`);
-  check("BTC source list offers only Binance", await js(`[...document.getElementById("source").options].map(o => o.value).join(",")`) === "binance");
-  await snap("07-chart-btc");
-  await setValue("symbol", "ES");
-  await until(`(document.getElementById("readout")?.textContent || "").includes("ES 5m")`);
-
   // ---- crypto backtest with a percentage commission -------------------------------------
   await click("tab-backtest");
-  await setValue("bt-symbol", "BTC");
+  check("Backtest starts on BTC", (await symbolValue("bt-symbol")) === "BTC", await symbolValue("bt-symbol"));
+  await pickTicker("bt-symbol", "eth");
   await sleep(300);
-  check("percentage commission field shown for BTC", await js(`!!document.getElementById("bt-commission-rate") && !document.getElementById("bt-commission")`));
+  check("percentage commission field shown for ETH", await js(`!!document.getElementById("bt-commission-rate") && !document.getElementById("bt-commission")`));
   await setValue("bt-strategy", "sma_crossover");
   const beforeBtc = await text("bt-fingerprint");
   await click("bt-run");
   const btcRan = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(beforeBtc)}`, 120000);
-  check("BTC backtest runs end to end", btcRan && /Trades\d+/.test(await text("bt-metrics")), await text("bt-status"));
+  check("ETH backtest runs end to end", btcRan && /Trades\d+/.test(await text("bt-metrics")), await text("bt-status"));
 
   // ---- risk management, fees reset, and Backtest -> Optimize hand-over ----------------
-  await setValue("bt-symbol", "ES");
+  await pickTicker("bt-symbol", "btc");
   await setValue("bt-strategy", "sma_crossover");
   await sleep(300);
   await click("bt-risk-enabled");
@@ -260,12 +314,13 @@ try {
   check("risk section appears with ATR stop and 2R target defaults",
     (await js(`document.getElementById("bt-risk-stop-mode").value`)) === "atr" &&
     (await js(`document.getElementById("bt-risk-target-mode").value`)) === "r_multiple");
-  await setValue("bt-slippage", "2");
+  const standardSlippage = await js(`document.getElementById("bt-slippage").value`);
+  await setValue("bt-slippage", String(Number(standardSlippage) + 2));
   await sleep(200);
   const resetEnabled = await js(`!document.getElementById("bt-reset-costs").disabled`);
   await click("bt-reset-costs");
   await sleep(200);
-  check("fees show standard values and reset to them", resetEnabled && (await js(`document.getElementById("bt-slippage").value`)) === "1");
+  check("fees show standard values and reset to them", resetEnabled && (await js(`document.getElementById("bt-slippage").value`)) === standardSlippage, standardSlippage);
   const beforeRisk = await text("bt-fingerprint");
   await click("bt-run");
   const riskRan = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(beforeRisk)}`, 120000);
@@ -280,7 +335,7 @@ try {
   const handed = await until(`!!document.getElementById("opt-seed-note")`, 10000);
   check("Optimize this setup opens the optimizer with the same strategy, market and risk",
     handed && (await js(`document.getElementById("opt-strategy").value`)) === "sma_crossover"
-      && (await js(`document.getElementById("opt-symbol").value`)) === "ES"
+      && (await symbolValue("opt-symbol")) === "BTC"
       && (await js(`document.getElementById("opt-risk-enabled").checked`))
       && (await js(`!!document.getElementById("opt-grid-risk.target_value")`)),
     await text("opt-seed-note"));
@@ -294,11 +349,10 @@ try {
   await click("bt-risk-enabled"); // back to no risk layer
   await setValue("bt-strategy", "stacked_imbalance");
   await sleep(400);
-  check("order-flow strategy switches the market to BTC with whole past days",
-    (await js(`document.getElementById("bt-symbol").value`)) === "BTC"
-      && (await js(`[...document.getElementById("bt-symbol").options].map(o => o.value).join(",")`)) === "BTC,ETH"
+  check("order-flow strategy keeps BTC and switches to whole past days",
+    (await symbolValue("bt-symbol")) === "BTC"
       && (await text("bt-step-market")).includes("Whole past days") && !!(await text("bt-orderflow-note")),
-    await js(`[...document.getElementById("bt-symbol").options].map(o => o.value).join(",")`));
+    await symbolValue("bt-symbol"));
   await setValue("bt-range", "2");
   const beforeOf = await text("bt-fingerprint");
   await click("bt-run");
@@ -321,13 +375,13 @@ try {
   await click("tab-backtest");
   await setValue("bt-strategy", "sma_crossover");
   await sleep(300);
-  await setValue("bt-symbol", "ES");
+  await pickTicker("bt-symbol", "btc");
   await sleep(300);
   await setValue("bt-range", "20"); // Sharpe tests need at least 5 trading days
   await sleep(200);
   await click("bt-robustness");
   check("Test robustness opens the Robustness tab with the setup", await until(`!!document.getElementById("rb-setup")`, 10000)
-    && (await text("rb-setup")).includes("ES"), await text("rb-setup"));
+    && (await text("rb-setup")).includes("BTC"), await text("rb-setup"));
   await click("rb-run");
   const rbDone = await until(`!!document.getElementById("rb-stress") && !document.getElementById("rb-run").disabled`, 300000);
   check("robustness report: stress table, bootstrap and reshuffle",
@@ -339,7 +393,7 @@ try {
   await click("tab-optimize");
   await setValue("opt-strategy", "sma_crossover");
   await sleep(300);
-  await setValue("opt-symbol", "ES");
+  await pickTicker("opt-symbol", "btc");
   await setValue("opt-range", "20");
   await setValue("opt-mode", "split");
   await sleep(200);
@@ -403,7 +457,7 @@ try {
   check("rules built with the combo box (search 'rsi relative' finds RSI)", picked && picked2
     && (await js(`!!document.getElementById("bd-long_entry-0-left-p-period")`)),
     `${picked} ${picked2}`);
-  await setValue("bd-symbol", "ES");
+  await pickTicker("bd-symbol", "btc");
   await sleep(200);
   await setValue("bd-range", "20");
   await click("bd-save");
@@ -432,25 +486,25 @@ try {
   check("builder strategy optimizes (first two settings varied, stability map shown)",
     await until(`!!document.getElementById("opt-heatmap")`, 300000), `${await js(`document.querySelectorAll("#opt-table tbody tr").length`)} rows`);
   await snap("20-optimize-builder");
-  await js(`fetch("/api/builder/strategies/ui-check-rsi", { method: "DELETE" })`);
+  await engine("/api/builder/strategies/ui-check-rsi", { method: "DELETE" });
 
   // ---- Phase 8: portfolio --------------------------------------------------------------------
   await click("tab-backtest");
   await setValue("bt-strategy", "sma_crossover");
   await sleep(300);
-  await setValue("bt-symbol", "ES");
+  await pickTicker("bt-symbol", "btc");
   await sleep(200);
   await setValue("bt-range", "20");
   await click("bt-portfolio");
   await until(`!!document.getElementById("pf-leg-0")`, 10000);
   await click("tab-backtest");
-  await setValue("bt-symbol", "BTC");
+  await pickTicker("bt-symbol", "eth");
   await sleep(300);
   await click("bt-portfolio");
   await until(`!!document.getElementById("pf-leg-1")`, 10000);
-  check("Add to portfolio builds legs from Backtest (ES and BTC)",
+  check("Add to portfolio builds legs from Backtest (BTC and ETH)",
     (await js(`document.querySelectorAll(".leg").length`)) === 2
-      && (await js(`document.getElementById("pf-leg-0-symbol").value`)) === "ES" && (await js(`document.getElementById("pf-leg-1-symbol").value`)) === "BTC",
+      && (await symbolValue("pf-leg-0-symbol")) === "BTC" && (await symbolValue("pf-leg-1-symbol")) === "ETH",
     `${await js(`document.querySelectorAll(".leg").length`)} legs`);
   await setValue("pf-name", "UI check portfolio");
   await click("pf-run");
@@ -472,7 +526,7 @@ try {
   await click("pf-save");
   await until(`(document.getElementById("pf-status")?.textContent || "").startsWith("Saved")`, 20000);
   check("portfolio saves", (await text("pf-status")).includes("ui-check-portfolio.json"), await text("pf-status"));
-  await js(`fetch("/api/portfolios/ui-check-portfolio", { method: "DELETE" })`);
+  // Kept until after the reload below, to check that saved work survives one (IndexedDB).
 
   // ---- Phase 9: signal research with positioning data -------------------------------------
   await click("tab-research");
@@ -480,10 +534,9 @@ try {
   await click("rs-reset-trials");
   const pickedFunding = await pickCombo("rs-feature-ind", "funding 8", "alt_funding_8h|value");
   await sleep(500);
-  check("picking a positioning feature switches the market to BTC/ETH",
-    pickedFunding && ["BTC", "ETH"].includes(await js(`document.getElementById("rs-symbol").value`)),
-    await js(`document.getElementById("rs-symbol").value`));
-  await setValue("rs-symbol", "BTC");
+  check("picking a positioning feature keeps a coin with positioning data",
+    pickedFunding && !!(await symbolValue("rs-symbol")), await symbolValue("rs-symbol"));
+  await pickTicker("rs-symbol", "btc");
   await sleep(200);
   await setValue("rs-interval", "1h");
   await sleep(200);
@@ -512,17 +565,13 @@ try {
     sigRan && (await text("bt-lookahead")).startsWith("Look-ahead check passed")
       && !(await text("bt-warnings")).includes("roll jumps"),
     `${await text("bt-status")} | ${await text("bt-lookahead")}`);
-  await js(`fetch("/api/builder/strategies/ui-check-signal", { method: "DELETE" })`);
+  await engine("/api/builder/strategies/ui-check-signal", { method: "DELETE" });
 
   // ---- footprint candles inside the Chart tab ------------------------------------------
   await click("tab-chart");
   await setValue("chart-type", "footprint");
-  await setValue("symbol", "ES");
-  await click("fp-load");
-  await until(`!!document.getElementById("fp-message")`, 20000);
-  check("ES footprint says trade data not configured", (await text("fp-message")).includes("Trade data not configured"), await text("fp-message"));
   for (const sym of ["BTC", "ETH"]) {
-    await setValue("symbol", sym);
+    await pickTicker("symbol", sym.toLowerCase());
     await sleep(300);
     await setValue("fp-mode", "day");
     await clickTimeframe("15m");
@@ -545,7 +594,7 @@ try {
       `${JSON.stringify(colours)} | ${(await text("readout")).slice(0, 90)}`);
     if (sym === "BTC") await snap("08-footprint-chart-btc");
   }
-  await setValue("symbol", "BTC");
+  await pickTicker("symbol", "btc");
   await setValue("fp-mode", "live");
   await setValue("fp-minutes", "5");
   await clickTimeframe("1m");
@@ -569,7 +618,7 @@ try {
   await setValue("chart-type", "candles");
 
   // ---- Phase 4: gamma levels (estimates) -----------------------------------------------
-  await setValue("symbol", "BTC");
+  await pickTicker("symbol", "btc");
   await clickTimeframe("15m");
   await click("gamma-toggle");
   const gammaOk = await until(`!!document.getElementById("gamma-summary")`, 60000);
@@ -581,10 +630,11 @@ try {
   check("gamma by-strike plot drawn", (await js(`document.querySelectorAll("#gamma-strikes rect").length`)) > 10,
     `${await js(`document.querySelectorAll("#gamma-strikes rect").length`)} bars`);
   await snap("12-gamma-btc");
-  await setValue("symbol", "ES");
+  await pickTicker("symbol", "sol");
   await until(`!!document.getElementById("gamma-message")`, 30000);
-  check("ES gamma says options data not configured", (await text("gamma-message")).includes("Options data not configured"),
+  check("SOL gamma explains that options data exists only for BTC and ETH", /BTC and ETH|not configured/i.test(await text("gamma-message")),
     await text("gamma-message"));
+  await pickTicker("symbol", "btc");
   await click("gamma-toggle");
   // ---- Appearance: layout templates and colours (D-087) -------------------------------------
   const cssVar = (name) => js(`getComputedStyle(document.documentElement).getPropertyValue("${name}").trim()`);
@@ -626,6 +676,10 @@ try {
   await send("Page.reload");
   await until(`!!document.getElementById("tab-appearance")`, 30000);
   await sleep(800);
+  await until(`!!window.__engineFetch`, 10000);
+  const saved = await engine("/api/portfolios");
+  check("saved portfolio is still there after a reload (engine storage in IndexedDB)", saved.body.includes("ui-check-portfolio"), saved.body.slice(0, 120));
+  await engine("/api/portfolios/ui-check-portfolio", { method: "DELETE" });
   check("layout and colours are remembered after a reload",
     (await js(`document.documentElement.dataset.layout`)) === "sidebar" && (await cssVar("--accent")) === "#ff00ff" && (await cssVar("--bg")) === "#f6f5f1");
   await click("tab-appearance");
@@ -698,61 +752,51 @@ try {
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");
   await until(`!!document.getElementById("legal-page")`, 10000);
-  check("Legal: scales tab sits right above the Academy cap, 12 texts",
+  check("Legal: scales tab sits right above the Academy cap, 11 texts",
     (await js(`document.getElementById("tab-legal").nextElementSibling?.id`)) === "tab-academy"
-    && (await js(`document.querySelectorAll("[id^=lg-doc-]").length`)) === 12);
+    && (await js(`document.querySelectorAll("[id^=lg-doc-]").length`)) === 11, await js(`document.querySelectorAll("[id^=lg-doc-]").length`));
   check("Legal: new logo (three candles) in the ribbon and as the tab icon",
     (await js(`document.querySelectorAll(".ribbon-brand svg rect").length`)) === 4
     && (await js(`document.querySelector("link[rel=icon]").href.includes("rect")`)));
   await click("lg-doc-imprint");
   await sleep(150);
-  check("Legal: imprint marks missing details; only the owner sees the reminder",
+  check("Legal: imprint marks missing details; the reminder shows on the owner's own computer",
     (await text("lg-doc")).includes("not provided yet") && (await js(`!!document.getElementById("lg-reminder")`)), (await text("lg-reminder")).slice(0, 100));
   await snap("30-legal-imprint");
   await click("footer-privacy");
   await sleep(150);
   check("Legal: footer link opens the privacy policy", (await js(`document.getElementById("lg-doc").dataset.doc`)) === "privacy"
-    && /Art\. 6\(1\)\(f\)/.test(await text("lg-doc")));
+    && /Art\. 6\(1\)\(f\)/.test(await text("lg-doc")) && /directly/.test(await text("lg-doc")) && /Binance/.test(await text("lg-doc")));
   await click("lg-doc-licences");
   await sleep(150);
   const licenceRows = await js(`document.querySelectorAll("#lg-doc table tbody tr").length`);
   check("Legal: licence list with the TradingView notice", licenceRows >= 40 && (await text("lg-doc")).includes("TradingView Lightweight Charts"), `${licenceRows} packages`);
-  await click("lg-doc-owner");
-  await sleep(300);
-  check("Legal: owner access says this computer has full access", (await text("lg-whoami")).includes("on this computer"), await text("lg-whoami"));
   const pageHeaders = await js(`fetch("/").then(r => [r.headers.get("content-security-policy"), r.headers.get("x-frame-options"), r.headers.get("referrer-policy")])`);
   check("security headers on the page", pageHeaders[0]?.includes("frame-ancestors 'none'") && pageHeaders[1] === "DENY" && pageHeaders[2] === "no-referrer",
     JSON.stringify(pageHeaders));
-  // A visitor relayed by a proxy (as Vercel and Funnel do): licensed data refused, read-only, no local paths.
-  const visitor = await js(`(async () => {
-    const h = { "X-Forwarded-For": "203.0.113.9" };
-    const bars = await fetch("/api/bars?symbol=ES&interval=5m&days=2", { headers: h });
-    const access = await (await fetch("/api/access", { headers: h })).json();
-    const save = await fetch("/api/portfolios", { method: "PUT", headers: { ...h, "Content-Type": "application/json" }, body: "{}" });
-    const folder = (await (await fetch("/api/builder/strategies", { headers: h })).json()).folder;
-    return { bars: bars.status, error: (await bars.json()).error, remote: access.remote, save: save.status, folder };
-  })()`);
-  check("public visitor: Yahoo data refused, read-only, folder path hidden",
-    visitor.bars === 403 && visitor.error === "owner_only_data" && visitor.remote === true && visitor.save === 403 && visitor.folder === null, JSON.stringify(visitor));
+  const allowed = new Set([new URL(APP).host, "fapi.binance.com", "data.binance.vision", "www.deribit.com"]);
+  const contacted = [...new Set(hosts.map((h) => h.host))];
+  check("the page and engine contact only the site, Binance and Deribit (privacy policy, CSP)", contacted.every((h) => allowed.has(h)), contacted.join(", "));
   await click("lg-doc-storage");
   await sleep(150);
   await click("lg-clear-storage");
-  check("Legal: clearing the site's browser storage removes every key",
-    await js(`["appearance.v1", "academy.v1", "legal.ack", "research.trials"].every((k) => localStorage.getItem(k) === null)`));
+  await sleep(1500);
+  check("Legal: clearing the site's browser storage removes every key and the engine's database",
+    await js(`["appearance.v1", "academy.v1", "legal.ack", "research.trials"].every((k) => localStorage.getItem(k) === null)`)
+      && !(await js(`indexedDB.databases().then((d) => d.some((x) => x.name === "/data"))`)), await js(`indexedDB.databases().then((d) => d.map((x) => x.name).join(","))`));
   await send("Page.reload");
-  check("first-visit notice returns after the storage was cleared", await until(`!!document.getElementById("first-visit")`, 30000));
+  check("first-visit notice returns after the storage was cleared", await until(`!!document.getElementById("first-visit")`, 240000));
   await click("first-visit-ok");
+  check("markets load again after confirming", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000));
 } catch (error) {
   check("checker ran to the end", false, error.message);
 }
-// Expected errors: the simulated 502, the 503 the ES footprint/gamma checks trigger on purpose, and the
-// 403s of the simulated public visitor (D-091). Only the others are reported.
-const unexpected = problems.filter((p) => !/502|Simulated|Bad Gateway/.test(p)
-  && !(/status of 503/.test(p) && /api\/(footprint|gamma)\?symbol=ES/.test(p))
-  && !(/status of 403/.test(p) && /api\/(bars\?symbol=ES&interval=5m&days=2|portfolios)/.test(p)));
-check("no JavaScript or browser errors", unexpected.length === 0, unexpected.join(" ; "));
+// Expected errors: the simulated provider failure. Only the others are reported.
+const unexpected = problems.filter((p) => !/502|Simulated|Bad Gateway/.test(p));
+check("no JavaScript or browser errors", unexpected.length === 0, unexpected.map((p) => p.slice(0, 400)).join(" ; "));
 const report = results.join("\n");
 console.log(report);
 writeFileSync(`${OUT}/results.txt`, report + "\n");
+writeFileSync(`${OUT}/problems.txt`, problems.join("\n\n") + "\n"); // full text of every browser error
 ws.close(); browser.kill();
 process.exit(results.some((r) => r.startsWith("FAIL")) ? 1 : 0);

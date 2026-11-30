@@ -14,7 +14,7 @@ import {
 } from "../api";
 import { formatIso, money, type Zone } from "../format";
 import { costFields, orderflowSelection, ownRisk, positioningSelection, standardCosts, type Costs, type RobustnessSeed, type Setup } from "../setup";
-import { DataSelector } from "./DataSelector";
+import { DataSelector, defaultSymbol } from "./DataSelector";
 import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { FreshnessBadge } from "./FreshnessBadge";
 import { MetricsGrid } from "./MetricsGrid";
@@ -34,6 +34,17 @@ interface Props {
   onPortfolio?: (setup: Setup) => void;
 }
 
+/** The trade list as a file: the engine runs in this browser, so the CSV is fetched from it and saved (D-092). */
+async function downloadCsv(fingerprint: string) {
+  const text = await api.tradesCsv(fingerprint);
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `trades-${fingerprint.slice(0, 12)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, seed, onPortfolio }: Props) {
   const first = strategies.strategies[0]!;
   const standard = useMemo(() => standardCosts(meta, strategies), [meta, strategies]);
@@ -41,7 +52,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
   const strategy = strategies.strategies.find((s) => s.name === strategyName) ?? first;
   const [paramText, setParamText] = useState<ParamText>(defaultParamText(first));
   const [selection, setSelection] = useState<DataSelection>({
-    symbol: "ES", interval: "5m", source: meta.default_source, days: meta.default_lookback_days["5m"] ?? 20,
+    symbol: defaultSymbol(meta), interval: "5m", source: meta.default_source, days: meta.default_lookback_days["5m"] ?? 20,
   });
   const [risk, setRisk] = useState<RiskSettings | null>(null);
   const [costs, setCosts] = useState<Costs>(standard);
@@ -243,7 +254,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
 
           <div className="trades-head">
             <h3>Trades ({result.trades.length})</h3>
-            <a id="bt-csv" href={`/api/backtest/${result.fingerprint}/trades.csv`} download>Download trade list (CSV)</a>
+            <a id="bt-csv" href="#" onClick={(e) => { e.preventDefault(); void downloadCsv(result.fingerprint); }}>Download trade list (CSV)</a>
             {result.trades.length > MAX_TRADE_ROWS && (
               <span className="muted small">Showing the first {MAX_TRADE_ROWS}; the CSV has all of them.</span>
             )}

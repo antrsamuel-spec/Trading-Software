@@ -47,15 +47,15 @@ Why might this work at all? Because many traders watch the same obvious prices a
 | Today's open | The first price of the trading day |
 | Opening range | The high and low of the first minutes of the session (lesson [[AC E1.2 Three recipes, step by step\|Three recipes, step by step]]) |
 | VWAP | Today's average traded price (lesson [[AC E2.4 VWAP, the average price paid\|VWAP, the average price paid]]) |
-| Round numbers | 6,000 on ES, 100,000 on BTC |
+| Round numbers | 100,000 on BTC, 3,000 on ETH |
 | Pivot points | A formula from the previous day's high, low and close |
 
 > [!example] On the chart: Prior-day levels
-> **In the app:** this step's *Show on the chart* button opens **ES** on **15-minute candles** and marks the previous trading day's high, low and close as lines, and today's open. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **15-minute candles** and marks the previous trading day's high, low and close as lines, and today's open. A card beside the chart reads out the actual numbers.
 >
 > The previous trading day is shaded, with its high, low and close drawn across today, and today's open. The card says where the price is now relative to them.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 15m.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 15m.
 
 ## Step 3: Levels in the builder
 

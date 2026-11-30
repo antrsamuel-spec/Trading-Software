@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p1-4-timeframes.lesson
 
 > **In plain words:** The same market at different zoom levels, from 1-minute to daily candles, and how the app builds the longer ones.
 
-Up: [[Academy Index]] · Previous: [[AC 1.3 Reading a candlestick|Reading a candlestick]] · Next: [[AC 1.5 Trading hours and sessions|Trading hours and sessions]]
+Up: [[Academy Index]] · Previous: [[AC 1.3 Reading a candlestick|Reading a candlestick]] · Next: [[AC 1.5 Trading hours and the crypto day|Trading hours and the crypto day]]
 
 | | |
 |---|---|
@@ -46,11 +46,11 @@ Longer candles are built from shorter ones. A 1-hour candle is exactly the combi
 *Figure: The path inside the hour disappears; only its four extreme points remain.*
 
 > [!example] On the chart: An hour inside 5-minute bars
-> **In the app:** this step's *Show on the chart* button opens **ES** on **5-minute candles** and marks the last complete hour, shaded, with that hour's open, high, low and close: exactly what one 1-hour candle would show. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **5-minute candles** and marks the last complete hour, shaded, with that hour's open, high, low and close: exactly what one 1-hour candle would show. A card beside the chart reads out the actual numbers.
 >
 > The last complete hour is shaded on 5-minute candles. The card lists the four numbers a single 1-hour candle would show for it. Then switch to 1h with the timeframe buttons and find the same hour.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 5m.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 5m.
 
 ## Step 2: What each timeframe is good for
 
@@ -68,7 +68,7 @@ Shorter timeframes show more detail, but most of that detail is noise and every 
 
 ## Step 3: How far back you can look
 
-Free data has limits. Yahoo Finance, the default source for ES, NQ, YM and RTY, keeps 1-minute data for about 30 days and 5-minute data for about 60 days, but hourly data for about two years. So the **Range** menu offers different choices per timeframe:
+Every bar is downloaded by your browser, so the **Range** menu keeps short timeframes to sensible lengths (a year of 1-minute bars would be over half a million bars) and offers long ranges for long timeframes:
 
 | Timeframe | Range offered |
 |---|---|
@@ -78,7 +78,7 @@ Free data has limits. Yahoo Finance, the default source for ES, NQ, YM and RTY, 
 | 1h, 2h | up to about 2 years |
 | 4h, 1D | up to 720 days |
 
-Crypto data from Binance goes back much further, which is one reason crypto is useful for research.
+Binance's history goes back several years for the major coins; newly listed coins have less.
 
 > [!info] How the app builds 30m, 2h, 4h and daily bars
 > Not every timeframe is downloaded directly. The app builds some itself from shorter bars it already has (a technique called **resampling**):
@@ -86,9 +86,9 @@ Crypto data from Binance goes back much further, which is one reason crypto is u
 > - 30-minute bars from 15-minute bars;
 > - 2-hour, 4-hour and daily bars from 1-hour bars.
 >
-> For CME futures the buckets are **aligned to the session**: a 4-hour bar starts at the session open (17:00 Chicago time), not at midnight. A derived bar is only published once every shorter bar inside it has finished, so a backtest never sees a half-built bar.
+> For crypto the buckets are aligned to the UTC day: a 4-hour bar starts at 00:00, 04:00, 08:00 UTC and so on. A derived bar is only published once every shorter bar inside it has finished, so a backtest never sees a half-built bar.
 >
-> A daily bar covers one **trading day**, which for CME starts the evening before (lesson [[AC 1.5 Trading hours and sessions|Trading hours and sessions]]). That is why the chart's readout shows "Trade date" for daily bars rather than a clock time.
+> A daily bar covers one **UTC day** (lesson [[AC 1.5 Trading hours and the crypto day|Trading hours and the crypto day]]). That is why the chart's readout shows "Trade date" for daily bars rather than a clock time.
 
 ## Step 4: The bar that is still forming
 
@@ -108,11 +108,11 @@ The newest candle on a long timeframe is often unfinished: at 10:20 the 10:00 ho
 **2. Why does the Range menu offer fewer days for 1-minute bars than for hourly bars?**
 
 - A. Hourly bars are more accurate
-- B. The free data source keeps short-timeframe history for a limited time only
+- B. Your browser downloads every bar, and very long ranges of short bars would be huge
 - C. The app is slow with many bars
 
 > [!success]- Answer
-> **B. The free data source keeps short-timeframe history for a limited time only** Yahoo keeps 1-minute data for about 30 days but hourly data for about two years, so the menu only offers ranges the source can deliver.
+> **B. Your browser downloads every bar, and very long ranges of short bars would be huge** Each bar is downloaded by your browser; long ranges of very short bars would mean hundreds of thousands of bars, so the menu offers long ranges only for longer timeframes.
 
 **3. Why does a backtest never use the faded provisional candle?**
 
@@ -125,4 +125,4 @@ The newest candle on a long timeframe is often unfinished: at 10:20 the 10:00 ho
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 1.3 Reading a candlestick|Reading a candlestick]] · Next: [[AC 1.5 Trading hours and sessions|Trading hours and sessions]]
+Up: [[Academy Index]] · Previous: [[AC 1.3 Reading a candlestick|Reading a candlestick]] · Next: [[AC 1.5 Trading hours and the crypto day|Trading hours and the crypto day]]

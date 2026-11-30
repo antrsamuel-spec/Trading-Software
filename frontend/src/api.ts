@@ -1,4 +1,5 @@
-// Typed client for the FastAPI backend. Shapes mirror src/tradinglab/api/*.py.
+// Typed client for the engine's API. Shapes mirror src/tradinglab/api/*.py.
+import { engineFetch, type EngineResponse } from "./engine/client";
 
 export type Session = "rth" | "eth" | "closed" | "continuous" | "day";
 
@@ -95,6 +96,8 @@ export interface SymbolInfo {
   has_options_data?: boolean;
   has_positioning_data?: boolean;
   always_open: boolean;
+  base_asset?: string;        // crypto: the coin, e.g. "SOL" (D-093)
+  tags: string[];             // crypto: Binance's categories, e.g. ["Layer-1"] (D-093)
 }
 
 export interface FootprintLevel {
@@ -383,22 +386,13 @@ export function errorMessage(body: unknown, status: number): string {
   return `Request failed (HTTP ${status})`;
 }
 
-/** The owner access code (D-091), sent with every request when the owner signed in on the public site. */
-export const ACCESS_KEY = "access.code";
-export function accessCode(): string {
-  try { return localStorage.getItem(ACCESS_KEY) ?? ""; } catch { return ""; }
-}
-
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  let response: Response;
-  const code = accessCode();
-  const withCode: RequestInit | undefined = code
-    ? { ...init, headers: { ...(init?.headers as Record<string, string> | undefined), "X-Access-Code": code } }
-    : init;
+  let response: EngineResponse;
   try {
-    response = await fetch(url, withCode);
+    // The engine runs in this browser (D-092): the same /api requests, answered by a Web Worker.
+    response = await engineFetch(url, init);
   } catch (error) {
-    throw new ApiError(`Cannot reach the backend: ${(error as Error).message}`);
+    throw new ApiError(`The research engine is not available: ${(error as Error).message}`);
   }
   let body: unknown = null;
   try {
@@ -540,6 +534,7 @@ export const api = {
   freshness: (symbol: string, asOf: string) =>
     request<Freshness>(`/api/freshness?${new URLSearchParams({ symbol, as_of: asOf })}`),
   strategies: () => request<StrategiesResponse>("/api/strategies"),
+  tradesCsv: async (fingerprint: string) => (await engineFetch(`/api/backtest/${fingerprint}/trades.csv`)).text(),
   backtest: (body: BacktestRequest) => request<BacktestResponse>("/api/backtest", post(body)),
   optimize: (body: OptimizeRequest) => request<OptimizeResponse>("/api/optimize", post(body)),
   builderCatalogue: () => request<import("./builder").Catalogue>("/api/builder/catalogue"),

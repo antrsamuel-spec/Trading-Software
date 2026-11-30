@@ -26,7 +26,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from ..fileio import read_retry, write_atomic
+from ..fileio import read_parquet_table, write_atomic
 from .adapters.base import BarAdapter
 from .errors import DataLimitExceeded, ProviderError
 from .schema import COLUMNS, empty_bars, interval_delta
@@ -119,7 +119,7 @@ class ParquetBarStore:
         if not path.exists():
             return None
         try:
-            table = read_retry(lambda: pq.read_table(path))  # F-059
+            table = read_parquet_table(path)  # F-059, F-064
             meta = json.loads(table.schema.metadata[_META_KEY].decode())
             table = table.cast(_ARROW_SCHEMA)
         except (OSError, KeyError, TypeError, ValueError, pa.ArrowException) as exc:

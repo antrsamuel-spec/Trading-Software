@@ -82,11 +82,11 @@ It often sneaks in innocently: using a bar's close to decide and also to fill; u
 *Figure: The signal is only known when bar t closes. The earliest honest fill is the open of bar t + 1.*
 
 > [!example] On the chart: Decide at the close, fill at the next open
-> **In the app:** this step's *Show on the chart* button opens **ES** on **15-minute candles** and marks the latest moving-average crossover: the bar where the decision was made at its close, and the next bar, whose open is the fill price. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **15-minute candles** and marks the latest moving-average crossover: the bar where the decision was made at its close, and the next bar, whose open is the fill price. A card beside the chart reads out the actual numbers.
 >
 > The latest crossover of a 10-bar and a 30-bar average: the decision bar and the fill bar are marked, with how far apart the decision price and the honest fill price are.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 15m.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 15m.
 
 ## Step 4: How the app prevents peeking
 

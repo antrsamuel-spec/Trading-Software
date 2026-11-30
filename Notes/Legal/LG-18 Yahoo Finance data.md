@@ -37,3 +37,7 @@ Up: [[Legal Index]] · Group: D. Third-party data · Previous: [[LG-17 Requests 
 
 - Yahoo Terms of Service: https://legal.yahoo.com/xw/en/yahoo/terms/otos/index.html
 - yfinance README: https://raw.githubusercontent.com/ranaroussi/yfinance/main/README.md
+
+## Update 2026-11-30 (D-094)
+
+Yahoo is not used by the website any more (crypto only, D-093). It remains only in the local server code and tests.

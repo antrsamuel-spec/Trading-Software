@@ -37,7 +37,7 @@ At any moment, a market has two queues of waiting orders:
 - **Bids**: orders to **buy** at a stated price or lower. The highest one is the **best bid**.
 - **Asks** (or offers): orders to **sell** at a stated price or higher. The lowest one is the **best ask**.
 
-Together these queues are the **order book**. The gap between the best bid and the best ask is the **spread**; in busy markets like ES it is usually just one tick.
+Together these queues are the **order book**. The gap between the best bid and the best ask is the **spread**; in busy markets like Bitcoin's perpetual it is usually just one tick.
 
 ![[fig-orderbook.svg]]
 *Figure: Waiting buy orders on the left, waiting sell orders on the right. A market buy order takes what is offered at the best ask.*
@@ -72,9 +72,9 @@ So the aggressor is the side **pushing**. The waiting side **absorbs** the push.
 
 ## Step 4: How the data knows who was aggressive
 
-For a trade to be classified, the record must say which side arrived. Binance publishes this for every trade: a flag that says whether the buyer was the "maker" (waiting) or the "taker" (aggressive). That is why BTC and ETH footprints here are exact: each trade's aggressor is recorded by the exchange itself, not guessed.
+For a trade to be classified, the record must say which side arrived. Binance publishes this for every trade: a flag that says whether the buyer was the "maker" (waiting) or the "taker" (aggressive). That is why past-day footprints here are exact: each trade's aggressor is recorded by the exchange itself, not guessed.
 
-For CME futures the same information exists in paid exchange data. Free sources such as Yahoo only give candles, which is why ES footprints say "Trade data not configured".
+For classic exchange futures the same information exists, but in paid data feeds; free sources often give candles only. Binance's free trade data is why footprints work here for every coin.
 
 | Term | Meaning |
 |---|---|
@@ -106,7 +106,7 @@ For CME futures the same information exists in paid exchange data. Free sources 
 > [!success]- Answer
 > **B. A large passive seller kept refilling the ask and absorbed the buying** Absorption: the waiting side had enough size to take all the aggression without the price moving.
 
-**3. Why are BTC and ETH footprints exact in this app?**
+**3. Why are the footprints in this app exact for past days?**
 
 - A. Binance records for every trade which side was the aggressor
 - B. Because crypto has no spread

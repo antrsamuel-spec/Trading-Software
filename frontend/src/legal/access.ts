@@ -1,15 +1,16 @@
 /**
- * Who the server thinks you are (local, owner, or public visitor) and the legal settings (D-091).
- * Loaded once at start and again after signing in or out.
+ * The legal settings (D-091). Since D-092 the engine runs in this browser, so there is no server to sign in to.
+ * Loaded from the engine once it has started.
  */
 import { createContext, useContext } from "react";
 
-import { ACCESS_KEY, api, type AccessInfo, type LegalInfo } from "../api";
+import { api, type AccessInfo, type LegalInfo } from "../api";
+import { stopEngine } from "../engine/client";
 
 export interface LegalState {
   access: AccessInfo | null;
   legal: LegalInfo | null;
-  /** Re-read both from the server (after signing in or out). */
+  /** Re-read both from the engine. */
   refresh: () => Promise<void>;
   /** Open a legal text in the Legal tab. */
   openLegal: (id: string) => void;
@@ -26,26 +27,34 @@ export async function loadLegalState(): Promise<{ access: AccessInfo | null; leg
   return { access, legal };
 }
 
-export function saveAccessCode(code: string): void {
-  try { localStorage.setItem(ACCESS_KEY, code.trim()); } catch { /* not remembered in this window */ }
-}
-
-export function clearAccessCode(): void {
-  try { localStorage.removeItem(ACCESS_KEY); } catch { /* nothing stored */ }
-}
-
-/** A public visitor who has not signed in as the owner. */
-export function isRestricted(access: AccessInfo | null): boolean {
-  return Boolean(access?.remote && !access.owner);
-}
-
 export const ACK_KEY = "legal.ack";
 
 /** Every key this site keeps in the browser (listed in Legal → Browser storage). */
-export const STORAGE_KEYS = ["appearance.v1", "academy.v1", "academy.guideSide", "research.trials", ACK_KEY, ACCESS_KEY];
+export const STORAGE_KEYS = ["appearance.v1", "academy.v1", "academy.guideSide", "research.trials", ACK_KEY];
 
-export function clearSiteStorage(): void {
+/** Settings, and the engine's database (prices, trades, saved strategies and portfolios, D-092). */
+/**
+ * Delete everything this site keeps in the browser: settings and the engine's IndexedDB database.
+ * The engine is stopped first; while its worker holds the database open the delete would only be
+ * "blocked", and the worker could write its files back (F-067). Resolves false if a database could not
+ * be deleted within 10 seconds.
+ */
+export async function clearSiteStorage(): Promise<boolean> {
+  stopEngine("Site data cleared. Reload the page to start again.");
   for (const key of STORAGE_KEYS) {
     try { localStorage.removeItem(key); } catch { /* nothing stored */ }
+  }
+  try {
+    const dbs = await indexedDB.databases();
+    const results = await Promise.all(dbs.filter((d) => d.name).map((d) => new Promise<boolean>((resolve) => {
+      const req = indexedDB.deleteDatabase(d.name!);
+      const timer = window.setTimeout(() => resolve(false), 10000);
+      req.onsuccess = () => { window.clearTimeout(timer); resolve(true); };
+      req.onerror = () => { window.clearTimeout(timer); resolve(false); };
+      // onblocked: keep waiting; the stopped worker's connection closes shortly.
+    })));
+    return results.every(Boolean);
+  } catch {
+    return true; // this browser cannot list databases: nothing more to delete from here
   }
 }

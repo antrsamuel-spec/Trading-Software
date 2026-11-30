@@ -16,7 +16,7 @@ Version «versions.terms», last updated «versions.updated». By using this sit
 
 ## 1. What this site is
 
-Trading Research (the "site") is a free research and education tool operated privately by «name from config/legal.toml» ("I", "me"). It displays market data, simulates trading strategies on past data ("backtests") and contains educational lessons (the "Academy"). The site does not execute trades, hold money, open accounts or connect to any broker.
+Trading Research (the "site") is a free research and education tool for crypto markets, published privately by «name from config/legal.toml» ("I", "me"). The whole program runs in your browser. It displays market data, simulates trading strategies on past data ("backtests") and contains educational lessons (the "Academy"). The site does not execute trades, hold money, open accounts or connect to any broker.
 
 ## 2. No advice
 
@@ -24,7 +24,7 @@ Nothing on the site is investment, financial, legal or tax advice, or a recommen
 
 ## 3. Risk
 
-Trading futures, perpetual futures and crypto-assets involves a high risk of loss, including losses larger than your deposit. Only use money you can afford to lose. See [[LT 04 Risk and no advice|Risk and no advice]].
+Trading crypto-assets and leveraged perpetual futures involves a high risk of loss, including losses larger than your deposit. Only use money you can afford to lose. See [[LT 04 Risk and no advice|Risk and no advice]].
 
 ## 4. Simulated results and estimates
 
@@ -32,21 +32,21 @@ Backtests, optimisations, robustness tests, portfolio results and signal tests a
 
 ## 5. Data
 
-Market data comes from third parties ([[LT 08 Data sources|Data sources]]) and may be delayed, incomplete or wrong. It is shown for research and education only and must not be relied on for trading. Third-party data remains subject to its providers' terms; you may not copy, resell or redistribute it from this site. Some data is licensed for the site owner's personal use only and is therefore not shown to public visitors.
+Market data is downloaded by **your own browser directly** from third parties ([[LT 08 Data sources|Data sources]]), for your personal, non-commercial research and education. Their terms apply to that use, and you are responsible for complying with them; you may not copy, resell or redistribute the data. Data may be delayed, incomplete or wrong and must not be relied on for trading. Where a provider is not available in your country, its data cannot be loaded.
 
 ## 6. Acceptable use
 
 You must not:
-- access the site with automated tools (scrapers, bots) or in a way that overloads it;
-- try to bypass access limits, test for vulnerabilities or access data you are not meant to see;
+- use the site to send automated or excessive requests to data providers, or in a way that overloads the site or them;
+- try to test the site's hosting for vulnerabilities or access data you are not meant to see;
 - copy, sell or redistribute the site's content or data;
 - use the site for any unlawful purpose.
 
-I may block access that breaks these rules.
+Use that breaks these rules may be blocked.
 
 ## 7. Availability
 
-The site runs on a private computer and is provided free of charge. It may be unavailable, changed or discontinued at any time without notice.
+The site's files are delivered by a hosting provider (Vercel) and the program runs on your device; it depends on your browser and on the data providers being reachable. It is provided free of charge and may be unavailable, changed or discontinued at any time without notice.
 
 ## 8. Intellectual property
 

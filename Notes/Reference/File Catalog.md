@@ -11,7 +11,9 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 ## Root and config
 
 - `config/legal.toml`: operator details for the imprint and privacy policy, which data visitors may see, text versions (D-091)
-- `src/tradinglab/legal.py`: public-access rules, owner access code, rate limits, security headers (D-091)
+- `src/tradinglab/legal.py`: public-access rules and owner code for the local server's API, rate limits, security headers incl. the browser engine's CSP (D-091, D-094)
+- `src/tradinglab/browser.py`: the engine in the browser: patches for Pyodide, Binance market list, in-process ASGI requests, background steps (D-092, D-093)
+- `src/tradinglab/fileio.py`: Parquet reads without folder-name columns (F-064)
 
 | File | Purpose |
 |---|---|
@@ -75,7 +77,10 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 |---|---|
 | `package.json`, `package-lock.json` | Exact npm pins (incl. two bundled font packages, D-084) |
 | `tsconfig.json`, `vite.config.ts`, `index.html` | Build settings |
-| `src/api.ts`, `src/format.ts` | Typed API client; time and number formatting |
+| `src/api.ts`, `src/format.ts` | Typed API client (requests go to the in-browser engine); time and number formatting |
+| `src/engine/worker.ts`, `client.ts`, `protocol.ts`, `EngineBanner.tsx` | Pyodide worker running the Python engine; page-side client and test hook; messages; start-up banner (D-092) |
+| `scripts/fetch_pyodide.mjs`, `scripts/build_engine.mjs` | Download and hash-check Pyodide; pack the Python source into `public/engine/bundle.json` (run before dev/build) |
+| `src/tickers.ts`, `src/components/TickerSearch.tsx` | Ticker search: coin names, ranking, related coins, categories (D-095) |
 | `src/chart/sessionShade.ts`, `src/chart/markers.ts` | Overnight shading; roll markers |
 | `src/theme.ts` | Colours in use, themes, layout templates, CSS variables, live theme version (D-084, D-087) |
 | `src/components/AppearanceTab.tsx` | Appearance page: layouts, themes, colour pickers |
@@ -94,8 +99,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/academy/figures.ts`, `demoInfo.ts`, `demos.ts` | Lesson diagrams (SVG); chart demonstrations computed from the bars on screen |
 | `src/academy/AcademyTab.tsx`, `GuideCard.tsx`, `LearnLink.tsx`, `Markdown.tsx`, `guide.ts`, `lessons.ts`, `progress.ts`, `academy.css` | Academy home and lesson reader, guide card and spotlight, Learn buttons, rendering, navigation, progress, styles |
 | `src/legal/docs/*.legal`, `texts.ts`, `docs.ts`, `licenses.json` | Legal texts with placeholders; parser; filled values; generated licence list (D-091) |
-| `src/legal/LegalTab.tsx`, `Notices.tsx`, `access.ts`, `legal.css` | Legal tab, first-visit notice, public banner, results notice, data credits, footer, owner sign-in |
-| `vercel.json` | Forwards `/api` to the engine (D-089); security headers (D-091) |
+| `src/legal/LegalTab.tsx`, `Notices.tsx`, `access.ts`, `legal.css` | Legal tab, first-visit notice (gates the market connection, D-094), results notice, data credits, footer, storage clearing incl. IndexedDB |
+| `vercel.json` | Static site: security headers (D-091, D-094) and long caching for `/pyodide/` (no `/api` forwarding since D-092) |
 | `src/chart/highlight.ts`, `src/chart/annotate.ts` | Shaded bars and price zones; overlays, lines and markers for demonstrations |
 | `src/*.test.ts` | Frontend unit tests (logic, order flow, robustness, builder, portfolio, appearance, Academy) |
 
@@ -129,9 +134,9 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | File | Purpose | Needs |
 |---|---|---|
 | `notelog.py` | Timestamped changelog notes (requires `--plain`) | Nothing |
+| `pyodide_tests.mjs` | The Python tests inside Pyodide, as the website's engine runs them (D-092) | Node 22+, downloads Pyodide once |
 | `licenses.py` | Writes `frontend/src/legal/licenses.json` from the lock files; `--check` (run by `run.py test`) | Project venv |
 | `legal_texts.ts` | Copies the legal texts to `Notes/Legal/Texts/`; `--check` (run by `run.py test`) | Node 22.18+ |
-| `public_check.mjs` | Browser check of the public site: visitor view, owner sign-in and sign-out | Running app, access code |
 | `academy_notes.ts` | Writes `Notes/Academy/` from the lesson files; `--check` fails if out of date (run by `run.py test`) | Node 22.18+ |
 | `verify_footprint.py` | Footprint vs Binance's own bars, exactly | Network |
 | `record_gamma.py` | Record one gamma snapshot (for Task Scheduler) | Network |
@@ -139,7 +144,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `run_backtest.py` | Full backtest from the command line; same code as the app, any strategy | Network |
 | `verify_alt_data.py` | Positioning data: files vs live, timing, leaks | Network |
 | `system_check.py` | End-to-end check of a running app with real data (every feature, cross-tab agreement) | Running app, network |
-| `ui_check.mjs` | 112 browser checks in headless Edge (incl. the Academy and Legal) | Running app |
+| `ui_check.mjs` | Browser checks in headless Edge against the in-browser engine: every tab, ticker search, consent and contacted hosts, IndexedDB persistence, Academy, Legal (new output folder each run) | Running app |
 | `smoke_live.py`, `verify_against_provider.py` | Live Yahoo checks | Network |
 | `find_yahoo_rolls.py` | Finds Yahoo's own rolls | Network |
 | `databento_check.py` | First real Databento test | API key |

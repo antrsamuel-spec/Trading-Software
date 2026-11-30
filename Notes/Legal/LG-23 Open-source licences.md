@@ -32,3 +32,7 @@ Nothing. After changing dependencies, run `python scripts/licenses.py` (the test
 ## Sources
 
 - https://opensource.org/license/mit, https://www.apache.org/licenses/LICENSE-2.0, https://openfontlicense.org/
+
+## Update 2026-11-30 (D-094)
+
+The website now ships **Pyodide** (MPL-2.0), **CPython** (PSF-2.0) and 22 Python packages from Pyodide 314.0.2, unchanged. `scripts/licenses.py` lists them (70 packages in all) and the licence page shows where each runs.

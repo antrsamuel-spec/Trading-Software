@@ -6,30 +6,24 @@ source: frontend/src/legal/docs/08-data-sources.legal
 
 # Data sources
 
-> **In plain words:** Where the market data comes from, its licences, and why some of it is only shown to the site owner.
+> **In plain words:** Where the market data comes from, who fetches it, and the terms that apply to it.
 
 Up: [[Legal Texts Index]] · Previous: [[LT 07 Browser storage|Browser storage]] · Next: [[LT 09 Open-source licences|Open-source licences]]
 
 *The exact text visitors see in the app's Legal tab. Values in «» come from `config/legal.toml`. Edit the source file, then run `node scripts/legal_texts.ts`.*
 
-The site does not create market data. It retrieves it from the providers below, each under its own terms. Data is shown for research and education only, may be delayed, incomplete or wrong, and **must not be copied, resold or redistributed** from this site.
+The site does not create, store or send market data. The program running in **your browser** downloads it **directly** from the providers below, for **your own personal, non-commercial research and education**. Their terms apply to that use; you may not copy, resell or redistribute the data. Data may be delayed, incomplete or wrong.
 
-| Provider | Data | Licence and use on this site |
+| Provider | Data | Terms |
 |---|---|---|
-| **Yahoo Finance** (via the open-source yfinance library) | Futures prices: ES, NQ, YM, RTY | Yahoo's terms permit personal, non-commercial use and forbid redistribution without written permission. **Shown to the site owner only.** |
-| **Binance** (Binance Vision datasets and public market data) | Bitcoin and Ether prices, individual trades (footprints), funding, open interest, long/short ratios | Binance Vision Dataset Terms: Creative Commons BY-NC-SA 4.0, non-commercial use only. «either "Shown to all visitors for non-commercial education, with attribution" or "Shown to the site owner only", depending on public_data_sources» |
-| **Deribit** | Bitcoin and Ether options (gamma levels), DVOL volatility index | Deribit's terms limit market data and data derived from it to personal use. **Shown to the site owner only.** |
-| **Databento** (not active) | CME futures data | Licensed per user. **Owner only** if ever enabled. |
+| **Binance** (Binance Vision datasets and public market data, USD-M perpetual futures) | Prices, individual trades (footprints), funding, open interest, long/short ratios, the list of markets | Binance Vision Dataset Terms: Creative Commons BY-NC-SA 4.0, non-commercial use only (academic research, non-monetised education, personal backtesting); Binance Terms of Use for live data |
+| **Deribit** | Bitcoin and Ether options (gamma levels), DVOL volatility index | Deribit's terms limit market data and data derived from it to personal use |
+
+**Availability.** Binance's services are restricted in some countries (for example the USA and others listed in Binance's terms). Where Binance cannot be reached, the market list and charts do not load. Using the site does not create any relationship between you and Binance or Deribit, and does not make you their customer.
 
 ## Attribution
 
-- Market data: Binance Vision / Binance. Licensed under CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Derived charts and indicators shown here are shared under the same licence, for non-commercial use, with no endorsement by Binance.
-- Options data: Deribit.
-- Futures prices: Yahoo Finance, for the site owner's personal use.
-- yfinance is an independent open-source project, not affiliated with or endorsed by Yahoo.
-
-## Why some data is owner-only
-
-Visitors of the public site do not see data whose licence allows only the site owner's personal use. The owner sees everything on their own computer or after signing in ([[LT 12 Owner access|Owner access]]). This keeps the site within its data providers' terms.
+- Market data: Binance Vision / Binance. Licensed under CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Charts and indicators derived from it are shown under the same licence, for non-commercial use, with no endorsement by Binance.
+- Options data and DVOL: Deribit.
 
 No provider endorses, sponsors or is affiliated with this site ([[LT 10 Trademarks|Trademarks]]).

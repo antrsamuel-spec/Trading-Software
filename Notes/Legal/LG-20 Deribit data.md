@@ -35,3 +35,7 @@ Read clause 4.6 of the current Deribit terms once (link below) and keep gamma pr
 - Deribit terms update (2021), adding Market Data and Derived Data: https://insights.deribit.com/exchange-updates/deribit-updates-terms-of-service-as-of-29-january-2021/
 - Deribit Exchange Membership Terms: https://support.deribit.com/hc/en-us/articles/25944532191645-Deribit-Exchange-Membership-Terms-Deribit-FZE
 - Deribit API usage policy: https://docs.deribit.com/articles/api-usage-policy
+
+## Update 2026-11-30 (D-094)
+
+Deribit options data (gamma levels, DVOL for BTC and ETH) is now fetched by each visitor's browser for their own use (D-094), which matches Deribit's personal-use terms better than showing it to visitors from your PC.

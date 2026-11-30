@@ -8,7 +8,7 @@ import {
 } from "../builder";
 import { orderflowSelection, positioningSelection, standardCosts, type Setup } from "../setup";
 import { ComboBox } from "./ComboBox";
-import { DataSelector } from "./DataSelector";
+import { DataSelector, defaultSymbol } from "./DataSelector";
 import { Step } from "./Forms";
 
 interface Props {
@@ -152,7 +152,7 @@ export function BuilderTab({ meta, strategies, onSaved, onBacktest, onOptimize, 
   const [slug, setSlug] = useState<string | null>(null);
   const [defn, setDefn] = useState<Definition | null>(null);
   const [selection, setSelection] = useState<DataSelection>({
-    symbol: "ES", interval: "5m", source: meta.default_source, days: meta.default_lookback_days["5m"] ?? 20,
+    symbol: defaultSymbol(meta), interval: "5m", source: meta.default_source, days: meta.default_lookback_days["5m"] ?? 20,
   });
   const [status, setStatus] = useState("");
   const [error, setError] = useState<string | null>(null);

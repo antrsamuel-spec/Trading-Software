@@ -28,7 +28,7 @@ This is the badge. Hover over it to read the full message, including the referen
 
 # Behind the market, not behind the clock
 
-On a Sunday morning, Friday's closing price is the newest ES price that exists, because the market is closed. It would be wrong to call it "two days old". So staleness is measured from **the last moment the market was open**, not from the current time:
+Crypto never closes, so for crypto "behind the market" simply means behind the clock. The rule is written for any market, though, including ones that close: there, staleness is measured from **the last moment the market was open**:
 
 - **Market open**: staleness = now minus the time of the newest bar.
 - **Market closed**: staleness = the market's last open moment minus the time of the newest bar.
@@ -37,10 +37,10 @@ Holidays and the daily break are handled the same way, using the trading calenda
 
 :::deeper What the badge does when something breaks
 - **UNKNOWN** (red): the page cannot reach the app's own server, so it cannot know how old the data is. It says so rather than quietly keeping old prices on screen.
-- **NO DATA**: nothing could be loaded for this selection; the banner gives the reason (for example, Yahoo returned nothing for a holiday).
-- The badge re-checks every 30 seconds without re-downloading, and the chart reloads every minute. If the newest price stops changing (for instance, Yahoo stops updating), the staleness keeps growing until the badge turns red.
+- **NO DATA**: nothing could be loaded for this selection; the banner gives the reason (for example, Binance could not be reached).
+- The badge re-checks every 30 seconds without re-downloading, and the chart reloads every minute. If the newest price stops changing (for instance, the connection to Binance drops), the staleness keeps growing until the badge turns red.
 
-Yahoo's free data typically arrives a few minutes late and its newest bar keeps changing for a while, so the app ignores a bar until it has settled. Freshness of a few minutes is therefore normal for ES; for BTC and ETH from Binance it is usually under a minute.
+Binance publishes each bar as soon as it closes, so freshness for crypto is usually under a minute or two.
 :::
 
 # Provisional bars
@@ -53,7 +53,7 @@ So the app draws the hour still in progress as a **provisional** bar:
 - it is drawn **faded**, and the readout says PROVISIONAL when you hover it;
 - it becomes a normal candle once the hour is over.
 
-:::chart ES 1h provisional
+:::chart BTC 1h provisional
 If the current hour is in progress (during trading hours), the faded candle at the right edge is provisional. The card says when it will be complete. If the market is closed, it explains why there is none.
 :::
 
@@ -67,11 +67,11 @@ The footprint panel shows its own freshness badge (next to the Load button), bec
 
 # Quiz
 
-? It is Sunday 10:00. The newest ES bar is Friday's 15:55 bar. What does the badge show?
-* FRESH, because the market has been closed since Friday 16:00 and nothing newer exists
-- STALE, because the data is two days old
+? It is Sunday 10:00 UTC. The newest Bitcoin bar is from 07:00 UTC. What does the badge show?
+- FRESH, because it is the weekend
+* STALE, because crypto trades all weekend and three hours is far over the 60-minute limit
 - UNKNOWN
-> Staleness is measured from the last moment the market was open. Friday's last bar is a few minutes before that moment, so it is fresh.
+> Crypto never closes, so staleness is measured against the clock: the data is three hours behind the market.
 
 ? What is a provisional bar built from?
 - A guess of where the price will close

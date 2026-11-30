@@ -41,3 +41,7 @@ Do not add analytics, embedded videos, maps, social-media buttons or externally 
 
 - § 25 TDDDG: https://externer-datenschutzbeauftragter-dresden.de/gesetze/en/tdddg/p-25
 - ICO, exceptions for storage and access technologies: https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-the-use-of-storage-and-access-technologies/what-are-the-exceptions/
+
+## Update 2026-11-30 (D-094)
+
+New entry: the engine's **IndexedDB** database (cache, saved strategies and portfolios, Binance's market list). Strictly necessary for features the visitor uses, so no consent banner. `access.code` is gone. Clearing site data in the Legal tab now stops the engine and deletes the database too ([[F-067 Clearing site data could not delete the engine's database|F-067]]).

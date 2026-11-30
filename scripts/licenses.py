@@ -21,6 +21,20 @@ OUT = ROOT / "frontend" / "src" / "legal" / "licenses.json"
 LOCK = ROOT / "frontend" / "package-lock.json"
 REQUIREMENTS = ROOT / "requirements.txt"
 TEST_ONLY = {"pytest", "iniconfig", "pluggy", "pygments", "colorama"}  # used for tests, never by the app
+# The Python that runs in every visitor's browser (D-092): Pyodide 314.0.2 and the packages the engine
+# loads (frontend/scripts/fetch_pyodide.mjs). Licences read from each wheel's METADATA on 2026-11-30.
+BROWSER_PYTHON = [
+    ("Pyodide", "314.0.2", "MPL-2.0"), ("CPython", "3.14.0", "PSF-2.0"),
+    ("annotated-doc", "0.0.4", "MIT"), ("annotated-types", "0.7.0", "MIT"), ("anyio", "4.13.0", "MIT"),
+    ("fastapi", "0.136.1", "MIT"), ("httpx", "0.28.1", "BSD-3-Clause"), ("Jinja2", "3.1.6", "BSD-3-Clause"),
+    ("MarkupSafe", "3.0.3", "BSD-3-Clause"), ("numpy", "2.4.3", "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"),
+    ("pandas", "3.0.2", "BSD-3-Clause"), ("pyarrow", "22.0.0", "Apache-2.0"), ("pydantic", "2.12.5", "MIT"),
+    ("pydantic_core", "2.41.5", "MIT"), ("pyodide-http", "0.2.2", "MIT"), ("pyodide-unix-timezones", "1.0.0", "MIT"),
+    ("python-dateutil", "2.9.0.post0", "Apache-2.0 OR BSD-3-Clause"), ("pytz", "2026.1.post1", "MIT"), ("six", "1.17.0", "MIT"),
+    ("sniffio", "1.3.1", "MIT OR Apache-2.0"), ("starlette", "1.0.0", "BSD-3-Clause"), ("typing_extensions", "4.15.0", "PSF-2.0"),
+    ("typing-inspection", "0.4.2", "MIT"), ("tzdata", "2025.3", "Apache-2.0"),
+]
+
 # Packages whose installed metadata carries no licence field; checked by hand on their project pages.
 KNOWN = {"peewee": "MIT"}
 
@@ -76,7 +90,8 @@ def build() -> dict:
     previous = {}
     if OUT.exists():
         previous = {p["name"].lower(): p["license"] for p in json.loads(OUT.read_text(encoding="utf-8"))["packages"] if p["where"] == "server"}
-    packages = npm_packages() + python_packages(previous)
+    browser_python = [{"name": n, "version": v, "license": lic, "where": "browser-python"} for n, v, lic in BROWSER_PYTHON]
+    packages = npm_packages() + browser_python + python_packages(previous)
     return {"generated_from": ["frontend/package-lock.json", "requirements.txt"], "packages": packages}
 
 

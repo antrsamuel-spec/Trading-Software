@@ -1,0 +1,114 @@
+/**
+ * Type-to-search market picker (D-095). Typing shows matching coins and, below them, related coins
+ * from the same categories; with an empty box it shows the most followed coins and category chips.
+ * Keyboard: ↑ ↓ to move, Enter to pick, Esc to close. The input keeps the old element id.
+ */
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import type { SymbolInfo } from "../api";
+import { categories, coinName, exactTicker, suggest } from "../tickers";
+
+interface Props {
+  id: string;
+  symbols: SymbolInfo[];
+  value: string;
+  onChange: (symbol: string) => void;
+}
+
+export function TickerSearch({ id, symbols, value, onChange }: Props) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const result = useMemo(() => suggest(symbols, query), [symbols, query]);
+  const list = useMemo(() => [...result.matches, ...result.related], [result]);
+  const cats = useMemo(() => categories(symbols), [symbols]);
+  const selected = symbols.find((s) => s.symbol === value);
+
+  useEffect(() => setActive(0), [query]);
+  useEffect(() => {
+    const away = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) close(); };
+    document.addEventListener("mousedown", away);
+    return () => document.removeEventListener("mousedown", away);
+  });
+
+  function close() {
+    setOpen(false);
+    setQuery("");
+  }
+
+  function pick(s: SymbolInfo | undefined) {
+    if (s) onChange(s.symbol);
+    close();
+    input.current?.blur();
+  }
+
+  const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((a) => Math.min(list.length - 1, a + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
+    else if (e.key === "Enter") { e.preventDefault(); pick(exactTicker(symbols, query) ?? list[active]); }
+    else if (e.key === "Escape") { close(); input.current?.blur(); }
+  };
+
+  const row = (s: SymbolInfo, i: number) => (
+    <li key={s.symbol} role="option" aria-selected={i === active} data-ticker={s.symbol}
+      className={`tk-opt${i === active ? " active" : ""}${s.symbol === value ? " current" : ""}`}
+      onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); pick(s); }}>
+      <b>{s.symbol}</b>
+      <span className="tk-name">{coinName(s)}</span>
+      <span className="tk-tags">
+        {s.has_options_data && <i title="Options data (gamma levels, DVOL)">options</i>}
+        {s.tags.filter((t) => t !== "Alpha").slice(0, 2).map((t) => <i key={t}>{t}</i>)}
+      </span>
+    </li>
+  );
+
+  return (
+    <div className="tk" ref={box}>
+      <input
+        ref={input}
+        id={id}
+        data-symbol={value}
+        className="tk-input"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={`${id}-list`}
+        aria-autocomplete="list"
+        autoComplete="off"
+        spellCheck={false}
+        placeholder="Type a coin, e.g. sol, pepe, ai"
+        value={open ? query : value}
+        title={selected ? `${selected.symbol} · ${coinName(selected)} perpetual (Binance)` : value}
+        onFocus={() => { setOpen(true); setQuery(""); }}
+        onChange={(e) => { setOpen(true); setQuery(e.target.value); }}
+        onKeyDown={onKey}
+        onBlur={() => { const exact = exactTicker(symbols, query); if (exact && query) onChange(exact.symbol); setTimeout(close, 120); }}
+      />
+      {selected && !open && <span className="tk-current muted small">{coinName(selected)}</span>}
+      {open && (
+        <div className="tk-panel" id={`${id}-list`}>
+          {!query && cats.length > 0 && (
+            <div className="tk-cats" aria-label="Categories">
+              {cats.slice(0, 12).map((c) => (
+                <button key={c} type="button" onMouseDown={(e) => { e.preventDefault(); setQuery(`cat:${c}`); input.current?.focus(); }}>{c}</button>
+              ))}
+            </div>
+          )}
+          <div className="tk-head">{!query ? "Most followed" : query.startsWith("cat:") ? query.slice(4) : "Matches"}</div>
+          <ul role="listbox">
+            {result.matches.map((s, i) => row(s, i))}
+            {result.matches.length === 0 && <li className="tk-empty muted">No coin matches "{query}". Try a ticker (sol) or a name (solana).</li>}
+          </ul>
+          {result.related.length > 0 && (
+            <>
+              <div className="tk-head">Related · {result.relatedBy.slice(0, 3).join(", ")}</div>
+              <ul role="listbox">{result.related.map((s, i) => row(s, result.matches.length + i))}</ul>
+            </>
+          )}
+          <div className="tk-foot muted">{symbols.length} perpetual futures on Binance · ↑ ↓ Enter</div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -78,3 +78,64 @@ def isolated_user_folders(tmp_path, monkeypatch):
     """Tests never read or write the project's real strategies/ and portfolios/ folders."""
     monkeypatch.setenv("TRADING_STRATEGIES_DIR", str(tmp_path / "user-strategies"))
     monkeypatch.setenv("TRADING_PORTFOLIOS_DIR", str(tmp_path / "user-portfolios"))
+
+
+# ---- running the suite inside Pyodide (the browser engine, D-092) --------------------------
+# FastAPI's TestClient needs a thread; Pyodide has none. Under Pyodide the tests use a client
+# that calls the app in-process through the same dispatcher the browser engine uses.
+import sys as _sys
+
+if _sys.platform == "emscripten":
+    import json as _json
+    from urllib.parse import urlencode, urlsplit
+
+    import fastapi.testclient
+    import starlette.testclient
+
+    from tradinglab.browser import asgi_request, patch_for_browser, run_sync
+
+    patch_for_browser()
+
+    class _Headers(dict):
+        def __getitem__(self, key):
+            return super().__getitem__(key.lower())
+
+        def get(self, key, default=None):
+            return super().get(key.lower(), default)
+
+        def __contains__(self, key):
+            return super().__contains__(key.lower())
+
+    class _Response:
+        def __init__(self, status, headers, body):
+            self.status_code, self.headers, self.content = status, _Headers({k.lower(): v for k, v in headers.items()}), body
+
+        @property
+        def text(self):
+            return self.content.decode("utf-8", "replace")
+
+        def json(self):
+            return _json.loads(self.content)
+
+    class BrowserTestClient:
+        def __init__(self, app, base_url="http://testserver", client=("testclient", 50000), headers=None, **_):
+            self.app, self.host, self.client, self.defaults = app, urlsplit(base_url).netloc, client, dict(headers or {})
+
+        def request(self, method, url, params=None, json=None, headers=None, content=None, **_):
+            target = url + (("&" if "?" in url else "?") + urlencode(params, doseq=True) if params else "")
+            hdrs = {**self.defaults, **(headers or {})}
+            body = b""
+            if json is not None:
+                body, hdrs["content-type"] = _json.dumps(json).encode(), "application/json"
+            elif content is not None:
+                body = content if isinstance(content, bytes) else str(content).encode()
+            status, out, data = run_sync(asgi_request(self.app, method, target, body, hdrs, host=self.host, client=self.client))
+            return _Response(status, out, data)
+
+        def get(self, url, **kw): return self.request("GET", url, **kw)
+        def post(self, url, **kw): return self.request("POST", url, **kw)
+        def put(self, url, **kw): return self.request("PUT", url, **kw)
+        def delete(self, url, **kw): return self.request("DELETE", url, **kw)
+
+    fastapi.testclient.TestClient = BrowserTestClient
+    starlette.testclient.TestClient = BrowserTestClient

@@ -1,6 +1,6 @@
 # Trading Research Platform
 
-Charting, backtesting and order-flow footprints for CME equity index futures and crypto perpetuals (BTC, ETH): a Python backend and a React + TypeScript web interface.
+Charting, backtesting and order-flow footprints for crypto perpetuals (every Binance USD-M perpetual): a Python research engine that runs **inside the browser** (Pyodide, D-092) and a React + TypeScript web interface. The website needs no server of its own; `python run.py` builds and serves the same site locally.
 Research and education only. Nothing here is trading advice, and the example strategies make no claim of profitability.
 
 **Status:** Phase 3 (footprints) complete. Start at [[Index]]; for jargon-free explanations see [[Plain English Index]]; open items are in [[Needs Owner]].
@@ -26,23 +26,27 @@ The first run, and any run after pinned packages change, sets everything up, whi
 | `python run.py --no-browser` | Same, without opening a browser |
 | `python run.py --port 8010` | Use another port |
 | `python run.py test` | Python tests, the TypeScript check and the frontend tests |
+| `node scripts/pyodide_tests.mjs` | The same Python tests inside Pyodide, the browser's Python |
+
+The build downloads the Python runtime for the browser (Pyodide 314.0.2, checked against its published hashes) once into the build folder. The first visit to the site downloads about 33 MB; later visits start from the browser's cache.
 
 ## The tabs
 
-- **Chart:** candles, volume, overnight shading, freshness badge, roll markers, data check.
+- **Picking a coin:** every tab has a ticker search: type letters, a name ("dogecoin") or a theme ("ai", "meme"); it suggests matching and related coins (D-095).
+- **Chart:** candles, volume, freshness badge, data check (crypto trades 24/7, so there is no overnight shading).
 - **Backtest:** run an example strategy with your costs (dollars per contract for CME, a percentage for crypto). Shows metrics, equity and drawdown charts, the trade list with CSV download, and a re-run that proves the result repeats.
 - **Optimize:** a parameter sweep with in-sample beside out-of-sample, or walk-forward, always under an overfitting warning.
-- **Legal (scales icon above the cap):** imprint, terms, risk and no-advice statement, hypothetical-performance notice, privacy policy, browser storage, data sources and licences, open-source licences, trademarks, accessibility, and owner access. Your details go in `config/legal.toml`. On the public address, visitors get a read-only view without data whose licence allows only your personal use; you sign in with the owner access code printed in the console when the app starts.
+- **Legal (scales icon above the cap):** imprint, terms, risk and no-advice statement, hypothetical-performance notice, privacy policy, browser storage, data sources and licences, open-source licences, trademarks, accessibility. Your details go in `config/legal.toml`. Each visitor's browser loads market data directly from Binance and Deribit for their own use, only after they confirm the first-visit notice (D-094).
 - **Academy (cap icon above the gear):** a built-in course: five required phases (market basics, this app's chart, order flow, costs and risk, testing honestly) and optional tracks sorted by relevance. Lessons show their ideas on the live chart and walk through each tab; every lesson is also a full note in `Notes/Academy`.
 - **Appearance (gear at the bottom of the left bar):** five layouts (Ribbon, Wide sidebar, Top tabs, Compact, Focus), six colour themes including a light one, and a colour picker for every colour; remembered in your browser.
 - **Timeframes:** 1m, 5m, 15m, 30m, 1h, 2h, 4h, 1D (longer ones built from shorter bars; daily = one trading day).
-- **Chart -> Footprint:** pick "Footprint" in the Chart menu to draw footprint candles in the chart: bid x ask per price row (zoom in to read), delta, point of control and cumulative delta, for BTC and ETH. A past day is exact; live windows reach back up to 24 hours (newest part at once, older hours load in the background) and are marked approximate. CME symbols show "Trade data not configured".
+- **Chart -> Footprint:** pick "Footprint" in the Chart menu to draw footprint candles in the chart: bid x ask per price row (zoom in to read), delta, point of control and cumulative delta, for every coin. A past day is exact; live windows reach back up to 24 hours (newest part at once, older hours load in the background) and are marked approximate.
 - **Chart -> Gamma levels (estimate):** options gamma levels for BTC and ETH from Deribit's free data: zero gamma, call wall, put wall and a by-strike plot. Every number is an ESTIMATE based on an assumption about who holds the options.
-- **Order-flow strategies (BTC, ETH):** three example strategies that read buying and selling pressure per bar (stacked imbalance, delta divergence, delta momentum). Picking one switches the market to BTC/ETH and whole past days (1 to 14) from Binance's exact trade files.
+- **Order-flow strategies:** three example strategies that read buying and selling pressure per bar (stacked imbalance, delta divergence, delta momentum). Picking one switches to whole past days (1 to 14) from Binance's exact trade files.
 - **Research (signal lab):** test whether any indicator predicts returns before building a strategy: buckets, information coefficient by horizon, unseen-data check, trading costs, stability over time, a multiple-testing bar and a plain verdict. "Use in a strategy" turns a signal into a Builder draft.
-- **Positioning data (BTC, ETH):** funding, open interest, long/short ratios, taker ratio (Binance) and DVOL implied volatility (Deribit), free with years of history, as indicators in the Builder and the lab. Check them with `python scripts/verify_alt_data.py`.
-- **Portfolio:** combine up to 10 strategy legs (any strategy, any market) with equal, custom or inverse-volatility weights: combined equity, correlation matrix, drawdown reduction from diversification, and portfolio robustness. "Add to portfolio" in Backtest adds the tested setup. Saved to `portfolios/`.
-- **Builder:** make your own strategies without code: 162 indicator choices in searchable boxes, 8 stages (filters, long/short entry, exits, stops/targets/trailing, sizing, limits, save), unlimited rules. Saved to `strategies/`; "Save and backtest" / "Save and optimize" hand them over; every backtest runs an automatic look-ahead check.
+- **Positioning data:** funding, open interest, long/short ratios, taker ratio (Binance, every coin) and DVOL implied volatility (Deribit, BTC and ETH), free with years of history, as indicators in the Builder and the lab. Check them with `python scripts/verify_alt_data.py`.
+- **Portfolio:** combine up to 10 strategy legs (any strategy, any market) with equal, custom or inverse-volatility weights: combined equity, correlation matrix, drawdown reduction from diversification, and portfolio robustness. "Add to portfolio" in Backtest adds the tested setup. Saved in the browser (or `portfolios/` with the local server).
+- **Builder:** make your own strategies without code: 162 indicator choices in searchable boxes, 8 stages (filters, long/short entry, exits, stops/targets/trailing, sizing, limits, save), unlimited rules. Saved in the browser (or `strategies/` with the local server); "Save and backtest" / "Save and optimize" hand them over; every backtest runs an automatic look-ahead check.
 - **Robustness:** "Test robustness" (Backtest) or "Test the top setting" (Optimize) opens a report: deflated Sharpe (luck from trying settings), bootstrap and reshuffled-trade Monte Carlo, Sharpe range, and double/triple cost stress. The optimizer also shows a stability map when two settings vary.
 - **Backtest risk and fees:** numbered steps; stops, risk-to-reward targets, risk-% sizing, time exit, daily loss limit; standard fees pre-filled and editable; "Optimize this setup" hands everything to the Optimize tab.
 
@@ -75,12 +79,14 @@ All market data must be no more than **60 minutes behind the market**. The badge
 
 ## Data sources
 
+The website uses Binance (and Deribit for BTC/ETH options). Yahoo and Databento remain in the local server code and its tests only.
+
 | Menu name | Back-adjusted | Setup |
 |---|---|---|
 | Yahoo continuous (default) | No; known roll jumps are marked | None |
 | Yahoo contracts | Yes | None; only contracts Yahoo still lists |
 | Databento | Yes | `DATABENTO_API_KEY`; paid, $1 cap per request; not yet tested live |
-| Binance perpetual (BTC, ETH) | Not needed (never expires) | None; free public data, trades included |
+| Binance perpetual (every USD-M coin) | Not needed (never expires) | None; free public data, trades included. The only source on the website (D-093) |
 
 Details: [[Data Sources]].
 
@@ -89,7 +95,7 @@ Details: [[Data Sources]].
 | Path | Contents |
 |---|---|
 | `src/tradinglab/` | Python: data layer, backtest engine, API |
-| `frontend/` | React + TypeScript source |
+| `frontend/` | React + TypeScript source; `frontend/src/engine/` runs the Python engine in a Web Worker |
 | `config/` | Contracts, execution costs, holidays, observed rolls |
 | `tests/` | Python tests (`frontend/src/*.test.ts` for TypeScript) |
 | `scripts/` | Live checks, CLI backtest, documentation tools |

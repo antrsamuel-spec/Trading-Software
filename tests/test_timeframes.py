@@ -130,7 +130,11 @@ def test_a_24_hour_live_footprint_fills_in_from_the_background(tmp_path):
     first = client.get("/api/footprint", params={"symbol": "BTC", "interval": "1h", "minutes": 24 * 60}).json()
     assert first["history"]["loading"] is True and first["history"]["missing_hours"] > 0
     assert any("background" in w for w in first["warnings"])
-    trades.history._thread.join(timeout=30)  # the loader finishes (fake data, no pacing)
+    if trades.history._thread is not None:
+        trades.history._thread.join(timeout=30)  # server: the loader thread finishes (fake data, no pacing)
+    else:
+        while trades.history.step() != "done":   # browser (D-092): no threads, the page's engine steps it
+            pass
     second = client.get("/api/footprint", params={"symbol": "BTC", "interval": "1h", "minutes": 24 * 60}).json()
     assert second["history"]["loading"] is False and second["history"]["missing_hours"] == 0
     assert len(second["bars"]) >= 24 and len(second["bars"]) > len(first["bars"])
@@ -173,3 +177,31 @@ def test_daily_bars_are_labelled_by_trade_date(tmp_path):
     # Opens Monday 12 Jan 17:00 Chicago (23:00 UTC) but is Tuesday's trading day; never called "overnight".
     assert first["session"] == "day" and first["trade_date"] == "2026-01-13"
     assert all(b["session"] == "day" for b in bars)
+
+
+# ---- crypto daily bars: the UTC calendar day (F-068) -------------------------------------
+
+def test_crypto_daily_bar_is_the_utc_calendar_day():
+    # contracts.toml: crypto's trading day is the UTC calendar day, so day D opens at 00:00 UTC on D itself,
+    # not the evening before as on CME.
+    from datetime import date
+    from tradinglab.sessions import session_open_utc
+    assert session_open_utc(date(2026, 11, 30), BTC.session) == utc(2026, 11, 30)
+    bars = make_bars(utc(2026, 11, 28), 48, minutes=60, price=100.0, step=1.0)
+    daily = aggregate(bars, "1d", BTC.session)
+    assert list(daily.index) == list(idx("2026-11-28T00:00Z", "2026-11-29T00:00Z"))
+    assert daily.iloc[0].volume == bars.volume.iloc[:24].sum()
+
+
+def test_crypto_forming_day_is_provisional_never_complete(tmp_path):
+    now = utc(2026, 11, 30, 7, 30)
+    svc = service(tmp_path, {"BTCUSDT": make_bars(utc(2026, 11, 26), 4 * 24 + 7, minutes=60, price=60000.0)}, now, name="binance")
+    svc.adapters["binance"].symbol_attribute = "binance_symbol"
+    out = svc.get_bars("BTC", "1d", "binance", utc(2026, 11, 27), now, include_provisional=True)
+    assert list(out.bars.index) == list(idx("2026-11-27T00:00Z", "2026-11-28T00:00Z", "2026-11-29T00:00Z"))
+    assert out.provisional is not None and list(out.provisional.index) == list(idx("2026-11-30T00:00Z"))
+    c = TestClient(create_app(svc, web_dir=tmp_path / "none"))
+    bars = c.get("/api/bars", params={"symbol": "BTC", "interval": "1d", "days": 180, "source": "binance", "provisional": True}).json()["bars"]
+    times = [b["time"] for b in bars]
+    assert times == sorted(set(times)), "every daily bar exactly once, in order (the chart rejects duplicates)"
+    assert [b["trade_date"] for b in bars][-2:] == ["2026-11-29", "2026-11-30"] and bars[-1]["provisional"]

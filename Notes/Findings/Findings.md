@@ -71,3 +71,8 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-061 Public API answers showed a local folder path\|F-061]] | privacy | Public API answers showed a local folder path |
 | [[F-062 The app's branding resembled Binance's\|F-062]] | legal | The app's branding resembled Binance's |
 | [[F-063 Public visitors could save and delete files on the owner's PC\|F-063]] | security | Public visitors could save and delete files on the owner's PC |
+| [[F-064 One Parquet file read gained columns from its folder names\|F-064]] | data | One Parquet file read gained columns from its folder names |
+| [[F-065 Tabs defaulted to ES and to a source the browser does not have\|F-065]] | interface | Tabs defaulted to ES and to a source the browser does not have |
+| [[F-066 A slow load left the previous coin's prices under the new coin's name\|F-066]] | interface | A slow load left the previous coin's prices under the new coin's name |
+| [[F-067 Clearing site data could not delete the engine's database\|F-067]] | privacy | Clearing site data could not delete the engine's database |
+| [[F-068 Crypto daily bars were a day early and the forming day counted as complete\|F-068]] | data | Crypto daily bars were a day early and the forming day counted as complete |

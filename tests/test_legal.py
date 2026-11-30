@@ -196,5 +196,10 @@ def test_vercel_sends_the_same_security_headers():
     import json
     from pathlib import Path
     cfg = json.loads((Path(__file__).resolve().parents[1] / "frontend" / "vercel.json").read_text(encoding="utf-8"))
-    sent = {h["key"].lower(): h["value"] for block in cfg["headers"] for h in block["headers"]}
+    # The first block applies to every path; later blocks only add caching rules (e.g. /pyodide/).
+    first = cfg["headers"][0]
+    assert first["source"] == "/(.*)"
+    sent = {h["key"].lower(): h["value"] for h in first["headers"]}
     assert sent == SECURITY_HEADERS
+    for block in cfg["headers"][1:]:
+        assert {h["key"].lower() for h in block["headers"]} == {"cache-control"}

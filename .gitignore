@@ -8,3 +8,7 @@ dist/
 .venv/
 # Obsidian's per-device workspace layout, if it ever appears here
 .obsidian/workspace*.json
+# Generated before each build (D-092): Pyodide runtime, engine bundle, engine source copy
+frontend/public/pyodide/
+frontend/public/engine/
+frontend/engine-src/

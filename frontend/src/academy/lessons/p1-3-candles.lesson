@@ -33,7 +33,7 @@ The colour tells you the direction within that period only:
 
 The colour says nothing about the previous candle. A green candle can still close below the previous candle's close if it opened even lower. Always read a candle in its context.
 
-:::chart ES 5m candle-anatomy
+:::chart BTC 5m candle-anatomy
 One recent candle with a clear body is highlighted. The labels mark its open, high, low and close; the card reads the numbers out.
 :::
 
@@ -50,7 +50,7 @@ A candle is a tiny summary of a fight between buyers and sellers:
 - A **long lower wick** means sellers pushed it down, then the price recovered.
 - A **tiny body with wicks on both sides** (a "doji") means neither side won: the period ended near where it began.
 
-:::chart ES 5m wicks
+:::chart BTC 5m wicks
 The longest upper and lower wicks among recent candles are marked: the places where the price was pushed far and then came back.
 :::
 

@@ -94,7 +94,8 @@ def describe_symbol(c) -> dict:
             "commission_model": c.commission_model, "commission_rate_per_side": c.commission_rate_per_side,
             "has_trade_data": c.trade_source is not None, "footprint_row_size": c.footprint_row_size,
             "always_open": c.session.always_open, "has_options_data": c.options_source is not None,
-            "has_positioning_data": c.positioning_source is not None}
+            "has_positioning_data": c.positioning_source is not None,
+            "base_asset": c.base_asset or c.symbol, "tags": list(c.tags)}
 
 
 def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False, interval: str = "") -> list[dict]:
@@ -122,7 +123,8 @@ def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False, interval:
 def create_app(service: MarketDataService | None = None, web_dir: Path | None = None,
                trade_service: TradeService | None = None, options_source=None,
                record_gamma: bool | None = None, alt_service: AltDataService | None = None,
-               public_access: bool | None = None, legal_settings=None, access_code: str | None = None) -> FastAPI:
+               public_access: bool | None = None, legal_settings=None, access_code: str | None = None,
+               browser: bool = False) -> FastAPI:
     # The real app (started with no arguments) records gamma snapshots hourly (D-061);
     # tests pass their own services and never record. TRADING_RECORD_GAMMA=0 turns it off.
     if record_gamma is None:
@@ -141,7 +143,7 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
         if public_access and access_code:
             where = "set by TRADING_ACCESS_CODE" if os.environ.get("TRADING_ACCESS_CODE") else f"saved in {access_code_path()}"
             print(f"Owner access code for the public site: {access_code}  ({where}{', new' if code_created else ''}; "
-                  "enter it under Legal -> Owner access)", flush=True)
+                  "send it as the X-Access-Code header to this server's API; the web interface runs its own engine in the browser, D-092)", flush=True)
         if record_gamma:
             rec = GammaRecorder(app_.state.options_source, cache_root() / "gamma_snapshots")
             rec.start()
@@ -197,7 +199,7 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
             "symbols": [describe_symbol(c) for c in svc.contracts.values()],
             "intervals": list(INTERVALS),
             "sources": svc.describe_sources(),
-            "default_source": DEFAULT_SOURCE,
+            "default_source": svc.default_source,
             "max_staleness_minutes": MAX_STALENESS_MINUTES,
             "lookback_options": LOOKBACK_OPTIONS,
             "default_lookback_days": DEFAULT_LOOKBACK_DAYS,
@@ -243,6 +245,8 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
             as_of = as_of.replace(tzinfo=timezone.utc)
         return assess(as_of, svc.clock(), spec.session).to_dict()
 
+    if browser:  # D-092: the page itself is the static site; the engine only answers /api
+        return app
     dist = web_dir or web_dist_dir()
     if (dist / "index.html").exists():
         app.mount("/", StaticFiles(directory=dist, html=True), name="web")

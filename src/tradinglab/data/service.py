@@ -88,6 +88,11 @@ class MarketDataService:
         self.clock = clock
         self.observed_rolls = observed_rolls or []
 
+    @property
+    def default_source(self) -> str:
+        """Yahoo where it is configured (server); otherwise the first source (browser: Binance, D-093)."""
+        return DEFAULT_SOURCE if DEFAULT_SOURCE in self.adapters else next(iter(self.adapters), DEFAULT_SOURCE)
+
     def describe_sources(self) -> list[dict]:
         return [
             {"name": name, "available": adapter.availability_problem() is None,

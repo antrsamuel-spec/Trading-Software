@@ -1,12 +1,15 @@
 """F-054: concurrent writers of the same file must not crash on Windows."""
+import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
+import pytest
 
 from tradinglab.fileio import read_retry, replace, write_atomic
 
 
+@pytest.mark.skipif(sys.platform == "emscripten", reason="Windows file locking across threads; the browser has no threads (D-092)")
 def test_many_threads_writing_and_reading_one_file(tmp_path):
     path = tmp_path / "part.parquet"
     errors = []

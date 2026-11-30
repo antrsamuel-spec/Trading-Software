@@ -28,3 +28,7 @@ If you ever turn on request logging, update the privacy policy and set a deletio
 ## Sources
 
 - GDPR Art. 5(1)(c) (data minimisation), Art. 5(1)(e) (storage limitation)
+
+## Update 2026-11-30 (D-094)
+
+Your PC keeps no logs about website visitors any more, because visitors never reach it (D-092). Only Vercel's logs remain, under Vercel's privacy policy.

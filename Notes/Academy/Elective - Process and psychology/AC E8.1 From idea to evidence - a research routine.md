@@ -55,7 +55,7 @@ For every idea, record:
 |---|---|
 | Date and idea | 2026-11-22: bounce at prior-day low after a strong selling bar |
 | Reason it should work | Stops below the low get absorbed by passive buyers |
-| What you tested | BTC 15m, 365 days; ES 15m, 59 days |
+| What you tested | BTC 15m, 365 days; ETH 15m, 365 days |
 | Trials so far | 6 variations |
 | Key numbers | Unseen IC 0.01; profit factor 1.04 after costs; DSR 41% |
 | Decision | Dropped: smaller than costs |

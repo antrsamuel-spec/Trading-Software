@@ -4,14 +4,16 @@ tags: [reference, data]
 
 # Data Sources
 
-Up: [[Index]]. Decisions: [[D-001 Data sources|D-001]], [[D-011 Yahoo limits enforced before requesting|D-011]], [[D-022 Yahoo per-contract source|D-022]].
+Up: [[Index]]. Decisions: [[D-001 Data sources|D-001]], [[D-011 Yahoo limits enforced before requesting|D-011]], [[D-022 Yahoo per-contract source|D-022]], [[D-093 Crypto only, markets from Binance's list|D-093]].
+
+> **Since 2026-11-30 (D-093):** the website runs in the browser and uses only Binance (and Deribit for BTC/ETH options and DVOL). Yahoo and Databento remain for the local server and tests.
 
 | Source (menu name) | What it is | Adjusted | Cost |
 |---|---|---|---|
 | `yfinance`: Yahoo continuous | Yahoo's stitched front month (`ES=F`) | No; roll jumps marked where known | Free |
 | `yfinance-contracts`: Yahoo contracts | Live contracts (`ESZ26.CME`), stitched here | Yes | Free |
 | `databento`: Databento | CME contracts (`ESZ6`), stitched here | Yes | Paid; $1 cap per request |
-| `binance`: Binance perpetual | BTCUSDT, ETHUSDT bars and trades | Not needed | Free |
+| `binance`: Binance perpetual | Every TRADING USDT perpetual (about 520), bars and trades; list from `exchangeInfo` | Not needed | Free |
 
 ## Binance (measured 2026-11-10)
 

@@ -80,7 +80,7 @@ The app includes an example strategy built on this idea: **Delta divergence, ord
 >
 > The example strategy **Delta momentum** uses this idea: if clearly more of the last few bars' volume was aggressive buying, go long; if selling, go short.
 >
-> Order-flow indicators need the full trade history, so they work on BTC and ETH and use whole past days only (today's complete file is published by Binance the next morning).
+> Order-flow indicators need the full trade history, so they use whole past days only (today's complete file is published by Binance the next morning).
 
 ## Check yourself
 

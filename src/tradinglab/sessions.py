@@ -84,7 +84,14 @@ def trading_day(ts: datetime, spec: SessionSpec) -> date | None:
 
 
 def session_open_utc(day: date, spec: SessionSpec) -> datetime:
-    """The instant trading day ``day`` normally opens. Monday's open falls on Sunday."""
+    """The instant trading day ``day`` normally opens. Monday's open falls on Sunday.
+
+    24/7 markets: the trading day is the calendar day in ``spec.timezone`` (UTC for crypto), so it opens
+    on ``day`` itself. Using the evening before, as for CME, stamped every crypto daily bar a day early
+    and made the forming day look complete (F-068).
+    """
+    if spec.always_open:
+        return datetime.combine(day, spec.open, tzinfo=spec.tz).astimezone(timezone.utc)
     previous = day - timedelta(days=1)
     return datetime.combine(previous, spec.open, tzinfo=spec.tz).astimezone(timezone.utc)
 

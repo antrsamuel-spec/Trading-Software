@@ -25,7 +25,7 @@ Longer candles are built from shorter ones. A 1-hour candle is exactly the combi
 The path inside the hour disappears; only its four extreme points remain.
 :::
 
-:::chart ES 5m hour-in-5m
+:::chart BTC 5m hour-in-5m
 The last complete hour is shaded on 5-minute candles. The card lists the four numbers a single 1-hour candle would show for it. Then switch to 1h with the timeframe buttons and find the same hour.
 :::
 
@@ -46,7 +46,7 @@ A common routine: look at a longer timeframe to see the bigger picture (is the m
 
 # How far back you can look
 
-Free data has limits. Yahoo Finance, the default source for ES, NQ, YM and RTY, keeps 1-minute data for about 30 days and 5-minute data for about 60 days, but hourly data for about two years. So the **Range** menu offers different choices per timeframe:
+Every bar is downloaded by your browser, so the **Range** menu keeps short timeframes to sensible lengths (a year of 1-minute bars would be over half a million bars) and offers long ranges for long timeframes:
 
 | Timeframe | Range offered |
 |---|---|
@@ -56,7 +56,7 @@ Free data has limits. Yahoo Finance, the default source for ES, NQ, YM and RTY, 
 | 1h, 2h | up to about 2 years |
 | 4h, 1D | up to 720 days |
 
-Crypto data from Binance goes back much further, which is one reason crypto is useful for research.
+Binance's history goes back several years for the major coins; newly listed coins have less.
 
 :::deeper How the app builds 30m, 2h, 4h and daily bars
 Not every timeframe is downloaded directly. The app builds some itself from shorter bars it already has (a technique called **resampling**):
@@ -64,9 +64,9 @@ Not every timeframe is downloaded directly. The app builds some itself from shor
 - 30-minute bars from 15-minute bars;
 - 2-hour, 4-hour and daily bars from 1-hour bars.
 
-For CME futures the buckets are **aligned to the session**: a 4-hour bar starts at the session open (17:00 Chicago time), not at midnight. A derived bar is only published once every shorter bar inside it has finished, so a backtest never sees a half-built bar.
+For crypto the buckets are aligned to the UTC day: a 4-hour bar starts at 00:00, 04:00, 08:00 UTC and so on. A derived bar is only published once every shorter bar inside it has finished, so a backtest never sees a half-built bar.
 
-A daily bar covers one **trading day**, which for CME starts the evening before (lesson [[sessions]]). That is why the chart's readout shows "Trade date" for daily bars rather than a clock time.
+A daily bar covers one **UTC day** (lesson [[sessions]]). That is why the chart's readout shows "Trade date" for daily bars rather than a clock time.
 :::
 
 # The bar that is still forming
@@ -83,9 +83,9 @@ The newest candle on a long timeframe is often unfinished: at 10:20 the 10:00 ho
 
 ? Why does the Range menu offer fewer days for 1-minute bars than for hourly bars?
 - Hourly bars are more accurate
-* The free data source keeps short-timeframe history for a limited time only
+* Your browser downloads every bar, and very long ranges of short bars would be huge
 - The app is slow with many bars
-> Yahoo keeps 1-minute data for about 30 days but hourly data for about two years, so the menu only offers ranges the source can deliver.
+> Each bar is downloaded by your browser; long ranges of very short bars would mean hundreds of thousands of bars, so the menu offers long ranges only for longer timeframes.
 
 ? Why does a backtest never use the faded provisional candle?
 * Its close is not known yet: using it would let the test see a price that does not exist yet

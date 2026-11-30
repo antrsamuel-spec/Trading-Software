@@ -32,3 +32,10 @@ Up: [[Legal Index]] · Group: Finish · Previous: [[LG-34 What never to put on t
 ## Optional
 
 - [ ] A short review by a lawyer in your country (recommended if the site gets real traffic).
+
+## Update 2026-11-30 (D-094)
+
+- [ ] Fill in `config/legal.toml` [operator] as before; it is now built into the website too.
+- [ ] Make sure the Vercel project builds with files outside `frontend/` ([[Needs Owner]]).
+- [ ] You no longer need `python run.py` or Tailscale Funnel for the website.
+- [ ] Keep the site free and non-commercial (Binance licence).

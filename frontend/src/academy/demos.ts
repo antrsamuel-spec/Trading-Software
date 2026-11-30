@@ -330,12 +330,40 @@ const hourIn5m: CandleDemo = (input) => {
   return empty("No complete hour found in the last days of data.");
 };
 
+/** Crypto never closes (D-093): show the last full UTC day and when in the day trading is busiest. */
+function cryptoDay(input: CandleInput, bars: Bar[]): DemoResult {
+  const c = ctx(input);
+  const step = SECONDS[input.interval] ?? 300;
+  if (step >= 86400) return empty("Choose an intraday timeframe (for example 15m) to see the UTC day.");
+  const groups = tradingDays(bars, input.interval, true).filter((g) => g.length * step >= 86400 * 0.9);
+  const day = groups[groups.length - 1];
+  if (!day) return empty("No complete UTC day on screen: choose a longer range.");
+  const dayBars = day.map((i) => bars[i]!);
+  const byHour = new Array(24).fill(0) as number[];
+  const count = new Array(24).fill(0) as number[];
+  for (const b of bars) { const h = new Date(b.time * 1000).getUTCHours(); byHour[h]! += b.volume; count[h]! += 1; }
+  const avg = byHour.map((v, h) => (count[h] ? v / count[h]! : 0));
+  const busiest = avg.indexOf(Math.max(...avg)), quietest = avg.indexOf(Math.min(...avg.filter((v) => v > 0)));
+  const hi = Math.max(...dayBars.map((b) => b.high)), lo = Math.min(...dayBars.map((b) => b.low));
+  const first = dayBars[0]!, last = dayBars[dayBars.length - 1]!;
+  return result({
+    bands: [{ from: first.time, to: last.time, tone: "accent" }],
+    markers: [
+      { time: first.time, position: "below", shape: "arrowUp", tone: "accent", text: "00:00 UTC: the day starts" },
+      { time: last.time, position: "above", shape: "arrowDown", tone: "accent", text: "24:00 UTC" },
+    ],
+    focus: { from: first.time - 6 * 3600, to: last.time },
+  }, [
+    `${input.symbol?.symbol ?? "Crypto"} never closes: there are no sessions, gaps or weekends. The shaded block is the last full UTC day (${formatFull(first.time, input.zone)} onward), Binance's definition of a day.`,
+    `That day ranged ${c.points(hi - lo)} (${c.price(lo)} to ${c.price(hi)}), from an open of ${c.price(first.open)} to a close of ${c.price(last.close)}.`,
+    `Over the bars loaded, the busiest hour was ${String(busiest).padStart(2, "0")}:00 UTC and the quietest ${String(quietest).padStart(2, "0")}:00 UTC (average volume ${(avg[busiest]! / Math.max(1e-9, avg[quietest]!)).toFixed(1)}× as high): activity still follows the world's working hours.`,
+  ]);
+}
+
 const sessions: CandleDemo = (input) => {
   const bars = complete(input.bars);
   const c = ctx(input);
-  if (input.symbol?.always_open) {
-    return empty(`${input.symbol.symbol} trades 24 hours a day, 7 days a week: there is no regular session to show. Choose ES to see one.`);
-  }
+  if (input.symbol?.always_open) return cryptoDay(input, bars);
   const run = lastRthRun(bars);
   if (!run) return empty("No regular-hours bars on screen: choose a longer range.");
   const [s, e] = run;
@@ -789,9 +817,14 @@ const priorDay: CandleDemo = (input) => {
 const openingRange: CandleDemo = (input) => {
   const bars = complete(input.bars);
   const c = ctx(input);
-  if (input.symbol?.always_open) return empty(`${input.symbol.symbol} has no session open. Choose ES for this demo.`);
-  const run = lastRthRun(bars);
-  if (!run) return empty("No regular-hours bars on screen.");
+  let run: [number, number] | null;
+  if (input.symbol?.always_open) {
+    // Crypto (D-093): the "open" is 00:00 UTC, as in the builder's opening-range indicator.
+    const days = tradingDays(bars, input.interval, true).filter((g) => g.length >= 6);
+    const day = days[days.length - 1];
+    run = day ? [day[0]!, day[day.length - 1]!] : null;
+  } else run = lastRthRun(bars);
+  if (!run) return empty("No complete day on screen: choose a longer range.");
   const [s, e] = run;
   const start = bars[s]!.time;
   const first = bars.slice(s, e + 1).filter((b) => b.time < start + 1800);
@@ -806,7 +839,7 @@ const openingRange: CandleDemo = (input) => {
       shape: firstBreak.dir === "up" ? "arrowUp" : "arrowDown", tone: firstBreak.dir === "up" ? "up" : "down", text: `First close ${firstBreak.dir === "up" ? "above" : "below"}` }] : [],
     focus: { from: bars[Math.max(0, s - 10)]!.time, to: bars[e]!.time },
   }, [
-    `Shaded: the first 30 minutes of the last regular session (${formatFull(start, input.zone)}). Range ${c.price(lo)} to ${c.price(hi)}, ${c.points(hi - lo)}.`,
+    `Shaded: the first 30 minutes of the ${input.symbol?.always_open ? "last UTC day (from 00:00 UTC)" : "last regular session"} (${formatFull(start, input.zone)}). Range ${c.price(lo)} to ${c.price(hi)}, ${c.points(hi - lo)}.`,
     firstBreak ? `The first close outside it was ${firstBreak.dir === "up" ? "above the high" : "below the low"} at ${formatFull(firstBreak.b.time, input.zone)}.`
       : "No bar closed outside the opening range in this session (so far).",
     "An opening-range breakout strategy enters on that first close outside, at the next bar's open. Whether that has an edge is for the backtester to say.",

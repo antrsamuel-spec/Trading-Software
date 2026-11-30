@@ -86,7 +86,7 @@ When you look at one footprint bar, go through it in this order:
 
 **1. A footprint row reads 8 × 31. What happened at that price?**
 
-- A. 8 contracts were bought and 31 sold
+- A. 8 coins were bought and 31 sold
 - B. Aggressive sellers sold 8 and aggressive buyers bought 31
 - C. The bid was 8 and the ask was 31
 

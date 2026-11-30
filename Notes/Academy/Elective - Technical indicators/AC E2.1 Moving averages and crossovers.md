@@ -48,11 +48,11 @@ A **moving average** is the average closing price of the last N bars, recalculat
 The EMA reacts faster to a new move, and is also fooled more often by moves that reverse quickly. Neither is better; they trade speed against stability.
 
 > [!example] On the chart: Simple versus exponential average
-> **In the app:** this step's *Show on the chart* button opens **ES** on **1-hour candles** and marks a 20-bar simple and a 20-bar exponential moving average on the same candles. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **1-hour candles** and marks a 20-bar simple and a 20-bar exponential moving average on the same candles. A card beside the chart reads out the actual numbers.
 >
 > A 20-bar SMA (yellow) and a 20-bar EMA (orange) on the same candles. After a sharp move, see which one turns first.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 1h.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 1h.
 
 > [!info] All averages lag, by construction
 > An average of the last N bars is centred around N/2 bars ago, so it always **lags** the price. A 50-bar SMA turns roughly 25 bars after the price did. The faster averages in the builder (HMA, DEMA, TEMA, ZLEMA, KAMA and others) try to reduce the lag with clever weighting, at the cost of more false turns.
@@ -64,11 +64,11 @@ The EMA reacts faster to a new move, and is also fooled more often by moves that
 The most classic rule in trading: go long when a **fast** average crosses **above** a **slow** one, and short when it crosses below. The idea is that the fast average reacts to a new trend first.
 
 > [!example] On the chart: Moving-average crossover
-> **In the app:** this step's *Show on the chart* button opens **ES** on **1-hour candles** and marks a 20-bar and a 50-bar simple moving average, with every crossover marked. A card beside the chart reads out the actual numbers.
+> **In the app:** this step's *Show on the chart* button opens **BTC** on **1-hour candles** and marks a 20-bar and a 50-bar simple moving average, with every crossover marked. A card beside the chart reads out the actual numbers.
 >
 > A 20-bar and a 50-bar SMA with every crossover marked. Count how many crossovers came in sideways stretches and reversed quickly.
 >
-> **Without the Academy:** Chart tab → Chart: Candles → Symbol ES → timeframe 1h.
+> **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 1h.
 
 In a strong trend, crossovers catch a large part of the move. In a sideways market they come often and reverse quickly, each time paying costs: these false signals are called **whipsaws**. Most of the time markets are not trending, which is why simple crossover strategies often lose after costs.
 

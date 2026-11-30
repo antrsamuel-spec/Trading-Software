@@ -61,6 +61,21 @@ def read_retry(read: Callable[[], T], retries: int = RETRIES, pause: float = PAU
     raise AssertionError("unreachable")
 
 
+def read_parquet_table(path: Path):
+    """One Parquet file as a pyarrow table (F-059 retries, F-064).
+
+    `partitioning=None`: never turn folder names such as `symbol=BTC` into extra columns.
+    pyarrow 22 (the browser build, D-092) does that for single files; pyarrow 26 does not.
+    """
+    import pyarrow.parquet as pq
+    return read_retry(lambda: pq.read_table(path, partitioning=None))
+
+
+def read_parquet_frame(path: Path):
+    """One Parquet file as a pandas DataFrame, without folder-name columns (F-064)."""
+    return read_parquet_table(path).to_pandas()
+
+
 def write_atomic(path: Path, write: Callable[[Path], None]) -> None:
     """Call write(temporary) and swap the result into `path`; one writer per file at a time."""
     path.parent.mkdir(parents=True, exist_ok=True)

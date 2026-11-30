@@ -7,7 +7,7 @@ import { comboOptions, indicatorOperand, signalToDefinition, type Catalogue, typ
 import { formatIso, percent, ratio, type Zone } from "../format";
 import { orderflowSelection, positioningSelection } from "../setup";
 import { OperandEditor } from "./BuilderTab";
-import { DataSelector } from "./DataSelector";
+import { DataSelector, defaultSymbol } from "./DataSelector";
 import { Step } from "./Forms";
 import { GroupedBars, Legend, Line } from "./MiniCharts";
 
@@ -38,7 +38,7 @@ const TRIALS_KEY = "research.trials";
 export function ResearchTab({ meta, zone, onUseInBuilder }: Props) {
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const [feature, setFeature] = useState<Operand | null>(null);
-  const [selection, setSelection] = useState<DataSelection>({ symbol: "ES", interval: "1h", source: meta.default_source,
+  const [selection, setSelection] = useState<DataSelection>({ symbol: defaultSymbol(meta), interval: "1h", source: meta.default_source,
     days: meta.default_lookback_days["1h"] ?? 180 });
   const [horizons, setHorizons] = useState("1, 3, 6, 12, 24");
   const [buckets, setBuckets] = useState(5);

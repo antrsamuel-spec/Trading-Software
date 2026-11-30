@@ -23,11 +23,14 @@ const docs: LegalDoc[] = files.map((f) => parseLegal(readFileSync(join(DOCS, f),
 const byId = new Map(docs.map((d) => [d.id, d]));
 const noteName = (d: LegalDoc) => `LT ${String(docs.indexOf(d) + 1).padStart(2, "0")} ${d.title}`;
 
+const WHERE: Record<string, string> = {
+  browser: "Interface (your browser)", "browser-python": "Engine (Python in your browser)", server: "Local server and tests (not part of the website)",
+};
 const packages = (JSON.parse(readFileSync(join(ROOT, "frontend", "src", "legal", "licenses.json"), "utf8")) as {
   packages: { name: string; version: string; license: string; where: string }[];
 }).packages;
 const table = ["| Package | Version | Licence | Used in |", "|---|---|---|---|",
-  ...packages.map((p) => `| ${p.name} | ${p.version} | ${p.license} | ${p.where === "browser" ? "Interface (your browser)" : "Server"} |`)].join("\n");
+  ...packages.map((p) => `| ${p.name} | ${p.version} | ${p.license} | ${WHERE[p.where] ?? p.where} |`)].join("\n");
 
 const MARKERS: Record<string, string> = {
   name: "«name from config/legal.toml»", address: "«address from config/legal.toml»", email: "«email from config/legal.toml»",
