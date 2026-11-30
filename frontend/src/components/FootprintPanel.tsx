@@ -8,6 +8,7 @@ import { ApiError, api, type FootprintQuery, type FootprintResponse, type Meta }
 import { formatIso, type Zone } from "../format";
 import { FootprintChart } from "./FootprintChart";
 import { FreshnessBadge } from "./FreshnessBadge";
+import { usePid } from "../ids";
 
 const LIVE_REFRESH_MS = 30_000;
 const LOADING_REFRESH_MS = 10_000;  // refresh faster while older hours load in the background
@@ -38,6 +39,7 @@ function twoDaysAgoUtc(): string {
 
 /** Window controls plus the footprint chart; replaces the candle chart when "Footprint" is chosen. */
 export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = null, onDemo }: Props) {
+  const pid = usePid();
   const spec = meta.symbols.find((s) => s.symbol === symbol);
   const [mode, setMode] = useState<"live" | "day">("day");
   const [minutes, setMinutes] = useState(30);
@@ -106,7 +108,7 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
       <div className="toolbar footprint-controls">
         <label>
           Data
-          <select id="fp-mode" value={mode} onChange={(e) => setMode(e.target.value as "live" | "day")}>
+          <select id={pid("fp-mode")} value={mode} onChange={(e) => setMode(e.target.value as "live" | "day")}>
             <option value="day">Past day (exact, fast)</option>
             <option value="live">Live (approximate)</option>
           </select>
@@ -114,7 +116,7 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
         {mode === "live" ? (
           <label title="Up to 24 hours. The newest 30 minutes load at once; older hours load in the background">
             Last
-            <select id="fp-minutes" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+            <select id={pid("fp-minutes")} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
               {LIVE_WINDOWS.map((m) => <option key={m} value={m}>{windowLabel(m)}</option>)}
             </select>
           </label>
@@ -122,33 +124,33 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
           <>
             <label title="UTC day; Binance publishes each day's file the next morning (UTC)">
               Day (UTC)
-              <input id="fp-date" type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+              <input id={pid("fp-date")} type="date" value={day} onChange={(e) => setDay(e.target.value)} />
             </label>
             <label>
               From hour
-              <input id="fp-start-hour" type="number" min={0} max={23} value={startHour}
+              <input id={pid("fp-start-hour")} type="number" min={0} max={23} value={startHour}
                 onChange={(e) => setStartHour(Number(e.target.value))} style={{ width: "4em" }} />
             </label>
             <label>
               Hours
-              <input id="fp-hours" type="number" min={1} max={24} value={hours}
+              <input id={pid("fp-hours")} type="number" min={1} max={24} value={hours}
                 onChange={(e) => setHours(Number(e.target.value))} style={{ width: "4em" }} />
             </label>
           </>
         )}
         <label title="Price step of one row">
           Row size
-          <input id="fp-row-size" value={rowSize} onChange={(e) => setRowSize(e.target.value)} size={6} />
+          <input id={pid("fp-row-size")} value={rowSize} onChange={(e) => setRowSize(e.target.value)} size={6} />
         </label>
-        <button id="fp-load" type="button" className="primary" disabled={busy} onClick={() => void load()}>
+        <button id={pid("fp-load")} type="button" className="primary" disabled={busy} onClick={() => void load()}>
           {busy ? "Loading…" : "Load"}
         </button>
-        {data && <FreshnessBadge freshness={data.freshness} zone={zone} id="fp-freshness" />}
+        {data && <FreshnessBadge freshness={data.freshness} zone={zone} id={pid("fp-freshness")} />}
         <LearnLink lesson="footprint-reading" />
       </div>
-      {error && <div id="fp-message" className="banner" role="alert">{error}</div>}
+      {error && <div id={pid("fp-message")} className="banner" role="alert">{error}</div>}
       {data?.history?.loading && (
-        <div id="fp-history" className="banner subtle">
+        <div id={pid("fp-history")} className="banner subtle">
           Loading older trades in the background: {data.history.ready_hours} of {data.history.total_hours} hours ready
           {data.history.eta_minutes > 0 && ` · about ${Math.max(1, Math.round(data.history.eta_minutes))} min left`}.
           The chart fills in automatically; Binance's live feed is slow, and each hour is only downloaded once.
@@ -156,7 +158,7 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
         </div>
       )}
       {data && (approximate || data.warnings.some((w) => !w.startsWith("Loading "))) && (
-        <div id="fp-warnings" className="banner subtle">
+        <div id={pid("fp-warnings")} className="banner subtle">
           {approximate && "Bars with a dashed outline come from the free live feed, which merges fills: a few can land in the neighbouring bar. "}
           {data.warnings.filter((w) => !w.startsWith("Loading ")).join(" ")}
         </div>
@@ -172,9 +174,9 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
         <span className="legend"><i className="swatch buyers" />Aggressive buyers dominated</span>
         <span className="legend"><i className="swatch sellers" />Aggressive sellers dominated</span>
         <span className="legend"><i className="swatch poc" />Point of control</span>
-        {data && <DataCredit source="binance" id="fp-credit" />}
+        {data && <DataCredit source="binance" id={pid("fp-credit")} />}
         {data && (
-          <span id="fp-info" className="muted">
+          <span id={pid("fp-info")} className="muted">
             {data.trades.toLocaleString("en-US")} trades · {formatIso(data.window.start, zone)} to{" "}
             {formatIso(data.window.end, zone)} · row size {data.row_size}
           </span>

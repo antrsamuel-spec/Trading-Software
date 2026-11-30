@@ -59,7 +59,7 @@ EOF
 ## Frontend
 
 - Source in `frontend/` (React 19, TypeScript 5.9 strict, Vite 8). `run.py` builds it in `%LOCALAPPDATA%\TradingSoftware\frontend-build` and serves `web-dist` (D-028).
-- Keep element IDs stable: `scripts/ui_check.mjs` drives the page by ID.
+- Keep element IDs stable: `scripts/ui_check.mjs` drives the page by ID. Inside a chart of the multi-chart layout, build ids with `usePid()` (`frontend/src/ids.ts`): the first chart keeps the plain id, charts 2-4 get `c2-` ... (D-097). Every new browser storage key goes in `STORAGE_KEYS` (`legal/access.ts`) and on the storage page (07).
 - Colours and fonts come only from `frontend/src/theme.ts` and CSS variables (D-084, D-087). Never hard-code a colour. Colours change at runtime: canvas code must read `palette` when it draws, and charts must re-apply options when `useThemeVersion()` changes.
 - React selects only notice events that bubble; the check script uses the native value setter.
 

@@ -28,6 +28,8 @@ from ..data.adapters.yfinance_adapter import YFinanceAdapter, YFinanceContractAd
 from ..orderflow.trades import BinanceTradeAdapter, TradeService
 from .footprint_routes import build_footprint_router
 from .gamma_routes import build_gamma_router
+from .heatmap_routes import build_heatmap_router
+from ..orderflow.heatmap import BookRecorder, DepthBands
 from .builder_routes import build_builder_router
 from .portfolio_routes import build_portfolio_router
 from .research_routes import build_research_router
@@ -124,7 +126,8 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
                trade_service: TradeService | None = None, options_source=None,
                record_gamma: bool | None = None, alt_service: AltDataService | None = None,
                public_access: bool | None = None, legal_settings=None, access_code: str | None = None,
-               browser: bool = False) -> FastAPI:
+               browser: bool = False, book_recorder: BookRecorder | None = None,
+               depth_bands: DepthBands | None = None) -> FastAPI:
     # The real app (started with no arguments) records gamma snapshots hourly (D-061);
     # tests pass their own services and never record. TRADING_RECORD_GAMMA=0 turns it off.
     if record_gamma is None:
@@ -166,6 +169,10 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
     app.include_router(build_footprint_router())
     app.state.options_source = options_source or DeribitOptions()
     app.include_router(build_gamma_router())
+    # Liquidity heatmap (D-096): recorded order book and Binance's daily depth archive.
+    app.state.book_recorder = book_recorder or BookRecorder(cache_root() / "book", clock=app.state.service.clock)
+    app.state.depth_bands = depth_bands or DepthBands(cache_root() / "depth_bands", clock=app.state.service.clock)
+    app.include_router(build_heatmap_router())
     app.include_router(build_builder_router())
     app.include_router(build_portfolio_router(DEFAULT_LOOKBACK_DAYS))
     app.include_router(build_research_router(DEFAULT_LOOKBACK_DAYS))

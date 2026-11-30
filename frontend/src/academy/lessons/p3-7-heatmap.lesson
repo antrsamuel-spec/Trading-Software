@@ -1,0 +1,66 @@
+---
+id: heatmap
+track: p3
+order: 7
+title: The liquidity heatmap
+minutes: 7
+scope: app
+tools: chart
+summary: What the order book is, how the heatmap draws where resting orders sat, its two sources, and why bright levels are not promises.
+---
+
+# The order book
+
+Every exchange keeps an **order book**: the limit orders waiting to be filled. **Bids** are orders to buy, below the current price; **asks** are orders to sell, above it. These orders are **resting liquidity**: they wait for someone else to trade against them.
+
+The footprint ([[footprint-reading]]) shows trades that **happened**. The order book shows orders that **are waiting**. Many of them never fill: traders move or cancel them all the time.
+
+# What the heatmap shows
+
+The heatmap colours the chart's background by how much was resting at each price during each bar. **Brighter means more resting orders.** Bids sit below the price, asks above it. A bright horizontal streak means a lot of orders stayed at one price for a long time.
+
+Hover over the chart to read a cell: the readout shows the average dollar amount resting in that price range during the bar.
+
+:::tour chart #heatmap-mode
+Choose the heatmap here, above the candle chart. It works for every crypto market.
+:::
+
+# Two sources
+
+- **Order book (live)**: the app asks Binance for its order book (1,000 price levels on each side) every 10 seconds while the chart is open, groups the orders into price rows and averages them per minute. This is detailed, but it starts when you start watching: Binance offers no free history of the full book. The app keeps what it recorded in your browser for 7 days. On the right edge of the chart, horizontal bars show the book right now: green bids, red asks.
+- **Depth bands (history)**: Binance publishes a daily file with the total resting orders within 0.2, 1, 2, 3, 4 and 5 % of the price, about every 30 seconds. It reaches back two weeks in the app, but it is coarse: six wide bands per side instead of exact price levels, and today's file only appears tomorrow.
+
+:::warn
+Resting orders can be cancelled at any moment, and some are placed only to be seen. A bright level is a place where orders were waiting, not a promise that price will stop there.
+:::
+
+# Why the heatmap is not in backtests
+
+A backtest needs the same information for every bar. The recorded book only covers the minutes when a chart showed it, and the bands are too coarse to trade on. So the heatmap is for looking at the market only; no strategy reads it.
+
+:::deeper How the numbers are made
+- **Book rows**: orders are grouped into rows the size of the footprint row (BTC 10 dollars, ETH 1 dollar, other coins about 0.02 % of the price). The 1,000 levels Binance returns usually cover only a few tenths of a percent around the price for busy markets.
+- **Averaging**: each minute stores the average of its snapshots. A bar's cell is the average over the minutes of that bar that were recorded; a row with no orders in a recorded minute counts as zero.
+- **Colour**: the colour shows dollars per unit of price, scaled so that the brightest 3 % of cells look equally bright. One huge order does not wash out everything else.
+- **Bands**: Binance's file gives the total within each distance from the price. The app subtracts neighbouring totals to get each band, averages them per bar and draws them around the bar's typical price, (high + low + close) / 3, because the file does not state the exact price it measured from.
+:::
+
+# Quiz
+
+? What does a bright horizontal streak on the heatmap mean?
+* Many resting orders stayed at that price for a while
+- Many trades happened at that price
+- Price will reverse at that level
+> The heatmap shows waiting orders, not trades, and orders can be cancelled before price arrives.
+
+? Why does the live order-book heatmap start empty?
+- Binance deletes old orders
+* There is no free history of the full order book, so the app records it only while a chart shows the heatmap
+- The browser cannot store it
+> The app samples the book every 10 seconds from the moment you switch the heatmap on and keeps 7 days.
+
+? Why do backtests not use the heatmap?
+- It is too slow
+* The recorded history has gaps and the archive bands are coarse, so it is not available equally for every bar
+- Binance does not allow it
+> A test that used information some bars had and others did not would not be a fair test.

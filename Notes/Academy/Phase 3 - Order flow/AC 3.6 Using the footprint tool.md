@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p3-6-footprint-app.lesson
 
 > **In plain words:** Past days versus live data, row size, the 24-hour history, and footprints for every coin.
 
-Up: [[Academy Index]] · Previous: [[AC 3.5 Point of control and volume at price|Point of control and volume at price]] · Next: [[AC 4.1 Orders and how the backtester fills them|Orders and how the backtester fills them]]
+Up: [[Academy Index]] · Previous: [[AC 3.5 Point of control and volume at price|Point of control and volume at price]] · Next: [[AC 3.7 The liquidity heatmap|The liquidity heatmap]]
 
 | | |
 |---|---|
@@ -118,4 +118,4 @@ Order-flow strategies in the Backtest tab use the same calculations as the chart
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.5 Point of control and volume at price|Point of control and volume at price]] · Next: [[AC 4.1 Orders and how the backtester fills them|Orders and how the backtester fills them]]
+Up: [[Academy Index]] · Previous: [[AC 3.5 Point of control and volume at price|Point of control and volume at price]] · Next: [[AC 3.7 The liquidity heatmap|The liquidity heatmap]]

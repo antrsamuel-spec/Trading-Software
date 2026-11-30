@@ -176,7 +176,8 @@ export function chartLayout() {
       textColor: palette.muted,
       fontFamily: fonts.mono,
       fontSize: 11,
-      panes: { separatorColor: palette.border },
+      // Panes (price, volume, indicators) are resized by dragging the line between them (D-097).
+      panes: { separatorColor: palette.borderStrong, separatorHoverColor: rgba(palette.accent, 0.35), enableResize: true },
       attributionLogo: true,
     },
     grid: { vertLines: { color: palette.grid }, horzLines: { color: palette.grid } },

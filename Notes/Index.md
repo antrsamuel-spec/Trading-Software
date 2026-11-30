@@ -15,7 +15,9 @@ Start here. Every note is reachable from this page.
 | [[Phase 1 - Data and Charting]] | Complete; on GitHub `main` |
 | [[Phase 2 - Backtesting Engine]] | Complete; merged into `main` |
 | [[Phase 3 - Footprint Design]] | Complete for BTC and ETH; merged into `main` |
-| [[Phase 12 - Browser Engine]] | Built; awaiting review as a pull request (branch `browser-engine`) |
+| [[Phase 14 - Chart Layouts and Indicators]] | Built; awaiting review as a pull request (branch `phase-14-layouts`, built on `phase-13-heatmap`) |
+| [[Phase 13 - Liquidity Heatmap]] | Built; awaiting review as a pull request (branch `phase-13-heatmap`) |
+| [[Phase 12 - Browser Engine]] | Complete; merged into `main` |
 | [[Phase 11 - Legal]] | Built; awaiting review as a pull request (branch `legal`) |
 | [[Phase 10 - Academy]] | Built; awaiting review as a pull request (branch `academy`) |
 | [[Phase 9 - Signal Lab and Positioning Data]] | Built; awaiting review as a pull request |
@@ -48,6 +50,7 @@ Start here. Every note is reachable from this page.
 | 2026-11-22 S15 | [[2026-11-22 S15 Academy]] | [[PE-S15 Session 15 story]] |
 | 2026-11-27 S16 | [[2026-11-27 S16 Legal]] | [[PE-S16 Session 16 story]] |
 | 2026-11-30 S17 | [[2026-11-30 S17 Browser engine]] | [[PE-S17 Session 17 story]] |
+| 2026-11-30 S18 | [[2026-11-30 S18 Heatmap and chart layouts]] | [[PE-S18 Session 18 story]] |
 
 ## The app runs in the browser
 

@@ -11,6 +11,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | Name | What it stores | Why |
 |---|---|---|
 | `appearance.v1` | Your layout, colour theme and custom colours | To keep the look you chose |
+| `chart.workspace.v1` | The Chart tab's layout: how many charts, their sizes, and each chart's market, timeframe, heatmap, indicators and pane heights | To show your charts as you left them |
 | `academy.v1` | Lessons completed, quiz scores, last step viewed | For the Academy's progress feature |
 | `academy.guideSide` | Whether the lesson guide sits on the left or right | To keep your choice |
 | `research.trials` | How many signals you tested in the Research tab | Needed for the statistical correction the Research tab applies |
@@ -23,6 +24,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | Downloaded prices, individual trades and positioning data | So the same day is not downloaded again |
 | Saved strategies and portfolios, including the two included examples | So your work is kept between visits |
 | Binance's list of markets (refreshed every six hours) | For the ticker search |
+| Order-book snapshots recorded while a chart shows the liquidity heatmap (averaged per minute), and Binance's daily depth archive | To draw the heatmap. Recordings older than 7 days are deleted automatically |
 
 The browser also caches the program files (including the Python runtime) like any website, so later visits start quickly.
 

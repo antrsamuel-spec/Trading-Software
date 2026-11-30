@@ -19,6 +19,7 @@ import { FootprintSeries, type FootprintPoint } from "../chart/footprintSeries";
 import { compact } from "../footprintGrid";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion } from "../theme";
+import { usePid } from "../ids";
 
 interface Props {
   data: FootprintResponse | null;
@@ -36,6 +37,7 @@ interface Hover {
 
 /** Footprint candles in the same chart style as the candle chart, with delta panes below. */
 export function FootprintChart({ data, symbol, zone, annotations = null, annotationKey = null }: Props) {
+  const pid = usePid();
   const container = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const series = useRef<{ fp: ISeriesApi<"Custom">; delta: ISeriesApi<"Histogram">; cum: ISeriesApi<"Line">;
@@ -144,7 +146,7 @@ export function FootprintChart({ data, symbol, zone, annotations = null, annotat
 
   return (
     <div className="chart-wrap">
-      <div id="readout" className="readout" aria-live="off">
+      <div id={pid("readout")} className="readout" aria-live="off">
         {bar && data && (
           <>
             <b>{data.symbol} {data.interval} footprint</b>
@@ -163,7 +165,7 @@ export function FootprintChart({ data, symbol, zone, annotations = null, annotat
           </>
         )}
       </div>
-      <div id="chart" className="chart" ref={container} />
+      <div id={pid("chart")} className="chart" ref={container} />
     </div>
   );
 }
