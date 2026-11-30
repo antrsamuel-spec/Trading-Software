@@ -9,6 +9,7 @@ import { formatIso, type Zone } from "../format";
 import { DataSelector, defaultSymbol, normalizeDays, sourceFor } from "./DataSelector";
 import { FootprintPanel } from "./FootprintPanel";
 import { GammaPanel, gammaLines } from "./GammaPanel";
+import { HEATMAP_MODES, HeatmapStatus, useHeatmap, type HeatmapMode } from "./HeatmapPanel";
 import { FreshnessBadge } from "./FreshnessBadge";
 import { useThemeVersion } from "../theme";
 import { PriceChart } from "./PriceChart";
@@ -45,6 +46,7 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
   const [showGamma, setShowGamma] = useState(false);
   const themeVersion = useThemeVersion();
   const [gamma, setGamma] = useState<GammaResponse | null>(null);
+  const [heatMode, setHeatMode] = useState<HeatmapMode>("off");
   const requestId = useRef(0);
   const signature = useRef<string | null>(null);
   // Bars of another market or timeframe are never shown under the current selection's name, not even
@@ -136,6 +138,10 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
     if (demo && demo.stop.type === "candles") onDemo?.(demo.key, demoResult ?? "loading");
   }, [demo, demoResult, onDemo]);
 
+  const heat = useHeatmap(selection.symbol, selection.interval, chartType === "candles" ? heatMode : "off",
+    shown?.bars ?? null, visible);
+  const heatProps = useMemo(() => ({ cells: heat.cells, sample: heat.sample }), [heat.cells, heat.sample]);
+
   const stale = freshness?.status === "stale";
   const quality = shown?.quality;
 
@@ -165,6 +171,15 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
           </label>
         )}
         {chartType === "candles" && showGamma && <LearnLink lesson="gamma" />}
+        {chartType === "candles" && (
+          <label title="Liquidity heatmap: where resting orders sat in Binance's order book (crypto)">
+            Heatmap
+            <select id="heatmap-mode" value={heatMode} onChange={(e) => setHeatMode(e.target.value as HeatmapMode)}>
+              {HEATMAP_MODES.map((m) => <option key={m.value} value={m.value} title={m.title}>{m.label}</option>)}
+            </select>
+          </label>
+        )}
+        {chartType === "candles" && heatMode !== "off" && <LearnLink lesson="heatmap" />}
         {chartType === "candles" && <FreshnessBadge freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone} />}
         {chartType === "candles" && <LearnLink lesson="freshness" />}
       </div>
@@ -186,7 +201,9 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
         levels={levels}
         annotations={demoResult?.annotations ?? null}
         annotationKey={demo ? `${demo.key}:${selection.symbol}:${selection.interval}` : null}
+        heatmap={heatProps}
       />
+      <HeatmapStatus mode={heatMode} state={heat} zone={zone} />
       {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
       <div className="footer">
         {!meta.symbols.find((x) => x.symbol === selection.symbol)?.always_open && (<>

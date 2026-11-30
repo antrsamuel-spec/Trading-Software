@@ -50,6 +50,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `data/adapters/binance_adapter.py` | Crypto bars (BTC, ETH) |
 | `orderflow/trades.py` | Trade-data interface, Binance source, hourly cache |
 | `orderflow/footprint.py` | Footprint calculation and exact comparison with exchange bars |
+| `orderflow/heatmap.py` | Liquidity heatmap: order-book sampling and per-minute storage, Binance's daily depth archive (D-096) |
 | `api/footprint_routes.py` | Footprint endpoint |
 | `orderflow/features.py` | Per-bar order-flow columns and stacked imbalances for backtests |
 | `backtest/orderflow_strategies.py` | Three example order-flow strategies |
@@ -69,6 +70,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `options/recorder.py` | Hourly gamma snapshot recorder (D-061) |
 | `options/deribit.py` | Free Deribit options chain (BTC, ETH) |
 | `api/gamma_routes.py` | Gamma endpoint (every output an ESTIMATE) |
+| `api/heatmap_routes.py` | Heatmap endpoints: sample the book now, cells for a window (D-096) |
 | `api/app.py`, `api/backtest_routes.py` | FastAPI routes; serves the built web interface |
 
 ## Web interface: `frontend/` (React + TypeScript)
@@ -89,6 +91,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/chart/footprintSeries.ts` | Footprint candles drawn inside the chart |
 | `src/footprintGrid.ts` | Footprint cell colours |
 | `src/components/ChartTab.tsx`, `PriceChart.tsx`, `FootprintPanel.tsx`, `FootprintChart.tsx`, `GammaPanel.tsx` | Chart tab: candles, footprint candles, gamma levels |
+| `src/components/HeatmapPanel.tsx`, `src/chart/heatmapLayer.ts` | Liquidity heatmap: loading and status line; drawing behind the candles (D-096) |
 | `src/components/BuilderTab.tsx`, `ComboBox.tsx` | Strategy builder and its searchable indicator boxes |
 | `src/components/BacktestTab.tsx`, `OptimizeTab.tsx`, `StabilityHeatmap.tsx` | Backtest; optimizer and stability map |
 | `src/components/ResearchTab.tsx`, `MiniCharts.tsx` | Signal lab and its charts |

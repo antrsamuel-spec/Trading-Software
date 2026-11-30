@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p4-1-orders.lesson
 
 > **In plain words:** Market, limit and stop orders, and the cautious rules the backtester uses so that pretend fills are never better than real ones.
 
-Up: [[Academy Index]] · Previous: [[AC 3.6 Using the footprint tool|Using the footprint tool]] · Next: [[AC 4.2 Trading costs|Trading costs]]
+Up: [[Academy Index]] · Previous: [[AC 3.7 The liquidity heatmap|The liquidity heatmap]] · Next: [[AC 4.2 Trading costs|Trading costs]]
 
 | | |
 |---|---|
@@ -112,4 +112,4 @@ A backtest that ignores this looks better than reality. So the app's backtester 
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.6 Using the footprint tool|Using the footprint tool]] · Next: [[AC 4.2 Trading costs|Trading costs]]
+Up: [[Academy Index]] · Previous: [[AC 3.7 The liquidity heatmap|The liquidity heatmap]] · Next: [[AC 4.2 Trading costs|Trading costs]]

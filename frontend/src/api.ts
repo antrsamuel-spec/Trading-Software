@@ -523,6 +523,48 @@ export interface SignalResponse {
 
 const put = (body: unknown): RequestInit => ({ ...post(body), method: "PUT" });
 
+/** Liquidity heatmap (D-096). `book`: recorded order book; `bands`: Binance's daily depth archive. */
+export type HeatmapSource = "book" | "bands";
+
+export interface BookSample {
+  symbol: string;
+  as_of: string;
+  row_size: number;
+  levels: number;
+  best_bid: number | null;
+  best_ask: number | null;
+  bids: [number, number][];   // [row low price, quantity]
+  asks: [number, number][];
+}
+
+interface HeatmapBase {
+  symbol: string;
+  interval: string;
+  window: { start: string; end: string };
+  unit: "USD";
+  warnings: string[];
+  notes: string[];
+}
+
+export interface BookHeatmap extends HeatmapBase {
+  source: "book";
+  row_size: number;
+  /** Columnar: bar open time, row index (row covers [k*row_size, (k+1)*row_size)), USD (negative = bids). */
+  cells: { t: number[]; k: number[]; v: number[] };
+  bar_minutes: Record<string, number>;
+  recorded: { first: number | null; last: number | null; minutes: number; retention_days: number };
+}
+
+export interface BandsHeatmap extends HeatmapBase {
+  source: "bands";
+  /** Columnar: bar open time, band from lo to hi percent of the price (negative = below), USD. */
+  cells: { t: number[]; lo: number[]; hi: number[]; v: number[] };
+  pending_days: number;
+  days_shown: number;
+}
+
+export type HeatmapResponse = BookHeatmap | BandsHeatmap;
+
 export const api = {
   meta: () => request<Meta>("/api/meta"),
   legal: () => request<LegalInfo>("/api/legal"),
@@ -554,6 +596,10 @@ export const api = {
   robustness: (body: RobustnessRequest) => request<RobustnessResponse>("/api/robustness", post(body)),
   gamma: (symbol: string, maxDays: number) =>
     request<GammaResponse>(`/api/gamma?${new URLSearchParams({ symbol, max_days: String(maxDays) })}`),
+  heatmap: (q: { symbol: string; interval: string; source: HeatmapSource; start: string }) =>
+    request<HeatmapResponse>(`/api/heatmap?${new URLSearchParams(q)}`),
+  heatmapSample: (symbol: string) =>
+    request<BookSample>(`/api/heatmap/sample?${new URLSearchParams({ symbol })}`, { method: "POST" }),
   footprint: (query: FootprintQuery) =>
     request<FootprintResponse>(
       `/api/footprint?${new URLSearchParams(Object.fromEntries(Object.entries(query).map(([k, v]) => [k, String(v)])))}`,

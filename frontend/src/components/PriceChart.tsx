@@ -18,6 +18,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Annotations } from "../academy/demos";
 import type { Bar, BarsResponse, SymbolInfo } from "../api";
 import { AnnotationLayer } from "../chart/annotate";
+import { HeatmapLayer, type HeatCell } from "../chart/heatmapLayer";
+import type { BookSample } from "../api";
+import { formatGex } from "./GammaPanel";
 import { rollMarkers } from "../chart/markers";
 import { SessionShade } from "../chart/sessionShade";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
@@ -35,6 +38,8 @@ interface Props {
   /** Academy demonstration drawn on top (D-090); `annotationKey` changes once per demonstration. */
   annotations?: Annotations | null;
   annotationKey?: string | null;
+  /** Liquidity heatmap behind the candles (D-096); empty when off. */
+  heatmap?: { cells: HeatCell[]; sample: BookSample | null } | null;
 }
 
 interface Handles {
@@ -44,6 +49,7 @@ interface Handles {
   shade: SessionShade;
   markers: ISeriesMarkersPluginApi<Time>;
   layer: AnnotationLayer;
+  heat: HeatmapLayer;
 }
 
 function candle(bar: Bar): CandlestickData<UTCTimestamp> {
@@ -64,13 +70,14 @@ function volumeBar(bar: Bar): HistogramData<UTCTimestamp> {
 
 const SESSION_NAMES: Record<string, string> = { rth: "RTH", eth: "Overnight", closed: "Closed", continuous: "24/7", day: "Trading day" };
 
-export function PriceChart({ payload, symbol, zone, keepView, levels, annotations = null, annotationKey = null }: Props) {
+export function PriceChart({ payload, symbol, zone, keepView, levels, annotations = null, annotationKey = null, heatmap = null }: Props) {
   const lines = useRef<IPriceLine[]>([]);
   const container = useRef<HTMLDivElement>(null);
   const handles = useRef<Handles | null>(null);
   const zoneRef = useRef(zone);
   const barsByTime = useRef(new Map<number, Bar>());
   const [hovered, setHovered] = useState<Bar | null>(null);
+  const [hoverCell, setHoverCell] = useState<HeatCell | null>(null);
   const themeVersion = useThemeVersion();
 
   zoneRef.current = zone;
@@ -96,6 +103,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     );
     const shade = new SessionShade();
     candles.attachPrimitive(shade);
+    const heat = new HeatmapLayer();
+    candles.attachPrimitive(heat);
     const markers = createSeriesMarkers(candles, []);
     const volume = chart.addSeries(
       HistogramSeries,
@@ -107,9 +116,11 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     chart.subscribeCrosshairMove((param) => {
       const bar = param.time !== undefined ? barsByTime.current.get(param.time as number) : undefined;
       setHovered(bar ?? null);
+      const price = param.point ? candles.coordinateToPrice(param.point.y) : null;
+      setHoverCell(bar && price !== null ? heat.cellAt(bar.time, price) : null);
     });
     const layer = new AnnotationLayer(chart, candles);
-    handles.current = { chart, candles, volume, shade, markers, layer };
+    handles.current = { chart, candles, volume, shade, markers, layer, heat };
     return () => {
       handles.current = null;
       chart.remove();
@@ -161,6 +172,17 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [themeVersion]);
 
+  // Heatmap cells follow the bars they belong to; the current-book profile follows each snapshot.
+  useEffect(() => {
+    handles.current?.heat.setData(heatmap?.cells ?? [], (payload?.bars ?? []).map((b) => b.time));
+  }, [heatmap?.cells, payload]);
+  useEffect(() => {
+    handles.current?.heat.setSample(heatmap?.sample ?? null);
+  }, [heatmap?.sample]);
+  useEffect(() => {
+    handles.current?.heat.refresh();
+  }, [themeVersion]);
+
   // Roll markers plus any Academy annotations; re-applied on new data and theme changes.
   useEffect(() => {
     const h = handles.current;
@@ -207,6 +229,12 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
             <b className={direction}>V {bar.volume.toLocaleString("en-US")}</b>
             <b>{SESSION_NAMES[bar.session] ?? ""}</b>
             {bar.provisional && <b>PROVISIONAL: still forming, built from completed 5m bars</b>}
+            {hoverCell && hovered === bar && (
+              <b id="heat-readout" className={hoverCell.side === "bid" ? "up" : "down"}>
+                Heatmap: {formatGex(hoverCell.usd)} resting {hoverCell.side === "bid" ? "bids" : "asks"}{" "}
+                {hoverCell.p0.toFixed(digits)}–{hoverCell.p1.toFixed(digits)} (average)
+              </b>
+            )}
           </>
         )}
       </div>

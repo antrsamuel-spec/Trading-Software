@@ -636,6 +636,69 @@ try {
     await text("gamma-message"));
   await pickTicker("symbol", "btc");
   await click("gamma-toggle");
+
+  // ---- Phase 13: liquidity heatmap (D-096) ---------------------------------------------------
+  // Right edge of the price pane: empty with the heatmap off, the current-book profile (bids green) with it on.
+  const edgeColours = () => js(`(() => {
+    const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    const ctx = c.getContext("2d"); let green = 0, red = 0;
+    for (let y = 0; y < c.height * 0.75; y += 2) for (let x = c.width - 12; x < c.width - 2; x += 2) {
+      const [r, g, b] = ctx.getImageData(x, y, 1, 1).data;
+      if (g > r + 40 && g > b + 20) green++;
+      if (r > g + 40 && r > b + 20) red++;
+    }
+    return { green, red };
+  })()`);
+  await clickTimeframe("1m");
+  await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 1m")`, 60000);
+  await sleep(600);
+  const edgeOff = await edgeColours();
+  await setValue("heatmap-mode", "book");
+  const sampled = await until(`/best bid \\d/.test(document.getElementById("heatmap-book")?.textContent || "")`, 60000);
+  check("heatmap: the live order book is sampled (best bid and ask shown)", sampled, await text("heatmap-book"));
+  const recorded = await until(`/minute\\(s\\) recorded/.test(document.getElementById("heatmap-status")?.textContent || "")`, 60000);
+  check("heatmap: recorded minutes reported with the retention period", recorded && /kept 7 days/.test(await text("heatmap-status")),
+    await text("heatmap-status"));
+  await sleep(800);
+  const edgeOn = await edgeColours();
+  check("heatmap: current-book profile drawn at the right edge (bids and asks)", edgeOff.green < 5 && edgeOn.green > 20 && edgeOn.red > 20,
+    `off ${JSON.stringify(edgeOff)} on ${JSON.stringify(edgeOn)}`);
+  const bookApi = JSON.parse((await engine(`/api/heatmap?symbol=BTC&interval=1m&source=book&start=${new Date(Date.now() - 86400000).toISOString()}`)).body);
+  check("heatmap: engine returns book cells with bids below asks", bookApi.cells?.t.length > 0
+    && Math.max(...bookApi.cells.k.filter((_, i) => bookApi.cells.v[i] < 0)) <= Math.min(...bookApi.cells.k.filter((_, i) => bookApi.cells.v[i] > 0)) + 1,
+    `${bookApi.cells?.t.length} cells`);
+  check("heatmap: explains the source; the chart credits Binance", /Binance/.test(await text("data-credit")) && /cancelled/.test(await text("heatmap-info")));
+  await snap("12b-heatmap-book");
+  await pickTicker("symbol", "sol");
+  check("heatmap: works for other coins (SOL order book)", await until(`/best bid \\d/.test(document.getElementById("heatmap-book")?.textContent || "") && (document.getElementById("readout")?.textContent || "").startsWith("SOL")`, 60000),
+    await text("heatmap-book"));
+  await pickTicker("symbol", "btc");
+  await clickTimeframe("1h");
+  await setValue("heatmap-mode", "bands");
+  const bandsOk = await until(`/Depth bands: [1-9]\\d* day/.test(document.getElementById("heatmap-status")?.textContent || "") && /Largest cell/.test(document.getElementById("heatmap-info")?.textContent || "")`, 120000);
+  check("heatmap: depth bands from Binance's daily archive load", bandsOk, await text("heatmap-status"));
+  check("heatmap: bands say today's archive comes tomorrow", /published tomorrow/.test(await text("heatmap-info")));
+  await sleep(1500);
+  // Hover inside the bands (the last days, around the price): the readout names the resting liquidity there.
+  const heatBox = await js(`(() => {
+    const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    const r = c.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height };
+  })()`);
+  let heatLine = "";
+  for (const xf of [0.82, 0.75, 0.88]) {
+    for (let y = heatBox.top + heatBox.height * 0.1; y < heatBox.top + heatBox.height * 0.9 && !heatLine; y += 10) {
+      await mouse("mouseMoved", heatBox.left + heatBox.width * xf, y); await sleep(60);
+      const t = await text("heat-readout");
+      if (/Heatmap: \$/.test(t)) heatLine = t;
+    }
+    if (heatLine) break;
+  }
+  check("heatmap: hovering a cell shows the resting liquidity in the readout", /Heatmap: \$[\d.]+[kMB]? resting (bids|asks) [\d.]+–[\d.]+/.test(heatLine), heatLine);
+  await mouse("mouseMoved", 5, 5);
+  await snap("12c-heatmap-bands");
+  await setValue("heatmap-mode", "off");
+  check("heatmap: turning it off removes the key and status", !(await js(`!!document.getElementById("heatmap-info")`)));
+  await clickTimeframe("5m");
   // ---- Appearance: layout templates and colours (D-087) -------------------------------------
   const cssVar = (name) => js(`getComputedStyle(document.documentElement).getPropertyValue("${name}").trim()`);
   await click("tab-appearance");

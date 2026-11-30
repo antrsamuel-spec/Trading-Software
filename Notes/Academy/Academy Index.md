@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**42 lessons**, about 4.9 hours in all. Open it in the app with the cap icon above the settings gear.
+**43 lessons**, about 5 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -54,6 +54,7 @@ Who was aggressive, where: bid, ask, delta, footprints and imbalances. Order flo
 | 3.4 | [[AC 3.4 Imbalances and stacked imbalances\|Imbalances and stacked imbalances]] | General | 7 |
 | 3.5 | [[AC 3.5 Point of control and volume at price\|Point of control and volume at price]] | General | 5 |
 | 3.6 | [[AC 3.6 Using the footprint tool\|Using the footprint tool]] | This app | 6 |
+| 3.7 | [[AC 3.7 The liquidity heatmap\|The liquidity heatmap]] | This app | 7 |
 
 ### Phase 4 · Orders, costs and risk
 

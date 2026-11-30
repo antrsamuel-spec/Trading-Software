@@ -28,7 +28,7 @@ This site has **no accounts, no cookies, no analytics, no advertising and no tra
 - Purpose: to deliver the site.
 - Legal basis: Art. 6(1)(f) GDPR (legitimate interest in providing a website).
 
-**Market data from Binance and Deribit.** After you confirm the first-visit notice, the program in your browser requests market data (prices, trades, funding, options) **directly** from Binance and Deribit. Those requests carry your IP address and browser details to them, as any visit to their websites would. The site's operator is not involved and receives none of it.
+**Market data from Binance and Deribit.** After you confirm the first-visit notice, the program in your browser requests market data (prices, trades, the order book, funding, options) **directly** from Binance and Deribit. Those requests carry your IP address and browser details to them, as any visit to their websites would. The site's operator is not involved and receives none of it.
 - Purpose: to provide the charts and analyses you ask for.
 - Legal basis: Art. 6(1)(b) GDPR (providing the service you request) and Art. 6(1)(f) GDPR. You are told about these connections before they happen and can stop by closing the site.
 - Binance and Deribit process this data as independent controllers under their own privacy policies (binance.com/en/privacy and deribit.com, privacy policy). They are based outside the EU.

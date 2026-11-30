@@ -417,3 +417,12 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .color-row code.changed { color: var(--accent); }
 .color-group { grid-column: 1 / -1; margin: 10px 0 2px; font: 500 10.5px var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
 .preview-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+
+/* Liquidity heatmap (D-096) */
+.heatmap-info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 6px 16px; border-top: 1px solid var(--border); font-size: 12px; background: var(--bg); }
+.heat-key { display: inline-flex; align-items: center; gap: 2px; }
+.heat-key i { display: inline-block; width: 14px; height: 10px; }
+.heat-key .muted:first-child { margin-right: 4px; }
+.heat-key .muted:last-child { margin-left: 4px; }
+.heatmap-error { color: var(--down); }
+.heatmap-notes { flex-basis: 100%; }
