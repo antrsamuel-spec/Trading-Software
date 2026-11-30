@@ -97,7 +97,9 @@ def describe_symbol(c) -> dict:
             "has_trade_data": c.trade_source is not None, "footprint_row_size": c.footprint_row_size,
             "always_open": c.session.always_open, "has_options_data": c.options_source is not None,
             "has_positioning_data": c.positioning_source is not None,
-            "base_asset": c.base_asset or c.symbol, "tags": list(c.tags)}
+            "base_asset": c.base_asset or c.symbol, "tags": list(c.tags),
+            # The live order-book heatmap connects to Binance's stream for this market (D-098).
+            "binance_symbol": c.binance_symbol}
 
 
 def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False, interval: str = "") -> list[dict]:

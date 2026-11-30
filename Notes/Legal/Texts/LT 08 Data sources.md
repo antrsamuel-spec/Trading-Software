@@ -16,7 +16,7 @@ The site does not create, store or send market data. The program running in **yo
 
 | Provider | Data | Terms |
 |---|---|---|
-| **Binance** (Binance Vision datasets and public market data, USD-M perpetual futures) | Prices, individual trades (footprints), the order book and its daily depth archive (liquidity heatmap), funding, open interest, long/short ratios, the list of markets | Binance Vision Dataset Terms: Creative Commons BY-NC-SA 4.0, non-commercial use only (academic research, non-monetised education, personal backtesting); Binance Terms of Use for live data |
+| **Binance** (Binance Vision datasets and public market data, USD-M perpetual futures) | Prices, individual trades (footprints), the order book, its live stream and its daily depth archive (liquidity heatmaps), funding, open interest, long/short ratios, the list of markets | Binance Vision Dataset Terms: Creative Commons BY-NC-SA 4.0, non-commercial use only (academic research, non-monetised education, personal backtesting); Binance Terms of Use for live data |
 | **Deribit** | Bitcoin and Ether options (gamma levels), DVOL volatility index | Deribit's terms limit market data and data derived from it to personal use |
 
 **Availability.** Binance's services are restricted in some countries (for example the USA and others listed in Binance's terms). Where Binance cannot be reached, the market list and charts do not load. Using the site does not create any relationship between you and Binance or Deribit, and does not make you their customer.

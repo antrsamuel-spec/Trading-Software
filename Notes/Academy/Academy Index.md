@@ -55,7 +55,7 @@ Who was aggressive, where: bid, ask, delta, footprints and imbalances. Order flo
 | 3.4 | [[AC 3.4 Imbalances and stacked imbalances\|Imbalances and stacked imbalances]] | General | 7 |
 | 3.5 | [[AC 3.5 Point of control and volume at price\|Point of control and volume at price]] | General | 5 |
 | 3.6 | [[AC 3.6 Using the footprint tool\|Using the footprint tool]] | This app | 6 |
-| 3.7 | [[AC 3.7 The liquidity heatmap\|The liquidity heatmap]] | This app | 7 |
+| 3.7 | [[AC 3.7 The liquidity heatmap\|The liquidity heatmap]] | This app | 10 |
 
 ### Phase 4 · Orders, costs and risk
 

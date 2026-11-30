@@ -197,6 +197,10 @@ option { background: var(--surface); }
 .swatch.rth { background: var(--surface); }
 .swatch.eth { background: var(--eth-shade); }
 .swatch.provisional { background: var(--neutral); opacity: 0.6; }
+.swatch.live-key { width: 48px; background: var(--heat-ramp); border-color: transparent; }
+.swatch.up-dot, .swatch.down-dot { border-radius: 50%; border-color: transparent; }
+.swatch.up-dot { background: var(--up); }
+.swatch.down-dot { background: var(--down); }
 .swatch.buyers { background: var(--up); opacity: 0.7; border-color: transparent; }
 .swatch.sellers { background: var(--down); opacity: 0.7; border-color: transparent; }
 .swatch.poc { background: transparent; border: 1.5px solid var(--accent); }
@@ -477,3 +481,11 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
   .chart-grid .split-handle-row { display: none; }
   .layout-hint { display: none; }
 }
+
+/* Live order-book heatmap (D-098) */
+.live-controls { border-bottom: 1px solid var(--border); }
+.live-controls input[type="range"] { width: 110px; vertical-align: middle; }
+.live-status { font-size: 12px; }
+.live-status.warn { color: var(--down); }
+.live-wrap canvas { display: block; touch-action: none; cursor: crosshair; }
+.live-readout { font-family: var(--font-mono); font-size: 12px; min-width: 0; }

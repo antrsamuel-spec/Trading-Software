@@ -42,6 +42,11 @@ export function formatTick(seconds: number, tickType: number, zone: Zone): strin
   return part(seconds, zone, { hour: "2-digit", minute: "2-digit" });
 }
 
+/** "14:05:30" (or "14:05") in the chosen zone, for the live heatmap's time axis. */
+export function formatClock(seconds: number, zone: Zone, withSeconds = true): string {
+  return part(seconds, zone, { hour: "2-digit", minute: "2-digit", ...(withSeconds ? { second: "2-digit" } : {}) });
+}
+
 export function pricePrecision(tick: number): number {
   const text = String(tick);
   return text.includes(".") ? (text.split(".")[1]?.length ?? 0) : 0;

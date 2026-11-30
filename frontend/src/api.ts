@@ -98,6 +98,7 @@ export interface SymbolInfo {
   always_open: boolean;
   base_asset?: string;        // crypto: the coin, e.g. "SOL" (D-093)
   tags: string[];             // crypto: Binance's categories, e.g. ["Layer-1"] (D-093)
+  binance_symbol?: string | null; // crypto: Binance's name, e.g. "BTCUSDT" (live heatmap, D-098)
 }
 
 export interface FootprintLevel {

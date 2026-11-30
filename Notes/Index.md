@@ -15,6 +15,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 1 - Data and Charting]] | Complete; on GitHub `main` |
 | [[Phase 2 - Backtesting Engine]] | Complete; merged into `main` |
 | [[Phase 3 - Footprint Design]] | Complete for BTC and ETH; merged into `main` |
+| [[Phase 15 - Live Order-Book Heatmap]] | Built; awaiting review as a pull request (branch `phase-15-live-heatmap`, built on `phase-14-layouts`) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Built; awaiting review as a pull request (branch `phase-14-layouts`, built on `phase-13-heatmap`) |
 | [[Phase 13 - Liquidity Heatmap]] | Built; awaiting review as a pull request (branch `phase-13-heatmap`) |
 | [[Phase 12 - Browser Engine]] | Complete; merged into `main` |

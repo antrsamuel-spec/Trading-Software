@@ -7,7 +7,7 @@ date: 2026-11-30
 
 Up: [[Index]] · Session: [[2026-11-30 S18 Heatmap and chart layouts]]
 
-> **In plain words:** what was run to check the heatmap and the chart layouts, and what was not checked.
+> **In plain words:** what was run to check the heatmap, the chart layouts and the live order-book heatmap, and what was not checked.
 
 ## Phase 13: liquidity heatmap
 
@@ -48,3 +48,19 @@ Phase 14 browser checks: volume pane labelled by default; the menu lists all nin
 
 **Not verified:** touch dragging on a phone or tablet (pointer events are used, but no touch device was tested); narrow screens below 720 px (charts stack by CSS, not checked in a browser); Firefox and Safari. Known cosmetic limit: in very short bottom panes the chart library's logo can cover the start of the pane label.
 
+## Phase 15: live order-book heatmap
+
+| What was run | Result |
+|---|---|
+| Binance's streams probed with a WebSocket client ([[F-070 Binance futures streams moved to separate paths\|F-070]]) | Depth on `/public` and `/market`-separated aggregated trades work; old path sends no aggregated trades; 58 of 58 depth events chained (`pu` = previous `u`) on both paths |
+| `python run.py test` (scratch home) | 587 Python tests passed; TypeScript clean; **105** frontend tests passed (12 new in `liveHeatmap.test.ts`: book sync rules, recording, merging, feed with fake sockets, drawing helpers, settings); Academy and legal notes up to date |
+| `node scripts/pyodide_tests.mjs` | 586 passed, 1 skipped (only change in Python: `binance_symbol` in the market list) |
+| `scripts/ui_check.mjs` (port 8124, new browser profile) | **161 PASS, 0 FAIL**, no browser errors; hosts contacted: the site, `fapi.binance.com`, `fstream.binance.com` |
+
+Live heatmap checks in the browser: connects and loads the book; heat columns drawn; bid/ask lines and "Book now" bars in buyer and seller colours; status names the recording; hover reads "$747.0K resting (12.76 BTC) on the asks" with the trades of that half second; contrast changes how much is lit; dragging leaves live mode and "Follow live" returns; a second chart of BTC shares the recording (same start time); switching back restores the candles.
+
+**Found by the browser check and fixed before commit:** (1) when the downloaded order book was newer than every buffered update, the next update was wrongly treated as a gap, so the app re-downloaded the book in a loop until Binance answered 429 (too many requests). The first update after such a snapshot must now straddle it (Binance's rule), and downloads are at least 5 s apart (60 s after a 429); a unit test covers the case. (2) The first colour scaling made almost everything yellow; now the brightest 1 % saturate. (3) The pixel check compared semi-transparent bars with the exact theme colour; it now tests for clearly green or red.
+
+![[2026-11-30-s18-live-heatmap.png]]
+
+**Not verified:** Firefox and Safari; phones and touch zoom; a recording of more than a few minutes (the 15-minute merge and 4-hour limit are covered by unit tests only); behaviour when Binance closes the connection after 24 hours; regions where Binance is blocked.

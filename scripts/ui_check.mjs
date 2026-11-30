@@ -43,6 +43,10 @@ ws.onmessage = (event) => {
   if (m.method === "Network.requestWillBeSent") {
     try { const u = new URL(m.params.request.url); if (u.protocol.startsWith("http")) hosts.push({ host: u.host, consented }); } catch { /* data: or blob: */ }
   }
+  // WebSocket connections (the live order-book heatmap, D-098) are not "requests": record them too.
+  if (m.method === "Network.webSocketCreated") {
+    try { hosts.push({ host: new URL(m.params.url).host, consented }); } catch { /* ignore */ }
+  }
 };
 const hosts = [];
 let consented = false;
@@ -700,6 +704,86 @@ try {
   check("heatmap: turning it off removes the key and status", !(await js(`!!document.getElementById("heatmap-info")`)));
   await clickTimeframe("5m");
 
+  // ---- Phase 15: live order-book heatmap (D-098) ---------------------------------------------
+  // Pixel statistics of the live heatmap canvas: heat pixels (brighter than the background) in the plot,
+  // buyer/seller-coloured pixels in the plot (bid/ask lines, trades) and in the "Book now" bars.
+  const liveStats = (id = "live-heatmap") => js(`(() => {
+    const c = document.getElementById(${JSON.stringify(id)});
+    if (!c) return null;
+    const dpr = window.devicePixelRatio || 1, W = c.width, H = c.height;
+    const pw = Math.round((c.clientWidth - 146) * dpr), ph = Math.round((c.clientHeight - 22) * dpr);
+    const d = c.getContext("2d").getImageData(0, 0, W, H).data;
+    // Lines and bars are drawn semi-transparent: classify by the dominant channel of the theme's buyer/seller colours.
+    const isUp = (i) => d[i + 1] > d[i] + 60 && d[i + 1] > d[i + 2] + 20;
+    const isDown = (i) => d[i] > d[i + 1] + 80 && d[i] > d[i + 2] + 40;
+    let heat = 0, bright = 0, upPlot = 0, downPlot = 0, upBook = 0, downBook = 0;
+    for (let y = 0; y < ph; y += 2) for (let x = 0; x < W; x += 2) {
+      const i = (y * W + x) * 4, lum = d[i] + d[i + 1] + d[i + 2];
+      if (x < pw) {
+        if (isUp(i)) upPlot++; else if (isDown(i)) downPlot++;
+        else if (lum > 90) heat++;
+        if (lum > 400) bright++;
+      } else if (x < pw + 76 * dpr) { if (isUp(i)) upBook++; if (isDown(i)) downBook++; }
+    }
+    return { heat, bright, upPlot, downPlot, upBook, downBook, pw: pw / dpr, ph: ph / dpr };
+  })()`);
+  await setValue("chart-type", "liveheat");
+  const liveUp = await until(`document.getElementById("live-status")?.dataset.state === "live"`, 60000);
+  check("live heatmap: connects to Binance's stream and loads the order book", liveUp
+    && await js(`!!document.getElementById("live-heatmap") && !document.getElementById("timeframes") && !!document.getElementById("symbol")`),
+    await text("live-status"));
+  await sleep(20000);   // 40 half-second columns
+  const ls1 = await liveStats();
+  check("live heatmap: columns of resting orders are drawn", !!ls1 && ls1.heat > 300, JSON.stringify(ls1));
+  check("live heatmap: best bid and ask lines in the buyer and seller colours", !!ls1 && ls1.upPlot > 5 && ls1.downPlot > 5, JSON.stringify(ls1));
+  check("live heatmap: 'Book now' bars show bids and asks", !!ls1 && ls1.upBook > 20 && ls1.downBook > 20, JSON.stringify(ls1));
+  check("live heatmap: status says what is recorded and that nothing is stored",
+    /recording since/.test(await text("live-status")) && /never stored/.test(await text("chart-cell")), await text("live-status"));
+  const liveRect = await js(`(() => { const r = document.getElementById("live-heatmap").getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()`);
+  const lx = liveRect[0] + ls1.pw - 6, ly = liveRect[1] + ls1.ph / 2;
+  await mouse("mouseMoved", lx, ly);
+  await sleep(400);
+  const liveRead = await text("live-readout");
+  check("live heatmap: hovering reads the resting orders at that price and moment", /resting \(/.test(liveRead) && /\$[\d.]+[KMB]?/.test(liveRead), liveRead);
+  await snap("12f-live-heatmap");
+  // Contrast: higher contrast lights up thinner liquidity.
+  await setValue("live-contrast", -2);
+  await sleep(700);
+  const dim = await liveStats();
+  await setValue("live-contrast", 2);
+  await sleep(700);
+  const lit = await liveStats();
+  check("live heatmap: the contrast control changes how much is lit", lit.heat > dim.heat * 1.2, `${dim.heat} -> ${lit.heat}`);
+  await setValue("live-contrast", 0);
+  // Zoom, pan and back to live.
+  await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: lx - 100, y: ly, deltaX: 0, deltaY: -300 });
+  await mouse("mousePressed", lx - 100, ly, { button: "left", clickCount: 1 });
+  await mouse("mouseMoved", lx + 60, ly + 30, { button: "left" });
+  await mouse("mouseReleased", lx + 60, ly + 30, { button: "left", clickCount: 1 });
+  await sleep(300);
+  const panned = await js(`document.getElementById("live-follow").getAttribute("aria-pressed")`);
+  await click("live-follow");
+  await sleep(300);
+  check("live heatmap: dragging leaves live mode, 'Follow live' returns to it",
+    panned === "false" && (await js(`document.getElementById("live-follow").getAttribute("aria-pressed")`)) === "true", panned);
+  // A second chart of the same market shares the connection and the recording.
+  await click("chart-layout-2v");
+  await until(`!!document.getElementById("c2-chart-cell")`, 10000);
+  await click("c2-more");
+  await sleep(200);
+  await pickTicker("c2-symbol", "btc", "BTC");
+  await setValue("c2-chart-type", "liveheat");
+  const shared = await until(`document.getElementById("c2-live-status")?.dataset.state === "live"`, 15000);
+  const since = (id) => text(id).then((t) => (t.match(/recording since ([\d:]+)/) || [])[1]);
+  check("live heatmap: a second chart of the same market shares the recording", shared && (await since("c2-live-status")) === (await since("live-status")),
+    `${await text("live-status")} | ${await text("c2-live-status")}`);
+  await setValue("c2-chart-type", "candles");
+  await click("chart-layout-1");
+  await until(`!document.getElementById("c2-chart-cell")`, 10000);
+  await setValue("chart-type", "candles");
+  const backToCandles = await until(`(document.getElementById("readout")?.textContent || "").length > 10`, 60000);
+  check("live heatmap: switching back to candles restores the candle chart", backToCandles && await js(`!document.getElementById("live-heatmap")`));
+
   // ---- Phase 14: indicators in resizable panes, multi-chart layouts (D-097) ------------------------
   // The engine may still be finishing the heatmap's archive downloads: wait for the 5m bars before reading values.
   check("indicators: chart back on BTC 5m", await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 5m")`, 180000), await text("readout"));
@@ -931,7 +1015,7 @@ try {
   const pageHeaders = await js(`fetch("/").then(r => [r.headers.get("content-security-policy"), r.headers.get("x-frame-options"), r.headers.get("referrer-policy")])`);
   check("security headers on the page", pageHeaders[0]?.includes("frame-ancestors 'none'") && pageHeaders[1] === "DENY" && pageHeaders[2] === "no-referrer",
     JSON.stringify(pageHeaders));
-  const allowed = new Set([new URL(APP).host, "fapi.binance.com", "data.binance.vision", "www.deribit.com"]);
+  const allowed = new Set([new URL(APP).host, "fapi.binance.com", "fstream.binance.com", "data.binance.vision", "www.deribit.com"]);
   const contacted = [...new Set(hosts.map((h) => h.host))];
   check("the page and engine contact only the site, Binance and Deribit (privacy policy, CSP)", contacted.every((h) => allowed.has(h)), contacted.join(", "));
   await click("lg-doc-storage");
