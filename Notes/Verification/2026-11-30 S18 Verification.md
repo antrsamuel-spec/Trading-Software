@@ -7,7 +7,7 @@ date: 2026-11-30
 
 Up: [[Index]] · Session: [[2026-11-30 S18 Heatmap and chart layouts]]
 
-> **In plain words:** what was run to check the heatmap, and what was not checked.
+> **In plain words:** what was run to check the heatmap and the chart layouts, and what was not checked.
 
 ## Phase 13: liquidity heatmap
 
@@ -28,4 +28,23 @@ The first browser run failed one check (the hover scan missed the one-minute-wid
 
 **Not verified:** Firefox and Safari; phones; behaviour over a full day of recording (only minutes were recorded during the checks); markets where Binance publishes no depth archive (handled by code and a unit test, not seen live).
 
+## Phase 14: chart layouts, indicators, resizing
+
+| What was run | Result |
+|---|---|
+| `python run.py test` (scratch home) | 587 Python tests passed; TypeScript clean; **93** frontend tests passed (9 new in `layouts.test.ts`: layout tiling, divider limits, stored shares, workspace repair, indicator ids, VWAP day reset, stochastic, causality of every indicator, pane sizes); Academy (44 lessons), legal and licence notes up to date |
+| Pyodide suite | Not re-run: Phase 14 changes no Python (the Phase 13 run above applies) |
+| `scripts/ui_check.mjs`, third run (port 8124, new browser profile) | **150 PASS, 1 FAIL**, no browser errors. The one failure was "element ids are unique": the duplicates were the chart library's own logo link (`tv-attr-logo`) and an id inside its logo picture, added once per chart. The check now skips the library's logo; a separate browser probe of the two-by-two layout then found **no duplicate id of ours** |
+
+Phase 14 browser checks: volume pane labelled by default; the menu lists all nine indicators; RSI, MACD and SMA added with values ("RSI 14 46.8", "MACD 12, 26, 9 -7.4 / -6.3 / -1.1", "SMA 20 58931.6"); RSI length 7 applied; MACD removed with its pane; dragging the divider above RSI grew it (pane top 439 → 382 px) and stored its size; two charts side by side, second on 1h, own indicators; divider between charts dragged (649/649 → 849/449 px); "Same market in all charts" moved the other chart to ETH 1h; two by two with data in all four; short toolbar with "More settings"; Enlarge and Back to layout; layout, sizes and RSI pane restored after a reload.
+
+**Found and fixed during the checks:**
+- First run: in the two-by-two layout each chart's toolbar wrapped onto four lines and the footer filled the rest, so the lower charts were barely visible (screenshot). Small charts now show market, timeframe and indicators; "More settings" shows the rest; footers are one line.
+- First run: the new layout buttons used ids starting with `layout-`, which the Appearance page's check also counts (its layout templates); renamed to `chart-layout-*`.
+- First run: the indicator checks read values before the chart's data had arrived, because the engine was still finishing the heatmap's archive downloads (one engine worker, requests one after another). The check now waits for the data. A visitor sees the same: right after turning off the depth bands while days are still loading, the next chart can take a little longer to load.
+
+![[2026-11-30-s18-indicators.png]]
+![[2026-11-30-s18-layout-four.png]]
+
+**Not verified:** touch dragging on a phone or tablet (pointer events are used, but no touch device was tested); narrow screens below 720 px (charts stack by CSS, not checked in a browser); Firefox and Safari. Known cosmetic limit: in very short bottom panes the chart library's logo can cover the start of the pane label.
 

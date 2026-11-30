@@ -5,6 +5,7 @@ import { ApiError, api, type GammaResponse } from "../api";
 import type { Zone } from "../format";
 import { FreshnessBadge } from "./FreshnessBadge";
 import { fonts, palette } from "../theme";
+import { usePid } from "../ids";
 
 const REFRESH_MS = 60_000;
 const DAY_CHOICES = [7, 30, 90, 180, 365];
@@ -35,6 +36,7 @@ interface Props {
 }
 
 export function GammaPanel({ symbol, zone, visible, onData }: Props) {
+  const pid = usePid();
   const [maxDays, setMaxDays] = useState(90);
   const [data, setData] = useState<GammaResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -64,22 +66,22 @@ export function GammaPanel({ symbol, zone, visible, onData }: Props) {
   const yOf = (i: number) => 10 + (rows.length - 1 - i) * rowH; // highest strike on top, like a price axis
 
   return (
-    <section id="gamma-panel" className="gamma-panel">
+    <section id={pid("gamma-panel")} className="gamma-panel">
       <div className="toolbar">
         <b className="estimate-tag">ESTIMATE</b>
         <b>Options gamma levels: {symbol}</b>
         <label>
           Expiries within
-          <select id="gamma-days" value={maxDays} onChange={(e) => setMaxDays(Number(e.target.value))}>
+          <select id={pid("gamma-days")} value={maxDays} onChange={(e) => setMaxDays(Number(e.target.value))}>
             {DAY_CHOICES.map((d) => <option key={d} value={d}>{d} days</option>)}
           </select>
         </label>
         {data && <FreshnessBadge freshness={data.freshness} unreachable={false} zone={zone} />}
       </div>
-      {error && <div id="gamma-message" className="banner" role="alert">{error}</div>}
+      {error && <div id={pid("gamma-message")} className="banner" role="alert">{error}</div>}
       {data && (
         <>
-          <div id="gamma-summary" className="gamma-summary">
+          <div id={pid("gamma-summary")} className="gamma-summary">
             <span>Price used {data.spot.toFixed(2)}</span>
             <span>Total GEX {formatGex(data.total_gex)} per 1% move (est.)</span>
             <span>Zero gamma {data.zero_gamma?.toFixed(0) ?? "none in ±20%"} (est.)</span>
@@ -87,7 +89,7 @@ export function GammaPanel({ symbol, zone, visible, onData }: Props) {
             <span className="down">Put wall {data.put_wall ?? "-"} (est.)</span>
             <span className="muted">{data.options_used} options, {data.expiries.length} expiries, source {data.source}</span>
           </div>
-          <svg id="gamma-strikes" viewBox={`0 0 ${width} ${height}`} width="100%" role="img"
+          <svg id={pid("gamma-strikes")} className="gamma-strikes" viewBox={`0 0 ${width} ${height}`} width="100%" role="img"
             aria-label="Estimated gamma exposure by strike">
             <line x1={mid} x2={mid} y1={0} y2={height} stroke={palette.borderStrong} />
             {rows.map((r, i) => {
@@ -111,17 +113,17 @@ export function GammaPanel({ symbol, zone, visible, onData }: Props) {
             <span className="legend"><i className="swatch buyers" />Call gamma (counted positive)</span>
           </div>
           {data.recording && (
-            <div id="gamma-recording" className="muted small">
+            <div id={pid("gamma-recording")} className="muted small">
               {data.recording.active ? "Recording hourly snapshots for future backtests" : "Snapshot recording is off"}
               {data.recording.snapshots > 0
                 ? `: ${data.recording.snapshots} saved for ${symbol} since ${data.recording.first}.`
                 : ": none saved yet for this symbol (the first is saved within a minute of the app starting)."}
             </div>
           )}
-          <ul id="gamma-assumptions" className="muted small">
+          <ul id={pid("gamma-assumptions")} className="muted small">
             {data.assumptions.map((a) => <li key={a}>{a}</li>)}
           </ul>
-          <DataCredit source="deribit" id="gamma-credit" />
+          <DataCredit source="deribit" id={pid("gamma-credit")} />
         </>
       )}
     </section>

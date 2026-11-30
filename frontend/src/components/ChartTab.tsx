@@ -5,12 +5,18 @@ import type { DemoRequest } from "../academy/guide";
 import { LearnLink } from "../academy/LearnLink";
 import { DataCredit } from "../legal/Notices";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
+import { defaultCell, LAYOUT_PRESETS, loadWorkspace, presetById, saveWorkspace,
+  type CellSettings, type Workspace } from "../chart/layouts";
 import { formatIso, type Zone } from "../format";
+import { IdPrefix, usePid } from "../ids";
 import { DataSelector, defaultSymbol, normalizeDays, sourceFor } from "./DataSelector";
 import { FootprintPanel } from "./FootprintPanel";
 import { GammaPanel, gammaLines } from "./GammaPanel";
 import { HEATMAP_MODES, HeatmapStatus, useHeatmap, type HeatmapMode } from "./HeatmapPanel";
 import { FreshnessBadge } from "./FreshnessBadge";
+import { IndicatorMenu } from "./IndicatorMenu";
+import { LayoutIcon } from "./LayoutIcon";
+import { SplitView } from "./SplitView";
 import { useThemeVersion } from "../theme";
 import { PriceChart } from "./PriceChart";
 
@@ -29,24 +35,139 @@ interface Props {
   initialSymbol?: string;
 }
 
-export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, initialSymbol }: Props) {
-  // "footprint" swaps the candle chart for footprint candles in the same style.
-  const [chartType, setChartType] = useState<"candles" | "footprint">("candles");
-  const [selection, setSelection] = useState<DataSelection>({
-    symbol: initialSymbol ?? defaultSymbol(meta),
-    interval: "5m",
-    source: meta.default_source,
-    days: meta.default_lookback_days["5m"] ?? 20,
+/** Id prefix of chart `i`: the first chart keeps the plain ids (checks and Academy tours use them). */
+export function cellPrefix(i: number): string {
+  return i === 0 ? "" : `c${i + 1}-`;
+}
+
+/** What each of the four charts shows the first time (the first one as before: the default market, 5m). */
+export function defaultCells(meta: Meta, first: string): CellSettings[] {
+  const other = meta.symbols.some((s) => s.symbol === "ETH") && first !== "ETH" ? "ETH" : first;
+  const pick = (symbol: string, interval: string): DataSelection => ({
+    symbol, interval, source: sourceFor(meta, symbol, meta.default_source),
+    days: normalizeDays(meta, interval, meta.default_lookback_days[interval] ?? 20),
   });
+  return [pick(first, "5m"), pick(first, "1h"), pick(other, "5m"), pick(other, "1h")].map(defaultCell);
+}
+
+/** The Chart tab: one to four charts in a resizable layout (Phase 14, D-097). */
+export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, initialSymbol }: Props) {
+  const defaults = useMemo(() => defaultCells(meta, initialSymbol ?? defaultSymbol(meta)), [meta, initialSymbol]);
+  const [ws, setWs] = useState<Workspace>(() => loadWorkspace(defaults));
+  const preset = presetById(ws.layout);
+  const multi = preset.cells > 1;
+
+  useEffect(() => saveWorkspace(ws), [ws]);
+
+  // A saved market that no longer exists (delisted coin) falls back to the default market.
+  useEffect(() => {
+    if (meta.symbols.length < 3) return;   // the full market list has not loaded yet
+    setWs((w) => {
+      const known = new Set(meta.symbols.map((s) => s.symbol));
+      if (w.cells.every((c) => known.has(c.selection.symbol))) return w;
+      return { ...w, cells: w.cells.map((c, i) => (known.has(c.selection.symbol) ? c : { ...c, selection: defaults[i]!.selection })) };
+    });
+  }, [meta.symbols, defaults]);
+
+  // An Academy demonstration plays in the first chart, shown alone so it is large enough.
+  useEffect(() => {
+    if (demo && multi) setWs((w) => ({ ...w, maximized: 0 }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo?.key]);
+
+  const updateCell = useCallback((i: number, patch: Partial<CellSettings>) => {
+    setWs((w) => {
+      const cells = w.cells.map((c, k) => (k === i ? { ...c, ...patch } : c));
+      const symbol = patch.selection?.symbol;
+      // Linked charts follow a market change (each keeps its own timeframe).
+      if (w.link && symbol && symbol !== w.cells[i]!.selection.symbol) {
+        for (let k = 0; k < cells.length; k++) {
+          if (k === i) continue;
+          const s = cells[k]!.selection;
+          cells[k] = { ...cells[k]!, selection: { ...s, symbol, source: sourceFor(meta, symbol, s.source) } };
+        }
+      }
+      return { ...w, cells };
+    });
+  }, [meta]);
+
+  const renderCell = (i: number) => (
+    <IdPrefix.Provider key={i} value={cellPrefix(i)}>
+      <ChartPanel meta={meta} zone={zone} visible={visible} index={i} settings={ws.cells[i]!}
+        onSettings={(patch) => updateCell(i, patch)}
+        demo={i === 0 ? demo : null} execution={execution} onDemo={i === 0 ? onDemo : undefined}
+        multi={multi} maximized={ws.maximized === i}
+        onMaximize={() => setWs((w) => ({ ...w, maximized: w.maximized === i ? null : i }))} />
+    </IdPrefix.Provider>
+  );
+
+  return (
+    <div className="chart-tab">
+      <div className="layout-bar" id="chart-layout-bar">
+        <span className="muted">Layout</span>
+        <div className="layout-picker" id="chart-layout-picker" role="radiogroup" aria-label="Chart layout">
+          {LAYOUT_PRESETS.map((p) => (
+            <button key={p.id} type="button" id={`chart-layout-${p.id}`} role="radio" aria-checked={ws.layout === p.id}
+              className={ws.layout === p.id ? "active" : ""} title={p.label}
+              onClick={() => setWs((w) => ({ ...w, layout: p.id, maximized: null }))}>
+              <LayoutIcon node={p.tree} />
+            </button>
+          ))}
+        </div>
+        {multi && (
+          <label title="Changing the market in one chart changes it in all of them; each keeps its own timeframe">
+            <input id="link-markets" type="checkbox" checked={ws.link} onChange={(e) => setWs((w) => ({ ...w, link: e.target.checked }))} />
+            Same market in all charts
+          </label>
+        )}
+        {multi && (
+          <button type="button" id="chart-layout-reset" className="btn ghost" title="Share the space equally again"
+            onClick={() => setWs((w) => ({ ...w, sizes: {} }))}>Equal sizes</button>
+        )}
+        <span className="muted layout-hint">Drag the lines between charts or panes to resize them.</span>
+        <LearnLink lesson="chart-layouts" />
+      </div>
+      <div className="chart-grid" id="chart-grid" data-layout={ws.layout}>
+        {ws.maximized !== null && ws.maximized < preset.cells
+          ? renderCell(ws.maximized)
+          : <SplitView node={preset.tree} sizes={ws.sizes} renderCell={renderCell}
+              onSizes={(path, shares) => setWs((w) => {
+                const sizes = { ...w.sizes };
+                if (shares) sizes[path] = shares; else delete sizes[path];
+                return { ...w, sizes };
+              })} />}
+      </div>
+    </div>
+  );
+}
+
+interface PanelProps {
+  meta: Meta;
+  zone: Zone;
+  visible: boolean;
+  index: number;
+  settings: CellSettings;
+  onSettings: (patch: Partial<CellSettings>) => void;
+  demo: DemoRequest | null;
+  execution?: ExecutionSettings;
+  onDemo?: (key: string, result: DemoResult | "loading") => void;
+  multi: boolean;
+  maximized: boolean;
+  onMaximize: () => void;
+}
+
+/** One chart of the layout: its own market, timeframe, chart type, gamma, heatmap and indicators. */
+function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize }: PanelProps) {
+  const pid = usePid();
+  const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes } = settings;
+  const setSelection = (next: DataSelection) => onSettings({ selection: next });
   const [payload, setPayload] = useState<BarsResponse | null>(null);
   const [keepView, setKeepView] = useState(false);
   const [freshness, setFreshness] = useState<Freshness | null>(null);
   const [unreachable, setUnreachable] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showGamma, setShowGamma] = useState(false);
   const themeVersion = useThemeVersion();
   const [gamma, setGamma] = useState<GammaResponse | null>(null);
-  const [heatMode, setHeatMode] = useState<HeatmapMode>("off");
   const requestId = useRef(0);
   const signature = useRef<string | null>(null);
   // Bars of another market or timeframe are never shown under the current selection's name, not even
@@ -84,7 +205,8 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
         }
       }
     },
-    [selection, meta.max_staleness_minutes],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selection.symbol, selection.interval, selection.source, selection.days, meta.max_staleness_minutes],
   );
 
   useEffect(() => {
@@ -117,14 +239,16 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
   useEffect(() => {
     if (!demo) return;
     const s = demo.stop;
-    setChartType(s.type);
-    if (s.type === "candles") setShowGamma(s.gamma);
-    setSelection((previous) => ({
-      symbol: s.symbol,
-      interval: s.interval,
-      source: sourceFor(meta, s.symbol, previous.source),
-      days: normalizeDays(meta, s.interval, s.days ?? meta.default_lookback_days[s.interval] ?? previous.days),
-    }));
+    onSettings({
+      chartType: s.type,
+      ...(s.type === "candles" ? { gamma: s.gamma } : {}),
+      selection: {
+        symbol: s.symbol,
+        interval: s.interval,
+        source: sourceFor(meta, s.symbol, selection.source),
+        days: normalizeDays(meta, s.interval, s.days ?? meta.default_lookback_days[s.interval] ?? selection.days),
+      },
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo?.key]);
 
@@ -144,44 +268,61 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
 
   const stale = freshness?.status === "stale";
   const quality = shown?.quality;
+  const prefix = pid("").replace(/-$/, "");
+  // In a layout of several charts the toolbar shows market, timeframe and indicators; the rest is one click away.
+  const [more, setMore] = useState(false);
+  const full = !multi || maximized || more;
 
   return (
-    <div className="chart-tab">
+    <div className={`chart-cell${multi ? " framed" : ""}`} id={pid("chart-cell")} data-cell={index}>
       <div className="toolbar">
-        <label title="Footprint candles need every individual trade (BTC and ETH)">
+        {full && <label title="Footprint candles need every individual trade (BTC and ETH)">
           Chart
-          <select id="chart-type" value={chartType} onChange={(e) => {
+          <select id={pid("chart-type")} value={chartType} onChange={(e) => {
             const next = e.target.value as "candles" | "footprint";
-            setChartType(next);
             // Footprints need intraday bars: a daily selection moves to 4h.
-            if (next === "footprint" && selection.interval === "1d") setSelection({ ...selection, interval: "4h" });
+            onSettings({ chartType: next, ...(next === "footprint" && selection.interval === "1d" ? { selection: { ...selection, interval: "4h" } } : {}) });
           }}>
             <option value="candles">Candles</option>
             <option value="footprint">Footprint</option>
           </select>
-        </label>
-        <LearnLink lesson="chart-tour" />
-        <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix="" timeframeButtons
+        </label>}
+        {index === 0 && full && <LearnLink lesson="chart-tour" />}
+        <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} timeframeButtons
           exclude={chartType === "footprint" ? ["1d"] : []}
-          symbolAndIntervalOnly={chartType === "footprint"} />
-        {chartType === "candles" && (
+          symbolAndIntervalOnly={chartType === "footprint" || !full} />
+        {chartType === "candles" && full && (
           <label title="Estimated options gamma levels (BTC and ETH, from Deribit)">
-            <input id="gamma-toggle" type="checkbox" checked={showGamma} onChange={(e) => setShowGamma(e.target.checked)} />
+            <input id={pid("gamma-toggle")} type="checkbox" checked={showGamma} onChange={(e) => onSettings({ gamma: e.target.checked })} />
             Gamma levels (estimate)
           </label>
         )}
-        {chartType === "candles" && showGamma && <LearnLink lesson="gamma" />}
-        {chartType === "candles" && (
+        {chartType === "candles" && showGamma && full && <LearnLink lesson="gamma" />}
+        {chartType === "candles" && full && (
           <label title="Liquidity heatmap: where resting orders sat in Binance's order book (crypto)">
             Heatmap
-            <select id="heatmap-mode" value={heatMode} onChange={(e) => setHeatMode(e.target.value as HeatmapMode)}>
+            <select id={pid("heatmap-mode")} value={heatMode} onChange={(e) => onSettings({ heatmap: e.target.value as HeatmapMode })}>
               {HEATMAP_MODES.map((m) => <option key={m.value} value={m.value} title={m.title}>{m.label}</option>)}
             </select>
           </label>
         )}
-        {chartType === "candles" && heatMode !== "off" && <LearnLink lesson="heatmap" />}
-        {chartType === "candles" && <FreshnessBadge freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone} />}
-        {chartType === "candles" && <LearnLink lesson="freshness" />}
+        {chartType === "candles" && heatMode !== "off" && full && <LearnLink lesson="heatmap" />}
+        {chartType === "candles" && <IndicatorMenu value={indicators} onChange={(next) => onSettings({ indicators: next })} />}
+        {chartType === "candles" && <FreshnessBadge id={pid("freshness")}
+          freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone} />}
+        {chartType === "candles" && index === 0 && <LearnLink lesson="freshness" />}
+        {multi && !maximized && (
+          <button type="button" id={pid("more")} className="btn ghost cell-max" aria-expanded={more}
+            title="Chart type, range, source, gamma levels and heatmap" onClick={() => setMore(!more)}>
+            {more ? "Fewer settings" : "More settings"}
+          </button>
+        )}
+        {multi && (
+          <button type="button" id={pid("maximize")} className="btn ghost cell-max" aria-pressed={maximized}
+            title={maximized ? "Back to the layout" : "Show this chart alone"} onClick={onMaximize}>
+            {maximized ? "Back to layout" : "Enlarge"}
+          </button>
+        )}
       </div>
       {chartType === "footprint" && (
         <FootprintPanel meta={meta} symbol={selection.symbol} interval={selection.interval} zone={zone} visible={visible}
@@ -189,7 +330,7 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
       )}
       {chartType === "candles" && (<>
       {(error || stale) && (
-        <div id="banner" className="banner" role="alert">
+        <div id={pid("banner")} className="banner" role="alert">
           {stale ? freshness?.message : error}
         </div>
       )}
@@ -202,6 +343,9 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
         annotations={demoResult?.annotations ?? null}
         annotationKey={demo ? `${demo.key}:${selection.symbol}:${selection.interval}` : null}
         heatmap={heatProps}
+        indicators={indicators}
+        paneSizes={paneSizes}
+        onPaneSizes={(sizes) => onSettings({ paneSizes: { ...paneSizes, ...sizes } })}
       />
       <HeatmapStatus mode={heatMode} state={heat} zone={zone} />
       {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
@@ -211,8 +355,8 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
           <span className="legend"><i className="swatch eth" />Overnight (ETH)</span>
         </>)}
         <span className="legend"><i className="swatch provisional" />Provisional bar (from completed 5m bars)</span>
-        <span id="continuity">{shown?.continuity ?? ""}</span>
-        <span id="quality-info" className="muted">
+        <span id={pid("continuity")}>{shown?.continuity ?? ""}</span>
+        <span id={pid("quality-info")} className="muted">
           {quality &&
             `Data check: ${quality.present_pct}% of expected bars present (${quality.missing} missing` +
               (quality.largest_gap_bars > 1 && quality.largest_gap_start
@@ -221,8 +365,8 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
               ")" +
               (quality.calendar_covers_range ? "" : "; holidays before 2026 count as gaps")}
         </span>
-        {shown && <DataCredit source={shown.source} id="data-credit" />}
-        <span id="cache-info" className="muted">
+        {shown && <DataCredit source={shown.source} id={pid("data-credit")} />}
+        <span id={pid("cache-info")} className="muted">
           {shown &&
             `Cache: ${shown.cache.days_from_cache}/${shown.cache.days_total} days local, ${shown.cache.provider_calls} provider call(s)`}
         </span>

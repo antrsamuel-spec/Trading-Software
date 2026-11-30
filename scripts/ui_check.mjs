@@ -699,6 +699,93 @@ try {
   await setValue("heatmap-mode", "off");
   check("heatmap: turning it off removes the key and status", !(await js(`!!document.getElementById("heatmap-info")`)));
   await clickTimeframe("5m");
+
+  // ---- Phase 14: indicators in resizable panes, multi-chart layouts (D-097) ------------------------
+  // The engine may still be finishing the heatmap's archive downloads: wait for the 5m bars before reading values.
+  check("indicators: chart back on BTC 5m", await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 5m")`, 180000), await text("readout"));
+  await until(`/^Volume [\\d,.]+/.test(document.querySelector('#chart-cell .pane-label[data-indicator="volume1"]')?.textContent || "")`, 30000);
+  const paneLabel = (id, prefix = "") => js(`(() => { const el = document.querySelector('#${prefix}chart-cell .pane-label[data-indicator="${id}"]');
+    return el ? { top: el.offsetTop, text: el.textContent } : null; })()`);
+  check("indicators: volume pane by default, labelled", /^Volume [\d,.]+/.test((await paneLabel("volume1"))?.text ?? ""), JSON.stringify(await paneLabel("volume1")));
+  await click("indicators-button");
+  check("indicators: menu opens with every indicator", (await js(`[...document.querySelectorAll("#indicators-menu [data-add]")].map(b => b.dataset.add).join(",")`))
+    === "sma,ema,bb,vwap,volume,rsi,macd,atr,stoch");
+  await js(`document.querySelector('#indicators-menu [data-add="rsi"]').click()`);
+  await js(`document.querySelector('#indicators-menu [data-add="sma"]').click()`);
+  await js(`document.querySelector('#indicators-menu [data-add="macd"]').click()`);
+  await until(`/\\d$/.test(document.querySelector('#chart-cell .pane-label[data-indicator="macd1"]')?.textContent || "")`, 15000);
+  const rsiLabel = await paneLabel("rsi1");
+  check("indicators: RSI gets its own pane with its current value", /^RSI 14 \d+\.\d$/.test(rsiLabel?.text ?? ""), JSON.stringify(rsiLabel));
+  check("indicators: MACD pane shows MACD / signal / histogram", /^MACD 12, 26, 9 -?[\d.]+ \/ -?[\d.]+ \/ -?[\d.]+$/.test((await paneLabel("macd1"))?.text ?? ""),
+    JSON.stringify(await paneLabel("macd1")));
+  check("indicators: SMA drawn on the price with its value in the readout", /SMA 20 [\d.]+/.test(await text("readout")), await text("readout"));
+  // Change a setting: the RSI length follows.
+  await js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="rsi1"] input[data-param="length"]');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "7"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await sleep(500);
+  check("indicators: changing RSI's length updates the pane", /^RSI 7 /.test((await paneLabel("rsi1"))?.text ?? ""), JSON.stringify(await paneLabel("rsi1")));
+  await js(`document.querySelector('#indicators-menu [data-indicator="macd1"] .ind-remove').click()`);
+  await sleep(500);
+  check("indicators: removing MACD removes its pane", (await paneLabel("macd1")) === null && (await paneLabel("rsi1")) !== null);
+  await mouse("mousePressed", 5, 5, { button: "left", clickCount: 1 }); await mouse("mouseReleased", 5, 5, { button: "left", clickCount: 1 });
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape" });
+  await sleep(300);
+  check("indicators: menu closes", !(await js(`!!document.getElementById("indicators-menu")`)));
+  await snap("12d-indicators");
+  // Drag the divider above the RSI pane upwards: the RSI pane grows and the size is remembered.
+  const chartBox = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width }; })()`);
+  const before = await paneLabel("rsi1");
+  const dividerY = chartBox.top + before.top - 3;
+  await mouse("mouseMoved", chartBox.left + 300, dividerY);
+  await mouse("mousePressed", chartBox.left + 300, dividerY, { button: "left", clickCount: 1 });
+  for (let dy = 10; dy <= 80; dy += 10) { await mouse("mouseMoved", chartBox.left + 300, dividerY - dy, { button: "left", buttons: 1 }); await sleep(30); }
+  await mouse("mouseReleased", chartBox.left + 300, dividerY - 80, { button: "left", clickCount: 1 });
+  await sleep(600);
+  const after = await paneLabel("rsi1");
+  const savedWs = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1") || "{}")`);
+  check("panes: dragging the divider resizes the RSI pane", after && after.top < before.top - 40, `${before?.top} -> ${after?.top}`);
+  check("panes: the new pane sizes are remembered", !!savedWs.cells?.[0]?.paneSizes?.rsi1, JSON.stringify(savedWs.cells?.[0]?.paneSizes));
+  // Layouts: two charts side by side, each with its own timeframe; drag the divider; link the market.
+  await click("chart-layout-2v");
+  const second = await until(`(document.getElementById("c2-readout")?.textContent || "").startsWith("BTC 1h")`, 120000);
+  check("layouts: two charts side by side, the second on its own timeframe", second && (await text("readout")).startsWith("BTC 5m"), await text("c2-readout"));
+  check("layouts: each chart keeps its own indicators", (await paneLabel("rsi1")) !== null && (await paneLabel("rsi1", "c2-")) === null);
+  const widths = () => js(`[document.getElementById("chart-cell"), document.getElementById("c2-chart-cell")].map(e => Math.round(e.getBoundingClientRect().width))`);
+  const w0 = await widths();
+  const handle = await js(`(() => { const r = document.querySelector('[data-split="root:0"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  await mouse("mouseMoved", handle.x, handle.y);
+  await mouse("mousePressed", handle.x, handle.y, { button: "left", clickCount: 1 });
+  for (let dx = 20; dx <= 200; dx += 20) { await mouse("mouseMoved", handle.x + dx, handle.y, { button: "left", buttons: 1 }); await sleep(25); }
+  await mouse("mouseReleased", handle.x + 200, handle.y, { button: "left", clickCount: 1 });
+  await sleep(500);
+  const w1 = await widths();
+  check("layouts: dragging the divider between charts resizes them", w1[0] > w0[0] + 150 && w1[1] < w0[1] - 150, `${w0} -> ${w1}`);
+  await click("link-markets");
+  await pickTicker("symbol", "eth");
+  const linked = await until(`(document.getElementById("c2-readout")?.textContent || "").startsWith("ETH 1h")`, 120000);
+  check("layouts: 'same market in all charts' moves the other chart to ETH, keeping its timeframe", linked, await text("c2-readout"));
+  await click("link-markets");
+  await click("chart-layout-4");
+  const four = await until(`["readout", "c2-readout", "c3-readout", "c4-readout"].every((id) => (document.getElementById(id)?.textContent || "").length > 10)`, 180000);
+  check("layouts: two by two shows four charts with data", four, await js(`["readout", "c2-readout", "c3-readout", "c4-readout"].map((id) => (document.getElementById(id)?.textContent || "").slice(0, 12)).join(" | ")`));
+  // The chart library adds its logo link ("tv-attr-logo", with an id inside its picture) once per chart; every id of ours must be unique.
+  check("layouts: element ids are unique across charts", await js(`(() => { const ids = [...document.querySelectorAll("#chart-grid [id]")].filter(e => !e.closest("#tv-attr-logo")).map(e => e.id); return ids.length === new Set(ids).size; })()`));
+  // Small charts show market, timeframe and indicators; "More settings" reveals the rest.
+  const compactBefore = await js(`!document.getElementById("c2-heatmap-mode") && !document.getElementById("c2-range") && !!document.getElementById("c2-indicators-button")`);
+  await click("c2-more");
+  await sleep(300);
+  check("layouts: small charts keep a short toolbar; 'More settings' shows the rest",
+    compactBefore && await js(`!!document.getElementById("c2-heatmap-mode") && !!document.getElementById("c2-range")`));
+  await click("c2-more");
+  await snap("12e-layout-four");
+  await click("c3-maximize");
+  await sleep(500);
+  check("layouts: Enlarge shows one chart alone", (await js(`document.querySelectorAll("#chart-grid .chart-cell").length`)) === 1 && await js(`!!document.getElementById("c3-chart-cell")`));
+  await click("c3-maximize");
+  await sleep(500);
+  check("layouts: Back to layout restores all four", (await js(`document.querySelectorAll("#chart-grid .chart-cell").length`)) === 4);
+  await click("chart-layout-2v");   // kept through the reload below to check that the layout is remembered
+  await until(`(document.getElementById("c2-readout")?.textContent || "").length > 10`, 60000);
   // ---- Appearance: layout templates and colours (D-087) -------------------------------------
   const cssVar = (name) => js(`getComputedStyle(document.documentElement).getPropertyValue("${name}").trim()`);
   await click("tab-appearance");
@@ -743,6 +830,13 @@ try {
   const saved = await engine("/api/portfolios");
   check("saved portfolio is still there after a reload (engine storage in IndexedDB)", saved.body.includes("ui-check-portfolio"), saved.body.slice(0, 120));
   await engine("/api/portfolios/ui-check-portfolio", { method: "DELETE" });
+  const restored = await until(`(document.getElementById("c2-readout")?.textContent || "").length > 10`, 120000);
+  const restoredWidths = await js(`[document.getElementById("chart-cell"), document.getElementById("c2-chart-cell")].map(e => e ? Math.round(e.getBoundingClientRect().width) : 0)`);
+  check("layouts: the chart layout, its sizes and the RSI pane are remembered after a reload",
+    restored && (await js(`document.getElementById("chart-layout-2v").getAttribute("aria-checked")`)) === "true" && restoredWidths[0] > restoredWidths[1] + 100
+      && (await paneLabel("rsi1")) !== null, `${restoredWidths}`);
+  await click("chart-layout-1");
+  await until(`!document.getElementById("c2-chart-cell")`, 10000);
   check("layout and colours are remembered after a reload",
     (await js(`document.documentElement.dataset.layout`)) === "sidebar" && (await cssVar("--accent")) === "#ff00ff" && (await cssVar("--bg")) === "#f6f5f1");
   await click("tab-appearance");

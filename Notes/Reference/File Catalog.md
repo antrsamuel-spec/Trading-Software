@@ -92,6 +92,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/footprintGrid.ts` | Footprint cell colours |
 | `src/components/ChartTab.tsx`, `PriceChart.tsx`, `FootprintPanel.tsx`, `FootprintChart.tsx`, `GammaPanel.tsx` | Chart tab: candles, footprint candles, gamma levels |
 | `src/components/HeatmapPanel.tsx`, `src/chart/heatmapLayer.ts` | Liquidity heatmap: loading and status line; drawing behind the candles (D-096) |
+| `src/chart/layouts.ts`, `src/components/SplitView.tsx`, `LayoutIcon.tsx`, `src/ids.ts` | Multi-chart layouts: presets, resizable dividers, saved workspace, per-chart element ids (D-097) |
+| `src/chart/indicators.ts`, `src/components/IndicatorMenu.tsx` | Chart indicators (overlays and resizable panes) and their menu (D-097) |
 | `src/components/BuilderTab.tsx`, `ComboBox.tsx` | Strategy builder and its searchable indicator boxes |
 | `src/components/BacktestTab.tsx`, `OptimizeTab.tsx`, `StabilityHeatmap.tsx` | Backtest; optimizer and stability map |
 | `src/components/ResearchTab.tsx`, `MiniCharts.tsx` | Signal lab and its charts |

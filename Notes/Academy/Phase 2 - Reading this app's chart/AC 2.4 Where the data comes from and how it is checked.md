@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-4-data-quality.lesson
 
 > **In plain words:** Your browser downloads market data directly from Binance and Deribit, keeps a copy, counts missing bars and never invents a price.
 
-Up: [[Academy Index]] · Previous: [[AC 2.3 Perpetuals versus expiring futures|Perpetuals versus expiring futures]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.3 Perpetuals versus expiring futures|Perpetuals versus expiring futures]] · Next: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]]
 
 | | |
 |---|---|
@@ -112,4 +112,4 @@ A backtest is only as good as its data. A missing hour can hide a large move. Be
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.3 Perpetuals versus expiring futures|Perpetuals versus expiring futures]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.3 Perpetuals versus expiring futures|Perpetuals versus expiring futures]] · Next: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]]

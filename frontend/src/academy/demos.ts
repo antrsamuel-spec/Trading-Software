@@ -120,7 +120,7 @@ export function atr(bars: { high: number; low: number; close: number }[], n = 14
   });
 }
 
-function stdev(values: number[], n: number): (number | null)[] {
+export function stdev(values: number[], n: number): (number | null)[] {
   const mean = sma(values, n);
   return values.map((_, i) => {
     const m = mean[i];

@@ -57,6 +57,7 @@ Read them in order the first time; each one is short.
 - [[PE-S18 Session 18 story]]: the liquidity heatmap (30 Nov 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
+- [[PE-29 Several charts and resizable indicators]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

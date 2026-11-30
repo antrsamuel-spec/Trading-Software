@@ -5,6 +5,7 @@ import { ApiError, api, type BookSample, type HeatmapResponse, type HeatmapSourc
 import { formatFull, type Zone } from "../format";
 import { heatCells, heatColor, type HeatBar, type HeatCell } from "../chart/heatmapLayer";
 import { formatGex } from "./GammaPanel";
+import { usePid } from "../ids";
 
 export type HeatmapMode = "off" | HeatmapSource;
 
@@ -102,6 +103,7 @@ export function useHeatmap(symbol: string, interval: string, mode: HeatmapMode, 
 
 /** Status, colour key, notes and credit under the chart. */
 export function HeatmapStatus({ mode, state, zone }: { mode: HeatmapMode; state: HeatmapState; zone: Zone }) {
+  const pid = usePid();
   if (mode === "off") return null;
   const { data, sample, error, cells } = state;
   let status = "";
@@ -118,20 +120,20 @@ export function HeatmapStatus({ mode, state, zone }: { mode: HeatmapMode; state:
   }
   const top = cells.length ? Math.max(...cells.map((c) => c.usd)) : 0;
   return (
-    <div id="heatmap-info" className="heatmap-info">
+    <div id={pid("heatmap-info")} className="heatmap-info">
       <span className="heat-key" title="Colour key: thin to thick resting liquidity">
         <span className="muted">Thin</span>
         {[0.1, 0.3, 0.5, 0.7, 0.85, 1].map((x) => <i key={x} style={{ background: heatColor(x) }} />)}
         <span className="muted">Thick</span>
       </span>
-      <span id="heatmap-status">{status}</span>
+      <span id={pid("heatmap-status")}>{status}</span>
       {sample && (
-        <span id="heatmap-book" className="muted">
+        <span id={pid("heatmap-book")} className="muted">
           Now: best bid {sample.best_bid ?? "–"} · best ask {sample.best_ask ?? "–"} ({sample.levels} levels, as of {formatFull(Date.parse(sample.as_of) / 1000, zone)})
         </span>
       )}
       {top > 0 && <span className="muted">Largest cell {formatGex(top)}</span>}
-      {error && <span id="heatmap-error" className="heatmap-error" role="alert">{error}</span>}
+      {error && <span id={pid("heatmap-error")} className="heatmap-error" role="alert">{error}</span>}
       {data?.warnings.map((w) => <span key={w} className="muted heatmap-warning">{w}</span>)}
       {data && <span className="muted heatmap-notes">{data.notes.join(" ")}</span>}
     </div>

@@ -20,3 +20,7 @@ Up: [[Legal Index]] · Decision: [[D-096 Liquidity heatmap from the order book a
 - Data sources (08): Binance row names the order book and its daily depth archive.
 
 **Not needed:** no personal data, no new recipient, no cookie; the recordings stay on the visitor's device and are deleted by "Clear all data stored by this site".
+
+## Update 2026-11-30: chart layouts (D-097)
+
+The Chart tab remembers its layout in the browser's local storage under `chart.workspace.v1` (number of charts, sizes, each chart's market, timeframe, heatmap, indicators and pane heights). It is a convenience setting that stays on the device, like `appearance.v1`: listed on the storage page (07), included in "Clear all data stored by this site" (`STORAGE_KEYS` in `legal/access.ts`; `frontend/src/legal.test.ts` fails if a key the code uses is not listed). No consent is needed for storage that is strictly necessary for a function the visitor asks for (§ 25 (2) TDDDG).
