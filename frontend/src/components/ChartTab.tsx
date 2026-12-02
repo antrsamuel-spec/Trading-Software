@@ -12,7 +12,7 @@ import { IdPrefix, usePid } from "../ids";
 import { DataSelector, defaultSymbol, normalizeDays, sourceFor } from "./DataSelector";
 import { FootprintPanel } from "./FootprintPanel";
 import { GammaPanel, gammaLines } from "./GammaPanel";
-import { HEATMAP_MODES, HeatmapStatus, useHeatmap, type HeatmapMode } from "./HeatmapPanel";
+import { HeatmapStatus, useHeatmap } from "./HeatmapPanel";
 import { FreshnessBadge } from "./FreshnessBadge";
 import { IndicatorMenu } from "./IndicatorMenu";
 import { LiveBadge, useCandleFeed } from "./LiveBadge";
@@ -286,12 +286,15 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
       <div className="toolbar">
         {full && <label title="Footprint candles need every individual trade; the live heatmap shows Binance's order book as it changes (crypto)">
           Chart
-          <select id={pid("chart-type")} value={chartType} onChange={(e) => {
-            const next = e.target.value as ChartType;
+          <select id={pid("chart-type")} value={chartType === "candles" && heatMode === "book" ? "candles-book" : chartType} onChange={(e) => {
+            // "Candles + order book" is the candle chart with the recorded order book behind it (D-096, D-102).
+            const book = e.target.value === "candles-book";
+            const next = (book ? "candles" : e.target.value) as ChartType;
             // Footprints need intraday bars: a daily selection moves to 4h.
-            onSettings({ chartType: next, ...(next === "footprint" && selection.interval === "1d" ? { selection: { ...selection, interval: "4h" } } : {}) });
+            onSettings({ chartType: next, heatmap: book ? "book" : "off", ...(next === "footprint" && selection.interval === "1d" ? { selection: { ...selection, interval: "4h" } } : {}) });
           }}>
             <option value="candles">Candles</option>
+            <option value="candles-book">Candles + order book</option>
             <option value="footprint">Footprint</option>
             <option value="livescreen">Live screen (ladder + trades)</option>
             <option value="liveheat">Live heatmap (order book)</option>
@@ -310,14 +313,6 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
           </label>
         )}
         {chartType === "candles" && showGamma && full && <LearnLink lesson="gamma" />}
-        {chartType === "candles" && full && (
-          <label title="Liquidity heatmap: where resting orders sat in Binance's order book (crypto)">
-            Heatmap
-            <select id={pid("heatmap-mode")} value={heatMode} onChange={(e) => onSettings({ heatmap: e.target.value as HeatmapMode })}>
-              {HEATMAP_MODES.map((m) => <option key={m.value} value={m.value} title={m.title}>{m.label}</option>)}
-            </select>
-          </label>
-        )}
         {chartType === "candles" && heatMode !== "off" && full && <LearnLink lesson="heatmap" />}
         {chartType === "candles" && <IndicatorMenu value={indicators} onChange={(next) => onSettings({ indicators: next })} />}
         {chartType === "candles" && symbolInfo?.binance_symbol && full && (
@@ -332,7 +327,7 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
         {chartType === "candles" && index === 0 && <LearnLink lesson="freshness" />}
         {multi && !maximized && (
           <button type="button" id={pid("more")} className="btn ghost cell-max" aria-expanded={more}
-            title="Chart type, range, source, gamma levels and heatmap" onClick={() => setMore(!more)}>
+            title="Chart type, range, source and gamma levels" onClick={() => setMore(!more)}>
             {more ? "Fewer settings" : "More settings"}
           </button>
         )}

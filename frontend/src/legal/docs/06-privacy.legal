@@ -9,7 +9,7 @@ Version {{privacy_version}}, last updated {{updated}}.
 
 ## In short
 
-This site has **no accounts, no cookies, no analytics, no advertising and no tracking**, and the site's operator receives **no data about you at all**. The program runs entirely in your browser. Two kinds of connection carry your IP address, as every website visit does: to the host that delivers the site's files, and, when you load market data, directly from your browser to Binance and Deribit.
+This site has **no accounts, no cookies, no analytics, no advertising and no tracking**, and the site's operator receives **no data about you at all**. The program runs entirely in your browser. These connections carry your IP address, as every website visit does: to the host that delivers the site's files, and, when you load market data, directly from your browser to Binance, Deribit and (for headlines) Bluesky.
 
 ## 1. Who is responsible (controller)
 
@@ -26,6 +26,11 @@ This site has **no accounts, no cookies, no analytics, no advertising and no tra
 - Legal basis: Art. 6(1)(b) GDPR (providing the service you request) and Art. 6(1)(f) GDPR. You are told about these connections before they happen and can stop by closing the site.
 - Binance and Deribit process this data as independent controllers under their own privacy policies (binance.com/en/privacy and deribit.com, privacy policy). They are based outside the EU.
 
+**News headlines from Bluesky.** After you confirm the first-visit notice, your browser keeps a connection open to the Bluesky network (jetstream.us-east.bsky.network or jetstream.us-west.bsky.network) and regularly asks public.api.bsky.app for public posts of a fixed list of newsrooms. Bluesky receives your IP address and browser details. No account is used, and nothing loads from the newsrooms unless you open a link. A second connection to Binance watches prices for sudden moves; it closes if you switch off both pop-ups on the News tab.
+- Purpose: to show current headlines and alerts on every tab.
+- Legal basis: as for market data above.
+- Bluesky Social, PBC (USA) is an independent controller: bsky.social/about/support/privacy-policy.
+
 **Everything else stays on your device.** Calculations, downloaded prices, saved strategies and portfolios, and your settings are stored only in your browser. See [[storage|Browser storage]].
 
 ## 3. Hosting provider
@@ -39,12 +44,12 @@ Vercel acts on the basis of its terms and data processing agreement; privacy pol
 ## 4. How long data is kept
 
 - The site's operator keeps no data about visitors.
-- Vercel keeps technical logs for the periods stated in its privacy policy; Binance and Deribit under theirs.
+- Vercel keeps technical logs for the periods stated in its privacy policy; Binance, Deribit and Bluesky under theirs.
 - Data in your browser stays until you delete it ([[storage|Browser storage]]).
 
 ## 5. Your rights
 
-You have the right to access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to **object** to processing based on legitimate interests (Art. 21). Write to {{email}}; for data held by Vercel, Binance or Deribit you can also contact them directly. You also have the right to lodge a complaint with a data protection supervisory authority, in particular in the EU country where you live or work, or where the alleged infringement took place.
+You have the right to access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to **object** to processing based on legitimate interests (Art. 21). Write to {{email}}; for data held by Vercel, Binance, Deribit or Bluesky you can also contact them directly. You also have the right to lodge a complaint with a data protection supervisory authority, in particular in the EU country where you live or work, or where the alleged infringement took place.
 
 ## 6. Other information
 

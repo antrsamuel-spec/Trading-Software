@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**46 lessons**, about 5.4 hours in all. Open it in the app with the cap icon above the settings gear.
+**47 lessons**, about 5.5 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -70,6 +70,7 @@ How orders fill, what trading costs, stops, targets, sizing and drawdowns. Costs
 | 4.4 | [[AC 4.4 Position sizing\|Position sizing]] | General | 6 |
 | 4.5 | [[AC 4.5 Drawdowns and losing streaks\|Drawdowns and losing streaks]] | General | 6 |
 | 4.6 | [[AC 4.6 The event calendar\|The event calendar]] | This app | 7 |
+| 4.7 | [[AC 4.7 News and sudden moves\|News and sudden moves]] | This app | 6 |
 
 ### Phase 5 · Testing ideas honestly
 

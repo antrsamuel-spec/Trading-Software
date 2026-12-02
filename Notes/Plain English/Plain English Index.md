@@ -56,12 +56,14 @@ Read them in order the first time; each one is short.
 - [[PE-S17 Session 17 story]]: the app moves into the browser (30 Nov 2026)
 - [[PE-S18 Session 18 story]]: the liquidity heatmap (30 Nov 2026)
 - [[PE-S19 Session 19 story]]: live charts and the calendar (2 Dec 2026)
+- [[PE-S20 Session 20 story]]: news and alerts (2 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
 - [[PE-30 The live order-book heatmap]]
 - [[PE-31 Live charts]]
 - [[PE-32 The calendar]]
+- [[PE-33 News and alerts]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

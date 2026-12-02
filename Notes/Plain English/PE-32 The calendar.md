@@ -15,5 +15,5 @@ Up: [[Plain English Index]] · Previous: [[PE-31 Live charts]] · Technical: [[D
 
 ## Good to know
 - It tells you when, never which way.
-- There are no news headlines and no published results: no free source allows it.
+- There are no published results: no free source we found allows it. Headlines are next to it ([[PE-33 News and alerts]]).
 - The official dates are in the program. Every month or two they should be checked again.

@@ -5,7 +5,7 @@ order: 6
 title: The event calendar
 minutes: 7
 scope: app
-tools: calendar
+tools: news
 summary: Know when big dates are coming, which coins they tend to move, and why the minutes around them are different.
 ---
 
@@ -21,11 +21,11 @@ Three things change around such a moment:
 
 # Reading the calendar
 
-:::tour calendar #cal-next
-The next big date, counting down every second.
+:::tour news #cal-next
+The calendar is on the News tab. Here is the next big date, counting down every second.
 :::
 
-:::tour calendar #cal-importance
+:::tour news #cal-importance
 Choose how important an event must be to be listed.
 :::
 
@@ -55,7 +55,7 @@ The calendar says when, not which way. Nobody knows the result beforehand, and e
 
 - **Official dates** come from the US Federal Reserve, the Bureau of Labor Statistics and the Bureau of Economic Analysis. They are stored in the app with the day they were checked. After 45 days the app asks you to check the official pages.
 - **Live data** comes from Binance and Deribit: prices every second, funding every minute, options every five minutes, markets every hour.
-- **Not included**: news headlines and the published numbers themselves. No free source we found lets a website show them.
+- **Not included**: the published numbers themselves. Headlines are next to the calendar ([[news]]).
 
 # Quiz
 

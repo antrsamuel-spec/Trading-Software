@@ -539,3 +539,25 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .cal-coin { padding: 1px 7px; border: 1px solid var(--border-strong); border-radius: 10px; font: 400 11px var(--font-mono); }
 .cal-reaction { margin-top: 6px; }
 @media (max-width: 700px) { .cal-row { grid-template-columns: 1fr; gap: 6px; } .cal-next { flex-direction: column; align-items: flex-start; } .next-event span { display: none; } }
+
+/* ---- news (D-101) ---------------------------------------------------------------------- */
+.news-layout { display: grid; grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr); align-items: start; }
+.news-layout > .panel { min-width: 0; }
+.news-row { padding: 10px; border-top: 1px solid var(--border); border-left: 3px solid transparent; font-size: 12.5px; overflow-wrap: anywhere; }
+.news-row.level-2 { border-left-color: var(--accent); }
+.news-row > a { font-size: 14px; color: var(--text); }
+.news-row > a:hover { color: var(--accent); }
+.news-row p { margin: 4px 0; color: var(--muted); }
+.news-row .muted { font-size: 11.5px; }
+.news-major { margin-left: 8px; color: var(--accent); }
+.news-panel { position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; width: max(25vw, 320px); max-width: 100vw; display: flex; flex-direction: column; padding: 14px 16px; background: var(--raised); border-left: 2px solid var(--accent); box-shadow: -10px 0 40px var(--shadow); }
+.news-panel header { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; }
+.news-panel header b { flex: 1; color: var(--accent); font-size: 15px; }
+.news-panel-list { flex: 1; min-height: 0; overflow-y: auto; }
+.news-alert { padding: 12px 0; border-top: 1px solid var(--border-strong); overflow-wrap: anywhere; }
+.news-alert h3 { margin: 6px 0; font-size: 19px; line-height: 1.3; }
+.news-alert p { margin: 6px 0; }
+.news-x { float: right; padding: 0 6px; border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.news-x:hover { color: var(--text); }
+.news-moved { padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); }
+@media (max-width: 1250px) { .news-layout { grid-template-columns: 1fr; } }

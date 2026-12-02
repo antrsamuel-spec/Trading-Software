@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p5-1-backtest-basics.lesson
 
 > **In plain words:** A backtest replays history bar by bar and lets a strategy trade it. Its biggest danger is seeing the future. Learn how the app prevents it.
 
-Up: [[Academy Index]] · Previous: [[AC 4.6 The event calendar|The event calendar]] · Next: [[AC 5.2 Reading backtest results|Reading backtest results]]
+Up: [[Academy Index]] · Previous: [[AC 4.7 News and sudden moves|News and sudden moves]] · Next: [[AC 5.2 Reading backtest results|Reading backtest results]]
 
 | | |
 |---|---|
@@ -135,4 +135,4 @@ It often sneaks in innocently: using a bar's close to decide and also to fill; u
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 4.6 The event calendar|The event calendar]] · Next: [[AC 5.2 Reading backtest results|Reading backtest results]]
+Up: [[Academy Index]] · Previous: [[AC 4.7 News and sudden moves|News and sudden moves]] · Next: [[AC 5.2 Reading backtest results|Reading backtest results]]

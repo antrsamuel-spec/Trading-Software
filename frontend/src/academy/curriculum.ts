@@ -63,7 +63,7 @@ export const TRACKS: Track[] = [
 ];
 
 export const TAB_LABELS: Record<string, string> = {
-  chart: "Chart", calendar: "Calendar", research: "Research", builder: "Builder", backtest: "Backtest", optimize: "Optimize",
+  chart: "Chart", news: "News", research: "Research", builder: "Builder", backtest: "Backtest", optimize: "Optimize",
   robustness: "Robustness", portfolio: "Portfolio", appearance: "Appearance", academy: "Academy",
 };
 

@@ -120,6 +120,9 @@ try {
   // Live candles would change the newest candle while the checks below compare it with the engine: off until the Phase 16 section.
   await until(`!!document.getElementById("live-candles")`, 180000);
   if (await js(`!!document.getElementById("live-candles")?.checked`)) await click("live-candles");
+  // A real alert would cover the right side of the charts below: off until the Phase 17 section.
+  await click("news-alerts");
+  await click("news-moves");
   check("first-visit notice closes when confirmed", !(await js(`!!document.getElementById("first-visit")`)));
   check("market data arrives after confirming", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000), await text("freshness"));
   await until(`(document.getElementById("readout")?.textContent || "").length > 0`);
@@ -660,7 +663,8 @@ try {
   await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 1m")`, 60000);
   await sleep(600);
   const edgeOff = await edgeColours();
-  await setValue("heatmap-mode", "book");
+  check("heatmap: no separate menu above the chart", !(await js(`!!document.getElementById("heatmap-mode")`)));
+  await setValue("chart-type", "candles-book");
   const sampled = await until(`/best bid \\d/.test(document.getElementById("heatmap-book")?.textContent || "")`, 60000);
   check("heatmap: the live order book is sampled (best bid and ask shown)", sampled, await text("heatmap-book"));
   const recorded = await until(`/minute\\(s\\) recorded/.test(document.getElementById("heatmap-status")?.textContent || "")`, 60000);
@@ -680,30 +684,31 @@ try {
   check("heatmap: works for other coins (SOL order book)", await until(`/best bid \\d/.test(document.getElementById("heatmap-book")?.textContent || "") && (document.getElementById("readout")?.textContent || "").startsWith("SOL")`, 60000),
     await text("heatmap-book"));
   await pickTicker("symbol", "btc");
-  await clickTimeframe("1h");
-  await setValue("heatmap-mode", "bands");
-  const bandsOk = await until(`/Depth bands: [1-9]\\d* day/.test(document.getElementById("heatmap-status")?.textContent || "") && /Largest cell/.test(document.getElementById("heatmap-info")?.textContent || "")`, 120000);
-  check("heatmap: depth bands from Binance's daily archive load", bandsOk, await text("heatmap-status"));
-  check("heatmap: bands say today's archive comes tomorrow", /published tomorrow/.test(await text("heatmap-info")));
+  await clickTimeframe("1m");
+  await until(`/Largest cell/.test(document.getElementById("heatmap-info")?.textContent || "") && (document.getElementById("readout")?.textContent || "").startsWith("BTC 1m")`, 60000);
   await sleep(1500);
-  // Hover inside the bands (the last days, around the price): the readout names the resting liquidity there.
+  // Hover over the newest bars, where the book was recorded: the readout names the resting liquidity there.
   const heatBox = await js(`(() => {
     const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
     const r = c.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height };
   })()`);
   let heatLine = "";
-  for (const xf of [0.82, 0.75, 0.88]) {
-    for (let y = heatBox.top + heatBox.height * 0.1; y < heatBox.top + heatBox.height * 0.9 && !heatLine; y += 10) {
-      await mouse("mouseMoved", heatBox.left + heatBox.width * xf, y); await sleep(60);
+  // The bar of the recorded minute reaches the chart a little later: try for up to three minutes.
+  for (let attempt = 0; attempt < 9 && !heatLine; attempt++) {
+  if (attempt) { await mouse("mouseMoved", 5, 5); await sleep(15000); }
+  for (const xf of [0.99, 0.985, 0.98, 0.975, 0.97, 0.96, 0.95, 0.94, 0.93, 0.92, 0.91, 0.9]) {
+    for (let y = heatBox.top + heatBox.height * 0.1; y < heatBox.top + heatBox.height * 0.9 && !heatLine; y += 5) {
+      await mouse("mouseMoved", heatBox.left + heatBox.width * xf, y); await sleep(25);
       const t = await text("heat-readout");
       if (/Heatmap: \$/.test(t)) heatLine = t;
     }
     if (heatLine) break;
   }
+  }
   check("heatmap: hovering a cell shows the resting liquidity in the readout", /Heatmap: \$[\d.]+[kMB]? resting (bids|asks) [\d.]+–[\d.]+/.test(heatLine), heatLine);
   await mouse("mouseMoved", 5, 5);
-  await snap("12c-heatmap-bands");
-  await setValue("heatmap-mode", "off");
+  await snap("12c-heatmap-candles");
+  await setValue("chart-type", "candles");
   check("heatmap: turning it off removes the key and status", !(await js(`!!document.getElementById("heatmap-info")`)));
   await clickTimeframe("5m");
 
@@ -808,12 +813,55 @@ try {
   await sleep(300);
   check("calendar: importance filter shortens the list", (await js(`document.querySelectorAll("#cal-list .cal-row").length`)) < rowCount, `${rowCount}`);
   await setValue("cal-importance", "2");
-  check("calendar: says what is missing and that it is no advice", /headlines/.test(await text("cal-notes")) && /trading advice/.test(await text("cal-notes")));
+  check("calendar: says what is missing and that it is no advice", /Published results/.test(await text("cal-notes")) && /trading advice/.test(await text("cal-notes")));
   await click("tab-chart");
   await clickTimeframe("5m");
   await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 5m")`, 120000);
 
   }
+
+  // ---- Phase 17: news and sudden moves (D-101) -----------------------------------------------
+  {
+    await click("tab-news");
+    await click("news-alerts");
+    await click("news-moves");
+    const newsLive = await until(`document.getElementById("news-status")?.dataset.state === "live" && document.querySelectorAll("#news-list .news-row").length > 5`, 60000);
+    check("news: live, and lists real headlines", newsLive, `${await text("news-status")} | ${await js(`document.querySelector("#news-list .news-row")?.textContent.slice(0, 160)`)}`);
+    check("news: the calendar is on the same tab", await js(`!!document.getElementById("calendar") && !document.getElementById("tab-calendar")`));
+    const shownNews = await js(`document.querySelectorAll("#news-list .news-row").length`);
+    await setValue("news-show", "all");
+    await sleep(300);
+    check("news: 'Everything' lists more, newest first, with web links only", await js(`(() => { const r = [...document.querySelectorAll("#news-list .news-row a")]; return r.length >= ${shownNews} && r.every((a) => /^https?:/.test(a.href) && a.target === "_blank"); })()`));
+    await setValue("news-show", "market");
+    await snap("12k-news");
+    const send1 = (rkey, body) => js(`window.__news.news(${JSON.stringify(JSON.stringify({ payload: { did: "did:plc:wmho6q2uiyktkam3jsvrms3s", rkey, operation: "create", collection: "app.bsky.feed.post", record: body } }))})`);
+    for (const [tab, words] of [["chart", "Nvidia reinstates imaginary chief"], ["academy", "Bitcoin wallet thieves vanish quietly"], ["backtest", "Tariffs raised tomorrow everywhere suddenly"]]) {
+      await click(`tab-${tab}`);
+      await send1(`test-${tab}`, { text: `BREAKING: TEST ${tab}: ${words}`, embed: { external: { uri: "https://example.com/test", title: `TEST ${tab}: ${words}`, description: "First lines of the test story." } } });
+      const up = await until(`!!document.getElementById("news-panel")`, 5000);
+      const p = await js(`(() => { const e = document.getElementById("news-panel"); if (!e) return null; const r = e.getBoundingClientRect(); return { share: r.width / innerWidth, right: Math.round(innerWidth - r.right), top: r.top, height: r.height / innerHeight, text: e.textContent, link: e.querySelector(".news-alert a")?.href }; })()`);
+      check(`news: major news fills a quarter of the right side on the ${tab} tab, with title, summary and link`, up && p && p.share > 0.24 && p.share < 0.3 && p.right === 0 && p.height > 0.99
+        && p.text.includes(`TEST ${tab}`) && p.text.includes("First lines of the test story") && p.link === "https://example.com/test", JSON.stringify(p));
+      if (tab === "chart") await snap("12l-news-panel");
+      await click("news-panel-close");
+    }
+    await send1("test-none", { text: "BREAKING: TEST a parade is postponed" });
+    await sleep(500);
+    check("news: breaking news without a market does not pop up", !(await js(`!!document.getElementById("news-panel")`)));
+    await js(`[100, 103].forEach((c) => window.__news.price(JSON.stringify({ data: { e: "24hrMiniTicker", s: "PLTRUSDT", c: String(c * 1000) } })))`);
+    const jump = await until(`/PLTR [+]?[\\d.,]+ %/.test(document.getElementById("news-panel")?.textContent || "")`, 5000);
+    check("news: a sudden price move pops up and says the reason is unknown", jump && /No reason is known/.test(await text("news-panel")), await text("news-panel"));
+    await snap("12m-move-panel");
+    await js(`document.getElementById("news-panel-close")?.click()`);
+    await click("tab-news");
+    await click("news-alerts");
+    await send1("test-off", { text: "BREAKING: TEST Tesla switched off alert example" });
+    await sleep(500);
+    check("news: pop-ups can be switched off", !(await js(`!!document.getElementById("news-panel")`)));
+    await click("news-moves");
+    await click("tab-chart");
+  }
+
   // ---- Phase 15: live order-book heatmap (D-098) ---------------------------------------------
   // Pixel statistics of the live heatmap canvas: heat pixels (brighter than the background) in the plot,
   // buyer/seller-coloured pixels in the plot (bid/ask lines, trades) and in the "Book now" bars.
@@ -965,11 +1013,11 @@ try {
   // The chart library adds its logo link ("tv-attr-logo", with an id inside its picture) once per chart; every id of ours must be unique.
   check("layouts: element ids are unique across charts", await js(`(() => { const ids = [...document.querySelectorAll("#chart-grid [id]")].filter(e => !e.closest("#tv-attr-logo")).map(e => e.id); return ids.length === new Set(ids).size; })()`));
   // Small charts show market, timeframe and indicators; "More settings" reveals the rest.
-  const compactBefore = await js(`!document.getElementById("c2-heatmap-mode") && !document.getElementById("c2-range") && !!document.getElementById("c2-indicators-button")`);
+  const compactBefore = await js(`!document.getElementById("c2-gamma-toggle") && !document.getElementById("c2-range") && !!document.getElementById("c2-indicators-button")`);
   await click("c2-more");
   await sleep(300);
   check("layouts: small charts keep a short toolbar; 'More settings' shows the rest",
-    compactBefore && await js(`!!document.getElementById("c2-heatmap-mode") && !!document.getElementById("c2-range")`));
+    compactBefore && await js(`!!document.getElementById("c2-gamma-toggle") && !!document.getElementById("c2-range")`));
   await click("c2-more");
   await snap("12e-layout-four");
   await click("c3-maximize");
@@ -1125,15 +1173,15 @@ try {
   const pageHeaders = await js(`fetch("/").then(r => [r.headers.get("content-security-policy"), r.headers.get("x-frame-options"), r.headers.get("referrer-policy")])`);
   check("security headers on the page", pageHeaders[0]?.includes("frame-ancestors 'none'") && pageHeaders[1] === "DENY" && pageHeaders[2] === "no-referrer",
     JSON.stringify(pageHeaders));
-  const allowed = new Set([new URL(APP).host, "fapi.binance.com", "fstream.binance.com", "data.binance.vision", "www.deribit.com"]);
+  const allowed = new Set([new URL(APP).host, "fapi.binance.com", "fstream.binance.com", "data.binance.vision", "www.deribit.com", "public.api.bsky.app", "jetstream.us-east.bsky.network", "jetstream.us-west.bsky.network"]);
   const contacted = [...new Set(hosts.map((h) => h.host))];
-  check("the page and engine contact only the site, Binance and Deribit (privacy policy, CSP)", contacted.every((h) => allowed.has(h)), contacted.join(", "));
+  check("the page and engine contact only the site, Binance, Deribit and Bluesky (privacy policy, CSP)", contacted.every((h) => allowed.has(h)), contacted.join(", "));
   await click("lg-doc-storage");
   await sleep(150);
   await click("lg-clear-storage");
   await sleep(1500);
   check("Legal: clearing the site's browser storage removes every key and the engine's database",
-    await js(`["appearance.v1", "academy.v1", "legal.ack", "research.trials"].every((k) => localStorage.getItem(k) === null)`)
+    await js(`["appearance.v1", "academy.v1", "legal.ack", "research.trials", "news.v1"].every((k) => localStorage.getItem(k) === null)`)
       && !(await js(`indexedDB.databases().then((d) => d.some((x) => x.name === "/data"))`)), await js(`indexedDB.databases().then((d) => d.map((x) => x.name).join(","))`));
   await send("Page.reload");
   check("first-visit notice returns after the storage was cleared", await until(`!!document.getElementById("first-visit")`, 240000));

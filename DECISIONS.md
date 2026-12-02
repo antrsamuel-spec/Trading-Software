@@ -104,3 +104,5 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-098 Live order-book heatmap\|D-098]] | Live order-book heatmap as its own chart type (WebSocket stream, half-second columns, memory only) | Owner request | Active |
 | [[D-099 Live candles and the live screen\|D-099]] | Candles that follow every trade; live screen with ladder and trade list | Owner request | Active |
 | [[D-100 Event calendar\|D-100]] | Calendar: official dates in the program, live data from Binance and Deribit | Owner request; no free news feed (F-072) | Active |
+| [[D-101 News tab and alerts\|D-101]] | News tab, pop-up alerts for major news and sudden price moves | Owner request; free live source found (F-073) | Active |
+| [[D-102 Order book in the chart menu\|D-102]] | Order book is a chart type; separate Heatmap menu and depth bands removed from the interface | Owner request | Active |

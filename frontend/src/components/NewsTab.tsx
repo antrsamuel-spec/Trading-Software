@@ -1,0 +1,154 @@
+import { useEffect, useState } from "react";
+
+import { LearnLink } from "../academy/LearnLink";
+import { formatFull, type Zone } from "../format";
+import type { NewsItem } from "../news/classify";
+import { newsFeed, SOURCES } from "../news/feed";
+import { moveWatch, WATCHED, type Move } from "../news/moves";
+import { CalendarTab } from "./CalendarTab";
+
+export const NEWS_KEY = "news.v1";
+export interface NewsSettings { alerts: boolean; moves: boolean }
+export function loadNewsSettings(): NewsSettings {
+  try {
+    const v = JSON.parse(localStorage.getItem(NEWS_KEY) ?? "{}") as Partial<NewsSettings>;
+    return { alerts: v.alerts !== false, moves: v.moves !== false };
+  } catch { return { alerts: true, moves: true }; }
+}
+export function saveNewsSettings(s: NewsSettings): void {
+  try { localStorage.setItem(NEWS_KEY, JSON.stringify(s)); } catch { /* applies until the page closes */ }
+}
+
+const ago = (ms: number) => ms < 60_000 ? `${Math.max(0, Math.round(ms / 1000))} s ago` : ms < 3_600_000 ? `${Math.floor(ms / 60_000)} min ago` : `${Math.floor(ms / 3_600_000)} h ago`;
+const percent = (v: number) => `${v >= 0 ? "+" : ""}${(v * 100).toFixed(1)} %`;
+const affectsText = (a: string[]) => a.map((x) => (x === "market" ? "Whole market" : x)).join(", ");
+
+function useTick(active: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    setNow(Date.now());
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [active]);
+  return now;
+}
+
+interface Props { zone: Zone; active: boolean; settings: NewsSettings; onSettings: (s: NewsSettings) => void }
+
+/** Latest headlines and the event calendar, side by side (D-101). */
+export function NewsTab(props: Props) {
+  return (
+    <div className="news-layout">
+      <LatestNews {...props} />
+      <CalendarTab zone={props.zone} active={props.active} />
+    </div>
+  );
+}
+
+function LatestNews({ zone, active, settings, onSettings }: Props) {
+  const now = useTick(active);
+  const [show, setShow] = useState<"major" | "market" | "all">("market");
+  const feed = newsFeed();
+  const live = feed.live();
+  const min = { major: 2, market: 1, all: 0 }[show];
+  const list = feed.items.filter((i) => i.level >= min).slice(0, 80);
+  return (
+    <div className="panel" id="news">
+      <h2>Latest news <LearnLink lesson="news" /></h2>
+      <div id="news-status" className={`live-status${live ? " muted" : " warn"}`} data-state={live ? "live" : "silent"}>
+        {live ? `Live: posts from ${SOURCES.length} newsrooms appear as they are published` : "Not live: new headlines may be missing. Connecting…"}
+        {feed.error && ` · last check failed: ${feed.error}`}
+      </div>
+      <div className="toolbar cal-filter">
+        <label>Show
+          <select id="news-show" value={show} onChange={(e) => setShow(e.target.value as typeof show)}>
+            <option value="major">Major only</option><option value="market">About markets</option><option value="all">Everything</option>
+          </select>
+        </label>
+        <label><input id="news-alerts" type="checkbox" checked={settings.alerts} onChange={(e) => onSettings({ ...settings, alerts: e.target.checked })} /> Pop up major news</label>
+        <label><input id="news-moves" type="checkbox" checked={settings.moves} onChange={(e) => onSettings({ ...settings, moves: e.target.checked })} /> Pop up sudden price moves</label>
+      </div>
+      <div id="news-list">
+        {list.length === 0 && <p className="muted">{feed.checked ? "Nothing matches." : "Loading…"}</p>}
+        {list.map((i) => (
+          <article key={i.id} className={`news-row level-${i.level}`} data-level={i.level}>
+            <div className="muted">{i.source} · <span title={formatFull(i.time / 1000, zone)}>{ago(now - i.time)}</span>{i.level === 2 && <b className="news-major">Major</b>}</div>
+            <a href={i.url} target="_blank" rel="noopener noreferrer">{i.title}</a>
+            {i.summary && <p>{i.summary}</p>}
+            {i.affects.length > 0 && <div className="muted">May affect: {affectsText(i.affects)}</div>}
+          </article>
+        ))}
+      </div>
+      <p className="muted" id="news-notes">
+        Headlines are the newsrooms' own public posts on the Bluesky network; the texts belong to them. "Major" means the newsroom marked it as breaking,
+        or two newsrooms reported the same event. This simple rule misses some news and flags some that does not matter. Prices often move minutes before the first post.
+        A post can be wrong. None of this is trading advice.
+      </p>
+    </div>
+  );
+}
+
+type Alert = { id: string; time: number } & ({ kind: "news"; item: NewsItem } | { kind: "move"; move: Move });
+const KEEP_MS = 30 * 60_000;
+
+/** The panel on the right of every tab. Keeps the news and price connections open for the whole visit. */
+export function NewsAlerts({ settings, zone, onOpen }: { settings: NewsSettings; zone: Zone; onOpen: () => void }) {
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const now = useTick(alerts.length > 0);
+  const push = (a: Alert) => setAlerts((l) => [a, ...l].slice(0, 12));
+  useEffect(() => newsFeed().subscribe(() => { /* the second clock redraws */ }), []);
+  useEffect(() => {
+    if (!settings.alerts) return;
+    return newsFeed().onAlert((item) => push({ id: item.id, time: Date.now(), kind: "news", item }));
+  }, [settings.alerts]);
+  // Prices are watched for news alerts too: they show how far the price has moved already.
+  useEffect(() => {
+    if (!settings.alerts && !settings.moves) return;
+    return moveWatch().onMove((move) => { if (settings.moves) push({ id: `${move.coin}${move.time}`, time: move.time, kind: "move", move }); });
+  }, [settings.alerts, settings.moves]);
+  const shown = alerts.filter((a) => now - a.time < KEEP_MS && (a.kind === "news" ? settings.alerts : settings.moves));
+  if (!shown.length) return null;
+  return (
+    <aside id="news-panel" className="news-panel" role="alert" aria-label="Market alerts">
+      <header>
+        <b>Market alert</b>
+        <button type="button" className="btn ghost" id="news-panel-open" onClick={onOpen}>Open News</button>
+        <button type="button" className="btn ghost" id="news-panel-close" onClick={() => setAlerts([])}>Close</button>
+      </header>
+      <div className="news-panel-list">
+        {shown.map((a) => (
+          <article key={a.id} className="news-alert" data-kind={a.kind}>
+            <div className="muted">
+              {a.kind === "news" ? a.item.source : "Sudden price move"} · {ago(now - (a.kind === "news" ? a.item.time : a.time))}
+              <button type="button" className="news-x" aria-label="Close this alert" onClick={() => setAlerts((l) => l.filter((x) => x.id !== a.id))}>×</button>
+            </div>
+            {a.kind === "news" ? <>
+              <h3>{a.item.title}</h3>
+              {a.item.summary && <p>{a.item.summary}</p>}
+              <a href={a.item.url} target="_blank" rel="noopener noreferrer">Read the article</a>
+              <p className="muted">{formatFull(a.item.time / 1000, zone)}. May affect: {affectsText(a.item.affects)}. Shown because {a.item.reason}.</p>
+              <AlreadyMoved affects={a.item.affects} />
+            </> : <>
+              <h3>{a.move.coin} <span className={a.move.change >= 0 ? "up" : "down"}>{percent(a.move.change)}</span> in {a.move.seconds} s</h3>
+              <p>No reason is known yet. A headline may follow in the next minutes, or there may be none.</p>
+            </>}
+          </article>
+        ))}
+      </div>
+      <p className="muted">Not advice. The price may already have moved, and it can turn around.</p>
+    </aside>
+  );
+}
+
+function AlreadyMoved({ affects }: { affects: string[] }) {
+  const coins = [...new Set(affects.flatMap((a) => (a === "market" ? ["BTC", "ETH", "SPY", "QQQ"] : [a])))].filter((c) => WATCHED.includes(c));
+  const moved = coins.flatMap((c) => { const v = moveWatch().change(c); return v === null ? [] : [{ c, v }]; });
+  if (!moved.length) return null;
+  return <p className="news-moved">Last 10 minutes: {moved.map(({ c, v }) => <b key={c} className={v >= 0 ? "up" : "down"}>{c} {percent(v)} </b>)}</p>;
+}
+
+// For scripts/ui_check.mjs: feeds a message into the code a real one takes. Affects only this page.
+if (typeof window !== "undefined") {
+  (window as unknown as { __news: unknown }).__news = { news: (raw: string) => newsFeed().onMessage(raw), price: (raw: string) => moveWatch().onMessage(raw) };
+}

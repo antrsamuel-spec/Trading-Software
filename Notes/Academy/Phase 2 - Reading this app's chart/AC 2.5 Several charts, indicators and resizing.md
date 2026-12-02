@@ -38,7 +38,7 @@ Traders often watch the same market on several timeframes at once: a 1-hour char
 >
 > Pick a layout here: one chart, two side by side, two stacked, one large with two small, three side by side, or two by two.
 
-Each chart has its own market, timeframe, chart type, gamma levels, heatmap and indicators. Tick **Same market in all charts** to change the market everywhere at once while each chart keeps its timeframe. **Enlarge** shows one chart alone; **Back to layout** returns to the others.
+Each chart has its own market, timeframe, chart type, gamma levels and indicators. Tick **Same market in all charts** to change the market everywhere at once while each chart keeps its timeframe. **Enlarge** shows one chart alone; **Back to layout** returns to the others.
 
 ## Step 2: Resizing
 

@@ -139,7 +139,7 @@ export function cleanCell(raw: unknown, fallback: CellSettings): CellSettings {
     },
     chartType: r.chartType === "footprint" || r.chartType === "liveheat" || r.chartType === "livescreen" ? r.chartType : "candles",
     gamma: r.gamma === true,
-    heatmap: r.heatmap === "book" || r.heatmap === "bands" ? r.heatmap : "off",
+    heatmap: r.heatmap === "book" ? "book" : "off",
     indicators,
     paneSizes: r.paneSizes && typeof r.paneSizes === "object" ? Object.fromEntries(Object.entries(r.paneSizes)
       .filter(([, v]) => typeof v === "number" && v > 0 && v < 100)) : {},
