@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**47 lessons**, about 5.5 hours in all. Open it in the app with the cap icon above the settings gear.
+**61 lessons**, about 8.3 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -86,15 +86,36 @@ Backtests, results, optimisation, robustness and the statistics behind them. A b
 
 ## Electives (optional, by relevance)
 
+### Master the edge tools · Essential for this app
+
+The order ladder, heatmaps, footprints, trade list and testing tools: every button, what happens behind it, how to use it. The same data is useful or misleading depending on how well you know how it is made.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E1.1 | [[AC E1.1 Where an edge can come from\|Where an edge can come from]] | General | 10 |
+| E1.2 | [[AC E1.2 What happens inside the order book\|What happens inside the order book]] | General | 12 |
+| E1.3 | [[AC E1.3 The order ladder (DOM) - every button and number\|The order ladder (DOM): every button and number]] | This app | 13 |
+| E1.4 | [[AC E1.4 Reading the ladder like a professional\|Reading the ladder like a professional]] | General | 12 |
+| E1.5 | [[AC E1.5 The heatmaps - every button and colour\|The heatmaps: every button and colour]] | This app | 13 |
+| E1.6 | [[AC E1.6 Reading the heatmap - what orders really did\|Reading the heatmap: what orders really did]] | General | 11 |
+| E1.7 | [[AC E1.7 The footprint - every button and number\|The footprint: every button and number]] | This app | 13 |
+| E1.8 | [[AC E1.8 Footprint patterns, and how to test each one\|Footprint patterns, and how to test each one]] | General | 13 |
+| E1.9 | [[AC E1.9 The trade list - speed, size and rhythm\|The trade list: speed, size and rhythm]] | This app | 9 |
+| E1.10 | [[AC E1.10 Positioning and gamma - every number and how to use it\|Positioning and gamma: every number and how to use it]] | This app | 13 |
+| E1.11 | [[AC E1.11 The Research tab - every setting and every result\|The Research tab: every setting and every result]] | This app | 14 |
+| E1.12 | [[AC E1.12 The Backtest tab - every setting and what it changes\|The Backtest tab: every setting and what it changes]] | This app | 13 |
+| E1.13 | [[AC E1.13 Optimize and Robustness - every setting\|Optimize and Robustness: every setting]] | This app | 12 |
+| E1.14 | [[AC E1.14 Your practice plan - from watching to proof\|Your practice plan: from watching to proof]] | General | 10 |
+
 ### Strategy builder workshop · Essential for this app
 
 Build, save, test and optimise your own strategies without code. The fastest way to turn an idea into a test in this app.
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E1.1 | [[AC E1.1 Building a strategy without code\|Building a strategy without code]] | This app | 9 |
-| E1.2 | [[AC E1.2 Three recipes, step by step\|Three recipes, step by step]] | This app | 10 |
-| E1.3 | [[AC E1.3 Order-flow strategies and their limits\|Order-flow strategies and their limits]] | This app | 7 |
+| E2.1 | [[AC E2.1 Building a strategy without code\|Building a strategy without code]] | This app | 9 |
+| E2.2 | [[AC E2.2 Three recipes, step by step\|Three recipes, step by step]] | This app | 10 |
+| E2.3 | [[AC E2.3 Order-flow strategies and their limits\|Order-flow strategies and their limits]] | This app | 7 |
 
 ### Technical indicators · Essential for this app
 
@@ -102,10 +123,10 @@ Moving averages, momentum, volatility bands and VWAP, drawn on real data. The bu
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E2.1 | [[AC E2.1 Moving averages and crossovers\|Moving averages and crossovers]] | General | 7 |
-| E2.2 | [[AC E2.2 RSI, MACD and momentum\|RSI, MACD and momentum]] | General | 7 |
-| E2.3 | [[AC E2.3 ATR and Bollinger Bands\|ATR and Bollinger Bands]] | General | 7 |
-| E2.4 | [[AC E2.4 VWAP, the average price paid\|VWAP, the average price paid]] | General | 6 |
+| E3.1 | [[AC E3.1 Moving averages and crossovers\|Moving averages and crossovers]] | General | 7 |
+| E3.2 | [[AC E3.2 RSI, MACD and momentum\|RSI, MACD and momentum]] | General | 7 |
+| E3.3 | [[AC E3.3 ATR and Bollinger Bands\|ATR and Bollinger Bands]] | General | 7 |
+| E3.4 | [[AC E3.4 VWAP, the average price paid\|VWAP, the average price paid]] | General | 6 |
 
 ### Signal lab · Essential for this app
 
@@ -113,7 +134,7 @@ Check whether a number predicts anything before you build on it. Cheap, honest a
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E3.1 | [[AC E3.1 Does this signal predict anything\|Does this signal predict anything?]] | This app | 10 |
+| E4.1 | [[AC E4.1 Does this signal predict anything\|Does this signal predict anything?]] | This app | 10 |
 
 ### Crypto positioning data · Highly relevant
 
@@ -121,7 +142,7 @@ Funding, open interest, long/short ratios and DVOL: free data few people use wel
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E4.1 | [[AC E4.1 Funding, open interest, long-short ratios and DVOL\|Funding, open interest, long/short ratios and DVOL]] | This app | 9 |
+| E5.1 | [[AC E5.1 Funding, open interest, long-short ratios and DVOL\|Funding, open interest, long/short ratios and DVOL]] | This app | 9 |
 
 ### Market structure · Highly relevant
 
@@ -129,8 +150,8 @@ Trends, ranges, swing points, support, resistance and key prior levels. The voca
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E5.1 | [[AC E5.1 Trends, ranges and swing points\|Trends, ranges and swing points]] | General | 7 |
-| E5.2 | [[AC E5.2 Support, resistance and prior-day levels\|Support, resistance and prior-day levels]] | General | 6 |
+| E6.1 | [[AC E6.1 Trends, ranges and swing points\|Trends, ranges and swing points]] | General | 7 |
+| E6.2 | [[AC E6.2 Support, resistance and prior-day levels\|Support, resistance and prior-day levels]] | General | 6 |
 
 ### Portfolios · Relevant
 
@@ -138,7 +159,7 @@ Combining strategies and markets; correlation and diversification. Several modes
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E6.1 | [[AC E6.1 Combining strategies\|Combining strategies]] | This app | 8 |
+| E7.1 | [[AC E7.1 Combining strategies\|Combining strategies]] | This app | 8 |
 
 ### Options gamma levels · Relevant
 
@@ -146,7 +167,7 @@ What dealer hedging is, how the estimates are made and their limits. A popular i
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E7.1 | [[AC E7.1 Options gamma levels (estimates)\|Options gamma levels (estimates)]] | This app | 8 |
+| E8.1 | [[AC E8.1 Options gamma levels (estimates)\|Options gamma levels (estimates)]] | This app | 8 |
 
 ### Process and psychology · Useful
 
@@ -154,8 +175,8 @@ A research routine, a journal, and the mental side of trading. Good tools only h
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E8.1 | [[AC E8.1 From idea to evidence - a research routine\|From idea to evidence: a research routine]] | General | 7 |
-| E8.2 | [[AC E8.2 The mental side of trading\|The mental side of trading]] | General | 6 |
+| E9.1 | [[AC E9.1 From idea to evidence - a research routine\|From idea to evidence: a research routine]] | General | 7 |
+| E9.2 | [[AC E9.2 The mental side of trading\|The mental side of trading]] | General | 6 |
 
 ### Make the app yours · Nice to have
 
@@ -163,7 +184,7 @@ Layouts, colour themes and how the Academy itself works. Comfort matters when yo
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E9.1 | [[AC E9.1 Layouts, colours and the Academy itself\|Layouts, colours and the Academy itself]] | This app | 5 |
+| E10.1 | [[AC E10.1 Layouts, colours and the Academy itself\|Layouts, colours and the Academy itself]] | This app | 5 |
 
 ## For whoever edits the lessons
 

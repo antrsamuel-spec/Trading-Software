@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p5-5-statistics.lesson
 
 > **In plain words:** Sample size, noise, t-statistics and multiple testing: the few ideas that decide whether a result means anything.
 
-Up: [[Academy Index]] · Previous: [[AC 5.4 Skill, luck or fragile - the robustness lab|Skill, luck or fragile: the robustness lab]] · Next: [[AC E1.1 Building a strategy without code|Building a strategy without code]]
+Up: [[Academy Index]] · Previous: [[AC 5.4 Skill, luck or fragile - the robustness lab|Skill, luck or fragile: the robustness lab]] · Next: [[AC E1.1 Where an edge can come from|Where an edge can come from]]
 
 | | |
 |---|---|
@@ -112,4 +112,4 @@ All formulas rest on assumptions. The most convincing evidence is still simple: 
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 5.4 Skill, luck or fragile - the robustness lab|Skill, luck or fragile: the robustness lab]] · Next: [[AC E1.1 Building a strategy without code|Building a strategy without code]]
+Up: [[Academy Index]] · Previous: [[AC 5.4 Skill, luck or fragile - the robustness lab|Skill, luck or fragile: the robustness lab]] · Next: [[AC E1.1 Where an edge can come from|Where an edge can come from]]

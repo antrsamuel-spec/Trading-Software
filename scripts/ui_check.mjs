@@ -652,7 +652,7 @@ try {
   const edgeColours = () => js(`(() => {
     const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
     const ctx = c.getContext("2d"); let green = 0, red = 0;
-    for (let y = 0; y < c.height * 0.75; y += 2) for (let x = c.width - 12; x < c.width - 2; x += 2) {
+    for (let y = 0; y < c.height; y += 2) for (let x = c.width - 12; x < c.width - 2; x += 2) {
       const [r, g, b] = ctx.getImageData(x, y, 1, 1).data;
       if (g > r + 40 && g > b + 20) green++;
       if (r > g + 40 && r > b + 20) red++;
@@ -1101,6 +1101,34 @@ try {
   const cards = await js(`document.querySelectorAll(".ac-card").length`);
   check("Academy: cap tab sits right above the settings gear, 40+ lessons on the home page",
     (await js(`document.getElementById("tab-academy").nextElementSibling?.id`)) === "tab-appearance" && cards >= 40, `${cards} lessons`);
+  {
+    // Phase 18 (D-103): each guided stop that needs another chart type opens it and outlines a visible button.
+    const masteryIds = ["dom-buttons", "heatmap-buttons", "footprint-buttons", "tape-mastery", "positioning-mastery", "lab-mastery", "backtest-buttons", "proof-buttons"];
+    for (const id of masteryIds) {
+      await js(`window.__academy.open(${JSON.stringify(id)})`);
+      const stops = await js(`window.__academy.stops(${JSON.stringify(id)})`);
+      const missed = [];
+      for (let k = 0; k < stops.length; k++) {
+        if (stops[k].kind !== "tour") continue;
+        await js(`window.__academy.show(${JSON.stringify(id)}, ${k})`);
+        const ok = await until(`(() => { const e = document.querySelector(${JSON.stringify(stops[k].target)}), s = document.getElementById("spotlight"); return !!e && e.getBoundingClientRect().width > 0 && !!s; })()`, 25000);
+        if (!ok) missed.push(stops[k].target);
+      }
+      check(`Academy: every guided stop of "${id}" opens its chart and finds its control`, stops.length > 0 && missed.length === 0, `${stops.length} stops; missing: ${missed.join(" ") || "none"}`);
+      if (id === "dom-buttons") {
+        await until(`document.querySelectorAll("#screen-ladder .ladder-row").length > 8`, 60000);
+        await sleep(2500);
+        const off = await js(`(() => { const a = document.getElementById("spotlight").getBoundingClientRect(), b = document.getElementById("screen-ladder").getBoundingClientRect(); return Math.max(Math.abs(a.left + 6 - b.left), Math.abs(a.top + 6 - b.top)); })()`);
+        check("Academy: the outline sits on the ladder", off < 8, `${off} px off`);
+        await snap("34-mastery-dom");
+      }
+      await js(`document.getElementById("guide-close")?.click()`);
+    }
+    await click("tab-chart");
+    await setValue("chart-type", "candles");
+    await click("tab-academy");
+    await js(`document.getElementById("ac-home")?.click()`);
+  }
   check("Academy: five required phases first, then electives by relevance",
     (await js(`[...document.querySelectorAll(".ac-track")].slice(0, 5).every((t) => t.classList.contains("core"))`))
     && (await js(`document.querySelectorAll(".ac-track.elective").length`)) >= 8);

@@ -6,18 +6,18 @@ minutes: 8
 source: frontend/src/academy/lessons/e7-1-gamma.lesson
 ---
 
-# E7.1 Options gamma levels (estimates)
+# E8.1 Options gamma levels (estimates)
 
 > **In plain words:** What options gamma is, why dealer hedging might pin or push prices, how the app estimates the levels from Deribit, and what it has to assume.
 
-Up: [[Academy Index]] · Previous: [[AC E6.1 Combining strategies|Combining strategies]] · Next: [[AC E8.1 From idea to evidence - a research routine|From idea to evidence: a research routine]]
+Up: [[Academy Index]] · Previous: [[AC E7.1 Combining strategies|Combining strategies]] · Next: [[AC E9.1 From idea to evidence - a research routine|From idea to evidence: a research routine]]
 
 | | |
 |---|---|
 | Path | Options gamma levels · optional · relevant |
 | Kind | A tool of this app |
 | Time | about 8 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E7.1 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E8.1 · about the Chart tab |
 | Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -77,7 +77,7 @@ Nobody publishes who actually holds the options. The calculation **assumes** dea
 
 ## Step 5: Recording history
 
-Deribit's free data has no history of open interest, so the levels cannot be backtested honestly yet (lesson [[AC E1.3 Order-flow strategies and their limits|Order-flow strategies and their limits]]). While the app runs, it saves an options snapshot once an hour (about 44 KB each). The gamma panel shows how many hours have been recorded. After a few months, those snapshots will make it possible to test whether the levels ever mattered.
+Deribit's free data has no history of open interest, so the levels cannot be backtested honestly yet (lesson [[AC E2.3 Order-flow strategies and their limits|Order-flow strategies and their limits]]). While the app runs, it saves an options snapshot once an hour (about 44 KB each). The gamma panel shows how many hours have been recorded. After a few months, those snapshots will make it possible to test whether the levels ever mattered.
 
 ## Check yourself
 
@@ -110,4 +110,4 @@ Deribit's free data has no history of open interest, so the levels cannot be bac
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E6.1 Combining strategies|Combining strategies]] · Next: [[AC E8.1 From idea to evidence - a research routine|From idea to evidence: a research routine]]
+Up: [[Academy Index]] · Previous: [[AC E7.1 Combining strategies|Combining strategies]] · Next: [[AC E9.1 From idea to evidence - a research routine|From idea to evidence: a research routine]]

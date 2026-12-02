@@ -6,18 +6,18 @@ minutes: 7
 source: frontend/src/academy/lessons/e2-1-moving-averages.lesson
 ---
 
-# E2.1 Moving averages and crossovers
+# E3.1 Moving averages and crossovers
 
 > **In plain words:** Moving averages smooth the price to show its direction. Learn simple versus exponential averages, crossovers, and why they lag.
 
-Up: [[Academy Index]] · Previous: [[AC E1.3 Order-flow strategies and their limits|Order-flow strategies and their limits]] · Next: [[AC E2.2 RSI, MACD and momentum|RSI, MACD and momentum]]
+Up: [[Academy Index]] · Previous: [[AC E2.3 Order-flow strategies and their limits|Order-flow strategies and their limits]] · Next: [[AC E3.2 RSI, MACD and momentum|RSI, MACD and momentum]]
 
 | | |
 |---|---|
 | Path | Technical indicators · optional · essential for this app |
 | Kind | General trading knowledge |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.1 · about the Chart and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.1 · about the Chart and Builder tabs |
 | Demonstrations | 2 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -76,7 +76,7 @@ The app's first example strategy, **Moving-average crossover (example)**, is exa
 
 ## Step 4: Averages as filters
 
-A common, more modest use: a long average as a **filter**. "Only take long trades when the close is above the 200-bar average" keeps a strategy out of downtrends. In the builder that is one rule in the **When to trade** stage (lesson [[AC E1.1 Building a strategy without code|Building a strategy without code]]).
+A common, more modest use: a long average as a **filter**. "Only take long trades when the close is above the 200-bar average" keeps a strategy out of downtrends. In the builder that is one rule in the **When to trade** stage (lesson [[AC E2.1 Building a strategy without code|Building a strategy without code]]).
 
 Other useful builder indicators in this family:
 
@@ -117,4 +117,4 @@ Other useful builder indicators in this family:
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.3 Order-flow strategies and their limits|Order-flow strategies and their limits]] · Next: [[AC E2.2 RSI, MACD and momentum|RSI, MACD and momentum]]
+Up: [[Academy Index]] · Previous: [[AC E2.3 Order-flow strategies and their limits|Order-flow strategies and their limits]] · Next: [[AC E3.2 RSI, MACD and momentum|RSI, MACD and momentum]]

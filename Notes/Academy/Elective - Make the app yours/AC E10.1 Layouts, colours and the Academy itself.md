@@ -6,18 +6,18 @@ minutes: 5
 source: frontend/src/academy/lessons/e9-1-workspace.lesson
 ---
 
-# E9.1 Layouts, colours and the Academy itself
+# E10.1 Layouts, colours and the Academy itself
 
 > **In plain words:** Arrange the app the way you like it, change every colour, and get the most out of the Academy's demonstrations and tours.
 
-Up: [[Academy Index]] · Previous: [[AC E8.2 The mental side of trading|The mental side of trading]]
+Up: [[Academy Index]] · Previous: [[AC E9.2 The mental side of trading|The mental side of trading]]
 
 | | |
 |---|---|
 | Path | Make the app yours · optional · nice to have |
 | Kind | A tool of this app |
 | Time | about 5 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E9.1 · about the Appearance and Academy tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E10.1 · about the Appearance and Academy tabs |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -99,4 +99,4 @@ Six starting themes are included (Gold Dark, Obsidian Purple, Midnight Blue, Ter
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E8.2 The mental side of trading|The mental side of trading]]
+Up: [[Academy Index]] · Previous: [[AC E9.2 The mental side of trading|The mental side of trading]]

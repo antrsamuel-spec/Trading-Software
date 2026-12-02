@@ -6,18 +6,18 @@ minutes: 8
 source: frontend/src/academy/lessons/e6-1-portfolios.lesson
 ---
 
-# E6.1 Combining strategies
+# E7.1 Combining strategies
 
 > **In plain words:** Diversification and correlation, how the Portfolio tab combines strategies, the three weighting methods and their honest limits.
 
-Up: [[Academy Index]] · Previous: [[AC E5.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]] · Next: [[AC E7.1 Options gamma levels (estimates)|Options gamma levels (estimates)]]
+Up: [[Academy Index]] · Previous: [[AC E6.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]] · Next: [[AC E8.1 Options gamma levels (estimates)|Options gamma levels (estimates)]]
 
 | | |
 |---|---|
 | Path | Portfolios · optional · relevant |
 | Kind | A tool of this app |
 | Time | about 8 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E6.1 · about the Portfolio tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E7.1 · about the Portfolio tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -120,4 +120,4 @@ Two moderately good strategies with low correlation can produce a better combine
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E5.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]] · Next: [[AC E7.1 Options gamma levels (estimates)|Options gamma levels (estimates)]]
+Up: [[Academy Index]] · Previous: [[AC E6.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]] · Next: [[AC E8.1 Options gamma levels (estimates)|Options gamma levels (estimates)]]

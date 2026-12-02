@@ -1,0 +1,107 @@
+---
+id: tape-mastery
+track: e-mastery
+order: 9
+title: The trade list: speed, size and rhythm
+minutes: 9
+scope: app
+tools: chart
+summary: How to read the stream of trades without drowning in it, and what large trades do and do not tell you.
+---
+
+# Three things to listen for
+
+The trade list is also called the **tape**. Do not try to read each line. Listen for three things:
+
+1. **Speed**: trades per second.
+2. **Size**: how large single entries are.
+3. **Side**: more green or more red.
+
+:::tour chart #screen-flow view=livescreen
+The last minute in one line: dollars bought, dollars sold, trades per second.
+:::
+
+# Speed
+
+Find out what is **normal** first. Write down trades per second at the same time on five quiet days. "High" means clearly more than that.
+
+| Speed | Price | Reads as |
+|---|---|---|
+| High | Moving | Something is happening |
+| High | Not moving | Absorption, or a fight |
+| Low | Moving | Few orders in the way |
+| Low | Not moving | Nothing to do |
+
+Speed changes with the hour. Compare 15:00 with 15:00, not with 04:00.
+
+# Size
+
+:::tour chart #screen-tape view=livescreen
+Entries of $100,000 or more are highlighted.
+:::
+
+A large entry means one aggressive order took a lot **at one price**. It does not tell you:
+
+- whether it opens a position or **closes** one,
+- whether it is a bet or a **hedge** for something elsewhere,
+- whether the same person is doing the opposite on another exchange.
+
+Better than the size is the **reaction**. A $500,000 buy that does not lift the price met a seller at least as large.
+
+# One big order, many small entries
+
+Large traders usually split their orders. Signs of one program at work:
+
+- the same size again and again,
+- a steady beat, such as every 2 seconds,
+- always the same side.
+
+These are hints. Different people can create the same picture by chance.
+
+# Rhythm with two kinds of candles
+
+1. Choose **5 seconds**. You see when things happen.
+2. Choose **200 trades**. You see how much was needed.
+
+If ten 200-trade candles go sideways within one minute, a lot of effort had no result. On the 5-second candles the same minute looks boring.
+
+:::tour chart #screen-bars view=livescreen
+Switch between seconds and trades and compare the same few minutes.
+:::
+
+# Buying and selling are about haste
+
+Green does not mean "someone bought", because someone also sold. It means the **buyer** was in a hurry and paid the ask.
+
+A fund buying patiently with limit orders appears in **red**, because others sell to it. Strong red and a steady price can therefore be a patient buyer.
+
+:::deeper What "Last minute" adds up
+The line takes every trade of the last 60 seconds, adds the coins bought and sold, and turns them into dollars with the **latest** price. After a sudden move the dollars are slightly off, because the trades happened at other prices. Trades per second is the number of entries divided by 60, even if the screen has been open for less than a minute.
+:::
+
+# A 10-minute drill
+
+1. Open the live screen on Bitcoin with 5-second candles.
+2. For five minutes, say aloud which side is more aggressive, and then check the Last minute line.
+3. For five minutes, hide trades below $50,000. After each large trade, note whether the price moved in its direction in the next 30 seconds.
+4. Count. If the result is near half and half, you learned that large trades alone do not predict the next 30 seconds.
+
+# Quiz
+
+? Strong red on the tape, but the price holds steady. Which explanation fits?
+* A patient buyer is taking what aggressive sellers offer
+- Nobody is buying
+- The data is wrong
+> Every red trade has a buyer too. If the price holds, that buyer is absorbing.
+
+? A $500,000 trade appears in green. What do you know?
+- Someone is betting on a rise
+* Someone in a hurry bought that much at the ask. Their reason is unknown
+- The price will rise
+> It may close a short position or hedge something else.
+
+? Why compare speed only with the same hour on other days?
+- Fees change during the day
+* Normal activity differs a lot from hour to hour
+- The app resets every hour
+> A busy hour always looks fast next to a quiet one.

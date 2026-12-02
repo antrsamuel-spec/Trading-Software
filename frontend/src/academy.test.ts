@@ -89,6 +89,13 @@ describe("lesson format", () => {
     expect(chart).toMatchObject({ kind: "chart", symbol: "ES", interval: "5m", demo: "tick-ruler", days: 20, type: "candles", gamma: false });
     expect(l.quiz[0]).toEqual({ prompt: "Q", choices: ["a", "b"], answer: 1, explain: "because" });
   });
+  it("reads the chart type a tour stop needs, and rejects unknown ones (D-103)", () => {
+    const tour = (args: string) => parseLesson(minimal + `# One\n:::tour ${args}\nHere\n:::\n`).steps[0]!.blocks[0]!;
+    expect(tour("chart #screen-bars view=livescreen")).toMatchObject({ kind: "tour", target: "#screen-bars", view: "livescreen" });
+    expect(tour("backtest #bt-run")).toMatchObject({ view: null });
+    expect(() => tour("chart #x view=nothing")).toThrow(/unknown view/);
+    expect(() => tour("backtest #x view=candles")).toThrow(/unknown view/);
+  });
   it("rejects broken lessons with the file and line", () => {
     expect(() => parseLesson(minimal + "# One\n:::chart ES 5m\nx\n:::\n", "bad.lesson")).toThrow(LessonFormatError);
     expect(() => parseLesson(minimal + "# One\n:::deeper\nnever closed\n", "bad.lesson")).toThrow(/bad.lesson, line \d+/);

@@ -73,7 +73,7 @@ The robustness lab (lesson [[AC 5.4 Skill, luck or fragile - the robustness lab|
 > [!info] Drawdown details in this app
 > - The app measures drawdown on the equity marked at every bar, including open trades, not only at trade exits. A trade that went deep into loss before recovering still shows that dip.
 > - It is reported in dollars and in percent of the high-water mark, with the same sign convention (a negative number) in every tab.
-> - For portfolios, the drawdown is measured on the combined equity (lesson [[AC E6.1 Combining strategies|Combining strategies]]); it is usually smaller than the legs' drawdowns added up, because they rarely lose at the same time.
+> - For portfolios, the drawdown is measured on the combined equity (lesson [[AC E7.1 Combining strategies|Combining strategies]]); it is usually smaller than the legs' drawdowns added up, because they rarely lose at the same time.
 > - The **daily loss limit** in the risk step closes everything for the day after a set loss, which caps the worst single days. It cannot prevent a slow drawdown over weeks.
 
 ## Check yourself

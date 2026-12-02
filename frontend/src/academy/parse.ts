@@ -29,6 +29,8 @@
  *                               a "Show on the chart" stop; the inner text is the guide caption
  *   :::tour backtest #bt-step-risk
  *                               a "Show me in the app" stop: opens the tab, highlights the element
+ *   :::tour chart #screen-bars view=livescreen
+ *                               the same, after switching the first chart to that chart type
  *   :::                         closes any block
  *
  *   # Quiz                      the last section: questions for the end of the lesson
@@ -55,8 +57,14 @@ export interface TourStop {
   kind: "tour";
   tab: string;
   target: string;
+  /** Chart type the first chart is switched to (chart tab only). */
+  view: ChartView | null;
   text: string;
 }
+
+export const CHART_VIEWS = { candles: "Candles", "candles-book": "Candles + order book", footprint: "Footprint", livescreen: "Live screen (ladder + trades)",
+  liveheat: "Live heatmap (order book)" } as const;
+export type ChartView = keyof typeof CHART_VIEWS;
 
 export type Stop = ChartStop | TourStop;
 
@@ -157,10 +165,12 @@ function makeBlock(header: string, inner: string[], file: string, line: number):
       return { kind: "chart", symbol, interval, demo, type, gamma: o.gamma === "on", days, text };
     }
     case "tour": {
-      const [tab, target] = args;
+      const [tab, target, ...rest] = args;
       if (!tab || !target) fail(file, line, ":::tour needs a tab and a CSS selector");
       if (!text) fail(file, line, ":::tour needs a caption for the guide");
-      return { kind: "tour", tab, target, text };
+      const view = options(rest).view ?? null;
+      if (view !== null && (tab !== "chart" || !(view in CHART_VIEWS))) fail(file, line, `unknown view ${view}`);
+      return { kind: "tour", tab, target, view: view as ChartView | null, text };
     }
     default:
       return fail(file, line, `unknown block :::${name}`);

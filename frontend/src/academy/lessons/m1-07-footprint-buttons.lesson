@@ -1,0 +1,139 @@
+---
+id: footprint-buttons
+track: e-mastery
+order: 7
+title: The footprint: every button and number
+minutes: 13
+scope: app
+tools: chart
+summary: Each control of the footprint chart, what its choices change, and how every number is calculated.
+---
+
+# What a footprint is made of
+
+A footprint takes **every single trade** in a candle and sorts it by price and by who was in a hurry. Nothing is estimated from candles.
+
+:::tour chart #fp-mode view=footprint
+The guide has switched the first chart to footprint.
+:::
+
+# Control 1: Data
+
+| | Past day (exact, fast) | Live (approximate) |
+|---|---|---|
+| Source | Binance's full daily file | Binance's live list, which joins fills |
+| Exact? | Yes | Almost. A few trades can land in the neighbouring candle |
+| Newest data | Yesterday, once published | Now |
+| Looks like | Solid columns | Dashed outline, and the sign ≈ |
+| Use it for | Study, testing, measuring | Watching today |
+
+Never mix the two when you measure something. Strategy tests always use the exact files.
+
+# Controls for a past day
+
+:::tour chart #fp-date view=footprint
+Pick the day, in UTC. The file of a day appears the next morning (UTC).
+:::
+
+- **Day (UTC)**: a UTC day starts at midnight in London in winter.
+- **From hour** (0 to 23): where the window starts.
+- **Hours** (1 to 24): how long it is. More hours means more columns and smaller text.
+
+# Control for live
+
+**Last** goes from 5 minutes to 24 hours. The newest 30 minutes load at once. Older hours arrive in the background, and a message shows the progress. The picture refreshes by itself every 30 seconds.
+
+# Control 2: Row size
+
+:::tour chart #fp-row-size view=footprint
+The price range of one row. Type a number and press Load.
+:::
+
+This is the **most important setting**. It changes what you see without changing the trades.
+
+| | Smaller rows | Larger rows |
+|---|---|---|
+| Detail | More | Less |
+| Trades per row | Few, so numbers jump | Many, so numbers are calmer |
+| Imbalances found | More, often by chance | Fewer |
+| Busiest price (POC) | Jumps around | Steadier |
+
+What **never** changes: volume, delta, open, high, low and close.
+
+The standard is $10 for Bitcoin and $1 for Ether. A useful check: try half and double the size. If your pattern disappears, it depended on the setting.
+
+:::tour chart #fp-load view=footprint
+Changes take effect when you press Load. The first time, a past day downloads a file of about 15 to 30 MB for Bitcoin.
+:::
+
+# The timeframe
+
+Footprints work from 1 minute to 4 hours. Short candles show single fights. Long candles show where most business was done. The daily timeframe is not available.
+
+# What each cell shows
+
+`12 × 40` means: 12 sold at the bid by aggressive sellers, 40 bought at the ask by aggressive buyers.
+
+| Look | Rule |
+|---|---|
+| Green | More bought than sold |
+| Red | More sold than bought |
+| Grey | The two sides differ by less than 5 % of the row's volume |
+| Stronger colour | More volume, compared with the biggest row of **everything loaded** |
+| Outlined | Point of control: the row with the most volume |
+| Faded column | The candle is still forming |
+
+The numbers appear once a column is wide enough. Zoom in if you see only colours.
+
+# The readout
+
+:::tour chart #chart view=footprint
+Press Load if the chart is empty. Then hover over a candle: its numbers appear at the top left. Hover over a row to add its own numbers.
+:::
+
+| Sign | Meaning | Calculation |
+|---|---|---|
+| V | Volume in coins | all trades |
+| Δ | Delta | bought − sold |
+| Cum Δ | Running delta | sum since midnight UTC |
+| POC | Point of control | lower edge of the busiest row |
+
+Below the footprints, the bars show delta and the line shows the running delta.
+
+:::chart BTC 5m fp-anatomy type=footprint
+A real candle, explained number by number.
+:::
+
+:::deeper Who decides who was aggressive?
+The exchange marks each trade with the side that was **waiting**. If the buyer was waiting, the seller was in a hurry, so it counts as sold. There is no guessing.
+
+Every trade has a buyer and a seller for the same amount. "More bought than sold" always means more **aggressive** buying.
+
+If two rows have the same volume, the point of control is the one closer to the middle of the candle, and then the lower one. That makes results repeatable.
+:::
+
+# Quiz
+
+? You make the rows half as big and find three times as many imbalances. What is most likely?
+- You discovered hidden information
+* Small rows hold few trades, so one-sided rows appear by chance
+- The data changed
+> The trades are the same. Thin rows are one-sided more often.
+
+? Why is a row grey?
+- Nothing traded there
+* Buying and selling were almost equal there
+- The data is missing
+> Grey means the difference is under 5 % of the row's volume.
+
+? Which numbers change with the row size?
+- Volume and delta
+* The point of control and the imbalances
+- Open and close
+> Totals use all trades, so grouping does not matter. Anything that compares rows does.
+
+? What does a dashed outline tell you?
+* The data comes from the live list and is approximate
+- The candle has no volume
+- It is an unfinished candle
+> Unfinished candles are faded. A dashed outline marks approximate live data.

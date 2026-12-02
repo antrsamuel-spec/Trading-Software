@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { orderedTracks, relevanceLabel, TAB_LABELS, trackLabel, TRACKS, type Track } from "../frontend/src/academy/curriculum.ts";
 import { DEMO_INFO } from "../frontend/src/academy/demoInfo.ts";
 import { exportFigure, FIGURES } from "../frontend/src/academy/figures.ts";
-import { inline, lessonStops, parseLesson, type Block, type Lesson } from "../frontend/src/academy/parse.ts";
+import { CHART_VIEWS, inline, lessonStops, parseLesson, type Block, type Lesson } from "../frontend/src/academy/parse.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LESSON_DIR = join(ROOT, "frontend", "src", "academy", "lessons");
@@ -101,7 +101,7 @@ function block(b: Block, lesson: Lesson): string {
         `${b.gamma ? " → tick Gamma levels (estimate)" : ""}.`;
     }
     case "tour":
-      return `> [!example] In the app: ${TAB_LABELS[b.tab]} tab\n> The *Show me* button opens the ${TAB_LABELS[b.tab]} tab and outlines the part described here.\n>\n${quote(md(b.text))}`;
+      return `> [!example] In the app: ${TAB_LABELS[b.tab]} tab\n> The *Show me* button opens the ${TAB_LABELS[b.tab]} tab${b.view ? ` (Chart: ${CHART_VIEWS[b.view]})` : ""} and outlines the part described here.\n>\n${quote(md(b.text))}`;
   }
 }
 

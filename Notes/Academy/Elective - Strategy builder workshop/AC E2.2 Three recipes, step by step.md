@@ -6,18 +6,18 @@ minutes: 10
 source: frontend/src/academy/lessons/e1-2-builder-recipes.lesson
 ---
 
-# E1.2 Three recipes, step by step
+# E2.2 Three recipes, step by step
 
 > **In plain words:** Build three different strategy types in the builder: a trend pullback, an opening-range breakout and an order-flow momentum idea.
 
-Up: [[Academy Index]] · Previous: [[AC E1.1 Building a strategy without code|Building a strategy without code]] · Next: [[AC E1.3 Order-flow strategies and their limits|Order-flow strategies and their limits]]
+Up: [[Academy Index]] · Previous: [[AC E2.1 Building a strategy without code|Building a strategy without code]] · Next: [[AC E2.3 Order-flow strategies and their limits|Order-flow strategies and their limits]]
 
 | | |
 |---|---|
 | Path | Strategy builder workshop · optional · essential for this app |
 | Kind | A tool of this app |
 | Time | about 10 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.2 · about the Builder and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.2 · about the Builder and Backtest tabs |
 | Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -131,4 +131,4 @@ Most of the time the honest answer is "no edge after costs". That is a useful re
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.1 Building a strategy without code|Building a strategy without code]] · Next: [[AC E1.3 Order-flow strategies and their limits|Order-flow strategies and their limits]]
+Up: [[Academy Index]] · Previous: [[AC E2.1 Building a strategy without code|Building a strategy without code]] · Next: [[AC E2.3 Order-flow strategies and their limits|Order-flow strategies and their limits]]

@@ -6,18 +6,18 @@ minutes: 7
 source: frontend/src/academy/lessons/e2-2-momentum.lesson
 ---
 
-# E2.2 RSI, MACD and momentum
+# E3.2 RSI, MACD and momentum
 
 > **In plain words:** Momentum indicators measure how strongly the price has been moving. Learn RSI, MACD and stochastics, and what overbought really means.
 
-Up: [[Academy Index]] · Previous: [[AC E2.1 Moving averages and crossovers|Moving averages and crossovers]] · Next: [[AC E2.3 ATR and Bollinger Bands|ATR and Bollinger Bands]]
+Up: [[Academy Index]] · Previous: [[AC E3.1 Moving averages and crossovers|Moving averages and crossovers]] · Next: [[AC E3.3 ATR and Bollinger Bands|ATR and Bollinger Bands]]
 
 | | |
 |---|---|
 | Path | Technical indicators · optional · essential for this app |
 | Kind | General trading knowledge |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.2 · about the Chart, Builder and Research tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.2 · about the Chart, Builder and Research tabs |
 | Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -68,7 +68,7 @@ The **MACD** (moving average convergence divergence) is the difference between a
 - **Signal line** = a 9-bar EMA of the MACD line.
 - **Histogram** = MACD line − signal line: shows whether momentum is increasing or fading.
 
-A common rule is "MACD line crosses above the signal line". It is essentially a smoothed moving-average crossover (lesson [[AC E2.1 Moving averages and crossovers|Moving averages and crossovers]]), with the same strengths and the same whipsaws.
+A common rule is "MACD line crosses above the signal line". It is essentially a smoothed moving-average crossover (lesson [[AC E3.1 Moving averages and crossovers|Moving averages and crossovers]]), with the same strengths and the same whipsaws.
 
 > [!info] Other momentum indicators in the builder
 > | Indicator | In one line |
@@ -86,7 +86,7 @@ A common rule is "MACD line crosses above the signal line". It is essentially a 
 
 ## Step 4: Testing a momentum idea quickly
 
-Before building a strategy, ask the signal lab (lesson [[AC E3.1 Does this signal predict anything|Does this signal predict anything?]]): pick RSI (14) on BTC 1h over a year, and it shows what happened after low, middle and high RSI values, in-sample and out-of-sample, compared with costs. If high RSI was followed by higher returns, momentum continued; if by lower returns, it reverted.
+Before building a strategy, ask the signal lab (lesson [[AC E4.1 Does this signal predict anything|Does this signal predict anything?]]): pick RSI (14) on BTC 1h over a year, and it shows what happened after low, middle and high RSI values, in-sample and out-of-sample, compared with costs. If high RSI was followed by higher returns, momentum continued; if by lower returns, it reverted.
 
 ## Check yourself
 
@@ -119,4 +119,4 @@ Before building a strategy, ask the signal lab (lesson [[AC E3.1 Does this signa
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.1 Moving averages and crossovers|Moving averages and crossovers]] · Next: [[AC E2.3 ATR and Bollinger Bands|ATR and Bollinger Bands]]
+Up: [[Academy Index]] · Previous: [[AC E3.1 Moving averages and crossovers|Moving averages and crossovers]] · Next: [[AC E3.3 ATR and Bollinger Bands|ATR and Bollinger Bands]]

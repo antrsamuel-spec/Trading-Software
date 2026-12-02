@@ -6,18 +6,18 @@ minutes: 10
 source: frontend/src/academy/lessons/e3-1-signal-lab.lesson
 ---
 
-# E3.1 Does this signal predict anything?
+# E4.1 Does this signal predict anything?
 
 > **In plain words:** The Research tab tests one number at a time for predictive value, in-sample and on unseen data, and compares it with trading costs.
 
-Up: [[Academy Index]] · Previous: [[AC E2.4 VWAP, the average price paid|VWAP, the average price paid]] · Next: [[AC E4.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]]
+Up: [[Academy Index]] · Previous: [[AC E3.4 VWAP, the average price paid|VWAP, the average price paid]] · Next: [[AC E5.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]]
 
 | | |
 |---|---|
 | Path | Signal lab · optional · essential for this app |
 | Kind | A tool of this app |
 | Time | about 10 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E3.1 · about the Research tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E4.1 · about the Research tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -127,4 +127,4 @@ The lab counts the signals you have tried (in this browser) and raises the signi
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.4 VWAP, the average price paid|VWAP, the average price paid]] · Next: [[AC E4.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]]
+Up: [[Academy Index]] · Previous: [[AC E3.4 VWAP, the average price paid|VWAP, the average price paid]] · Next: [[AC E5.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]]
