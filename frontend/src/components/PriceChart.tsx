@@ -25,6 +25,7 @@ import { computeIndicator, DEF, DEFAULT_INDICATORS, indicatorTitle, overlayColou
   type IndicatorOutput } from "../chart/indicators";
 import { rollMarkers } from "../chart/markers";
 import { SessionShade } from "../chart/sessionShade";
+import { continuing, type CandleFeed } from "../live/candleFeed";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
 import { usePid } from "../ids";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
@@ -46,6 +47,8 @@ interface Props {
   annotationKey?: string | null;
   /** Liquidity heatmap behind the candles (D-096); empty when off. */
   heatmap?: { cells: HeatCell[]; sample: BookSample | null } | null;
+  /** The forming bar, trade by trade (D-099) */
+  live?: CandleFeed | null;
   /** Overlays and indicator panes (D-097). Volume is one of them. */
   indicators?: IndicatorConfig[];
   /** Stored pane heights as stretch factors: "price" and each pane indicator's id. */
@@ -93,7 +96,7 @@ export function sizesFromHeights(heights: readonly number[], ids: readonly strin
 }
 
 export function PriceChart({ payload, symbol, zone, keepView, levels, annotations = null, annotationKey = null, heatmap = null,
-  indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes }: Props) {
+  live = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes }: Props) {
   const pid = usePid();
   const lines = useRef<IPriceLine[]>([]);
   const container = useRef<HTMLDivElement>(null);
@@ -308,6 +311,66 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     }
   }, [outputs, payload, indicators, themeVersion, structure]);
 
+  // The forming bar (D-099): only the newest points are updated, so panning and hovering are not disturbed.
+  // Candles at most 10 times a second; indicators, which need the whole history, once a second.
+  const [liveBar, setLiveBar] = useState<Bar | null>(null);
+  /** The payload `liveBar` continues; a new selection must never show the previous market's live bar (F-018). */
+  const livePayload = useRef<BarsResponse | null>(null);
+  const [liveOutputs, setLiveOutputs] = useState<Map<string, IndicatorOutput> | null>(null);
+  useEffect(() => {
+    livePayload.current = payload;
+    setLiveBar(null);
+    setLiveOutputs(null);
+    const base = payload?.bars;
+    if (!live || !payload || !base?.length) return;
+    const last = base[base.length - 1]!;
+    let timer: number | null = null;
+    let lastIndicators = 0, candlesTo = last.time, indicatorsTo = last.time;
+    const run = () => {
+      timer = null;
+      const h = handles.current;
+      if (!h || !live.seeded) return;
+      const bars: Bar[] = continuing(live.bars, last.time, live.step).map((b) => ({
+        time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, session: last.session, provisional: false,
+        ...(last.trade_date ? { trade_date: new Date(b.time * 1000).toISOString().slice(0, 10) } : {}) }));
+      const newest = bars[bars.length - 1];
+      if (!newest) return;
+      const kept = bars[0]!.time === last.time ? base.length - 1 : base.length;
+      bars.forEach((b, i) => {
+        barsByTime.current.set(b.time, b);
+        indexByTime.current.set(b.time, kept + i);
+        // The bar that just finished is drawn once more with its final values.
+        if (b.time >= candlesTo) h.candles.update(candle(b));
+      });
+      candlesTo = newest.time;
+      setLiveBar(newest);
+      const now = Date.now();
+      if (now - lastIndicators < 1000) return;
+      lastIndicators = now;
+      const all = [...base.slice(0, kept), ...bars];
+      const outs = new Map<string, IndicatorOutput>();
+      for (const d of drawn.current) {
+        const c = indicators.find((x) => x.id === d.id);
+        if (!c) continue;
+        const out = computeIndicator(c, all, payload.interval, symbol?.always_open ?? true, digits);
+        outs.set(c.id, out);
+        for (let k = kept; k < all.length; k++) {
+          if (all[k]!.time < indicatorsTo) continue;
+          const time = all[k]!.time as UTCTimestamp;
+          out.lines.forEach((line, i) => { if (line.values[k] != null) (d.series[i] as ISeriesApi<"Line">).update({ time, value: line.values[k]! }); });
+          const v = out.histogram?.values[k];
+          if (v != null) (d.series[out.lines.length] as ISeriesApi<"Histogram">).update({ time, value: v, color: rgba(out.histogram!.up[k] ? palette.up : palette.down, 0.45) });
+        }
+      }
+      indicatorsTo = newest.time;
+      setLiveOutputs(outs);
+    };
+    const schedule = () => { if (timer === null) timer = window.setTimeout(run, 100); };
+    run();
+    const off = live.subscribe(schedule);
+    return () => { off(); if (timer !== null) window.clearTimeout(timer); };
+  }, [live, payload, indicators, structure, themeVersion, symbol?.always_open, digits]);
+
   // Theme changed (D-087): re-apply colours without moving the view.
   useEffect(() => {
     const h = handles.current;
@@ -359,12 +422,15 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   // Read the newest bar from the payload being rendered, never from a ref that an
   // effect updates later: otherwise the previous symbol's bar shows under the new
   // symbol's name until something else causes a re-render (F-018).
-  const newest = payload?.bars[payload.bars.length - 1] ?? null;
-  const bar = hovered && barsByTime.current.get(hovered.time) === hovered ? hovered : newest;
+  const loadedNewest = payload?.bars[payload.bars.length - 1] ?? null;
+  const newest = live && liveBar && loadedNewest && payload === livePayload.current ? liveBar : loadedNewest;
+  // A hovered live bar is replaced with every update: show its newest version.
+  const current = hovered ? barsByTime.current.get(hovered.time) : undefined;
+  const bar = hovered && current && (current === hovered || (live && liveBar && payload === livePayload.current)) ? current : newest;
   const direction = bar && bar.close >= bar.open ? "up" : "down";
   const barIndex = bar ? indexByTime.current.get(bar.time) ?? (payload ? payload.bars.length - 1 : -1) : -1;
   const valueText = (c: IndicatorConfig) => {
-    const out = outputs.get(c.id);
+    const out = (live && payload === livePayload.current && liveOutputs?.get(c.id)) || outputs.get(c.id);
     if (!out || barIndex < 0) return "";
     const parts = out.lines.map((l) => l.values[barIndex]).concat(out.histogram && c.kind !== "volume" ? [out.histogram.values[barIndex]] : []);
     if (c.kind === "volume") return (out.histogram?.values[barIndex] ?? 0).toLocaleString("en-US");
@@ -386,9 +452,10 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
             <b className={direction}>C {bar.close.toFixed(digits)}</b>
             <b className={direction}>V {bar.volume.toLocaleString("en-US")}</b>
             <b>{SESSION_NAMES[bar.session] ?? ""}</b>
+            {live && bar === liveBar && <b className="live-tag">LIVE: still forming</b>}
             {bar.provisional && <b>PROVISIONAL: still forming, built from completed 5m bars</b>}
             {overlays.map((c) => <b key={c.id} className="ind-value">{indicatorTitle(c)} {valueText(c)}</b>)}
-            {hoverCell && hovered === bar && (
+            {hoverCell && hovered?.time === bar.time && (
               <b id={pid("heat-readout")} className={hoverCell.side === "bid" ? "up" : "down"}>
                 Heatmap: {formatGex(hoverCell.usd)} resting {hoverCell.side === "bid" ? "bids" : "asks"}{" "}
                 {hoverCell.p0.toFixed(digits)}–{hoverCell.p1.toFixed(digits)} (average)

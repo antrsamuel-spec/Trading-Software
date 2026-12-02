@@ -66,6 +66,8 @@ Holidays and the daily break are handled the same way, using the trading calenda
 
 ## Step 3: Provisional bars
 
+This section describes the chart with **Live** switched off. With it on, the newest candle comes straight from Binance ([[AC 2.6 Live candles and the live screen|Live candles and the live screen]]).
+
 Long timeframes create a problem. At 10:50, the newest **finished** 1-hour bar is the 09:00 bar, which ended at 10:00. Showing only finished bars, the chart would look 50 minutes old even though fresher prices exist.
 
 So the app draws the hour still in progress as a **provisional** bar:

@@ -1,6 +1,7 @@
 // Multi-chart layouts for the Chart tab (Phase 14, D-097): presets, split sizes, saved workspace.
 import type { DataSelection } from "../api";
 import type { HeatmapMode } from "../components/HeatmapPanel";
+import { BAR_MODES } from "../live/tape";
 import { cleanParams, DEF, DEFAULT_INDICATORS, type IndicatorConfig } from "./indicators";
 
 /** A layout is a tree of splits; leaves are chart cells (0, 1, 2 ...). "row" = side by side, "col" = stacked. */
@@ -34,10 +35,36 @@ export interface CellSettings {
   paneSizes: Record<string, number>;
   /** Live order-book heatmap view (D-098) */
   live: LiveSettings;
+  /** The newest candle follows every trade (D-099) */
+  ticking: boolean;
+  /** Live screen: bars, ladder, trade list (D-099) */
+  screen: ScreenSettings;
 }
 
-/** Candles, footprint candles, or the live order-book heatmap (D-098). */
-export type ChartType = "candles" | "footprint" | "liveheat";
+export interface ScreenSettings {
+  /** Id from BAR_MODES */
+  bars: string;
+  /** Ladder row in ticks; 0 = automatic */
+  rowTicks: number;
+  /** Smallest trade listed, in dollars */
+  minUsd: number;
+}
+
+export const ROW_TICKS = [0, 1, 2, 5, 10, 20, 50, 100, 500] as const;
+export const MIN_USD = [0, 1000, 10000, 50000, 100000, 500000] as const;
+export const DEFAULT_SCREEN: ScreenSettings = { bars: "5s", rowTicks: 0, minUsd: 0 };
+
+export function cleanScreen(raw: unknown): ScreenSettings {
+  const r = (raw ?? {}) as Partial<ScreenSettings>;
+  return {
+    bars: BAR_MODES.some((m) => m.id === r.bars) ? r.bars! : DEFAULT_SCREEN.bars,
+    rowTicks: (ROW_TICKS as readonly number[]).includes(r.rowTicks as number) ? r.rowTicks! : 0,
+    minUsd: (MIN_USD as readonly number[]).includes(r.minUsd as number) ? r.minUsd! : 0,
+  };
+}
+
+/** Candles, footprint candles, the live order-book heatmap (D-098) or the live screen (D-099). */
+export type ChartType = "candles" | "footprint" | "liveheat" | "livescreen";
 
 export interface LiveSettings {
   /** Brightness of thin liquidity, 0.25 to 4 */
@@ -110,19 +137,21 @@ export function cleanCell(raw: unknown, fallback: CellSettings): CellSettings {
       source: typeof s.source === "string" ? s.source : fallback.selection.source,
       days: typeof s.days === "number" ? s.days : fallback.selection.days,
     },
-    chartType: r.chartType === "footprint" || r.chartType === "liveheat" ? r.chartType : "candles",
+    chartType: r.chartType === "footprint" || r.chartType === "liveheat" || r.chartType === "livescreen" ? r.chartType : "candles",
     gamma: r.gamma === true,
     heatmap: r.heatmap === "book" || r.heatmap === "bands" ? r.heatmap : "off",
     indicators,
     paneSizes: r.paneSizes && typeof r.paneSizes === "object" ? Object.fromEntries(Object.entries(r.paneSizes)
       .filter(([, v]) => typeof v === "number" && v > 0 && v < 100)) : {},
     live: cleanLive(r.live),
+    ticking: r.ticking !== false,
+    screen: cleanScreen(r.screen),
   };
 }
 
 export function defaultCell(selection: DataSelection): CellSettings {
   return { selection, chartType: "candles", gamma: false, heatmap: "off", indicators: DEFAULT_INDICATORS.map((i) => ({ ...i })), paneSizes: {},
-    live: { ...DEFAULT_LIVE } };
+    live: { ...DEFAULT_LIVE }, ticking: true, screen: { ...DEFAULT_SCREEN } };
 }
 
 /** A saved workspace, or the default one (a single chart). */

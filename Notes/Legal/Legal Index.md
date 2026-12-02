@@ -85,6 +85,7 @@ Up: [[Index]] · Decisions: [[D-091 Legal framework and public access|D-091]], [
 - [[LG-37 The browser engine - legal consequences]] (added 2026-11-30)
 - [[LG-38 The liquidity heatmap - legal check]] (added 2026-11-30)
 - [[LG-39 The live order-book heatmap - legal check]] (added 2026-11-30)
+- [[LG-40 Live charts and calendar - legal check]] (added 2026-12-02)
 
 ### Finish
 

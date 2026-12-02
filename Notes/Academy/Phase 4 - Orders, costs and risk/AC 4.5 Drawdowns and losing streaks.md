@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p4-5-drawdown.lesson
 
 > **In plain words:** Every strategy goes through stretches of losses. The drawdown measures how deep they get, and how much you must expect.
 
-Up: [[Academy Index]] · Previous: [[AC 4.4 Position sizing|Position sizing]] · Next: [[AC 5.1 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]
+Up: [[Academy Index]] · Previous: [[AC 4.4 Position sizing|Position sizing]] · Next: [[AC 4.6 The event calendar|The event calendar]]
 
 | | |
 |---|---|
@@ -107,4 +107,4 @@ The robustness lab (lesson [[AC 5.4 Skill, luck or fragile - the robustness lab|
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 4.4 Position sizing|Position sizing]] · Next: [[AC 5.1 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]
+Up: [[Academy Index]] · Previous: [[AC 4.4 Position sizing|Position sizing]] · Next: [[AC 4.6 The event calendar|The event calendar]]

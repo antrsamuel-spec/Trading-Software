@@ -1,0 +1,87 @@
+---
+id: live-charts
+track: p2
+order: 6
+title: Live candles and the live screen
+minutes: 9
+scope: app
+tools: chart
+summary: Watch the newest candle move with every trade, and read the order ladder and the trade list.
+---
+
+# Live candles
+
+With **Live** switched on, the newest candle moves with every trade on Binance. The badge shows **LIVE** and how long until the candle closes.
+
+:::tour chart #live-candles
+Switch live candles on or off here. The setting is remembered for each chart.
+:::
+
+If messages stop for more than 10 seconds, the badge turns red and says **NOT LIVE**. The app then reconnects and fills in any missing candles before it continues. It never draws over a gap.
+
+:::warn
+A live candle is unfinished. Its close, high, low and volume can still change, so an indicator signal on it can appear and vanish again. Backtests only use finished candles ([[backtest-basics]]).
+:::
+
+# The live screen
+
+Choose **Live screen (ladder + trades)** as the chart type.
+
+:::tour chart #chart-type
+The live screen is in this list, next to candles, footprint and the live heatmap.
+:::
+
+It has three parts:
+
+- **Chart**: candles of 1 to 30 seconds, or of 50, 200 or 1,000 trades. The bars below show bought minus sold.
+- **Ladder**: one row per price. The middle shows orders waiting to buy (bids) and sell (asks). The outer columns show how much already traded at that price during your visit.
+- **Trades**: every trade, newest first. Green was bought at the ask, red was sold at the bid. Trades of $100,000 or more are highlighted.
+
+In a narrow chart, the trade list is hidden to make room.
+
+:::deeper Seconds candles or trade-count candles?
+A seconds candle closes when its time is up, even if nothing traded. A trade-count candle closes after a fixed number of trades. In quiet times it takes long; in busy times many appear within seconds. That makes bursts of activity easy to see.
+
+Binance groups trades that fill at the same moment, price and side into one entry. The trade count here counts those entries.
+:::
+
+# Reading the ladder
+
+Waiting orders are promises, not trades. They can be cancelled at any moment. Ask two questions:
+
+1. When the price reaches a large order, does the **Bought** or **Sold** column grow? Then the order was really traded against.
+2. Or does the large number vanish first? Then it was cancelled.
+
+The live heatmap ([[heatmap]]) shows the same orders over time, and the footprint ([[footprint-reading]]) shows the trades inside each candle.
+
+:::warn
+Watching fast screens invites fast, unplanned trades. The live screen shows what is happening now. It does not say what happens next.
+:::
+
+# What it cannot do
+
+- It cannot send orders. You trade elsewhere.
+- It shows crypto only. Live prices of CME futures (such as ES and NQ) need a paid licence.
+- It shows Binance's futures market only; other exchanges are not included.
+- Hidden parts of orders are not visible.
+- Seconds and trade-count candles start with the last 1,000 trades and grow while the screen is open. They are not stored.
+
+# Quiz
+
+? An indicator gives a signal on the live candle, and a minute later it is gone. Why?
+- The app made a mistake
+* The candle was not finished, so its values could still change
+- The connection was lost
+> Values of an unfinished candle change with every trade. A signal only counts once the candle has closed.
+
+? A large bid disappears from the ladder, and the Sold column at that price did not grow. What happened?
+* The order was most likely cancelled
+- The order was filled by sellers
+- The price went up
+> If sellers had traded against it, the Sold column would have grown.
+
+? The badge says NOT LIVE. What does that mean?
+- The market is closed
+* No messages arrive from Binance, so the newest candle is not current
+- Backtests stopped working
+> The app reconnects by itself and fills the missing candles before it shows LIVE again.

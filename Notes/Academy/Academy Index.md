@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**44 lessons**, about 5.1 hours in all. Open it in the app with the cap icon above the settings gear.
+**46 lessons**, about 5.4 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -42,6 +42,7 @@ Freshness, provisional bars, contract rolls and data checks. The chart tells you
 | 2.3 | [[AC 2.3 Perpetuals versus expiring futures\|Perpetuals versus expiring futures]] | General | 6 |
 | 2.4 | [[AC 2.4 Where the data comes from and how it is checked\|Where the data comes from and how it is checked]] | This app | 6 |
 | 2.5 | [[AC 2.5 Several charts, indicators and resizing\|Several charts, indicators and resizing]] | This app | 5 |
+| 2.6 | [[AC 2.6 Live candles and the live screen\|Live candles and the live screen]] | This app | 9 |
 
 ### Phase 3 · Order flow
 
@@ -68,6 +69,7 @@ How orders fill, what trading costs, stops, targets, sizing and drawdowns. Costs
 | 4.3 | [[AC 4.3 Stops, targets and R\|Stops, targets and R]] | General | 7 |
 | 4.4 | [[AC 4.4 Position sizing\|Position sizing]] | General | 6 |
 | 4.5 | [[AC 4.5 Drawdowns and losing streaks\|Drawdowns and losing streaks]] | General | 6 |
+| 4.6 | [[AC 4.6 The event calendar\|The event calendar]] | This app | 7 |
 
 ### Phase 5 · Testing ideas honestly
 

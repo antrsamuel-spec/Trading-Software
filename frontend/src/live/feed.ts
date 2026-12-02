@@ -12,11 +12,16 @@
  */
 import { HeatStore, niceRow } from "./heatStore";
 import { LocalBook, type DepthEvent, type DepthSnapshot } from "./orderBook";
+import type { Trade } from "./tape";
 
 export const STREAM_HOST = "wss://fstream.binance.com";
 export const DEPTH_URL = (s: string) => `${STREAM_HOST}/public/stream?streams=${s.toLowerCase()}@depth@100ms`;
 export const TRADES_URL = (s: string) => `${STREAM_HOST}/market/stream?streams=${s.toLowerCase()}@aggTrade`;
 export const SNAPSHOT_URL = (s: string) => `https://fapi.binance.com/fapi/v1/depth?symbol=${s.toUpperCase()}&limit=1000`;
+
+export const RECENT_TRADES_URL = (s: string) => `https://fapi.binance.com/fapi/v1/aggTrades?symbol=${s.toUpperCase()}&limit=1000`;
+/** Trades kept in memory per market for the live screen (D-099). */
+const MAX_TRADES = 50_000;
 
 /** Keep the connections this long after the last chart stops showing the market. */
 export const GRACE_MS = 120_000;
@@ -56,6 +61,15 @@ export class LiveFeed {
   coverLo = NaN;
   coverHi = NaN;
   status: FeedStatus = { state: "stopped", message: null, lastMessage: 0, clockOffset: 0, snapshots: 0, gaps: 0 };
+  /** Trades received, oldest first, and the volume traded at each price (D-099). */
+  readonly trades: Trade[] = [];
+  readonly traded = new Map<number, { buy: number; sell: number }>();
+  /** Counts trades ever added (`trades` drops its oldest entries). */
+  tradeCount = 0;
+  /** Raised when trades were put in between: whatever is drawn from `trades` has to be rebuilt. */
+  tradesVersion = 0;
+  private lastTradeId = 0;
+  private seededTrades = false;
   private listeners = new Set<() => void>();
   private sockets: WebSocket[] = [];
   private refs = 0;
@@ -149,6 +163,48 @@ export class LiveFeed {
     const t = (msg.data ?? msg) as TradeEvent;
     this.seen(t.E);
     this.store?.addTrade(Number(t.p), Number(t.q), t.m, t.T);
+    if (!(t.a > this.lastTradeId)) return;
+    // Aggregated trade ids are consecutive: a jump means trades were missed while the connection was down.
+    if (this.seededTrades && this.lastTradeId && t.a > this.lastTradeId + 1) void this.fillTrades(this.lastTradeId);
+    this.lastTradeId = t.a;
+    const trade = toTrade(t);
+    this.trades.push(trade);
+    this.tradeCount += 1;
+    this.countVolume(trade);
+    if (this.trades.length > MAX_TRADES) this.trades.splice(0, MAX_TRADES / 10);
+  }
+
+  /** Load the newest 1,000 trades once, so the live screen does not start empty. */
+  async seedTrades(): Promise<void> {
+    if (this.seededTrades) return;
+    this.seededTrades = true;
+    if (!(await this.fillTrades(0))) this.seededTrades = false;   // asked again the next time the screen opens
+  }
+
+  private async fillTrades(after: number): Promise<boolean> {
+    try {
+      const res = await this.deps.fetch(RECENT_TRADES_URL(this.symbol));
+      if (!res.ok) return false;
+      const have = new Set(this.trades.map((t) => t.id));
+      const missing = ((await res.json()) as TradeEvent[]).map(toTrade).filter((t) => t.id > after && !have.has(t.id));
+      if (!missing.length) return true;
+      for (const t of missing) this.countVolume(t);
+      this.trades.push(...missing);
+      this.trades.sort((a, b) => a.id - b.id);
+      this.lastTradeId = this.trades[this.trades.length - 1]!.id;
+      this.tradeCount += missing.length;
+      this.tradesVersion += 1;
+      this.emit();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private countVolume(t: Trade): void {
+    const v = this.traded.get(t.p) ?? { buy: 0, sell: 0 };
+    if (t.sell) v.sell += t.q; else v.buy += t.q;
+    this.traded.set(t.p, v);
   }
 
   private seen(exchangeTime: number): void {
@@ -268,7 +324,9 @@ export class LiveFeed {
   }
 }
 
-interface TradeEvent { E: number; T: number; p: string; q: string; m: boolean }
+interface TradeEvent { a: number; E: number; T: number; p: string; q: string; m: boolean }
+
+const toTrade = (t: TradeEvent): Trade => ({ id: t.a, t: t.T, p: Number(t.p), q: Number(t.q), sell: t.m });
 
 const feeds = new Map<string, LiveFeed>();
 

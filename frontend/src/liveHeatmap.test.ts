@@ -142,7 +142,7 @@ describe("live feed", () => {
     now += 2000;
     feed.onDepth(JSON.stringify({ data: ev(56, 60, 55, [], [], now) }));
     now += 2000;
-    feed.onTrade(JSON.stringify({ data: { E: now, T: now - 100, p: "100", q: "0.5", m: false } }));
+    feed.onTrade(JSON.stringify({ data: { a: 1, E: now, T: now - 100, p: "100", q: "0.5", m: false } }));
     feed.onDepth(JSON.stringify({ data: ev(61, 65, 60, [], [], now) }));
     expect(feed.store!.columns.length).toBeGreaterThan(0);
     feed.stop();
