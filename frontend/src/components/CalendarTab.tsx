@@ -141,7 +141,7 @@ export function CalendarTab({ zone, active }: { zone: Zone; active: boolean }) {
       <p className="muted" id="cal-notes">
         Official dates from the US Federal Reserve, Bureau of Labor Statistics and Bureau of Economic Analysis, checked on {new Date(SCHEDULE_CHECKED).toISOString().slice(0, 10)}; they can be moved.
         Live data from Binance (prices, funding, markets) and Deribit (options). "1.3×" next to a coin is an ESTIMATE: over the last three weeks it moved 1.3 % on average when
-        Bitcoin moved 1 %, so it tends to react more strongly. Past behaviour can change. News headlines and published results (the "actual" numbers) are not included, because no free source allows it.
+        Bitcoin moved 1 %, so it tends to react more strongly. Past behaviour can change. Published results (the "actual" numbers) are not included, because no free source we found allows it.
         Importance is this app's own rough judgement. None of this is trading advice.
       </p>
     </div>

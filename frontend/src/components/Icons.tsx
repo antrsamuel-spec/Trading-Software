@@ -12,7 +12,7 @@ function Svg({ children }: { children: ReactNode }) {
 
 export const ICONS: Record<string, ReactNode> = {
   chart: <Svg><path d="M7 4v16M17 4v16" /><rect x="5" y="8" width="4" height="7" rx="0.5" /><rect x="15" y="6" width="4" height="9" rx="0.5" /></Svg>,
-  calendar: <Svg><rect x="4" y="5.5" width="16" height="14.5" rx="1.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /><path d="M12 12.5v3l2 1" /></Svg>,
+  news: <Svg><rect x="4" y="5.5" width="16" height="14.5" rx="1.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /><path d="M12 12.5v3l2 1" /></Svg>,
   research: <Svg><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" /><path d="M8.5 12.5l1.8-2 1.6 1.4 2-2.4" /></Svg>,
   builder: <Svg><rect x="4" y="4" width="7" height="7" rx="1" /><rect x="13" y="4" width="7" height="7" rx="1" /><rect x="4" y="13" width="7" height="7" rx="1" /><path d="M16.5 14v6M13.5 17h6" /></Svg>,
   backtest: <Svg><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /><path d="M12 8v4l3 2" /></Svg>,

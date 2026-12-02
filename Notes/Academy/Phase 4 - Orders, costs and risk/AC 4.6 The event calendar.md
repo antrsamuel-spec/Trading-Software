@@ -10,14 +10,14 @@ source: frontend/src/academy/lessons/p4-6-calendar.lesson
 
 > **In plain words:** Know when big dates are coming, which coins they tend to move, and why the minutes around them are different.
 
-Up: [[Academy Index]] · Previous: [[AC 4.5 Drawdowns and losing streaks|Drawdowns and losing streaks]] · Next: [[AC 5.1 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]
+Up: [[Academy Index]] · Previous: [[AC 4.5 Drawdowns and losing streaks|Drawdowns and losing streaks]] · Next: [[AC 4.7 News and sudden moves|News and sudden moves]]
 
 | | |
 |---|---|
 | Path | Phase 4 · Orders, costs and risk · required, in order |
 | Kind | A tool of this app |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 4.6 · about the Calendar tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 4.6 · about the News tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -42,13 +42,13 @@ Three things change around such a moment:
 
 ## Step 2: Reading the calendar
 
-> [!example] In the app: Calendar tab
-> The *Show me* button opens the Calendar tab and outlines the part described here.
+> [!example] In the app: News tab
+> The *Show me* button opens the News tab and outlines the part described here.
 >
-> The next big date, counting down every second.
+> The calendar is on the News tab. Here is the next big date, counting down every second.
 
-> [!example] In the app: Calendar tab
-> The *Show me* button opens the Calendar tab and outlines the part described here.
+> [!example] In the app: News tab
+> The *Show me* button opens the News tab and outlines the part described here.
 >
 > Choose how important an event must be to be listed.
 
@@ -77,7 +77,7 @@ After an event, **How did prices react?** shows each coin's change after 5 minut
 
 - **Official dates** come from the US Federal Reserve, the Bureau of Labor Statistics and the Bureau of Economic Analysis. They are stored in the app with the day they were checked. After 45 days the app asks you to check the official pages.
 - **Live data** comes from Binance and Deribit: prices every second, funding every minute, options every five minutes, markets every hour.
-- **Not included**: news headlines and the published numbers themselves. No free source we found lets a website show them.
+- **Not included**: the published numbers themselves. Headlines are next to the calendar ([[AC 4.7 News and sudden moves|News and sudden moves]]).
 
 ## Check yourself
 
@@ -110,4 +110,4 @@ After an event, **How did prices react?** shows each coin's change after 5 minut
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 4.5 Drawdowns and losing streaks|Drawdowns and losing streaks]] · Next: [[AC 5.1 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]
+Up: [[Academy Index]] · Previous: [[AC 4.5 Drawdowns and losing streaks|Drawdowns and losing streaks]] · Next: [[AC 4.7 News and sudden moves|News and sudden moves]]

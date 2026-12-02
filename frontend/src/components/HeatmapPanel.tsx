@@ -9,12 +9,6 @@ import { usePid } from "../ids";
 
 export type HeatmapMode = "off" | HeatmapSource;
 
-export const HEATMAP_MODES: { value: HeatmapMode; label: string; title: string }[] = [
-  { value: "off", label: "Off", title: "No heatmap" },
-  { value: "book", label: "Order book (live)", title: "Binance's order book, sampled every 10 seconds while this chart is open" },
-  { value: "bands", label: "Depth bands (history)", title: "Binance's daily depth archive: coarse bands within 0.2–5 % of the price" },
-];
-
 const SAMPLE_MS = 10_000;        // one order-book snapshot every 10 s (weight 20 of Binance's 2,400 a minute)
 const BOOK_REFRESH_MS = 30_000;  // re-read the recorded cells
 const BANDS_REFRESH_MS = 300_000;

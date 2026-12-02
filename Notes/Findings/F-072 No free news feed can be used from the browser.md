@@ -20,3 +20,5 @@ Index: [[Findings]] · Found 2026-12-02 · Used by: [[D-100 Event calendar|D-100
 | A commercial calendar service | paid plan needed for a public site |
 
 **Consequence:** official dates are stored in the program; headlines and published results are left out.
+
+**Corrected the same day:** newsrooms' posts on Bluesky can be used ([[F-073 Newsroom posts are live and free but later than the price|F-073]]). Published results are still missing.

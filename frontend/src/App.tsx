@@ -17,8 +17,9 @@ import { FirstVisitNotice, LegalFooter } from "./legal/Notices";
 import { ApiError, api, type AccessInfo, type LegalInfo, type Meta, type StrategiesResponse } from "./api";
 import { BacktestTab } from "./components/BacktestTab";
 import { BuilderTab } from "./components/BuilderTab";
-import { CalendarTab, NextEvent } from "./components/CalendarTab";
+import { NextEvent } from "./components/CalendarTab";
 import { ChartTab } from "./components/ChartTab";
+import { loadNewsSettings, NewsAlerts, NewsTab, saveNewsSettings, type NewsSettings } from "./components/NewsTab";
 import { OptimizeTab } from "./components/OptimizeTab";
 import { PortfolioTab } from "./components/PortfolioTab";
 import { ResearchTab } from "./components/ResearchTab";
@@ -29,11 +30,11 @@ import { ZONES, type Zone } from "./format";
 import type { RobustnessSeed, Setup } from "./setup";
 import { applyAppearance, loadAppearance, ThemeVersionContext, themeVersion, type Appearance } from "./theme";
 
-type Tab = "chart" | "calendar" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "legal" | "academy" | "appearance";
+type Tab = "chart" | "news" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "legal" | "academy" | "appearance";
 
 const TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "chart", label: "Chart", hint: "Candles, footprints and gamma levels" },
-  { id: "calendar", label: "Calendar", hint: "Big dates, countdowns and the coins they affect" },
+  { id: "news", label: "News", hint: "Latest headlines and the event calendar" },
   { id: "research", label: "Research", hint: "Does a signal predict anything?" },
   { id: "builder", label: "Builder", hint: "Build your own strategy" },
   { id: "backtest", label: "Backtest", hint: "Test a strategy on past data" },
@@ -91,6 +92,8 @@ export function App() {
     },
     startGuide: showStop,
   }), [showStop]);
+  const [news, setNews] = useState<NewsSettings>(loadNewsSettings);
+  const changeNews = (s: NewsSettings) => { saveNewsSettings(s); setNews(s); };
   // Legal (D-091): how the server sees this browser, the operator details, and which text is open.
   const [legalInfo, setLegalInfo] = useState<{ access: AccessInfo | null; legal: LegalInfo | null }>({ access: null, legal: null });
   const [legalDoc, setLegalDoc] = useState("overview");
@@ -98,7 +101,7 @@ export function App() {
   // The engine starts with the page (D-092); legal texts need no market data.
   const engine = useEngineStatus();
   useEffect(() => { startEngine(); void engineReady().then(refreshLegal).catch(() => {}); }, [refreshLegal]);
-  // Market data only after the visitor confirmed the notice, which says their browser contacts Binance and Deribit (D-094).
+  // Market data only after the visitor confirmed the notice, which says their browser contacts Binance, Deribit and Bluesky (D-094).
   const [consented, setConsented] = useState(false);
   const legalState: LegalState = useMemo(() => ({
     ...legalInfo,
@@ -166,7 +169,7 @@ export function App() {
           <span className="page-hint">{current.hint}</span>
         </div>
         {appearance.layout === "tabs" && nav}
-        {consented && <NextEvent onOpen={() => setTab("calendar")} />}
+        {consented && <NextEvent onOpen={() => setTab("news")} />}
         <label className="zone">
           Time zone
           <select id="timezone" value={zone} onChange={(e) => setZone(e.target.value as Zone)}>
@@ -233,9 +236,9 @@ export function App() {
         </>
       )}
 
-      <section className="tab-panel scroll" hidden={tab !== "calendar"}>
-        {consented ? <CalendarTab zone={zone} active={tab === "calendar"} />
-          : tab === "calendar" && <div className="panel"><p className="muted">The calendar loads live data after you confirm the notice.</p></div>}
+      <section className="tab-panel scroll" hidden={tab !== "news"}>
+        {consented ? <NewsTab zone={zone} active={tab === "news"} settings={news} onSettings={changeNews} />
+          : tab === "news" && <div className="panel"><p className="muted">News and calendar load after you confirm the notice.</p></div>}
       </section>
       <section className="tab-panel scroll" id="legal-panel" hidden={tab !== "legal"}>
         <LegalTab doc={legalDoc} onDoc={setLegalDoc} />
@@ -253,6 +256,7 @@ export function App() {
       <section className="tab-panel scroll" hidden={tab !== "appearance"}>
         <AppearanceTab appearance={appearance} onChange={changeAppearance} />
       </section>
+      {consented && <NewsAlerts settings={news} zone={zone} onOpen={() => setTab("news")} />}
       <LegalFooter />
       <FirstVisitNotice onAccepted={() => setConsented(true)} />
       </div>

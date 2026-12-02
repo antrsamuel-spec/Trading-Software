@@ -51,7 +51,7 @@ Choose **Live screen (ladder + trades)** as the chart type.
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
-> The live screen is in this list, next to candles, footprint and the live heatmap.
+> The live screen is in this list, next to candles, candles with the order book, footprint and the live heatmap.
 
 It has three parts:
 
