@@ -17,6 +17,7 @@ import { FirstVisitNotice, LegalFooter } from "./legal/Notices";
 import { ApiError, api, type AccessInfo, type LegalInfo, type Meta, type StrategiesResponse } from "./api";
 import { BacktestTab } from "./components/BacktestTab";
 import { BuilderTab } from "./components/BuilderTab";
+import { CalendarTab, NextEvent } from "./components/CalendarTab";
 import { ChartTab } from "./components/ChartTab";
 import { OptimizeTab } from "./components/OptimizeTab";
 import { PortfolioTab } from "./components/PortfolioTab";
@@ -28,10 +29,11 @@ import { ZONES, type Zone } from "./format";
 import type { RobustnessSeed, Setup } from "./setup";
 import { applyAppearance, loadAppearance, ThemeVersionContext, themeVersion, type Appearance } from "./theme";
 
-type Tab = "chart" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "legal" | "academy" | "appearance";
+type Tab = "chart" | "calendar" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "legal" | "academy" | "appearance";
 
 const TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "chart", label: "Chart", hint: "Candles, footprints and gamma levels" },
+  { id: "calendar", label: "Calendar", hint: "Big dates, countdowns and the coins they affect" },
   { id: "research", label: "Research", hint: "Does a signal predict anything?" },
   { id: "builder", label: "Builder", hint: "Build your own strategy" },
   { id: "backtest", label: "Backtest", hint: "Test a strategy on past data" },
@@ -164,6 +166,7 @@ export function App() {
           <span className="page-hint">{current.hint}</span>
         </div>
         {appearance.layout === "tabs" && nav}
+        {consented && <NextEvent onOpen={() => setTab("calendar")} />}
         <label className="zone">
           Time zone
           <select id="timezone" value={zone} onChange={(e) => setZone(e.target.value as Zone)}>
@@ -230,6 +233,10 @@ export function App() {
         </>
       )}
 
+      <section className="tab-panel scroll" hidden={tab !== "calendar"}>
+        {consented ? <CalendarTab zone={zone} active={tab === "calendar"} />
+          : tab === "calendar" && <div className="panel"><p className="muted">The calendar loads live data after you confirm the notice.</p></div>}
+      </section>
       <section className="tab-panel scroll" id="legal-panel" hidden={tab !== "legal"}>
         <LegalTab doc={legalDoc} onDoc={setLegalDoc} />
       </section>

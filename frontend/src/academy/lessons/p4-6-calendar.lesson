@@ -1,0 +1,78 @@
+---
+id: calendar
+track: p4
+order: 6
+title: The event calendar
+minutes: 7
+scope: app
+tools: calendar
+summary: Know when big dates are coming, which coins they tend to move, and why the minutes around them are different.
+---
+
+# Why dates matter
+
+Some moments are known in advance: an interest rate decision, an inflation number, a large options expiry. Around them prices can jump within seconds.
+
+Three things change around such a moment:
+
+- **Jumps**: the price can skip over your stop, so you lose more than planned ([[stops-targets]]).
+- **Costs**: the gap between buyers and sellers widens, so market orders get worse prices ([[costs]]).
+- **Orders vanish**: many traders pull their orders just before. The ladder and the heatmap get thin.
+
+# Reading the calendar
+
+:::tour calendar #cal-next
+The next big date, counting down every second.
+:::
+
+:::tour calendar #cal-importance
+Choose how important an event must be to be listed.
+:::
+
+| Kind | What happens |
+|---|---|
+| Central bank | The US central bank (the Fed) decides on interest rates |
+| Inflation, jobs, growth | Official US numbers are published |
+| Options and futures expiry | Contracts end |
+| New or closing markets | Binance starts or ends trading a coin |
+| Funding | Buyers and sellers of perpetual futures pay each other |
+
+The importance label is a rough judgement by this app, not a measurement.
+
+# Which coins does it affect?
+
+Events about one coin name that coin. Economic news touches the whole market, so the calendar lists eight large coins with a number such as **1.4×**.
+
+That number is measured: over the last three weeks, the coin moved 1.4 % on average when Bitcoin moved 1 %. A higher number means the coin tends to swing more. It is an estimate from the past and can change.
+
+After an event, **How did prices react?** shows each coin's change after 5 minutes and after one hour.
+
+:::warn
+The calendar says when, not which way. Nobody knows the result beforehand, and even a known result can move prices in either direction.
+:::
+
+# Where the dates come from
+
+- **Official dates** come from the US Federal Reserve, the Bureau of Labor Statistics and the Bureau of Economic Analysis. They are stored in the app with the day they were checked. After 45 days the app asks you to check the official pages.
+- **Live data** comes from Binance and Deribit: prices every second, funding every minute, options every five minutes, markets every hour.
+- **Not included**: news headlines and the published numbers themselves. No free source we found lets a website show them.
+
+# Quiz
+
+? Why can a stop lose more than planned during a big announcement?
+- Stops are switched off
+* The price can jump past the stop, and it fills at the next available price
+- Fees double
+> A stop becomes a market order. If nobody trades at your price, it fills further away.
+
+? ETH shows 1.4×. What does that mean?
+- ETH will rise 1.4 % after the event
+* Over the last three weeks ETH moved about 1.4 % on average when Bitcoin moved 1 %
+- ETH costs 1.4 times as much as Bitcoin
+> It describes how strongly ETH swung together with Bitcoin in the past. It says nothing about direction.
+
+? What does the calendar tell you about an event?
+* When it happens and which coins tend to react
+- Which way prices will go
+- The published result
+> Direction is never known in advance, and published results are not included.

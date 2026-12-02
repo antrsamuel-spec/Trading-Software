@@ -96,6 +96,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/chart/indicators.ts`, `src/components/IndicatorMenu.tsx` | Chart indicators (overlays and resizable panes) and their menu (D-097) |
 | `src/live/orderBook.ts`, `src/live/heatStore.ts`, `src/live/feed.ts` | Live order book from Binance's stream, half-second recording, shared connection per market (D-098) |
 | `src/chart/liveHeatmap.ts`, `src/components/LiveHeatmapPanel.tsx` | Drawing and controls of the live order-book heatmap (D-098) |
+| `src/live/candleFeed.ts`, `src/live/tape.ts`, `src/components/LiveBadge.tsx`, `src/components/LiveScreenPanel.tsx` | Live candles and live screen (D-099) |
+| `src/calendar/events.ts`, `src/calendar/live.ts`, `src/components/CalendarTab.tsx` | Event calendar (D-100) |
 | `src/components/BuilderTab.tsx`, `ComboBox.tsx` | Strategy builder and its searchable indicator boxes |
 | `src/components/BacktestTab.tsx`, `OptimizeTab.tsx`, `StabilityHeatmap.tsx` | Backtest; optimizer and stability map |
 | `src/components/ResearchTab.tsx`, `MiniCharts.tsx` | Signal lab and its charts |

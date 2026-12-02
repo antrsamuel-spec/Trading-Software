@@ -6,7 +6,7 @@ USDT; one unit of volume is one coin.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
@@ -28,6 +28,7 @@ class BinanceBarAdapter(BarAdapter):
     name = "binance"
     provides_continuous = True  # perpetuals never roll
     symbol_attribute = "binance_symbol"
+    provisional_grace = timedelta(seconds=10)  # REST candles settle about 3 s after the close (F-071)
     INTERVALS = {"1m", "5m", "15m", "1h"}
 
     def __init__(self, getter: JsonGetter = get_json):

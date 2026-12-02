@@ -15,7 +15,9 @@ import { GammaPanel, gammaLines } from "./GammaPanel";
 import { HEATMAP_MODES, HeatmapStatus, useHeatmap, type HeatmapMode } from "./HeatmapPanel";
 import { FreshnessBadge } from "./FreshnessBadge";
 import { IndicatorMenu } from "./IndicatorMenu";
+import { LiveBadge, useCandleFeed } from "./LiveBadge";
 import { LiveHeatmapPanel } from "./LiveHeatmapPanel";
+import { LiveScreenPanel } from "./LiveScreenPanel";
 import { LayoutIcon } from "./LayoutIcon";
 import { SplitView } from "./SplitView";
 import { useThemeVersion } from "../theme";
@@ -160,7 +162,7 @@ interface PanelProps {
 /** One chart of the layout: its own market, timeframe, chart type, gamma, heatmap and indicators. */
 function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize }: PanelProps) {
   const pid = usePid();
-  const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes, live } = settings;
+  const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes, live, ticking, screen } = settings;
   const setSelection = (next: DataSelection) => onSettings({ selection: next });
   const [payload, setPayload] = useState<BarsResponse | null>(null);
   const [keepView, setKeepView] = useState(false);
@@ -263,6 +265,11 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
     if (demo && demo.stop.type === "candles") onDemo?.(demo.key, demoResult ?? "loading");
   }, [demo, demoResult, onDemo]);
 
+  // The newest candle follows every trade (D-099); an Academy demonstration keeps the candles it explains.
+  const symbolInfo = meta.symbols.find((s) => s.symbol === selection.symbol);
+  const liveCandles = useCandleFeed(chartType === "candles" && ticking && visible && !demo && selection.source === "binance"
+    ? symbolInfo?.binance_symbol : null, selection.interval);
+
   const heat = useHeatmap(selection.symbol, selection.interval, chartType === "candles" ? heatMode : "off",
     shown?.bars ?? null, visible);
   const heatProps = useMemo(() => ({ cells: heat.cells, sample: heat.sample }), [heat.cells, heat.sample]);
@@ -286,14 +293,16 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
           }}>
             <option value="candles">Candles</option>
             <option value="footprint">Footprint</option>
+            <option value="livescreen">Live screen (ladder + trades)</option>
             <option value="liveheat">Live heatmap (order book)</option>
           </select>
         </label>}
+        {chartType === "livescreen" && full && <LearnLink lesson="live-charts" />}
         {chartType === "liveheat" && full && <LearnLink lesson="heatmap" />}
         {index === 0 && full && <LearnLink lesson="chart-tour" />}
         <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} timeframeButtons
           exclude={chartType === "footprint" ? ["1d"] : []}
-          symbolAndIntervalOnly={chartType === "footprint" || !full} symbolOnly={chartType === "liveheat"} />
+          symbolAndIntervalOnly={chartType === "footprint" || !full} symbolOnly={chartType === "liveheat" || chartType === "livescreen"} />
         {chartType === "candles" && full && (
           <label title="Estimated options gamma levels (BTC and ETH, from Deribit)">
             <input id={pid("gamma-toggle")} type="checkbox" checked={showGamma} onChange={(e) => onSettings({ gamma: e.target.checked })} />
@@ -311,6 +320,13 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
         )}
         {chartType === "candles" && heatMode !== "off" && full && <LearnLink lesson="heatmap" />}
         {chartType === "candles" && <IndicatorMenu value={indicators} onChange={(next) => onSettings({ indicators: next })} />}
+        {chartType === "candles" && symbolInfo?.binance_symbol && full && (
+          <label title="The newest candle moves with every trade on Binance. For looking only: backtests use finished bars.">
+            <input id={pid("live-candles")} type="checkbox" checked={ticking} onChange={(e) => onSettings({ ticking: e.target.checked })} />
+            Live
+          </label>
+        )}
+        {chartType === "candles" && liveCandles && <LiveBadge id={pid("live-badge")} feed={liveCandles} loaded={shown} />}
         {chartType === "candles" && <FreshnessBadge id={pid("freshness")}
           freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone} />}
         {chartType === "candles" && index === 0 && <LearnLink lesson="freshness" />}
@@ -335,6 +351,10 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
         <LiveHeatmapPanel symbol={meta.symbols.find((s) => s.symbol === selection.symbol)} zone={zone} visible={visible}
           settings={live} onSettings={(next) => onSettings({ live: next })} />
       )}
+      {chartType === "livescreen" && (
+        <LiveScreenPanel symbol={symbolInfo} zone={zone} visible={visible} settings={screen}
+          onSettings={(next) => onSettings({ screen: next })} />
+      )}
       {chartType === "candles" && (<>
       {(error || stale) && (
         <div id={pid("banner")} className="banner" role="alert">
@@ -346,6 +366,7 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
         symbol={meta.symbols.find((s) => s.symbol === selection.symbol)}
         zone={zone}
         keepView={keepView}
+        live={liveCandles}
         levels={levels}
         annotations={demoResult?.annotations ?? null}
         annotationKey={demo ? `${demo.key}:${selection.symbol}:${selection.interval}` : null}

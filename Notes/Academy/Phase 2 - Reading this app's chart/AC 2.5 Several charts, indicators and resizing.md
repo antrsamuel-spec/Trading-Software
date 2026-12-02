@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-5-chart-layouts.lesson
 
 > **In plain words:** Show up to four charts at once, add indicators such as RSI or MACD, and resize charts and indicator panes by dragging.
 
-Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]] · Next: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]]
 
 | | |
 |---|---|
@@ -90,4 +90,4 @@ The lessons [[AC E2.1 Moving averages and crossovers|Moving averages and crossov
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]] · Next: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]]

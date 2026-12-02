@@ -102,3 +102,5 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-096 Liquidity heatmap from the order book and Binance's depth archive\|D-096]] | Liquidity heatmap: recorded order book + daily depth archive | Owner request; no free book history (F-069) | Active |
 | [[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]] | Up to four charts, resizable; indicators in resizable panes | Owner request | Active |
 | [[D-098 Live order-book heatmap\|D-098]] | Live order-book heatmap as its own chart type (WebSocket stream, half-second columns, memory only) | Owner request | Active |
+| [[D-099 Live candles and the live screen\|D-099]] | Candles that follow every trade; live screen with ladder and trade list | Owner request | Active |
+| [[D-100 Event calendar\|D-100]] | Calendar: official dates in the program, live data from Binance and Deribit | Owner request; no free news feed (F-072) | Active |

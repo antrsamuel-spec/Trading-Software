@@ -117,6 +117,9 @@ try {
   consented = true;
   await click("first-visit-ok");
   await sleep(200);
+  // Live candles would change the newest candle while the checks below compare it with the engine: off until the Phase 16 section.
+  await until(`!!document.getElementById("live-candles")`, 180000);
+  if (await js(`!!document.getElementById("live-candles")?.checked`)) await click("live-candles");
   check("first-visit notice closes when confirmed", !(await js(`!!document.getElementById("first-visit")`)));
   check("market data arrives after confirming", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000), await text("freshness"));
   await until(`(document.getElementById("readout")?.textContent || "").length > 0`);
@@ -704,6 +707,113 @@ try {
   check("heatmap: turning it off removes the key and status", !(await js(`!!document.getElementById("heatmap-info")`)));
   await clickTimeframe("5m");
 
+  // ---- Phase 16: live candles, live screen, calendar (D-099, D-100) --------------------------
+  {
+  await pickTicker("symbol", "btc");
+  await clickTimeframe("1m");
+  await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 1m")`, 120000);
+  await click("live-candles");
+  const liveOn = (tf, ms = 120000) => until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC ${tf}") && document.getElementById("live-badge")?.dataset.state === "live"`, ms);
+  const wentLive = await liveOn("1m");
+  check("live candles: badge says LIVE with the time to the close", wentLive && /^LIVE · closes in 0[01]:\d\d$/.test(await text("live-badge")), await text("live-badge"));
+  await mouse("mouseMoved", 5, 5);
+  const closes = [], vols = [];
+  for (let i = 0; i < 24; i++) { closes.push(await readoutClose()); vols.push((await text("readout")).match(/V ([\d,.]+)/)?.[1]); await sleep(500); }
+  check("live candles: price and volume change within 12 seconds", new Set(closes).size >= 4 && new Set(vols).size >= 6 && (await text("readout")).includes("LIVE: still forming"),
+    `${new Set(closes).size} prices, ${new Set(vols).size} volumes`);
+  // The candle that closes next must equal Binance's own.
+  const lastMinute = await js(`Math.floor(Date.now() / 60000) * 60`);
+  await until(`Math.floor(Date.now() / 60000) * 60 > ${lastMinute} && Date.now() % 60000 > 9000`, 70000);
+  const ref = await js(`fetch("https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&limit=3").then(r => r.json()).then(r => r.find(x => x[0] === ${lastMinute} * 1000))`);
+  const drawn = await js(`(() => { const b = window.__liveBars?.("BTCUSDT:1m")?.find((x) => x.time === ${lastMinute}); return b ? [b.open, b.high, b.low, b.close, b.volume, b.closed] : null; })()`);
+  check("live candles: a finished live candle equals Binance's candle exactly", !!drawn && drawn[5] === true && ref.slice(1, 6).every((v, i) => Number(v) === drawn[i]),
+    JSON.stringify([ref?.slice(1, 6), drawn]));
+  check("live candles: still live after the minute changed", (await js(`document.getElementById("live-badge").dataset.state`)) === "live", await text("live-badge"));
+  for (const tf of ["1h", "4h", "1D", "5m"]) {
+    await clickTimeframe(tf);
+    check(`live candles: ${tf} goes live`, await liveOn(tf === "1D" ? "1d" : tf), `${await text("live-badge")} | ${(await text("readout")).slice(0, 60)}`);
+  }
+  await sleep(1500);
+  await snap("12g-live-candles");
+  await setValue("chart-type", "livescreen");
+  const screenUp = await until(`document.getElementById("screen-status")?.dataset.state === "live" && document.querySelectorAll("#screen-ladder .ladder-row").length > 8`, 60000);
+  check("live screen: connects and shows the ladder", screenUp, await text("screen-status"));
+  await sleep(6000);
+  const screen = () => js(`(() => {
+    const rows = [...document.querySelectorAll("#screen-ladder .ladder-row:not(.head)")];
+    const num = (r, c) => Number(r.querySelector(c).textContent || 0), px = (r) => Number(r.dataset.price);
+    const bids = rows.filter((r) => num(r, ".ladder-bid") > 0).map(px), asks = rows.filter((r) => num(r, ".ladder-ask") > 0).map(px);
+    let up = 0, down = 0;
+    for (const c of document.querySelectorAll("#screen-chart canvas")) {
+      if (!c.width || !c.height) continue;
+      const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      for (let i = 0; i < d.length; i += 16) { if (d[i + 1] > d[i] + 60 && d[i + 1] > d[i + 2] + 20) up++; if (d[i] > d[i + 1] + 80 && d[i] > d[i + 2] + 40) down++; }
+    }
+    return { bids: bids.length, asks: asks.length, maxBid: Math.max(...bids), minAsk: Math.min(...asks), last: rows.filter((r) => r.classList.contains("last")).length,
+      tape: document.querySelectorAll("#screen-tape .tape-row").length, first: document.querySelector("#screen-tape .tape-row:not(.head)")?.textContent, up, down };
+  })()`);
+  const sc1 = await screen();
+  check("live screen: bids below asks, the last price is marked", sc1.bids > 3 && sc1.asks > 3 && sc1.maxBid <= sc1.minAsk && sc1.last === 1, JSON.stringify(sc1));
+  check("live screen: candles drawn in both colours", sc1.up > 50 && sc1.down > 50, `${sc1.up} / ${sc1.down}`);
+  check("live screen: trade list fills", sc1.tape > 40, `${sc1.tape}`);
+  await snap("12h-live-screen");
+  let changes = 0, before = sc1.first;
+  for (let i = 0; i < 20; i++) { await sleep(500); const s = (await screen()).first; if (s !== before) changes++; before = s; }
+  check("live screen: the trade list keeps moving", changes >= 5, `${changes} of 20 looks`);
+  await setValue("screen-bars", "50t");
+  await sleep(1500);
+  const sc2 = await screen();
+  check("live screen: trade-count candles are drawn", sc2.up > 50 && sc2.down > 50, `${sc2.up} / ${sc2.down}`);
+  await setValue("screen-min", "10000");
+  await sleep(1200);
+  const sizes = await js(`[...document.querySelectorAll("#screen-tape .tape-row:not(.head)")].map((r) => r.lastElementChild.textContent)`);
+  const dollars = (s) => Number(s.replace(/[^\d.]/g, "")) * (/k$/i.test(s) ? 1e3 : /m$/i.test(s) ? 1e6 : 1);
+  check("live screen: small trades can be hidden", sizes.every((s) => dollars(s) >= 9900), sizes.slice(0, 6).join(" "));
+  check("live screen: says it cannot send orders", /cannot send orders/.test(await text("chart-cell")));
+  await setValue("screen-min", "0");
+  await click("chart-layout-2v");
+  await until(`!!document.getElementById("c2-chart-cell")`, 10000);
+  await sleep(1500);
+  await snap("12i-live-screen-two-charts");
+  check("live screen: fits next to a second chart", await js(`(() => { const a = document.getElementById("screen-ladder").getBoundingClientRect(), b = document.getElementById("chart-cell").getBoundingClientRect();
+    return a.width > 150 && a.right <= b.right + 1; })()`));
+  await click("chart-layout-1");
+  await until(`!document.getElementById("c2-chart-cell")`, 10000);
+  await setValue("chart-type", "candles");
+  await until(`!!document.getElementById("live-candles")`, 20000);
+  if (await js(`document.getElementById("live-candles").checked`)) await click("live-candles");
+  check("live candles: switching off removes the badge", await until(`!document.getElementById("live-badge")`, 5000));
+
+  check("calendar: the next big date counts down in the top bar", /\d\d:\d\d:\d\d$/.test(await text("next-event")), await text("next-event"));
+  await click("next-event");
+  const calLive = await until(`(() => { const s = document.getElementById("cal-status"); return s?.dataset.state === "live" && (s.textContent.match(/loaded \\d/g) || []).length === 3; })()`, 60000);
+  check("calendar: live prices, funding, expiries and markets loaded without errors", calLive && !(await js(`!!document.getElementById("cal-errors")`)),
+    `${await text("cal-status")} ${await text("cal-errors")}`);
+  await until(`/×/.test(document.getElementById("cal-list").textContent)`, 30000);
+  const prices = () => js(`[...document.querySelectorAll("#cal-prices .cal-price .mono")].map((e) => e.textContent).join("|")`);
+  const counts = [], seenPrices = [];
+  for (let i = 0; i < 8; i++) { counts.push(await text("cal-count")); seenPrices.push(await prices()); await sleep(1000); }
+  check("calendar: countdown moves every second", new Set(counts).size >= 7, counts.slice(0, 3).join(", "));
+  check("calendar: prices of all eight coins, updating", !seenPrices[7].includes("…") && new Set(seenPrices).size >= 6, seenPrices[7]);
+  const listed = await text("cal-list");
+  check("calendar: official and live events with coins and strength estimates", /interest rate decision|jobs report|consumer prices/.test(listed) && /options expire/.test(listed) && /ETH \d\.\d×/.test(listed),
+    listed.slice(0, 200));
+  const rowCount = await js(`document.querySelectorAll("#cal-list .cal-row").length`);
+  await snap("12j-calendar");
+  await click("cal-group-funding");
+  await sleep(300);
+  check("calendar: funding filter", await js(`(() => { const r = [...document.querySelectorAll("#cal-list .cal-row")]; return r.length > 0 && r.every((x) => x.dataset.kind === "funding"); })()`));
+  await click("cal-group-all");
+  await setValue("cal-importance", "3");
+  await sleep(300);
+  check("calendar: importance filter shortens the list", (await js(`document.querySelectorAll("#cal-list .cal-row").length`)) < rowCount, `${rowCount}`);
+  await setValue("cal-importance", "2");
+  check("calendar: says what is missing and that it is no advice", /headlines/.test(await text("cal-notes")) && /trading advice/.test(await text("cal-notes")));
+  await click("tab-chart");
+  await clickTimeframe("5m");
+  await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 5m")`, 120000);
+
+  }
   // ---- Phase 15: live order-book heatmap (D-098) ---------------------------------------------
   // Pixel statistics of the live heatmap canvas: heat pixels (brighter than the background) in the plot,
   // buyer/seller-coloured pixels in the plot (bid/ask lines, trades) and in the "Book now" bars.

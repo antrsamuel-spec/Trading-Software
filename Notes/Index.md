@@ -15,6 +15,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 1 - Data and Charting]] | Complete; on GitHub `main` |
 | [[Phase 2 - Backtesting Engine]] | Complete; merged into `main` |
 | [[Phase 3 - Footprint Design]] | Complete for BTC and ETH; merged into `main` |
+| [[Phase 16 - Live Charts and Calendar]] | Built; awaiting review as a pull request (branch `phase-16-live-charts-calendar`) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -52,6 +53,7 @@ Start here. Every note is reachable from this page.
 | 2026-11-27 S16 | [[2026-11-27 S16 Legal]] | [[PE-S16 Session 16 story]] |
 | 2026-11-30 S17 | [[2026-11-30 S17 Browser engine]] | [[PE-S17 Session 17 story]] |
 | 2026-11-30 S18 | [[2026-11-30 S18 Heatmap and chart layouts]] | [[PE-S18 Session 18 story]] |
+| 2026-12-02 S19 | [[2026-12-02 S19 Live charts and calendar]] | [[PE-S19 Session 19 story]] |
 
 ## The app runs in the browser
 

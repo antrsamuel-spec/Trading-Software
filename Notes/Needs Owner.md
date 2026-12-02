@@ -10,6 +10,9 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 
 ## Do soon
 
+- [ ] **Review and merge `phase-16-live-charts-calendar`** ([[Phase 16 - Live Charts and Calendar]]).
+- [ ] **By mid-January 2027:** ask for the calendar's official dates to be checked again (the app warns after 45 days).
+
 - [ ] **Review and merge `browser-engine`** ([[Phase 12 - Browser Engine]]). After that the website runs entirely in visitors' browsers: you no longer need `python run.py` or Tailscale Funnel for it.
 - [ ] **Vercel setting (once):** Project → Settings → Build and Deployment → Root Directory stays `frontend`, and **"Include source files outside of the Root Directory in the Build Step"** must be on (Vercel's default), because the build packs `../src` and `../config` into the site. Then redeploy and open the site once to check it starts.
 - [ ] **Optional:** turn Tailscale Funnel off (`tailscale funnel reset`); the website no longer uses it.
