@@ -1030,9 +1030,9 @@
   "sha256": "1394012a8b55ff505f46f12f5434bcf8a2cac990e320ef3cef4a4a2961c6a162"
  },
  "Notes/Decisions/D-106 Seven phases.md": {
-  "bytes": 1057,
+  "bytes": 1059,
   "lines": 18,
-  "sha256": "523ce9e00e27bd525dc9fd89ad4a21eb79de6b23a5f20050cf1f26784427d517"
+  "sha256": "bfe826c6be29f5a9ffd96c978f791d917218acea7a3fb9392e3d0060ce478e22"
  },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
