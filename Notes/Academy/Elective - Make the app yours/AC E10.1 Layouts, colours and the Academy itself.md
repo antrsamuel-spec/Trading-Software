@@ -22,6 +22,10 @@ Up: [[Academy Index]] · Previous: [[AC E9.2 The mental side of trading|The ment
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Delta**: Coins bought aggressively minus coins sold aggressively.
+> - **Footprint**: A candle that shows what was bought and sold at each price.
+
 ## What you will learn
 
 1. Layout templates

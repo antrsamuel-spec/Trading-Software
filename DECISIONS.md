@@ -107,3 +107,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-101 News tab and alerts\|D-101]] | News tab, pop-up alerts for major news and sudden price moves | Owner request; free live source found (F-073) | Active |
 | [[D-102 Order book in the chart menu\|D-102]] | Order book is a chart type; separate Heatmap menu and depth bands removed from the interface | Owner request | Active |
 | [[D-103 Mastery track in the Academy\|D-103]] | 14 deep lessons on the order-flow and testing tools; guided stops open the chart they need | Owner request | Active |
+| [[D-104 One course per topic\|D-104]] | Order flow as one course; practice tasks, final tests, lessons to learn first | Owner request | Active |

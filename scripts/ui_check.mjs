@@ -1129,6 +1129,51 @@ try {
     await click("tab-academy");
     await js(`document.getElementById("ac-home")?.click()`);
   }
+  {
+    // Phase 19 (D-104): practice tasks, lessons to learn first, words, the final test.
+    await js(`window.__academy.open("delta")`);
+    await until(`document.getElementById("academy-lesson")?.dataset.lesson === "delta"`, 5000);
+    check("Academy: a lesson lists what to learn first and explains its words",
+      (await js(`document.querySelectorAll("#ac-needs button").length`)) >= 1 && (await js(`document.querySelectorAll("#ac-words dt").length`)) >= 1);
+    await js(`document.getElementById("ac-step-0").click()`);
+    await until(`!!document.getElementById("drill-delta")`, 5000);
+    const solve = async (root) => js(`(() => { const r = document.querySelector(${JSON.stringify(root)}); const m = /(\\d+) coins sold at the bid, (\\d+) coins bought/.exec(r.textContent); return Number(m[2]) - Number(m[1]); })()`);
+    const typed = async (root, v) => js(`(() => { const i = document.querySelector(${JSON.stringify(root)} + " input"); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(i, ${JSON.stringify(String(v))}); i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    const first = await js(`document.querySelector("#drill-delta p").textContent`);
+    await typed("#drill-delta", await solve("#drill-delta"));
+    await sleep(100);
+    await js(`document.querySelector("#drill-delta button").click()`);
+    await sleep(150);
+    check("Academy: a practice task accepts the right answer", await js(`!!document.querySelector("#drill-delta .ac-explain.right")`));
+    await js(`document.querySelector("#drill-delta button.primary").click()`);
+    await sleep(150);
+    await typed("#drill-delta", 99999);
+    await sleep(100);
+    await js(`document.querySelector("#drill-delta button").click()`);
+    await sleep(150);
+    check("Academy: new numbers come up, and a wrong answer is marked wrong",
+      (await js(`document.querySelector("#drill-delta p").textContent`)) !== first && (await js(`!!document.querySelector("#drill-delta .ac-explain.wrong")`)));
+    await snap("35-academy-practice");
+    await click("ac-home");
+    await click("exam-p3");
+    await until(`!!document.getElementById("academy-exam")`, 5000);
+    const total = await js(`document.querySelectorAll("#academy-exam .ac-question").length`);
+    check("Academy: the final test cannot be finished while questions are open", total >= 25 && (await js(`document.getElementById("exam-finish").disabled`)), `${total} questions`);
+    await js(`document.querySelectorAll("#academy-exam .ac-question").forEach((q) => { const c = q.querySelector(".ac-choice"); if (c) { c.click(); return; } const i = q.querySelector("input"); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(i, "123456"); i.dispatchEvent(new Event("input", { bubbles: true })); })`);
+    await sleep(300);
+    await click("exam-finish");
+    await until(`!!document.getElementById("exam-result")`, 5000);
+    check("Academy: the final test is scored, explains answers and does not pass guesses",
+      (await text("exam-result")).includes("Not passed") && (await js(`document.querySelectorAll("#academy-exam .ac-explain").length`)) === total, await text("exam-result"));
+    await snap("36-academy-exam");
+    await click("ac-home");
+    check("Academy: the best result is shown on the home page", (await js(`document.getElementById("exam-p3").parentElement.textContent`)).includes("best"));
+    for (const [old, now] of [["heatmap", "heatmap-buttons"], ["footprint-app", "footprint-buttons"]]) {
+      await js(`window.__academy.open(${JSON.stringify(old)})`);
+      check(`Academy: the old lesson link "${old}" opens "${now}"`, await until(`document.getElementById("academy-lesson")?.dataset.lesson === ${JSON.stringify(now)}`, 5000));
+    }
+    await click("ac-home");
+  }
   check("Academy: five required phases first, then electives by relevance",
     (await js(`[...document.querySelectorAll(".ac-track")].slice(0, 5).every((t) => t.classList.contains("core"))`))
     && (await js(`document.querySelectorAll(".ac-track.elective").length`)) >= 8);

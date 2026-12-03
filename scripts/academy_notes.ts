@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 
 import { orderedTracks, relevanceLabel, TAB_LABELS, trackLabel, TRACKS, type Track } from "../frontend/src/academy/curriculum.ts";
 import { DEMO_INFO } from "../frontend/src/academy/demoInfo.ts";
+import { DRILLS } from "../frontend/src/academy/drills.ts";
+import { wordsIn } from "../frontend/src/academy/glossary.ts";
 import { exportFigure, FIGURES } from "../frontend/src/academy/figures.ts";
 import { CHART_VIEWS, inline, lessonStops, parseLesson, type Block, type Lesson } from "../frontend/src/academy/parse.ts";
 
@@ -57,7 +59,7 @@ function trackFolder(track: Track): string {
   return safe(track.kind === "core" ? `Phase ${track.order} - ${track.title}` : `Elective - ${track.title}`);
 }
 
-const byId = new Map(lessons.map((l) => [l.id, l]));
+const byId = new Map([...lessons.flatMap((l) => l.aliases.map((a): [string, Lesson] => [a, l])), ...lessons.map((l): [string, Lesson] => [l.id, l])]);
 
 // ---- Markdown conversion ------------------------------------------------------------------
 /** Lesson links become wiki links; sub-headings move one level down under the step headings. */
@@ -88,6 +90,7 @@ function block(b: Block, lesson: Lesson): string {
       return `![[fig-${b.name}.svg]]\n*Figure: ${md(b.caption || FIGURES[b.name]!.title)}*`;
     case "tip": return `> [!tip] Tip\n${quote(md(b.text))}`;
     case "warn": return `> [!warning] Careful\n${quote(md(b.text))}`;
+    case "drill": return `> [!question] Practice: ${DRILLS[b.name]!.title}\n> In the app this gives a new task with new numbers each time.`;
     case "deeper": return `> [!info] ${b.title}\n${quote(md(b.text))}`;
     case "chart": {
       const info = DEMO_INFO[b.demo]!;
@@ -103,6 +106,11 @@ function block(b: Block, lesson: Lesson): string {
     case "tour":
       return `> [!example] In the app: ${TAB_LABELS[b.tab]} tab\n> The *Show me* button opens the ${TAB_LABELS[b.tab]} tab${b.view ? ` (Chart: ${CHART_VIEWS[b.view]})` : ""} and outlines the part described here.\n>\n${quote(md(b.text))}`;
   }
+}
+
+function words(lesson: Lesson): string[] {
+  const list = wordsIn(lesson.steps.flatMap((s) => s.blocks.map((b) => ("text" in b ? b.text : ""))).join("\n"), lesson.id);
+  return list.length ? ["> [!abstract]- Words used here", ...list.map((w) => `> - **${w.word}**: ${w.meaning}`), ""] : [];
 }
 
 function lessonNote(lesson: Lesson, index: number): string {
@@ -136,6 +144,8 @@ function lessonNote(lesson: Lesson, index: number): string {
     "",
     "*Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*",
     "",
+    ...(lesson.needs.length ? [`**Learn these first:** ${listWords(lesson.needs.map((id) => `[[${noteName(byId.get(id)!)}|${byId.get(id)!.title}]]`))}`, ""] : []),
+    ...(["p1", "p2"].includes(lesson.track) ? [] : words(lesson)),
     "## What you will learn",
     "",
     ...lesson.steps.map((s, i) => `${i + 1}. ${md(s.title)}`),

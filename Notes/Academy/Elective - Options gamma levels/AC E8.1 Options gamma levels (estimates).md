@@ -22,6 +22,13 @@ Up: [[Academy Index]] · Previous: [[AC E7.1 Combining strategies|Combining stra
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Delta**: Coins bought aggressively minus coins sold aggressively.
+> - **Market maker**: A trader who keeps both buy and sell orders waiting and earns the gap between them.
+> - **Open interest**: How many contracts are open right now.
+> - **Tick**: The smallest step a price can move.
+> - **Volatility**: How much the price moves, in either direction.
+
 ## What you will learn
 
 1. Options in one paragraph

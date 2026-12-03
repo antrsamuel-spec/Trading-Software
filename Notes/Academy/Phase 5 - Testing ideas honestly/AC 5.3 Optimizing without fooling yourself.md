@@ -22,6 +22,10 @@ Up: [[Academy Index]] · Previous: [[AC 5.2 Reading backtest results|Reading bac
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. The temptation

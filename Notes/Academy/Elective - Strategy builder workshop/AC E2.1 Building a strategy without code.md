@@ -22,6 +22,12 @@ Up: [[Academy Index]] · Previous: [[AC E1.14 Your practice plan - from watching
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **ATR**: The average size of recent candles, gaps included.
+> - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+> - **Volatility**: How much the price moves, in either direction.
+
 ## What you will learn
 
 1. What the builder is

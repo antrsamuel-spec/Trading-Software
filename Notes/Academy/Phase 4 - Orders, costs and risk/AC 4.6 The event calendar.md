@@ -22,6 +22,12 @@ Up: [[Academy Index]] · Previous: [[AC 4.5 Drawdowns and losing streaks|Drawdow
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Ask**: A waiting order to sell.
+> - **Funding**: A regular payment between buyers and sellers of a perpetual future.
+> - **Perpetual**: A futures contract that never ends.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. Why dates matter

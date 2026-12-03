@@ -22,6 +22,15 @@ Up: [[Academy Index]] · Previous: [[AC E2.2 Three recipes, step by step|Three r
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Aggressive**: Trading right now at a price that is already waiting.
+> - **Delta**: Coins bought aggressively minus coins sold aggressively.
+> - **Footprint**: A candle that shows what was bought and sold at each price.
+> - **Imbalance**: One side is much bigger than the other. In a footprint: at least 3 times.
+> - **Open interest**: How many contracts are open right now.
+> - **Point of control (POC)**: The price row where the most was traded.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. Strategies that see who was pushing
@@ -38,8 +47,8 @@ The Backtest tab includes three examples, all clearly marked as examples:
 
 | Example | Rule | Holds |
 |---|---|---|
-| **Stacked imbalance** | A buy stack of at least N rows → long; a sell stack → short (lesson [[AC 3.4 Imbalances and stacked imbalances\|Imbalances and stacked imbalances]]) | A set number of bars |
-| **Delta divergence** | New high made with negative delta → short; new low with positive delta → long (lesson [[AC 3.3 Delta and cumulative delta\|Delta and cumulative delta]]) | A set number of bars |
+| **Stacked imbalance** | A buy stack of at least N rows → long; a sell stack → short (lesson [[AC 3.10 Imbalances and stacked imbalances\|Imbalances and stacked imbalances]]) | A set number of bars |
+| **Delta divergence** | New high made with negative delta → short; new low with positive delta → long (lesson [[AC 3.9 Delta and cumulative delta\|Delta and cumulative delta]]) | A set number of bars |
 | **Delta momentum** | Clearly more aggressive buying than selling over the last few bars → long; the opposite → short | A set number of bars |
 
 Stops and targets from the risk step can be added to any of them.

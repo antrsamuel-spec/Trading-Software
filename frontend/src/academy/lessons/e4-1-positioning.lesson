@@ -15,7 +15,7 @@ Prices tell you what happened. **Positioning data** tells you how other traders 
 
 # Funding rate
 
-On a perpetual future (lesson [[markets]]), the **funding rate** keeps the contract's price near the coin's price. Every 8 hours:
+On a perpetual future (lesson [[markets]]), the **funding rate** keeps the contract's price near the coin's price. The app treats funding as one value per 8 hours. Some coins settle more often, so the app converts them to 8 hours. At each payment:
 
 - if the perpetual trades **above** the coin's price, **longs pay shorts**;
 - if it trades **below**, shorts pay longs.

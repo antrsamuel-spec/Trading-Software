@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p4-1-orders.lesson
 
 > **In plain words:** Market, limit and stop orders, and the cautious rules the backtester uses so that pretend fills are never better than real ones.
 
-Up: [[Academy Index]] · Previous: [[AC 3.7 The liquidity heatmap|The liquidity heatmap]] · Next: [[AC 4.2 Trading costs|Trading costs]]
+Up: [[Academy Index]] · Previous: [[AC 3.15 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]] · Next: [[AC 4.2 Trading costs|Trading costs]]
 
 | | |
 |---|---|
@@ -21,6 +21,13 @@ Up: [[Academy Index]] · Previous: [[AC 3.7 The liquidity heatmap|The liquidity 
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
+
+> [!abstract]- Words used here
+> - **Absorption**: Waiting orders take in heavy aggressive trading, and the price does not move on.
+> - **Aggressive**: Trading right now at a price that is already waiting.
+> - **Slippage**: The difference between the price you wanted and the price you got.
+> - **Spread**: The gap between the highest bid and the lowest ask.
+> - **Tick**: The smallest step a price can move.
 
 ## What you will learn
 
@@ -112,4 +119,4 @@ A backtest that ignores this looks better than reality. So the app's backtester 
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.7 The liquidity heatmap|The liquidity heatmap]] · Next: [[AC 4.2 Trading costs|Trading costs]]
+Up: [[Academy Index]] · Previous: [[AC 3.15 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]] · Next: [[AC 4.2 Trading costs|Trading costs]]

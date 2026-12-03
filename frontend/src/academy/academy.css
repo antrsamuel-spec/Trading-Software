@@ -266,3 +266,21 @@ h2.with-learn { display: flex; align-items: center; gap: 12px; }
 .tk-cats button { padding: 2px 8px; font-size: 11px; border-radius: 999px; }
 .tk-empty { padding: 8px 10px; font-size: 12px; }
 .tk-foot { padding: 6px 12px 8px; font-size: 10.5px; border-top: 1px solid var(--border); }
+
+/* ---- Practice, final tests, words (D-104) ---- */
+.ac-drill { margin: 14px 0; padding: 14px; border: 1px solid var(--accent-line); border-radius: calc(var(--radius) * 1.5); background: var(--raised); }
+.ac-drill p { margin: 6px 0 10px; }
+.ac-drill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.ac-drill-row input { width: 130px; }
+.ac-drill .ac-explain { margin: 10px 0 0; }
+.ac-exam .ac-drill-row { margin-left: 30px; }
+.ac-exam .ac-choice.picked { border-color: var(--accent); background: var(--accent-soft); }
+.ac-exam-card { margin-top: 12px; }
+.ac-needs { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+.ac-needs button { text-align: left; font-size: 12px; padding: 4px 8px; white-space: normal; }
+.ac-needs button.seen { color: var(--up); }
+.ac-words { margin: 10px 0; font-size: 12px; }
+.ac-words summary { cursor: pointer; color: var(--accent); }
+.ac-words dl { margin: 8px 0 0; max-height: 260px; overflow-y: auto; }
+.ac-words dt { font-weight: 600; margin-top: 6px; }
+.ac-words dd { margin: 0; color: var(--muted); }

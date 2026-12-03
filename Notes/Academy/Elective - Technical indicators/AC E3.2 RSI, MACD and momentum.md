@@ -22,6 +22,10 @@ Up: [[Academy Index]] · Previous: [[AC E3.1 Moving averages and crossovers|Movi
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Ask**: A waiting order to sell.
+> - **In-sample**: The older data used to choose or build something.
+
 ## What you will learn
 
 1. What momentum measures

@@ -34,7 +34,7 @@ Up: [[Academy Index]] · Previous: [[AC 1.6 Volume|Volume]] · Next: [[AC 2.2 Fr
 
 The Chart tab is where you look at a market. Everything is set in the toolbar along the top, from left to right:
 
-1. **Chart**: candles, or footprint candles (lesson [[AC 3.6 Using the footprint tool|Using the footprint tool]]).
+1. **Chart**: candles, or footprint candles (lesson [[AC 3.12 The footprint - every button and number|The footprint: every button and number]]).
 2. **Symbol**: the market. Type a ticker or name; the box suggests matches and related coins (more than 500 perpetuals).
 3. **Timeframe buttons**: 1m to 1D, the time each candle covers (lesson [[AC 1.4 Timeframes|Timeframes]]).
 4. **Range**: how many days of history to load.

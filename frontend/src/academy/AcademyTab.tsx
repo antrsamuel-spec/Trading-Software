@@ -8,9 +8,12 @@ import { useEffect, useMemo, useState } from "react";
 import { CapIcon } from "../components/Icons";
 import { orderedTracks, relevanceLabel, TAB_LABELS, trackLabel, TRACKS, type Track } from "./curriculum";
 import { DEMO_INFO } from "./demoInfo";
+import { DRILLS } from "./drills";
+import { Drill, ExamView } from "./Practice";
+import { wordsIn } from "./glossary";
 import { FIGURES } from "./figures";
 import { useAcademyNav } from "./guide";
-import { LESSON_BY_ID, LESSONS, lessonNumber } from "./lessons";
+import { EXAMS, LESSON_BY_ID, LESSONS, lessonNumber } from "./lessons";
 import { Markdown } from "./Markdown";
 import { lessonStops, type Block, type Lesson } from "./parse";
 import { markDone, recordQuiz, recordStep, resetProgress, useProgress, type Progress } from "./progress";
@@ -116,6 +119,17 @@ function Home({ onOpen }: { onOpen: (id: string) => void }) {
         <div className="ac-grid">
           {shown.map((l) => <LessonCard key={l.id} lesson={l} progress={progress} next={next?.id === l.id} onOpen={() => onOpen(l.id)} />)}
         </div>
+        {EXAMS.has(track.id) && !q && (
+          <div className="ac-demo ac-exam-card">
+            <div className="ac-demo-icon">✎</div>
+            <div className="ac-demo-text">
+              <b>Final test: {track.title}</b>
+              <span className="muted small">{EXAMS.get(track.id)!.questions.length + EXAMS.get(track.id)!.drills.length} questions · 80 % to pass
+                {progress.exam[track.id] ? ` · best ${progress.exam[track.id]!.best}/${progress.exam[track.id]!.total}${progress.exam[track.id]!.passed ? " · passed ✓" : ""}` : ""}</span>
+            </div>
+            <button type="button" className="primary" id={`exam-${track.id}`} onClick={() => onOpen(`exam:${track.id}`)}>Take the test ▸</button>
+          </div>
+        )}
       </section>
     );
   });
@@ -177,6 +191,7 @@ function BlockView({ block, lesson, stopIndex }: { block: Block; lesson: Lesson;
     case "figure": return <Figure name={block.name} caption={block.caption} />;
     case "tip": return <div className="ac-callout tip"><b>Tip</b><Markdown text={block.text} /></div>;
     case "warn": return <div className="ac-callout warn"><b>Careful</b><Markdown text={block.text} /></div>;
+    case "drill": return <Drill name={block.name} title={DRILLS[block.name]?.title ?? block.name} />;
     case "deeper":
       return (
         <details className="ac-deeper">
@@ -277,6 +292,8 @@ function LessonView({ lesson, step, onRoute }: { lesson: Lesson; step: number; o
   const go = (s: number) => onRoute({ lesson: lesson.id, step: s });
   const openNext = () => onRoute(nextLesson ? { lesson: nextLesson.id, step: 0 } : { lesson: null, step: 0 });
   const current = lesson.steps[index];
+  const words = useMemo(() => ["p1", "p2"].includes(lesson.track) ? [] : wordsIn(lesson.steps.flatMap((s) => s.blocks.map((b) => ("text" in b ? b.text : ""))).join("\n"), lesson.id), [lesson]);
+  const needs = lesson.needs.flatMap((id) => LESSON_BY_ID.get(id) ?? []);
   let stopCursor = stops.findIndex((s) => s.step === index);
   return (
     <div className="panel academy lesson" id="academy-lesson" data-lesson={lesson.id}>
@@ -294,6 +311,22 @@ function LessonView({ lesson, step, onRoute }: { lesson: Lesson; step: number; o
             <span className={`ac-scope ${lesson.scope}`}>{lesson.scope === "app" ? "In this app" : "General"}</span>
             {done && <span className="ac-check">✓ done</span>}
           </p>
+          {needs.length > 0 && (
+            <div className="ac-needs" id="ac-needs">
+              <b className="small">Learn these first</b>
+              {needs.map((n) => (
+                <button key={n.id} type="button" className={progress.done[n.id] ? "seen" : ""} onClick={() => onRoute({ lesson: n.id, step: 0 })}>
+                  {progress.done[n.id] ? "✓" : "○"} {n.title}
+                </button>
+              ))}
+            </div>
+          )}
+          {words.length > 0 && (
+            <details className="ac-words" id="ac-words">
+              <summary>Words used here ({words.length})</summary>
+              <dl>{words.map((w) => <div key={w.word}><dt>{w.word}</dt><dd>{w.meaning}</dd></div>)}</dl>
+            </details>
+          )}
           <ol>
             {lesson.steps.map((s, i) => (
               <li key={i}>
@@ -368,6 +401,9 @@ export function AcademyTab({ route, onRoute, visible }: Props) {
   useEffect(() => {
     document.getElementById("academy-panel")?.scrollTo({ top: 0 });
   }, [route.lesson, route.step]);
+  const examTrack = route.lesson?.startsWith("exam:") ? TRACK_BY_ID.get(route.lesson.slice(5)) : undefined;
+  const exam = examTrack && EXAMS.get(examTrack.id);
+  if (examTrack && exam) return <ExamView key={examTrack.id} track={examTrack} exam={exam} onHome={() => onRoute({ lesson: null, step: 0 })} />;
   return lesson ? <LessonView lesson={lesson} step={route.step} onRoute={onRoute} />
     : <Home onOpen={(id) => onRoute({ lesson: id, step: 0 })} />;
 }

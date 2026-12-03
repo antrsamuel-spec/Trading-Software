@@ -19,7 +19,7 @@ The disadvantage: extremes are rare. One year may hold only a handful.
 
 | In the app | What it measures | New value every | Too old after |
 |---|---|---|---|
-| Funding rate | What one side pays the other to hold | 8 hours (as the app reads it) | 9 hours |
+| Funding rate | What one side pays the other to hold | 8 hours (some coins more often) | 9 hours |
 | Open interest | How many contracts exist | 5 minutes | 30 minutes |
 | All accounts: long/short ratio | Accounts long versus short | 5 minutes | 30 minutes |
 | Top traders: accounts, positions | The same for large accounts | 5 minutes | 30 minutes |

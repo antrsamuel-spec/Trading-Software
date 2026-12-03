@@ -22,6 +22,20 @@ Up: [[Academy Index]] · Previous: [[AC E3.4 VWAP, the average price paid|VWAP, 
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Ask**: A waiting order to sell.
+> - **bp (basis point)**: 0.01 %.
+> - **Edge**: A reason why your trades should earn money on average, after costs.
+> - **Funding**: A regular payment between buyers and sellers of a perpetual future.
+> - **In-sample**: The older data used to choose or build something.
+> - **Open interest**: How many contracts are open right now.
+> - **Slippage**: The difference between the price you wanted and the price you got.
+> - **Spread**: The gap between the highest bid and the lowest ask.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+> - **Tick**: The smallest step a price can move.
+> - **t-statistic**: How large a result is compared with what luck produces.
+> - **Volatility**: How much the price moves, in either direction.
+
 ## What you will learn
 
 1. Ask before you build

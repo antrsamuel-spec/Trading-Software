@@ -22,6 +22,9 @@ Up: [[Academy Index]] · Previous: [[AC 4.4 Position sizing|Position sizing]] ·
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Spread**: The gap between the highest bid and the lowest ask.
+
 ## What you will learn
 
 1. What a drawdown is

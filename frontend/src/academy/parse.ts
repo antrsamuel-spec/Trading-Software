@@ -16,6 +16,8 @@
  *   scope: general              general (any market knowledge) or app (a tool of this app)
  *   tools: chart                tabs the lesson is about, comma-separated
  *   summary: One sentence.
+ *   needs: aggressor, delta     optional: lessons to learn first (D-104)
+ *   aliases: old-id             optional: ids of lessons merged into this one; old links keep working
  *   ---
  *
  *   # Step title               every level-1 heading starts a step
@@ -24,6 +26,7 @@
  *
  *   :::figure candle            a diagram from figures.ts; the inner text is its caption
  *   :::deeper Optional title    "Go deeper" text: folded in the app, written out in the notes
+ *   :::drill delta              a practice task with new numbers each time (drills.ts)
  *   :::tip / :::warn            highlighted remarks
  *   :::chart BTC 5m candle-anatomy [type=footprint] [gamma=on] [days=30]
  *                               a "Show on the chart" stop; the inner text is the guide caption
@@ -74,6 +77,7 @@ export type Block =
   | { kind: "deeper"; title: string; text: string }
   | { kind: "tip"; text: string }
   | { kind: "warn"; text: string }
+  | { kind: "drill"; name: string }
   | Stop;
 
 export interface Step {
@@ -97,6 +101,8 @@ export interface Lesson {
   scope: Scope;
   tools: string[];
   summary: string;
+  needs: string[];
+  aliases: string[];
   steps: Step[];
   quiz: Question[];
 }
@@ -147,6 +153,9 @@ function makeBlock(header: string, inner: string[], file: string, line: number):
     case "figure":
       if (!args[0]) fail(file, line, ":::figure needs a figure name");
       return { kind: "figure", name: args[0], caption: text };
+    case "drill":
+      if (!args[0]) fail(file, line, ":::drill needs a name");
+      return { kind: "drill", name: args[0] };
     case "deeper":
       return { kind: "deeper", title: args.join(" ") || "Go deeper", text };
     case "tip":
@@ -210,6 +219,22 @@ function parseQuiz(lines: string[], start: number, file: string): Question[] {
   return questions;
 }
 
+const names = (text: string | undefined) => (text ?? "").split(",").map((t) => t.trim()).filter(Boolean);
+
+/** A course's final test (D-104): front matter (track, drills) and quiz questions. */
+export interface Exam {
+  track: string;
+  drills: string[];
+  questions: Question[];
+}
+
+export function parseExam(source: string, file = "exam"): Exam {
+  const lines = source.replace(/\r\n?/g, "\n").split("\n");
+  const { meta, next } = frontmatter(lines, file);
+  if (!meta.track) fail(file, 1, 'front matter needs "track"');
+  return { track: meta.track, drills: names(meta.drills), questions: parseQuiz(lines.slice(next), next, file) };
+}
+
 export function parseLesson(source: string, file = "lesson"): Lesson {
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
   const { meta, next } = frontmatter(lines, file);
@@ -264,8 +289,10 @@ export function parseLesson(source: string, file = "lesson"): Lesson {
     title: meta.title!,
     minutes,
     scope: meta.scope as Scope,
-    tools: (meta.tools ?? "").split(",").map((t) => t.trim()).filter(Boolean),
+    tools: names(meta.tools),
     summary: meta.summary!,
+    needs: names(meta.needs),
+    aliases: names(meta.aliases),
     steps,
     quiz,
   };

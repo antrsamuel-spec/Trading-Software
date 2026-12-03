@@ -8,18 +8,19 @@ export interface Progress {
   done: Record<string, string>;                 // lesson id -> ISO time completed
   quiz: Record<string, { correct: number; total: number }>;
   step: Record<string, number>;                 // lesson id -> last step viewed
+  exam: Record<string, { best: number; total: number; passed: boolean }>; // track id -> final test
   last: string | null;                          // last lesson opened
 }
 
 const KEY = "academy.v1";
-const EMPTY: Progress = { done: {}, quiz: {}, step: {}, last: null };
+const EMPTY: Progress = { done: {}, quiz: {}, step: {}, exam: {}, last: null };
 
 function load(): Progress {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return EMPTY;
     const p = JSON.parse(raw) as Partial<Progress>;
-    return { done: p.done ?? {}, quiz: p.quiz ?? {}, step: p.step ?? {}, last: p.last ?? null };
+    return { done: p.done ?? {}, quiz: p.quiz ?? {}, step: p.step ?? {}, exam: p.exam ?? {}, last: p.last ?? null };
   } catch {
     return EMPTY;
   }
@@ -49,6 +50,16 @@ export function markDone(id: string, done = true): void {
 
 export function recordQuiz(id: string, correct: number, total: number): void {
   updateProgress((p) => ({ ...p, quiz: { ...p.quiz, [id]: { correct, total } } }));
+}
+
+/** Keeps the best attempt. Passing needs 80 %. */
+export function recordExam(track: string, correct: number, total: number): void {
+  updateProgress((p) => {
+    const old = p.exam[track];
+    const better = !old || correct / total >= old.best / old.total;
+    return { ...p, exam: { ...p.exam, [track]: { best: better ? correct : old.best, total: better ? total : old.total,
+      passed: Boolean(old?.passed) || correct / total >= 0.8 } } };
+  });
 }
 
 export function recordStep(id: string, step: number): void {

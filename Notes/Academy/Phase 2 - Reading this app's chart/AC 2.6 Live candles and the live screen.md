@@ -73,7 +73,7 @@ Waiting orders are promises, not trades. They can be cancelled at any moment. As
 1. When the price reaches a large order, does the **Bought** or **Sold** column grow? Then the order was really traded against.
 2. Or does the large number vanish first? Then it was cancelled.
 
-The live heatmap ([[AC 3.7 The liquidity heatmap|The liquidity heatmap]]) shows the same orders over time, and the footprint ([[AC 3.2 Reading a footprint chart|Reading a footprint chart]]) shows the trades inside each candle.
+The live heatmap ([[AC 3.6 The heatmaps - every button and colour|The heatmaps: every button and colour]]) shows the same orders over time, and the footprint ([[AC 3.8 Reading a footprint chart|Reading a footprint chart]]) shows the trades inside each candle.
 
 > [!warning] Careful
 > Watching fast screens invites fast, unplanned trades. The live screen shows what is happening now. It does not say what happens next.

@@ -12,7 +12,8 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 
 - [x] **Review and merge `phase-16-live-charts-calendar`** ([[Phase 16 - Live Charts and Calendar]]).
 - [x] **Review and merge `phase-17-news`** ([[Phase 17 - News]]). It includes phase 16.
-- [ ] **Review and merge `phase-18-mastery`** ([[Phase 18 - Mastery Lessons]]).
+- [x] **Review and merge `phase-18-mastery`** ([[Phase 18 - Mastery Lessons]]).
+- [ ] **Review and merge `phase-19-order-flow-course`** ([[Phase 19 - Order Flow Course]]).
 - [ ] **By mid-January 2027:** ask for the calendar's official dates to be checked again (the app warns after 45 days).
 
 - [ ] **Review and merge `browser-engine`** ([[Phase 12 - Browser Engine]]). After that the website runs entirely in visitors' browsers: you no longer need `python run.py` or Tailscale Funnel for it.

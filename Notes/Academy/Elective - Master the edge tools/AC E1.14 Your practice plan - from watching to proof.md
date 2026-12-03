@@ -22,6 +22,13 @@ Up: [[Academy Index]] · Previous: [[AC E1.13 Optimize and Robustness - every se
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Baseline**: What happens anyway, without your idea. You compare with it.
+> - **Bid**: A waiting order to buy.
+> - **Footprint**: A candle that shows what was bought and sold at each price.
+> - **Spread**: The gap between the highest bid and the lowest ask.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. Why practice needs a logbook
@@ -54,7 +61,7 @@ Write the prediction **before** the result. Never delete a line.
 
 ## Step 2: Week 1: know the tools
 
-Go through [[AC E1.2 What happens inside the order book|What happens inside the order book]], [[AC E1.3 The order ladder (DOM) - every button and number|The order ladder (DOM): every button and number]], [[AC E1.5 The heatmaps - every button and colour|The heatmaps: every button and colour]] and [[AC E1.7 The footprint - every button and number|The footprint: every button and number]] with the app open. Change every setting once and say what changed.
+Go through [[AC 3.2 What happens inside the order book|What happens inside the order book]], [[AC 3.4 The order ladder (DOM) - every button and number|The order ladder (DOM): every button and number]], [[AC 3.6 The heatmaps - every button and colour|The heatmaps: every button and colour]] and [[AC 3.12 The footprint - every button and number|The footprint: every button and number]] with the app open. Change every setting once and say what changed.
 
 **Goal:** you can explain each number without looking it up.
 
