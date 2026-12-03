@@ -87,7 +87,7 @@ From the results, three buttons hand the setup on, already filled in:
 
 1. **Optimize this setup**: try settings around yours, with an out-of-sample check (lesson [[AC 5.3 Optimizing without fooling yourself|Optimizing without fooling yourself]]).
 2. **Test robustness**: luck, reshuffles and cost stress (lesson [[AC 5.4 Skill, luck or fragile - the robustness lab|Skill, luck or fragile: the robustness lab]]).
-3. **Add to portfolio**: combine with other strategies (lesson [[AC E6.1 Combining strategies|Combining strategies]]).
+3. **Add to portfolio**: combine with other strategies (lesson [[AC E7.1 Combining strategies|Combining strategies]]).
 
 ## Check yourself
 

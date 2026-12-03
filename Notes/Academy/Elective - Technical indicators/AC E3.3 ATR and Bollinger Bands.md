@@ -6,18 +6,18 @@ minutes: 7
 source: frontend/src/academy/lessons/e2-3-volatility.lesson
 ---
 
-# E2.3 ATR and Bollinger Bands
+# E3.3 ATR and Bollinger Bands
 
 > **In plain words:** Volatility is how much the market moves. ATR measures it in points; Bollinger Bands draw it around an average. Both adapt stops and signals to the market.
 
-Up: [[Academy Index]] · Previous: [[AC E2.2 RSI, MACD and momentum|RSI, MACD and momentum]] · Next: [[AC E2.4 VWAP, the average price paid|VWAP, the average price paid]]
+Up: [[Academy Index]] · Previous: [[AC E3.2 RSI, MACD and momentum|RSI, MACD and momentum]] · Next: [[AC E3.4 VWAP, the average price paid|VWAP, the average price paid]]
 
 | | |
 |---|---|
 | Path | Technical indicators · optional · essential for this app |
 | Kind | General trading knowledge |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.3 · about the Chart, Builder and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.3 · about the Chart, Builder and Backtest tabs |
 | Demonstrations | 2 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -119,4 +119,4 @@ Common readings, all to be tested:
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.2 RSI, MACD and momentum|RSI, MACD and momentum]] · Next: [[AC E2.4 VWAP, the average price paid|VWAP, the average price paid]]
+Up: [[Academy Index]] · Previous: [[AC E3.2 RSI, MACD and momentum|RSI, MACD and momentum]] · Next: [[AC E3.4 VWAP, the average price paid|VWAP, the average price paid]]

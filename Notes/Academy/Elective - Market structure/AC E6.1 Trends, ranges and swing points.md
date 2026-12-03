@@ -6,18 +6,18 @@ minutes: 7
 source: frontend/src/academy/lessons/e5-1-structure.lesson
 ---
 
-# E5.1 Trends, ranges and swing points
+# E6.1 Trends, ranges and swing points
 
 > **In plain words:** The vocabulary of market structure: swing highs and lows, higher highs and lower lows, trends and ranges, made precise enough to test.
 
-Up: [[Academy Index]] · Previous: [[AC E4.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]] · Next: [[AC E5.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]]
+Up: [[Academy Index]] · Previous: [[AC E5.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]] · Next: [[AC E6.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]]
 
 | | |
 |---|---|
 | Path | Market structure · optional · highly relevant |
 | Kind | General trading knowledge |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E5.1 · about the Chart and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E6.1 · about the Chart and Builder tabs |
 | Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -119,4 +119,4 @@ So a common improvement is a **regime filter**: a rule that decides which kind o
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E4.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]] · Next: [[AC E5.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]]
+Up: [[Academy Index]] · Previous: [[AC E5.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]] · Next: [[AC E6.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]]

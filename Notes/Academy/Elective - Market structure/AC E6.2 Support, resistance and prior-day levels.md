@@ -6,18 +6,18 @@ minutes: 6
 source: frontend/src/academy/lessons/e5-2-levels.lesson
 ---
 
-# E5.2 Support, resistance and prior-day levels
+# E6.2 Support, resistance and prior-day levels
 
 > **In plain words:** Prices that many traders watch can matter just because they are watched. Learn the common reference levels and how to test them.
 
-Up: [[Academy Index]] · Previous: [[AC E5.1 Trends, ranges and swing points|Trends, ranges and swing points]] · Next: [[AC E6.1 Combining strategies|Combining strategies]]
+Up: [[Academy Index]] · Previous: [[AC E6.1 Trends, ranges and swing points|Trends, ranges and swing points]] · Next: [[AC E7.1 Combining strategies|Combining strategies]]
 
 | | |
 |---|---|
 | Path | Market structure · optional · highly relevant |
 | Kind | General trading knowledge |
 | Time | about 6 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E5.2 · about the Chart and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E6.2 · about the Chart and Builder tabs |
 | Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -45,8 +45,8 @@ Why might this work at all? Because many traders watch the same obvious prices a
 | Prior-day high and low | The extremes of the previous trading day |
 | Prior-day close | Where yesterday ended; today's open is compared with it ("the gap") |
 | Today's open | The first price of the trading day |
-| Opening range | The high and low of the first minutes of the session (lesson [[AC E1.2 Three recipes, step by step\|Three recipes, step by step]]) |
-| VWAP | Today's average traded price (lesson [[AC E2.4 VWAP, the average price paid\|VWAP, the average price paid]]) |
+| Opening range | The high and low of the first minutes of the session (lesson [[AC E2.2 Three recipes, step by step\|Three recipes, step by step]]) |
+| VWAP | Today's average traded price (lesson [[AC E3.4 VWAP, the average price paid\|VWAP, the average price paid]]) |
 | Round numbers | 100,000 on BTC, 3,000 on ETH |
 | Pivot points | A formula from the previous day's high, low and close |
 
@@ -105,4 +105,4 @@ For example, "Close crosses above Previous day high" turns a breakout of yesterd
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E5.1 Trends, ranges and swing points|Trends, ranges and swing points]] · Next: [[AC E6.1 Combining strategies|Combining strategies]]
+Up: [[Academy Index]] · Previous: [[AC E6.1 Trends, ranges and swing points|Trends, ranges and swing points]] · Next: [[AC E7.1 Combining strategies|Combining strategies]]

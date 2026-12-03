@@ -76,6 +76,8 @@ export function App() {
   const guideStop = guide ? guideStops[guide.index]?.stop : undefined;
   const demoKey = guide && guideStop?.kind === "chart" ? `${guide.lesson}:${guide.index}` : null;
   const demo = useMemo(() => (demoKey && guideStop?.kind === "chart" ? { stop: guideStop, key: demoKey } : null), [demoKey, guideStop]);
+  // A tour stop may need another chart type on screen: handed over once per visit to the stop.
+  const tourView = useMemo(() => (guide && guideStop?.kind === "tour" && guideStop.view ? { key: `${guide.lesson}:${guide.index}`, view: guideStop.view } : null), [guide, guideStop]);
   const showStop = useCallback((lesson: string, index: number) => {
     const target = LESSON_BY_ID.get(lesson);
     const stop = target ? lessonStops(target)[index]?.stop : undefined;
@@ -94,6 +96,11 @@ export function App() {
   }), [showStop]);
   const [news, setNews] = useState<NewsSettings>(loadNewsSettings);
   const changeNews = (s: NewsSettings) => { saveNewsSettings(s); setNews(s); };
+  // For scripts/ui_check.mjs: walks through every guided stop. Only opens lessons in this page.
+  useEffect(() => {
+    (window as unknown as { __academy: unknown }).__academy = { open: academyNav.openLesson, show: showStop,
+      stops: (id: string) => lessonStops(LESSON_BY_ID.get(id)!).map(({ stop }) => ({ kind: stop.kind, target: stop.kind === "tour" ? stop.target : null })) };
+  }, [academyNav, showStop]);
   // Legal (D-091): how the server sees this browser, the operator details, and which text is open.
   const [legalInfo, setLegalInfo] = useState<{ access: AccessInfo | null; legal: LegalInfo | null }>({ access: null, legal: null });
   const [legalDoc, setLegalDoc] = useState("overview");
@@ -192,7 +199,7 @@ export function App() {
       {meta && strategies && (
         <>
           <section className="tab-panel" hidden={tab !== "chart"}>
-            <ChartTab meta={meta} zone={zone} visible={tab === "chart"} demo={demo}
+            <ChartTab meta={meta} zone={zone} visible={tab === "chart"} demo={demo} tourView={tourView}
               execution={strategies.execution_defaults} onDemo={onDemo} />
           </section>
           <section className="tab-panel scroll" hidden={tab !== "research"}>

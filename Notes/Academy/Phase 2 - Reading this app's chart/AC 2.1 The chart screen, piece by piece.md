@@ -39,7 +39,7 @@ The Chart tab is where you look at a market. Everything is set in the toolbar al
 3. **Timeframe buttons**: 1m to 1D, the time each candle covers (lesson [[AC 1.4 Timeframes|Timeframes]]).
 4. **Range**: how many days of history to load.
 5. **Source**: where the prices come from.
-6. **Gamma levels (estimate)**: dashed option levels for BTC and ETH (lesson [[AC E7.1 Options gamma levels (estimates)|Options gamma levels (estimates)]]).
+6. **Gamma levels (estimate)**: dashed option levels for BTC and ETH (lesson [[AC E8.1 Options gamma levels (estimates)|Options gamma levels (estimates)]]).
 7. **Freshness badge**: how old the newest price is (lesson [[AC 2.2 Fresh, stale and provisional data|Fresh, stale and provisional data]]).
 
 Each of these is shown in the app in the tour below. Use the **Next** button on the guide card to move through it; you can click the real controls at any time.

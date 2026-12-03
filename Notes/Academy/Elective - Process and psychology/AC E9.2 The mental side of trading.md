@@ -6,18 +6,18 @@ minutes: 6
 source: frontend/src/academy/lessons/e8-2-psychology.lesson
 ---
 
-# E8.2 The mental side of trading
+# E9.2 The mental side of trading
 
 > **In plain words:** Losing streaks, tilt, overconfidence and the biases that make backtests and live trading feel different. Knowing them helps you plan for them.
 
-Up: [[Academy Index]] · Previous: [[AC E8.1 From idea to evidence - a research routine|From idea to evidence: a research routine]] · Next: [[AC E9.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC E9.1 From idea to evidence - a research routine|From idea to evidence: a research routine]] · Next: [[AC E10.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
 
 | | |
 |---|---|
 | Path | Process and psychology · optional · useful |
 | Kind | General trading knowledge |
 | Time | about 6 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E8.2 |
+| In the app | Academy (cap icon above the settings gear) → lesson E9.2 |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -92,4 +92,4 @@ The robustness lab's reshuffled drawdowns (lesson [[AC 4.5 Drawdowns and losing 
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E8.1 From idea to evidence - a research routine|From idea to evidence: a research routine]] · Next: [[AC E9.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC E9.1 From idea to evidence - a research routine|From idea to evidence: a research routine]] · Next: [[AC E10.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]

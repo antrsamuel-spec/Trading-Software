@@ -6,18 +6,18 @@ minutes: 9
 source: frontend/src/academy/lessons/e1-1-builder-basics.lesson
 ---
 
-# E1.1 Building a strategy without code
+# E2.1 Building a strategy without code
 
 > **In plain words:** The builder's stages, how a rule is put together, ALL versus ANY, and how to save, backtest and optimise what you built.
 
-Up: [[Academy Index]] · Previous: [[AC 5.5 The statistics you need|The statistics you need]] · Next: [[AC E1.2 Three recipes, step by step|Three recipes, step by step]]
+Up: [[Academy Index]] · Previous: [[AC E1.14 Your practice plan - from watching to proof|Your practice plan: from watching to proof]] · Next: [[AC E2.2 Three recipes, step by step|Three recipes, step by step]]
 
 | | |
 |---|---|
 | Path | Strategy builder workshop · optional · essential for this app |
 | Kind | A tool of this app |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.1 · about the Builder tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.1 · about the Builder tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -141,4 +141,4 @@ Every backtest of a builder strategy also runs the look-ahead check and shows **
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 5.5 The statistics you need|The statistics you need]] · Next: [[AC E1.2 Three recipes, step by step|Three recipes, step by step]]
+Up: [[Academy Index]] · Previous: [[AC E1.14 Your practice plan - from watching to proof|Your practice plan: from watching to proof]] · Next: [[AC E2.2 Three recipes, step by step|Three recipes, step by step]]

@@ -6,18 +6,18 @@ minutes: 7
 source: frontend/src/academy/lessons/e8-1-process.lesson
 ---
 
-# E8.1 From idea to evidence: a research routine
+# E9.1 From idea to evidence: a research routine
 
 > **In plain words:** A step-by-step routine that uses the app's tools in the right order, and a research journal that keeps you honest.
 
-Up: [[Academy Index]] · Previous: [[AC E7.1 Options gamma levels (estimates)|Options gamma levels (estimates)]] · Next: [[AC E8.2 The mental side of trading|The mental side of trading]]
+Up: [[Academy Index]] · Previous: [[AC E8.1 Options gamma levels (estimates)|Options gamma levels (estimates)]] · Next: [[AC E9.2 The mental side of trading|The mental side of trading]]
 
 | | |
 |---|---|
 | Path | Process and psychology · optional · useful |
 | Kind | General trading knowledge |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E8.1 · about the Research, Builder, Backtest, Optimize and Robustness tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E9.1 · about the Research, Builder, Backtest, Optimize and Robustness tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -36,8 +36,8 @@ The tools in this app can answer almost any "would this have worked?" question i
 ## Step 2: The routine, step by step
 
 1. **Write the idea in one sentence, with a reason.** "After a strong selling bar into the prior-day low, the price tends to bounce, because stops below the low get absorbed." No reason, no test.
-2. **Check the signal first** in the Research tab (lesson [[AC E3.1 Does this signal predict anything|Does this signal predict anything?]]). Is there any predictive value, in-sample and unseen, bigger than costs? If the verdict is noise, stop here, or rethink.
-3. **Build the simplest strategy** that expresses the idea, in the Builder (lesson [[AC E1.1 Building a strategy without code|Building a strategy without code]]). Few rules, standard settings.
+2. **Check the signal first** in the Research tab (lesson [[AC E4.1 Does this signal predict anything|Does this signal predict anything?]]). Is there any predictive value, in-sample and unseen, bigger than costs? If the verdict is noise, stop here, or rethink.
+3. **Build the simplest strategy** that expresses the idea, in the Builder (lesson [[AC E2.1 Building a strategy without code|Building a strategy without code]]). Few rules, standard settings.
 4. **Backtest with honest costs** (lessons [[AC 5.2 Reading backtest results|Reading backtest results]] and [[AC 4.2 Trading costs|Trading costs]]). Read the warnings, the number of trades and the drawdown before the profit.
 5. **Optimise a little**, only one or two settings, and look at the stability map, not the best cell (lesson [[AC 5.3 Optimizing without fooling yourself|Optimizing without fooling yourself]]).
 6. **Test robustness** with the honest number of trials (lesson [[AC 5.4 Skill, luck or fragile - the robustness lab|Skill, luck or fragile: the robustness lab]]).
@@ -102,4 +102,4 @@ Writing down failures matters as much as successes: they stop you re-testing the
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E7.1 Options gamma levels (estimates)|Options gamma levels (estimates)]] · Next: [[AC E8.2 The mental side of trading|The mental side of trading]]
+Up: [[Academy Index]] · Previous: [[AC E8.1 Options gamma levels (estimates)|Options gamma levels (estimates)]] · Next: [[AC E9.2 The mental side of trading|The mental side of trading]]

@@ -69,7 +69,7 @@ Costs are fixed per trade, but the average move per trade shrinks with the timef
 Two consequences:
 
 1. **A strategy that trades often needs a bigger edge per trade.** Ten round trips a day at 0.1% each cost 1% a day.
-2. **Small "edges" found in research are often smaller than costs.** The signal lab (lesson [[AC E3.1 Does this signal predict anything|Does this signal predict anything?]]) compares every signal's spread with one round trip of costs and says so when a signal is real but too small to trade.
+2. **Small "edges" found in research are often smaller than costs.** The signal lab (lesson [[AC E4.1 Does this signal predict anything|Does this signal predict anything?]]) compares every signal's spread with one round trip of costs and says so when a signal is real but too small to trade.
 
 > [!warning] Careful
 > Your real fee depends on your account tier and on whether your orders are filled as maker or taker. Enter your own figures in the Fees and slippage step. The robustness lab also re-runs every test with double and triple costs, because cost estimates are uncertain.

@@ -54,7 +54,7 @@ Drag the line between two charts to make one bigger. Double-click the line, or p
 - **On the price**: SMA, EMA, Bollinger bands and VWAP are drawn over the candles. Their values appear in the line at the top of the chart.
 - **In their own pane**: volume, RSI, MACD, ATR and the stochastic each get a pane below the price. Drag the line between two panes to make one taller. RSI and the stochastic show dotted guide lines (30/70 and 20/80).
 
-The lessons [[AC E2.1 Moving averages and crossovers|Moving averages and crossovers]], [[AC E2.2 RSI, MACD and momentum|RSI, MACD and momentum]] and [[AC E2.3 ATR and Bollinger Bands|ATR and Bollinger Bands]] explain what these indicators measure.
+The lessons [[AC E3.1 Moving averages and crossovers|Moving averages and crossovers]], [[AC E3.2 RSI, MACD and momentum|RSI, MACD and momentum]] and [[AC E3.3 ATR and Bollinger Bands|ATR and Bollinger Bands]] explain what these indicators measure.
 
 > [!warning] Careful
 > Indicators on the chart are for reading the chart only. A backtest never sees them: strategies use the indicators you pick in the Builder, which the engine calculates bar by bar without looking ahead.

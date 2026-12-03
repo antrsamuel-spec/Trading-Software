@@ -6,18 +6,18 @@ minutes: 6
 source: frontend/src/academy/lessons/e2-4-vwap.lesson
 ---
 
-# E2.4 VWAP, the average price paid
+# E3.4 VWAP, the average price paid
 
 > **In plain words:** VWAP is the average price of everything traded today, weighted by size. Many institutions measure their fills against it.
 
-Up: [[Academy Index]] · Previous: [[AC E2.3 ATR and Bollinger Bands|ATR and Bollinger Bands]] · Next: [[AC E3.1 Does this signal predict anything|Does this signal predict anything?]]
+Up: [[Academy Index]] · Previous: [[AC E3.3 ATR and Bollinger Bands|ATR and Bollinger Bands]] · Next: [[AC E4.1 Does this signal predict anything|Does this signal predict anything?]]
 
 | | |
 |---|---|
 | Path | Technical indicators · optional · essential for this app |
 | Kind | General trading knowledge |
 | Time | about 6 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.4 · about the Chart and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.4 · about the Chart and Builder tabs |
 | Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -93,4 +93,4 @@ The builder's **VWAP (resets each trading day)** has two outputs:
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.3 ATR and Bollinger Bands|ATR and Bollinger Bands]] · Next: [[AC E3.1 Does this signal predict anything|Does this signal predict anything?]]
+Up: [[Academy Index]] · Previous: [[AC E3.3 ATR and Bollinger Bands|ATR and Bollinger Bands]] · Next: [[AC E4.1 Does this signal predict anything|Does this signal predict anything?]]

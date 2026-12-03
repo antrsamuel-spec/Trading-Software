@@ -6,18 +6,18 @@ minutes: 9
 source: frontend/src/academy/lessons/e4-1-positioning.lesson
 ---
 
-# E4.1 Funding, open interest, long/short ratios and DVOL
+# E5.1 Funding, open interest, long/short ratios and DVOL
 
 > **In plain words:** Free data on how other crypto traders are positioned, what each number means, and the timing trap the app handles for you.
 
-Up: [[Academy Index]] · Previous: [[AC E3.1 Does this signal predict anything|Does this signal predict anything?]] · Next: [[AC E5.1 Trends, ranges and swing points|Trends, ranges and swing points]]
+Up: [[Academy Index]] · Previous: [[AC E4.1 Does this signal predict anything|Does this signal predict anything?]] · Next: [[AC E6.1 Trends, ranges and swing points|Trends, ranges and swing points]]
 
 | | |
 |---|---|
 | Path | Crypto positioning data · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E4.1 · about the Builder and Research tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E5.1 · about the Builder and Research tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -72,7 +72,7 @@ A gap between the crowd and the top traders is a popular idea to study ("smart m
 
 ## Step 5: DVOL: crypto's fear index
 
-**DVOL** from Deribit is the 30-day **implied volatility** of Bitcoin (or Ether) options: how much movement the options market is pricing in, as an annualised percentage. It rises when traders pay up for protection, typically during sell-offs. Comparing implied volatility (DVOL) with realised volatility (what actually happened, lesson [[AC E2.3 ATR and Bollinger Bands|ATR and Bollinger Bands]]) is a classic study.
+**DVOL** from Deribit is the 30-day **implied volatility** of Bitcoin (or Ether) options: how much movement the options market is pricing in, as an annualised percentage. It rises when traders pay up for protection, typically during sell-offs. Comparing implied volatility (DVOL) with realised volatility (what actually happened, lesson [[AC E3.3 ATR and Bollinger Bands|ATR and Bollinger Bands]]) is a classic study.
 
 ## Step 6: The timing trap, and how the app handles it
 
@@ -129,4 +129,4 @@ The app therefore:
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E3.1 Does this signal predict anything|Does this signal predict anything?]] · Next: [[AC E5.1 Trends, ranges and swing points|Trends, ranges and swing points]]
+Up: [[Academy Index]] · Previous: [[AC E4.1 Does this signal predict anything|Does this signal predict anything?]] · Next: [[AC E6.1 Trends, ranges and swing points|Trends, ranges and swing points]]

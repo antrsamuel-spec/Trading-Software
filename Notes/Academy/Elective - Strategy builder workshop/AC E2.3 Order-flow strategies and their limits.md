@@ -6,18 +6,18 @@ minutes: 7
 source: frontend/src/academy/lessons/e1-3-orderflow-strategies.lesson
 ---
 
-# E1.3 Order-flow strategies and their limits
+# E2.3 Order-flow strategies and their limits
 
 > **In plain words:** The three example order-flow strategies, the order-flow columns any strategy can use, and why tests use whole past days only.
 
-Up: [[Academy Index]] · Previous: [[AC E1.2 Three recipes, step by step|Three recipes, step by step]] · Next: [[AC E2.1 Moving averages and crossovers|Moving averages and crossovers]]
+Up: [[Academy Index]] · Previous: [[AC E2.2 Three recipes, step by step|Three recipes, step by step]] · Next: [[AC E3.1 Moving averages and crossovers|Moving averages and crossovers]]
 
 | | |
 |---|---|
 | Path | Strategy builder workshop · optional · essential for this app |
 | Kind | A tool of this app |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.3 · about the Backtest and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.3 · about the Backtest and Builder tabs |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -72,16 +72,16 @@ A test can cover **up to 14 days**, because every individual trade is loaded and
 
 ## Step 4: Why gamma levels are not backtested
 
-Gamma levels (lesson [[AC E7.1 Options gamma levels (estimates)|Options gamma levels (estimates)]]) use options open interest. Deribit's free data has no history of it, so testing past gamma levels would mean using today's numbers for the past: look-ahead. The app records an options snapshot every hour while it runs, so a few months from now there will be honest history to test against.
+Gamma levels (lesson [[AC E8.1 Options gamma levels (estimates)|Options gamma levels (estimates)]]) use options open interest. Deribit's free data has no history of it, so testing past gamma levels would mean using today's numbers for the past: look-ahead. The app records an options snapshot every hour while it runs, so a few months from now there will be honest history to test against.
 
 > [!info] What tends to happen with simple order-flow rules
 > Order flow is informative about the **very short term**. Much of that information is already reflected in the price by the next bar, and what remains is often smaller than costs, especially with percentage fees on crypto. Simple rules therefore usually fail after costs. More promising uses:
 >
 > - as a **filter** on another idea (only take breakouts with aggressive volume behind them);
 > - on **slightly longer horizons**, where costs matter less;
-> - combined with **context**, such as positioning data (lesson [[AC E4.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]]).
+> - combined with **context**, such as positioning data (lesson [[AC E5.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]]).
 >
-> The signal lab (lesson [[AC E3.1 Does this signal predict anything|Does this signal predict anything?]]) can test any order-flow indicator for predictive value in a minute, before you build anything.
+> The signal lab (lesson [[AC E4.1 Does this signal predict anything|Does this signal predict anything?]]) can test any order-flow indicator for predictive value in a minute, before you build anything.
 
 ## Check yourself
 
@@ -114,4 +114,4 @@ Gamma levels (lesson [[AC E7.1 Options gamma levels (estimates)|Options gamma le
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.2 Three recipes, step by step|Three recipes, step by step]] · Next: [[AC E2.1 Moving averages and crossovers|Moving averages and crossovers]]
+Up: [[Academy Index]] · Previous: [[AC E2.2 Three recipes, step by step|Three recipes, step by step]] · Next: [[AC E3.1 Moving averages and crossovers|Moving averages and crossovers]]

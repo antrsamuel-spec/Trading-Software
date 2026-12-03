@@ -1,0 +1,114 @@
+---
+id: positioning-mastery
+track: e-mastery
+order: 10
+title: Positioning and gamma: every number and how to use it
+minutes: 13
+scope: app
+tools: research, builder, chart
+summary: What each positioning number measures, when it becomes known, how to turn it into a testable idea, and every control of the gamma panel.
+---
+
+# Why positioning is different
+
+Order flow lasts seconds to minutes. Positioning lasts **hours to days**. That gives you two advantages: the cost matters less, and you do not need to be fast.
+
+The disadvantage: extremes are rare. One year may hold only a handful.
+
+# Each number and what it can tell you
+
+| In the app | What it measures | New value every | Too old after |
+|---|---|---|---|
+| Funding rate | What one side pays the other to hold | 8 hours (as the app reads it) | 9 hours |
+| Open interest | How many contracts exist | 5 minutes | 30 minutes |
+| All accounts: long/short ratio | Accounts long versus short | 5 minutes | 30 minutes |
+| Top traders: accounts, positions | The same for large accounts | 5 minutes | 30 minutes |
+| Taker buy/sell volume ratio | Aggressive buying versus selling | 5 minutes | 30 minutes |
+| DVOL (BTC, ETH) | Movement priced in by options | 1 hour | 3 hours |
+
+"Too old" values count as **missing**. A rule that uses them is then simply not true.
+
+# The raw number, its change, or its z-score?
+
+Most numbers come in several forms. Choosing the right one matters more than the number itself.
+
+| Form | Answers | Example |
+|---|---|---|
+| Raw | How high is it? | Funding rate |
+| Change over N bars | Is it moving? | Open interest change % |
+| **z-score** over N bars | Is this unusual **for now**? | Open interest z-score |
+
+A **z-score** says how far a value is from its recent average, measured in typical swings. +2 is unusually high. −2 is unusually low. Use it when "normal" changes over the years, as it does for open interest.
+
+**N matters.** On 5-minute bars, 288 bars are one day. On 1-hour bars, 288 bars are 12 days. The same number means something else on another timeframe.
+
+# Five ideas, written so they can fail
+
+1. **Crowded longs.** Funding z-score above 2, then lower returns over the next 24 hours.
+2. **Fuel.** Open interest z-score above 2 **and** price flat, then a larger move than usual, in either direction.
+3. **Squeeze.** Price up and open interest down over 12 bars, then the rise fades.
+4. **Large versus all.** `Top traders vs crowd` high, then higher returns.
+5. **Fear too high.** `Implied minus realised volatility` high, then a calmer market than options expected.
+
+Idea 2 is about the **size** of the move, not its direction. The Research tab measures direction, so it cannot confirm idea 2. Choose a test that fits the question.
+
+:::tour research #rs-step-signal
+Type funding, open interest, long/short or DVOL to find these numbers.
+:::
+
+# Traps
+
+- **Every long has a short.** A long/short ratio counts **accounts**. Many small longs can stand against a few huge shorts.
+- **Funding is a price.** High funding often comes **with** a rising market and can stay for weeks.
+- **Few independent events.** Ten candles in a row with extreme funding are one event, not ten.
+- **One exchange.** These numbers are Binance's. DVOL is Deribit's.
+
+# The gamma panel: every control
+
+:::tour chart #gamma-toggle view=candles
+Gamma levels exist for BTC and ETH only. Tick this, and lines appear on the chart with a panel below.
+:::
+
+- **Expiries within** (7 to 365 days): which options count. 7 days shows the nearest pressure. 365 days adds slow, distant options.
+- **Price used**: the coin's price in the calculation.
+- **Total GEX**: dollars that hedgers would have to trade per 1 % move, if the assumption holds.
+- **Call wall, put wall**: the strikes with the most call and put gamma.
+- **Zero gamma**: where the estimated total changes its sign.
+- **Bars**: red to the left for puts, green to the right for calls, one row per strike.
+- **Recording**: saved hourly snapshots, for tests later.
+
+:::warn
+The whole panel rests on one unproven assumption: that dealers hold the calls and have sold the puts. In crypto this is especially uncertain. If it is wrong, the signs flip.
+:::
+
+:::deeper How to find out whether gamma levels matter
+Write down the call wall and put wall once a day at the same time. A week later, check how often the price turned within 0.3 % of a wall. Do the same for prices the same distance away where there is no wall. Compare.
+
+If both behave alike, the walls are decoration. Round numbers are a special trap: strikes **are** round numbers, so compare with other round numbers.
+:::
+
+# Quiz
+
+? On 5-minute bars, how long is 288 bars?
+* One day
+- One hour
+- Twelve days
+> 288 × 5 minutes = 1,440 minutes, which is 24 hours.
+
+? Why use a z-score for open interest?
+- It is always positive
+* It shows whether the value is unusual compared with its recent normal
+- It predicts direction
+> Open interest grows over the years, so a raw "high" value from one year can be low in another.
+
+? Funding was extreme for ten candles in a row. How many independent events is that?
+- Ten
+* About one
+- None
+> They share the same cause and the same following returns.
+
+? What is the gamma panel's biggest weakness?
+- The prices are old
+* It assumes who holds which options, which nobody can see
+- It covers only 7 days
+> If dealers hold the opposite side, the meaning of every level reverses.

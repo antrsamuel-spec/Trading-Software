@@ -78,7 +78,7 @@ The Backtest tab's risk step and the builder offer:
 | Stop type | Distance | Good for |
 |---|---|---|
 | **Points** | A fixed number of points | Simple tests on one market |
-| **ATR multiple** | N × the average true range | Adapting to calm and wild markets (lesson [[AC E2.3 ATR and Bollinger Bands\|ATR and Bollinger Bands]]) |
+| **ATR multiple** | N × the average true range | Adapting to calm and wild markets (lesson [[AC E3.3 ATR and Bollinger Bands\|ATR and Bollinger Bands]]) |
 | **Percent** | N% of the entry price | Comparing markets with very different prices |
 | **Strategy** | Whatever the strategy itself uses | The breakout example's own ATR stop |
 

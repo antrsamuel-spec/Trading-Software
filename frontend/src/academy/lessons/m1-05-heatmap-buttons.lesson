@@ -1,0 +1,147 @@
+---
+id: heatmap-buttons
+track: e-mastery
+order: 5
+title: The heatmaps: every button and colour
+minutes: 13
+scope: app
+tools: chart
+summary: Each control of the live heatmap and of the candles with the order book, and exactly how the picture is made.
+---
+
+# Two heatmaps, two jobs
+
+| | Live heatmap | Candles + order book |
+|---|---|---|
+| Shows | The book, second by second | Candles with the book behind them |
+| A new picture every | Half a second | 10 seconds, averaged per minute |
+| Remembers | Up to 4 hours of this visit | 7 days, saved in your browser |
+| Records while | It is open, and up to 2 minutes after you leave it | Only while a chart shows it and the browser tab is in front |
+| Best for | How orders appear and vanish | Where large orders sat, over hours |
+
+Neither can show the time before you opened it. Binance offers no free history of the full book.
+
+# The parts of the live heatmap
+
+:::tour chart #live-heatmap view=liveheat
+Time runs to the right and price runs upwards. Bright means many orders waiting there at that moment.
+:::
+
+- **Colour**: dollars waiting at that price. Dark is little, bright is a lot.
+- **Green line**: the highest bid. **Red line**: the lowest ask. The gap is the spread.
+- **Circles**: trades.
+- **Book now** on the right: the order book at this moment, as bars.
+- **Fainter areas**: beyond the first 1,000 prices. There the app only knows orders that changed since.
+
+Read a row like this: a bright line that goes on for minutes is an order, or a group of orders, that stayed.
+
+# Control 1: Contrast
+
+:::tour chart #live-contrast view=liveheat
+Right makes smaller orders brighter. Left shows only the largest ones.
+:::
+
+The app looks at everything on the screen. Cells in the **brightest 1 %** get full colour. The slider changes that limit, from a quarter to four times the normal brightness.
+
+| Position | You see | Use it to |
+|---|---|---|
+| Left | Only the few largest orders | Find the big levels |
+| Middle | The normal view | Start here |
+| Right | Small orders too | See thin areas and gaps |
+
+:::warn
+Colours are compared with what is **on the screen**. Zooming or scrolling can make the same order look brighter or darker. Never compare brightness between two screenshots. Hover and read the dollars.
+:::
+
+# Control 2: Rows
+
+:::tour chart #live-rows view=liveheat
+Add neighbouring prices together into thicker rows.
+:::
+
+The finest row is about 0.002 % of the price, for example $2 on Bitcoin. The choices are Finest, x2, x5, x10 and x25.
+
+- **Finest**: exact prices. A trader who spreads an order over ten prices looks small.
+- **x10 or x25**: zones. Spread-out orders add up and become visible, but the exact price is lost.
+
+# Control 3: Trades
+
+:::tour chart #live-trades view=liveheat
+Switch the circles on or off.
+:::
+
+- **Size**: the volume in that moment. Bigger circle, more traded.
+- **Colour**: green part is buying at the ask, red part is selling at the bid.
+- **Height**: the **average** price of those trades.
+- When you zoom out, several half-seconds are joined into one circle. A big circle may then be many small trades.
+
+Circle sizes are compared with the other circles on the screen, so zooming changes them as well.
+
+# Control 4: Follow live
+
+:::tour chart #live-follow view=liveheat
+Brings you back to the newest moment. A double-click on the chart does the same.
+:::
+
+| Action | Result |
+|---|---|
+| Mouse wheel | Zoom time |
+| Shift or Ctrl + wheel | Zoom price |
+| Drag the price axis | Zoom price |
+| Drag the chart | Move around, which stops following live |
+| Double-click | Back to live |
+| Hover | Exact numbers for that price and moment |
+
+# The readout: the most useful part
+
+:::tour chart #live-readout view=liveheat
+Hover anywhere and read the exact numbers here.
+:::
+
+It gives the time, the price range, the dollars and coins waiting, the side, and the coins bought and sold in that moment. The trades are for the **whole moment**, at all prices, not only for that row.
+
+# Candles with the order book behind them
+
+:::tour chart #heatmap-info view=candles-book
+The line below the chart says how many minutes were recorded.
+:::
+
+- **Colour**: the average amount waiting in that price row during the candle.
+- **Bars at the right edge**: the book now.
+- **Best bid, best ask**: from the last picture, up to 10 seconds old.
+- **Largest cell**: the biggest amount in the picture.
+- Bitcoin rows are $10 here, Ether rows are $1.
+
+Only candles that were recorded have colour. An empty background means "not recorded". It does not mean "no orders".
+
+:::deeper What is averaged away
+In the live heatmap, columns older than 15 minutes are averaged into 5-second columns, and columns older than 4 hours are deleted. A row that was missing in one of the averaged pictures counts as zero there.
+
+So an order of 100 coins that existed for half of the 5 seconds shows up as about 50. Old parts of the picture look calmer than they really were.
+:::
+
+# Quiz
+
+? You zoom out and a level looks darker than before. What happened?
+- The orders were cancelled
+* The colours are now compared with more of the book, so the same order looks smaller
+- The connection was lost
+> Colour depends on what is on the screen. Hover to compare real dollars.
+
+? A circle on the zoomed-out heatmap is very large. What do you know?
+- One trader made one huge trade
+* Much was traded in that stretch of time, possibly in many small trades
+- The price will reverse
+> Circles join all trades in their time window.
+
+? The background behind yesterday's candles is empty. Why?
+* Nothing was recorded, because no chart showed it then
+- Nobody had orders waiting
+- Binance was closed
+> The app records only while a chart shows it. Empty means unknown.
+
+? What does the fainter part of the live heatmap mean?
+- Older data
+* Prices beyond the first 1,000 levels, where only changed orders are known
+- Small orders
+> The app's starting picture covers 1,000 prices per side. Beyond that its knowledge is incomplete.

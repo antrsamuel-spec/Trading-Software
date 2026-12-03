@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CANDLE_DEMOS, type DemoResult } from "../academy/demos";
 import type { DemoRequest } from "../academy/guide";
 import { LearnLink } from "../academy/LearnLink";
+import type { ChartView } from "../academy/parse";
 import { DataCredit } from "../legal/Notices";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
 import { defaultCell, LAYOUT_PRESETS, loadWorkspace, presetById, saveWorkspace,
@@ -32,6 +33,8 @@ interface Props {
   visible: boolean;
   /** Academy demonstration (D-090): sets market, timeframe and chart type, then annotates. */
   demo?: DemoRequest | null;
+  /** Academy tour: chart type the first chart has to show (D-103). */
+  tourView?: { key: string; view: ChartView } | null;
   execution?: ExecutionSettings;
   onDemo?: (key: string, result: DemoResult | "loading") => void;
   /** First market shown (public visitors start on a market they may see, D-091). */
@@ -54,7 +57,7 @@ export function defaultCells(meta: Meta, first: string): CellSettings[] {
 }
 
 /** The Chart tab: one to four charts in a resizable layout (Phase 14, D-097). */
-export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, initialSymbol }: Props) {
+export function ChartTab({ meta, zone, visible, demo = null, tourView = null, execution, onDemo, initialSymbol }: Props) {
   const defaults = useMemo(() => defaultCells(meta, initialSymbol ?? defaultSymbol(meta)), [meta, initialSymbol]);
   const [ws, setWs] = useState<Workspace>(() => loadWorkspace(defaults));
   const preset = presetById(ws.layout);
@@ -77,6 +80,18 @@ export function ChartTab({ meta, zone, visible, demo = null, execution, onDemo, 
     if (demo && multi) setWs((w) => ({ ...w, maximized: 0 }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo?.key]);
+
+  useEffect(() => {
+    if (!tourView) return;
+    const book = tourView.view === "candles-book";
+    const type: ChartType = tourView.view === "candles-book" ? "candles" : tourView.view;
+    setWs((w) => ({
+      ...w, maximized: presetById(w.layout).cells > 1 ? 0 : w.maximized,
+      cells: w.cells.map((c, k) => k !== 0 ? c : { ...c, chartType: type, heatmap: book ? "book" : "off",
+        ...(type === "footprint" && c.selection.interval === "1d" ? { selection: { ...c.selection, interval: "4h" } } : {}) }),
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourView?.key]);
 
   const updateCell = useCallback((i: number, patch: Partial<CellSettings>) => {
     setWs((w) => {
@@ -300,8 +315,8 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
             <option value="liveheat">Live heatmap (order book)</option>
           </select>
         </label>}
-        {chartType === "livescreen" && full && <LearnLink lesson="live-charts" />}
-        {chartType === "liveheat" && full && <LearnLink lesson="heatmap" />}
+        {chartType === "livescreen" && full && <LearnLink lesson="dom-buttons" />}
+        {chartType === "liveheat" && full && <LearnLink lesson="heatmap-buttons" />}
         {index === 0 && full && <LearnLink lesson="chart-tour" />}
         <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} timeframeButtons
           exclude={chartType === "footprint" ? ["1d"] : []}
@@ -313,7 +328,7 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
           </label>
         )}
         {chartType === "candles" && showGamma && full && <LearnLink lesson="gamma" />}
-        {chartType === "candles" && heatMode !== "off" && full && <LearnLink lesson="heatmap" />}
+        {chartType === "candles" && heatMode !== "off" && full && <LearnLink lesson="heatmap-buttons" />}
         {chartType === "candles" && <IndicatorMenu value={indicators} onChange={(next) => onSettings({ indicators: next })} />}
         {chartType === "candles" && symbolInfo?.binance_symbol && full && (
           <label title="The newest candle moves with every trade on Binance. For looking only: backtests use finished bars.">

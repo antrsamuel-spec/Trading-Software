@@ -146,7 +146,7 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
           {busy ? "Loading…" : "Load"}
         </button>
         {data && <FreshnessBadge freshness={data.freshness} zone={zone} id={pid("fp-freshness")} />}
-        <LearnLink lesson="footprint-reading" />
+        <LearnLink lesson="footprint-buttons" />
       </div>
       {error && <div id={pid("fp-message")} className="banner" role="alert">{error}</div>}
       {data?.history?.loading && (
