@@ -1,0 +1,121 @@
+---
+id: trader-routine
+track: p7
+order: 6
+title: The working day of a trader
+minutes: 9
+scope: general
+tools: news, chart
+needs: journal, psychology, context, calendar
+summary: A complete daily, weekly and monthly routine with the app, minute by minute, including the days without a trade.
+---
+
+# Boring on purpose
+
+A good trading day looks the same every day. Most of it is waiting. Many days end **without a trade**, and that is a correct result.
+
+# Before: 20 minutes
+
+| Minutes | What | Where |
+|---|---|---|
+| 2 | Sleep, stress, time: am I fit? | Yourself |
+| 3 | Scheduled events today | News |
+| 3 | What happened overnight | News, Chart |
+| 5 | The five steps of context | Chart ([[context]]) |
+| 3 | Levels and alarms | Notebook |
+| 2 | Read the plan and the limits | Plan |
+| 2 | Open positions and their stops really there? | Exchange |
+
+:::tour news #cal-next
+Start here: is there a date today that changes everything?
+:::
+
+:::tour chart #live-candles view=candles
+Check that the chart says LIVE. If it does not, wait.
+:::
+
+If the first line is "not fit", the day ends here. That counts as following the plan.
+
+# During: your fixed hours
+
+- Look only at **your** markets and setups.
+- Between signals, do nothing with money. Read, test, or log ladder and heatmap examples ([[practice-plan]]).
+- Use a timer: check each hour, or at each candle close. Constant staring makes you find trades that are not there.
+- After each trade, take five minutes away from the screen.
+- After a loss, read the plan aloud. After a big win too.
+
+# After: 15 minutes
+
+1. Close or confirm all orders.
+2. Finish the journal lines.
+3. Rules followed? Yes or no.
+4. One sentence: what would I tell a student who had this day?
+5. Screens off.
+
+# The week
+
+| Day | Task |
+|---|---|
+| Saturday | Count trades, broken rules, missed setups |
+| Saturday | One hour of research: one idea, from sentence to verdict |
+| Sunday | Dates of the coming week, levels on the big chart |
+
+# The month
+
+- The review ([[journal]]).
+- Re-run each setup's backtest with the new month added. Is the new month inside the expected range?
+- Withdraw or not, by a rule fixed in advance.
+- Backup of journal and plan.
+
+# A realistic picture
+
+Suppose a setup has three signals a week. You can be there for two.
+
+| | Per year |
+|---|---|
+| Trades | about 100 |
+| Hours of routine | about 150 |
+| Expected at +0.07 R and 0.5 % risk | 100 × 0.07 × 0.5 % = **+3.5 %** |
+| Typical swing at 1.4 R | 1.4 × √100 × 0.5 % = **7 %** |
+
+On $2,000, the expected gain is **$70** for 150 hours. The first year pays in **skill and records**. Anyone who needs income from it will take too much risk.
+
+This sum also shows what improves the result: a better edge, more independent markets, and more money **later**. More risk per trade only makes the swing larger.
+
+# The warning signs
+
+- You trade outside your hours.
+- You check prices at night.
+- You hide results from someone.
+- You add money to "get back".
+- You trade to feel something.
+
+:::warn
+If several fit, stop and talk to someone you trust. If you cannot stop, look for help for gambling problems. Many countries have free and confidential services.
+:::
+
+# Quiz
+
+? You followed the plan and made no trade today. How was the day?
+- Wasted
+* Good
+- A missed chance
+> No setup means no trade. That is the plan working.
+
+? Why check prices on a timer?
+* Constant watching makes you see signals that are not there
+- Data costs money
+- The app updates only once an hour
+> Fixed checks fit rules made for finished candles.
+
+? Expectancy +0.05 R, risk 0.5 %, 200 trades a year. What is the expected yearly result?
+- 50 %
+* 5 %
+- 0.5 %
+> 200 × 0.05 × 0.5 % = 5 %.
+
+? What does more risk per trade change?
+- The edge
+* The size of gains and losses
+- The win rate
+> The edge stays what it is.

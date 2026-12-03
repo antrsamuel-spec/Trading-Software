@@ -55,7 +55,7 @@ Its price is kept near the coin's own price by **funding**: every 8 hours, if th
 
 > [!info] What funding means for you
 > - **Holding costs.** A long position held through funding times pays the rate when it is positive (and receives it when negative). Over weeks of persistently positive funding this adds up. The backtester in this app does **not** charge funding; long holding-period results are therefore slightly optimistic for longs in bullish periods.
-> - **Information.** Funding shows how crowded each side is (lesson [[AC E5.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]]): high positive funding means many leveraged longs.
+> - **Information.** Funding shows how crowded each side is (lesson [[AC 5.8 Positioning - funding, open interest, ratios and DVOL|Positioning: funding, open interest, ratios and DVOL]]): high positive funding means many leveraged longs.
 > - **Price differences.** The perpetual can trade a little above or below the coin's own price (the basis). For research on the perpetual's own chart, as here, that does not matter.
 >
 > The earlier futures-and-crypto version of this app handled CME rolls in detail (back-adjusted series, roll markers, Yahoo's unannounced roll jumps). That code is kept for a possible futures version but is not part of this crypto-only one.

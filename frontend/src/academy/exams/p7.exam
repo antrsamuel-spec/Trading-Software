@@ -1,0 +1,141 @@
+---
+track: p7
+drills: expectancy, profit-factor, t-stat, partial-exit, size-after-cost, streak, breakeven
+---
+? A plan is good when:
+- It is optimistic
+* A friend could follow it without asking
+- It covers ten setups
+> Clear rules leave nothing open.
+
+? Your setup has no evidence yet. Where does it belong?
+- In the plan, with half size
+* In the practice log
+- In the live account
+> No evidence means practice.
+
+? Why only one or two setups?
+* Each needs about 100 trades before you can judge it
+- Exchanges limit them
+- More setups cost more
+> Ten setups would take years to judge.
+
+? Before the click: the planned size is 0.075 and the form says 0.75. What is this?
+* Ten times the risk
+- A rounding difference
+- More profit for the same risk
+> Wrong quantity is an expensive typing error.
+
+? Why does the stop go in together with the entry?
+* Accidents happen between the two
+- It is cheaper
+- It improves the price
+> A lost connection must not leave you unprotected.
+
+? Won, but rules broken. How do you rate it?
+- Excellent
+* Dangerous
+- Irrelevant
+> It teaches the wrong lesson.
+
+? You notice you are long by mistake. First action?
+* Close it
+- Wait for a better price
+- Add a stop and watch
+> Out first, think later.
+
+? What does a break-even stop do?
+- It removes all risk for free
+* It saves some losers and kills some winners
+- It raises the win rate only
+> The net effect must be tested.
+
+? Partial exits usually trade what for what?
+* Some average for a smoother ride
+- Risk for leverage
+- Costs for speed
+> Smaller ups and downs, often less on average.
+
+? Many +1 and then one −20. Which habit is it?
+- Trailing stops
+* Adding to losers
+- Time stops
+> The win rate looks wonderful until the end.
+
+? Your winners rarely go below −0.4 R. What may you conclude?
+- Move all stops closer now
+* A closer stop is an idea to test on new trades
+- Nothing can be learned
+> The data that gave the idea cannot prove it.
+
+? What can 20 trades show reliably?
+* Whether you follow your rules
+- Your true win rate
+- Your yearly profit
+> Behaviour is countable early.
+
+? You split 60 trades into 25 groups and one looks great. What is it probably?
+* Luck
+- Your true strength
+- A new setup
+> Splits count as tries.
+
+? How many changes per monthly review?
+- As many as possible
+* One or none
+- Five
+> Otherwise cause and effect are mixed.
+
+? After three losses you double the size. What is it called?
+* Tilt
+- Compounding
+- Diversification
+> A change of behaviour to win losses back.
+
+? No setup appeared today. What is the right result?
+* No trade
+- One small trade to stay sharp
+- A trade in another market
+> Waiting is part of the plan.
+
+? Expectancy +0.06 R, 0.5 % risk, 150 trades. Expected result?
+- 45 %
+* 4.5 %
+- 0.45 %
+> 150 × 0.06 × 0.5 % = 4.5 %.
+
+? What decides when you go live?
+- A date
+* Passed gates
+- A good feeling
+> Gates measure, dates do not.
+
+? Paper trading matches the backtest in 60 % of signals. What now?
+* Back: rules unclear or you are absent
+- Go live with small size
+- Ignore it
+> The gate asks for 90 %.
+
+? Live result is 2.4 uncertainties below the test. What does the rule say?
+* Stop and review
+- Continue
+- Add filters
+> Beyond two, luck is an unlikely explanation.
+
+? Which money is suitable?
+- Borrowed money
+- Next month's rent
+* Money you could lose completely
+> Anything else forces bad decisions.
+
+? A setup dies. You add filters until the past looks good. What is that?
+- A repair
+* A new idea that starts at gate 1
+- Robustness
+> It was fitted to the past again.
+
+? You trade to "get back" and hide results. What should you do?
+* Stop and talk to someone
+- Trade smaller
+- Change the timeframe
+> These are warning signs of a problem that trading cannot fix.

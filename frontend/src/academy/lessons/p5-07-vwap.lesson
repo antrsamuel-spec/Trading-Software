@@ -1,0 +1,62 @@
+---
+id: vwap
+track: p5
+order: 7
+title: VWAP, the average price paid
+minutes: 6
+scope: general
+tools: chart, builder
+needs: volume
+summary: VWAP is the average price of everything traded today, weighted by size. Many institutions measure their fills against it.
+---
+
+# The day's average price
+
+**VWAP** (volume-weighted average price) is the average price of all trading so far today, with each trade weighted by its size. In practice it is computed from bars:
+
+**VWAP = Σ (typical price × volume) ÷ Σ volume**, where typical price = (high + low + close) ÷ 3, summed over all of today's bars so far.
+
+It starts fresh every day at 00:00 UTC, Binance's definition of a crypto day. (On CME futures it restarts after the daily break, 17:00 Chicago time.)
+
+:::chart BTC 5m vwap
+VWAP on 5-minute bars, restarting each trading day (grey squares mark the restarts), and where the price is relative to it now.
+:::
+
+# Why traders watch it
+
+- **Above VWAP**, the average buyer today is in profit; **below**, the average seller is. It is a simple read of who is winning the day.
+- Many institutions are judged on how their fills compare with VWAP, and some execution algorithms aim to trade close to it. That gives VWAP real participants, which is why some traders treat it as a reference level.
+- **Distance from VWAP** measures how stretched the price is today. Some mean-reversion ideas fade large distances; some trend ideas follow a price that holds above VWAP.
+
+# VWAP in the builder
+
+The builder's **VWAP (resets each trading day)** has two outputs:
+
+- **value**: the VWAP price itself, for rules like "Close crosses above VWAP";
+- **distance_pct**: how far the close is from VWAP, in percent, for rules like "distance is below −0.5" (more than half a percent below).
+
+:::deeper VWAP compared with a moving average
+A moving average has a fixed lookback (say 20 bars) and never resets. VWAP has a growing lookback: at 09:00 it averages a few hours, at 15:00 the whole day so far. Early in the day it moves a lot; late in the day it barely moves, because each new bar is a small part of the total volume.
+
+That is why VWAP near the open is less meaningful than VWAP in the afternoon, and why "VWAP crosses" are much more frequent in the first hour.
+:::
+
+# Quiz
+
+? When does VWAP restart for a crypto perpetual?
+- At midnight in your own time zone
+* At 00:00 UTC, when the crypto day begins
+- Never
+> Crypto days run from 00:00 to 24:00 UTC, and VWAP restarts with each one.
+
+? The price is below VWAP. What does that say?
+* The average price paid today is above the current price, so the average buyer today is losing
+- The price will rise
+- Volume is low
+> VWAP is today's average traded price. Below it, today's buyers on average paid more than the current price.
+
+? Why does VWAP move less in the afternoon than in the morning?
+- Volume is higher in the afternoon
+* Each new bar is a smaller share of the day's accumulated volume
+- It uses a shorter period later in the day
+> VWAP averages over everything since the restart, so new bars carry less weight as the day goes on.

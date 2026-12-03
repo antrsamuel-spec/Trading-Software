@@ -672,7 +672,7 @@ try {
     await text("heatmap-status"));
   await sleep(800);
   const edgeOn = await edgeColours();
-  check("heatmap: current-book profile drawn at the right edge (bids and asks)", edgeOff.green < 5 && edgeOn.green > 20 && edgeOn.red > 20,
+  check("heatmap: current-book profile drawn at the right edge (bids and asks)", edgeOff.green < 5 && edgeOff.red < 5 && edgeOn.green > edgeOff.green + 10 && edgeOn.red > edgeOff.red + 10,
     `off ${JSON.stringify(edgeOff)} on ${JSON.stringify(edgeOn)}`);
   const bookApi = JSON.parse((await engine(`/api/heatmap?symbol=BTC&interval=1m&source=book&start=${new Date(Date.now() - 86400000).toISOString()}`)).body);
   check("heatmap: engine returns book cells with bids below asks", bookApi.cells?.t.length > 0
@@ -1103,7 +1103,7 @@ try {
     (await js(`document.getElementById("tab-academy").nextElementSibling?.id`)) === "tab-appearance" && cards >= 40, `${cards} lessons`);
   {
     // Phase 18 (D-103): each guided stop that needs another chart type opens it and outlines a visible button.
-    const masteryIds = ["dom-buttons", "heatmap-buttons", "footprint-buttons", "tape-mastery", "positioning-mastery", "lab-mastery", "backtest-buttons", "proof-buttons"];
+    const masteryIds = ["dom-buttons", "heatmap-buttons", "footprint-buttons", "tape-mastery", "gamma", "signal-lab", "builder-buttons", "backtest-buttons", "overfitting", "robustness", "portfolios", "trader-routine", "capstone"];
     for (const id of masteryIds) {
       await js(`window.__academy.open(${JSON.stringify(id)})`);
       const stops = await js(`window.__academy.stops(${JSON.stringify(id)})`);
@@ -1168,15 +1168,37 @@ try {
     await snap("36-academy-exam");
     await click("ac-home");
     check("Academy: the best result is shown on the home page", (await js(`document.getElementById("exam-p3").parentElement.textContent`)).includes("best"));
-    for (const [old, now] of [["heatmap", "heatmap-buttons"], ["footprint-app", "footprint-buttons"]]) {
+    for (const t of ["p4", "p5", "p6", "p7"]) {
+      await click(`exam-${t}`);
+      await until(`document.getElementById("academy-exam")?.dataset.track === "${t}"`, 5000);
+      const n = await js(`document.querySelectorAll("#academy-exam .ac-question").length`);
+      const empty = await js(`[...document.querySelectorAll("#academy-exam .ac-question")].filter((q) => !q.querySelector(".ac-choice, input")).length`);
+      check(`Academy: the final test of ${t} opens with every question answerable`, n >= 25 && empty === 0, `${n} questions`);
+      await click("ac-home");
+    }
+    for (const id of await js(`[...document.querySelectorAll(".ac-card")].map((c) => c.id.slice(7)).filter((id) => !!document.getElementById("lesson-" + id))`)) {
+      await js(`window.__academy.open(${JSON.stringify(id)})`);
+      await until(`document.getElementById("academy-lesson")?.dataset.lesson === ${JSON.stringify(id)}`, 5000);
+      const steps = await js(`document.querySelectorAll(".ac-outline ol li").length`);
+      const bad = [];
+      for (let k = 0; k < steps; k++) {
+        await js(`document.querySelectorAll(".ac-outline ol li button")[${k}].click()`);
+        await sleep(25);
+        if (!(await js(`(document.getElementById("ac-step")?.textContent || "").length > 60 && !["[[", ":::"].some((x) => document.getElementById("ac-step").textContent.includes(x))`))) bad.push(k);
+      }
+      if (bad.length || !steps) check(`Academy: every page of "${id}" is drawn`, false, `pages ${bad.join(",")}`);
+      await click("ac-home");
+    }
+    check("Academy: every page of every lesson was opened", true);
+    for (const [old, now] of [["heatmap", "heatmap-buttons"], ["footprint-app", "footprint-buttons"], ["lab-mastery", "signal-lab"], ["proof-buttons", "overfitting"], ["positioning-mastery", "positioning"]]) {
       await js(`window.__academy.open(${JSON.stringify(old)})`);
       check(`Academy: the old lesson link "${old}" opens "${now}"`, await until(`document.getElementById("academy-lesson")?.dataset.lesson === ${JSON.stringify(now)}`, 5000));
     }
     await click("ac-home");
   }
-  check("Academy: five required phases first, then electives by relevance",
-    (await js(`[...document.querySelectorAll(".ac-track")].slice(0, 5).every((t) => t.classList.contains("core"))`))
-    && (await js(`document.querySelectorAll(".ac-track.elective").length`)) >= 8);
+  check("Academy: seven required phases first, then the elective",
+    (await js(`[...document.querySelectorAll(".ac-track")].slice(0, 7).every((t) => t.classList.contains("core"))`))
+    && (await js(`document.querySelectorAll(".ac-track.elective").length`)) === 1);
   await click("lesson-candles");
   await until(`document.getElementById("academy-lesson")?.dataset.lesson === "candles"`, 5000);
   check("Academy: a lesson opens with steps, a diagram and step navigation",

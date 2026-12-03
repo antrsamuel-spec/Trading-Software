@@ -1,0 +1,141 @@
+---
+track: p6
+drills: t-stat, lucky, profit-factor, two-legs, after-cost
+---
+? Which question comes before any test?
+* Who loses the money I would win, and why?
+- Which coin moved most?
+- Which settings look best?
+> No reason, no test.
+
+? What does an IC of −0.07 mean, with the same sign on unseen data?
+- Nothing, it is negative
+* Higher values were followed by lower returns
+- An error
+> The sign is only the direction.
+
+? Only bucket 3 of 5 shows a high return. What is most likely?
+- A strong effect
+* Luck
+- A hidden trend
+> Real effects usually rise or fall step by step.
+
+? The spread is 4 bp and a round trip costs 10 bp. Verdict?
+- Promising
+* Real at best, but too small to trade on its own
+- Noise for certain
+> It cannot pay for itself.
+
+? You look at the unseen part, change the idea and look again. What is the unseen part now?
+* Part of the training
+- Still unseen
+- Larger
+> It is an exam only once.
+
+? "Close is above EMA 50" as an entry. When is it true?
+- Only at the crossing
+* On every candle that closes above the average
+- Once per day
+> Use "crosses above" for the moment of change.
+
+? You need "A and (B or C)". Where does A go?
+* Into the filters
+- Into the exits
+- It cannot be built
+> Filter and entry stage must both allow the trade.
+
+? A strategy has 14 numbers that can be varied. Why is that a warning?
+* It can be fitted to almost any past
+- It runs slowly
+- It needs 14 coins
+> More freedom means more luck.
+
+? A decision is made on a candle's close. The earliest honest fill?
+- That close
+* The next open
+- That open
+> The close is known only when the candle is over.
+
+? Why does the app run each strategy again with the future flipped?
+* If earlier decisions change, the strategy saw the future
+- To test falling markets
+- To find better settings
+> Past decisions must not depend on later data.
+
+? Which costs are missing from the backtest?
+- Commission
+- Slippage
+* Funding payments
+> Check them for long holds.
+
+? A long trade at high leverage looks fine in the backtest. What must you check by hand?
+- The colour theme
+* Whether it would have been liquidated
+- The commission
+> The backtester has no liquidation.
+
+? Profit $1,200, costs paid $6,000. What is the danger?
+* A small error in costs turns it into a loss
+- Too few trades
+- The stop
+> 20 % more cost removes all profit.
+
+? What do you read first in a result?
+- Net profit
+* Warnings and number of trades
+- Win rate
+> They tell you if the rest means anything.
+
+? Four times as many trades. The uncertainty of the average?
+- A quarter
+* Half
+- The same
+> It shrinks with the square root.
+
+? 40 useless ideas are tested at the 5 % level. How many look good on average?
+- None
+* Two
+- Twenty
+> 5 % of 40.
+
+? One bright cell in a red map. What is it?
+* Probably luck
+- The best setting
+- A missing value
+> Real effects have good neighbours.
+
+? Why does walk-forward come closer to real life?
+* It always chooses on the past and tests on what follows
+- It uses more colours
+- It ignores costs
+> Like a trader who re-checks settings over time.
+
+? DSR is 62 %. How do you read it?
+- 62 % chance of profit
+* Luck from trying explains the result nearly as well as skill
+- Strong evidence
+> Below 80 % is weak.
+
+? Why can the real drawdown be worse than the reshuffle shows?
+* Losses may come in clusters, and shuffling breaks them apart
+- Shuffling adds losses
+- Fees fall
+> Shuffled trades are treated as independent.
+
+? Order-flow tests cover 14 days. What is a good result?
+- Proof
+* A reason to collect more
+- Enough for real money
+> It is a small sample.
+
+? Two legs have a correlation of 0.9. What do you gain?
+- Much safety
+* Almost nothing
+- Double profit
+> They win and lose together.
+
+? You changed the rule after seeing the data. What do you do?
+* Count it as a new try
+- Nothing
+- Delete the old result
+> Honest counting keeps luck visible.

@@ -125,11 +125,158 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.0021, unit: "%", how: `${win / 100} × ${move} − ${round(1 - win / 100)} × ${move} − 0.10 = ${v}` };
     },
   },
+  "round-trip": {
+    title: "What does a round trip cost?",
+    make: (rnd) => {
+      const price = 1000 * int(rnd, 20, 90), qty = int(rnd, 1, 9) / 10, v = round(qty * (price * 0.001 + 0.2));
+      return { prompt: `Bitcoin costs $${price}. You buy and later sell ${qty} BTC. Commission is 0.05 % each way and slippage $0.10 per coin each way. What does it cost in all, in dollars? Use $${price} for both sides.`,
+        answer: v, tolerance: 0.06, unit: "$", how: `${qty} × (2 × 0.0005 × ${price} + 2 × 0.10) = ${v}` };
+    },
+  },
+  "r-result": {
+    title: "A result in R",
+    make: (rnd) => {
+      const entry = 100 * int(rnd, 20, 80), risk = 10 * int(rnd, 2, 12), k = int(rnd, -10, 30) / 10, exit = round(entry + k * risk);
+      return { prompt: `You buy at $${entry} with a stop at $${entry - risk} and leave at $${exit}. What is the result in R, before costs? (one decimal)`,
+        answer: k + 0, tolerance: 0.051, unit: "R", how: `(${exit} − ${entry}) ÷ ${risk} = ${k + 0}` };
+    },
+  },
+  "position-size": {
+    title: "Size from the stop",
+    make: (rnd) => {
+      const account = 1000 * int(rnd, 5, 50), pct = [0.5, 1, 2][int(rnd, 0, 2)]!, stop = 100 * int(rnd, 3, 20);
+      const v = Math.floor((account * pct * 10) / stop + 1e-9) / 1000;
+      return { prompt: `Account $${account}, risk ${pct} %, stop $${stop} away on Bitcoin. How many BTC, rounded down to 0.001? Leave out costs.`,
+        answer: v, tolerance: 0.0011, unit: "BTC", how: `${(account * pct) / 100} ÷ ${stop} = ${round((account * pct) / 100 / stop, 4)}, rounded down ${v}` };
+    },
+  },
+  "size-after-cost": {
+    title: "Size with the costs included",
+    make: (rnd) => {
+      const risk = 10 * int(rnd, 3, 30), stop = 100 * int(rnd, 3, 15), cost = 10 * int(rnd, 4, 8);
+      const v = Math.floor((risk * 1000) / (stop + cost) + 1e-9) / 1000;
+      return { prompt: `You may lose $${risk}. The stop is $${stop} away and the round trip costs $${cost} per coin. How many coins, rounded down to 0.001?`,
+        answer: v, tolerance: 0.0011, unit: "coins", how: `${risk} ÷ (${stop} + ${cost}) = ${round(risk / (stop + cost), 4)}, rounded down ${v}` };
+    },
+  },
+  leverage: {
+    title: "Find the leverage",
+    make: (rnd) => {
+      const lev = int(rnd, 2, 25), margin = 100 * int(rnd, 2, 30);
+      return { prompt: `You hold a position worth $${lev * margin} with a margin of $${margin}. What is the leverage?`,
+        answer: lev, tolerance: 0.05, unit: "times", how: `${lev * margin} ÷ ${margin} = ${lev}` };
+    },
+  },
+  liquidation: {
+    title: "How far is liquidation?",
+    make: (rnd) => {
+      const lev = [4, 5, 10, 20, 25, 40, 50][int(rnd, 0, 6)]!, mm = [0.5, 1][int(rnd, 0, 1)]!, v = round(100 / lev - mm);
+      return { prompt: `Leverage ${lev} times, maintenance margin ${mm} %. About how many percent must the price move against you until liquidation? (rough formula, without fees)`,
+        answer: v, tolerance: 0.051, unit: "%", how: `100 ÷ ${lev} − ${mm} = ${v}` };
+    },
+  },
+  "funding-cost": {
+    title: "What does funding cost?",
+    make: (rnd) => {
+      const value = 1000 * int(rnd, 2, 40), rate = int(rnd, 1, 8) / 100, n = int(rnd, 2, 12), v = round((value * rate * n) / 100);
+      return { prompt: `You are long $${value} for ${n} funding payments of +${rate} %. How many dollars do you pay?`,
+        answer: v, tolerance: 0.06, unit: "$", how: `${value} × ${rate} % × ${n} = ${v}` };
+    },
+  },
+  expectancy: {
+    title: "Expectancy",
+    make: (rnd) => {
+      const w = 5 * int(rnd, 6, 14), win = 10 * int(rnd, 4, 30), loss = 10 * int(rnd, 4, 20), v = round((w * win - (100 - w) * loss) / 100);
+      return { prompt: `Win rate ${w} %, average win $${win}, average loss $${loss}, after costs. What is the expectancy per trade in dollars?`,
+        answer: v, tolerance: 0.06, unit: "$", how: `${w / 100} × ${win} − ${round(1 - w / 100)} × ${loss} = ${v}` };
+    },
+  },
+  breakeven: {
+    title: "Break-even win rate after costs",
+    make: (rnd) => {
+      const stop = 100 * int(rnd, 2, 8), target = stop * int(rnd, 2, 4), cost = 10 * int(rnd, 4, 8), l = stop + cost, g = target - cost, v = round((100 * l) / (l + g), 1);
+      return { prompt: `Stop $${stop} away, target $${target} away, cost $${cost} per coin in and out. What win rate breaks even? (percent, one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `Loss ${l}, win ${g}: ${l} ÷ ${l + g} = ${v} %` };
+    },
+  },
+  recovery: {
+    title: "Getting back to the start",
+    make: (rnd) => {
+      const loss = int(rnd, 5, 60), v = round(100 / (1 - loss / 100) - 100, 1);
+      return { prompt: `An account lost ${loss} %. What gain in percent brings it back to the start? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `100 ÷ ${100 - loss} = ${round(100 / (100 - loss), 3)}, so a gain of ${v} %` };
+    },
+  },
+  streak: {
+    title: "A losing streak",
+    make: (rnd) => {
+      const l = 5 * int(rnd, 8, 13), n = int(rnd, 3, 6), v = round(100 * Math.pow(l / 100, n), 1);
+      return { prompt: `A method loses ${l} % of its trades. How likely is it that the next ${n} all lose? (percent, one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `${l / 100} to the power of ${n} = ${v} %` };
+    },
+  },
+  "true-range": {
+    title: "True range",
+    make: (rnd) => {
+      const close = int(rnd, 90, 120), low = int(rnd, 90, 120), high = low + int(rnd, 1, 8);
+      const v = Math.max(high - low, Math.abs(high - close), Math.abs(low - close));
+      return { prompt: `The last close was ${close}. This candle's high is ${high} and its low ${low}. What is its true range?`,
+        answer: v, tolerance: 0.01, unit: "points", how: `The largest of ${high - low}, ${Math.abs(high - close)} and ${Math.abs(low - close)} is ${v}` };
+    },
+  },
+  zscore: {
+    title: "How unusual is it?",
+    make: (rnd) => {
+      const mean = 10 * int(rnd, 10, 60), sd = int(rnd, 4, 20), k = int(rnd, -30, 30) / 10, x = round(mean + k * sd, 1);
+      return { prompt: `The recent average is ${mean}, the typical swing (standard deviation) ${sd}. The value is now ${x}. What is its z-score? (one decimal)`,
+        answer: k + 0, tolerance: 0.051, unit: "", how: `(${x} − ${mean}) ÷ ${sd} = ${k + 0}` };
+    },
+  },
+  "t-stat": {
+    title: "Larger than luck?",
+    make: (rnd) => {
+      const avg = int(rnd, 4, 30) / 100, sd = int(rnd, 10, 18) / 10, n = [25, 36, 64, 100, 225, 400][int(rnd, 0, 5)]!, v = round((avg / sd) * Math.sqrt(n));
+      return { prompt: `The average trade is +${avg} R, trades scatter by ${sd} R, and there are ${n} trades. What is t? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `${avg} ÷ ${sd} × √${n} = ${v}` };
+    },
+  },
+  lucky: {
+    title: "How many look good by luck?",
+    make: (rnd) => {
+      const n = 10 * int(rnd, 2, 40), v = round(n * 0.05, 1);
+      return { prompt: `You test ${n} ideas that are all useless, at the 5 % level. How many look good by luck, on average?`,
+        answer: v, tolerance: 0.051, unit: "", how: `${n} × 0.05 = ${v}` };
+    },
+  },
+  "profit-factor": {
+    title: "Profit factor",
+    make: (rnd) => {
+      const nw = int(rnd, 4, 12), w = int(rnd, 10, 30) / 10, nl = int(rnd, 5, 15), l = int(rnd, 8, 13) / 10, v = round((nw * w) / (nl * l));
+      return { prompt: `${nw} wins of ${w} R each and ${nl} losses of ${l} R each. What is the profit factor? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `${round(nw * w, 1)} ÷ ${round(nl * l, 1)} = ${v}` };
+    },
+  },
+  "partial-exit": {
+    title: "What does a partial exit earn?",
+    make: (rnd) => {
+      const full = int(rnd, 20, 45), half = int(rnd, 5, 25), none = 100 - full - half, v = round(full * 1.5 - none, 1);
+      return { prompt: `Half is sold at +1 R, the rest at +2 R, stop at −1 R. Of 100 trades, ${full} reach +2 R, ${half} reach +1 R and then fall to the stop, ${none} go straight to the stop. What is the sum in R, before costs?`,
+        answer: v, tolerance: 0.051, unit: "R", how: `${full} × 1.5 + ${half} × 0 − ${none} × 1 = ${v}` };
+    },
+  },
+  "two-legs": {
+    title: "Two strategies together",
+    make: (rnd) => {
+      const a = 100 * int(rnd, -20, 40), b = 100 * int(rnd, -20, 40), w = 10 * int(rnd, 2, 8), v = round((a * w + b * (100 - w)) / 100);
+      return { prompt: `At full size, leg 1 made $${a} and leg 2 made $${b}. Weights are ${w} % and ${100 - w} %. What did the portfolio make, in dollars?`,
+        answer: v, tolerance: 0.6, unit: "$", how: `${w / 100} × ${a} + ${round(1 - w / 100)} × ${b} = ${v}` };
+    },
+  },
 };
 
 /** "1,5" and "1.5", a true minus sign and a unit are all accepted. */
 export function readNumber(text: string): number | null {
-  const cleaned = text.replace(/−/g, "-").replace(/[$%\s]|coins?/gi, "").replace(",", ".");
+  const cleaned = text.replace(/−/g, "-").replace(/[$%\s]|coins?|BTC|times|points|R$/gi, "").replace(",", ".");
   if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned)) return null;
   return Number(cleaned);
 }

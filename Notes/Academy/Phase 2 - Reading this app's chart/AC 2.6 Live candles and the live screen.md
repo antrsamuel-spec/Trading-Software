@@ -42,7 +42,7 @@ With **Live** switched on, the newest candle moves with every trade on Binance. 
 If messages stop for more than 10 seconds, the badge turns red and says **NOT LIVE**. The app then reconnects and fills in any missing candles before it continues. It never draws over a gap.
 
 > [!warning] Careful
-> A live candle is unfinished. Its close, high, low and volume can still change, so an indicator signal on it can appear and vanish again. Backtests only use finished candles ([[AC 5.1 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
+> A live candle is unfinished. Its close, high, low and volume can still change, so an indicator signal on it can appear and vanish again. Backtests only use finished candles ([[AC 6.6 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
 
 ## Step 2: The live screen
 

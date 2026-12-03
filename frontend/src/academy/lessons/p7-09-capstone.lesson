@@ -1,0 +1,114 @@
+---
+id: capstone
+track: p7
+order: 9
+title: Your final project
+minutes: 15
+scope: app
+tools: research, builder, backtest, optimize, robustness
+needs: going-live
+summary: Do the whole job once, from an idea to a written verdict, and check your own work against a scoring list.
+---
+
+# The task
+
+Take **one** idea through every tool in this app and write a two-page report. Expect four to six hours over a week. You pass when the work is honest. The idea may well fail.
+
+# Step 1: the idea (30 minutes)
+
+Write: who loses, why again, what would prove it wrong. Choose one of your own or a setup from this Academy **with one clear change**.
+
+# Step 2: the signal (45 minutes)
+
+:::tour research #rs-step-signal
+Test one number. Write down the prediction and the required t before you run.
+:::
+
+Report: IC in-sample and unseen, spread against cost, verdict, signals tried.
+
+If it is noise, you may stop here and write the report. A well-documented "no" is a full pass.
+
+# Step 3: the rules (45 minutes)
+
+:::tour builder #bd-step-filters
+Build the simplest version. At most four rules.
+:::
+
+Open three trades on the chart and check that they are what you meant.
+
+# Step 4: the backtest (45 minutes)
+
+:::tour backtest #bt-step-market
+The longest window your timeframe allows. Real costs.
+:::
+
+Report: trades, expectancy in R, profit factor, drawdown, costs paid, result without the best three trades.
+
+# Step 5: settings (30 minutes)
+
+Two settings, spread-out values, walk-forward. Report the map in words: wide area, or single cell? Count all combinations as tries.
+
+# Step 6: robustness (30 minutes)
+
+:::tour robustness #rb-step-settings
+Enter the honest number of tries: signals, versions and combinations together.
+:::
+
+Report: DSR, share of losing re-draws, worst 5 % drawdown, double costs.
+
+# Step 7: somewhere else (30 minutes)
+
+Another coin, unchanged. Then an older period, unchanged.
+
+# Step 8: the verdict (45 minutes)
+
+> **Idea** in one sentence. **Result** in three numbers. **What speaks against it.** **Verdict:** drop, park, or gate 2. **What I learned about my method of working.**
+
+# Score yourself
+
+| Point | Yes = 1 |
+|---|---|
+| Reason written before testing | |
+| Prediction written before the first run | |
+| All tries counted | |
+| Real costs | |
+| Three trades checked on the chart | |
+| Unseen data used once | |
+| Result without the best three trades | |
+| Another coin, unchanged | |
+| A paragraph **against** your own idea | |
+| Verdict follows from the numbers | |
+
+**9 or 10**: you work like a researcher. **7 or 8**: repeat the missing points. **Below 7**: do it again with a new idea.
+
+Ask a second person to read it. If they cannot repeat your test from the report, something is missing.
+
+:::tip
+Do this once a month for a year. Twelve honest verdicts teach more than a thousand hours of watching charts.
+:::
+
+# Quiz
+
+? The signal test says noise. Can you still pass the project?
+* Yes, with an honest report
+- No, you need a profitable idea
+- Only if you try other signals until one works
+> The work is judged, and not the luck of the idea.
+
+? Which tries go into the Robustness tab?
+- Only the last backtest
+* All signals, versions and combinations you tried
+- Only the winning ones
+> Leaving some out makes luck look like skill.
+
+? Why check the result without the best three trades?
+- To make it look worse
+* To see if a few lucky trades carry everything
+- To lower the costs
+> A method should not depend on three trades.
+
+? What shows that the report is complete?
+- It is long
+* Another person can repeat the test from it
+- It shows a profit
+> Repeatable work can be checked.

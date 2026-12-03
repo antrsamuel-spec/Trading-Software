@@ -3,7 +3,7 @@ tags: [academy, lesson]
 lesson: orders
 path: required
 minutes: 7
-source: frontend/src/academy/lessons/p4-1-orders.lesson
+source: frontend/src/academy/lessons/p4-01-orders.lesson
 ---
 
 # 4.1 Orders and how the backtester fills them
@@ -21,6 +21,8 @@ Up: [[Academy Index]] · Previous: [[AC 3.15 Putting it together - one move, rea
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
+
+**Learn these first:** [[AC 3.2 What happens inside the order book|What happens inside the order book]]
 
 > [!abstract]- Words used here
 > - **Absorption**: Waiting orders take in heavy aggressive trading, and the price does not move on.
@@ -61,7 +63,7 @@ A backtest that ignores this looks better than reality. So the app's backtester 
 
 ## Step 3: The backtester's fill rules
 
-1. **Market orders fill at the next bar's open**, never at the close of the bar where the decision was made (lesson [[AC 5.1 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
+1. **Market orders fill at the next bar's open**, never at the close of the bar where the decision was made (lesson [[AC 6.6 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
 2. **Slippage**: market orders and triggered stops fill **one tick worse** than the price seen (configurable in the Fees and slippage step).
 3. **Limit orders must be beaten, not just touched.** A buy limit at 99 fills only if the price traded **below** 99. If the low was exactly 99, the app assumes you were not filled.
 4. **Stop and target in the same bar**: if one bar reached both, the app cannot know which came first, so it assumes the **stop** was hit.

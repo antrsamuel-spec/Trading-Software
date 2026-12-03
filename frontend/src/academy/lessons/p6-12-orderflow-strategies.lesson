@@ -1,0 +1,85 @@
+---
+id: orderflow-strategies
+track: p6
+order: 12
+title: Order-flow strategies and their limits
+minutes: 7
+scope: app
+tools: backtest, builder
+needs: footprint-playbook, robustness
+summary: The three example order-flow strategies, the order-flow columns any strategy can use, and why tests use whole past days only.
+---
+
+# Strategies that see who was pushing
+
+Most strategies only see prices. In this app, strategies can also see **order flow** for every coin: in every bar, how much was bought by aggressive buyers and sold by aggressive sellers, the delta, and the stacked imbalances (Phase 3).
+
+The Backtest tab includes three examples, all clearly marked as examples:
+
+| Example | Rule | Holds |
+|---|---|---|
+| **Stacked imbalance** | A buy stack of at least N rows → long; a sell stack → short (lesson [[imbalances]]) | A set number of bars |
+| **Delta divergence** | New high made with negative delta → short; new low with positive delta → long (lesson [[delta]]) | A set number of bars |
+| **Delta momentum** | Clearly more aggressive buying than selling over the last few bars → long; the opposite → short | A set number of bars |
+
+Stops and targets from the risk step can be added to any of them.
+
+:::tour backtest #bt-step-strategy
+Choose one of the order-flow examples here. When one is selected, the market step switches to whole past days, up to 14.
+:::
+
+# The order-flow columns
+
+In the builder, the **Order flow** group offers the same information as indicators, for example:
+
+- **Aggressive buy volume** and **Aggressive sell volume**;
+- **Delta (aggressive buys - sells)**, **Delta as % of volume**, **Cumulative delta (daily)**;
+- **Net aggressive share of volume over N bars** (from −1 to +1);
+- **Stacked buy imbalances** and **Stacked sell imbalances** (the longest imbalance runs in the bar);
+- **Point of control (busiest price)** and **Close minus point of control**.
+
+So you can write your own rules, such as "Delta as % of volume is above 30 AND Close crosses above High, 1 bar ago".
+
+# Why whole past days only
+
+The tests use Binance's **complete daily files** of every trade, the same exact source as past-day footprints. Today's file is published the next morning (UTC), so **today is never included**. Live data is approximate and could mix trades into neighbouring bars, which would make a test look slightly different from what was really knowable.
+
+A test can cover **up to 14 days**, because every individual trade is loaded and turned into bars. The first time a day is used it downloads (about a minute); after that it is saved.
+
+:::warn
+Fourteen days of 5-minute bars is about 4,000 bars, but often only a few dozen trades. That is a small sample (lesson [[statistics]]). Treat order-flow results as a first look and check them on another two weeks before believing them.
+:::
+
+# Why gamma levels are not backtested
+
+Gamma levels (lesson [[gamma]]) use options open interest. Deribit's free data has no history of it, so testing past gamma levels would mean using today's numbers for the past: look-ahead. The app records an options snapshot every hour while it runs, so a few months from now there will be honest history to test against.
+
+:::deeper What tends to happen with simple order-flow rules
+Order flow is informative about the **very short term**. Much of that information is already reflected in the price by the next bar, and what remains is often smaller than costs, especially with percentage fees on crypto. Simple rules therefore usually fail after costs. More promising uses:
+
+- as a **filter** on another idea (only take breakouts with aggressive volume behind them);
+- on **slightly longer horizons**, where costs matter less;
+- combined with **context**, such as positioning data (lesson [[positioning]]).
+
+The signal lab (lesson [[signal-lab]]) can test any order-flow indicator for predictive value in a minute, before you build anything.
+:::
+
+# Quiz
+
+? Why are order-flow backtests limited to whole past days?
+* Only complete daily trade files are exact, and today's file does not exist until tomorrow
+- Because order flow changes at midnight
+- Because Binance deletes older trades
+> Past days come from complete, exact files. Live data is approximate, so tests stick to what is exact.
+
+? What does the Delta divergence example do at a new high made with negative delta?
+- Buys
+* Sells short
+- Does nothing
+> It bets against a rise that had aggressive sellers, not buyers, behind it. Whether that works is for the test to show.
+
+? Why can't the app backtest gamma levels yet?
+- The calculation is too slow
+* There is no free history of options open interest, so past levels would use today's data
+- Gamma only exists for small coins
+> Without historical snapshots, any test would use information from the future. The hourly recorder is building that history.

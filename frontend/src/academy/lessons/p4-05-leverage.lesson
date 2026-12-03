@@ -1,0 +1,121 @@
+---
+id: leverage
+track: p4
+order: 5
+title: Leverage, margin and liquidation
+minutes: 11
+scope: general
+tools: chart
+needs: sizing, stops-targets
+summary: What leverage really changes, how an account gets liquidated, and how to keep the exchange from closing your trade.
+---
+
+# Three numbers people mix up
+
+- **Position size**: the full value you hold. 0.5 BTC at $60,000 is $30,000.
+- **Margin**: the deposit set aside for it, for example $3,000.
+- **Leverage**: position size ÷ margin. Here 30,000 ÷ 3,000 = **10 times**.
+
+Your profit and loss come from the **position size**. If Bitcoin rises 1 %, you make $300, whether your margin was $3,000 or $300.
+
+So what does leverage change? Only **how much loss the deposit can take** before the exchange steps in.
+
+:::drill leverage
+:::
+
+# Liquidation
+
+The exchange must not lose money on you. When your loss has eaten most of the margin, it closes the position. This is **liquidation**.
+
+Three details matter:
+
+- **Safety margin.** The exchange keeps a small part of the position value back, called the **maintenance margin**. So you are closed **before** the deposit reaches zero.
+- **Mark price.** Exchanges usually judge you by a smoothed reference price, the **mark price**, and not by the last trade. It is meant to ignore odd single trades.
+- **Extra fee.** A liquidation usually costs more than closing the trade yourself.
+
+A rough sum for a long:
+
+**Move to liquidation ≈ 1 ÷ leverage − maintenance margin**
+
+With 10 times leverage and 0.5 % maintenance margin: 10 % − 0.5 % = **9.5 %**. Exact numbers depend on the exchange, the coin and the position size. Look them up before you trade.
+
+:::drill liquidation
+:::
+
+# Isolated or cross
+
+| | Isolated margin | Cross margin |
+|---|---|---|
+| Deposit used | Only what you assigned to this trade | The whole futures balance |
+| Liquidation | Sooner | Later |
+| Worst case | You lose that deposit | You can lose the whole balance |
+| One bad trade can hurt others | No | Yes |
+
+Isolated limits the damage to one trade. Cross gives the trade more room and puts everything at risk.
+
+# The right order: stop first, leverage last
+
+Beginners choose leverage first. Do it the other way round:
+
+1. Where is the idea **wrong**? That is the stop.
+2. How much do I risk? For example 1 % of $10,000 = $100.
+3. Size = risk ÷ stop distance. Stop $600 away: 100 ÷ 600 = 0.1666, rounded down to **0.166 BTC**.
+4. Position value: 0.166 × $60,000 = **$9,960**. That is about **1 times** the account.
+5. Now check that liquidation is **far beyond** the stop.
+
+Notice the result. Risking 1 % with a 1 % stop needs no more than 1 times your account. If a plan needs 20 times, the stop is tiny or the risk is too big.
+
+:::warn
+If liquidation is closer than your stop, the stop does nothing. The exchange closes the trade first.
+:::
+
+# Why high leverage loses even with the right direction
+
+You expect a rise of 5 %. You are right. But first the price dips 2.5 %.
+
+| Leverage | Liquidated at about | Result |
+|---|---|---|
+| 5 times | −19.5 % | Survives, makes the profit |
+| 20 times | −4.5 % | Survives, barely |
+| 50 times | −1.5 % | Closed before the rise |
+
+Same idea, same market, opposite results. The path matters, not only the end.
+
+:::deeper Costs grow with position size, not with the deposit
+Fees are a share of the **position**. With 0.10 % for in and out, 50 times leverage costs 0.10 % × 50 = **5 % of the deposit** for a single trade. Ten such trades without any price move would cost about half the deposit.
+
+Funding works the same way. At 0.01 % per payment and 50 times, each payment is 0.5 % of the deposit.
+:::
+
+# What this app shows
+
+The backtester has no leverage setting and **no liquidation**. A test can hold a position that a real exchange would have closed. Keep the position value close to your account value, or check by hand that liquidation lies beyond the stop.
+
+:::drill funding-cost
+:::
+
+# Quiz
+
+? Two traders hold 1 BTC. One put down $60,000, the other $6,000. Bitcoin rises 1 %. Who makes more dollars?
+- The one with $6,000
+- The one with $60,000
+* Both make the same
+> Profit comes from the position, and both hold 1 BTC.
+
+? Your stop is 4 % away and liquidation is 3 % away. What happens in a fall of 5 %?
+- The stop closes the trade at −4 %
+* The exchange closes it first
+- Nothing until −5 %
+> The nearer level is reached first.
+
+? What should you decide last?
+- The stop
+- The money at risk
+* The leverage
+> Leverage follows from the size, and the size follows from risk and stop.
+
+? In isolated margin, what is the most one trade can cost you?
+* About the deposit assigned to it
+- The whole account
+- Nothing
+> Only that deposit is used, though fees and fast markets can add to the cost.

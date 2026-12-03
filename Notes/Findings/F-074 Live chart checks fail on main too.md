@@ -6,10 +6,15 @@ tags: [finding]
 
 # F-074: Live chart checks fail on main too
 
-Session: [[2026-12-03 S22 Order flow course]]
+Session: [[2026-12-03 S22 Order flow course]] · Fixed in [[2026-12-03 S23 Trader academy]] ([[D-105 Background loading in short slices|D-105]])
 
-> **In plain words:** four browser checks on live charts fail, with and without this phase. The cause is not known yet.
+> **In plain words:** charts could freeze for a minute or more on busy days. Found by four failing browser checks and fixed.
 
-- Both versions, 4 failures each in their last run (2026-12-03, BTC moving fast): heatmap hover readout; returning from the live heatmap to candles; two charts side by side; one timeframe staying at "Going live…" (which one varies).
-- One earlier run of this phase also showed a Python error in the engine's background footprint loading. It did not return in the next full run.
-- Open: whether these are app faults or slow loading. Needs its own look.
+**Causes:**
+- In the browser, background footprint loading downloaded a whole hour of trades in one step, with pauses. The engine does one thing at a time, so every chart waited.
+- Near Binance's request limit the engine slept for up to a minute.
+- HTTP errors were read as data in the browser (pyodide-http does not raise them): "too many requests" ended in a Python error, and background loading stopped; a missing daily file did not look missing.
+
+**Fix:** [[D-105 Background loading in short slices|D-105]].
+
+**Not affected by this fix:** a live footprint the user asks for still loads its newest 30 minutes in one step, so charts can wait for that.

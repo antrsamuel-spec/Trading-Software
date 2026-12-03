@@ -1,0 +1,125 @@
+---
+id: setup-anatomy
+track: p5
+order: 10
+title: The anatomy of a trade setup
+minutes: 12
+scope: general
+tools: builder
+needs: context, expectancy, survival
+summary: The eight parts every setup must have, and how to turn "it looks good" into rules a stranger could follow.
+---
+
+# What a setup is
+
+A **setup** is a repeatable situation with fixed rules for what to do. If two people would act differently on the same chart, it is a feeling and no setup.
+
+# The eight parts
+
+| Part | Question | Example |
+|---|---|---|
+| 1. Reason | Who loses to me, and why again tomorrow? | Late sellers get trapped below an old low |
+| 2. Context | In which market does it apply? | Range on the 4-hour chart |
+| 3. Trigger | What exact event starts it? | 15-minute close back above the low |
+| 4. Entry | How do I get in? | Market order at the next open |
+| 5. Invalidation | What proves me wrong? | A new low |
+| 6. Target | Where do I take profit? | Middle of the range |
+| 7. Time limit | When is it over even if nothing happens? | 20 candles |
+| 8. Size | How much? | 0.5 % of the account at risk |
+
+Miss one part, and you will invent it in the heat of the moment.
+
+# Invalidation first
+
+Most beginners start with the target. Start with the point where the **reason** is gone.
+
+Good: "I bought because the low held. Below the low, the reason is gone."
+
+Bad: "My stop is $100 away, because I do not want to lose more." The market does not know your wish. If $100 is too much, trade **smaller**. Do not move the stop closer.
+
+# Work out the numbers before entering
+
+Example: entry $60,300, stop $59,700, target $61,800, cost in and out $60.
+
+| | |
+|---|---|
+| Loss if wrong | 600 + 60 = **$660** per coin |
+| Win if right | 1,500 − 60 = **$1,440** per coin |
+| Win ÷ loss | 1,440 ÷ 660 = **2.2** |
+| Win rate to break even | 660 ÷ 2,100 = **31 %** |
+| Account $10,000, risk 0.5 % | $50 ÷ 660 = 0.0757, so **0.075 BTC** |
+
+Costs were put **into** the risk. So a full loss is about $50, and not more.
+
+:::drill size-after-cost
+:::
+
+# Four ways to enter
+
+| Entry | Good | Bad |
+|---|---|---|
+| Market order at once | You are in | You pay the spread and slippage |
+| Waiting limit order | Better price | Filled mostly when the price goes through you |
+| Stop order beyond a level | Only in if it moves your way | Worse price, false breaks |
+| Wait for the candle to close | Fewer false starts | Later and further from the stop |
+
+None is best. Each changes win rate, price and number of trades together. The backtester uses a market order at the next open for strategies built here.
+
+# Four ways to exit
+
+- **Fixed target**: simple, known in advance.
+- **Trailing stop**: keeps long moves, gives back part of each one.
+- **Time**: leaves when the idea should have worked by now.
+- **Reason gone**: for example the close drops under the average you relied on.
+
+Exits usually change a result more than entries do. Test at least two for each setup, and count both as tries.
+
+# Entry quality, graded
+
+Give each trade a grade **before** it starts:
+
+- **A**: all rules and the context fit.
+- **B**: the rules fit, the context is unclear.
+- **C**: a rule is missing. **Do not trade it.**
+
+After 100 trades, compare the average result of A and B. If they are equal, your idea of context adds nothing. That is worth knowing.
+
+:::tour builder #bd-step-long
+Each part has its place in the Builder: filters are the context, entry rules are the trigger, and stops, targets and limits follow below.
+:::
+
+# The one-page form
+
+> **Name.** **Reason.** **Context (rule).** **Trigger (rule).** **Entry.** **Stop.** **Target.** **Time limit.** **Size.** **What I do if it gaps past the stop.** **How many tested, with which result.**
+
+The next three lessons fill in this form for three classic setups.
+
+:::warn
+The three setups are teaching examples. Nobody has shown that they make money on your market after costs. You will test them.
+:::
+
+# Quiz
+
+? What makes something a setup?
+- It worked twice last week
+* Fixed rules that two people would follow in the same way
+- Many indicators agree
+> Without fixed rules you cannot count or test it.
+
+? The right stop is $600 away and that is too much money for you. What do you do?
+- Move the stop to $200
+* Trade a smaller position
+- Leave the stop out
+> The stop belongs where the reason is gone. Size controls the money.
+
+? Why put the costs into the risk before sizing?
+* A full loss then costs what you planned
+- Exchanges demand it
+- It makes the position larger
+> Otherwise each loss is bigger than planned.
+
+? A-trades and B-trades earn the same after 100 trades each. What follows?
+- Trade only A
+- Trade only B
+* Your grading does not separate good from bad
+> The grade would need to show a difference.

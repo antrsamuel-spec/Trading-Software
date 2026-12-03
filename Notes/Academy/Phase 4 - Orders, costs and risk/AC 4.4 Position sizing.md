@@ -3,14 +3,14 @@ tags: [academy, lesson]
 lesson: sizing
 path: required
 minutes: 6
-source: frontend/src/academy/lessons/p4-4-sizing.lesson
+source: frontend/src/academy/lessons/p4-04-sizing.lesson
 ---
 
 # 4.4 Position sizing
 
 > **In plain words:** How much to trade decides how much a losing streak hurts. Sizing from the stop keeps the money at risk the same on every trade.
 
-Up: [[Academy Index]] · Previous: [[AC 4.3 Stops, targets and R|Stops, targets and R]] · Next: [[AC 4.5 Drawdowns and losing streaks|Drawdowns and losing streaks]]
+Up: [[Academy Index]] · Previous: [[AC 4.3 Stops, targets and R|Stops, targets and R]] · Next: [[AC 4.5 Leverage, margin and liquidation|Leverage, margin and liquidation]]
 
 | | |
 |---|---|
@@ -22,11 +22,12 @@ Up: [[Academy Index]] · Previous: [[AC 4.3 Stops, targets and R|Stops, targets 
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+**Learn these first:** [[AC 4.3 Stops, targets and R|Stops, targets and R]]
+
 > [!abstract]- Words used here
+> - **Leverage**: Position size divided by the deposit for it.
 > - **Drawdown**: How far the account has fallen from its highest point.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
-> - **Liquidation**: The exchange closes a trader's position because the deposit is used up.
-> - **Perpetual**: A futures contract that never ends.
 > - **Stop-loss**: An order that closes a losing trade at a set price.
 
 ## What you will learn
@@ -39,7 +40,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.3 Stops, targets and R|Stops, targets 
 
 ## Step 1: Size matters more than entries
 
-Two traders take exactly the same trades. One risks 1% of the account per trade, the other 10%. After ten losses in a row (which happens, lesson [[AC 4.5 Drawdowns and losing streaks|Drawdowns and losing streaks]]):
+Two traders take exactly the same trades. One risks 1% of the account per trade, the other 10%. After ten losses in a row (which happens, lesson [[AC 4.7 Drawdowns and losing streaks|Drawdowns and losing streaks]]):
 
 - the first account is down about 10%;
 - the second is down about 65%, and needs to almost triple just to get back.
@@ -48,7 +49,7 @@ Position size does not change whether a strategy has an edge. It changes whether
 
 ## Step 2: Fixed size
 
-The simplest method: always trade the same quantity, for example 0.01 BTC. The app's **fixed** sizing does this (the quantity comes from the strategy or the builder).
+The simplest method: always trade the same quantity, for example 0.01 BTC. The app's **fixed** sizing does this with the quantity set in the strategy. In the Builder it is a whole number, at least 1 coin.
 
 Fixed size is easy to understand and good for comparing strategies. Its weakness: the money at risk changes with every trade, because stop distances differ. A $2,000 stop on 0.1 BTC risks $200; a $400 stop risks $40.
 
@@ -72,6 +73,9 @@ Example: $100,000 account, risk 1% = $1,000. Stop $1,500 below the entry on Bitc
 >
 > In the risk step, choose "Risk %" sizing and set the percentage. It needs a stop, because the risk per trade is the distance to the stop.
 
+> [!question] Practice: Size from the stop
+> In the app this gives a new task with new numbers each time.
+
 ## Step 4: What the app does at the edges
 
 - If even the **smallest quantity** would risk more than the chosen percentage, the trade is **skipped**, and the result tells you how many were skipped. On crypto that is rare, because quantities come in small steps (0.001 BTC).
@@ -82,7 +86,7 @@ Example: $100,000 account, risk 1% = $1,000. Stop $1,500 below the entry on Bitc
 >
 > There are mathematical formulas for "optimal" sizing (the Kelly criterion is the best known). They need the true win rate and payoff, which you never know exactly; using backtest numbers overstates them. In practice most traders use a fraction of what such formulas suggest, or simply a small fixed percentage.
 >
-> Leverage makes this urgent on perpetuals: exchanges let traders control positions many times their deposit, so a small account can lose a lot very quickly, or be liquidated.
+> What happens with borrowed size is the subject of [[AC 4.5 Leverage, margin and liquidation|Leverage, margin and liquidation]].
 
 ## Check yourself
 
@@ -115,4 +119,4 @@ Example: $100,000 account, risk 1% = $1,000. Stop $1,500 below the entry on Bitc
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 4.3 Stops, targets and R|Stops, targets and R]] · Next: [[AC 4.5 Drawdowns and losing streaks|Drawdowns and losing streaks]]
+Up: [[Academy Index]] · Previous: [[AC 4.3 Stops, targets and R|Stops, targets and R]] · Next: [[AC 4.5 Leverage, margin and liquidation|Leverage, margin and liquidation]]

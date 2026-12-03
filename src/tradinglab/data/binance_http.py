@@ -9,6 +9,7 @@ minute; aggTrades costs 20, klines up to 10. We pause above 1,800 to stay clear.
 from __future__ import annotations
 
 import json
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -20,6 +21,8 @@ from .errors import ProviderError
 FUTURES_API = "https://fapi.binance.com"
 DATA_ARCHIVE = "https://data.binance.vision"
 WEIGHT_PAUSE_ABOVE = 1800
+IN_BROWSER = sys.platform == "emscripten"  # waiting there would freeze every chart (F-074)
+_paused_until = 0.0
 USER_AGENT = "tradinglab-research/0.3"
 
 # (url, params) -> (decoded JSON, response headers)
@@ -37,6 +40,16 @@ def _explain(status: int, url: str) -> str:
     return f"Binance returned HTTP {status} for {url}."
 
 
+def pause(seconds: float) -> None:
+    """Background work rests until then."""
+    global _paused_until
+    _paused_until = max(_paused_until, time.monotonic() + seconds)
+
+
+def paused() -> bool:
+    return time.monotonic() < _paused_until
+
+
 def get_json(url: str, params: dict, retries: int = 3) -> tuple[object, dict]:
     full = f"{url}?{urllib.parse.urlencode(params)}" if params else url
     for attempt in range(retries):
@@ -46,16 +59,20 @@ def get_json(url: str, params: dict, retries: int = 3) -> tuple[object, dict]:
                 headers = {k.lower(): v for k, v in response.headers.items()}
                 body = json.load(response)
             used = int(headers.get("x-mbx-used-weight-1m", 0) or 0)
-            if used > WEIGHT_PAUSE_ABOVE:
+            if used > WEIGHT_PAUSE_ABOVE and IN_BROWSER:
+                pause(61 - time.gmtime().tm_sec)
+            elif used > WEIGHT_PAUSE_ABOVE:
                 time.sleep(61 - time.gmtime().tm_sec)  # wait for the next minute's budget
             return body, headers
         except urllib.error.HTTPError as exc:
-            if exc.code == 429 and attempt + 1 < retries:
+            if exc.code in (418, 429) and IN_BROWSER:
+                pause(int(exc.headers.get("Retry-After", "60")))
+            elif exc.code == 429 and attempt + 1 < retries:
                 time.sleep(int(exc.headers.get("Retry-After", "30")))
                 continue
             raise ProviderError(_explain(exc.code, url)) from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            if attempt + 1 < retries:
+            if attempt + 1 < retries and not IN_BROWSER:
                 time.sleep(2 * (attempt + 1))
                 continue
             raise ProviderError(f"Could not reach Binance ({exc}). Check the internet connection.") from exc

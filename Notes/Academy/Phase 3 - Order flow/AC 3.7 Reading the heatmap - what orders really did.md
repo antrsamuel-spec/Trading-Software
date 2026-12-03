@@ -108,7 +108,7 @@ After 100 touches, count. If bounces and breaks are about equal, the level told 
 > With 100 touches, a bounce rate between about 40 % and 60 % is what a fair coin produces about 95 % of the time. You need a result clearly outside that range, and it has to hold on new touches too.
 
 > [!warning] Careful
-> This app cannot backtest heatmap levels. There is no free history of the full book. Anything you believe about them rests on your own notes ([[AC E1.14 Your practice plan - from watching to proof|Your practice plan: from watching to proof]]).
+> This app cannot backtest heatmap levels. There is no free history of the full book. Anything you believe about them rests on your own notes ([[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]]).
 
 ## Check yourself
 

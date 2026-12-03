@@ -74,7 +74,7 @@ describe("academy lessons", () => {
     const ordered = orderedTracks();
     const core = ordered.filter((t) => t.kind === "core");
     expect(ordered.slice(0, core.length)).toEqual(core);
-    expect(core.map((t) => t.order)).toEqual([1, 2, 3, 4, 5]);
+    expect(core.map((t) => t.order)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     const rel = ordered.filter((t) => t.kind === "elective").map((t) => t.relevance);
     expect([...rel].sort((a, b) => b - a)).toEqual(rel);
     expect(sortLessons(LESSONS)[0]!.track).toBe("p1");
@@ -91,13 +91,15 @@ describe("courses (D-104)", () => {
     const ids = new Set(LESSONS.map((l) => l.id));
     for (const l of LESSONS) for (const a of l.aliases) expect(ids.has(a), a).toBe(false);
     expect(LESSON_BY_ID.get("heatmap")!.id).toBe("heatmap-buttons");
-    expect(LESSON_BY_ID.get("footprint-app")!.id).toBe("footprint-buttons");
+    for (const [old, now] of [["footprint-app", "footprint-buttons"], ["lab-mastery", "signal-lab"], ["proof-buttons", "overfitting"], ["positioning-mastery", "positioning"]] as const) {
+      expect(LESSON_BY_ID.get(old)!.id).toBe(now);
+    }
   });
-  it("no question, table row or long sentence is used in two lessons of the order-flow course", () => {
+  it("no question, table row or long sentence is used in two lessons of phases 3 to 7", () => {
     const prompts = LESSONS.flatMap((l) => l.quiz.map((q) => q.prompt));
     expect(new Set(prompts).size).toBe(prompts.length);
     const seen = new Map<string, string>();
-    for (const l of LESSONS.filter((x) => x.track === "p3")) {
+    for (const l of LESSONS.filter((x) => /^p[3-7]$/.test(x.track))) {
       for (const s of l.steps) for (const b of s.blocks) {
         if (!("text" in b)) continue;
         for (const line of b.text.split("\n").map((x) => x.trim()).filter((x) => x.length > 40)) {
@@ -108,7 +110,7 @@ describe("courses (D-104)", () => {
     }
   });
   it("final tests are long, use distinct questions and cover practice tasks that exist", () => {
-    expect(EXAMS.has("p3")).toBe(true);
+    for (const t of ["p3", "p4", "p5", "p6", "p7"]) expect(EXAMS.has(t), t).toBe(true);
     for (const [track, exam] of EXAMS) {
       expect(TRACKS.some((t) => t.id === track), track).toBe(true);
       expect(exam.questions.length + exam.drills.length).toBeGreaterThanOrEqual(25);
@@ -128,6 +130,7 @@ describe("courses (D-104)", () => {
       expect(`${t.prompt}${t.how}`, id).not.toMatch(/NaN|undefined|Infinity/);
       expect(isRight(t, String(t.answer)), id).toBe(true);
       expect(isRight(t, String(t.answer + 5)), id).toBe(false);
+      expect(t.prompt, id).not.toMatch(/\d\.\d{6}/);
     }
     expect(readNumber("−1,5 %")).toBe(-1.5);
     expect(readNumber("$60")).toBe(60);
@@ -141,6 +144,15 @@ describe("courses (D-104)", () => {
     expect(DRILLS.refill!.make(zero).answer).toBe(20);                    // 5 − 5 + 20
     expect(DRILLS["after-cost"]!.make(zero).answer).toBe(-0.11);          // 0.45×0.1 − 0.55×0.1 − 0.1
     expect(DRILLS.imbalance!.make(zero).answer).toBe(5);
+    expect(DRILLS["round-trip"]!.make(zero).answer).toBe(2.02);           // 0.1 × (20 + 0.2)
+    expect(DRILLS["position-size"]!.make(zero).answer).toBe(0.083);       // 25 ÷ 300
+    expect(DRILLS.liquidation!.make(zero).answer).toBe(24.5);             // 100 ÷ 4 − 0.5
+    expect(DRILLS.expectancy!.make(zero).answer).toBe(-16);               // 0.3×40 − 0.7×40
+    expect(DRILLS.breakeven!.make(zero).answer).toBe(40);                 // 240 ÷ 600
+    expect(DRILLS.streak!.make(zero).answer).toBe(6.4);                   // 0.4³
+    expect(DRILLS["t-stat"]!.make(zero).answer).toBe(0.2);                // 0.04 ÷ 1 × 5
+    expect(DRILLS["partial-exit"]!.make(zero).answer).toBe(-45);          // 30 − 75
+    expect(DRILLS["true-range"]!.make(zero).answer).toBe(1);
   });
   it("glossary words point at lessons that exist", () => {
     for (const t of GLOSSARY) expect(LESSON_BY_ID.has(t.lesson), t.word).toBe(true);

@@ -3,7 +3,7 @@ tags: [academy, lesson]
 lesson: stops-targets
 path: required
 minutes: 7
-source: frontend/src/academy/lessons/p4-3-stops-targets.lesson
+source: frontend/src/academy/lessons/p4-03-stops-targets.lesson
 ---
 
 # 4.3 Stops, targets and R
@@ -21,6 +21,8 @@ Up: [[Academy Index]] · Previous: [[AC 4.2 Trading costs|Trading costs]] · Nex
 | Demonstrations | 1 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
+
+**Learn these first:** [[AC 4.2 Trading costs|Trading costs]]
 
 > [!abstract]- Words used here
 > - **ATR**: The average size of recent candles, gaps included.
@@ -77,6 +79,9 @@ A bigger target needs fewer winners, but is reached less often. Neither choice i
 >
 > **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 15m.
 
+> [!question] Practice: A result in R
+> In the app this gives a new task with new numbers each time.
+
 ## Step 4: Ways to place a stop
 
 The Backtest tab's risk step and the builder offer:
@@ -84,7 +89,7 @@ The Backtest tab's risk step and the builder offer:
 | Stop type | Distance | Good for |
 |---|---|---|
 | **Points** | A fixed number of points | Simple tests on one market |
-| **ATR multiple** | N × the average true range | Adapting to calm and wild markets (lesson [[AC E3.3 ATR and Bollinger Bands\|ATR and Bollinger Bands]]) |
+| **ATR multiple** | N × the average true range | Adapting to calm and wild markets (lesson [[AC 5.3 ATR and Bollinger Bands\|ATR and Bollinger Bands]]) |
 | **Percent** | N% of the entry price | Comparing markets with very different prices |
 | **Strategy** | Whatever the strategy itself uses | The breakout example's own ATR stop |
 
@@ -97,7 +102,7 @@ The builder adds a **trailing stop**, which follows the price at a set distance 
 
 > [!info] Common mistakes with stops and targets
 > - **Stops too tight for the timeframe.** A $20 stop on 1-hour Bitcoin bars is inside normal noise and gets hit constantly. Measuring stops in ATR avoids this.
-> - **Optimising the stop to the past.** The best stop distance in a backtest is often just the one that happened to dodge a few spikes. Look for a broad range of stop values that all work (the stability map, lesson [[AC 5.3 Optimizing without fooling yourself|Optimizing without fooling yourself]]).
+> - **Optimising the stop to the past.** The best stop distance in a backtest is often just the one that happened to dodge a few spikes. Look for a broad range of stop values that all work (the stability map, lesson [[AC 6.10 Optimizing without fooling yourself|Optimizing without fooling yourself]]).
 > - **Moving stops away when the price approaches.** In real trading this turns small losses into big ones. A backtest cannot do this, which is one reason live results fall short of backtests.
 > - **Forgetting that stops can slip.** The app fills triggered stops with slippage and fills gaps at the open.
 

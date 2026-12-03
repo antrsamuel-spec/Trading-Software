@@ -20,149 +20,44 @@
   "sha256": "b767f7d734068841b52633fdd8cee7a44c9efec5e64f406e544eb63171d7c0a8"
  },
  "DECISIONS.md": {
-  "bytes": 17324,
-  "lines": 110,
-  "sha256": "8cbd19250fb980de183f7db37d9936d5263523b337ca693df7056d5d56ca3ebb"
+  "bytes": 17581,
+  "lines": 112,
+  "sha256": "edea2a993c6037feed5ed647125dd60da97ff389f075e546782a684ef32b1011"
  },
  "Notes/Academy/Academy Index.md": {
-  "bytes": 11507,
-  "lines": 193,
-  "sha256": "e5a719f2e795b80f6316b4b1f26562bf22c955234e39d12a65a713cdf60fec4d"
+  "bytes": 11141,
+  "lines": 157,
+  "sha256": "0961e1c2e0077a0c999e101db390aeafe4a6a364de70a321af6dd92f777ff18a"
  },
- "Notes/Academy/Elective - Crypto positioning data/AC E5.1 Funding, open interest, long-short ratios and DVOL.md": {
-  "bytes": 7833,
-  "lines": 139,
-  "sha256": "25f63ab95b3ab95e1b9a44a793ba2fdc1d0c54cdd69e7f537e939b4fdcd1fa88"
- },
- "Notes/Academy/Elective - Make the app yours/AC E10.1 Layouts, colours and the Academy itself.md": {
-  "bytes": 5223,
+ "Notes/Academy/Elective - Make the app yours/AC E1.1 Layouts, colours and the Academy itself.md": {
+  "bytes": 5151,
   "lines": 106,
-  "sha256": "01fa865869a9198bf82d9d21f7b6d8d09f220db0311aa1e75e9373339ff40a68"
- },
- "Notes/Academy/Elective - Market structure/AC E6.1 Trends, ranges and swing points.md": {
-  "bytes": 6224,
-  "lines": 126,
-  "sha256": "4cc6fe35404d64e882cd3b354b98b937e268a8933f40ab8a36626929078ac088"
- },
- "Notes/Academy/Elective - Market structure/AC E6.2 Support, resistance and prior-day levels.md": {
-  "bytes": 5467,
-  "lines": 114,
-  "sha256": "faf3993e957f4f4e0cfd2c6121e248c0253850eeadff98e310146955d03756ca"
- },
- "Notes/Academy/Elective - Master the edge tools/AC E1.1 Where an edge can come from.md": {
-  "bytes": 7578,
-  "lines": 142,
-  "sha256": "c01abc8b7198393f4011de4e151ae5e6eb99c2ebe877039e5a5404567dc1130a"
- },
- "Notes/Academy/Elective - Master the edge tools/AC E1.10 Positioning and gamma - every number and how to use it.md": {
-  "bytes": 7655,
-  "lines": 161,
-  "sha256": "ed272bbee2972669a3ebb0c6ef2bbfe15a895dacde14daa6411c047a3a91dcfc"
- },
- "Notes/Academy/Elective - Master the edge tools/AC E1.11 The Research tab - every setting and every result.md": {
-  "bytes": 7654,
-  "lines": 176,
-  "sha256": "1270b91e5261463d040295c0445d644eb206c2151f44e78cb3005c0f3d5d8870"
- },
- "Notes/Academy/Elective - Master the edge tools/AC E1.12 The Backtest tab - every setting and what it changes.md": {
-  "bytes": 7654,
-  "lines": 187,
-  "sha256": "c210e742d60dbbb20658e2550e380a4a9d46ee906e1c7ac248d082fd287d506c"
- },
- "Notes/Academy/Elective - Master the edge tools/AC E1.13 Optimize and Robustness - every setting.md": {
-  "bytes": 7746,
-  "lines": 191,
-  "sha256": "531831a229cb402c22878ad7082c6700bc5f6490b143ad1553b380934738ff2b"
- },
- "Notes/Academy/Elective - Master the edge tools/AC E1.14 Your practice plan - from watching to proof.md": {
-  "bytes": 6654,
-  "lines": 174,
-  "sha256": "8c2d228d23a4e603e1f21ad024f52c0241b1439864537f1529ef5a5a84918e29"
- },
- "Notes/Academy/Elective - Options gamma levels/AC E8.1 Options gamma levels (estimates).md": {
-  "bytes": 7101,
-  "lines": 120,
-  "sha256": "91f3a2f4cf5278fd8bce242dfbe95bdc342d0c78300e609cd4909cd5d7f32988"
- },
- "Notes/Academy/Elective - Portfolios/AC E7.1 Combining strategies.md": {
-  "bytes": 6056,
-  "lines": 129,
-  "sha256": "5270d644ada5935c7f4cc0f803ff223338c12b76f3915c7dedb198db6a25e133"
- },
- "Notes/Academy/Elective - Process and psychology/AC E9.1 From idea to evidence - a research routine.md": {
-  "bytes": 6827,
-  "lines": 115,
-  "sha256": "8329433fab2efaca1b57a65776d5426acf47a6e7b3256972353a3fd881f982a2"
- },
- "Notes/Academy/Elective - Process and psychology/AC E9.2 The mental side of trading.md": {
-  "bytes": 5553,
-  "lines": 100,
-  "sha256": "9b69331a5d2bae72905f4563414d578d7cc9878fc9f2ccd537b98e5217b9f569"
- },
- "Notes/Academy/Elective - Signal lab/AC E4.1 Does this signal predict anything.md": {
-  "bytes": 7918,
-  "lines": 144,
-  "sha256": "395bd469c2068d8ea46f82f007efa0ee847569554bdd59aa95ee715327518082"
- },
- "Notes/Academy/Elective - Strategy builder workshop/AC E2.1 Building a strategy without code.md": {
-  "bytes": 7406,
-  "lines": 150,
-  "sha256": "037bb79683af632f3622d49c51d39640b2813fc4d649e1f919bab85136c5ad0b"
- },
- "Notes/Academy/Elective - Strategy builder workshop/AC E2.2 Three recipes, step by step.md": {
-  "bytes": 7326,
-  "lines": 143,
-  "sha256": "4154a3472aa89ec2c1c631f97e0de21b92a8dd4ba8dafbc3a0de1277fd624a77"
- },
- "Notes/Academy/Elective - Strategy builder workshop/AC E2.3 Order-flow strategies and their limits.md": {
-  "bytes": 7291,
-  "lines": 126,
-  "sha256": "83259705f6f28212bb8f98bc0ecf3bf9bac2676e18aba58e5f259d8c600468e0"
- },
- "Notes/Academy/Elective - Technical indicators/AC E3.1 Moving averages and crossovers.md": {
-  "bytes": 6323,
-  "lines": 120,
-  "sha256": "6128e39c8d29f63cb8e26333ebf464da8a3deaa00af5d4dc58a0d93999df8abe"
- },
- "Notes/Academy/Elective - Technical indicators/AC E3.2 RSI, MACD and momentum.md": {
-  "bytes": 6294,
-  "lines": 126,
-  "sha256": "a1bcff8700326a3cfd3010e4816b3688042574ff240da992479241963604d2cc"
- },
- "Notes/Academy/Elective - Technical indicators/AC E3.3 ATR and Bollinger Bands.md": {
-  "bytes": 6640,
-  "lines": 126,
-  "sha256": "45f4ff858c37d562eb795974239ba0339910139c2879d5443c9823980c0979c7"
- },
- "Notes/Academy/Elective - Technical indicators/AC E3.4 VWAP, the average price paid.md": {
-  "bytes": 4788,
-  "lines": 96,
-  "sha256": "934338ac75124735afc7ebb60f6280db3e078bfdf57d5bc111aeb719f019fc1b"
+  "sha256": "0a4a038ee5be34845b9e015f4c2dea1148a55795bd1652e5a7067e8659625cba"
  },
  "Notes/Academy/Phase 1 - Market foundations/AC 1.1 What you are trading.md": {
-  "bytes": 7931,
+  "bytes": 7935,
   "lines": 136,
-  "sha256": "6c93d4c366bf3a8ece55ed83c906597e4177f0c4b1acd6823edda7e03c2def8e"
+  "sha256": "db4580f7b25430601a9ed7ef5771282a5abea2399054c66f68419fc6ff1b72fe"
  },
  "Notes/Academy/Phase 1 - Market foundations/AC 1.2 Ticks, points and what a move is worth.md": {
-  "bytes": 6575,
+  "bytes": 6574,
   "lines": 131,
-  "sha256": "2b0352aa9be12ed73dcf4b2b6c2fe7c542d1af5299c5018246a046a47e6ce71f"
+  "sha256": "734df2f79744d94074cc5354e06b2e8563568b01984668ce72895251b84a5cdb"
  },
  "Notes/Academy/Phase 1 - Market foundations/AC 1.3 Reading a candlestick.md": {
-  "bytes": 7028,
+  "bytes": 7062,
   "lines": 136,
-  "sha256": "e8f3a31eab4d6233b20d7a2a41c6754ad21327169c7002f4589a924d207c952d"
+  "sha256": "846bb7cf170de56c919d95211965cbeb00d5880257cedef1d41676be199c72b1"
  },
  "Notes/Academy/Phase 1 - Market foundations/AC 1.4 Timeframes.md": {
   "bytes": 6698,
   "lines": 128,
-  "sha256": "10a3d0670c9f9c907d87797727ed2866be8696148ecc46d963bda0d608f7d7ce"
+  "sha256": "5036631eb805321ee22fe8df4b4fab2d1f1838204d6bcd4cc317fc23d6ad9d68"
  },
  "Notes/Academy/Phase 1 - Market foundations/AC 1.5 Trading hours and the crypto day.md": {
-  "bytes": 5861,
+  "bytes": 5892,
   "lines": 98,
-  "sha256": "f60c150d58e854d378eb517afb995303ccecdea99d914c19cf4f86f58af5ecf4"
+  "sha256": "6b2159318d9f098667437f7e7d09d61c3d5493c2e97c1077c4012d87d9de4b30"
  },
  "Notes/Academy/Phase 1 - Market foundations/AC 1.6 Volume.md": {
   "bytes": 5366,
@@ -170,19 +65,19 @@
   "sha256": "9d723b659c5ef1cccf2d68f9e323a0c7140ce291a37bb969c0b25f2226157b6f"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.1 The chart screen, piece by piece.md": {
-  "bytes": 6767,
+  "bytes": 6766,
   "lines": 138,
-  "sha256": "2c0db4e318a1ad4012bab2ec348c6ed3abe9d4c0befd67170f7402e282d7f8fe"
+  "sha256": "0b920e39666fa9519f9b5a37c5a115e5cb009fee7e1f1c3f42e7fb1590ba3bbd"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.2 Fresh, stale and provisional data.md": {
   "bytes": 6597,
   "lines": 124,
-  "sha256": "5c2e0c30d2e0d3a964ff0e358d8c1993005bee8d39da3e340755e51109300ea0"
+  "sha256": "c18c43e50969fdef257c05cd66fd9c81a562229b7f50d482a7e583ab181d24f6"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.3 Perpetuals versus expiring futures.md": {
-  "bytes": 5980,
+  "bytes": 5984,
   "lines": 100,
-  "sha256": "dc30a144c3f3ce44a852d6c9a8439f0adbf10cba3e79eacb6d4308d71d9a40c1"
+  "sha256": "054af1127d34b2c8aa6e9040b83b51e123c9f3764f6ff4fb9a849c211d223972"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.4 Where the data comes from and how it is checked.md": {
   "bytes": 5943,
@@ -190,14 +85,14 @@
   "sha256": "baa7106f4b43c74821f5c691c253d7f07aba799ebf1e98b4ed4d4689ceb360c4"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.5 Several charts, indicators and resizing.md": {
-  "bytes": 4619,
+  "bytes": 4616,
   "lines": 93,
-  "sha256": "23686eddcfa46ce28d87a71f8100dc2889fc457b748a87979f6661b2846d0803"
+  "sha256": "c17b377aad301c3e7eaa5da8dae3d5a4e15dd7771c533f651bc83d7b1fad8919"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.6 Live candles and the live screen.md": {
   "bytes": 5663,
   "lines": 120,
-  "sha256": "4f4f42a0220f9744991ffd8fd1369c6dec603cc97fecd2e7d7a849a02b961941"
+  "sha256": "a8c899584c31f5b14916a24e21800181c12e9aebc10f875c87aea9ee036f92f2"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.1 Bid, ask and the aggressor.md": {
   "bytes": 6898,
@@ -205,14 +100,14 @@
   "sha256": "6645e89fbe0b0070d7a8a7e83adf6cfec470d056834cb3b55ff1b85d787554d3"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.10 Imbalances and stacked imbalances.md": {
-  "bytes": 6844,
+  "bytes": 6830,
   "lines": 136,
-  "sha256": "463f552bd49db36b5a6c7beb8aa8c107c559abcb2645c0a8babae4672e29f05c"
+  "sha256": "3d99f87c196679f5e1417f2cd8344da4bdbd953321ccae9d3668d78d3e0edd7e"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.11 Point of control and volume at price.md": {
-  "bytes": 5650,
+  "bytes": 5649,
   "lines": 109,
-  "sha256": "7f64d778f630c910fa29e17b6adc5305ae476147a942577449178255a1cb2a3a"
+  "sha256": "7b099ae07efa398bbfd3ed5fef222d1bc15285c5a2722be30f6c6cb27bac0b89"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.12 The footprint - every button and number.md": {
   "bytes": 8818,
@@ -220,9 +115,9 @@
   "sha256": "91b11ae10dc07f2f8f576888cfd8aa7cff8b56e08c9d2cc81516bbae66e8d97f"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.13 Footprint patterns, and how to test each one.md": {
-  "bytes": 8127,
+  "bytes": 8130,
   "lines": 187,
-  "sha256": "8ce0d6a166cfd1a38e120dbbb78b9700b7b02e2367efb7326c11598d028300eb"
+  "sha256": "d7661d302c1a3e8e4f9c2359be12d42bca96f0b1b48899246cedaff3af7ce48e"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.14 The trade list - speed, size and rhythm.md": {
   "bytes": 6440,
@@ -240,9 +135,9 @@
   "sha256": "95b8805ffe717522363dfa2e92ea8e0db870c8b074054c770cdbdbc8d55018ed"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.3 Who is trading, and why they do it.md": {
-  "bytes": 8668,
-  "lines": 199,
-  "sha256": "c9acb56913f00357b973008ff1170d58740af138eda4778ffd7ab41afa78787a"
+  "bytes": 8730,
+  "lines": 200,
+  "sha256": "7383b7d40dc6c4d46ee4feebaa068c5797e76a868316af5ba32ed26c81758947"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.4 The order ladder (DOM) - every button and number.md": {
   "bytes": 9172,
@@ -250,9 +145,9 @@
   "sha256": "caf43580fdfbcd91bcd81c05cb925cf49b03f76b571a73d0393980cb9aa882a1"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.5 Reading the ladder like a professional.md": {
-  "bytes": 8327,
+  "bytes": 8324,
   "lines": 186,
-  "sha256": "f7bf6acf30b78d275e8c00733de7a505fe81f1f225a00b95b03cf272d39abe3b"
+  "sha256": "119bd0a4e10ff578e265441a5a3f55e7158880071293bcbdb31aba9273141dd7"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.6 The heatmaps - every button and colour.md": {
   "bytes": 9926,
@@ -260,9 +155,9 @@
   "sha256": "dde521f5452cc72178f816fbb25e18440c9d2a42f258f8c8ab5f91472e2b101d"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.7 Reading the heatmap - what orders really did.md": {
-  "bytes": 6623,
+  "bytes": 6621,
   "lines": 153,
-  "sha256": "97b0155c8f132c31c59d923d240bd005ef9c2d57544f18134f370c651189b3f8"
+  "sha256": "f2f58bdfa99da7064f8c267ad9e50b830d79e5c789151acf7a37a2648b81b80f"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.8 Reading a footprint chart.md": {
   "bytes": 6783,
@@ -272,67 +167,237 @@
  "Notes/Academy/Phase 3 - Order flow/AC 3.9 Delta and cumulative delta.md": {
   "bytes": 6063,
   "lines": 133,
-  "sha256": "c48aa2d9c196104654c4d64511bc0e6b3273a1502c518be8b1ee4bb0fc2ffaef"
+  "sha256": "b68c3977d6fd80de03262dc16e9ad5558a7600bba6a8f4cd2ba0aa98317516d1"
  },
  "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.1 Orders and how the backtester fills them.md": {
-  "bytes": 6823,
-  "lines": 122,
-  "sha256": "657ae9d7ac0b70349345e4cc335871fc471051e66c52b803bf59cb2151eb098f"
+  "bytes": 6929,
+  "lines": 124,
+  "sha256": "2557e4e9b0613343fac65003ab3713d9be72b6a12ed41f9cfc9e22f679badd02"
+ },
+ "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.10 News and sudden moves.md": {
+  "bytes": 4957,
+  "lines": 123,
+  "sha256": "38b0da838df62eba9f459d855b297fc4cd5f3badf1ccde29fac2a5f48aeb059d"
  },
  "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.2 Trading costs.md": {
-  "bytes": 6364,
-  "lines": 123,
-  "sha256": "781fc1d1b9a913b960ee5454ca1912e85c462965b2eecb01a9e9da800188e4a9"
+  "bytes": 6633,
+  "lines": 128,
+  "sha256": "9843c2c60a82e1ca807fd25a1b08816e6add909e5d22852e125843417d356f4c"
  },
  "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.3 Stops, targets and R.md": {
-  "bytes": 6267,
-  "lines": 135,
-  "sha256": "8b8bd31afa79d731f8e2a67e8ba9c523c3f442104a75106adcbb45098a9b0744"
+  "bytes": 6433,
+  "lines": 140,
+  "sha256": "9cd337a58bcedbac6be3aa809cc5a2b3bc78beb16cff57084682e44c57c604b7"
  },
  "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.4 Position sizing.md": {
-  "bytes": 5920,
+  "bytes": 6028,
+  "lines": 122,
+  "sha256": "ca5487e3cc857ae62b92d95256fa66408e7ec81a35c4d58fcb4a019cd2c8ef41"
+ },
+ "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.5 Leverage, margin and liquidation.md": {
+  "bytes": 6833,
+  "lines": 164,
+  "sha256": "a0affca26d756b32f2df278b277863204ff82508aa3f69f55d4792032d5813bf"
+ },
+ "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.6 Expectancy - what one trade is worth on average.md": {
+  "bytes": 5958,
+  "lines": 158,
+  "sha256": "848bba149cb688749d302c642188e8c311434ab38cc209a1b7c8650c51a54017"
+ },
+ "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.7 Drawdowns and losing streaks.md": {
+  "bytes": 5924,
   "lines": 118,
-  "sha256": "1d20e911f8bb3c390e5405920b9e68051be9997d1be5845c2e31a171fbccad68"
+  "sha256": "4406b98f52c1166f60eb3ddf24ac18c9a8613e686fb012cd249dcecad2519ce3"
  },
- "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.5 Drawdowns and losing streaks.md": {
-  "bytes": 5392,
-  "lines": 113,
-  "sha256": "e217022fae788e2b05c3e5fd2ebc7aa21bdf32401bdbb641c72ceb9410054fc2"
+ "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.8 Survival - streaks, ruin and your own limits.md": {
+  "bytes": 6564,
+  "lines": 176,
+  "sha256": "782399e7268d71fa9d1e83801b5f48f3727fab625e0033f7c65153a1db0353d9"
  },
- "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.6 The event calendar.md": {
-  "bytes": 5311,
-  "lines": 119,
-  "sha256": "61a776027fa2e610b651a896e7ce5d21793325b15af0e4afac98ff684a3a75f0"
- },
- "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.7 News and sudden moves.md": {
-  "bytes": 4929,
+ "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.9 The event calendar.md": {
+  "bytes": 5494,
   "lines": 121,
-  "sha256": "904e472cabbbec883db8bec0df672fff5ab7906072e7c762ba441723f7e92ed2"
+  "sha256": "08cac7e183048b0bfebcee3d2a438d7c6e7ae75401a21094d13e2c89212c9cdb"
  },
- "Notes/Academy/Phase 5 - Testing ideas honestly/AC 5.1 What a backtest is, and the no-peeking rule.md": {
-  "bytes": 7980,
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.1 Trends, ranges and swing points.md": {
+  "bytes": 6202,
+  "lines": 128,
+  "sha256": "3256d03f4db1feb67ef813392a1aaf6fab963faf245a37489bf9f32ae6ac0c79"
+ },
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.10 The anatomy of a trade setup.md": {
+  "bytes": 7030,
+  "lines": 172,
+  "sha256": "7e86b0effe430b417d280715a2481994b87b38067880e99ec6db3001f3213117"
+ },
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.11 Setup 1 - the pullback in a trend.md": {
+  "bytes": 6863,
+  "lines": 165,
+  "sha256": "621c772e609a5715bc1df321de457f10ebc57752630ca817cc1904ace5b2c4fc"
+ },
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.12 Setup 2 - the breakout.md": {
+  "bytes": 7130,
+  "lines": 172,
+  "sha256": "c498b7a7fe48540bbc4592fa80ef64644b43ec6faefcea250141e07537964aa0"
+ },
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.13 Setup 3 - the failed break.md": {
+  "bytes": 7138,
+  "lines": 173,
+  "sha256": "73b342238b47ad551e90297ba4b0e2a0e0f011a8f1221d8d671c9c7e71d47070"
+ },
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.2 Support, resistance and prior-day levels.md": {
+  "bytes": 5589,
+  "lines": 116,
+  "sha256": "1d3d0e81e976d11b08ac927289605a5fafa478f6916ff4cf26a7d4cc68cab9db"
+ },
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.3 ATR and Bollinger Bands.md": {
+  "bytes": 6948,
+  "lines": 131,
+  "sha256": "86272e31c64b13d145650addbfb5fc86a64f38fdf736bcdf93e17759406ea369"
+ },
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.4 Context - what kind of market is this.md": {
+  "bytes": 7618,
+  "lines": 178,
+  "sha256": "2263c64efd6f93541559154064f915f12eebe1671ab660704ea11dccfba0f18d"
+ },
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.5 Moving averages and crossovers.md": {
+  "bytes": 6419,
+  "lines": 122,
+  "sha256": "bd6b6ce4141e546e19ac55220a564e1795845959b13c4734eb1342e2dc7174a8"
+ },
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.6 RSI, MACD and momentum.md": {
+  "bytes": 6446,
+  "lines": 128,
+  "sha256": "0a50dad33a6fa940172f402535d640a67ec99d04fe4e426dbbd3b315e963454b"
+ },
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.7 VWAP, the average price paid.md": {
+  "bytes": 4911,
+  "lines": 98,
+  "sha256": "792d520c4aefc69f458e49475ca5a3608eac6fdbd1989b3d407155db1a0124c7"
+ },
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.8 Positioning - funding, open interest, ratios and DVOL.md": {
+  "bytes": 11547,
+  "lines": 222,
+  "sha256": "45fc70228c03d84cc3e7d8e682499adc3dbae6d97818172aa2de1af24ba4472b"
+ },
+ "Notes/Academy/Phase 5 - Reading markets and trade setups/AC 5.9 Options gamma levels (estimates).md": {
+  "bytes": 8519,
+  "lines": 141,
+  "sha256": "d7497b0752dda368f4da8aed7261f5be8cad49e999a3f103de82f00def85ec3e"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.1 Where an edge can come from.md": {
+  "bytes": 7488,
+  "lines": 135,
+  "sha256": "9f419567d0f05e680908edcc732e236e2829025c6105b3ad71e1ecd9cc80946f"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.10 Optimizing without fooling yourself.md": {
+  "bytes": 8237,
+  "lines": 156,
+  "sha256": "de57166b2d0979d1d34b20c80e08fcf285f9921bb43f99690a346a6b214b20f9"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.11 Robustness - skill, luck or fragile.md": {
+  "bytes": 9088,
+  "lines": 171,
+  "sha256": "7b4934134d40709c2c3ad3c19e21d3d17040bc60d86660f970f9c149e127708b"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.12 Order-flow strategies and their limits.md": {
+  "bytes": 7527,
+  "lines": 128,
+  "sha256": "d167e1ff06c7eca51e88e05887778b04aa3fb715e2215dc2782e277984064866"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.13 Combining strategies.md": {
+  "bytes": 7115,
+  "lines": 154,
+  "sha256": "31ee00af1124398bb90a4b5ae008306fc737ee48efe7b9e48c0c1a294aefdf47"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.14 From idea to evidence - a research routine.md": {
+  "bytes": 6881,
+  "lines": 117,
+  "sha256": "75b597d2b32414fb6e6f4873ad59706d19f77ce9605ac0cd2c68c651d4fb2327"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.2 Signal research - does this number predict anything.md": {
+  "bytes": 9941,
+  "lines": 222,
+  "sha256": "a060b54793d6fc3b817109e684941346766c630ffc5cf350f5738becfc2838b8"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.3 Building a strategy without code.md": {
+  "bytes": 7651,
+  "lines": 153,
+  "sha256": "f1b48fda16e38638cee6656b122358b91e3538070680fd90db506066efdcb14d"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.4 The Builder - every button and choice.md": {
+  "bytes": 7378,
+  "lines": 184,
+  "sha256": "cfb7cac9ee4b3538af156aea9760fc18466ea421e09b9f051fc8fb416dc75b6c"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.5 Three recipes, step by step.md": {
+  "bytes": 7461,
+  "lines": 145,
+  "sha256": "8cd74be529ceb578aa79badf40aa3575a305cb5655acbbde0247295aceb3461e"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.6 What a backtest is, and the no-peeking rule.md": {
+  "bytes": 8232,
+  "lines": 144,
+  "sha256": "8d8060b6dca5abd6329ade83c3327e40ee8a3c040cd500120f3545ad3e1bb0a7"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.7 The Backtest tab - every setting and what it changes.md": {
+  "bytes": 7152,
+  "lines": 166,
+  "sha256": "32e85a2a005cd72029e77c32404b5005354772ce9b6b79e2f60628750abe25a0"
+ },
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.8 Reading backtest results.md": {
+  "bytes": 7772,
   "lines": 142,
-  "sha256": "f2679760a5f8ef795cf3e1f9ef5d0b1caf69083f6b3049492ee6e83204dcba53"
+  "sha256": "bbd4dc6d8b550fa4b20678c550a4e0b6f5559dda463a0f34eecd6f50f59b1d75"
  },
- "Notes/Academy/Phase 5 - Testing ideas honestly/AC 5.2 Reading backtest results.md": {
-  "bytes": 7218,
+ "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.9 The statistics you need.md": {
+  "bytes": 6304,
   "lines": 129,
-  "sha256": "f871434b520ed96e5ba937c49732af8344744c49567f5ff9b35407d31e3f8cc4"
+  "sha256": "a37046087fe620160467d854e4cbe1b58a5a2ddd70186522047b643ff2be93f7"
  },
- "Notes/Academy/Phase 5 - Testing ideas honestly/AC 5.3 Optimizing without fooling yourself.md": {
-  "bytes": 6800,
-  "lines": 124,
-  "sha256": "7d5be8191586c8e91ce219b7ae4e23a689750848f377e98cec2557e28a20b26f"
+ "Notes/Academy/Phase 7 - Working as a trader/AC 7.1 Your trading plan.md": {
+  "bytes": 6554,
+  "lines": 167,
+  "sha256": "504d125a0e8eac740e697d5c4999b0659b050e1399f854d3492f6e292dd0b63d"
  },
- "Notes/Academy/Phase 5 - Testing ideas honestly/AC 5.4 Skill, luck or fragile - the robustness lab.md": {
-  "bytes": 7112,
-  "lines": 129,
-  "sha256": "b881091cf267127a02c9e138d69b7736a370aa697b56f3a5f10e026a4baf8c2c"
+ "Notes/Academy/Phase 7 - Working as a trader/AC 7.2 One trade from idea to review.md": {
+  "bytes": 6300,
+  "lines": 177,
+  "sha256": "2b277f48f6ea8057d497259475b05507ccb325ef6f8ee4d6b805e22ac1c2bf9d"
  },
- "Notes/Academy/Phase 5 - Testing ideas honestly/AC 5.5 The statistics you need.md": {
-  "bytes": 6006,
-  "lines": 121,
-  "sha256": "e3e59f69fcf9e0d12a683c283cdaad2412e68915fcbfae1b1b07cb1110bbc442"
+ "Notes/Academy/Phase 7 - Working as a trader/AC 7.3 Managing open trades.md": {
+  "bytes": 7064,
+  "lines": 191,
+  "sha256": "39d0db6b9efdc7fb5ed306985f034ce4357860751c3a2b151855c5b0370abe79"
+ },
+ "Notes/Academy/Phase 7 - Working as a trader/AC 7.4 Journal and review - learning from your own record.md": {
+  "bytes": 6927,
+  "lines": 181,
+  "sha256": "a2109b668f84bf4c0587351b4cbb8ac1512ffab9c6f37b4e7ce7cfbbd9d16b1e"
+ },
+ "Notes/Academy/Phase 7 - Working as a trader/AC 7.5 The mental side of trading.md": {
+  "bytes": 5737,
+  "lines": 103,
+  "sha256": "386717c9e6537cf6ece87a30114c85fc188b9252d4ad24d1c1944b81bf23b31e"
+ },
+ "Notes/Academy/Phase 7 - Working as a trader/AC 7.6 The working day of a trader.md": {
+  "bytes": 6286,
+  "lines": 169,
+  "sha256": "6091e95691a3656ed8b0f8e63c2ec221ce281c2a1430d212d8b9c67870571472"
+ },
+ "Notes/Academy/Phase 7 - Working as a trader/AC 7.7 Your practice plan - from watching to proof.md": {
+  "bytes": 6664,
+  "lines": 176,
+  "sha256": "939736530499b949939b046935a47785e1f8717d001cbf3714216b66c81dd243"
+ },
+ "Notes/Academy/Phase 7 - Working as a trader/AC 7.8 From practice to real money.md": {
+  "bytes": 7761,
+  "lines": 190,
+  "sha256": "8f5e4ec57d40e63fb6f591e49363767523d911917a12ed7fabae6389304589e0"
+ },
+ "Notes/Academy/Phase 7 - Working as a trader/AC 7.9 Your final project.md": {
+  "bytes": 6477,
+  "lines": 173,
+  "sha256": "708532082c8817cc700fe7b080e90fbaed09ec6af1b6045250ee616a6be5d0db"
  },
  "Notes/Academy/assets/fig-bands.svg": {
   "bytes": 9749,
@@ -959,6 +1024,16 @@
   "lines": 24,
   "sha256": "8ff271dcc6e576f1127dd5f0cb00c1e1f827ec4fd4a9e46dedffbecbdd5986e3"
  },
+ "Notes/Decisions/D-105 Background loading in short slices.md": {
+  "bytes": 704,
+  "lines": 16,
+  "sha256": "1394012a8b55ff505f46f12f5434bcf8a2cac990e320ef3cef4a4a2961c6a162"
+ },
+ "Notes/Decisions/D-106 Seven phases.md": {
+  "bytes": 1057,
+  "lines": 18,
+  "sha256": "523ce9e00e27bd525dc9fd89ad4a21eb79de6b23a5f20050cf1f26784427d517"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -1325,19 +1400,19 @@
   "sha256": "17337d23e43b378714d8ed3152c1d1df0d45830a7629f436b94659ce1cea505d"
  },
  "Notes/Findings/F-074 Live chart checks fail on main too.md": {
-  "bytes": 719,
-  "lines": 15,
-  "sha256": "a9382868ce2c8104f2b4ee4ba7ba7a1d958b3d4bceb14831ab724bfc2b64e29f"
+  "bytes": 1023,
+  "lines": 20,
+  "sha256": "4c3ce66a5cb80c36f6823a928c37c2c6a44951e0ea43dd885300b85d5faa6370"
  },
  "Notes/Findings/Findings.md": {
-  "bytes": 9488,
+  "bytes": 9484,
   "lines": 84,
-  "sha256": "4cdb65fa3784abd4c8d06ea836c238e309660aabeb1ee4edaff8c2a214cd0661"
+  "sha256": "e620e5b1f6425cdc4776603670f3c6498948e847e218dc3748468cdc85205901"
  },
  "Notes/Index.md": {
-  "bytes": 6284,
-  "lines": 103,
-  "sha256": "731b643a758d3891dc9262a042f6dae8c822f8aeeb9e367ef63ccb9161d044f5"
+  "bytes": 6437,
+  "lines": 105,
+  "sha256": "7ff0f3fd2045d7efe3993df4536deb8ee6c4f726f5d67ec389159bd4b2b48f01"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -1615,9 +1690,9 @@
   "sha256": "33f9f61074664fd47b40fde92881c68f4f9bf5dd1629718138a078218983fcdf"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 5991,
-  "lines": 77,
-  "sha256": "5da5e7c967efe0f11cb7b6645166cbdca4fd2a5267a390522625437a856c0130"
+  "bytes": 6077,
+  "lines": 78,
+  "sha256": "fdf047699f069f0a2a39f2a325d570dc4e442c000d48f192ad38e7c6942c22ef"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -1678,6 +1753,11 @@
   "bytes": 2949,
   "lines": 50,
   "sha256": "11a86192bdd07505519df50699555bad38f5a0628e82e2b78887c34a7b02ffbd"
+ },
+ "Notes/Phases/Phase 20 - Trader Academy.md": {
+  "bytes": 628,
+  "lines": 16,
+  "sha256": "a573b9c7934f52c413f04f6004ba7576dfa8ff08d609237e3bd38c5a08786b8f"
  },
  "Notes/Phases/Phase 3 - Footprint Design.md": {
   "bytes": 2407,
@@ -1889,6 +1969,11 @@
   "lines": 14,
   "sha256": "42104d68c6e9412341a5e91597d193bc7686e3d7252abb4a53acb59a0070652b"
  },
+ "Notes/Plain English/PE-36 From learner to trader.md": {
+  "bytes": 572,
+  "lines": 14,
+  "sha256": "ab9d8fe2a275abb29d2f2043d57c9f2b185a6c54a8615a2354f1516a5ee4b9e3"
+ },
  "Notes/Plain English/PE-S1 Session 1 story.md": {
   "bytes": 1422,
   "lines": 25,
@@ -1964,6 +2049,11 @@
   "lines": 11,
   "sha256": "481f7fc9551156f59e565ceb9bb3d5ed1da3e8059ace2d64ce686abd2b115470"
  },
+ "Notes/Plain English/PE-S23 Session 23 story.md": {
+  "bytes": 381,
+  "lines": 11,
+  "sha256": "a115c9ea8c9c43b0bcfa7a12e9227e5f209f9c816d674c6ad4ee1601ea07f25f"
+ },
  "Notes/Plain English/PE-S3 Session 3 story.md": {
   "bytes": 1737,
   "lines": 30,
@@ -2000,9 +2090,9 @@
   "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
  },
  "Notes/Plain English/Plain English Index.md": {
-  "bytes": 3444,
-  "lines": 82,
-  "sha256": "2d575f60a7d6ed3c95319ee24ada41421f27c49cd3a94f98abd86c740db87314"
+  "bytes": 3554,
+  "lines": 84,
+  "sha256": "23df27d3c613381c1104b560cae0796b72b667d0152b5f37203a8dbe87a1b59c"
  },
  "Notes/Reference/App Value.md": {
   "bytes": 3816,
@@ -2158,6 +2248,11 @@
   "bytes": 801,
   "lines": 22,
   "sha256": "c43d3d9802f73dcc0cb3b4b86a027725b40665df2c77437891ceca07fe2e7c17"
+ },
+ "Notes/Verification/2026-12-03 S23 Verification.md": {
+  "bytes": 884,
+  "lines": 21,
+  "sha256": "c2e76cd8075952e7b269bd64de7d9fca9d998ff33680b52c4213563f278f98f5"
  },
  "Notes/Verification/assets/2026-11-09-phase1-01-es-5m.png": {
   "bytes": 60145,
@@ -2614,6 +2709,11 @@
   "lines": 16,
   "sha256": "7202a00180bf0d0718c7069e617f1549c42bc08781b2aba53a9f7f81d7918a9b"
  },
+ "Notes/Work Sessions/2026-12-03 S23 Trader academy.md": {
+  "bytes": 607,
+  "lines": 16,
+  "sha256": "948f6d7504ca3c93848b6f5ce45f5713ca965ca5e61bdc191187c111208a7730"
+ },
  "README.md": {
   "bytes": 10547,
   "lines": 116,
@@ -2675,9 +2775,9 @@
   "sha256": "1ff55abdd658f0d03a9f72d2b5f019c389be0cd674cef62a65c94f5724218a0d"
  },
  "frontend/src/academy.test.ts": {
-  "bytes": 20294,
-  "lines": 356,
-  "sha256": "b7a15c9aa2dd45da9bee820b9925c9ac2d18c1162c3386411e8dd83060290ddc"
+  "bytes": 21352,
+  "lines": 368,
+  "sha256": "d70116e3cdf8286ddd4d3e689620d132c2355967e0ef38c576122cd768ab7f4f"
  },
  "frontend/src/academy/AcademyTab.tsx": {
   "bytes": 20491,
@@ -2710,9 +2810,9 @@
   "sha256": "3832e58656ed7bc0644ad6079267487be298806c4f57b0d1537330575e886612"
  },
  "frontend/src/academy/curriculum.ts": {
-  "bytes": 6053,
-  "lines": 92,
-  "sha256": "82e427900fc04d6e24a0cc873e819ceac17305d38952d20cb1ff6d8ec583d928"
+  "bytes": 4300,
+  "lines": 71,
+  "sha256": "f75da46d3b723b9978d6f98c4770ffeea123764e8cf16b7ee517f761c93b15fb"
  },
  "frontend/src/academy/demoInfo.ts": {
   "bytes": 5810,
@@ -2725,14 +2825,34 @@
   "sha256": "45977ce320faefa6f2416b339dacb925ab92858d2f4b8e7514e8d1393bfa9eec"
  },
  "frontend/src/academy/drills.ts": {
-  "bytes": 7194,
-  "lines": 140,
-  "sha256": "685ab38c41a9990e63f254054fc94f44982343ec450d496c8a1807a7f8a293a9"
+  "bytes": 15819,
+  "lines": 287,
+  "sha256": "9673e49505237b53b001cca7150e35c514bea688306c66c317cecf6d4111ceed"
  },
  "frontend/src/academy/exams/p3.exam": {
   "bytes": 6416,
   "lines": 171,
   "sha256": "32f94ad4c626deca20aabfee3340d4f67a6b2ab954ea010bb8695851139665a5"
+ },
+ "frontend/src/academy/exams/p4.exam": {
+  "bytes": 3477,
+  "lines": 111,
+  "sha256": "0590aff4532bf3b1fea7a3a01e8e6cf64f1d79a314ce180330898c0e242d9102"
+ },
+ "frontend/src/academy/exams/p5.exam": {
+  "bytes": 3648,
+  "lines": 135,
+  "sha256": "171a2ac4659a06073659b4260b726f8ba66eb0eee05a77417187d2d696c4e33e"
+ },
+ "frontend/src/academy/exams/p6.exam": {
+  "bytes": 3846,
+  "lines": 141,
+  "sha256": "985ef904153cc9eb3a3ab92cafa14b8a772af67d1c5928d74643d78f0d04f2b0"
+ },
+ "frontend/src/academy/exams/p7.exam": {
+  "bytes": 3704,
+  "lines": 141,
+  "sha256": "c991e6f56e8ff784777f400a768290b556f57ed44f033b70b6f1b36f215eef84"
  },
  "frontend/src/academy/figures.ts": {
   "bytes": 21982,
@@ -2740,9 +2860,9 @@
   "sha256": "12f433dc1901c6a7d378cf6af757410f5d04ac69c3e2d0ac4199af10186e1d9f"
  },
  "frontend/src/academy/glossary.ts": {
-  "bytes": 5286,
-  "lines": 51,
-  "sha256": "742b0794679547fb56204663f266265ba32cd802543b6d1e56a569bf1e63f713"
+  "bytes": 5830,
+  "lines": 55,
+  "sha256": "a97eebec8545e4a8d18ba75afd7c4e28c62267dc9c32d9a0b67e2dcb0f5151cf"
  },
  "frontend/src/academy/guide.ts": {
   "bytes": 789,
@@ -2754,115 +2874,10 @@
   "lines": 24,
   "sha256": "cb7a26c88cf5bdb6071f585f8c131211ad8e535f2d89cf84db2fd1c432b44c5c"
  },
- "frontend/src/academy/lessons/e1-1-builder-basics.lesson": {
-  "bytes": 5418,
-  "lines": 109,
-  "sha256": "e3f70a4753bb1fbc104b9c46173e441279c9951d15b74e00cc9f7dcf3f52c764"
- },
- "frontend/src/academy/lessons/e1-2-builder-recipes.lesson": {
-  "bytes": 4719,
-  "lines": 98,
-  "sha256": "79366c2ab03b687fdeff72d7d8574ccf69e8ab7d1da2e746fdd388f03519d597"
- },
- "frontend/src/academy/lessons/e1-3-orderflow-strategies.lesson": {
-  "bytes": 4799,
-  "lines": 84,
-  "sha256": "a69df8e3774688001852bb24eeb2877f3048ae59576d3b1ab4604516358b2d2f"
- },
- "frontend/src/academy/lessons/e2-1-moving-averages.lesson": {
-  "bytes": 4116,
-  "lines": 82,
-  "sha256": "6ba7f21fc4b1427f2c719ec3301e6479c241620bda7b5b742319fab5b0c3f1e4"
- },
- "frontend/src/academy/lessons/e2-2-momentum.lesson": {
-  "bytes": 4278,
-  "lines": 87,
-  "sha256": "5ecdcc40af9870fd7df03e96338521facb2dd1ec818847e957ed8037d58b2846"
- },
- "frontend/src/academy/lessons/e2-3-volatility.lesson": {
-  "bytes": 4382,
-  "lines": 85,
-  "sha256": "fb27a9c8ad1473b2e6a7b0b5b8eebb423a858c51b90d0ec4ce8f5a22c3098036"
- },
- "frontend/src/academy/lessons/e2-4-vwap.lesson": {
-  "bytes": 3073,
-  "lines": 61,
-  "sha256": "796b509983ac49703f1cf878c10ef251310ef626ec0fa0a783e2089302c0a347"
- },
- "frontend/src/academy/lessons/e3-1-signal-lab.lesson": {
-  "bytes": 5320,
-  "lines": 94,
-  "sha256": "b5e82d5c16fcbf9844d92d2bf28d3617d3d6824d41331ab86a165dd6f35b41f3"
- },
- "frontend/src/academy/lessons/e4-1-positioning.lesson": {
-  "bytes": 5765,
-  "lines": 97,
-  "sha256": "8bab961491042c5a64475302dd18d76fd7c7ab5e72c0a04d271fe8a1b64a0eb1"
- },
- "frontend/src/academy/lessons/e5-1-structure.lesson": {
-  "bytes": 4051,
-  "lines": 89,
-  "sha256": "e7cc4c35fb123341d15a4e43f6bea9f5fabeac9faa1b9d36ebca77e92babb712"
- },
- "frontend/src/academy/lessons/e5-2-levels.lesson": {
-  "bytes": 3456,
-  "lines": 73,
-  "sha256": "8024c3a4c9311752a99c69e045af1b880ef5bb8a8422ece371b1cbdd18282345"
- },
- "frontend/src/academy/lessons/e6-1-portfolios.lesson": {
-  "bytes": 3980,
-  "lines": 88,
-  "sha256": "7f9ba2365e08e3cf19d9a1724358c35f37f8eeb5283ba2bef6af4f74ef1b9a93"
- },
- "frontend/src/academy/lessons/e7-1-gamma.lesson": {
-  "bytes": 4711,
-  "lines": 77,
-  "sha256": "489252eee4bdf80146dd74301967285f5eae1cae2df6ed332a2abd406a79678c"
- },
- "frontend/src/academy/lessons/e8-1-process.lesson": {
-  "bytes": 4367,
-  "lines": 74,
-  "sha256": "f011dc29d209a8a7b01ed6e402dec0e2a0106a85abda5f97a0819eb154058fea"
- },
- "frontend/src/academy/lessons/e8-2-psychology.lesson": {
-  "bytes": 3821,
-  "lines": 64,
-  "sha256": "9ad66a081a6b759ab4eccfffe20da7b1455f049792565acbe56315c517187581"
- },
  "frontend/src/academy/lessons/e9-1-workspace.lesson": {
-  "bytes": 3657,
+  "bytes": 3621,
   "lines": 68,
-  "sha256": "d04a0719fd94d6b4bc64a3496f5b7f56eb7c4c8066acf0e39621592e964c1e42"
- },
- "frontend/src/academy/lessons/m1-01-edge-map.lesson": {
-  "bytes": 4962,
-  "lines": 102,
-  "sha256": "7ad7f2c674ed499fba61e5e5f51d826fd0607548ccbb4a211e99c373f34586a3"
- },
- "frontend/src/academy/lessons/m1-10-positioning-mastery.lesson": {
-  "bytes": 5396,
-  "lines": 114,
-  "sha256": "f91abba551eb69394577aae7cd69762ae326c5678ab3fdd868f9323734373a0e"
- },
- "frontend/src/academy/lessons/m1-11-lab-mastery.lesson": {
-  "bytes": 5180,
-  "lines": 127,
-  "sha256": "00b6128ebbf7979933e2b90e2c62460e9f9cc0e293e8d51abaaa1de6c6716bec"
- },
- "frontend/src/academy/lessons/m1-12-backtest-buttons.lesson": {
-  "bytes": 5205,
-  "lines": 135,
-  "sha256": "7b46361c62e1069f6e470638b322f27f8ee836830200d75f957214f9d2c2450c"
- },
- "frontend/src/academy/lessons/m1-13-proof-buttons.lesson": {
-  "bytes": 5019,
-  "lines": 135,
-  "sha256": "09a02672ee628bca26d48be49258d6eeb593d57db16d16f63d5a54aaea7ce930"
- },
- "frontend/src/academy/lessons/m1-14-practice-plan.lesson": {
-  "bytes": 4136,
-  "lines": 128,
-  "sha256": "6b35c8bbb6db72b1e9a215790157b08f35c3fb0875bc3f53b5e6b9055c9af791"
+  "sha256": "37032bd0fa81942615e573c80073342ecc4f6d7865092ae7fe4559e9046aba9f"
  },
  "frontend/src/academy/lessons/p1-1-markets.lesson": {
   "bytes": 5655,
@@ -2985,9 +3000,9 @@
   "sha256": "40cda278fa1d459209f12257eafe76fb65a69d84c22ea271d0343201f53a5f70"
  },
  "frontend/src/academy/lessons/p3-13-footprint-playbook.lesson": {
-  "bytes": 5339,
+  "bytes": 5338,
   "lines": 136,
-  "sha256": "12a130686240143cf626cb2177310b987824e5f7d91ba050855f57154d902744"
+  "sha256": "d248588440ad72f7b5849152a586c86eb7f471177fc2f1b76c5c3678a78d242b"
  },
  "frontend/src/academy/lessons/p3-14-tape-mastery.lesson": {
   "bytes": 4108,
@@ -2999,65 +3014,235 @@
   "lines": 176,
   "sha256": "43e0c68d49d7c7f51ccd44fd63254d5ac0377e3ab218340536c282ada96c877e"
  },
- "frontend/src/academy/lessons/p4-1-orders.lesson": {
-  "bytes": 4762,
-  "lines": 81,
-  "sha256": "c755215523129d204e218cae3b586353ed619495ec4488784e08574ac540d499"
+ "frontend/src/academy/lessons/p4-01-orders.lesson": {
+  "bytes": 4781,
+  "lines": 82,
+  "sha256": "6524d89118d945d8f371c4f9ea419602deba8d21a71968192a47b8ba5167c26e"
  },
- "frontend/src/academy/lessons/p4-2-costs.lesson": {
-  "bytes": 4035,
-  "lines": 83,
-  "sha256": "025c5a1c8f7994937e44a694b3b14ba6d00ebe9dd7942c852abf922920bfb435"
+ "frontend/src/academy/lessons/p4-02-costs.lesson": {
+  "bytes": 4074,
+  "lines": 87,
+  "sha256": "3c091ff8dddbc7fc4ee59e5c6e23745b85890bcfda3396b92dbf8911a0f20b71"
  },
- "frontend/src/academy/lessons/p4-3-stops-targets.lesson": {
-  "bytes": 4129,
-  "lines": 93,
-  "sha256": "c92567c59b68d6955d08b0354020742f1022ac57ace029ab7c85674606ac4ddb"
+ "frontend/src/academy/lessons/p4-03-stops-targets.lesson": {
+  "bytes": 4165,
+  "lines": 97,
+  "sha256": "481b1cc8d803d0bf85451456ef92cf93350ffe5feedabce787d719afb6682553"
  },
- "frontend/src/academy/lessons/p4-4-sizing.lesson": {
-  "bytes": 3725,
-  "lines": 74,
-  "sha256": "5c6696b9a7a0f1cd1a64d44a2d50c398ec7028c4be3236d25a5aeca9a02c57d3"
- },
- "frontend/src/academy/lessons/p4-5-drawdown.lesson": {
-  "bytes": 3472,
-  "lines": 75,
-  "sha256": "2b998a39a923b2f0d9cd83775c1837096fa18fefb96ee3e5bf0997b881d41b26"
- },
- "frontend/src/academy/lessons/p4-6-calendar.lesson": {
-  "bytes": 3372,
+ "frontend/src/academy/lessons/p4-04-sizing.lesson": {
+  "bytes": 3702,
   "lines": 78,
-  "sha256": "255c2f5dab8a4dddcabdb7cad20d9d83656b1ffa04b2a12bead20ec95ef4760a"
+  "sha256": "0b2de06f84dc9f9f42610a7f53ba459fa779d5138c5115fca6c7e760f6c3df41"
  },
- "frontend/src/academy/lessons/p4-7-news.lesson": {
-  "bytes": 3224,
+ "frontend/src/academy/lessons/p4-05-leverage.lesson": {
+  "bytes": 4733,
+  "lines": 121,
+  "sha256": "c0bce04b531fb86e132762c8ddfc173c16e5a81734b2ffb87ecd3836aa5c7539"
+ },
+ "frontend/src/academy/lessons/p4-06-expectancy.lesson": {
+  "bytes": 3862,
+  "lines": 115,
+  "sha256": "3784eeab69a8436384c0392f8448565463b6624acc68e47bd4896a000c2c80e4"
+ },
+ "frontend/src/academy/lessons/p4-07-drawdown.lesson": {
+  "bytes": 3558,
+  "lines": 79,
+  "sha256": "9c937602b4cc8ed94cd1bcecfaeda4fe2da363fcb9187744c608eccf90ef8667"
+ },
+ "frontend/src/academy/lessons/p4-08-survival.lesson": {
+  "bytes": 4292,
+  "lines": 129,
+  "sha256": "6e4e7b94e904f7128580bbff2c820949035423e027a4c70c1248e4320586e118"
+ },
+ "frontend/src/academy/lessons/p4-09-calendar.lesson": {
+  "bytes": 3386,
+  "lines": 79,
+  "sha256": "03af13aee52289e045925e7b0109d243bc9c5cf3f5be8958f7ca83bb97a169cd"
+ },
+ "frontend/src/academy/lessons/p4-10-news.lesson": {
+  "bytes": 3241,
+  "lines": 84,
+  "sha256": "84d42f960b2517b86bf8c43d966d15cac874037c15259bfc9c57ae38a24adf8d"
+ },
+ "frontend/src/academy/lessons/p5-01-structure.lesson": {
+  "bytes": 4057,
+  "lines": 90,
+  "sha256": "a5246b47fffa6f6d84def0c321d22e847b85b60c3cb26f8e26bbbdc00614b6b2"
+ },
+ "frontend/src/academy/lessons/p5-02-levels.lesson": {
+  "bytes": 3464,
+  "lines": 74,
+  "sha256": "c6e8f86fac37bd6c47eaa1c9e8e819fb7de73b7448e1f5ef56671271b516fcb6"
+ },
+ "frontend/src/academy/lessons/p5-03-volatility.lesson": {
+  "bytes": 4414,
+  "lines": 89,
+  "sha256": "4b0ae5a901f7bd9de560a5a30909723467a45f8cf83e7fb5594ddcc678724eb6"
+ },
+ "frontend/src/academy/lessons/p5-04-context.lesson": {
+  "bytes": 4583,
+  "lines": 124,
+  "sha256": "4c99ecdb4e00627b35cb220e803a93ca66dda98969f1fbe4bc891ce6c284a983"
+ },
+ "frontend/src/academy/lessons/p5-05-moving-averages.lesson": {
+  "bytes": 4123,
   "lines": 83,
-  "sha256": "b102f8d9a82fcc89d84e8675ffbf5c6b6d170a0913bb764f5a7d9301b4bd3f29"
+  "sha256": "b568d7a1b3c76883f42c09ecc27297809352e1724fb45c8b2aab8d45aa49b908"
  },
- "frontend/src/academy/lessons/p5-1-backtest-basics.lesson": {
-  "bytes": 5267,
-  "lines": 98,
-  "sha256": "b4488a44c96f7325e2ee716d015b8942a6525e7c1b3a1004f13f2a57cc7e3b74"
- },
- "frontend/src/academy/lessons/p5-2-backtest-results.lesson": {
-  "bytes": 4872,
+ "frontend/src/academy/lessons/p5-06-momentum.lesson": {
+  "bytes": 4291,
   "lines": 88,
-  "sha256": "b09ec975da8c8816940d92d762fb1617ae01c16a83306cd1749e35a9e89380c4"
+  "sha256": "c418d00918e74b9bea8d4da7da7cc6aeb9e22f2041dc7a1c37a9b9bac2353155"
  },
- "frontend/src/academy/lessons/p5-3-overfitting.lesson": {
-  "bytes": 4868,
-  "lines": 86,
-  "sha256": "677fa454df4da3d2007c3e4b525b4926378c48ed878c05dd11a1f7723862edba"
+ "frontend/src/academy/lessons/p5-07-vwap.lesson": {
+  "bytes": 3077,
+  "lines": 62,
+  "sha256": "071b364ac7ce264292bb29bee1298218315f434c2a78faf883d603671420f809"
  },
- "frontend/src/academy/lessons/p5-4-robustness.lesson": {
-  "bytes": 4867,
-  "lines": 88,
-  "sha256": "38cc2ccd81f5fc6bc011a504c4ffb25bf4489bf266ee26e67f4097a676b7fa87"
+ "frontend/src/academy/lessons/p5-08-positioning.lesson": {
+  "bytes": 8646,
+  "lines": 165,
+  "sha256": "98fe7b253895b516151c8c2786f4f7fb32e91eb2010573c64d3717efdb185d5f"
  },
- "frontend/src/academy/lessons/p5-5-statistics.lesson": {
-  "bytes": 4137,
-  "lines": 83,
-  "sha256": "45386b43685f6e71e803e96e5eae34b461e6ff12bb6a7ec5bb5d846061ee8884"
+ "frontend/src/academy/lessons/p5-09-gamma.lesson": {
+  "bytes": 5768,
+  "lines": 96,
+  "sha256": "72376a7c676bf953a92f0c0c98d562b9a99d0dc3649fa201ecf2cf1772281680"
+ },
+ "frontend/src/academy/lessons/p5-10-setup-anatomy.lesson": {
+  "bytes": 4726,
+  "lines": 125,
+  "sha256": "6c41df8f70b268f20b8af75aead08bc6f30c11180911faaa3b89beff9e69ebd7"
+ },
+ "frontend/src/academy/lessons/p5-11-setup-pullback.lesson": {
+  "bytes": 4264,
+  "lines": 114,
+  "sha256": "4e69624ebe5278c730a528624679dd95a6a54d02066b4bbee9f700121f1e1fee"
+ },
+ "frontend/src/academy/lessons/p5-12-setup-breakout.lesson": {
+  "bytes": 4592,
+  "lines": 120,
+  "sha256": "408f531b5ccd01b79b182cecfb1bb11b2de9d2beed659605d1e63686f4aae5dc"
+ },
+ "frontend/src/academy/lessons/p5-13-setup-reversal.lesson": {
+  "bytes": 4555,
+  "lines": 119,
+  "sha256": "84f340a5bed91a8c09a5155f100e6f9ee114c6254e10278512dbb713742e3782"
+ },
+ "frontend/src/academy/lessons/p6-01-edge-map.lesson": {
+  "bytes": 4589,
+  "lines": 95,
+  "sha256": "8efd9cf82fb6ced3880ef1c7c066308ddcbe9179fe5253a43d9bb4f4009f3db0"
+ },
+ "frontend/src/academy/lessons/p6-02-signal-lab.lesson": {
+  "bytes": 6991,
+  "lines": 163,
+  "sha256": "e84c99e6ac54caa5d64f68eee0b6095d1abf0262dc723c3fe784c47d73001a9b"
+ },
+ "frontend/src/academy/lessons/p6-03-builder-basics.lesson": {
+  "bytes": 5432,
+  "lines": 110,
+  "sha256": "5909c27a3bb771016d4acd051e13fddf3c3711c4ccf37dc2502bfa9f2d4aa861"
+ },
+ "frontend/src/academy/lessons/p6-04-builder-buttons.lesson": {
+  "bytes": 5295,
+  "lines": 136,
+  "sha256": "8b758bfbfb27c07a56cbd1f3fc61d118aa017058ceb65110479c8b26d533306c"
+ },
+ "frontend/src/academy/lessons/p6-05-builder-recipes.lesson": {
+  "bytes": 4735,
+  "lines": 99,
+  "sha256": "5ccb4199c7cfe21cd2fd06b20a9d01ca1c935ce74705a7fb17cd9cda00cc6737"
+ },
+ "frontend/src/academy/lessons/p6-06-backtest-basics.lesson": {
+  "bytes": 5281,
+  "lines": 99,
+  "sha256": "dd784e32d01b7747cb0d59fca8a08e9a0675a6dbef148124579e417ad36e4c0e"
+ },
+ "frontend/src/academy/lessons/p6-07-backtest-buttons.lesson": {
+  "bytes": 4420,
+  "lines": 112,
+  "sha256": "8927288f363dbbabc850c60c99c8e683622f6735e6578e6978753cf796f06daa"
+ },
+ "frontend/src/academy/lessons/p6-08-backtest-results.lesson": {
+  "bytes": 5199,
+  "lines": 99,
+  "sha256": "aff4436d20616661123bfeafda2a63745ea7fe6753f4e5e5e9839b576cdf5fab"
+ },
+ "frontend/src/academy/lessons/p6-09-statistics.lesson": {
+  "bytes": 4196,
+  "lines": 90,
+  "sha256": "15f0add65687006ab0ec13aceac59d76800c0cc1e4335b6e21b62687fe012935"
+ },
+ "frontend/src/academy/lessons/p6-10-overfitting.lesson": {
+  "bytes": 5952,
+  "lines": 114,
+  "sha256": "a6e79dcca6a54ef30587b848671851702037689856ec87b46af82d3432cdd79d"
+ },
+ "frontend/src/academy/lessons/p6-11-robustness.lesson": {
+  "bytes": 6353,
+  "lines": 121,
+  "sha256": "a55afc2667fb60042d48e34d533c661e1b8a20802ca371cc62b52b7fdb08d856"
+ },
+ "frontend/src/academy/lessons/p6-12-orderflow-strategies.lesson": {
+  "bytes": 4831,
+  "lines": 85,
+  "sha256": "84f8d612e021188b4dd28e1a2b4db37266c87c052dd3a46e16b61bf0a8370150"
+ },
+ "frontend/src/academy/lessons/p6-13-portfolios.lesson": {
+  "bytes": 4765,
+  "lines": 111,
+  "sha256": "31bc5d983d18599c8c85bf0b88afa299886796f7a399740e9ada997152eceeca"
+ },
+ "frontend/src/academy/lessons/p6-14-process.lesson": {
+  "bytes": 4379,
+  "lines": 75,
+  "sha256": "1b7ef98238af106e480f6f125974d0aea1a9917156949391abe0958e0524809b"
+ },
+ "frontend/src/academy/lessons/p7-01-trading-plan.lesson": {
+  "bytes": 4221,
+  "lines": 120,
+  "sha256": "db029abcca5000066532aa81a8de5191f4d9589b7786d134be58663c82a6dc1e"
+ },
+ "frontend/src/academy/lessons/p7-02-trade-lifecycle.lesson": {
+  "bytes": 4099,
+  "lines": 128,
+  "sha256": "5dbd4fe96dc6e3be6e2ad69ec6fd921a083fc19b6c412753b07ed7e76fa714de"
+ },
+ "frontend/src/academy/lessons/p7-03-trade-management.lesson": {
+  "bytes": 4711,
+  "lines": 143,
+  "sha256": "a31b2f8a70b603408ff367ffb95f7607c8fa6247a13c53b49e15c3cdff35c1eb"
+ },
+ "frontend/src/academy/lessons/p7-04-journal.lesson": {
+  "bytes": 4459,
+  "lines": 131,
+  "sha256": "59826a7db98a9d832bead17b0198cb6252aa9058f61eef1225eb7609ffb38e43"
+ },
+ "frontend/src/academy/lessons/p7-05-psychology.lesson": {
+  "bytes": 3829,
+  "lines": 65,
+  "sha256": "f80d9865e6eab22655b49276d692a03a5f219e33709de5e73b65346535ee0244"
+ },
+ "frontend/src/academy/lessons/p7-06-trader-routine.lesson": {
+  "bytes": 3796,
+  "lines": 121,
+  "sha256": "06cd3f9271f077347b2b25f3cccf901ae5babba32ba002d41d2f0364894f36ff"
+ },
+ "frontend/src/academy/lessons/p7-07-practice-plan.lesson": {
+  "bytes": 4149,
+  "lines": 129,
+  "sha256": "34526003216ac50c847a99d0579c74509169f81b744a2412dc3ca715ad2d244b"
+ },
+ "frontend/src/academy/lessons/p7-08-going-live.lesson": {
+  "bytes": 5005,
+  "lines": 137,
+  "sha256": "a074771910ffd934d66afa5b090717b70a06f52c35fdfae0980d7374096992cb"
+ },
+ "frontend/src/academy/lessons/p7-09-capstone.lesson": {
+  "bytes": 3606,
+  "lines": 114,
+  "sha256": "6e31608725c8030eaff359d9d7994a2a3d9fba0d749ef8816138db8b31f5a408"
  },
  "frontend/src/academy/parse.ts": {
   "bytes": 15590,
@@ -3325,9 +3510,9 @@
   "sha256": "8ad38e3bb5322ed25bc327ca6e19883f0f8ecf6da0dc6076f110ad67927efc23"
  },
  "frontend/src/engine/worker.ts": {
-  "bytes": 6479,
-  "lines": 160,
-  "sha256": "3f072fa6de506c2f154ec209b619b9bed4ab50e7fd354cb5efb5443ac6932a4c"
+  "bytes": 6769,
+  "lines": 166,
+  "sha256": "a8a53ee4b53892b7c927b71052f53ff2a1d208c5db2287b7361a4c31e6454344"
  },
  "frontend/src/footprintGrid.ts": {
   "bytes": 2456,
@@ -3610,9 +3795,9 @@
   "sha256": "bdec749957abe3425d3a16f235012e4b86c8e49bc96443796625296a7bb12b32"
  },
  "scripts/academy_notes.ts": {
-  "bytes": 13052,
+  "bytes": 13053,
   "lines": 236,
-  "sha256": "0c9eb2d002d4c785d92ca122bae70b96c6f8604bd0f3934376bd2e468dd33184"
+  "sha256": "f77657e0e525e076efb146da115afbd3ce2946f882811e54c92a29def390be43"
  },
  "scripts/databento_check.py": {
   "bytes": 5311,
@@ -3670,9 +3855,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 92819,
-  "lines": 1274,
-  "sha256": "78ac67a99e1ee024c0f2ec99e124e036ce369862613434ded11a1dba22313c67"
+  "bytes": 94635,
+  "lines": 1296,
+  "sha256": "d87caff17c33f57b8fe6b6b7b7e2d37b81fdc2cf7e9dd4d9faf0851bd7b49449"
  },
  "scripts/verify_against_provider.py": {
   "bytes": 2814,
@@ -3835,9 +4020,9 @@
   "sha256": "b02631e1477507d12827fad879b403eae58eab52a1103905c586017c23effc3c"
  },
  "src/tradinglab/browser.py": {
-  "bytes": 9731,
-  "lines": 211,
-  "sha256": "e7471dcc58dcc946d1b890b0eb20e048e93d2a36076a75203030a81227b8b4c3"
+  "bytes": 10715,
+  "lines": 235,
+  "sha256": "dcbeb8ea28dbd93905fe684b5f6621fdac39582dd6a401893b7889451e0f7804"
  },
  "src/tradinglab/builder/__init__.py": {
   "bytes": 97,
@@ -3900,9 +4085,9 @@
   "sha256": "021967a90dbf516df20b81b5de1dd2367c6ad9209b64c86ceb3c7871be2e6d76"
  },
  "src/tradinglab/data/binance_http.py": {
-  "bytes": 3215,
-  "lines": 75,
-  "sha256": "51565eb16770441eda5dfacca5312625c9d876d1a4ef8cecf9d5cb4e65ae983e"
+  "bytes": 3827,
+  "lines": 92,
+  "sha256": "e11a737d3bbea07991afcd53e7dc92e1af073acf2087bbfb54d3adcbd5988b8e"
  },
  "src/tradinglab/data/cache.py": {
   "bytes": 10468,
@@ -3995,9 +4180,9 @@
   "sha256": "c5fdaa73d0364a148a54f75ce03c066eec22f43ce1c2c1a79a8d530367a2023b"
  },
  "src/tradinglab/orderflow/trades.py": {
-  "bytes": 24640,
-  "lines": 495,
-  "sha256": "2b26a4de147409ef7e429bbec0bb71bb9d33d8b1a0823ff6212d168ac22f5eee"
+  "bytes": 29070,
+  "lines": 586,
+  "sha256": "f1ac83352f42f38c36f8aa8a39946f8c519413afb37741353e99ce47002c6b39"
  },
  "src/tradinglab/portfolio_store.py": {
   "bytes": 2313,
@@ -4063,6 +4248,11 @@
   "bytes": 7057,
   "lines": 164,
   "sha256": "bd25dba609f599a0f349ce5d1eefe3ab575e3b056696cb72dbd8a0268fca6717"
+ },
+ "tests/test_background_loading.py": {
+  "bytes": 5221,
+  "lines": 126,
+  "sha256": "b112baf75fc67f38f8a5cedc4ab7ccbadc6b94fa135ba1810535030939e360a3"
  },
  "tests/test_backtest_api.py": {
   "bytes": 6566,

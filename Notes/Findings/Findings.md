@@ -81,4 +81,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-071 Binance REST candles settle seconds after the close\|F-071]] | data | Binance REST candles settle seconds after the close |
 | [[F-072 No free news feed can be used from the browser\|F-072]] | data | No free news feed can be used from the browser |
 | [[F-073 Newsroom posts are live and free but later than the price\|F-073]] | data | Newsroom posts are live and free, but later than the price |
-| [[F-074 Live chart checks fail on main too\|F-074]] | Four live-chart browser checks fail on main too; cause open |
+| [[F-074 Live chart checks fail on main too\|F-074]] | Charts froze behind background downloads; fixed (D-105) |

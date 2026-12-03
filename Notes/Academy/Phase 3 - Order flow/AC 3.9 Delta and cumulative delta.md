@@ -84,7 +84,7 @@ Most of the time, price and cumulative delta move together: aggressive buying pu
 The app includes an example strategy built on this idea: **Delta divergence, order flow (example)** in the Backtest tab. It bets against a new high made with negative delta (and the mirror at lows) and holds for a set number of bars.
 
 > [!warning] Careful
-> A divergence is a description, not a prediction. Divergences can persist for hours while the price keeps going. The only way to know whether one has any value on a given market and timeframe is to test it over many days (lesson [[AC E2.3 Order-flow strategies and their limits|Order-flow strategies and their limits]]).
+> A divergence is a description, not a prediction. Divergences can persist for hours while the price keeps going. The only way to know whether one has any value on a given market and timeframe is to test it over many days (lesson [[AC 6.12 Order-flow strategies and their limits|Order-flow strategies and their limits]]).
 
 > [!info] Delta in percent, and over several bars
 > Raw delta depends on how busy the market is: +500 is a lot at 3 a.m. and little at the open. Two builder indicators normalise it:

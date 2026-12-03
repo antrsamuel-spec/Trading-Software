@@ -61,7 +61,7 @@ Longer candles are built from shorter ones. A 1-hour candle is exactly the combi
 | 1h, 2h, 4h | Several days at once; most research in this app |
 | 1D | Months of trend and volatility; overnight and weekend gaps |
 
-Shorter timeframes show more detail, but most of that detail is noise and every trade pays the same costs, which become large relative to small moves (lesson [[AC 4.2 Trading costs|Trading costs]]). Longer timeframes have fewer bars and therefore fewer trades to judge a strategy on (lesson [[AC 5.5 The statistics you need|The statistics you need]]).
+Shorter timeframes show more detail, but most of that detail is noise and every trade pays the same costs, which become large relative to small moves (lesson [[AC 4.2 Trading costs|Trading costs]]). Longer timeframes have fewer bars and therefore fewer trades to judge a strategy on (lesson [[AC 6.9 The statistics you need|The statistics you need]]).
 
 > [!tip] Tip
 > A common routine: look at a longer timeframe to see the bigger picture (is the market trending or in a range?), then a shorter one for detail. The builder can do the same thing in a rule, for example with a long moving average as a trend filter.

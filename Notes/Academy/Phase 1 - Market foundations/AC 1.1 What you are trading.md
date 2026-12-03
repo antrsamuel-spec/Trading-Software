@@ -59,7 +59,7 @@ People rarely hold a futures contract to its end. They buy and sell it while it 
 
 Binance's **perpetual futures** (for example BTCUSDT for Bitcoin) behave like futures, but they never expire, so there are no rolls. Each is priced in USDT, a dollar-linked stablecoin, so profits and losses are in dollars.
 
-To keep the perpetual's price close to the coin's price, Binance uses a **funding rate**: every 8 hours, traders on one side pay a small fee to traders on the other side. When the perpetual trades above the coin's price, buyers (longs) pay sellers (shorts), which pulls the price back down. Lesson [[AC E5.1 Funding, open interest, long-short ratios and DVOL|Funding, open interest, long/short ratios and DVOL]] shows how that fee also tells you how crowded each side is.
+To keep the perpetual's price close to the coin's price, Binance uses a **funding rate**: every 8 hours, traders on one side pay a small fee to traders on the other side. When the perpetual trades above the coin's price, buyers (longs) pay sellers (shorts), which pulls the price back down. Lesson [[AC 5.8 Positioning - funding, open interest, ratios and DVOL|Positioning: funding, open interest, ratios and DVOL]] shows how that fee also tells you how crowded each side is.
 
 What makes crypto perpetuals different from classic futures:
 

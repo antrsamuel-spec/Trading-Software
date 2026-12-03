@@ -132,7 +132,7 @@ You believe: "After strong aggressive buying, the next hour is better than usual
 
 1. **Number:** `Net aggressive share of volume over N bars`, N = 10, on 5-minute candles.
 2. **Prediction, written first:** the highest bucket is followed by higher returns over 12 bars (one hour).
-3. **Test:** Research tab, 14 days, 5 buckets ([[AC E1.11 The Research tab - every setting and every result|The Research tab: every setting and every result]]).
+3. **Test:** Research tab, 14 days, 5 buckets ([[AC 6.2 Signal research - does this number predict anything|Signal research: does this number predict anything?]]).
 4. **Judge:** same direction on unseen data? Larger than costs? Required t reached?
 5. **If it fails:** stop. Do not change N until it works. That is how luck gets in.
 

@@ -182,7 +182,7 @@ function indexNote(): string {
     "",
     "## How it is organised",
     "",
-    "- **Core path**: five required phases, learned in order. Each builds on the one before.",
+    "- **Core path**: seven required phases, learned in order. Each builds on the one before.",
     "- **Electives**: optional tracks, sorted by how relevant they are to working with this app.",
     "- Every lesson has numbered steps, diagrams, a \"Go deeper\" section where useful, demonstrations on the live chart or guided tours of the app, and a short quiz.",
     "",

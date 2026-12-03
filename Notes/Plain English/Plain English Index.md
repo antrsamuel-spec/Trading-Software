@@ -59,6 +59,7 @@ Read them in order the first time; each one is short.
 - [[PE-S20 Session 20 story]]: news and alerts (2 Dec 2026)
 - [[PE-S21 Session 21 story]]: deep lessons on the tools (2 Dec 2026)
 - [[PE-S22 Session 22 story]]: one course per topic (3 Dec 2026)
+- [[PE-S23 Session 23 story]]: charts fixed, Academy complete (3 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
@@ -68,6 +69,7 @@ Read them in order the first time; each one is short.
 - [[PE-33 News and alerts]]
 - [[PE-34 Mastering the tools]]
 - [[PE-35 One course per topic]]
+- [[PE-36 From learner to trader]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)
