@@ -22,6 +22,12 @@ Up: [[Academy Index]] · Previous: [[AC 4.2 Trading costs|Trading costs]] · Nex
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **ATR**: The average size of recent candles, gaps included.
+> - **Slippage**: The difference between the price you wanted and the price you got.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+> - **Volatility**: How much the price moves, in either direction.
+
 ## What you will learn
 
 1. The stop: deciding the loss in advance

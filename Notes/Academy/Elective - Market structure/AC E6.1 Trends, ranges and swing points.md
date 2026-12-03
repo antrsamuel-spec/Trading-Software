@@ -22,6 +22,10 @@ Up: [[Academy Index]] · Previous: [[AC E5.1 Funding, open interest, long-short 
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **ATR**: The average size of recent candles, gaps included.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. Swing highs and swing lows

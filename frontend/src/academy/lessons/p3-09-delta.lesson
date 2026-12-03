@@ -1,0 +1,93 @@
+---
+id: delta
+track: p3
+order: 9
+title: Delta and cumulative delta
+minutes: 6
+scope: general
+tools: chart, builder
+needs: footprint-reading
+summary: Delta is aggressive buying minus aggressive selling. Added up over time, it shows which side has been pushing.
+---
+
+# Delta: one number per bar
+
+**Delta** is the difference between aggressive buying and aggressive selling:
+
+**delta = ask volume − bid volume**
+
+- Positive delta: aggressive buyers traded more than aggressive sellers in that bar.
+- Negative delta: aggressive sellers traded more.
+- Near zero: neither side dominated.
+
+In the footprint chart, delta is the histogram in the first pane under the footprints, green when positive and red when negative. The readout shows it as Δ.
+
+:::figure delta
+Bars: each bar's delta. Line: the running total, cumulative delta.
+:::
+
+:::drill delta
+:::
+
+# Cumulative delta
+
+**Cumulative delta** adds each bar's delta to a running total. It is the orange line in the lowest pane. In this app it **restarts at midnight UTC** each day.
+
+Cumulative delta shows the balance of aggression over a longer stretch:
+
+- Rising: aggressive buyers have been more active overall.
+- Falling: aggressive sellers have.
+
+:::chart BTC 5m fp-delta type=footprint
+The bars with the strongest buying and selling delta are marked. The card checks whether the price and cumulative delta moved in the same direction over the window.
+:::
+
+:::drill cum-delta
+:::
+
+# Agreement and divergence
+
+Most of the time, price and cumulative delta move together: aggressive buying pushes the price up. The interesting moments are when they **disagree**, a **divergence**:
+
+- The price makes a **new high**, but delta is negative or cumulative delta falls. The rise happened without aggressive buyers behind it, perhaps because sellers stepped away. Some traders read this as a weak rise.
+- The price makes a **new low**, but delta is positive. The mirror image.
+
+The app includes an example strategy built on this idea: **Delta divergence, order flow (example)** in the Backtest tab. It bets against a new high made with negative delta (and the mirror at lows) and holds for a set number of bars.
+
+:::warn
+A divergence is a description, not a prediction. Divergences can persist for hours while the price keeps going. The only way to know whether one has any value on a given market and timeframe is to test it over many days (lesson [[orderflow-strategies]]).
+:::
+
+:::deeper Delta in percent, and over several bars
+Raw delta depends on how busy the market is: +500 is a lot at 3 a.m. and little at the open. Two builder indicators normalise it:
+
+- **Delta as % of volume**: delta divided by the bar's volume. +100% would mean every trade was an aggressive buy; 0% means balanced.
+- **Net aggressive share of volume over N bars**: the same idea over the last N bars combined, which smooths out single-bar noise.
+
+The example strategy **Delta momentum** uses this idea: if clearly more of the last few bars' volume was aggressive buying, go long; if selling, go short.
+
+Order-flow indicators need the full trade history, so they use whole past days only (today's complete file is published by Binance the next morning).
+:::
+
+:::drill delta-percent
+:::
+
+# Quiz
+
+? A bar has 420 traded at the ask and 300 at the bid. What is its delta?
+* +120
+- -120
+- 720
+> Delta = ask − bid = 420 − 300 = +120: aggressive buyers traded 120 more than aggressive sellers.
+
+? The price makes a new high, but the bar's delta is strongly negative. What is this called?
+- Absorption
+* A divergence
+- A stacked imbalance
+> Price and delta disagree. It is a divergence; whether it predicts anything must be tested.
+
+? When does cumulative delta restart in this app?
+- Every hour
+* At midnight UTC each day
+- Never
+> Each bar's delta is added up through the day and the total restarts at 00:00 UTC.

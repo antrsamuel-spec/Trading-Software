@@ -22,6 +22,13 @@ Up: [[Academy Index]] · Previous: [[AC E4.1 Does this signal predict anything|D
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Aggressive**: Trading right now at a price that is already waiting.
+> - **Funding**: A regular payment between buyers and sellers of a perpetual future.
+> - **Liquidation**: The exchange closes a trader's position because the deposit is used up.
+> - **Perpetual**: A futures contract that never ends.
+> - **Volatility**: How much the price moves, in either direction.
+
 ## What you will learn
 
 1. Data few people use well
@@ -39,7 +46,7 @@ Prices tell you what happened. **Positioning data** tells you how other traders 
 
 ## Step 2: Funding rate
 
-On a perpetual future (lesson [[AC 1.1 What you are trading|What you are trading]]), the **funding rate** keeps the contract's price near the coin's price. Every 8 hours:
+On a perpetual future (lesson [[AC 1.1 What you are trading|What you are trading]]), the **funding rate** keeps the contract's price near the coin's price. The app treats funding as one value per 8 hours. Some coins settle more often, so the app converts them to 8 hours. At each payment:
 
 - if the perpetual trades **above** the coin's price, **longs pay shorts**;
 - if it trades **below**, shorts pay longs.

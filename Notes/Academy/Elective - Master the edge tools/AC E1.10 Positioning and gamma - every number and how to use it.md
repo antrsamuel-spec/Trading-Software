@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/m1-10-positioning-mastery.lesson
 
 > **In plain words:** What each positioning number measures, when it becomes known, how to turn it into a testable idea, and every control of the gamma panel.
 
-Up: [[Academy Index]] · Previous: [[AC E1.9 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]] · Next: [[AC E1.11 The Research tab - every setting and every result|The Research tab: every setting and every result]]
+Up: [[Academy Index]] · Previous: [[AC E1.1 Where an edge can come from|Where an edge can come from]] · Next: [[AC E1.11 The Research tab - every setting and every result|The Research tab: every setting and every result]]
 
 | | |
 |---|---|
@@ -21,6 +21,14 @@ Up: [[Academy Index]] · Previous: [[AC E1.9 The trade list - speed, size and rh
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
+
+> [!abstract]- Words used here
+> - **Aggressive**: Trading right now at a price that is already waiting.
+> - **Funding**: A regular payment between buyers and sellers of a perpetual future.
+> - **GEX**: Gamma exposure: how many dollars hedgers would have to trade for a 1 % move (an estimate).
+> - **Open interest**: How many contracts are open right now.
+> - **Tick**: The smallest step a price can move.
+> - **Volatility**: How much the price moves, in either direction.
 
 ## What you will learn
 
@@ -42,7 +50,7 @@ The disadvantage: extremes are rare. One year may hold only a handful.
 
 | In the app | What it measures | New value every | Too old after |
 |---|---|---|---|
-| Funding rate | What one side pays the other to hold | 8 hours (as the app reads it) | 9 hours |
+| Funding rate | What one side pays the other to hold | 8 hours (some coins more often) | 9 hours |
 | Open interest | How many contracts exist | 5 minutes | 30 minutes |
 | All accounts: long/short ratio | Accounts long versus short | 5 minutes | 30 minutes |
 | Top traders: accounts, positions | The same for large accounts | 5 minutes | 30 minutes |
@@ -150,4 +158,4 @@ Idea 2 is about the **size** of the move, not its direction. The Research tab me
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.9 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]] · Next: [[AC E1.11 The Research tab - every setting and every result|The Research tab: every setting and every result]]
+Up: [[Academy Index]] · Previous: [[AC E1.1 Where an edge can come from|Where an edge can come from]] · Next: [[AC E1.11 The Research tab - every setting and every result|The Research tab: every setting and every result]]

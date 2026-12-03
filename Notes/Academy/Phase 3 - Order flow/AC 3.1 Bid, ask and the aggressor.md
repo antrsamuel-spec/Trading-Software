@@ -3,14 +3,14 @@ tags: [academy, lesson]
 lesson: aggressor
 path: required
 minutes: 7
-source: frontend/src/academy/lessons/p3-1-aggressor.lesson
+source: frontend/src/academy/lessons/p3-01-aggressor.lesson
 ---
 
 # 3.1 Bid, ask and the aggressor
 
 > **In plain words:** Every trade has a patient side and an impatient side. Knowing which side was in a hurry is the foundation of order flow.
 
-Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]] · Next: [[AC 3.2 Reading a footprint chart|Reading a footprint chart]]
+Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]] · Next: [[AC 3.2 What happens inside the order book|What happens inside the order book]]
 
 | | |
 |---|---|
@@ -21,6 +21,13 @@ Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the live screen|Liv
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
+
+> [!abstract]- Words used here
+> - **Delta**: Coins bought aggressively minus coins sold aggressively.
+> - **Footprint**: A candle that shows what was bought and sold at each price.
+> - **Imbalance**: One side is much bigger than the other. In a footprint: at least 3 times.
+> - **Perpetual**: A futures contract that never ends.
+> - **Tick**: The smallest step a price can move.
 
 ## What you will learn
 
@@ -66,7 +73,7 @@ Prices move when aggressive orders consume the waiting orders at one price and h
 So the aggressor is the side **pushing**. The waiting side **absorbs** the push. Watching which side is aggressive, how hard, and at which prices, is called **order flow**.
 
 > [!info] Absorption: when pushing does not move the price
-> Sometimes aggressive buyers trade a lot at the ask and the price does **not** rise. That means a large passive seller kept refilling the ask (sometimes hidden in "iceberg" orders that show only part of their size). This is called **absorption**: the waiting side soaked up the aggression.
+> Sometimes aggressive buyers trade a lot at the ask and the price does **not** rise. That means new sell orders kept arriving as fast as the old ones traded. It may be one large seller or many smaller ones; you cannot see which. This is called **absorption**: the waiting side soaked up the aggression.
 >
 > Absorption is visible in a footprint as heavy ask volume at the top of a bar that fails to go higher. Many order-flow traders watch for it at important prices. Like every pattern, it needs testing before you trust it: in this app, strategies can use the order-flow columns (buy volume, sell volume, delta, imbalances) to check such ideas over many days.
 
@@ -86,6 +93,9 @@ For classic exchange futures the same information exists, but in paid data feeds
 | Lift the ask | An aggressive buy |
 | Hit the bid | An aggressive sell |
 
+> [!question] Practice: What will a market order really cost?
+> In the app this gives a new task with new numbers each time.
+
 ## Check yourself
 
 **1. The best bid is 100.20 and the best ask is 100.25. A market buy order for 2 arrives. At what price does it trade, and how is it counted?**
@@ -100,11 +110,11 @@ For classic exchange futures the same information exists, but in paid data feeds
 **2. Aggressive buyers trade heavily at the ask, but the price does not rise. What is the usual explanation?**
 
 - A. The data is wrong
-- B. A large passive seller kept refilling the ask and absorbed the buying
+- B. Sellers, one or many, kept adding orders and absorbed the buying
 - C. The market was closed
 
 > [!success]- Answer
-> **B. A large passive seller kept refilling the ask and absorbed the buying** Absorption: the waiting side had enough size to take all the aggression without the price moving.
+> **B. Sellers, one or many, kept adding orders and absorbed the buying** Absorption: the waiting side had enough size to take all the aggression without the price moving.
 
 **3. Why are the footprints in this app exact for past days?**
 
@@ -117,4 +127,4 @@ For classic exchange futures the same information exists, but in paid data feeds
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]] · Next: [[AC 3.2 Reading a footprint chart|Reading a footprint chart]]
+Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]] · Next: [[AC 3.2 What happens inside the order book|What happens inside the order book]]

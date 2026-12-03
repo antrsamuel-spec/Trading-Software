@@ -83,7 +83,7 @@ A candle is a tiny summary of a fight between buyers and sellers:
 > Four numbers lose a lot of information. A candle cannot show:
 >
 > - **The order of events.** Did the price make its high before or after its low? Both paths produce the same candle. This matters in backtests: when a candle touches both a stop and a target, the app cannot know which came first, so it assumes the stop (the worse case).
-> - **Who was aggressive.** A rising candle could come from eager buyers, or from sellers simply stepping away. Footprint charts (lesson [[AC 3.2 Reading a footprint chart|Reading a footprint chart]]) open the candle up to show that.
+> - **Who was aggressive.** A rising candle could come from eager buyers, or from sellers simply stepping away. Footprint charts (lesson [[AC 3.8 Reading a footprint chart|Reading a footprint chart]]) open the candle up to show that.
 > - **How much traded at each price.** Volume is a single number per candle; the footprint and the point of control show where inside the candle it happened.
 >
 > Candle patterns with names ("hammer", "engulfing", "shooting star") are popular. Tested on their own, most of them show little or no edge after costs. The signal lab (lesson [[AC E4.1 Does this signal predict anything|Does this signal predict anything?]]) can check any of them on real data in a minute.

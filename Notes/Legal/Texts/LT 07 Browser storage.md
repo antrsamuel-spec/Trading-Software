@@ -20,7 +20,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 |---|---|---|
 | `appearance.v1` | Your layout, colour theme and custom colours | To keep the look you chose |
 | `chart.workspace.v1` | The Chart tab's layout: how many charts, their sizes, and each chart's market, timeframe, heatmap, indicators and pane heights | To show your charts as you left them |
-| `academy.v1` | Lessons completed, quiz scores, last step viewed | For the Academy's progress feature |
+| `academy.v1` | Lessons completed, quiz scores, best result of each final test, last step viewed | For the Academy's progress feature |
 | `academy.guideSide` | Whether the lesson guide sits on the left or right | To keep your choice |
 | `research.trials` | How many signals you tested in the Research tab | Needed for the statistical correction the Research tab applies |
 | `news.v1` | Whether news and price alerts pop up | To keep your choice |

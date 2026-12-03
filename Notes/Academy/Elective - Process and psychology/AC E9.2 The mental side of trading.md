@@ -22,6 +22,11 @@ Up: [[Academy Index]] · Previous: [[AC E9.1 From idea to evidence - a research 
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Drawdown**: How far the account has fallen from its highest point.
+> - **Edge**: A reason why your trades should earn money on average, after costs.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. Backtests do not feel like anything

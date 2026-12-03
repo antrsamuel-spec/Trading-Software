@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/m1-01-edge-map.lesson
 
 > **In plain words:** What an edge is, the price it has to beat, and which tool in this app answers which question.
 
-Up: [[Academy Index]] · Previous: [[AC 5.5 The statistics you need|The statistics you need]] · Next: [[AC E1.2 What happens inside the order book|What happens inside the order book]]
+Up: [[Academy Index]] · Previous: [[AC 5.5 The statistics you need|The statistics you need]] · Next: [[AC E1.10 Positioning and gamma - every number and how to use it|Positioning and gamma: every number and how to use it]]
 
 | | |
 |---|---|
@@ -21,6 +21,13 @@ Up: [[Academy Index]] · Previous: [[AC 5.5 The statistics you need|The statisti
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
+
+> [!abstract]- Words used here
+> - **Footprint**: A candle that shows what was bought and sold at each price.
+> - **Funding**: A regular payment between buyers and sellers of a perpetual future.
+> - **Open interest**: How many contracts are open right now.
+> - **Slippage**: The difference between the price you wanted and the price you got.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
 
 ## What you will learn
 
@@ -75,10 +82,10 @@ You cannot win a speed race from a home computer. Data reaches you late, and you
 
 | Question | Tool | Lesson |
 |---|---|---|
-| Which orders are waiting right now? | Live screen (ladder) | [[AC E1.3 The order ladder (DOM) - every button and number\|The order ladder (DOM): every button and number]] |
-| How have waiting orders changed? | Live heatmap | [[AC E1.5 The heatmaps - every button and colour\|The heatmaps: every button and colour]] |
-| Who was in a hurry inside this candle? | Footprint | [[AC E1.7 The footprint - every button and number\|The footprint: every button and number]] |
-| How fast and how big are the trades? | Trade list and small candles | [[AC E1.9 The trade list - speed, size and rhythm\|The trade list: speed, size and rhythm]] |
+| Which orders are waiting right now? | Live screen (ladder) | [[AC 3.4 The order ladder (DOM) - every button and number\|The order ladder (DOM): every button and number]] |
+| How have waiting orders changed? | Live heatmap | [[AC 3.6 The heatmaps - every button and colour\|The heatmaps: every button and colour]] |
+| Who was in a hurry inside this candle? | Footprint | [[AC 3.12 The footprint - every button and number\|The footprint: every button and number]] |
+| How fast and how big are the trades? | Trade list and small candles | [[AC 3.14 The trade list - speed, size and rhythm\|The trade list: speed, size and rhythm]] |
 | Who is crowded on one side? | Funding, open interest, gamma | [[AC E1.10 Positioning and gamma - every number and how to use it\|Positioning and gamma: every number and how to use it]] |
 | Does this number predict anything? | Research | [[AC E1.11 The Research tab - every setting and every result\|The Research tab: every setting and every result]] |
 | Would a full set of rules have paid? | Backtest | [[AC E1.12 The Backtest tab - every setting and what it changes\|The Backtest tab: every setting and what it changes]] |
@@ -132,4 +139,4 @@ The first five help you **notice** things. The last three tell you whether what 
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 5.5 The statistics you need|The statistics you need]] · Next: [[AC E1.2 What happens inside the order book|What happens inside the order book]]
+Up: [[Academy Index]] · Previous: [[AC 5.5 The statistics you need|The statistics you need]] · Next: [[AC E1.10 Positioning and gamma - every number and how to use it|Positioning and gamma: every number and how to use it]]

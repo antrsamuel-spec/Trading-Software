@@ -22,6 +22,12 @@ Up: [[Academy Index]] · Previous: [[AC E6.1 Trends, ranges and swing points|Tre
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **ATR**: The average size of recent candles, gaps included.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+> - **Tick**: The smallest step a price can move.
+> - **VWAP**: Today's average price, counting big trades more.
+
 ## What you will learn
 
 1. Support and resistance

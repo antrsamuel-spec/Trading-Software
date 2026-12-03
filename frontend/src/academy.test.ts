@@ -4,8 +4,10 @@ import type { Bar, FootprintBar, SymbolInfo } from "./api";
 import { orderedTracks, sortLessons, TAB_LABELS, TRACKS } from "./academy/curriculum";
 import { DEMO_INFO } from "./academy/demoInfo";
 import { atr, CANDLE_DEMOS, ema, FOOTPRINT_DEMOS, imbalanceRuns, rsi, sma, tradingDays } from "./academy/demos";
+import { DRILLS, isRight, readNumber } from "./academy/drills";
+import { GLOSSARY } from "./academy/glossary";
 import { exportFigure, FIGURES } from "./academy/figures";
-import { LESSON_BY_ID, LESSONS } from "./academy/lessons";
+import { EXAMS, LESSON_BY_ID, LESSONS } from "./academy/lessons";
 import { inline, lessonLinks, lessonStops, LessonFormatError, mdBlocks, parseLesson } from "./academy/parse";
 
 const components = import.meta.glob("./components/*.tsx", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
@@ -76,6 +78,73 @@ describe("academy lessons", () => {
     const rel = ordered.filter((t) => t.kind === "elective").map((t) => t.relevance);
     expect([...rel].sort((a, b) => b - a)).toEqual(rel);
     expect(sortLessons(LESSONS)[0]!.track).toBe("p1");
+  });
+});
+
+describe("courses (D-104)", () => {
+  it("lessons to learn first exist and come earlier; merged ids lead to their new lesson", () => {
+    for (const l of LESSONS) for (const id of l.needs) {
+      const other = LESSON_BY_ID.get(id);
+      expect(other, `${l.id} needs ${id}`).toBeDefined();
+      expect(LESSONS.indexOf(other!), `${l.id} needs ${id}`).toBeLessThan(LESSONS.indexOf(l));
+    }
+    const ids = new Set(LESSONS.map((l) => l.id));
+    for (const l of LESSONS) for (const a of l.aliases) expect(ids.has(a), a).toBe(false);
+    expect(LESSON_BY_ID.get("heatmap")!.id).toBe("heatmap-buttons");
+    expect(LESSON_BY_ID.get("footprint-app")!.id).toBe("footprint-buttons");
+  });
+  it("no question, table row or long sentence is used in two lessons of the order-flow course", () => {
+    const prompts = LESSONS.flatMap((l) => l.quiz.map((q) => q.prompt));
+    expect(new Set(prompts).size).toBe(prompts.length);
+    const seen = new Map<string, string>();
+    for (const l of LESSONS.filter((x) => x.track === "p3")) {
+      for (const s of l.steps) for (const b of s.blocks) {
+        if (!("text" in b)) continue;
+        for (const line of b.text.split("\n").map((x) => x.trim()).filter((x) => x.length > 40)) {
+          expect(seen.get(line) ?? l.id, line).toBe(l.id);
+          seen.set(line, l.id);
+        }
+      }
+    }
+  });
+  it("final tests are long, use distinct questions and cover practice tasks that exist", () => {
+    expect(EXAMS.has("p3")).toBe(true);
+    for (const [track, exam] of EXAMS) {
+      expect(TRACKS.some((t) => t.id === track), track).toBe(true);
+      expect(exam.questions.length + exam.drills.length).toBeGreaterThanOrEqual(25);
+      expect(new Set(exam.questions.map((q) => q.prompt)).size).toBe(exam.questions.length);
+      for (const q of exam.questions) expect(new Set(q.choices).size).toBe(q.choices.length);
+      for (const d of exam.drills) expect(DRILLS[d], d).toBeDefined();
+    }
+    for (const l of LESSONS) for (const s of l.steps) for (const b of s.blocks) if (b.kind === "drill") expect(DRILLS[b.name], `${l.id}: ${b.name}`).toBeDefined();
+  });
+  it("practice answers are numbers, accept themselves and reject others", () => {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (const [id, d] of Object.entries(DRILLS)) for (let k = 0; k < 300; k++) {
+      const t = d.make(rnd);
+      expect(Number.isFinite(t.answer), id).toBe(true);
+      expect(t.answer, `${id}: -0`).not.toBe(-0);
+      expect(`${t.prompt}${t.how}`, id).not.toMatch(/NaN|undefined|Infinity/);
+      expect(isRight(t, String(t.answer)), id).toBe(true);
+      expect(isRight(t, String(t.answer + 5)), id).toBe(false);
+    }
+    expect(readNumber("−1,5 %")).toBe(-1.5);
+    expect(readNumber("$60")).toBe(60);
+    expect(readNumber("abc")).toBeNull();
+    expect(readNumber("")).toBeNull();
+  });
+  it("practice answers match hand calculations", () => {
+    const zero = () => 0;   // the smallest number everywhere
+    expect(DRILLS["walk-book"]!.make(zero).answer).toBe(200.8);           // (2×200 + 2×201 + 1×202) ÷ 5
+    expect(DRILLS.queue!.make(zero).answer).toBe(16);                     // 20 − 5 + 1
+    expect(DRILLS.refill!.make(zero).answer).toBe(20);                    // 5 − 5 + 20
+    expect(DRILLS["after-cost"]!.make(zero).answer).toBe(-0.11);          // 0.45×0.1 − 0.55×0.1 − 0.1
+    expect(DRILLS.imbalance!.make(zero).answer).toBe(5);
+  });
+  it("glossary words point at lessons that exist", () => {
+    for (const t of GLOSSARY) expect(LESSON_BY_ID.has(t.lesson), t.word).toBe(true);
+    expect(new Set(GLOSSARY.map((t) => t.word)).size).toBe(GLOSSARY.length);
   });
 });
 

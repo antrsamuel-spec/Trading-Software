@@ -22,6 +22,16 @@ Up: [[Academy Index]] · Previous: [[AC E8.1 Options gamma levels (estimates)|Op
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Absorption**: Waiting orders take in heavy aggressive trading, and the price does not move on.
+> - **Drawdown**: How far the account has fallen from its highest point.
+> - **DSR**: The chance that a result beats the best of many useless tries.
+> - **Edge**: A reason why your trades should earn money on average, after costs.
+> - **IC**: How well a number's order matches the order of the later price changes, from −1 to +1.
+> - **In-sample**: The older data used to choose or build something.
+> - **Profit factor**: All money won, divided by all money lost.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. Why a routine

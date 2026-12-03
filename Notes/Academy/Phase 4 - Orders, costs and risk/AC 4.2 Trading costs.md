@@ -22,6 +22,13 @@ Up: [[Academy Index]] · Previous: [[AC 4.1 Orders and how the backtester fills 
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Edge**: A reason why your trades should earn money on average, after costs.
+> - **Funding**: A regular payment between buyers and sellers of a perpetual future.
+> - **Perpetual**: A futures contract that never ends.
+> - **Spread**: The gap between the highest bid and the lowest ask.
+> - **Tick**: The smallest step a price can move.
+
 ## What you will learn
 
 1. What a trade costs

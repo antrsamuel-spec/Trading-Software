@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**61 lessons**, about 8.3 hours in all. Open it in the app with the cap icon above the settings gear.
+**61 lessons**, about 8.5 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -46,17 +46,25 @@ Freshness, provisional bars, contract rolls and data checks. The chart tells you
 
 ### Phase 3 · Order flow
 
-Who was aggressive, where: bid, ask, delta, footprints and imbalances. Order flow is the app's focus. Footprints show what a candle hides.
+The order book, the ladder, heatmaps, footprints and the trade list: how each works, every button, and how to read them together. Order flow is the app's focus. It shows who trades, how urgently, and what a candle hides.
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
 | 3.1 | [[AC 3.1 Bid, ask and the aggressor\|Bid, ask and the aggressor]] | General | 7 |
-| 3.2 | [[AC 3.2 Reading a footprint chart\|Reading a footprint chart]] | General | 8 |
-| 3.3 | [[AC 3.3 Delta and cumulative delta\|Delta and cumulative delta]] | General | 6 |
-| 3.4 | [[AC 3.4 Imbalances and stacked imbalances\|Imbalances and stacked imbalances]] | General | 7 |
-| 3.5 | [[AC 3.5 Point of control and volume at price\|Point of control and volume at price]] | General | 5 |
-| 3.6 | [[AC 3.6 Using the footprint tool\|Using the footprint tool]] | This app | 6 |
-| 3.7 | [[AC 3.7 The liquidity heatmap\|The liquidity heatmap]] | This app | 10 |
+| 3.2 | [[AC 3.2 What happens inside the order book\|What happens inside the order book]] | General | 12 |
+| 3.3 | [[AC 3.3 Who is trading, and why they do it\|Who is trading, and why they do it]] | General | 11 |
+| 3.4 | [[AC 3.4 The order ladder (DOM) - every button and number\|The order ladder (DOM): every button and number]] | This app | 13 |
+| 3.5 | [[AC 3.5 Reading the ladder like a professional\|Reading the ladder like a professional]] | General | 12 |
+| 3.6 | [[AC 3.6 The heatmaps - every button and colour\|The heatmaps: every button and colour]] | This app | 13 |
+| 3.7 | [[AC 3.7 Reading the heatmap - what orders really did\|Reading the heatmap: what orders really did]] | General | 11 |
+| 3.8 | [[AC 3.8 Reading a footprint chart\|Reading a footprint chart]] | General | 8 |
+| 3.9 | [[AC 3.9 Delta and cumulative delta\|Delta and cumulative delta]] | General | 6 |
+| 3.10 | [[AC 3.10 Imbalances and stacked imbalances\|Imbalances and stacked imbalances]] | General | 7 |
+| 3.11 | [[AC 3.11 Point of control and volume at price\|Point of control and volume at price]] | General | 5 |
+| 3.12 | [[AC 3.12 The footprint - every button and number\|The footprint: every button and number]] | This app | 13 |
+| 3.13 | [[AC 3.13 Footprint patterns, and how to test each one\|Footprint patterns, and how to test each one]] | General | 13 |
+| 3.14 | [[AC 3.14 The trade list - speed, size and rhythm\|The trade list: speed, size and rhythm]] | This app | 9 |
+| 3.15 | [[AC 3.15 Putting it together - one move, read from start to finish\|Putting it together: one move, read from start to finish]] | General | 14 |
 
 ### Phase 4 · Orders, costs and risk
 
@@ -88,19 +96,11 @@ Backtests, results, optimisation, robustness and the statistics behind them. A b
 
 ### Master the edge tools · Essential for this app
 
-The order ladder, heatmaps, footprints, trade list and testing tools: every button, what happens behind it, how to use it. The same data is useful or misleading depending on how well you know how it is made.
+Where an edge can come from, positioning data, and every setting of the testing tools. The same data is useful or misleading depending on how well you know how it is made.
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
 | E1.1 | [[AC E1.1 Where an edge can come from\|Where an edge can come from]] | General | 10 |
-| E1.2 | [[AC E1.2 What happens inside the order book\|What happens inside the order book]] | General | 12 |
-| E1.3 | [[AC E1.3 The order ladder (DOM) - every button and number\|The order ladder (DOM): every button and number]] | This app | 13 |
-| E1.4 | [[AC E1.4 Reading the ladder like a professional\|Reading the ladder like a professional]] | General | 12 |
-| E1.5 | [[AC E1.5 The heatmaps - every button and colour\|The heatmaps: every button and colour]] | This app | 13 |
-| E1.6 | [[AC E1.6 Reading the heatmap - what orders really did\|Reading the heatmap: what orders really did]] | General | 11 |
-| E1.7 | [[AC E1.7 The footprint - every button and number\|The footprint: every button and number]] | This app | 13 |
-| E1.8 | [[AC E1.8 Footprint patterns, and how to test each one\|Footprint patterns, and how to test each one]] | General | 13 |
-| E1.9 | [[AC E1.9 The trade list - speed, size and rhythm\|The trade list: speed, size and rhythm]] | This app | 9 |
 | E1.10 | [[AC E1.10 Positioning and gamma - every number and how to use it\|Positioning and gamma: every number and how to use it]] | This app | 13 |
 | E1.11 | [[AC E1.11 The Research tab - every setting and every result\|The Research tab: every setting and every result]] | This app | 14 |
 | E1.12 | [[AC E1.12 The Backtest tab - every setting and what it changes\|The Backtest tab: every setting and what it changes]] | This app | 13 |

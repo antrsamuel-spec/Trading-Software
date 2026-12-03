@@ -22,6 +22,10 @@ Up: [[Academy Index]] · Previous: [[AC 4.7 News and sudden moves|News and sudde
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Slippage**: The difference between the price you wanted and the price you got.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. Replaying history

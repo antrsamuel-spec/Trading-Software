@@ -1,0 +1,95 @@
+---
+id: book-engine
+track: p3
+order: 2
+title: What happens inside the order book
+minutes: 12
+scope: general
+tools: chart
+needs: aggressor
+summary: How orders queue, trade and vanish, and how that data reaches your screen.
+---
+
+# What makes the price move
+
+The price moves up one step when the lowest ask is **empty**. That can happen in two ways:
+
+1. Buyers **trade** through everything waiting there.
+2. Sellers **cancel** their orders there.
+
+This is the most useful idea in order flow. A price can rise without much buying, simply because sellers stepped away. On the screen both look like "up", but the reasons are different.
+
+| What you see | Trades? | What happened |
+|---|---|---|
+| Ask shrinks, Bought grows | Yes | Buyers used up the sellers |
+| Ask shrinks, Bought stays | No | Sellers cancelled |
+| Ask stays, Bought keeps growing | Yes | Sellers keep adding new orders (absorption) |
+| Ask grows, nothing trades | No | Sellers are adding orders |
+
+# Waiting in line
+
+Orders at the same price usually trade first come, first served. Your place in line matters:
+
+- At the **front**, you are filled by small trades.
+- At the **back**, you are often filled only when **everything** ahead of you is gone. That is exactly when the price is about to go through you.
+
+This is called **adverse selection**: the fills you get easily are often the ones you do not want. A touch of your price on a chart does not mean you would have been filled. That is why the backtester only fills a limit order when the price trades **through** it ([[orders]]).
+
+:::drill queue
+:::
+
+:::drill pulled
+:::
+
+# Orders you cannot see
+
+- **Hidden parts.** A large order can show only a small piece and refill after each trade. This is called an **iceberg**. Many people use the word for any level that keeps refilling, but you cannot tell one refilling order from several traders.
+- **Orders not yet sent.** Stops and many trading programs send their orders only when a price is reached. They are not in the book before that.
+- **Other exchanges.** This app shows Binance futures only. The same coin trades in many places.
+
+So the book shows **part** of what people are willing to do, and all of it can be cancelled.
+
+# How the data reaches you
+
+1. The app loads a picture of the book: up to **1,000 prices on each side**.
+2. Binance then sends only the **changes**, about ten times a second.
+3. Every change has a number. The app checks that no number is missing.
+4. If one is missing, the app throws its copy away and loads a new picture. The status line says so.
+
+Trades arrive on a second connection. They are never perfectly in step with the book, so a trade can appear a moment before or after the order it used up.
+
+:::deeper Why your picture is always late
+The trip from the exchange to your screen takes time, often tens to hundreds of milliseconds. Book changes are also sent in bundles about every 100 milliseconds. An order that appeared and vanished inside one bundle never reaches you.
+
+The heatmap saves the book every half second, so it misses even more short-lived orders. This is fine for seeing where large orders sit for seconds or minutes. It is useless for racing.
+:::
+
+:::deeper Aggregated trades
+Binance joins fills that came from one aggressive order at the same price and moment into one entry. A market order that eats through five prices gives five entries. One entry is therefore not always one person's decision, and one decision can be several entries.
+:::
+
+# Quiz
+
+? The lowest ask shrinks from 40 to 3, and nothing was bought there. What happened?
+- Buyers used up the sellers
+* Sellers cancelled most of their orders
+- The spread got smaller
+> Without trades, the only way for waiting orders to vanish is to be cancelled or changed.
+
+? Why is an easily filled limit order sometimes bad news?
+- Fees are higher
+* You are often filled just as the price is about to go through your level
+- The exchange rejects it later
+> At the back of the line, you get filled when everything in front of you is gone. That is adverse selection.
+
+? The status line says the stream skipped updates. What does the app do?
+- It guesses the missing changes
+* It throws its copy away and loads the book again
+- It shows the old book until you reload
+> A copy with a missing change would be wrong, so the app starts again from a fresh picture.
+
+? Which of these can you NOT see in the order book?
+- The lowest ask
+* Stop orders that have not been triggered
+- A large resting bid
+> Stops are sent to the book only once their price is reached.

@@ -22,6 +22,16 @@ Up: [[Academy Index]] · Previous: [[AC E1.12 The Backtest tab - every setting a
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **DSR**: The chance that a result beats the best of many useless tries.
+> - **In-sample**: The older data used to choose or build something.
+> - **Profit factor**: All money won, divided by all money lost.
+> - **PSR**: The chance that the true Sharpe ratio is above zero.
+> - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
+> - **Slippage**: The difference between the price you wanted and the price you got.
+> - **Spread**: The gap between the highest bid and the lowest ask.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. Optimize: what it really does

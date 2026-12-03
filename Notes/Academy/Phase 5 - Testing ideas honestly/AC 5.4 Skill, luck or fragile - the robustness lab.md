@@ -22,6 +22,12 @@ Up: [[Academy Index]] · Previous: [[AC 5.3 Optimizing without fooling yourself|
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Drawdown**: How far the account has fallen from its highest point.
+> - **Edge**: A reason why your trades should earn money on average, after costs.
+> - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
+> - **Slippage**: The difference between the price you wanted and the price you got.
+
 ## What you will learn
 
 1. Why a good backtest is not enough

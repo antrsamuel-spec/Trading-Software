@@ -22,6 +22,12 @@ Up: [[Academy Index]] · Previous: [[AC 5.4 Skill, luck or fragile - the robustn
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Edge**: A reason why your trades should earn money on average, after costs.
+> - **In-sample**: The older data used to choose or build something.
+> - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
+> - **Volatility**: How much the price moves, in either direction.
+
 ## What you will learn
 
 1. Results are noisy

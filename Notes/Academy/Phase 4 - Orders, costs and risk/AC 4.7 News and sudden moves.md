@@ -22,6 +22,9 @@ Up: [[Academy Index]] · Previous: [[AC 4.6 The event calendar|The event calenda
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. Two kinds of alert

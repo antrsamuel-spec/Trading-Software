@@ -22,6 +22,15 @@ Up: [[Academy Index]] · Previous: [[AC E2.1 Building a strategy without code|Bu
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Aggressive**: Trading right now at a price that is already waiting.
+> - **ATR**: The average size of recent candles, gaps included.
+> - **Drawdown**: How far the account has fallen from its highest point.
+> - **Edge**: A reason why your trades should earn money on average, after costs.
+> - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
+> - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. Before you build: write the idea in one sentence

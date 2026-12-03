@@ -1,0 +1,171 @@
+---
+track: p3
+drills: walk-book, refill, pulled, queue, book-imbalance, delta, delta-percent, cum-delta, imbalance, poc, row-size, after-cost
+---
+? A market sell order arrives. Which waiting order does it meet first?
+- The lowest ask
+* The highest bid
+- The largest order in the book
+> A seller in a hurry takes the best price somebody offers to pay.
+
+? The price ticks up, but almost nothing was bought. What is the best explanation?
+* Sellers cancelled the orders that were waiting above
+- The data must be wrong
+- Buyers were hidden
+> A price level can empty by trading or by cancelling.
+
+? You wait at the back of a long line and get filled at once. Why can that be bad news?
+- You pay a higher fee
+* Everything ahead of you was used up, so the price may be about to go through you
+- Your order will be cancelled
+> Easy fills often come just before the price moves against you.
+
+? Which of these is NOT in the order book you see?
+- A bid 500 ticks below the price
+* Stop orders that have not been reached yet
+- Your neighbour's waiting limit order
+> Stops become orders only when their price is reached.
+
+? Price falls quickly, open interest falls quickly, the trade list is red. Which group is probably trading?
+* Holders of long positions who close, partly by force
+- New short sellers only
+- Market makers opening positions
+> New shorts would raise open interest.
+
+? Why do market makers pull their orders before big news?
+- The exchange makes them
+* Someone better informed could trade against them at an old price
+- They want the price to fall
+> Their main danger is a trader who knows more.
+
+? The ladder's status line says no update for 14 seconds. What do you do?
+- Trade quickly, before others notice
+* Trust nothing on the screen until it says Live again
+- Switch to bigger rows
+> Old waiting orders tell you nothing about now.
+
+? You change "Trades from" from All sizes to $50K. What changes in the delta bars?
+* Nothing
+- They show large trades only
+- They double
+> The setting filters the list only.
+
+? With 1-tick rows you see many small asks. With 100-tick rows you see one wall of 90 coins. What is true?
+- A single seller appeared
+* The same small orders were added together
+- The wall is hidden at 1 tick by the exchange
+> Bigger rows add up everything inside.
+
+? A ladder shows heavy selling into one bid. Price holds, and then the bid vanishes without trades. What does that tell you?
+- The buyer was strong
+* The level is no longer defended
+- The selling never happened
+> Absorption lasts only while someone keeps buying.
+
+? A bright heatmap line disappears. No circles are near it and the price is far away. What happened?
+- It was filled
+* It was pulled or moved
+- It was held
+> Only trades at that price can fill it.
+
+? The price touches a bright line five times. Many circles, and the line stays bright. Which statement is safe?
+- It will hold the sixth time
+* At least about as much was added as was traded
+- One fund is behind it
+> The numbers show refilling. They do not show who, or how long.
+
+? You want to compare a level's size in two heatmap pictures. What do you use?
+- Brightness
+* The dollars in the readout
+- The size of the circles
+> Brightness depends on what else is on screen.
+
+? Yesterday's candles have no heatmap colour behind them. Why?
+- Nobody was trading
+* Nothing was recorded, because no chart was showing it
+- The colours expire after one hour
+> Empty means unknown.
+
+? Why can heatmap ideas not be backtested here?
+- The calculation is too slow
+* There is no free history of the whole order book
+- It is against the rules
+> Your own log is the only evidence.
+
+? A footprint row reads 25 × 70. What does it mean?
+* 25 sold aggressively and 70 bought aggressively
+- 25 bought and 70 sold
+- 25 buyers and 70 sellers
+> Sold at the bid first, bought at the ask second.
+
+? You halve the row size. Which number must stay the same?
+- The number of imbalances
+* Delta
+- The point of control
+> Totals do not depend on how rows are grouped.
+
+? Rows, from low to high, read 99: 9 × 41 and 100: 4 × 38. Is 100 a buy imbalance at 3 times?
+* Yes, because 38 is at least 3 × 9
+- No, because 38 is less than 41
+- No, because 4 is not zero
+> Compare the ask with the bid one row lower.
+
+? Price makes a new high while delta is negative. Which explanation is possible?
+- Only that the rise will fail
+* Sellers may be absorbed, or sellers who were waiting may have stepped away
+- The candle must be unfinished
+> A divergence has several explanations. A test has to choose.
+
+? Strong buying delta and no rise: what is that?
+- A sweep
+* Effort without result, possibly absorption
+- A stacked imbalance
+> Someone sold everything that was asked for.
+
+? Delta and price rise together inside the same candle. Why can you not trade that?
+* You know the delta only after the price has moved
+- Delta is always wrong
+- Costs are zero
+> A tradable link leads from this candle to a later one.
+
+? Live footprint data has a dashed outline. Why?
+- The candle is unfinished
+* The data is approximate
+- The candle is an imbalance
+> Unfinished candles are faded.
+
+? A $1 million trade prints in red. What do you know?
+- A big trader expects a fall
+* Someone in a hurry sold that much at the bid, for an unknown reason
+- A whale opened a short
+> It could close a long, or hedge something.
+
+? Trades per second are at 90. Is that a lot?
+- Yes, always
+* Only a comparison with the same hour on other days tells you
+- No, never
+> Normal speed changes through the day.
+
+? Strong red on the trade list and a steady price. Who might be there?
+* A patient buyer with waiting orders
+- Nobody on the buying side
+- Only market makers going short
+> Waiting buyers are shown as red trades.
+
+? Which of these can be tested with the exact data this app has?
+- Whether pulled heatmap lines predict a fall
+* Whether delta above 20 % of volume is followed by higher returns
+- Whether icebergs stop the price
+> Delta comes from complete daily files of every trade.
+
+? Which note is the best evidence?
+- "The wall at $60,000 worked again"
+* "Prediction written at 14:32, result written at 14:47, number 37 of 100"
+- "It looked just like last week"
+> Written before, counted, and nothing deleted.
+
+? Why ask for a second explanation each time?
+- To sound careful
+* Because the same picture can come from very different causes
+- Because the first one is always wrong
+> If both explanations fit, you do not know yet.

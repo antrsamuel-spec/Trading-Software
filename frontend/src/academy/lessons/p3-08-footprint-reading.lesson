@@ -1,0 +1,77 @@
+---
+id: footprint-reading
+track: p3
+order: 8
+title: Reading a footprint chart
+minutes: 8
+scope: general
+tools: chart
+needs: aggressor, candles
+summary: A footprint opens a candle up and shows, for every price inside it, how much was sold to the bid and bought at the ask.
+---
+
+# A candle with its insides showing
+
+A normal candle shows four prices. A **footprint** shows what happened at every price inside the candle. For each price step (row) in the bar, it shows two numbers:
+
+- **bid**: the volume traded at the bid, meaning sold by **aggressive sellers**;
+- **ask**: the volume traded at the ask, meaning bought by **aggressive buyers**.
+
+They are written as **bid × ask**, for example `12 × 40`: at that price, aggressive sellers sold 12 and aggressive buyers bought 40.
+
+:::figure footprint
+One footprint bar. Each row is one price step; the outlined row is the point of control.
+:::
+
+# Colours and the point of control
+
+In this app:
+
+- A row is tinted **green** where aggressive buyers traded more than aggressive sellers, **red** where sellers did. Stronger colour means more volume.
+- The row with the **most total volume** in the bar is outlined in yellow: the **point of control** (POC), lesson [[poc]].
+- A thin candle on the left of each column shows the bar's open, high, low and close.
+- Under the footprints, one pane shows each bar's **delta** and another its **cumulative delta** (lesson [[delta]]).
+
+:::chart BTC 5m fp-anatomy type=footprint
+The newest complete bar of a past day is highlighted. The card reads its point of control, delta and busiest row. Scroll to zoom in until the bid × ask numbers appear in the cells; hover a row to see it in the readout.
+:::
+
+:::tip
+Numbers only appear once the columns are wide enough. Zoom in with the mouse wheel, or reduce the hours loaded. The readout at the top shows the row under your mouse either way.
+:::
+
+# Reading a bar step by step
+
+When you look at one footprint bar, go through it in this order:
+
+1. **Where did it close relative to its range?** (top, middle or bottom), just like a candle.
+2. **Where is the point of control?** Near the close, or far from it? A close far from the POC means the price left the area where most trading happened.
+3. **What is the delta?** Positive: aggressive buyers won the bar overall. Negative: sellers did.
+4. **Where were the extremes?** Heavy buying at the very top that failed to go higher, or heavy selling at the bottom that failed to go lower, can be absorption (lesson [[aggressor]]).
+5. **Any stacked imbalances?** Several rows in a row where one side overwhelmed the other (lesson [[imbalances]]).
+
+# What a footprint does not tell you
+
+- It shows trades, not **waiting orders**. Large limit orders that were never touched do not appear (that would need order-book data).
+- It does not tell you **why** someone traded. A big aggressive sell can be a fund hedging, not someone betting on a fall.
+- It does not show which data it comes from at a glance: exact past days and approximate live data look alike except for small marks (lesson [[footprint-buttons]]).
+
+# Quiz
+
+? A footprint row reads 8 × 31. What happened at that price?
+- 8 coins were bought and 31 sold
+* Aggressive sellers sold 8 and aggressive buyers bought 31
+- The bid was 8 and the ask was 31
+> The format is bid × ask: volume sold into the bid by aggressive sellers × volume bought at the ask by aggressive buyers.
+
+? What is the point of control?
+- The bar's closing price
+* The price row with the most total volume in the bar
+- The highest price of the bar
+> The POC is the row where the most trading happened; this app outlines it in yellow.
+
+? A candle closes near its high, but its point of control is near its low. What happened?
+* Most trading took place low in the candle, then the price left that area
+- Most trading took place at the high
+- Nobody traded after the open
+> The point of control marks where most was traded. A close far away means the price moved on.

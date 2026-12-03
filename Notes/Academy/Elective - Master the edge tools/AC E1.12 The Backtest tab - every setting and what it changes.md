@@ -22,6 +22,16 @@ Up: [[Academy Index]] · Previous: [[AC E1.11 The Research tab - every setting a
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **ATR**: The average size of recent candles, gaps included.
+> - **Drawdown**: How far the account has fallen from its highest point.
+> - **Funding**: A regular payment between buyers and sellers of a perpetual future.
+> - **Perpetual**: A futures contract that never ends.
+> - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
+> - **Slippage**: The difference between the price you wanted and the price you got.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+> - **Tick**: The smallest step a price can move.
+
 ## What you will learn
 
 1. What the backtester does on each candle

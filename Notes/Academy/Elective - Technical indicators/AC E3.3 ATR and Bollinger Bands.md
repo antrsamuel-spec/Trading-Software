@@ -22,6 +22,10 @@ Up: [[Academy Index]] · Previous: [[AC E3.2 RSI, MACD and momentum|RSI, MACD an
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Spread**: The gap between the highest bid and the lowest ask.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. Volatility: how much the market moves

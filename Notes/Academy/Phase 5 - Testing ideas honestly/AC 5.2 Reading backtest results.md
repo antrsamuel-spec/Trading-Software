@@ -22,6 +22,12 @@ Up: [[Academy Index]] · Previous: [[AC 5.1 What a backtest is, and the no-peeki
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Ask**: A waiting order to sell.
+> - **Drawdown**: How far the account has fallen from its highest point.
+> - **Slippage**: The difference between the price you wanted and the price you got.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+
 ## What you will learn
 
 1. Read the warnings first

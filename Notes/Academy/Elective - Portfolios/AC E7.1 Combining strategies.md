@@ -22,6 +22,12 @@ Up: [[Academy Index]] · Previous: [[AC E6.2 Support, resistance and prior-day l
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **Drawdown**: How far the account has fallen from its highest point.
+> - **In-sample**: The older data used to choose or build something.
+> - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
+> - **Volatility**: How much the price moves, in either direction.
+
 ## What you will learn
 
 1. Why combine strategies

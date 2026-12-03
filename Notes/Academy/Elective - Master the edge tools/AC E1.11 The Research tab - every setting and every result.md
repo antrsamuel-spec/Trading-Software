@@ -22,6 +22,14 @@ Up: [[Academy Index]] · Previous: [[AC E1.10 Positioning and gamma - every numb
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
+> [!abstract]- Words used here
+> - **bp (basis point)**: 0.01 %.
+> - **IC**: How well a number's order matches the order of the later price changes, from −1 to +1.
+> - **In-sample**: The older data used to choose or build something.
+> - **Spread**: The gap between the highest bid and the lowest ask.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
+> - **t-statistic**: How large a result is compared with what luck produces.
+
 ## What you will learn
 
 1. The question it answers
