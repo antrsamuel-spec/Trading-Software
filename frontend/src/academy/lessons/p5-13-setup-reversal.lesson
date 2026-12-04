@@ -1,0 +1,119 @@
+---
+id: setup-reversal
+track: p5
+order: 13
+title: Setup 3: the failed break
+minutes: 10
+scope: general
+tools: builder
+needs: setup-breakout
+summary: The full form for trading back into a range when a breakout fails, and why it is harder than it looks.
+---
+
+# The reason
+
+The price drops below an obvious low. Stops are hit and breakout sellers jump in. If somebody large buys all of it, the price returns above the low. Now the sellers are **trapped** and must buy back.
+
+**Who loses?** The breakout sellers.
+
+**The danger:** you trade against a move that has just shown strength. If you are wrong, it can be fast.
+
+# The form
+
+| Part | Rule (15-minute candles, long side) |
+|---|---|
+| Context | `Choppiness index` 14 on this chart above 50 (no strong trend) |
+| Trigger | Low below `Previous day low`, and close above `Previous day low` |
+| Filter | Lower wick at least half of the bar range |
+| Entry | Next open |
+| Invalidation | Below the candle's low. In the Builder: 1.5 × ATR |
+| Target | 2 R, or VWAP if watched by hand |
+| Time limit | 16 candles (4 hours) |
+| Limit | One entry per day |
+
+A rule for the wick: `Lower wick` **is above** `Bar range (high - low)` × 0.5. Use the × box.
+
+:::chart BTC 15m prior-day-levels
+Look at yesterday's low. Did today's price go below it and come back? How many candles did it take?
+:::
+
+# A worked trade
+
+Invented numbers. Yesterday's low is $57,000. A candle falls to $56,850 and closes at $57,080. Today's VWAP is $57,700.
+
+- Entry: $57,090
+- Stop: $56,800, just under the low
+- Target: VWAP, $57,700
+- Cost: about $57
+
+| | Per coin |
+|---|---|
+| Loss | 290 + 57 = **$347** |
+| Win | 610 − 57 = **$553** |
+| Break-even win rate | 347 ÷ 900 = **39 %** |
+
+Now compare with waiting for one more candle and entering at $57,250, same stop and target:
+
+Loss 450 + 57 = $507, win 450 − 57 = $393, break-even **56 %**. "Waiting for confirmation" has a price. It must raise the win rate by a lot to be worth it.
+
+# The second failure
+
+Sometimes the return fails too. Price goes back below the low. Then your reason is gone: **out**, without discussion. The second break is often the real one, because the buyers who defended it are now trapped.
+
+Never add to this trade while it loses. That turns a small planned loss into a large one.
+
+# What order flow adds
+
+| Place | What supports the idea |
+|---|---|
+| Footprint at the low | Heavy selling, no progress, close away from it |
+| Delta | Very negative on the poke, positive on the return |
+| Heatmap | The bids at the low stayed and traded |
+| Open interest | Fell on the poke: stops and forced sellers |
+
+The example in [[orderflow-session]] is this setup, seen through every tool.
+
+# Common mistakes
+
+- **Buying the fall.** The setup needs the close back **above**. Before that there is no setup.
+- **Every low is a level.** Use levels defined in advance: yesterday's low, or the low of the week.
+- **In a strong trend.** Lows break one after another. The context rule exists for that.
+- **Five tries a day.** After one failure the market told you something. Listen.
+
+# Build and test it
+
+:::tour builder #bd-step-limits
+Stage 7: close after 16 bars, at most 1 entry per day.
+:::
+
+15-minute tests reach back 59 days, with at most one trade per side and day. That means **few trades**. Use several coins for more of them, but remember that coins move together, so ten coins are not ten times the evidence.
+
+:::deeper Measuring "trapped" without seeing anyone
+You never see who is trapped. But you can measure the result: after a failed break, is the return over the next hour larger than after **other** candles of the same size and colour? That comparison group matters. Prices often bounce a little after any sharp fall. Only the extra part belongs to the setup.
+:::
+
+# Quiz
+
+? What must happen before this setup exists?
+- The price falls below the low
+* A candle closes back above the low
+- RSI falls below 30
+> Below the low, it may be a real break.
+
+? Confirmation moves your entry from $57,090 to $57,250 with the same stop and target. What changes?
+- Nothing important
+* Loss grows, win shrinks, and the needed win rate rises
+- The costs fall
+> You pay for certainty with price.
+
+? The price falls below the low again. What do you do?
+- Buy more at the better price
+- Widen the stop
+* Leave, because the reason is gone
+> The plan said where it is wrong.
+
+? You test on ten coins and get ten times more trades. Is that ten times the evidence?
+* No, because coins often move together
+- Yes
+- Only with stops
+> One crash creates ten similar trades.

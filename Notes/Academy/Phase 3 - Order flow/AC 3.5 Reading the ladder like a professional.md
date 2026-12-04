@@ -109,7 +109,7 @@ Both together often come with an upward drift. Both can also reverse within a se
 
 ## Step 7: Situation 6: nobody home
 
-**You see:** both sides get thin and the spread widens. This is common just before big announcements ([[AC 4.6 The event calendar|The event calendar]]).
+**You see:** both sides get thin and the spread widens. This is common just before big announcements ([[AC 4.9 The event calendar|The event calendar]]).
 
 **What it means:** even a small order can move the price a lot. Stops can be filled far from their price. Staying out is a valid choice.
 
@@ -136,12 +136,12 @@ Very close to the price, heavier bids have often gone together with a slightly h
 ## Step 9: Questions to ask before acting
 
 - What exactly would prove me wrong, and at what price?
-- Is the expected move several times larger than the cost ([[AC E1.1 Where an edge can come from|Where an edge can come from]])?
+- Is the expected move several times larger than the cost ([[AC 6.1 Where an edge can come from|Where an edge can come from]])?
 - Have I written down what I expect **before** it happens?
 - How often did this situation fail in my notes?
 
 > [!warning] Careful
-> The ladder is the easiest tool to fool yourself with, because it always shows something. This app keeps no history of it, so it cannot be backtested here. Use your own written notes ([[AC E1.14 Your practice plan - from watching to proof|Your practice plan: from watching to proof]]) and treat your reading as a guess until the numbers support it.
+> The ladder is the easiest tool to fool yourself with, because it always shows something. This app keeps no history of it, so it cannot be backtested here. Use your own written notes ([[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]]) and treat your reading as a guess until the numbers support it.
 
 ## Check yourself
 

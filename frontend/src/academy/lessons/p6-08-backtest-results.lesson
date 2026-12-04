@@ -1,0 +1,99 @@
+---
+id: backtest-results
+track: p6
+order: 8
+title: Reading backtest results
+minutes: 8
+scope: app
+tools: backtest
+needs: backtest-buttons, expectancy
+summary: Every number in the results, what it means, what a good or bad value looks like, and which ones to read first.
+---
+
+# Read the warnings first
+
+Before any number, look at what the result says about itself:
+
+- **Warnings** (yellow banner): missing data, a roll inside the window, skipped trades, a placeholder commission. Each one can change the meaning of the result.
+- **Look-ahead check passed**: the strategy never used future data (lesson [[backtest-basics]]).
+- **Freshness**: how recent the data was.
+
+:::tour backtest #bt-step-run
+Run a test here. Results, warnings and the look-ahead check appear below this step.
+:::
+
+# The numbers, one by one
+
+All figures include commission and slippage.
+
+| Number | Meaning | How to read it |
+|---|---|---|
+| **Net P&L** | Total profit or loss in dollars | Means little alone; compare with drawdown and number of trades |
+| **Trades** | Completed round trips | Fewer than ~30 says almost nothing (lesson [[statistics]]) |
+| **Win rate** | Share of trades with a profit | Only meaningful together with average win and loss |
+| **Average win / loss** | Typical size of winners and losers | Their ratio sets the win rate you need (lesson [[stops-targets]]) |
+| **Profit factor** | Total won ÷ total lost | Above 1 = more won than lost; 1.1 is thin, 1.5+ is strong for a backtest |
+| **Max drawdown** | Deepest fall from an equity peak | The pain you must expect, at least (lesson [[drawdown]]) |
+| **Sharpe ratio** | Return relative to the bumpiness of daily returns, annualised | Above 1 is good; unreliable over a few weeks |
+| **Time in market** | Share of bars with a position open | Low time in market means less exposure to risk |
+| **Commission paid, slippage cost** | What costs took | Compare with net P&L: costs larger than profit is a warning |
+
+:::deeper The Sharpe ratio in plain words
+Take the strategy's daily returns. Sharpe = their average ÷ their standard deviation, scaled to a year (× √365 for crypto, which trades every day; risk-free rate 0).
+
+It rewards steady returns over lumpy ones. A Sharpe of 1 means the yearly return roughly equals one yearly standard deviation of returns. Backtested Sharpe ratios are almost always higher than what is achieved live, because of the choices made while building the strategy (lesson [[overfitting]]).
+
+With little data the Sharpe is very uncertain: over 20 trading days, a Sharpe of 2 is consistent with a true Sharpe anywhere from clearly negative to very high. The robustness lab gives its 90% range.
+:::
+
+# The order to read them in
+
+1. Warnings.
+2. Number of trades. Below 30 says almost nothing.
+3. Costs paid compared with profit.
+4. Equity curve: steady, or one jump?
+5. The result without the best trade. Still positive?
+6. Maximum drawdown: could you have kept going?
+7. Net profit, last.
+
+# The charts and the trade list
+
+- **Equity curve**: the account's value over time. Look at its shape, not just where it ends: one huge winner with a flat or falling line around it is fragile.
+- **Drawdown chart**: how far below its best level the account was at each moment.
+- **Trade list**: every trade with entry and exit time, price, and profit. **Download trade list (CSV)** opens it in Excel.
+
+Ask of every result: would I still believe it without the single best trade? What happened in the worst month?
+
+# Proving a result can be repeated
+
+Each result has a **fingerprint**: a code built from all the inputs (data, strategy, parameters, risk settings, costs and engine version). **Re-run on the same data** runs the test again on exactly the same prices and shows **Identical** when everything matches.
+
+This matters for honest research: you can always show that a number came from exactly these inputs, and you can tell when a code change altered results.
+
+# Where to go next
+
+From the results, three buttons hand the setup on, already filled in:
+
+1. **Optimize this setup**: try settings around yours, with an out-of-sample check (lesson [[overfitting]]).
+2. **Test robustness**: luck, reshuffles and cost stress (lesson [[robustness]]).
+3. **Add to portfolio**: combine with other strategies (lesson [[portfolios]]).
+
+# Quiz
+
+? A strategy shows a 70% win rate. What else do you need to judge it?
+* The average win and average loss
+- Nothing, 70% is clearly good
+- The time zone
+> A 70% win rate loses money if the average loss is more than about 2.3 times the average win. The win rate means nothing without payoff sizes.
+
+? A backtest has 9 trades and a profit factor of 3. What should you conclude?
+- The strategy is excellent
+* Very little: 9 trades are too few to separate skill from luck
+- The strategy is broken
+> With so few trades, a few lucky outcomes can produce any profit factor. More data or more trades are needed.
+
+? What does "Identical" after "Re-run on the same data" prove?
+- That the strategy is profitable
+* That the same inputs produce exactly the same result
+- That there is no look-ahead
+> The fingerprint and the re-run show reproducibility. Profitability and look-ahead are separate questions.

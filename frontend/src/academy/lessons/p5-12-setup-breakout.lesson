@@ -1,0 +1,120 @@
+---
+id: setup-breakout
+track: p5
+order: 12
+title: Setup 2: the breakout
+minutes: 10
+scope: general
+tools: builder
+needs: setup-pullback, vwap
+summary: The full form for trading out of a range, the numbers, why most breakouts fail, and how to test it.
+---
+
+# The reason
+
+A range is a truce. Above it, short sellers have their stops. When the price gets there, the stops become buy orders. New buyers join. That can start a move.
+
+**Who loses?** Shorts who are forced to buy at a worse price.
+
+**Why does it often fail?** Everyone can see the level. Large sellers may use all that buying to sell. Then the price falls back, and the late buyers are the ones who lose.
+
+# Three parts of a range worth trading
+
+- **Time**: it lasted long enough for traders to notice it, for example 40 candles.
+- **Edges**: touched at least twice each.
+- **Quiet**: the candles got smaller. `Squeeze` gives 1 when Bollinger Bands sit inside Keltner Channels ([[volatility]]).
+
+# The form
+
+| Part | Breakout rule (1-hour candles, long side) |
+|---|---|
+| Context | `Squeeze` was 1 within the last bars (use 1 bar ago) |
+| Trigger | Close crosses above `Donchian Channels` upper, 1 bar ago, 40 bars |
+| Filter | `Relative volume (volume / its average)` 20 above 1.5 |
+| Entry | Next open |
+| Invalidation | 1.5 × ATR below the entry |
+| Target | None. Trailing stop of 2.5 ATR |
+| Time limit | 48 candles |
+| Size | 0.5 % at risk |
+
+Why "1 bar ago"? The channel of the **current** bar includes the current high. Nothing can close above its own high.
+
+# A worked trade
+
+Invented numbers. Range $58,000 to $59,000. A 1-hour candle closes at $59,050 on twice the normal volume. ATR $240.
+
+- Entry: $59,060
+- Stop: 59,060 − 360 = **$58,700**. That is back inside the range, where the reason is gone.
+- Cost: about $59
+
+| Case | Exit | Result per coin |
+|---|---|---|
+| Fails at once | $58,700 | −360 − 59 = −$419 |
+| Drifts, time limit | $59,200 | 140 − 59 = $81 |
+| Trend, trailed out | $60,400 | 1,340 − 59 = $1,281 |
+
+Say 65 % fail, 20 % drift and 15 % trend:
+
+0.65 × (−419) + 0.20 × 81 + 0.15 × 1,281 = −272 + 16 + 192 = **−$64**
+
+With 25 % trends and 55 % failures: −230 + 16 + 320 = **+$106**.
+
+Breakout trading lives from a few large wins. Miss two of them and the year is different.
+
+# Real or false? Clues during the move
+
+| Clue | Points to a real one | Points to a false one |
+|---|---|---|
+| Volume | Higher than usual | Normal or low |
+| After the break | Stays outside | Back inside within a few candles |
+| Footprint | Buying moves the price | Buying, no progress |
+| Ladder | New bids appear behind | The old side refills |
+| Open interest | Rises: new positions | Falls: only stops |
+
+All five are clues and no proof. Some can be tested here (volume, delta, open interest). The ladder cannot.
+
+# Order choices
+
+- **Stop order above the range**: gets in at once, also on every false poke.
+- **Close above**: later, fewer false starts, worse price.
+- **Retest**: wait for a return to the edge. Best price, but the strongest moves never come back. You then trade only the weak ones.
+
+The last point is the same trap as with easily filled limit orders ([[book-engine]]).
+
+# Build and test it
+
+:::tour builder #bd-step-stops
+Stage 5: set the stop to 1.5 ATR, no target, and the trailing stop to 2.5 ATR.
+:::
+
+Compare three versions and count all three: with the squeeze rule, without it, and without the volume rule. If the plain breakout does as well, drop the extra rules.
+
+:::deeper Why breakouts are hard to test well
+Profit comes from a few trades. Take the best three out of a test of 80 trades and look again. If the rest loses, you have three data points, not 80. The bootstrap in Robustness shows this: many re-drawn versions miss the big winners and lose.
+:::
+
+# Quiz
+
+? Why use the channel from one bar ago?
+- To trade earlier
+* The current channel already contains the current high
+- It is smoother
+> A close cannot be above a channel that includes its own high.
+
+? A breakout method wins 30 % of its trades. Is that a problem?
+- Yes, always
+* Not if the wins are large enough after costs
+- Yes, because it is below half
+> Expectancy decides, not the win rate.
+
+? What is the hidden price of waiting for a retest?
+* You miss the strongest moves, which never return
+- Higher fees
+- A wider stop
+> You collect mainly the weaker ones.
+
+? Price breaks out and open interest falls. Which reading fits?
+- New buyers open positions
+* Old short positions are being closed
+- The data is broken
+> Falling open interest means positions are closed, so few new ones support the move.

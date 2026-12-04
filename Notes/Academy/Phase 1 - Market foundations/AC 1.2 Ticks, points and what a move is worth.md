@@ -87,7 +87,7 @@ The tick is the smallest amount anything can cost or earn, so it appears everywh
 Points are not comparable between coins: a $10 move is tiny for Bitcoin and enormous for a $1 coin. To compare, use:
 
 - **Percent**: the move divided by the price.
-- **ATR multiples**: the move divided by the coin's typical bar size (lesson [[AC E3.3 ATR and Bollinger Bands|ATR and Bollinger Bands]]).
+- **ATR multiples**: the move divided by the coin's typical bar size (lesson [[AC 5.3 ATR and Bollinger Bands|ATR and Bollinger Bands]]).
 - **Dollars for equal risk**: what positions sized to the same risk would have made (lesson [[AC 4.4 Position sizing|Position sizing]]).
 
 > [!example] On the chart: Ticks and points

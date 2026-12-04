@@ -17,6 +17,10 @@ export const GLOSSARY: Term[] = [
   { word: "Bid", match: "\\bbids?\\b", meaning: "A waiting order to buy.", lesson: "aggressor" },
   { word: "bp (basis point)", match: "\\bbp\\b|basis points?", meaning: "0.01 %.", lesson: "edge-map" },
   { word: "Delta", match: "\\bdelta\\b", meaning: "Coins bought aggressively minus coins sold aggressively.", lesson: "delta" },
+  { word: "Expectancy", match: "expectancy", meaning: "The average result of one trade after costs.", lesson: "expectancy" },
+  { word: "Leverage", match: "leverage", meaning: "Position size divided by the deposit for it.", lesson: "leverage" },
+  { word: "MAE / MFE", match: "\\bMAE\\b|\\bMFE\\b", meaning: "The worst and the best point of a trade while it was open.", lesson: "trade-management" },
+  { word: "Squeeze", match: "squeeze", meaning: "A very quiet stretch, or traders forced to buy back (the lesson says which).", lesson: "volatility" },
   { word: "Drawdown", match: "drawdown", meaning: "How far the account has fallen from its highest point.", lesson: "drawdown" },
   { word: "DSR", match: "\\bDSR\\b", meaning: "The chance that a result beats the best of many useless tries.", lesson: "robustness" },
   { word: "Edge", match: "\\bedges?\\b(?! of)", meaning: "A reason why your trades should earn money on average, after costs.", lesson: "edge-map" },
@@ -42,7 +46,7 @@ export const GLOSSARY: Term[] = [
   { word: "t-statistic", match: "\\bt-statistic|\\bt \\(|Required t", meaning: "How large a result is compared with what luck produces.", lesson: "statistics" },
   { word: "Volatility", match: "volatil", meaning: "How much the price moves, in either direction.", lesson: "volatility" },
   { word: "VWAP", match: "\\bVWAP\\b", meaning: "Today's average price, counting big trades more.", lesson: "vwap" },
-  { word: "z-score", match: "z-scores?", meaning: "How unusual a value is compared with its own recent past.", lesson: "positioning-mastery" },
+  { word: "z-score", match: "z-scores?", meaning: "How unusual a value is compared with its own recent past.", lesson: "positioning" },
 ];
 
 /** Words in this text that another lesson teaches. */

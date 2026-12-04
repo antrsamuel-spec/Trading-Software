@@ -1,0 +1,111 @@
+---
+id: portfolios
+track: p6
+order: 13
+title: Combining strategies
+minutes: 11
+scope: app
+tools: portfolio
+needs: robustness
+summary: Diversification and correlation, how the Portfolio tab combines strategies, the three weighting methods and their honest limits.
+---
+
+# Why combine strategies
+
+Every strategy has bad stretches. Two strategies that each lose money now and then can be much steadier **together**, if they do not lose at the same time. That is **diversification**.
+
+:::figure correlation
+Two legs that lose at different times. The combination (yellow) is smoother than either one.
+:::
+
+The key number is **correlation**, which measures how two return streams move together:
+
+| Correlation | Meaning | Diversification |
+|---|---|---|
+| +1 | Move together | None |
+| 0 | Unrelated | Good |
+| −1 | Move opposite | Each offsets the other |
+
+Two moderately good strategies with low correlation can produce a better combined result (higher Sharpe, smaller drawdown) than either alone.
+
+# How to build a portfolio
+
+1. In the **Backtest** tab, test a setup and press **Add to portfolio**. Repeat for other strategies or markets.
+2. Or add legs directly in the Portfolio tab.
+3. Choose the **weighting** and the shared **capital**.
+4. Press **Run portfolio**, and save it if you want to come back to it.
+
+:::tour portfolio #pf-step-legs
+Step 1, the legs: each leg is one strategy on one market. Legs added from the Backtest tab keep their exact settings.
+:::
+
+:::tour portfolio #pf-step-weights
+Step 2, weighting and capital: equal, custom (for example 3 : 1), or inverse volatility.
+:::
+
+| Control | What it does |
+|---|---|
+| + Add leg | One more strategy on one market, up to 10 |
+| Label | Your own name for the leg |
+| Remove | Takes the leg out. One must stay |
+| Run portfolio | Tests every leg, then the combination |
+| Save, Saved, Delete | Keep, open or remove a portfolio |
+
+Only the first 12 settings of a leg can be changed here. The rest keep their saved values.
+
+# The three weightings
+
+- **Equal**: each leg gets the same share.
+- **Custom**: your own proportions, scaled to 100%.
+- **Inverse volatility**: calmer legs get more weight, so each contributes a similar amount of risk.
+
+# What the result shows
+
+- the combined **equity curve** and **drawdown**;
+- each leg's weight and contribution;
+- the **correlation table** between legs;
+- how much smaller the combined worst drawdown was than the legs' worst drawdowns added up;
+- the same luck and cost checks as single strategies: the chance the result is skill, and double and triple costs.
+
+:::tour portfolio #pf-step-run
+Step 3, run and save. Results appear below with the correlation table and the diversification figure.
+:::
+
+:::deeper Honest limits of the portfolio test
+- **Fractional sizes**: each leg is backtested with the full capital and its profit is scaled by its weight. A 50% weight scales a strategy's position by half, which may fall below the smallest quantity a real account can trade. The result says so.
+- **Inverse-volatility weights are in-sample**: they are chosen using the same data they are tested on, which flatters the result slightly. The result labels them as such.
+- **Daily grid**: legs are combined per UTC calendar day, carrying a leg's value forward on days it has no bars. The Sharpe uses 365 days a year for crypto.
+- **Correlations change**: two strategies that were unrelated for a year can move together in a crash, exactly when diversification is needed most.
+:::
+
+# Read it in this order
+
+1. **Active days**: how much was really tested.
+2. **Correlation**: anything above about 0.7 is nearly the same bet twice.
+3. **Contribution**: does one leg carry everything?
+4. **Drawdown of the whole** against the legs on their own.
+5. **Stress**: still positive at double costs?
+6. **Without the best leg**: remove it and run again.
+
+:::drill two-legs
+:::
+
+# Quiz
+
+? Two strategies have a correlation of +0.95. What does combining them achieve?
+- A large drop in drawdown
+* Very little diversification: they mostly win and lose together
+- A guaranteed profit
+> With correlation near +1, the combination behaves almost like one strategy.
+
+? What does inverse-volatility weighting do?
+* Gives calmer legs more weight so each contributes a similar amount of risk
+- Gives the most profitable leg the most weight
+- Removes the most volatile leg
+> Weights are proportional to 1 ÷ volatility, so a jumpy leg gets a smaller share.
+
+? Why are inverse-volatility weights labelled in-sample?
+- Because they use future prices
+* They are computed from the same data the portfolio is tested on, which flatters the result
+- Because they change every day
+> Choosing weights on the test data itself is a mild form of optimisation, so the result is slightly optimistic.

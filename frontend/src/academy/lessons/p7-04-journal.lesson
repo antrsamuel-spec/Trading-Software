@@ -1,0 +1,131 @@
+---
+id: journal
+track: p7
+order: 4
+title: Journal and review: learning from your own record
+minutes: 11
+scope: general
+tools: backtest
+needs: trade-management, statistics
+summary: What to record for each trade, which numbers to calculate, and a monthly review that leads to one change.
+---
+
+# Why most journals fail
+
+They record feelings and prices and never get counted. A journal is useful when it can answer: **what should I change next month?**
+
+# One line per trade
+
+| Group | Columns |
+|---|---|
+| Plan | Date, market, setup, grade, entry, stop, target, size |
+| Result | Exit, reason for exit, result in R after costs |
+| Path | MFE, MAE in R |
+| Execution | Planned price against real price |
+| Behaviour | Rules followed? (yes or no, which one broken) |
+| Context | Trend, volatility, hour |
+
+Plus one picture of the chart at entry. Not more. A journal you stop filling in is worth nothing.
+
+# The numbers
+
+Example: 20 trades, results in R:
+
++1.9, −1.1, −1.1, +1.9, −1.1, +0.2, −1.1, +1.9, −1.1, −1.1, +1.9, −1.1, +1.9, −1.1, −0.4, +1.9, −1.1, +1.9, −1.1, −1.1
+
+| Number | Calculation | Result |
+|---|---|---|
+| Wins | 7 × 1.9 and 1 × 0.2 | 8 |
+| Sum of wins | 13.3 + 0.2 | 13.5 R |
+| Losses | 11 × 1.1 and 1 × 0.4 | 12 |
+| Sum of losses | 12.1 + 0.4 | 12.5 R |
+| Win rate | 8 ÷ 20 | 40 % |
+| Average win | 13.5 ÷ 8 | 1.69 R |
+| Average loss | 12.5 ÷ 12 | 1.04 R |
+| Expectancy | (13.5 − 12.5) ÷ 20 | **+0.05 R** |
+| Profit factor | 13.5 ÷ 12.5 | 1.08 |
+
+:::drill profit-factor
+:::
+
+# Is +0.05 R real?
+
+The results scatter by about 1.4 R. The uncertainty of the average over 20 trades is 1.4 ÷ √20 = **0.31 R**.
+
+So the true average could easily be anywhere from about −0.6 to +0.7 R. **Twenty trades say nothing yet.**
+
+:::drill t-stat
+:::
+
+With 400 trades the uncertainty would be 0.07 R. This is why you need patience, or tests on a lot of history.
+
+# What 20 trades **can** tell you
+
+- **Broken rules**: 3 of 20. That is a fact, not a guess.
+- **Slippage**: planned against real price, average $14 per coin. Compare with your test settings.
+- **Missed trades**: the setup appeared 27 times and you took 20. Why? If you miss the winners, the test does not describe you.
+- **Time**: were you there at your hours?
+
+Behaviour can be judged early. Profit needs far more trades.
+
+# Split the list
+
+Compare groups: setup, grade, long and short, hour, rules followed or broken.
+
+| Group | Trades | Expectancy |
+|---|---|---|
+| Rules followed | 17 | +0.21 R |
+| Rules broken | 3 | −0.85 R |
+
+Check: (17 × 0.21 + 3 × −0.85) ÷ 20 = 0.05. Broken rules cost 2.6 R in this example.
+
+:::warn
+If you split one list in 20 ways, one group will look special by luck. Count your splits like tries ([[statistics]]).
+:::
+
+# The monthly review
+
+One hour, always the same day:
+
+1. Calculate the numbers.
+2. Compare with the backtest range: is the drawdown inside the worst 5 %?
+3. List broken rules and missed trades.
+4. Look at the best and the worst trade. Plan followed?
+5. Write **one** change, or none. With a reason and a date.
+6. Keep everything else the same.
+
+One change, because with three you would not know which one worked.
+
+:::tour backtest #bt-step-run
+The trade list can be downloaded here as a file. Use the same columns for your real trades, so the two can be compared.
+:::
+
+:::deeper Comparing live trades with the backtest
+For the same days, run the backtest of your rules and put its trades beside yours. Three kinds of difference: trades you missed, trades you added, and trades at other prices. Each has another cure: presence, discipline, and cost settings. If the trades match and only the results are worse than before, the market may have changed, or the old result was lucky.
+:::
+
+# Quiz
+
+? Why are 20 trades too few to judge profit?
+- Because 20 is an even number
+* The uncertainty of the average is several times larger than the average itself
+- Because costs are missing
+> 0.31 R of uncertainty against an average of 0.05 R.
+
+? What can you judge after 20 trades?
+* Whether you followed your rules
+- Whether the method makes money
+- The true win rate
+> Behaviour is a fact you can count.
+
+? Sum of wins 24 R, sum of losses 20 R. What is the profit factor?
+- 4
+* 1.2
+- 0.83
+> 24 ÷ 20 = 1.2.
+
+? Why only one change a month?
+- Changes cost money
+* With several, you cannot tell which one made the difference
+- The plan would become too long
+> One change at a time keeps cause and effect apart.

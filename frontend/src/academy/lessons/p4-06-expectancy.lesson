@@ -1,0 +1,115 @@
+---
+id: expectancy
+track: p4
+order: 6
+title: Expectancy: what one trade is worth on average
+minutes: 11
+scope: general
+tools: backtest
+needs: costs, stops-targets
+summary: The single number that says whether a way of trading can make money, and how to calculate it after costs.
+---
+
+# One number above all
+
+**Expectancy** is the average result of one trade after costs.
+
+**Expectancy = win rate × average win − loss rate × average loss**
+
+| Trader | Win rate | Average win | Average loss | Expectancy |
+|---|---|---|---|---|
+| A | 70 % | $50 | $150 | 35 − 45 = **−$10** |
+| B | 40 % | $200 | $100 | 80 − 60 = **+$20** |
+
+A wins far more often and loses money. B is wrong most of the time and earns money.
+
+A high win rate feels good. Expectancy pays.
+
+:::drill expectancy
+:::
+
+# In R, so you can compare
+
+**R** is the amount you risk ([[stops-targets]]). Divide every result by it.
+
+Trader B risks $100: wins are +2 R, losses −1 R. Expectancy: 0.4 × 2 − 0.6 × 1 = **+0.2 R**.
+
+That means: in the long run, each trade earns 20 % of what it risks. Risk $50 and the average is $10. Risk $500 and it is $100.
+
+# The same trade, before and after costs
+
+Costs come off every win **and** are added to every loss.
+
+You buy at $60,000. Stop $300 away, target $600 away. Cost in and out: $60.
+
+| | Before costs | After costs |
+|---|---|---|
+| Win | $600 | $540 |
+| Loss | $300 | $360 |
+| Reward compared with risk | 2.0 | 1.5 |
+| Win rate to break even | 33 % | 40 % |
+
+Break-even win rate = loss ÷ (loss + win) = 360 ÷ 900 = **40 %**.
+
+The costs moved the bar from 33 to 40 %. With a stop of only $100 and a target of $200, it would be 160 ÷ 300 = **53 %**. Small trades suffer most.
+
+:::drill breakeven
+:::
+
+# From one trade to a month
+
+Expected result = expectancy × number of trades. At +0.2 R and 40 trades a month: **+8 R**.
+
+But luck is huge. The **spread** of the sum grows with the square root of the number of trades. If single trades vary by about 1.5 R:
+
+- typical swing of 40 trades: 1.5 × √40 ≈ **9.5 R**
+
+So a month with this good strategy lands mostly between about −1.5 R and +17.5 R. **A losing month is normal.**
+
+After 400 trades: expected +80 R, typical swing 1.5 × √400 = 30 R. Now the edge shows.
+
+:::tip
+Judge a method by expectancy over many trades. Judge yourself by whether you followed the rules.
+:::
+
+# How you can improve expectancy
+
+| Change | Effect | Hidden price |
+|---|---|---|
+| Better entries | Higher win rate | Fewer trades |
+| Wider target | Larger wins | Lower win rate |
+| Tighter stop | Smaller losses | Hit more often |
+| Lower costs | Better every time | Waiting orders may not fill |
+| Skip the worst situations | Higher average | Must be tested on new data |
+
+Costs are the only item you control fully.
+
+:::deeper Expectancy from a backtest is too high
+You chose the settings after seeing the past. That pulls the average win rate and win size up by luck. Expect less in real life. A common caution is to plan with half of the measured expectancy and to stop if reality is worse than that. Half is a choice and no law.
+:::
+
+# Quiz
+
+? Win rate 50 %, average win $150, average loss $100, after costs. What is the expectancy?
+* $25
+- $50
+- −$25
+> 0.5 × 150 − 0.5 × 100 = 25.
+
+? A method wins 85 % of its trades. Is it profitable?
+- Yes, clearly
+* Unknown until you know the size of wins and losses
+- No
+> Five large losses can eat 85 small wins.
+
+? Expectancy is +0.1 R, and you had a losing month with 20 trades. What follows?
+- The method broke
+* Nothing yet. Luck easily covers +2 R in 20 trades
+- You should double the size
+> The typical swing over 20 trades is several R.
+
+? Why do costs hurt small targets more?
+- Exchanges charge more for them
+* The same cost is a larger share of a small win
+- Small targets are reached less often
+> $60 is a tenth of $600 and nearly a third of $200.

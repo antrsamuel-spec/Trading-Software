@@ -84,7 +84,7 @@ So the app draws the hour still in progress as a **provisional** bar:
 > **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 1h.
 
 > [!warning] Careful
-> Provisional bars are for looking only. A backtest never uses them, because their close is not known yet. Using a bar that has not finished is one of the classic ways a backtest cheats (lesson [[AC 5.1 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
+> Provisional bars are for looking only. A backtest never uses them, because their close is not known yet. Using a bar that has not finished is one of the classic ways a backtest cheats (lesson [[AC 6.6 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
 
 ## Step 4: Footprints have their own badge
 

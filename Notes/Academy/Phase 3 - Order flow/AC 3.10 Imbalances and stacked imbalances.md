@@ -98,7 +98,7 @@ The app's example strategy **Stacked imbalance, order flow (example)** follows s
 
 1. Open the **Backtest** tab and choose **Stacked imbalance, order flow (example)**, or build your own rule in the **Builder** with the order-flow indicators.
 2. Use any coin (BTC to start), whole past days only (up to 14 per test, because every individual trade is loaded).
-3. Look at the result after costs, then at robustness (lesson [[AC 5.4 Skill, luck or fragile - the robustness lab|Skill, luck or fragile: the robustness lab]]).
+3. Look at the result after costs, then at robustness (lesson [[AC 6.11 Robustness - skill, luck or fragile|Robustness: skill, luck or fragile?]]).
 
 Most simple order-flow rules do not survive costs on their own. Finding that out quickly is the point.
 

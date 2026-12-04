@@ -29,6 +29,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.2 What happens inside the order book|W
 > - **Ask**: A waiting order to sell.
 > - **Bid**: A waiting order to buy.
 > - **Delta**: Coins bought aggressively minus coins sold aggressively.
+> - **Leverage**: Position size divided by the deposit for it.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
 > - **Footprint**: A candle that shows what was bought and sold at each price.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
@@ -151,7 +152,7 @@ For every unusual move, answer these before anything else:
 2. **Are they finished?** Forced selling ends. A fund may go on all day.
 3. **Who is on the other side, and why?**
 
-If you cannot answer them, you have a picture but no reason. A reason is the first of the three parts of an edge ([[AC E1.1 Where an edge can come from|Where an edge can come from]]).
+If you cannot answer them, you have a picture but no reason. A reason is the first of the three parts of an edge ([[AC 6.1 Where an edge can come from|Where an edge can come from]]).
 
 > [!question] Practice: How much was added to the level?
 > In the app this gives a new task with new numbers each time.

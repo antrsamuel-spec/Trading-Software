@@ -1,0 +1,124 @@
+---
+id: context
+track: p5
+order: 4
+title: Context: what kind of market is this?
+minutes: 11
+scope: general
+tools: chart
+needs: structure, levels, volatility
+summary: A fixed five-step reading of any market, from the big chart down, before you think about a trade.
+---
+
+# The same candle means different things
+
+A large green candle at the bottom of a range, in the middle of a trend, and after a 40 % rise are three different events.
+
+**Context** is everything around the candle. A professional reads it first and the candle last.
+
+# Step 1: the big chart
+
+Open the daily or 4-hour chart. Answer:
+
+- Is it making higher highs and higher lows, lower ones, or neither ([[structure]])?
+- Where is the price inside its range of the last 20 days: top, middle or bottom?
+- Which obvious levels are near ([[levels]])?
+
+:::chart BTC 1d swings
+Read the labels from left to right. Then say in one word: up, down or sideways.
+:::
+
+# Step 2: quiet or wild
+
+Compare today's movement with normal. **NATR** (ATR as a percentage of price) makes this comparable over time.
+
+| Volatility | What often goes with it | Change for you |
+|---|---|---|
+| Very low | Ranges, small targets | Costs eat a larger share |
+| Normal | Anything | Nothing |
+| Very high | Jumps, wide spreads | Wider stops, smaller size |
+
+Low volatility tends to be followed by higher volatility **at some point**. Nobody knows which day, or which way.
+
+# Step 3: who is positioned how
+
+For Binance coins, look at funding and open interest ([[positioning]]). Is one side crowded? If yes, a move against it can be forced and fast.
+
+# Step 4: the clock
+
+- **Scheduled news** in the next hours? ([[calendar]])
+- **Hour of the day**: some hours are much busier than others ([[sessions]]).
+- **Weekend**: books are often thinner.
+
+# Step 5: the small chart, last
+
+Only now look at 15 minutes or 5 minutes. Ask: does the small chart agree with the big one?
+
+| Big chart | Small chart | Name for it |
+|---|---|---|
+| Up | Up | Trend with you |
+| Up | Down | Pullback, or the start of a turn |
+| Sideways | Up | A swing inside the range |
+| Sideways | Breaks the edge | Breakout, or a failed one |
+
+Rows 2 and 4 each have **two** readings. You cannot tell which is right at that moment. A trade plan must say what you do in **both** cases.
+
+# Four market types
+
+| Type | Looks like | What tends to fit | What tends to fail |
+|---|---|---|---|
+| Quiet trend | Steady steps one way | Pullbacks | Betting against it |
+| Wild trend | Large candles one way | Small size, wide stops | Tight stops |
+| Quiet range | Back and forth, small | Little, because costs weigh | Breakouts |
+| Wild range | Back and forth, large | Trades at the edges | Trading in the middle |
+
+"Tends to" is a hypothesis. Measure it on your market before you use it.
+
+# Make it a rule
+
+"Looks like a trend" cannot be tested. These can, with Builder indicators:
+
+| Type | Example rule |
+|---|---|
+| Trend | `Efficiency ratio (Kaufman)` over 20 bars above 0.4 |
+| Range | `Choppiness index` above 60 |
+| Wild | `Volatility ratio (short ATR / long ATR)` above 1.5 |
+| Quiet | The same ratio below 0.7 |
+
+The numbers are starting points. Every time you change one, count it as a try.
+
+:::deeper Do filters help?
+A filter removes trades. If it removes random ones, the average stays the same and you have fewer of them, which makes the result **less** certain. A filter is only worth it if the removed trades were clearly worse, also on unseen data. Always compare "with" and "without", and look at the number of trades in both.
+:::
+
+# Your two-minute card
+
+Write this before every session:
+
+> Big chart: up / down / sideways. Volatility: low / normal / high. Crowded: longs / shorts / nobody. News: time. Levels: two above, two below. **What would change my mind: …**
+
+# Quiz
+
+? What do you look at first?
+- The newest 1-minute candle
+* The big chart
+- The trade list
+> Small moves only make sense inside the large picture.
+
+? The big chart is up and the small one is down. What do you know?
+- It is a buying chance
+- The trend has ended
+* It may be a pullback or a turn, so you need a plan for both
+> At that moment the two look alike.
+
+? A filter cuts your trades from 200 to 25, and the average result rises. What is the risk?
+* 25 trades are few, so the better average may be luck
+- The costs rise
+- There is none
+> Fewer trades mean more uncertainty.
+
+? Volatility doubles. You keep the same money at risk. What changes?
+- Nothing
+* The stop gets wider and the position smaller
+- The position gets larger
+> Risk stays the same only if size shrinks when the stop widens.

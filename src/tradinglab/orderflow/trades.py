@@ -62,6 +62,7 @@ MAX_LIVE_WINDOW_MINUTES = 24 * 60     # live footprints reach back 24 hours; old
 BACKGROUND_PACE = 0.25                # pause between background requests: ~50 requests/min with network time, under half of Binance's 2,400 weight/min (20 per request)
 BACKGROUND_IDLE = timedelta(minutes=15)  # stop loading when nobody has asked for 15 minutes
 PAGE = 1000
+SLICE_PAGES = 3                       # requests per background step in the browser (about half a second)
 
 _ARROW_SCHEMA = pa.schema([
     ("ts", pa.timestamp("ns", tz="UTC")),
@@ -91,6 +92,21 @@ def _from_binance_rows(ts_ms, agg_id, price, quantity, first_id, last_id, buyer_
         "trade_count": np.asarray(last_id, dtype="int64") - np.asarray(first_id, dtype="int64") + 1,
     })
     return frame.sort_values(["ts", "trade_id"], kind="stable").reset_index(drop=True)
+
+
+def _check_page(page: object) -> list[dict]:
+    if not isinstance(page, list):
+        raise ProviderError(f"Binance answered with an error instead of trades: {str(page)[:200]}")
+    return page
+
+
+def _rows_frame(rows: list[dict], start_ms: int, end_ms: int) -> pd.DataFrame:
+    rows = [r for r in rows if start_ms <= int(r["T"]) < end_ms]
+    if not rows:
+        return empty_trades()
+    return _from_binance_rows([r["T"] for r in rows], [r["a"] for r in rows], [float(r["p"]) for r in rows],
+                              [float(r["q"]) for r in rows], [r["f"] for r in rows], [r["l"] for r in rows],
+                              [bool(r["m"]) for r in rows])
 
 
 # ---- the interface ------------------------------------------------------------------
@@ -163,6 +179,26 @@ class BinanceTradeAdapter(TradeAdapter):
         # One row per fill: first id = last id, so the fill count is exactly 1.
         return _from_binance_rows(raw["time"], raw["id"], raw["price"], raw["qty"], raw["id"], raw["id"], maker)
 
+    def fetch_slice(self, symbol: str, start: datetime, end: datetime, after_id: int | None, pages: int) -> tuple[pd.DataFrame, int | None, bool]:
+        """Up to `pages` requests of [start, end): the trades, the last id seen and whether that was all of it."""
+        start_ms, end_ms = int(start.timestamp() * 1000), int(end.timestamp() * 1000)
+        url = f"{FUTURES_API}/fapi/v1/aggTrades"
+        rows: list[dict] = []
+        done = False
+        for _ in range(pages):
+            if after_id is None:
+                page, _headers = self._json(url, {"symbol": symbol, "startTime": start_ms, "endTime": min(end_ms, start_ms + 3_599_999) - 1, "limit": PAGE})
+            else:
+                page, _headers = self._json(url, {"symbol": symbol, "fromId": after_id + 1, "limit": PAGE})
+            page = _check_page(page)
+            rows.extend(page)
+            if page:
+                after_id = int(page[-1]["a"])
+            if len(page) < PAGE or int(page[-1]["T"]) >= end_ms:
+                done = True
+                break
+        return _rows_frame(rows, start_ms, end_ms), after_id, done
+
     def fetch_live(self, symbol: str, start: datetime, end: datetime, after_id: int | None = None) -> pd.DataFrame:
         start_ms, end_ms = int(start.timestamp() * 1000), int(end.timestamp() * 1000)
         url = f"{FUTURES_API}/fapi/v1/aggTrades"
@@ -173,7 +209,7 @@ class BinanceTradeAdapter(TradeAdapter):
                                        "endTime": min(end_ms, start_ms + 3_599_999) - 1, "limit": PAGE})
         else:
             page, _ = self._json(url, {"symbol": symbol, "fromId": after_id + 1, "limit": PAGE})
-        while page:
+        while _check_page(page):
             rows.extend(page)
             last = page[-1]
             if len(page) < PAGE or int(last["T"]) >= end_ms:
@@ -182,12 +218,7 @@ class BinanceTradeAdapter(TradeAdapter):
             if pace:
                 time.sleep(pace)
             page, _ = self._json(url, {"symbol": symbol, "fromId": int(last["a"]) + 1, "limit": PAGE})
-        rows = [r for r in rows if start_ms <= int(r["T"]) < end_ms]
-        if not rows:
-            return empty_trades()
-        return _from_binance_rows([r["T"] for r in rows], [r["a"] for r in rows], [float(r["p"]) for r in rows],
-                                  [float(r["q"]) for r in rows], [r["f"] for r in rows], [r["l"] for r in rows],
-                                  [bool(r["m"]) for r in rows])
+        return _rows_frame(rows, start_ms, end_ms)
 
 
 # ---- hourly cache -----------------------------------------------------------------------
@@ -257,6 +288,16 @@ class TradesResult:
     missing_hours: list[datetime] = field(default_factory=list)  # left to background loading (defer mode)
 
 
+@dataclass
+class _SliceJob:
+    """One hour being loaded a few requests at a time. Nothing is stored until it is complete."""
+    spec: ContractSpec
+    hour: datetime
+    frames: list[pd.DataFrame] = field(default_factory=list)
+    last_id: int | None = None
+    checked_daily_file: bool = False
+
+
 class HistoryLoader:
     """Loads missing live-feed hours in the background, newest first, at a gentle pace (D-086).
 
@@ -275,6 +316,7 @@ class HistoryLoader:
         self._done = 0                        # hours finished in the current run
         self.last_error: dict[str, str] = {}
         self._thread: threading.Thread | None = None
+        self._job: _SliceJob | None = None    # the hour being loaded in slices (browser only)
 
     def schedule(self, spec: ContractSpec, hours: list[datetime]) -> None:
         with self._lock:
@@ -289,12 +331,12 @@ class HistoryLoader:
 
     def has_pending(self) -> bool:
         with self._lock:
-            return any(hours for _, hours in self._pending.values())
+            return self._job is not None or any(hours for _, hours in self._pending.values())
 
     def pending(self, symbol: str) -> int:
         with self._lock:
             entry = self._pending.get(symbol)
-            return len(entry[1]) if entry else 0
+            return (len(entry[1]) if entry else 0) + (1 if self._job and self._job.spec.symbol == symbol else 0)
 
     def eta_minutes(self, symbol: str) -> float:
         """From actual throughput (hours finished / time elapsed), so every delay is included."""
@@ -338,6 +380,31 @@ class HistoryLoader:
             log.warning("footprint history %s %s: %s", spec.symbol, hour, exc)
             return "error"
 
+    def slice_step(self) -> str:
+        """Like step(), but only a few requests at a time, so a busy hour cannot hold up the charts (F-074)."""
+        if self._started is None:
+            self._started, self._done = time.monotonic(), 0
+        if self._job is None:
+            job = self._next()
+            if job is None:
+                self._started = None
+                return "done"
+            self._job = _SliceJob(*job)
+        job = self._job
+        symbol = job.spec.symbol
+        try:
+            if not self.service.load_slice(job):
+                return "more"
+            self._job = None
+            self._done += 1
+            self.last_error.pop(symbol, None)
+            return "ok"
+        except Exception as exc:  # any fault: report it, drop this hour, carry on with the others later
+            self._job = None
+            self.last_error[symbol] = str(exc)
+            log.warning("footprint history %s %s: %s", symbol, job.hour, exc)
+            return "error"
+
     def _run(self) -> None:
         self._started = None
         while True:
@@ -375,6 +442,30 @@ class TradeService:
         if all(p is not None and p.exact for p in cached):
             return True
         return adapter.day_published(symbol, day)
+
+    def load_slice(self, job: _SliceJob) -> bool:
+        """A few requests of one complete past hour; True once the hour is stored."""
+        require_data("binance")  # D-091
+        adapter = self.adapter_for(job.spec)
+        symbol = job.spec.binance_symbol or job.spec.symbol
+        now = self.clock()
+        end = job.hour + HOUR
+        whole_past_day = job.hour.date() < now.date()
+        if not hasattr(adapter, "fetch_slice") or end > now or (whole_past_day and not job.checked_daily_file and adapter.day_published(symbol, job.hour.date())):
+            self.get_trades(job.spec, job.hour, min(end, now), max_new_minutes=None)  # the daily file, or the unfinished hour
+            return True
+        job.checked_daily_file = True
+        frame, job.last_id, done = adapter.fetch_slice(symbol, job.hour, end, job.last_id, SLICE_PAGES)
+        if len(frame):
+            job.frames.append(frame)
+        if not done:
+            return False
+        full = pd.concat(job.frames, ignore_index=True) if job.frames else empty_trades()
+        full = full.drop_duplicates("trade_id", keep="last").sort_values(["ts", "trade_id"]).reset_index(drop=True)
+        fetched = self.clock()
+        last = int(full["trade_id"].iloc[-1]) if len(full) else None
+        self.store.write(adapter.name, symbol, job.hour, HourPartition(full, fetched, fetched >= end + FINAL_MARGIN, last, None))
+        return True
 
     def get_trades(self, spec: ContractSpec, start: datetime, end: datetime,
                    max_new_minutes: float | None | str = "default", defer: bool = False) -> TradesResult:

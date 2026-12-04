@@ -33,7 +33,7 @@ Up: [[Academy Index]] · Previous: [[AC 1.4 Timeframes|Timeframes]] · Next: [[A
 
 Crypto perpetuals trade **every minute of every day**: no opening bell, no close, no weekends, no holidays. On the chart there are no gaps between days, and the price at Saturday 03:00 is as real as any other.
 
-Because there is no natural break, the app needs a convention for "a day". It uses Binance's own: a crypto day runs from **00:00 to 24:00 UTC**. That definition matters whenever results are grouped by day: daily bars, VWAP that restarts each day (lesson [[AC E3.4 VWAP, the average price paid|VWAP, the average price paid]]), prior-day levels (lesson [[AC E6.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]]), the daily loss limit in the backtester and the opening range (lesson [[AC E2.2 Three recipes, step by step|Three recipes, step by step]]).
+Because there is no natural break, the app needs a convention for "a day". It uses Binance's own: a crypto day runs from **00:00 to 24:00 UTC**. That definition matters whenever results are grouped by day: daily bars, VWAP that restarts each day (lesson [[AC 5.7 VWAP, the average price paid|VWAP, the average price paid]]), prior-day levels (lesson [[AC 5.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]]), the daily loss limit in the backtester and the opening range (lesson [[AC 6.5 Three recipes, step by step|Three recipes, step by step]]).
 
 > [!example] On the chart: A crypto trading day
 > **In the app:** this step's *Show on the chart* button opens **BTC** on **15-minute candles** and marks the last full UTC day, shaded, with its range, and the busiest and quietest hours of the day in the data loaded (for CME futures: the regular session against the overnight hours). A card beside the chart reads out the actual numbers.
@@ -53,7 +53,7 @@ Even without sessions, crypto activity follows the world's working hours:
 - Asian hours and **weekends** are usually quieter, and thin markets can move further on less trading.
 - Scheduled **economic news** (US inflation figures, interest-rate decisions) moves crypto too.
 
-A strategy tested on all hours mixes busy and quiet periods. The builder's **When to trade** stage can restrict a strategy to certain hours (Hour of day, in UTC for crypto), and the signal lab shows a signal's effect **by hour of day** (lesson [[AC E4.1 Does this signal predict anything|Does this signal predict anything?]]).
+A strategy tested on all hours mixes busy and quiet periods. The builder's **When to trade** stage can restrict a strategy to certain hours (Hour of day, in UTC for crypto), and the signal lab shows a signal's effect **by hour of day** (lesson [[AC 6.2 Signal research - does this number predict anything|Signal research: does this number predict anything?]]).
 
 > [!info] Sessions on traditional futures
 > Exchanges such as the CME in Chicago do close. US stock-index futures trade from Sunday 17:00 to Friday 16:00 Chicago time with a one-hour break every weekday, and the day splits into **regular trading hours** (08:30–15:00, when the stock market is open and most volume trades) and the thinner **overnight** session. Their trading day starts the evening before, so Monday begins on Sunday evening.

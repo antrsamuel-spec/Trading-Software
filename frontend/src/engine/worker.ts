@@ -53,9 +53,15 @@ function idleSoon(delay = 1500) {
   if (idleTimer) clearTimeout(idleTimer);
   idleTimer = setTimeout(async () => {
     if (!py || busy) return idleSoon(delay);
-    const status = String(await py.globals.get("background_step")());
-    persistSoon();
-    if (status === "ok") idleSoon(300);
+    let status = "error";
+    try {
+      status = String(await py.globals.get("background_step")());
+    } catch (e) {
+      console.warn("background loading:", e);   // tried again later; the charts do not depend on it
+    }
+    if (status === "ok") persistSoon();
+    // Three requests per step: about 50 a minute, under half of Binance's limit (F-074).
+    if (status === "ok" || status === "more") idleSoon(3000);
     else if (status === "error") idleSoon(30_000);
   }, delay);
 }

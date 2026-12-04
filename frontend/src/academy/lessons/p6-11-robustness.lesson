@@ -1,0 +1,121 @@
+---
+id: robustness
+track: p6
+order: 11
+title: Robustness: skill, luck or fragile?
+minutes: 14
+scope: app
+tools: robustness
+needs: overfitting, drawdown
+summary: Four checks on a backtest: luck from trying settings, the same trades re-drawn, drawdowns in other orders, and higher costs.
+---
+
+# Why a good backtest is not enough
+
+A profitable backtest can come from three very different things:
+
+- **Skill**: an effect that repeats.
+- **Luck**: a few fortunate trades, or the best of many settings tried.
+- **Fragility**: it works, but only with these exact costs, this exact order of trades, these exact settings.
+
+The Robustness tab runs four kinds of checks on any setup. Send one there with **Test robustness** in the Backtest tab, or from the optimizer.
+
+:::tour robustness #rb-step-setup
+Step 1 shows the setup that was handed over. You cannot edit it here, so what is tested is exactly what was backtested.
+:::
+
+:::tour robustness #rb-step-settings
+Step 2: how many random runs, the seed (same seed, same numbers) and how many settings you tried before choosing this one. Be honest about the last one.
+:::
+
+| Setting | What it does | Advice |
+|---|---|---|
+| Monte Carlo runs | How many random versions are made | 2,000 is fine. More makes the numbers steadier, not better |
+| Random seed | The starting point of the dice | Change it once. Conclusions must not change |
+| Settings tried | How much luck to subtract | Be honest, including ideas you dropped |
+
+# A. Luck from trying settings: PSR and DSR
+
+- **PSR** (probabilistic Sharpe ratio): the chance that the strategy's true Sharpe is above zero, given how many days were tested and how lumpy the returns were.
+- **Luck benchmark**: if you tried N settings that all had **no** edge, the best of them would still show a Sharpe of about this much.
+- **DSR** (deflated Sharpe ratio): the chance that this result beats that luck benchmark.
+
+The app reads the DSR out loud: **95% or more** is strong; **80% to 95%** is some evidence; **below 80%** means luck from trying settings explains the result as well as skill does.
+
+:::deeper Where the formulas come from
+The PSR and DSR come from Bailey and López de Prado (2012 and 2014). The PSR uses the Sharpe ratio, the number of observations, and the skew and kurtosis of the returns (fat tails make a Sharpe less trustworthy). The DSR replaces zero with the expected maximum Sharpe among N tries with no skill. With 100 trials, that benchmark is about 2.5 standard deviations of the Sharpe estimates above zero, which the app's tests reproduce from the paper.
+
+The key input you control is **trials**: the number of settings and ideas tried before this one. Enter it honestly. When you come from the optimizer it is filled in for you, but the ideas you tried earlier and discarded count too.
+:::
+
+Try it: run once with 1 try and once with your real number. The gap shows how much of your result came from searching.
+
+# B. Same trades, different luck: the bootstrap
+
+The computer draws your trades again **at random, with replacement**, thousands of times: some trades appear twice, others not at all. Each draw is a version of the backtest that could equally have happened.
+
+The result shows the 5th, 50th and 95th percentile of net P&L, a histogram, and the share of draws that **lost money**. If many draws lose, the profit depended on a few lucky trades.
+
+:::figure bootstrap
+Many re-drawn versions of the same strategy. A wide fan that reaches below zero means the result is fragile.
+:::
+
+This test cannot invent trades you never had. If your past had no crash, neither does it.
+
+# C. How bad could the drawdown have been?
+
+The same trades in a different **order** give a different worst losing streak. The app reshuffles the order many times and reports the median and the worst 5% of maximum drawdowns, and how many orders were worse than the actual one. Plan for the worse number (lesson [[drawdown]]).
+
+:::deeper Why trades in a row matter
+Tests B and C treat trades as independent. If your losses come in clusters, for example in certain market phases, the real drop can be **worse** than shown. Look for clusters in the equity curve.
+:::
+
+# D. Higher costs
+
+The same backtest re-runs with fees and slippage **doubled and tripled**. If the profit disappears at double costs, the edge is thinner than the uncertainty in costs (lesson [[costs]]).
+
+:::tour robustness #rb-step-run
+Step 3: run. Every number repeats exactly with the same seed, so results can be checked and shared.
+:::
+
+:::warn
+None of these checks proves a strategy works. They catch results that probably do not. A strategy that passes all four can still fail live, because markets change. One that fails them is very unlikely to succeed.
+:::
+
+# Quiz
+
+? You tried 80 settings and picked the best. What does a low DSR tell you?
+* The best of 80 tries with no edge would look about this good, so luck explains the result
+- The strategy has look-ahead bias
+- Costs are too high
+> The deflated Sharpe compares your result with the best one luck alone would produce after that many trials.
+
+? In the bootstrap, 40% of the re-drawn versions lose money. What does that mean?
+- The strategy wins 60% of its trades
+* The profit depends heavily on a few lucky trades
+- The backtest was wrong
+> If many random re-draws of the same trades end in a loss, the overall profit is not robust to which trades happened to occur.
+
+? Why does the app reshuffle the order of trades?
+* To see the range of drawdowns the same trades could have produced
+- To find a better order for live trading
+- To remove losing trades
+> The order of wins and losses is largely chance; reshuffling shows how deep a drawdown you should be prepared for.
+
+? You raise the Monte Carlo runs from 2,000 to 20,000. What improves?
+- The strategy
+* Only how steady the test's numbers are
+- The number of trades
+> The same trades are used. More runs reduce the test's own randomness.
+
+? You change the random seed and the conclusion flips. What does that mean?
+- The seed is wrong
+* The conclusion was too close to call
+- The app has an error
+> A firm conclusion does not depend on the dice.
+
+? Why can the real drawdown be worse than test C shows?
+* Losses can come in clusters, and shuffling breaks clusters apart
+- Fees are ignored
+- The test uses too many runs
+> Shuffling assumes trades are independent of each other.

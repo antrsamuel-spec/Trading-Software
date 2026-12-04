@@ -1,0 +1,135 @@
+---
+track: p5
+drills: true-range, zscore, size-after-cost, breakeven, expectancy, r-result, after-cost
+---
+? With 3 candles on each side, when do you know about a swing high?
+- At once
+* Three candles later
+- The next day
+> The candles to its right must close first.
+
+? Higher highs and higher lows: what is it?
+* An uptrend
+- A range
+- A squeeze
+> Both must rise.
+
+? Why can yesterday's high matter?
+* Many traders watch it and place orders near it
+- The exchange enforces it
+- It is a law of prices
+> Levels matter through behaviour.
+
+? Which levels may you use in a fair test?
+- Lines drawn on the finished chart
+* Levels fixed in advance by a rule
+- The exact turning points
+> Hindsight makes every line look good.
+
+? ATR doubles and your stop is 2 ATR. Same risk. What happens to the size?
+- Doubles
+* Halves
+- Stays
+> The stop is twice as far away.
+
+? Bollinger Bands are very narrow. What can you say?
+- A rise is coming
+* Movement has been small, and it may grow, in an unknown direction
+- The market is closed
+> Narrow bands say nothing about direction.
+
+? What is the first step in reading a market?
+* The big chart
+- The last candle
+- The order ladder
+> Context first.
+
+? A filter makes the average result better and leaves 18 of 240 trades. What is the problem?
+- Costs
+* Too few trades to tell skill from luck
+- Too little time in the market
+> 18 trades say very little.
+
+? Why does an average of past prices lag?
+* It is made of past prices
+- It updates slowly
+- It uses tomorrow's price
+> Smoothing costs time.
+
+? RSI is 82. What is certain?
+- A fall
+* Recent gains were much larger than recent losses
+- A top
+> It describes the past.
+
+? RSI, stochastic and Williams %R all agree. Is that three times the evidence?
+- Yes
+* No, they measure nearly the same
+- Only on long timeframes
+> Related indicators repeat each other.
+
+? When does VWAP restart here?
+* At 00:00 UTC
+- At your midnight
+- Never
+> The crypto day is a UTC day.
+
+? Funding has been very high for two weeks. What do you know?
+- The price must fall
+* Longs pay a lot to stay long, and that can last
+- Shorts pay longs
+> Crowded is not the same as finished.
+
+? Price up and open interest down: common reading?
+- New longs
+* Shorts are closing
+- New shorts
+> Falling open interest means positions are closed.
+
+? Why does the app delay Binance's 5-minute statistics?
+* They become public later than their time stamp says
+- To save data
+- To smooth them
+> Otherwise a test would see the future.
+
+? What is the weak point of gamma levels?
+- The price feed
+* Nobody can see who holds the options
+- They change once a week
+> The sign of every level rests on an assumption.
+
+? What comes first when you define a setup?
+- The target
+* The reason and the point where it is wrong
+- The leverage
+> Without a reason there is nothing to prove wrong.
+
+? Two people follow your setup and take different trades. What is missing?
+* Fixed rules
+- More indicators
+- A larger account
+> A setup leaves no room for taste.
+
+? Why might a breakout fail?
+* Large sellers may use the burst of buying to sell
+- Ranges never end
+- Breakouts cost double
+> Easy buying is what a seller needs.
+
+? The breakout channel includes the current candle. Can a close be above it?
+- Yes, often
+* No
+- Only in trends
+> The current high is part of the channel.
+
+? A failed break falls back through the low. What does the plan say?
+* Out, the reason is gone
+- Buy more
+- Widen the stop
+> Adding would turn a small loss into a large one.
+
+? You enter one candle later with the same stop and target. What must rise to make it worth it?
+- The position size
+* The win rate
+- The leverage
+> Loss grows and win shrinks.

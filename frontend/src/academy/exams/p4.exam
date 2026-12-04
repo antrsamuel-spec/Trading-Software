@@ -1,0 +1,111 @@
+---
+track: p4
+drills: round-trip, r-result, position-size, leverage, liquidation, funding-cost, expectancy, breakeven, recovery, streak, size-after-cost
+---
+? A buy limit waits at $100. The candle's low is exactly $100. What does this app's backtester assume?
+- Filled at $100
+* Not filled
+- Filled at the close
+> The price must trade through the level.
+
+? A stop order is reached in a fast market. What is guaranteed?
+- The exact price
+* That an order to close is sent, at whatever price is available
+- No loss beyond the stop
+> A stop becomes a market order.
+
+? Which order never guarantees that you trade?
+- Market order
+* Limit order
+- Triggered stop order
+> A limit order waits for its price.
+
+? Your average win before costs is 0.08 % and you win every time. Costs are 0.10 %. What happens?
+* You lose on average
+- You earn slowly
+- You break even
+> Each trade ends at −0.02 %.
+
+? Where does a stop belong?
+- Where the loss feels acceptable
+* Where the reason for the trade is gone
+- Always 1 % away
+> Size, and not the stop, controls the money.
+
+? The stop must be twice as far away as usual. Same money at risk. What changes?
+* The position is half as large
+- The position is twice as large
+- Nothing
+> Size = risk ÷ distance.
+
+? Two positions of 1 BTC, one at 5 times and one at 25 times leverage. Bitcoin falls 2 %. Which loses more dollars before liquidation?
+- The one at 25 times
+* Both lose the same
+- The one at 5 times
+> Dollars follow the position size.
+
+? At 40 times leverage, why can a correct idea still lose?
+* A small move against it can close it before it works
+- Profits are capped
+- Exchanges block winners
+> The path matters.
+
+? Isolated margin: what does it limit?
+- The position size
+* The deposit one trade can use up
+- The number of trades
+> Other money in the account stays untouched.
+
+? Which is better after costs: 80 % wins of $30 with losses of $150, or 35 % wins of $250 with losses of $100?
+- The first
+* The second
+- They are equal
+> First: 24 − 30 = −6. Second: 87.5 − 65 = +22.5.
+
+? Why are small targets hurt most by costs?
+* The same cost is a larger part of the win
+- They need more time
+- They always use market orders
+> $60 out of $100 is far more than $60 out of $1,000.
+
+? A good method has a losing month. What do you check first?
+- A new method
+* Whether the rules were followed and the loss is inside the expected range
+- A larger size
+> One month is mostly luck.
+
+? Risk 5 % per trade, ten losses in a row. About how much of the account is left?
+- 50 %
+* 60 %
+- 90 %
+> 0.95 to the power of 10 is about 0.60.
+
+? What does a method without an edge need to become profitable?
+- Smaller size
+- Larger size
+* An edge
+> No size turns a negative average into a positive one.
+
+? You are long BTC, ETH and SOL with 1 % each. Why is that close to one trade?
+* In a crash they often fall together
+- They have the same fee
+- They trade on one exchange
+> Correlated risks add up.
+
+? When do you write your daily loss limit?
+- After the first bad day
+* Before trading, while calm
+- When the limit is close
+> Later you will want to bend it.
+
+? What does the calendar know about an inflation report?
+- Which way price will go
+* When it is published
+- The result
+> Direction is never known in advance.
+
+? A news pop-up appears and the price has already moved 3 %. What is the sensible first thought?
+* Others were faster, and I may be late
+- Buy at once, it will continue
+- The alert is wrong
+> Professional traders get news sooner.

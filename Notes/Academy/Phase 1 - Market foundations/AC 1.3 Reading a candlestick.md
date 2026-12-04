@@ -86,7 +86,7 @@ A candle is a tiny summary of a fight between buyers and sellers:
 > - **Who was aggressive.** A rising candle could come from eager buyers, or from sellers simply stepping away. Footprint charts (lesson [[AC 3.8 Reading a footprint chart|Reading a footprint chart]]) open the candle up to show that.
 > - **How much traded at each price.** Volume is a single number per candle; the footprint and the point of control show where inside the candle it happened.
 >
-> Candle patterns with names ("hammer", "engulfing", "shooting star") are popular. Tested on their own, most of them show little or no edge after costs. The signal lab (lesson [[AC E4.1 Does this signal predict anything|Does this signal predict anything?]]) can check any of them on real data in a minute.
+> Candle patterns with names ("hammer", "engulfing", "shooting star") are popular. Tested on their own, most of them show little or no edge after costs. The signal lab (lesson [[AC 6.2 Signal research - does this number predict anything|Signal research: does this number predict anything?]]) can check any of them on real data in a minute.
 
 ## Step 4: Candles in the builder
 

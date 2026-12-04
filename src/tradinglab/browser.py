@@ -42,7 +42,28 @@ def patch_for_browser() -> None:
         import pyodide_http
         pyodide_http.patch_all()
     except ImportError:  # Node test runs: no browser XHR, and no network either
-        pass
+        return
+    import urllib.request
+    urllib.request.urlopen = checked_urlopen(urllib.request.urlopen)
+
+
+def checked_urlopen(inner):
+    """pyodide-http returns HTTP errors as if they were answers; raise them, as urllib does (F-074)."""
+    import urllib.error
+
+    def urlopen(url, *args, **kwargs):
+        target = getattr(url, "full_url", url)
+        try:
+            response = inner(url, *args, **kwargs)
+        except OSError:
+            raise
+        except Exception as exc:  # a JavaScript error: no connection, blocked or timed out
+            raise urllib.error.URLError(str(exc)) from exc
+        if response.status >= 400:
+            raise urllib.error.HTTPError(target, response.status, response.reason or "", response.headers, response)
+        return response
+
+    return urlopen
 
 
 # ---- crypto contracts from Binance's market list --------------------------------------------
@@ -155,14 +176,17 @@ def connect_markets(app) -> int:
 
 
 def background_step(app) -> str:
-    """One unit of background work while the page is idle (no threads in the browser).
+    """A short piece of background work while the page is idle (no threads in the browser).
 
-    Returns "idle" (nothing to do), "ok" (more may follow) or "error" (wait before retrying).
+    Returns "idle" (nothing to do), "more" (part of an hour), "ok" (an hour stored) or "error" (wait before retrying).
     """
+    from .data import binance_http
     history = app.state.trade_service.history
     if not history.has_pending():
         return "idle"
-    status = history.step()
+    if binance_http.paused():
+        return "error"   # close to Binance's limit: leave the rest of it to the charts
+    status = history.slice_step()
     return "idle" if status == "done" else status
 
 

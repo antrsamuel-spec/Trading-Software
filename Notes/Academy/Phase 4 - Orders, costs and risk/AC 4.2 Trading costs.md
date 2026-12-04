@@ -3,7 +3,7 @@ tags: [academy, lesson]
 lesson: costs
 path: required
 minutes: 6
-source: frontend/src/academy/lessons/p4-2-costs.lesson
+source: frontend/src/academy/lessons/p4-02-costs.lesson
 ---
 
 # 4.2 Trading costs
@@ -21,6 +21,8 @@ Up: [[Academy Index]] · Previous: [[AC 4.1 Orders and how the backtester fills 
 | Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
+
+**Learn these first:** [[AC 4.1 Orders and how the backtester fills them|Orders and how the backtester fills them]]
 
 > [!abstract]- Words used here
 > - **Edge**: A reason why your trades should earn money on average, after costs.
@@ -69,6 +71,9 @@ On thin, cheap coins real slippage is often several ticks, so the standard one t
 >
 > **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 5m.
 
+> [!question] Practice: What does a round trip cost?
+> In the app this gives a new task with new numbers each time.
+
 ## Step 3: Why costs kill most short-term ideas
 
 Costs are fixed per trade, but the average move per trade shrinks with the timeframe. On 1-minute bars, a typical bar might span 0.05% to 0.1%, so a 0.1% round trip eats a whole bar's move. On daily bars the same cost is a small fraction.
@@ -76,7 +81,7 @@ Costs are fixed per trade, but the average move per trade shrinks with the timef
 Two consequences:
 
 1. **A strategy that trades often needs a bigger edge per trade.** Ten round trips a day at 0.1% each cost 1% a day.
-2. **Small "edges" found in research are often smaller than costs.** The signal lab (lesson [[AC E4.1 Does this signal predict anything|Does this signal predict anything?]]) compares every signal's spread with one round trip of costs and says so when a signal is real but too small to trade.
+2. **Small "edges" found in research are often smaller than costs.** The signal lab (lesson [[AC 6.2 Signal research - does this number predict anything|Signal research: does this number predict anything?]]) compares every signal's spread with one round trip of costs and says so when a signal is real but too small to trade.
 
 > [!warning] Careful
 > Your real fee depends on your account tier and on whether your orders are filled as maker or taker. Enter your own figures in the Fees and slippage step. The robustness lab also re-runs every test with double and triple costs, because cost estimates are uncertain.
