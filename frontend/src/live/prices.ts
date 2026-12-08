@@ -1,0 +1,79 @@
+/**
+ * Live prices for the top bar and the browser tab (D-107): Binance's mini-ticker, about one update per second per
+ * market, last price and change over 24 hours. One connection for every market shown; it follows the list.
+ */
+import { STREAM_HOST, type FeedDeps } from "./feed";
+
+export interface Quote { price: number; open24h: number; time: number }
+
+export const PRICES_URL = (symbols: string[]) =>
+  `${STREAM_HOST}/market/stream?streams=${symbols.map((s) => `${s.toLowerCase()}@miniTicker`).join("/")}`;
+const SILENT_MS = 15_000;
+
+export class PriceBoard {
+  readonly quotes = new Map<string, Quote>();
+  private wanted: string[] = [];
+  private ws: WebSocket | null = null;
+  private listeners = new Set<() => void>();
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private retries = 0;
+  private gen = 0;
+  lastMessage = 0;
+
+  constructor(private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() }) {}
+
+  /** Binance symbols such as BTCUSDT; connects again only when the list changes. */
+  watch(symbols: string[]): void {
+    const next = [...new Set(symbols)].sort();
+    if (next.join() === this.wanted.join()) return;
+    this.wanted = next;
+    this.connect();
+  }
+
+  subscribe(fn: () => void): () => void {
+    this.listeners.add(fn);
+    return () => { this.listeners.delete(fn); };
+  }
+
+  /** No message for a while: the prices on screen are not live. */
+  silent(): boolean { return this.d.now() - this.lastMessage > SILENT_MS; }
+
+  stop(): void { this.wanted = []; this.connect(); }
+
+  private connect(): void {
+    const gen = ++this.gen;
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    this.close();
+    if (!this.wanted.length) return;
+    let ws: WebSocket;
+    try { ws = new this.d.WebSocket(PRICES_URL(this.wanted)); } catch { this.retry(gen); return; }
+    this.ws = ws;
+    ws.onmessage = (m) => { if (gen === this.gen) { this.retries = 0; this.onMessage(String(m.data)); } };
+    ws.onclose = () => { if (gen === this.gen) this.retry(gen); };
+  }
+
+  private retry(gen: number): void {
+    if (gen !== this.gen || this.retryTimer) return;
+    this.retryTimer = setTimeout(() => { this.retryTimer = null; if (gen === this.gen) this.connect(); }, Math.min(30_000, 1000 * 2 ** this.retries++));
+  }
+
+  private close(): void {
+    if (!this.ws) return;
+    this.ws.onclose = null; this.ws.onmessage = null;
+    try { this.ws.close(); } catch { /* already closed */ }
+    this.ws = null;
+  }
+
+  onMessage(raw: string): void {
+    const m = (JSON.parse(raw) as { data?: { e?: string; s?: string; c?: string; o?: string; E?: number } }).data;
+    const price = Number(m?.c), open = Number(m?.o);
+    if (m?.e !== "24hrMiniTicker" || !m.s || !(price > 0) || !(open > 0)) return;
+    this.lastMessage = this.d.now();
+    this.quotes.set(m.s, { price, open24h: open, time: m.E ?? this.lastMessage });
+    for (const fn of this.listeners) fn();
+  }
+}
+
+let shared: PriceBoard | null = null;
+export const priceBoard = (): PriceBoard => (shared ??= new PriceBoard());

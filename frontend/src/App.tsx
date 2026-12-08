@@ -18,6 +18,7 @@ import { ApiError, api, type AccessInfo, type LegalInfo, type Meta, type Strateg
 import { BacktestTab } from "./components/BacktestTab";
 import { BuilderTab } from "./components/BuilderTab";
 import { NextEvent } from "./components/CalendarTab";
+import { PriceStrip } from "./components/PriceStrip";
 import { ChartTab } from "./components/ChartTab";
 import { loadNewsSettings, NewsAlerts, NewsTab, saveNewsSettings, type NewsSettings } from "./components/NewsTab";
 import { OptimizeTab } from "./components/OptimizeTab";
@@ -110,6 +111,8 @@ export function App() {
   useEffect(() => { startEngine(); void engineReady().then(refreshLegal).catch(() => {}); }, [refreshLegal]);
   // Market data only after the visitor confirmed the notice, which says their browser contacts Binance, Deribit and Bluesky (D-094).
   const [consented, setConsented] = useState(false);
+  const [charted, setCharted] = useState<string[]>([]);
+  const [pick, setPick] = useState<{ symbol: string; key: number } | null>(null);
   const legalState: LegalState = useMemo(() => ({
     ...legalInfo,
     refresh: refreshLegal,
@@ -176,6 +179,8 @@ export function App() {
           <span className="page-hint">{current.hint}</span>
         </div>
         {appearance.layout === "tabs" && nav}
+        {consented && meta && <PriceStrip charted={charted} symbols={meta.symbols} title="Trading Research"
+          onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}
         {consented && <NextEvent onOpen={() => setTab("news")} />}
         <label className="zone">
           Time zone
@@ -200,7 +205,7 @@ export function App() {
         <>
           <section className="tab-panel" hidden={tab !== "chart"}>
             <ChartTab meta={meta} zone={zone} visible={tab === "chart"} demo={demo} tourView={tourView}
-              execution={strategies.execution_defaults} onDemo={onDemo} />
+              execution={strategies.execution_defaults} onDemo={onDemo} onCharted={setCharted} pick={pick} />
           </section>
           <section className="tab-panel scroll" hidden={tab !== "research"}>
             <ResearchTab meta={meta} zone={zone} onUseInBuilder={(definition) => {
