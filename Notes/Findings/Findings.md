@@ -82,3 +82,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-072 No free news feed can be used from the browser\|F-072]] | data | No free news feed can be used from the browser |
 | [[F-073 Newsroom posts are live and free but later than the price\|F-073]] | data | Newsroom posts are live and free, but later than the price |
 | [[F-074 Live chart checks fail on main too\|F-074]] | Charts froze behind background downloads; fixed (D-105) |
+| [[F-075 Chart library drops quick second clicks\|F-075]] | chart | Quick second clicks were lost when drawing; the app reads clicks itself (D-108) |

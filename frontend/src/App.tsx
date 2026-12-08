@@ -18,6 +18,7 @@ import { ApiError, api, type AccessInfo, type LegalInfo, type Meta, type Strateg
 import { BacktestTab } from "./components/BacktestTab";
 import { BuilderTab } from "./components/BuilderTab";
 import { NextEvent } from "./components/CalendarTab";
+import { AlarmCenter } from "./components/AlarmCenter";
 import { PriceStrip } from "./components/PriceStrip";
 import { ChartTab } from "./components/ChartTab";
 import { loadNewsSettings, NewsAlerts, NewsTab, saveNewsSettings, type NewsSettings } from "./components/NewsTab";
@@ -180,6 +181,8 @@ export function App() {
         </div>
         {appearance.layout === "tabs" && nav}
         {consented && meta && <PriceStrip charted={charted} symbols={meta.symbols} title="Trading Research"
+          onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}
+        {consented && meta && <AlarmCenter symbols={meta.symbols}
           onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}
         {consented && <NextEvent onOpen={() => setTab("news")} />}
         <label className="zone">

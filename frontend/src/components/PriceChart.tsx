@@ -29,6 +29,9 @@ import { SessionShade } from "../chart/sessionShade";
 import { continuing, type CandleFeed } from "../live/candleFeed";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
 import { usePid } from "../ids";
+import { addDrawing, DrawingLayer, drawingsFor, logicalToTime, newId, removeDrawing, subscribeDrawings, type Drawing, type Point,
+  type Tool } from "../chart/drawings";
+import { addAlarm, removeAlarm, subscribeAlarms, waitingAlarms } from "../live/alarms";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
 import { formatGex } from "./GammaPanel";
@@ -61,6 +64,10 @@ interface Props {
   chartStyle?: ChartStyle;
   /** Changes once per press of "Fit": show all loaded bars, price scale back to automatic. */
   fitKey?: number;
+  /** Drawing tool in use (D-108); drawings and alarms belong to the market `symbol`. */
+  tool?: Tool;
+  /** Called after a drawing is placed, so the toolbar can go back to the cursor. */
+  onToolDone?: () => void;
 }
 
 interface Handles {
@@ -70,6 +77,7 @@ interface Handles {
   markers: ISeriesMarkersPluginApi<Time>;
   layer: AnnotationLayer;
   heat: HeatmapLayer;
+  draw: DrawingLayer;
 }
 
 /** The chart series of one indicator, in the order of its output (lines, then the histogram). */
@@ -110,7 +118,19 @@ export function sizesFromHeights(heights: readonly number[], ids: readonly strin
 }
 
 export function PriceChart({ payload, symbol, zone, keepView, levels, annotations = null, annotationKey = null, heatmap = null,
-  live = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes, chartStyle = DEFAULT_STYLE, fitKey = 0 }: Props) {
+  live = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes, chartStyle = DEFAULT_STYLE, fitKey = 0,
+  tool = "none", onToolDone }: Props) {
+  const toolRef = useRef<Tool>(tool);
+  toolRef.current = tool;
+  const tickRef = useRef(symbol?.tick_size ?? 0);
+  tickRef.current = symbol?.tick_size ?? 0;
+  const symbolRef = useRef(symbol?.symbol);
+  symbolRef.current = symbol?.symbol;
+  const doneRef = useRef(onToolDone);
+  doneRef.current = onToolDone;
+  /** First point of a trend line or box being placed. */
+  const anchor = useRef<Point | null>(null);
+  const timesRef = useRef<number[]>([]);
   const pid = usePid();
   const lines = useRef<IPriceLine[]>([]);
   const container = useRef<HTMLDivElement>(null);
@@ -195,14 +215,69 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const heat = new HeatmapLayer();
     candles.attachPrimitive(heat);
     const markers = createSeriesMarkers(candles, []);
+    const draw = new DrawingLayer();
+    candles.attachPrimitive(draw);
+    /** The chart point under the mouse: time placed between bars, price from the price axis. */
+    const pointAt = (x: number, y: number): Point | null => {
+      const logical = chart.timeScale().coordinateToLogical(x);
+      const time = logical === null ? null : logicalToTime(timesRef.current, logical);
+      const price = candles.coordinateToPrice(y);
+      return time === null || price === null ? null : { time, price };
+    };
+    // Clicks are read from the page, not from the chart library: it drops a second click that follows the
+    // first within about half a second, which breaks two-click drawings (F-075). A drag (panning) is not a click.
+    const onChartClick = (param: { point?: { x: number; y: number }; paneIndex?: number }) => {
+      const t = toolRef.current, sym = symbolRef.current;
+      if (t === "none" || !sym || !param.point || (param.paneIndex ?? 0) !== 0) return;
+      if (t === "erase") {
+        const hit = draw.hit(param.point.x, param.point.y);
+        if (hit?.type === "drawing") removeDrawing(sym, hit.id);
+        if (hit?.type === "alarm") removeAlarm(hit.id);
+        return;
+      }
+      const p = pointAt(param.point.x, param.point.y);
+      if (!p) return;
+      if (t === "hline") { addDrawing(sym, { id: newId(), kind: "hline", a: p }); doneRef.current?.(); return; }
+      if (t === "alarm") {
+        const times = timesRef.current;
+        const last = barsByTime.current.get(times[times.length - 1] ?? -1);
+        const tick = tickRef.current;
+        const price = tick > 0 ? Math.round(p.price / tick) * tick : p.price;
+        if (last && price > 0) { addAlarm(sym, Number(price.toFixed(12)), last.close); doneRef.current?.(); }
+        return;
+      }
+      if (!anchor.current) { anchor.current = p; return; }
+      addDrawing(sym, { id: newId(), kind: t, a: anchor.current, b: p });
+      anchor.current = null;
+      draw.setPreview(null);
+      doneRef.current?.();
+    };
+    let press: { x: number; y: number } | null = null;
+    const onPress = (e: PointerEvent) => { press = e.button === 0 ? { x: e.clientX, y: e.clientY } : null; };
+    const onRelease = (e: PointerEvent) => {
+      if (!press || e.button !== 0 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4) return;
+      press = null;
+      const r = el.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      // Only the price pane, left of the price axis.
+      if (x > chart.timeScale().width() || y > (chart.panes()[0]?.getHeight() ?? 0)) return;
+      onChartClick({ point: { x, y }, paneIndex: 0 });
+    };
+    el.addEventListener("pointerdown", onPress);
+    el.addEventListener("pointerup", onRelease);
     chart.subscribeCrosshairMove((param) => {
+      const t = toolRef.current;
+      if (anchor.current && param.point && (t === "trend" || t === "box")) {
+        const p = pointAt(param.point.x, param.point.y);
+        if (p) draw.setPreview({ id: "preview", kind: t, a: anchor.current, b: p });
+      }
       const bar = param.time !== undefined ? barsByTime.current.get(param.time as number) : undefined;
       setHovered(bar ?? null);
       const price = param.point ? candles.coordinateToPrice(param.point.y) : null;
       setHoverCell(bar && price !== null ? heat.cellAt(bar.time, price) : null);
     });
     const layer = new AnnotationLayer(chart, candles);
-    handles.current = { chart, candles, shade, markers, layer, heat };
+    handles.current = { chart, candles, shade, markers, layer, heat, draw };
 
     // After dragging a pane divider, remember the new heights (and move the pane labels).
     const onUp = () => window.setTimeout(() => {
@@ -225,6 +300,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     resize.observe(el);
     return () => {
       el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointerdown", onPress);
+      el.removeEventListener("pointerup", onRelease);
       window.removeEventListener("pointerup", onUp);
       resize.disconnect();
       handles.current = null;
@@ -441,6 +518,25 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     handles.current?.heat.refresh();
   }, [themeVersion]);
 
+  // Drawings and alarms of this market, redrawn when they change anywhere on the page (D-108).
+  const [drawVersion, setDrawVersion] = useState(0);
+  useEffect(() => {
+    const bump = () => setDrawVersion((n) => n + 1);
+    const a = subscribeDrawings(bump), b = subscribeAlarms(bump);
+    return () => { a(); b(); };
+  }, []);
+  useEffect(() => {
+    const h = handles.current;
+    if (!h) return;
+    const times = (payload?.bars ?? []).map((b) => b.time);
+    timesRef.current = times;
+    const sym = symbol?.symbol;
+    const items: Drawing[] = sym ? drawingsFor(sym) : [];
+    h.draw.set(times, items, sym ? waitingAlarms(sym).map((a) => ({ id: a.id, price: a.price })) : []);
+  }, [payload, symbol?.symbol, drawVersion, themeVersion]);
+  // Changing the tool or the market drops a half-placed drawing.
+  useEffect(() => { anchor.current = null; handles.current?.draw.setPreview(null); }, [tool, symbol?.symbol]);
+
   // Roll markers plus any Academy annotations; re-applied on new data and theme changes.
   useEffect(() => {
     const h = handles.current;
@@ -508,7 +604,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
           </>
         )}
       </div>
-      <div id={pid("chart")} className="chart" ref={container} />
+      <div id={pid("chart")} className={`chart${tool === "erase" ? " erasing" : tool !== "none" ? " drawing" : ""}`} ref={container} />
       {panes.map((c, i) => paneTops[i + 1] !== undefined && (
         <div key={c.id} className="pane-label" data-indicator={c.id} style={{ top: paneTops[i + 1]! + 2 }}>
           {indicatorTitle(c)} <span>{valueText(c)}</span>
