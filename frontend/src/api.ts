@@ -145,6 +145,8 @@ export interface FootprintResponse {
   notes: string[];
   history?: { total_hours: number; missing_hours: number; ready_hours: number; loading: boolean;
               eta_minutes: number; error: string | null };
+  /** Live mode: where the browser's trade stream takes over (D-109); null for a past day. */
+  live_join?: { covered_until_ms: number; last_trade_id: number | null } | null;
 }
 
 export type FootprintQuery =

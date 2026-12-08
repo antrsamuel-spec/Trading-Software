@@ -78,7 +78,7 @@ Never mix the two when you measure something. Strategy tests always use the exac
 
 ## Step 4: Control for live
 
-**Last** goes from 5 minutes to 24 hours. The newest 30 minutes load at once. Older hours arrive in the background, one hour at a time, and a message shows the progress. The first full 24 hours take roughly 25 to 40 minutes, and longer on busy days. Each hour is saved, so the next visit is fast. The picture refreshes by itself every 30 seconds.
+**Last** goes from 5 minutes to 24 hours. The newest 30 minutes load at once. Older hours arrive in the background, one hour at a time, and a message shows the progress. The first full 24 hours take roughly 25 to 40 minutes, and longer on busy days. Each hour is saved, so the next visit is fast. While "Live" is shown, every trade from Binance is added to the newest candle as it happens; the green "● Live trades" badge says the stream is running. If it says "Not streaming", the picture only refreshes every 30 seconds. Live candles stay approximate: the live feed merges fills the same way.
 
 ## Step 5: Control 2: Row size
 

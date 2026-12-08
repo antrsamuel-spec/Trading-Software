@@ -606,3 +606,8 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .shortcut-help td { padding: 2px 8px 2px 0; vertical-align: top; }
 .shortcut-help kbd { font: 600 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(--border-strong); border-radius: 3px; white-space: nowrap; }
 .chart-tab { position: relative; }
+
+/* Live footprint stream badge (D-109) */
+.fp-stream { font-size: 12px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.fp-stream.on { color: var(--up); background: var(--up-soft); }
+.fp-stream.off { color: var(--muted); border: 1px solid var(--border); }

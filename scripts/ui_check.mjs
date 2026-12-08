@@ -615,6 +615,24 @@ try {
     live && (await text("readout")).includes("approximate") && (await text("fp-freshness")).startsWith("FRESH"),
     `${await text("fp-freshness")} | ${(await text("readout")).slice(0, 120)}`);
   await snap("09-footprint-chart-live");
+  // Live footprint (D-109): the trade stream adds each trade to the newest candle between reloads.
+  {
+    const streaming = await until(`(document.getElementById("fp-stream")?.textContent || "").includes("Live trades")`, 30000);
+    const count = async () => Number((await text("fp-info")).split(" trades")[0].replace(/,/g, ""));
+    const before = await count();
+    await sleep(8000);
+    const after = await count();
+    check("live footprint: trades stream in between reloads (trade count grows, badge says live)",
+      streaming && after > before, `${await text("fp-stream")} | ${before} -> ${after}`);
+    // Live updates must not reset the view: the bar under the mouse (not the newest) stays in the readout.
+    const chartBox = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); return { x: r.x + r.width * 0.3, y: r.y + r.height * 0.4 }; })()`);
+    const zoomed = await hover(chartBox.x, chartBox.y);
+    await sleep(3000);
+    check("live footprint: updates keep the view and the hovered bar",
+      zoomed.includes("footprint") && (await text("readout")).split("O ")[0] === zoomed.split("O ")[0],
+      `${zoomed.slice(0, 60)} | ${(await text("readout")).slice(0, 60)}`);
+    await snap("09c-footprint-live-stream");
+  }
   // 24-hour live window (D-086): shows what is ready at once, loads older hours in the background.
   await setValue("fp-minutes", "1440");
   await clickTimeframe("1h");

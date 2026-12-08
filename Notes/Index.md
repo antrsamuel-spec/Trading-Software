@@ -22,6 +22,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 20 - Trader Academy]] | Merged into main (pull request 29) |
 | [[Phase 21 - Chart Style and Live Prices]] | Built; awaiting review (branch `phase-21-chart-style`) |
 | [[Phase 22 - Pro Chart Tools]] | Built; awaiting review (branch `phase-22-pro-tools`, on top of Phase 21) |
+| [[Phase 23 - Live Footprint]] | Built; awaiting review (branch `phase-23-live-footprint`, on top of Phase 22) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -65,6 +66,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-03 S22 | [[2026-12-03 S22 Order flow course]] | [[PE-S22 Session 22 story]] |
 | 2026-12-03 S23 | [[2026-12-03 S23 Trader academy]] | [[PE-S23 Session 23 story]] |
 | 2026-12-08 S24 | [[2026-12-08 S24 Pro chart tools]] | [[PE-38 Drawing tools and alarms]] |
+| 2026-12-08 S25 | [[2026-12-08 S25 Live footprint]] | [[PE-39 Live footprint]] |
 
 ## The app runs in the browser
 
