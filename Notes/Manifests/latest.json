@@ -20,9 +20,9 @@
   "sha256": "b767f7d734068841b52633fdd8cee7a44c9efec5e64f406e544eb63171d7c0a8"
  },
  "DECISIONS.md": {
-  "bytes": 17712,
-  "lines": 113,
-  "sha256": "9ae674f873fe6f62238f9d1f5bea4d67d7a7e927d80fd0b7ddc79ad4a34a6930"
+  "bytes": 17843,
+  "lines": 114,
+  "sha256": "b8ac30048b598d4e8bed33a7249460b8360f3145dbb6ce7c7530a8eda2b620ab"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 11141,
@@ -85,9 +85,9 @@
   "sha256": "baa7106f4b43c74821f5c691c253d7f07aba799ebf1e98b4ed4d4689ceb360c4"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.5 Several charts, indicators and resizing.md": {
-  "bytes": 5610,
-  "lines": 115,
-  "sha256": "eb56ba9c149bebbc0d24827564ea137ed4ad3d5dda9d73dda7e4f88cfea56169"
+  "bytes": 6850,
+  "lines": 137,
+  "sha256": "213af06b930204499353e618cf4c4ab94e70bd4c496a7c2eacad97c273e2e835"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.6 Live candles and the live screen.md": {
   "bytes": 5663,
@@ -1039,6 +1039,11 @@
   "lines": 17,
   "sha256": "3bc34a124ac6492817b6882d689e9cf31a4a9ddf6b21612865ab00bb9bef1712"
  },
+ "Notes/Decisions/D-108 Drawings alarms shortcuts setups.md": {
+  "bytes": 1321,
+  "lines": 18,
+  "sha256": "96d241aed30586b64a5da70e968f2ed21e5615db63061d731d36c90ce755bf8e"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -1409,15 +1414,20 @@
   "lines": 20,
   "sha256": "4c3ce66a5cb80c36f6823a928c37c2c6a44951e0ea43dd885300b85d5faa6370"
  },
+ "Notes/Findings/F-075 Chart library drops quick second clicks.md": {
+  "bytes": 852,
+  "lines": 15,
+  "sha256": "247aebf90d61b1c6a4d35f697e4fe689e391fc66a5985a17f036acacbe587a6b"
+ },
  "Notes/Findings/Findings.md": {
-  "bytes": 9484,
-  "lines": 84,
-  "sha256": "e620e5b1f6425cdc4776603670f3c6498948e847e218dc3748468cdc85205901"
+  "bytes": 9635,
+  "lines": 85,
+  "sha256": "5263df013dd00051e4a6c06668b1bade5e24f4272c299ca820972a0953c9bcf8"
  },
  "Notes/Index.md": {
-  "bytes": 6500,
-  "lines": 106,
-  "sha256": "87a0ff02f6a83184ed8d051dda756b92c19dbdaddf90f936883fb013496ea9b1"
+  "bytes": 6703,
+  "lines": 108,
+  "sha256": "87ea1f28a6d85c390d498bdcb6b265d21b26cc68379adb02c7fba1b440766fc2"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -1670,9 +1680,9 @@
   "sha256": "0f25001ee8c8bd7231bd8f08044611a0747423cec31ef1aacaf1c92bf3c24616"
  },
  "Notes/Legal/Texts/LT 07 Browser storage.md": {
-  "bytes": 2676,
-  "lines": 40,
-  "sha256": "d994177b4f3323cbf88bbe76dffa902771661bbd8ed0aac4eaa511145b022b8c"
+  "bytes": 3033,
+  "lines": 43,
+  "sha256": "5e308e37ee8637a96e927c6d8b14bbbe91d676e88ae48f60af36cf5909634790"
  },
  "Notes/Legal/Texts/LT 08 Data sources.md": {
   "bytes": 3046,
@@ -1695,9 +1705,9 @@
   "sha256": "33f9f61074664fd47b40fde92881c68f4f9bf5dd1629718138a078218983fcdf"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 6173,
-  "lines": 79,
-  "sha256": "5b97c4ea6ee484bd119e86115087b9f6349d112d162021e832399b5d75eff3bd"
+  "bytes": 6298,
+  "lines": 80,
+  "sha256": "b3d623c20120dedb68f5391b75b54bd83b729b5fffc306206f36b6f201915132"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -1768,6 +1778,11 @@
   "bytes": 661,
   "lines": 17,
   "sha256": "c6e6d2fec0b2e14262aaaf928effac56f221f66697f924dd2e91a2cdc4eb02d4"
+ },
+ "Notes/Phases/Phase 22 - Pro Chart Tools.md": {
+  "bytes": 1216,
+  "lines": 22,
+  "sha256": "b6f9323ecfa82bdc32b585babc029fae51b4d43ea899084541c26ccc1457504c"
  },
  "Notes/Phases/Phase 3 - Footprint Design.md": {
   "bytes": 2407,
@@ -1989,6 +2004,11 @@
   "lines": 9,
   "sha256": "0aaad7eaf3e5b5e711e67dd99d41680765c5fde59fb1cd87dde4d79801e5bd9e"
  },
+ "Notes/Plain English/PE-38 Drawing tools and alarms.md": {
+  "bytes": 641,
+  "lines": 14,
+  "sha256": "233327b7502bf19d864b16258c0f74fb8bab68ddecbd787acc46386d6ca166ae"
+ },
  "Notes/Plain English/PE-S1 Session 1 story.md": {
   "bytes": 1422,
   "lines": 25,
@@ -2105,9 +2125,9 @@
   "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
  },
  "Notes/Plain English/Plain English Index.md": {
-  "bytes": 3594,
-  "lines": 85,
-  "sha256": "707bbfedd39644b4a0964d82264dd9b142e9f7e8fee2399dd34c1f566383b203"
+  "bytes": 3631,
+  "lines": 86,
+  "sha256": "350d7d5892975cd0cddab945a25ce99efafb01283ec8709e62802f340104e3ca"
  },
  "Notes/Reference/App Value.md": {
   "bytes": 3816,
@@ -2729,6 +2749,11 @@
   "lines": 16,
   "sha256": "948f6d7504ca3c93848b6f5ce45f5713ca965ca5e61bdc191187c111208a7730"
  },
+ "Notes/Work Sessions/2026-12-08 S24 Pro chart tools.md": {
+  "bytes": 574,
+  "lines": 12,
+  "sha256": "81201782a9f7f0050d10eedc88fd5fba8cf544eeb377e938db2b5833e1ba6a4f"
+ },
  "README.md": {
   "bytes": 10547,
   "lines": 116,
@@ -2785,9 +2810,9 @@
   "sha256": "480ad5054aa795d3f9231d043a9d7ed6eda5a137728086082562bf627d7fb686"
  },
  "frontend/src/App.tsx": {
-  "bytes": 15171,
-  "lines": 280,
-  "sha256": "a5c66cd280a9c34824d680aeb8b1ec8c67b37bdc2e9f07c5fb60bccdbd5fb539"
+  "bytes": 15403,
+  "lines": 283,
+  "sha256": "ae9446d4b27b27247b14a56b486bffe581e9f9caddb52f0cfac6459fb14ff0c6"
  },
  "frontend/src/academy.test.ts": {
   "bytes": 21352,
@@ -2820,9 +2845,9 @@
   "sha256": "47316d7701b20675b9bdcf00c8ab31ab21c4a07bffbbc04bdc2d53d2f349dd92"
  },
  "frontend/src/academy/academy.css": {
-  "bytes": 20149,
-  "lines": 286,
-  "sha256": "3832e58656ed7bc0644ad6079267487be298806c4f57b0d1537330575e886612"
+  "bytes": 20391,
+  "lines": 290,
+  "sha256": "ca10c840b2096361b6f6d0baa1df25b88e2dd73609da3116d5355c6c6e901c7d"
  },
  "frontend/src/academy/curriculum.ts": {
   "bytes": 4300,
@@ -2945,9 +2970,9 @@
   "sha256": "743c40018e3c32bd608409721bbfbd97446a7b290f2e5b216dc5b38dc1ccadb1"
  },
  "frontend/src/academy/lessons/p2-5-chart-layouts.lesson": {
-  "bytes": 3745,
-  "lines": 79,
-  "sha256": "4b4ae98cec5b470f5286eef691c5357d516ac88c68494711b123bf2d10f60aee"
+  "bytes": 4851,
+  "lines": 99,
+  "sha256": "c54a5428a17efd4ed8bf98ca5d144bff3e4ff79ef74b073b5befaf11a4bdba2b"
  },
  "frontend/src/academy/lessons/p2-6-live-charts.lesson": {
   "bytes": 3898,
@@ -3304,6 +3329,11 @@
   "lines": 71,
   "sha256": "79c1fcb67f8d6134d4ab719760a2616cb6a169d0bf2fe65902f76ac900831611"
  },
+ "frontend/src/chart/drawings.ts": {
+  "bytes": 10931,
+  "lines": 241,
+  "sha256": "7640063892a8c576ff18746578f287bbcb335ae9059247ba19ec3ccc4c946028"
+ },
  "frontend/src/chart/footprintSeries.ts": {
   "bytes": 5891,
   "lines": 135,
@@ -3344,6 +3374,11 @@
   "lines": 89,
   "sha256": "43c7caaa786d4f16339049930ab2a29ae2e49892cedd780556c8f82781cd5dba"
  },
+ "frontend/src/chart/setups.ts": {
+  "bytes": 2636,
+  "lines": 45,
+  "sha256": "d0a174e7f499558922cdf4d8f2e3cb7abebcaff9bcb14ff99eb5229f5dce369a"
+ },
  "frontend/src/chart/style.ts": {
   "bytes": 1903,
   "lines": 44,
@@ -3353,6 +3388,11 @@
   "bytes": 2975,
   "lines": 60,
   "sha256": "8e022a0b63744ea7c5b583d550880f06fb279a432683e4a761f1e5795bf35800"
+ },
+ "frontend/src/components/AlarmCenter.tsx": {
+  "bytes": 4856,
+  "lines": 95,
+  "sha256": "9fb26276fd9709a673d502e673645aaeae8711db56c7019b8b094708e8286be3"
  },
  "frontend/src/components/AppearanceTab.tsx": {
   "bytes": 5564,
@@ -3375,9 +3415,9 @@
   "sha256": "a9ed1d7d7aa8060aed3b09b36819471a846eeb0a6cdea0b560c0d391fc3c6c03"
  },
  "frontend/src/components/ChartTab.tsx": {
-  "bytes": 24061,
-  "lines": 462,
-  "sha256": "711bdc37897e4a22cd8ce70238fd61d35943a7bf432cf6b8ff5567f43adb8874"
+  "bytes": 31615,
+  "lines": 599,
+  "sha256": "14892cc7fcb62c2bcd8ee3309da4229a4010a140f6a51bf90ce75a799ed7713e"
  },
  "frontend/src/components/ComboBox.tsx": {
   "bytes": 3413,
@@ -3480,14 +3520,14 @@
   "sha256": "bc1e8e134950aca07317f83240e409c4eb0999542c9a5203cb18d35347552eba"
  },
  "frontend/src/components/PriceChart.tsx": {
-  "bytes": 25298,
-  "lines": 519,
-  "sha256": "64962543f33c79c7916a003c6e9c6b877d30af67151ddbb6f1fa1ee1355400a0"
+  "bytes": 30402,
+  "lines": 615,
+  "sha256": "cc8b6710191c87fe230ef663cde35febaba41450a127530ae475e8c4aaf4b0d2"
  },
  "frontend/src/components/PriceStrip.tsx": {
-  "bytes": 2814,
+  "bytes": 2821,
   "lines": 53,
-  "sha256": "23f54a3bd05ef441c0f6fd0071522d35a2701acdcc913ce4b8d3747a60308db3"
+  "sha256": "af8fea448323b67b8d2309fc6e3902908ba517f8611df693c1fd057626246300"
  },
  "frontend/src/components/ResearchTab.tsx": {
   "bytes": 12110,
@@ -3520,9 +3560,9 @@
   "sha256": "fb6ffbc49845bc29cc2054d71092fa8d782f4326d172c70915cbb45b0f8904b2"
  },
  "frontend/src/components/TickerSearch.tsx": {
-  "bytes": 4908,
-  "lines": 114,
-  "sha256": "62a14b23bf149e4756a380b3c3a0529e76373ccf53ed6f1b56e290983b38d40e"
+  "bytes": 6001,
+  "lines": 136,
+  "sha256": "0abe9ec397055696ab07bffdf58368cc0af450ca71ebe66b8332c1be68e39825"
  },
  "frontend/src/engine/EngineBanner.tsx": {
   "bytes": 1482,
@@ -3585,9 +3625,9 @@
   "sha256": "ab7d3b3035993550f7250350844b42c6e2a2f5bc1ec930db605cd957d49de579"
  },
  "frontend/src/legal/access.ts": {
-  "bytes": 2653,
+  "bytes": 2706,
   "lines": 60,
-  "sha256": "df5200523b17eb30fde2b72ea47d25eac8827f45ff83e36f4f0c42091fa472d4"
+  "sha256": "afb0db177d086a8ef7ae1d7157dcd2765d41f42b91a8185e3da080d44705a14a"
  },
  "frontend/src/legal/docs.ts": {
   "bytes": 2068,
@@ -3625,9 +3665,9 @@
   "sha256": "0e6d34943677e84a2734267e7f9a0de4a0b4ae94d4c5f35b1c71aaf124ebb6e2"
  },
  "frontend/src/legal/docs/07-storage.legal": {
-  "bytes": 2295,
-  "lines": 32,
-  "sha256": "e6ac5d5f7c016418c76d09272925ee82b06bc6377454caaf779f97c5d27b2a1e"
+  "bytes": 2652,
+  "lines": 35,
+  "sha256": "d83ded6a1b34f667e82ed9f8e92d37b74082d424287b9aebeb040088e5d669ba"
  },
  "frontend/src/legal/docs/08-data-sources.legal": {
   "bytes": 2636,
@@ -3669,6 +3709,11 @@
   "lines": 209,
   "sha256": "b1450556614084e5f721dc7030fb28493ce39fe8dfe64c794c871ceb48c342e5"
  },
+ "frontend/src/live/alarms.ts": {
+  "bytes": 4435,
+  "lines": 95,
+  "sha256": "d68a0bc6ef10c3a6c9c7d1a26960d3a1007bd8b026f064a15f9baba5f0748dba"
+ },
  "frontend/src/live/candleFeed.ts": {
   "bytes": 9347,
   "lines": 215,
@@ -3690,14 +3735,19 @@
   "sha256": "195fe4e0341be2caea7c7c5a0f1a936d0a6cb0e1ffe0999322ab914c19f36987"
  },
  "frontend/src/live/prices.ts": {
-  "bytes": 3111,
-  "lines": 79,
-  "sha256": "9c2f35ec6808f5d2be6259a8a5ff7ac602b9c75ff7e8501194d402ba3e0476dd"
+  "bytes": 3529,
+  "lines": 85,
+  "sha256": "aae2fb83b841e782612366ac16e8b2efcb28722bfe31b4bad159cc6e10091c2e"
  },
  "frontend/src/live/tape.ts": {
   "bytes": 5046,
   "lines": 115,
   "sha256": "a9aaca23b33d3730c9769033d9e31d832677610c6854d6c8b1702456fae5f557"
+ },
+ "frontend/src/live/tickers24h.ts": {
+  "bytes": 1854,
+  "lines": 36,
+  "sha256": "91a44336f43ae164aaf5f41968ede0baf16bf6d9536aaf0c0533cfa0de353d06"
  },
  "frontend/src/liveHeatmap.test.ts": {
   "bytes": 8088,
@@ -3744,6 +3794,11 @@
   "lines": 12,
   "sha256": "f5bf56cfbd5a73217838218f5745b9402638267955914c3414016eecf421ef13"
  },
+ "frontend/src/proTools.test.ts": {
+  "bytes": 5920,
+  "lines": 117,
+  "sha256": "8790502f15e021c852e1516b368e5d2ea50eb6859649d17c786b0609bb9698db"
+ },
  "frontend/src/research.test.ts": {
   "bytes": 1565,
   "lines": 29,
@@ -3760,9 +3815,9 @@
   "sha256": "8f817039fdbef2fe023a414ccb59613949583bcc0f11297ce85e3047b1b4edc0"
  },
  "frontend/src/styles.css": {
-  "bytes": 36390,
-  "lines": 575,
-  "sha256": "a4942c5cdd8e7bc573af47d124750701f1bd0161ab7d59726c6db0589827ecef"
+  "bytes": 39037,
+  "lines": 608,
+  "sha256": "44c04731fe1431bf23105a899cfad03775da52f7b873798b0dea0fa527a2e01f"
  },
  "frontend/src/theme.ts": {
   "bytes": 10426,
@@ -3890,9 +3945,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 97385,
-  "lines": 1334,
-  "sha256": "0e05b783ad89189d849c3599cf48b34e5a48071af81839e91911a116bca65d42"
+  "bytes": 103855,
+  "lines": 1415,
+  "sha256": "54408c9674b476102554bdd94b85f2355d7a7488275b4d14189539c21d4f24a5"
  },
  "scripts/verify_against_provider.py": {
   "bytes": 2814,
