@@ -19,7 +19,8 @@ Start here. Every note is reachable from this page.
 | [[Phase 17 - News]] | Merged into main (pull request 26, 2 Dec 2026) |
 | [[Phase 18 - Mastery Lessons]] | Merged into main (pull request 27) |
 | [[Phase 19 - Order Flow Course]] | Merged into main (pull request 28) |
-| [[Phase 20 - Trader Academy]] | Built; awaiting review as a pull request (branch `phase-20-trader-academy`) |
+| [[Phase 20 - Trader Academy]] | Merged into main (pull request 29) |
+| [[Phase 21 - Chart Style and Live Prices]] | Built; awaiting review (branch `phase-21-chart-style`) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |

@@ -5,6 +5,7 @@ import type { DemoRequest } from "../academy/guide";
 import { LearnLink } from "../academy/LearnLink";
 import type { ChartView } from "../academy/parse";
 import { DataCredit } from "../legal/Notices";
+import { CANDLE_STYLES, SCALES, type CandleStyle, type ChartStyle, type PriceScaleKind } from "../chart/style";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
 import { defaultCell, LAYOUT_PRESETS, loadWorkspace, presetById, saveWorkspace,
   type CellSettings, type ChartType, type Workspace } from "../chart/layouts";
@@ -39,6 +40,10 @@ interface Props {
   onDemo?: (key: string, result: DemoResult | "loading") => void;
   /** First market shown (public visitors start on a market they may see, D-091). */
   initialSymbol?: string;
+  /** Markets of the visible charts, for the live prices in the top bar (D-107). */
+  onCharted?: (symbols: string[]) => void;
+  /** A market picked in the top bar: shown in the first chart. `key` changes per pick. */
+  pick?: { symbol: string; key: number } | null;
 }
 
 /** Id prefix of chart `i`: the first chart keeps the plain ids (checks and Academy tours use them). */
@@ -57,7 +62,7 @@ export function defaultCells(meta: Meta, first: string): CellSettings[] {
 }
 
 /** The Chart tab: one to four charts in a resizable layout (Phase 14, D-097). */
-export function ChartTab({ meta, zone, visible, demo = null, tourView = null, execution, onDemo, initialSymbol }: Props) {
+export function ChartTab({ meta, zone, visible, demo = null, tourView = null, execution, onDemo, initialSymbol, onCharted, pick = null }: Props) {
   const defaults = useMemo(() => defaultCells(meta, initialSymbol ?? defaultSymbol(meta)), [meta, initialSymbol]);
   const [ws, setWs] = useState<Workspace>(() => loadWorkspace(defaults));
   const preset = presetById(ws.layout);
@@ -108,6 +113,14 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
       return { ...w, cells };
     });
   }, [meta]);
+
+  const charted = ws.cells.slice(0, preset.cells).map((c) => c.selection.symbol).join();
+  useEffect(() => { onCharted?.(charted.split(",")); }, [charted, onCharted]);
+  useEffect(() => {
+    if (pick) updateCell(ws.maximized ?? 0, { selection: { ...ws.cells[ws.maximized ?? 0]!.selection, symbol: pick.symbol,
+      source: sourceFor(meta, pick.symbol, ws.cells[ws.maximized ?? 0]!.selection.source) } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pick?.key]);
 
   const renderCell = (i: number) => (
     <IdPrefix.Provider key={i} value={cellPrefix(i)}>
@@ -177,7 +190,9 @@ interface PanelProps {
 /** One chart of the layout: its own market, timeframe, chart type, gamma, heatmap and indicators. */
 function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize }: PanelProps) {
   const pid = usePid();
-  const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes, live, ticking, screen } = settings;
+  const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes, live, ticking, screen, style } = settings;
+  const [fitKey, setFitKey] = useState(0);
+  const setStyle = (patch: Partial<ChartStyle>) => onSettings({ style: { ...style, ...patch } });
   const setSelection = (next: DataSelection) => onSettings({ selection: next });
   const [payload, setPayload] = useState<BarsResponse | null>(null);
   const [keepView, setKeepView] = useState(false);
@@ -329,6 +344,36 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
         )}
         {chartType === "candles" && showGamma && full && <LearnLink lesson="gamma" />}
         {chartType === "candles" && heatMode !== "off" && full && <LearnLink lesson="heatmap-buttons" />}
+        {chartType === "candles" && full && (
+          <label title="How candles are drawn. Heikin-Ashi smooths them: their open and close are not real prices (the readout shows the real ones).">
+            Style
+            <select id={pid("candle-style")} value={style.candle} onChange={(e) => setStyle({ candle: e.target.value as CandleStyle })}>
+              {Object.entries(CANDLE_STYLES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </label>
+        )}
+        {chartType === "candles" && full && (
+          <label title="Logarithmic: equal percentage moves look equally tall. Percent: change from the first visible bar.">
+            Scale
+            <select id={pid("price-scale")} value={style.scale} onChange={(e) => setStyle({ scale: e.target.value as PriceScaleKind })}>
+              {Object.entries(SCALES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </label>
+        )}
+        {chartType === "candles" && full && (
+          <label title="The crosshair snaps to the close of each candle">
+            <input id={pid("magnet")} type="checkbox" checked={style.magnet} onChange={(e) => setStyle({ magnet: e.target.checked })} /> Magnet
+          </label>
+        )}
+        {chartType === "candles" && full && (
+          <label title="Grid lines behind the chart">
+            <input id={pid("grid")} type="checkbox" checked={style.grid} onChange={(e) => setStyle({ grid: e.target.checked })} /> Grid
+          </label>
+        )}
+        {chartType === "candles" && (
+          <button type="button" id={pid("fit")} className="btn ghost" title="Show every loaded candle and reset the price scale (also: double-click the price axis)"
+            onClick={() => setFitKey((k) => k + 1)}>Fit</button>
+        )}
         {chartType === "candles" && <IndicatorMenu value={indicators} onChange={(next) => onSettings({ indicators: next })} />}
         {chartType === "candles" && symbolInfo?.binance_symbol && full && (
           <label title="The newest candle moves with every trade on Binance. For looking only: backtests use finished bars.">
@@ -384,6 +429,8 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
         indicators={indicators}
         paneSizes={paneSizes}
         onPaneSizes={(sizes) => onSettings({ paneSizes: { ...paneSizes, ...sizes } })}
+        chartStyle={style}
+        fitKey={fitKey}
       />
       <HeatmapStatus mode={heatMode} state={heat} zone={zone} />
       {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}

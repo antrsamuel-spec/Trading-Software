@@ -110,3 +110,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-104 One course per topic\|D-104]] | Order flow as one course; practice tasks, final tests, lessons to learn first | Owner request | Active |
 | [[D-105 Background loading in short slices\|D-105]] | Background downloads in short slices; no waiting in the browser engine | F-074 | Active |
 | [[D-106 Seven phases\|D-106]] | One Academy path of seven phases with final tests | Owner request | Active |
+| [[D-107 Chart style and live prices\|D-107]] | Candle styles, scales, Fit; live prices in the top bar | Owner request | Active |

@@ -70,6 +70,7 @@ Read them in order the first time; each one is short.
 - [[PE-34 Mastering the tools]]
 - [[PE-35 One course per topic]]
 - [[PE-36 From learner to trader]]
+- [[PE-37 Chart style and live prices]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

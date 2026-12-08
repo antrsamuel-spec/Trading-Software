@@ -38,6 +38,26 @@ The lessons [[moving-averages]], [[momentum]] and [[volatility]] explain what th
 Indicators on the chart are for reading the chart only. A backtest never sees them: strategies use the indicators you pick in the Builder, which the engine calculates bar by bar without looking ahead.
 :::
 
+# Style and scale
+
+Each chart keeps its own look:
+
+| Control | Choices |
+|---|---|
+| **Style** | Candles, hollow candles (rising candles are drawn as outlines), Heikin-Ashi |
+| **Scale** | Price, logarithmic (equal percentage moves look equally tall), percent |
+| **Magnet** | The crosshair snaps to the close |
+| **Grid** | Lines behind the chart on or off |
+| **Fit** | Every loaded candle in view, price scale back to automatic |
+
+Heikin-Ashi candles are averages that make trends easier to see. Their open and close are not real prices. The readout always shows the real ones, and backtests never use these candles.
+
+:::tour chart #candle-style view=candles
+Choose the candle style here. The scale, magnet, grid and Fit are next to it.
+:::
+
+The live prices at the top come from Binance about once a second, with the change over 24 hours. Click one to show that market.
+
 # Quiz
 
 ? You want the 4-hour and the 5-minute chart of the same coin next to each other. What do you do?

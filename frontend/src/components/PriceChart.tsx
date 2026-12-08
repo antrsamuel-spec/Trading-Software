@@ -5,6 +5,7 @@ import {
   CrosshairMode,
   HistogramSeries,
   LineSeries,
+  PriceScaleMode,
   LineStyle,
   type CandlestickData,
   type IChartApi,
@@ -28,6 +29,7 @@ import { SessionShade } from "../chart/sessionShade";
 import { continuing, type CandleFeed } from "../live/candleFeed";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
 import { usePid } from "../ids";
+import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
 import { formatGex } from "./GammaPanel";
 
@@ -55,6 +57,10 @@ interface Props {
   paneSizes?: Record<string, number>;
   /** Called after the user drags a pane divider. */
   onPaneSizes?: (sizes: Record<string, number>) => void;
+  /** Candle style, price scale, crosshair and grid (D-107) */
+  chartStyle?: ChartStyle;
+  /** Changes once per press of "Fit": show all loaded bars, price scale back to automatic. */
+  fitKey?: number;
 }
 
 interface Handles {
@@ -68,6 +74,14 @@ interface Handles {
 
 /** The chart series of one indicator, in the order of its output (lines, then the histogram). */
 interface Drawn { id: string; pane: number; series: ISeriesApi<SeriesType>[]; levels: IPriceLine[] }
+
+function candleStyle(style: ChartStyle) {
+  const hollow = style.candle === "hollow";
+  return { upColor: hollow ? rgba(palette.up, 0) : palette.up, downColor: palette.down, wickUpColor: palette.up, wickDownColor: palette.down,
+    borderVisible: hollow, borderUpColor: palette.up, borderDownColor: palette.down };
+}
+
+const SCALE_MODE = { normal: PriceScaleMode.Normal, log: PriceScaleMode.Logarithmic, percent: PriceScaleMode.Percentage } as const;
 
 function candle(bar: Bar): CandlestickData<UTCTimestamp> {
   const point: CandlestickData<UTCTimestamp> = {
@@ -96,7 +110,7 @@ export function sizesFromHeights(heights: readonly number[], ids: readonly strin
 }
 
 export function PriceChart({ payload, symbol, zone, keepView, levels, annotations = null, annotationKey = null, heatmap = null,
-  live = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes }: Props) {
+  live = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes, chartStyle = DEFAULT_STYLE, fitKey = 0 }: Props) {
   const pid = usePid();
   const lines = useRef<IPriceLine[]>([]);
   const container = useRef<HTMLDivElement>(null);
@@ -104,6 +118,23 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const drawn = useRef<Drawn[]>([]);
   const zoneRef = useRef(zone);
   const barsByTime = useRef(new Map<number, Bar>());
+  const styleRef = useRef(chartStyle);
+  styleRef.current = chartStyle;
+  /** Heikin-Ashi candles drawn so far, by time: the next one starts from the previous one. */
+  const haByTime = useRef(new Map<number, Ohlc>());
+  /** Bars as drawn: real candles, or Heikin-Ashi ones built from them. */
+  const display = (bars: readonly Bar[]): CandlestickData<UTCTimestamp>[] => {
+    if (styleRef.current.candle !== "heikin") return bars.map(candle);
+    const ha = heikinAshi(bars);
+    haByTime.current = new Map(ha.map((x) => [x.time, x]));
+    return ha.map((x, i) => ({ ...candle(bars[i]!), open: x.open, high: x.high, low: x.low, close: x.close }));
+  };
+  const displayOne = (bar: Bar, step: number): CandlestickData<UTCTimestamp> => {
+    if (styleRef.current.candle !== "heikin") return candle(bar);
+    const x = heikinAshi([bar], haByTime.current.get(bar.time - step) ?? null)[0]!;
+    haByTime.current.set(bar.time, x);
+    return { ...candle(bar), open: x.open, high: x.high, low: x.low, close: x.close };
+  };
   const indexByTime = useRef(new Map<number, number>());
   const [hovered, setHovered] = useState<Bar | null>(null);
   const [hoverCell, setHoverCell] = useState<HeatCell | null>(null);
@@ -261,7 +292,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         priceFormat: { type: "price", minMove: symbol.tick_size, precision: pricePrecision(symbol.tick_size) },
       });
     }
-    h.candles.setData(bars.map(candle));
+    h.candles.setData(display(bars));
     h.shade.setBars(bars);
     barsByTime.current = new Map(bars.map((b) => [b.time, b]));
     indexByTime.current = new Map(bars.map((b, i) => [b.time, i]));
@@ -340,7 +371,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         barsByTime.current.set(b.time, b);
         indexByTime.current.set(b.time, kept + i);
         // The bar that just finished is drawn once more with its final values.
-        if (b.time >= candlesTo) h.candles.update(candle(b));
+        if (b.time >= candlesTo) h.candles.update(displayOne(b, live.step));
       });
       candlesTo = newest.time;
       setLiveBar(newest);
@@ -376,15 +407,28 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const h = handles.current;
     if (!h) return;
     h.chart.applyOptions({ ...chartLayout(), crosshair: crosshairColors(), timeScale: { borderColor: palette.border } });
-    h.candles.applyOptions({ upColor: palette.up, downColor: palette.down, wickUpColor: palette.up, wickDownColor: palette.down });
+    h.candles.applyOptions(candleStyle(chartStyle));
+    h.chart.applyOptions({
+      crosshair: { mode: chartStyle.magnet ? CrosshairMode.Magnet : CrosshairMode.Normal },
+      grid: { vertLines: { visible: chartStyle.grid }, horzLines: { visible: chartStyle.grid } },
+    });
+    h.chart.priceScale("right").applyOptions({ mode: SCALE_MODE[chartStyle.scale] });
     const bars = payload?.bars ?? [];
     if (bars.length) {
       const view = h.chart.timeScale().getVisibleLogicalRange();
-      h.candles.setData(bars.map(candle));
+      h.candles.setData(display(bars));
       if (view) h.chart.timeScale().setVisibleLogicalRange(view);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [themeVersion]);
+  }, [themeVersion, chartStyle.candle, chartStyle.scale, chartStyle.magnet, chartStyle.grid]);
+
+  // "Fit": every loaded bar in view, and the price scale back to automatic.
+  useEffect(() => {
+    const h = handles.current;
+    if (!h || !fitKey) return;
+    h.chart.timeScale().fitContent();
+    h.chart.panes().forEach((_, i) => h.chart.priceScale("right", i).applyOptions({ autoScale: true }));
+  }, [fitKey]);
 
   // Heatmap cells follow the bars they belong to; the current-book profile follows each snapshot.
   useEffect(() => {

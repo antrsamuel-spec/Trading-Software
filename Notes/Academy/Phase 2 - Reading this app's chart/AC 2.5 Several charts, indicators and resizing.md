@@ -18,7 +18,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 | Kind | A tool of this app |
 | Time | about 5 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 2.5 · about the Chart tab |
-| Demonstrations | 0 on the chart, 2 guided tour stop(s) |
+| Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -27,7 +27,8 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 1. Why more than one chart
 2. Resizing
 3. Indicators
-4. Check yourself (3 questions)
+4. Style and scale
+5. Check yourself (3 questions)
 
 ## Step 1: Why more than one chart
 
@@ -58,6 +59,27 @@ The lessons [[AC 5.5 Moving averages and crossovers|Moving averages and crossove
 
 > [!warning] Careful
 > Indicators on the chart are for reading the chart only. A backtest never sees them: strategies use the indicators you pick in the Builder, which the engine calculates bar by bar without looking ahead.
+
+## Step 4: Style and scale
+
+Each chart keeps its own look:
+
+| Control | Choices |
+|---|---|
+| **Style** | Candles, hollow candles (rising candles are drawn as outlines), Heikin-Ashi |
+| **Scale** | Price, logarithmic (equal percentage moves look equally tall), percent |
+| **Magnet** | The crosshair snaps to the close |
+| **Grid** | Lines behind the chart on or off |
+| **Fit** | Every loaded candle in view, price scale back to automatic |
+
+Heikin-Ashi candles are averages that make trends easier to see. Their open and close are not real prices. The readout always shows the real ones, and backtests never use these candles.
+
+> [!example] In the app: Chart tab
+> The *Show me* button opens the Chart tab (Chart: Candles) and outlines the part described here.
+>
+> Choose the candle style here. The scale, magnet, grid and Fit are next to it.
+
+The live prices at the top come from Binance about once a second, with the change over 24 hours. Click one to show that market.
 
 ## Check yourself
 

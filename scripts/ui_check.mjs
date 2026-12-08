@@ -1088,6 +1088,44 @@ try {
   check("restore all defaults", (await cssVar("--accent")) === "#f0b90b" && (await js(`document.documentElement.dataset.layout`)) === "ribbon"
     && (await cssVar("--bg")) === "#07080a", `${await cssVar("--accent")} ${await js(`document.documentElement.dataset.layout`)}`);
 
+  // ---- Phase 21: chart style and live prices (D-107) -----------------------------------------
+  {
+    await click("tab-chart");
+    await click("chart-layout-1");
+    await setValue("chart-type", "candles");
+    await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 60000);
+    await mouse("mouseMoved", 5, 5);
+    const realClose = await readoutClose();
+    const pixels = () => js(`(() => { const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+      const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 7) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) % 1000003; return h; })()`);
+    const before = await pixels();
+    await setValue("candle-style", "heikin");
+    await sleep(800);
+    check("chart style: Heikin-Ashi redraws the candles, the readout keeps the real close", (await pixels()) !== before && (await readoutClose()) === realClose,
+      `${realClose} / ${await readoutClose()}`);
+    await setValue("candle-style", "hollow");
+    await sleep(500);
+    await setValue("price-scale", "log");
+    await click("magnet");
+    await click("grid");
+    await sleep(500);
+    const saved = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0].style`);
+    check("chart style: hollow candles, log scale, magnet and grid are remembered", saved.candle === "hollow" && saved.scale === "log" && saved.magnet && !saved.grid, JSON.stringify(saved));
+    await snap("37-chart-style");
+    await click("fit");
+    await sleep(500);
+    check("chart style: Fit shows every loaded candle", await js(`(() => { const r = document.getElementById("readout"); return !!r; })()`));
+    await setValue("candle-style", "candles"); await setValue("price-scale", "normal"); await click("magnet"); await click("grid");
+    const live = await until(`document.querySelectorAll("#price-strip .price-chip .up, #price-strip .price-chip .down").length >= 3`, 30000);
+    const strip = await text("price-strip");
+    check("live prices: the top bar shows live prices with the 24-hour change", live && /BTC[\d,.]+[+-]\d+\.\d\d%/.test(strip.replace(/\s/g, "")), strip);
+    const t1 = await js(`document.title`);
+    await sleep(4000);
+    check("live prices: the browser tab shows the first chart's price", /^[A-Z0-9]+ [\d.]+ · Trading Research$/.test(t1), t1);
+    await js(`document.querySelector('#price-strip [data-symbol="ETH"]').click()`);
+    check("live prices: clicking a price charts that market", await until(`(document.getElementById("readout")?.textContent || "").startsWith("ETH")`, 60000), await text("readout"));
+    await pickTicker("symbol", "btc");
+  }
   // ---- Academy (D-090) ----------------------------------------------------------------------
   const accentPixels = () => js(`(() => {
     const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];

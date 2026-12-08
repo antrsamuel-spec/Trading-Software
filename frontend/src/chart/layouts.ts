@@ -1,4 +1,5 @@
 // Multi-chart layouts for the Chart tab (Phase 14, D-097): presets, split sizes, saved workspace.
+import { cleanStyle, DEFAULT_STYLE, type ChartStyle } from "./style";
 import type { DataSelection } from "../api";
 import type { HeatmapMode } from "../components/HeatmapPanel";
 import { BAR_MODES } from "../live/tape";
@@ -39,6 +40,8 @@ export interface CellSettings {
   ticking: boolean;
   /** Live screen: bars, ladder, trade list (D-099) */
   screen: ScreenSettings;
+  /** Candle style, price scale, crosshair and grid (D-107) */
+  style: ChartStyle;
 }
 
 export interface ScreenSettings {
@@ -146,12 +149,13 @@ export function cleanCell(raw: unknown, fallback: CellSettings): CellSettings {
     live: cleanLive(r.live),
     ticking: r.ticking !== false,
     screen: cleanScreen(r.screen),
+    style: cleanStyle(r.style),
   };
 }
 
 export function defaultCell(selection: DataSelection): CellSettings {
   return { selection, chartType: "candles", gamma: false, heatmap: "off", indicators: DEFAULT_INDICATORS.map((i) => ({ ...i })), paneSizes: {},
-    live: { ...DEFAULT_LIVE }, ticking: true, screen: { ...DEFAULT_SCREEN } };
+    live: { ...DEFAULT_LIVE }, ticking: true, screen: { ...DEFAULT_SCREEN }, style: { ...DEFAULT_STYLE } };
 }
 
 /** A saved workspace, or the default one (a single chart). */
