@@ -18,7 +18,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 | Kind | A tool of this app |
 | Time | about 5 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 2.5 · about the Chart tab |
-| Demonstrations | 0 on the chart, 3 guided tour stop(s) |
+| Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -28,7 +28,8 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 2. Resizing
 3. Indicators
 4. Style and scale
-5. Check yourself (3 questions)
+5. Drawings, alarms and setups
+6. Check yourself (3 questions)
 
 ## Step 1: Why more than one chart
 
@@ -79,7 +80,28 @@ Heikin-Ashi candles are averages that make trends easier to see. Their open and 
 >
 > Choose the candle style here. The scale, magnet, grid and Fit are next to it.
 
-The live prices at the top come from Binance about once a second, with the change over 24 hours. Click one to show that market.
+The live prices at the top come from Binance about once a second, with the change over 24 hours. Click one to show that market. The market search shows each coin's price and 24-hour change as well.
+
+## Step 5: Drawings, alarms and setups
+
+| Tool | How |
+|---|---|
+| **Line** | One click at a price: a horizontal line, for example at an old high |
+| **Trend** | Click the start, then the end |
+| **Box** | Click one corner, then the opposite one: marks a zone |
+| **Alarm** | Click a price. When the live price reaches it, a sound plays and a notice appears. The bell at the top lists your alarms |
+| **Erase** | Click a drawing or an alarm to remove it |
+
+Drawings belong to the market, not to one chart: a line drawn on 5m is at the same price and moment on 1h. Alarms work only while the page is open.
+
+**Setup** applies a saved timeframe, style and indicators in one click. "Clean", "Scalping" and "Swing" are starting points for looking at a chart, not advice. Save your own with "Save this chart as a setup".
+
+Press **?** for the keyboard shortcuts: 1 to 9 for the timeframe, / to search a market, H, T, B, A and E for the tools, F to fit.
+
+> [!example] In the app: Chart tab
+> The *Show me* button opens the Chart tab (Chart: Candles) and outlines the part described here.
+>
+> The drawing tools. Pick one, then click on the chart.
 
 ## Check yourself
 

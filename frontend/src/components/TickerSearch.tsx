@@ -6,6 +6,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { SymbolInfo } from "../api";
+import { pricePrecision } from "../format";
+import { loadTickers, type Ticker24h } from "../live/tickers24h";
 import { categories, coinName, exactTicker, suggest } from "../tickers";
 
 interface Props {
@@ -26,6 +28,15 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
   const cats = useMemo(() => categories(symbols), [symbols]);
   const selected = symbols.find((s) => s.symbol === value);
 
+  const [tickers, setTickers] = useState<Map<string, Ticker24h>>(new Map());
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    const load = () => { loadTickers().then((t) => { if (live && t.size) setTickers(t); }); };
+    load();
+    const timer = window.setInterval(load, 30_000);
+    return () => { live = false; window.clearInterval(timer); };
+  }, [open]);
   useEffect(() => setActive(0), [query]);
   useEffect(() => {
     const away = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) close(); };
@@ -57,6 +68,17 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
       onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); pick(s); }}>
       <b>{s.symbol}</b>
       <span className="tk-name">{coinName(s)}</span>
+      {(() => {
+        const t = s.binance_symbol ? tickers.get(s.binance_symbol) : undefined;
+        if (!t) return <span className="tk-quote" />;
+        const d = pricePrecision(s.tick_size);
+        return (
+          <span className="tk-quote" title="Last price and change over 24 hours (Binance)">
+            <span className="price">{t.price.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}</span>
+            <span className={t.change >= 0 ? "up" : "down"}>{t.change >= 0 ? "+" : ""}{(t.change * 100).toFixed(2)}%</span>
+          </span>
+        );
+      })()}
       <span className="tk-tags">
         {s.has_options_data && <i title="Options data (gamma levels, DVOL)">options</i>}
         {s.tags.filter((t) => t !== "Alpha").slice(0, 2).map((t) => <i key={t}>{t}</i>)}

@@ -5,6 +5,8 @@ import type { DemoRequest } from "../academy/guide";
 import { LearnLink } from "../academy/LearnLink";
 import type { ChartView } from "../academy/parse";
 import { DataCredit } from "../legal/Notices";
+import { clearDrawings, drawingsFor, subscribeDrawings, TOOLS, type Tool } from "../chart/drawings";
+import { allSetups, saveSetups, loadSetups, type Setup } from "../chart/setups";
 import { CANDLE_STYLES, SCALES, type CandleStyle, type ChartStyle, type PriceScaleKind } from "../chart/style";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
 import { defaultCell, LAYOUT_PRESETS, loadWorkspace, presetById, saveWorkspace,
@@ -67,6 +69,19 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
   const [ws, setWs] = useState<Workspace>(() => loadWorkspace(defaults));
   const preset = presetById(ws.layout);
   const multi = preset.cells > 1;
+  /** The chart that keyboard shortcuts act on: the last one clicked (D-108). */
+  const [active, setActive] = useState(0);
+  const [help, setHelp] = useState(false);
+  const activeCell = ws.maximized !== null && ws.maximized < preset.cells ? ws.maximized : Math.min(active, preset.cells - 1);
+  useEffect(() => {
+    if (!visible) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "?" && !typing(e)) { e.preventDefault(); setHelp((h) => !h); }
+      else if (e.key === "Escape") setHelp(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [visible]);
 
   useEffect(() => saveWorkspace(ws), [ws]);
 
@@ -124,7 +139,7 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
 
   const renderCell = (i: number) => (
     <IdPrefix.Provider key={i} value={cellPrefix(i)}>
-      <ChartPanel meta={meta} zone={zone} visible={visible} index={i} settings={ws.cells[i]!}
+      <ChartPanel active={i === activeCell} onActivate={() => setActive(i)} meta={meta} zone={zone} visible={visible} index={i} settings={ws.cells[i]!}
         onSettings={(patch) => updateCell(i, patch)}
         demo={i === 0 ? demo : null} execution={execution} onDemo={i === 0 ? onDemo : undefined}
         multi={multi} maximized={ws.maximized === i}
@@ -156,8 +171,11 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
             onClick={() => setWs((w) => ({ ...w, sizes: {} }))}>Equal sizes</button>
         )}
         <span className="muted layout-hint">Drag the lines between charts or panes to resize them.</span>
+        <button type="button" id="shortcuts-help" className="btn ghost" aria-expanded={help} title="Keyboard shortcuts (?)"
+          onClick={() => setHelp(!help)}>Shortcuts</button>
         <LearnLink lesson="chart-layouts" />
       </div>
+      {help && <ShortcutHelp intervals={meta.intervals} onClose={() => setHelp(false)} />}
       <div className="chart-grid" id="chart-grid" data-layout={ws.layout}>
         {ws.maximized !== null && ws.maximized < preset.cells
           ? renderCell(ws.maximized)
@@ -185,11 +203,15 @@ interface PanelProps {
   multi: boolean;
   maximized: boolean;
   onMaximize: () => void;
+  /** Keyboard shortcuts act on this chart (D-108) */
+  active: boolean;
+  onActivate: () => void;
 }
 
 /** One chart of the layout: its own market, timeframe, chart type, gamma, heatmap and indicators. */
-function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize }: PanelProps) {
+function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize, active, onActivate }: PanelProps) {
   const pid = usePid();
+  const [tool, setTool] = useState<Tool>("none");
   const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes, live, ticking, screen, style } = settings;
   const [fitKey, setFitKey] = useState(0);
   const setStyle = (patch: Partial<ChartStyle>) => onSettings({ style: { ...style, ...patch } });
@@ -311,8 +333,70 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
   const [more, setMore] = useState(false);
   const full = !multi || maximized || more;
 
+  // Keyboard shortcuts for the active chart (D-108). Ignored while typing in a field.
+  const intervals = meta.intervals.filter((i) => chartType !== "footprint" || i !== "1d");
+  const keyState = useRef({ selection, intervals, chartType });
+  keyState.current = { selection, intervals, chartType };
+  useEffect(() => {
+    if (!active || !visible) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+      const { selection: sel, intervals: ivs, chartType: type } = keyState.current;
+      const k = e.key.toLowerCase();
+      const n = Number(e.key);
+      if (Number.isInteger(n) && n >= 1 && n <= ivs.length && type !== "liveheat" && type !== "livescreen") {
+        const interval = ivs[n - 1]!;
+        onSettings({ selection: { ...sel, interval, days: normalizeDays(meta, interval, sel.days) } });
+      } else if (e.key === "/") {
+        e.preventDefault();
+        (document.getElementById(pid("symbol")) as HTMLInputElement | null)?.focus();
+      } else if (type === "candles" && k === "f") setFitKey((x) => x + 1);
+      else if (type === "candles" && e.key === "Escape") setTool("none");
+      else if (type === "candles") {
+        const t = TOOLS.find((x) => x.key.toLowerCase() === k && x.id !== "none");
+        if (t) setTool((cur) => (cur === t.id ? "none" : t.id));
+        else return;
+      } else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, visible]);
+
+  const [drawCount, setDrawCount] = useState(() => drawingsFor(selection.symbol).length);
+  useEffect(() => {
+    const count = () => setDrawCount(drawingsFor(selection.symbol).length);
+    count();
+    return subscribeDrawings(count);
+  }, [selection.symbol]);
+
+  const [setups, setSetups] = useState<Setup[]>(allSetups);
+  const applySetup = (id: string) => {
+    if (id === "__save") {
+      const name = window.prompt("Name for this setup (timeframe, style and indicators of this chart):", "My setup")?.trim();
+      if (!name) return;
+      const own = [...loadSetups().filter((x) => x.name !== name),
+        { id: `u${Date.now().toString(36)}`, name, interval: selection.interval, style, indicators }];
+      saveSetups(own);
+      setSetups(allSetups());
+      return;
+    }
+    if (id.startsWith("__del:")) {
+      saveSetups(loadSetups().filter((x) => x.id !== id.slice(6)));
+      setSetups(allSetups());
+      return;
+    }
+    const st = setups.find((x) => x.id === id);
+    if (!st) return;
+    const interval = st.interval && intervals.includes(st.interval) ? st.interval : selection.interval;
+    onSettings({ style: { ...st.style }, indicators: st.indicators.map((i) => ({ ...i, params: { ...i.params } })), paneSizes: {},
+      selection: { ...selection, interval, days: normalizeDays(meta, interval, selection.days) } });
+  };
+
   return (
-    <div className={`chart-cell${multi ? " framed" : ""}`} id={pid("chart-cell")} data-cell={index}>
+    <div className={`chart-cell${multi ? " framed" : ""}${multi && active ? " active" : ""}`} id={pid("chart-cell")} data-cell={index}
+      onPointerDownCapture={onActivate}>
       <div className="toolbar">
         {full && <label title="Footprint candles need every individual trade; the live heatmap shows Binance's order book as it changes (crypto)">
           Chart
@@ -374,7 +458,32 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
           <button type="button" id={pid("fit")} className="btn ghost" title="Show every loaded candle and reset the price scale (also: double-click the price axis)"
             onClick={() => setFitKey((k) => k + 1)}>Fit</button>
         )}
+        {chartType === "candles" && full && (
+          <label title="Timeframe, style and indicators saved under a name. The built-in ones are starting points, not advice.">
+            Setup
+            <select id={pid("setup")} value="" onChange={(e) => applySetup(e.target.value)}>
+              <option value="" disabled>Choose…</option>
+              {setups.map((x) => <option key={x.id} value={x.id}>{x.name}{x.interval ? ` · ${x.interval}` : ""}</option>)}
+              <option value="__save">Save this chart as a setup…</option>
+              {setups.filter((x) => !x.builtIn).map((x) => <option key={`d${x.id}`} value={`__del:${x.id}`}>Delete "{x.name}"</option>)}
+            </select>
+          </label>
+        )}
         {chartType === "candles" && <IndicatorMenu value={indicators} onChange={(next) => onSettings({ indicators: next })} />}
+        {chartType === "candles" && (
+          <div className="draw-tools" id={pid("draw-tools")} role="toolbar" aria-label="Drawing tools">
+            {TOOLS.map((t) => (!full && t.id !== "none" && t.id !== "hline" && t.id !== "trend") ? null : (
+              <button key={t.id} type="button" id={pid(`tool-${t.id}`)} className={`btn ghost${tool === t.id ? " active" : ""}`}
+                aria-pressed={tool === t.id} title={`${t.title} (${t.key})`} onClick={() => setTool(tool === t.id ? "none" : t.id)}>{t.label}</button>
+            ))}
+            {drawCount > 0 && full && (
+              <button type="button" id={pid("draw-clear")} className="btn ghost" title={`Remove every drawing on ${selection.symbol}`}
+                onClick={() => { if (window.confirm(`Remove all ${drawCount} drawings on ${selection.symbol}?`)) clearDrawings(selection.symbol); }}>
+                Clear drawings
+              </button>
+            )}
+          </div>
+        )}
         {chartType === "candles" && symbolInfo?.binance_symbol && full && (
           <label title="The newest candle moves with every trade on Binance. For looking only: backtests use finished bars.">
             <input id={pid("live-candles")} type="checkbox" checked={ticking} onChange={(e) => onSettings({ ticking: e.target.checked })} />
@@ -431,7 +540,12 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
         onPaneSizes={(sizes) => onSettings({ paneSizes: { ...paneSizes, ...sizes } })}
         chartStyle={style}
         fitKey={fitKey}
+        tool={tool}
+        onToolDone={() => setTool("none")}
       />
+      {chartType === "candles" && tool !== "none" && (
+        <div className="draw-hint muted" id={pid("draw-hint")}>{TOOLS.find((t) => t.id === tool)?.title}. Esc to stop.</div>
+      )}
       <HeatmapStatus mode={heatMode} state={heat} zone={zone} />
       {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
       <div className="footer">
@@ -457,6 +571,29 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
         </span>
       </div>
       </>)}
+    </div>
+  );
+}
+
+/** True while the user types in a field: shortcuts must not take the keys. */
+function typing(e: KeyboardEvent): boolean {
+  const t = e.target as HTMLElement | null;
+  return !!t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+}
+
+function ShortcutHelp({ intervals, onClose }: { intervals: string[]; onClose: () => void }) {
+  const rows: [string, string][] = [
+    [`1 – ${Math.min(9, intervals.length)}`, `Timeframe (${intervals.slice(0, 9).join(", ")})`],
+    ["/", "Search a market"],
+    ...TOOLS.map((t): [string, string] => [t.key, t.id === "none" ? "Stop drawing" : t.title]),
+    ["F", "Fit: show every loaded candle"],
+    ["?", "Show or hide this list"],
+  ];
+  return (
+    <div className="shortcut-help" id="shortcut-help" role="dialog" aria-label="Keyboard shortcuts">
+      <div className="alarm-head"><b>Keyboard shortcuts</b><button type="button" className="btn ghost" onClick={onClose}>×</button></div>
+      <p className="muted small">They act on the chart you clicked last. Not while typing in a field.</p>
+      <table><tbody>{rows.map(([k, v]) => <tr key={k}><td><kbd>{k}</kbd></td><td>{v}</td></tr>)}</tbody></table>
     </div>
   );
 }

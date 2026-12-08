@@ -1126,6 +1126,87 @@ try {
     check("live prices: clicking a price charts that market", await until(`(document.getElementById("readout")?.textContent || "").startsWith("ETH")`, 60000), await text("readout"));
     await pickTicker("symbol", "btc");
   }
+  // ---- Phase 22: search prices, drawings, alarms, shortcuts, setups (D-108) ------------------
+  {
+    await click("tab-chart");
+    await click("chart-layout-1");
+    await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 60000);
+    await js(`document.getElementById("symbol").focus()`);
+    await setValue("symbol", "eth");
+    const quoted = await until(`!!document.querySelector('#symbol-list li[data-ticker="ETH"] .tk-quote .price')`, 20000);
+    check("market search: each coin shows its live price and 24-hour change", quoted,
+      await js(`document.querySelector('#symbol-list li[data-ticker="ETH"]')?.textContent || ""`));
+    await snap("38-search-prices");
+    await js(`document.getElementById("symbol").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+    await until(`!document.getElementById("symbol-list")`, 3000);
+    const key = (k) => js(`window.dispatchEvent(new KeyboardEvent("keydown", { key: ${JSON.stringify(k)}, bubbles: true }))`);
+    let box = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()`);
+    const at = async (fx, fy) => {
+      const x = box.x + box.w * fx, y = box.y + box.h * fy;
+      await mouse("mouseMoved", x, y); await sleep(120);
+      await mouse("mousePressed", x, y, { button: "left", clickCount: 1 }); await mouse("mouseReleased", x, y, { button: "left", clickCount: 1 });
+      await sleep(250);
+    };
+    const drawings = () => js(`(JSON.parse(localStorage.getItem("chart.drawings.v1") || "{}").BTC || []).length`);
+    const n0 = await drawings();
+    const hash = () => js(`(() => { const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+      const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 5) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) % 1000003; return h; })()`);
+    await key("h");
+    check("drawing: H picks the horizontal line tool", await js(`document.getElementById("tool-hline").getAttribute("aria-pressed") === "true"`));
+    const p0 = await hash();
+    await at(0.45, 0.3);
+    check("drawing: one click places a horizontal line, saved for the market, tool back to cursor",
+      (await drawings()) === n0 + 1 && (await hash()) !== p0 && (await js(`document.getElementById("tool-none").getAttribute("aria-pressed") === "true"`)), `${n0} -> ${await drawings()}`);
+    await key("t"); await at(0.3, 0.6); await at(0.6, 0.4);
+    await key("b"); await at(0.65, 0.5); await at(0.75, 0.65);
+    check("drawing: trend line and box take two clicks each", (await drawings()) === n0 + 3, `${await drawings()}`);
+    await mouse("mouseMoved", box.x + 5, box.y + 5);
+    await snap("39-drawings");
+    // The toolbar gained "Clear drawings" and may wrap: measure the chart again, then erase the box (a large target).
+    box = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()`);
+    await key("e"); await at(0.70, 0.575);
+    check("drawing: the eraser removes the drawing it is clicked on", (await drawings()) === n0 + 2, `${await drawings()}`);
+    await key("Escape");
+    const tfBefore = await js(`[...document.querySelectorAll("#timeframes button")].find((b) => b.getAttribute("aria-pressed") === "true")?.textContent`);
+    await key("4");
+    const tfAfter = await until(`[...document.querySelectorAll("#timeframes button")][3]?.getAttribute("aria-pressed") === "true"`, 5000);
+    check("shortcuts: number keys switch the timeframe", tfAfter, `${tfBefore} -> 4th button`);
+    await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC " + [...document.querySelectorAll("#timeframes button")][3].textContent)`, 60000);
+    await sleep(800);
+    await key("Escape");
+    check("drawing: the other drawings stay on the new timeframe", (await drawings()) === n0 + 2);
+    // Alarm low in the price pane (the volume pane below takes no drawings).
+    await js(`localStorage.removeItem("alarms.v1")`);
+    await key("a"); await at(0.5, 0.72);
+    const alarms = await js(`JSON.parse(localStorage.getItem("alarms.v1") || "{}").alarms || []`);
+    check("alarms: one click sets an alarm, counted on the bell",
+      alarms.length === 1 && alarms[0].symbol === "BTC" && ((await text("alarm-count")) === "1" || alarms[0].fired !== null), JSON.stringify(alarms));
+    await click("alarm-bell");
+    check("alarms: the list shows it", /(falls|rises) to/.test(await text("alarm-panel")), await text("alarm-panel"));
+    await snap("40-alarms");
+    await js(`document.querySelector("#alarm-panel li button[title='Remove']").click()`);
+    check("alarms: removing it empties the list", !(await js(`!!document.getElementById("alarm-count")`)));
+    await click("alarm-bell");
+    await key("?");
+    check("shortcuts: ? shows the list of shortcuts", await until(`!!document.getElementById("shortcut-help")`, 3000));
+    await key("Escape");
+    check("shortcuts: Esc closes it", await until(`!document.getElementById("shortcut-help")`, 3000));
+    const savedWs = await js(`localStorage.getItem("chart.workspace.v1")`);
+    await setValue("setup", "swing");
+    await sleep(800);
+    const cell = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0]`);
+    check("setups: Swing sets 4h, log scale, EMA 20 and 50, volume and RSI",
+      cell.selection.interval === "4h" && cell.style.scale === "log" && cell.indicators.map((i) => i.kind).join() === "ema,ema,volume,rsi", JSON.stringify([cell.selection.interval, cell.style, cell.indicators.map((i) => i.kind)]));
+    await js(`window.prompt = () => "Check setup"`);
+    await setValue("setup", "__save");
+    await sleep(300);
+    check("setups: the chart can be saved as a named setup", (await js(`JSON.parse(localStorage.getItem("chart.setups.v1") || "[]").map((s) => s.name).join()`)) === "Check setup");
+    // Back to how the charts were, for the checks that follow.
+    await js(`localStorage.removeItem("chart.setups.v1"); localStorage.removeItem("chart.drawings.v1"); localStorage.setItem("chart.workspace.v1", ${JSON.stringify(savedWs)})`);
+    await js(`location.reload()`);
+    await sleep(2000);
+    await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 180000);
+  }
   // ---- Academy (D-090) ----------------------------------------------------------------------
   const accentPixels = () => js(`(() => {
     const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
