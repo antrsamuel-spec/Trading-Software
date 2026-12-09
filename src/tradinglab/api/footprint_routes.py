@@ -79,6 +79,13 @@ def build_footprint_router() -> APIRouter:
             raise InvalidRequest(f"A bar would need {widest} price rows; use a larger row size "
                                  f"(at most {MAX_ROWS_PER_BAR} rows per bar).")
         as_of = result.covered_until if len(result.trades) else None
+        # Where the browser's live trade stream takes over (D-109): every trade before covered_until is in the
+        # bars; the id of the last one, when it came from the live feed, numbers trades the way the stream does.
+        last_live_id = None
+        if len(result.trades) and approx is not None and result.trades["ts"].iloc[-1] >= approx:
+            last_live_id = int(result.trades["trade_id"].iloc[-1])
+        live_join = {"covered_until_ms": int(pd.Timestamp(result.covered_until).value // 1_000_000),
+                     "last_trade_id": last_live_id} if mode == "live" else None
         return {
             "symbol": symbol,
             "interval": interval,
@@ -98,6 +105,7 @@ def build_footprint_router() -> APIRouter:
                 "the chart fills in on each refresh. Cumulative delta counts only the hours loaded so far."]
                 if result.missing_hours else []),
             "history": history,
+            "live_join": live_join,
             "notes": [
                 "Ask = bought by aggressive buyers; Bid = sold by aggressive sellers; Delta = Ask - Bid.",
                 "Cumulative delta restarts at each trading day (UTC midnight for crypto).",
