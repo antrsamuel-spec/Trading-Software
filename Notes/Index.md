@@ -63,6 +63,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-02 S21 | [[2026-12-02 S21 Mastery lessons]] | [[PE-S21 Session 21 story]] |
 | 2026-12-03 S22 | [[2026-12-03 S22 Order flow course]] | [[PE-S22 Session 22 story]] |
 | 2026-12-03 S23 | [[2026-12-03 S23 Trader academy]] | [[PE-S23 Session 23 story]] |
+| 2026-12-09 S26 | [[2026-12-09 S26 Black screen fix]] | [[PE-40 No more black screen]] |
 
 ## The app runs in the browser
 
