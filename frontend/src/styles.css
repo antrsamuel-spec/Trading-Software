@@ -611,3 +611,5 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .fp-stream { font-size: 12px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
 .fp-stream.on { color: var(--up); background: var(--up-soft); }
 .fp-stream.off { color: var(--muted); border: 1px solid var(--border); }
+.banner.guard .btn { margin-left: 8px; }
+.banner.guard .btn { margin-left: 8px; }

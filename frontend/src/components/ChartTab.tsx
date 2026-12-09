@@ -26,6 +26,7 @@ import { LayoutIcon } from "./LayoutIcon";
 import { SplitView } from "./SplitView";
 import { useThemeVersion } from "../theme";
 import { PriceChart } from "./PriceChart";
+import { Guard } from "./Guard";
 
 const FRESHNESS_POLL_MS = 30_000;
 const BARS_POLL_MS = 60_000;
@@ -508,16 +509,16 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
         )}
       </div>
       {chartType === "footprint" && (
-        <FootprintPanel meta={meta} symbol={selection.symbol} interval={selection.interval} zone={zone} visible={visible}
-          demo={demo} onDemo={onDemo} />
+        <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}:${chartType}`}><FootprintPanel meta={meta} symbol={selection.symbol} interval={selection.interval} zone={zone} visible={visible}
+          demo={demo} onDemo={onDemo} /></Guard>
       )}
       {chartType === "liveheat" && (
-        <LiveHeatmapPanel symbol={meta.symbols.find((s) => s.symbol === selection.symbol)} zone={zone} visible={visible}
-          settings={live} onSettings={(next) => onSettings({ live: next })} />
+        <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}:${chartType}`}><LiveHeatmapPanel symbol={meta.symbols.find((s) => s.symbol === selection.symbol)} zone={zone} visible={visible}
+          settings={live} onSettings={(next) => onSettings({ live: next })} /></Guard>
       )}
       {chartType === "livescreen" && (
-        <LiveScreenPanel symbol={symbolInfo} zone={zone} visible={visible} settings={screen}
-          onSettings={(next) => onSettings({ screen: next })} />
+        <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}:${chartType}`}><LiveScreenPanel symbol={symbolInfo} zone={zone} visible={visible} settings={screen}
+          onSettings={(next) => onSettings({ screen: next })} /></Guard>
       )}
       {chartType === "candles" && (<>
       {(error || stale) && (
@@ -525,6 +526,7 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
           {stale ? freshness?.message : error}
         </div>
       )}
+      <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}:${chartType}`}>
       <PriceChart
         payload={shown}
         symbol={meta.symbols.find((s) => s.symbol === selection.symbol)}
@@ -543,6 +545,7 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
         tool={tool}
         onToolDone={() => setTool("none")}
       />
+      </Guard>
       {chartType === "candles" && tool !== "none" && (
         <div className="draw-hint muted" id={pid("draw-hint")}>{TOOLS.find((t) => t.id === tool)?.title}. Esc to stop.</div>
       )}

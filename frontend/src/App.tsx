@@ -21,6 +21,7 @@ import { NextEvent } from "./components/CalendarTab";
 import { AlarmCenter } from "./components/AlarmCenter";
 import { PriceStrip } from "./components/PriceStrip";
 import { ChartTab } from "./components/ChartTab";
+import { Guard } from "./components/Guard";
 import { loadNewsSettings, NewsAlerts, NewsTab, saveNewsSettings, type NewsSettings } from "./components/NewsTab";
 import { OptimizeTab } from "./components/OptimizeTab";
 import { PortfolioTab } from "./components/PortfolioTab";
@@ -207,16 +208,19 @@ export function App() {
       {meta && strategies && (
         <>
           <section className="tab-panel" hidden={tab !== "chart"}>
+        <Guard label="The Chart tab">
             <ChartTab meta={meta} zone={zone} visible={tab === "chart"} demo={demo} tourView={tourView}
-              execution={strategies.execution_defaults} onDemo={onDemo} onCharted={setCharted} pick={pick} />
-          </section>
+              execution={strategies.execution_defaults} onDemo={onDemo} onCharted={setCharted} pick={pick} /></Guard>
+      </section>
           <section className="tab-panel scroll" hidden={tab !== "research"}>
+        <Guard label="The Research tab">
             <ResearchTab meta={meta} zone={zone} onUseInBuilder={(definition) => {
               setBuilderSeed((previous) => ({ definition, version: (previous?.version ?? 0) + 1 }));
               setTab("builder");
-            }} />
-          </section>
+            }} /></Guard>
+      </section>
           <section className="tab-panel scroll" hidden={tab !== "builder"}>
+        <Guard label="The Builder tab">
             <BuilderTab meta={meta} strategies={strategies} onSaved={reloadStrategies} seed={builderSeed}
               onBacktest={(setup) => {
                 setBacktestSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
@@ -225,9 +229,10 @@ export function App() {
               onOptimize={(setup) => {
                 setSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
                 setTab("optimize");
-              }} />
-          </section>
+              }} /></Guard>
+      </section>
           <section className="tab-panel scroll" hidden={tab !== "backtest"}>
+        <Guard label="The Backtest tab">
             <BacktestTab meta={meta} strategies={strategies} zone={zone}
               onOptimize={(setup) => {
                 setSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
@@ -237,29 +242,35 @@ export function App() {
               onPortfolio={(setup) => {
                 setLegSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
                 setTab("portfolio");
-              }} />
-          </section>
+              }} /></Guard>
+      </section>
           <section className="tab-panel scroll" hidden={tab !== "optimize"}>
-            <OptimizeTab meta={meta} strategies={strategies} zone={zone} seed={seed} onRobustness={testRobustness} />
-          </section>
+        <Guard label="The Optimize tab">
+            <OptimizeTab meta={meta} strategies={strategies} zone={zone} seed={seed} onRobustness={testRobustness} /></Guard>
+      </section>
           <section className="tab-panel scroll" hidden={tab !== "portfolio"}>
-            <PortfolioTab meta={meta} strategies={strategies} zone={zone} legSeed={legSeed} />
-          </section>
+        <Guard label="The Portfolio tab">
+            <PortfolioTab meta={meta} strategies={strategies} zone={zone} legSeed={legSeed} /></Guard>
+      </section>
           <section className="tab-panel scroll" hidden={tab !== "robustness"}>
-            <RobustnessTab meta={meta} strategies={strategies} zone={zone} seed={robustSeed} />
-          </section>
+        <Guard label="The Robustness tab">
+            <RobustnessTab meta={meta} strategies={strategies} zone={zone} seed={robustSeed} /></Guard>
+      </section>
         </>
       )}
 
       <section className="tab-panel scroll" hidden={tab !== "news"}>
+        <Guard label="The News tab">
         {consented ? <NewsTab zone={zone} active={tab === "news"} settings={news} onSettings={changeNews} />
-          : tab === "news" && <div className="panel"><p className="muted">News and calendar load after you confirm the notice.</p></div>}
+          : tab === "news" && <div className="panel"><p className="muted">News and calendar load after you confirm the notice.</p></div>}</Guard>
       </section>
       <section className="tab-panel scroll" id="legal-panel" hidden={tab !== "legal"}>
-        <LegalTab doc={legalDoc} onDoc={setLegalDoc} />
+        <Guard label="The Legal page">
+        <LegalTab doc={legalDoc} onDoc={setLegalDoc} /></Guard>
       </section>
       <section className="tab-panel scroll" id="academy-panel" hidden={tab !== "academy"}>
-        <AcademyTab route={academy} visible={tab === "academy"} onRoute={(r) => { setGuide(null); setAcademy(r); }} />
+        <Guard label="The Academy">
+        <AcademyTab route={academy} visible={tab === "academy"} onRoute={(r) => { setGuide(null); setAcademy(r); }} /></Guard>
       </section>
       {guide && guideLesson && (
         <GuideCard lesson={guideLesson} stops={guideStops} index={guide.index} activeTab={tab}

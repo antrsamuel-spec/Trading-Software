@@ -1144,6 +1144,33 @@ try {
     check("live prices: clicking a price charts that market", await until(`(document.getElementById("readout")?.textContent || "").startsWith("ETH")`, 60000), await text("readout"));
     await pickTicker("symbol", "btc");
   }
+  // ---- Black screen when adding indicators with live candles on (F-076) -------------------------
+  {
+    await click("tab-chart");
+    await click("chart-layout-1");
+    await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 60000);
+    if (!(await js(`!!document.getElementById("live-candles")?.checked`))) await click("live-candles");
+    await sleep(3000);
+    const blank = () => js(`(document.getElementById("root")?.innerText || "").trim().length < 20`);
+    await click("indicators-button");
+    const before = await js(`document.querySelectorAll("#indicators-menu [data-indicator]").length`);
+    const kinds = await js(`[...document.querySelectorAll("#indicators-menu [data-add]")].map(b => b.dataset.add)`);
+    const broke = [];
+    for (const kind of kinds) {
+      if (!(await js(`!!document.getElementById("indicators-menu")`))) await click("indicators-button");
+      await js(`document.querySelector('#indicators-menu [data-add="${kind}"]')?.click()`);
+      await sleep(1200);
+      if (await blank()) { broke.push(kind); break; }
+    }
+    check("indicators: adding each one with live candles on keeps the page (no black screen)", broke.length === 0 && kinds.length > 5,
+      `${kinds.join(",")} ${broke.length ? "| broke at " + broke[0] + ": " + problems.slice(-1)[0]?.slice(0, 200) : ""}`);
+    check("no part of the page fell back to its error message", !(await js(`!!document.querySelector("[data-guard]")`)));
+    // Remove what was added, back to the indicators that were there before.
+    if (!(await js(`!!document.getElementById("indicators-menu")`))) await click("indicators-button");
+    await js(`[...document.querySelectorAll("#indicators-menu [data-indicator] .ind-remove")].slice(${before}).forEach((b) => b.click())`);
+    await click("indicators-button");
+    await sleep(500);
+  }
   // ---- Phase 22: search prices, drawings, alarms, shortcuts, setups (D-108) ------------------
   {
     await click("tab-chart");

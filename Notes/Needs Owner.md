@@ -18,6 +18,7 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [ ] **Review and merge `phase-21-chart-style`** ([[Phase 21 - Chart Style and Live Prices]]).
 - [ ] **Review and merge `phase-22-pro-tools`** after Phase 21 ([[Phase 22 - Pro Chart Tools]]). Try an alarm with sound on.
 - [ ] **Review and merge `phase-23-live-footprint`** after Phase 22 ([[Phase 23 - Live Footprint]]). Watch a live footprint for a minute.
+- [ ] **Merge `fix-black-screen`** first: it fixes the black screen on main.
 - [ ] **By mid-January 2027:** ask for the calendar's official dates to be checked again (the app warns after 45 days).
 
 - [ ] **Review and merge `browser-engine`** ([[Phase 12 - Browser Engine]]). After that the website runs entirely in visitors' browsers: you no longer need `python run.py` or Tailscale Funnel for it.

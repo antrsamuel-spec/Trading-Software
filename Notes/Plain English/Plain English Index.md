@@ -74,6 +74,7 @@ Read them in order the first time; each one is short.
 - [[PE-37 Chart style and live prices]]
 - [[PE-38 Drawing tools and alarms]]
 - [[PE-39 Live footprint]]
+- [[PE-40 No more black screen]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

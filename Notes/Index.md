@@ -67,6 +67,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-03 S23 | [[2026-12-03 S23 Trader academy]] | [[PE-S23 Session 23 story]] |
 | 2026-12-08 S24 | [[2026-12-08 S24 Pro chart tools]] | [[PE-38 Drawing tools and alarms]] |
 | 2026-12-08 S25 | [[2026-12-08 S25 Live footprint]] | [[PE-39 Live footprint]] |
+| 2026-12-09 S26 | [[2026-12-09 S26 Black screen fix]] | [[PE-40 No more black screen]] |
 
 ## The app runs in the browser
 
