@@ -119,4 +119,24 @@ describe("quant track formulas and exercises (D-110)", () => {
     expect(DRILLS["delta-hedge"]!.make(fixed(0)).answer).toBe(0.2);           // 2 × 0.10
     expect(DRILLS["funding-annual"]!.make(fixed(0)).answer).toBe(round2(0.005 * 3 * 365));
   });
+
+  it("Quant 5 has ten deeper lessons with hand problems, exercises, a final test and correct drills (D-114)", () => {
+    const q5 = LESSONS.filter((l) => l.track === "q5");
+    expect(q5).toHaveLength(10);
+    expect(q5.flatMap((l) => l.steps.flatMap((s) => s.blocks.filter((b) => b.kind === "exercise"))).length).toBeGreaterThanOrEqual(28);
+    for (const l of q5) {
+      expect(l.quiz.length, l.id).toBeGreaterThanOrEqual(5);
+      expect(l.minutes, `${l.id}: study time`).toBeGreaterThanOrEqual(45);
+      expect(l.steps.some((s) => s.title === "Work it by hand"), `${l.id}: hand problems`).toBe(true);
+    }
+    const exam = EXAMS.get("q5")!;
+    expect(exam.questions.length + exam.drills.length).toBeGreaterThanOrEqual(25);
+    for (const d of exam.drills) expect(DRILLS[d], d).toBeDefined();
+    const fixed = (v: number) => () => v;
+    expect(DRILLS.diversification!.make(fixed(0)).answer).toBe(14.1);        // 20 % × √(1/2), ρ = 0
+    expect(DRILLS["inverse-vol"]!.make(fixed(0)).answer).toBe(50);           // 10 % and 10 %
+    expect(DRILLS["kelly-growth"]!.make(fixed(0)).answer).toBe(1.25);        // 0.05 / 0.2²
+    expect(DRILLS["hedge-size"]!.make(fixed(0)).answer).toBe(5000);          // 10,000 × 0.5
+    expect(DRILLS["sharpe-annual"]!.make(fixed(0)).answer).toBe(round2(0.01 / 0.5 * Math.sqrt(365)));
+  });
 });

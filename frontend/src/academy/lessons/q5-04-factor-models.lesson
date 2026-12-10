@@ -1,0 +1,202 @@
+---
+id: q-factor-models
+track: q5
+order: 4
+title: Factor models and hedging
+minutes: 55
+scope: general
+tools: portfolio, research
+needs: q-regression, q-risk-parity
+summary: The CAPM and beta, multi-factor models, building a covariance matrix from a few factors, statistical factors from principal components, splitting risk into factor and specific parts, and hedging out market exposure.
+---
+
+# A few forces drive many prices
+
+Fifty coins have 1,225 pairwise correlations, but they are not 1,225 independent facts. Most of the co-movement comes from a few common forces: the overall crypto market (essentially bitcoin), risk appetite, sector themes. A **factor model** writes each return as exposure to a few factors plus a part specific to the asset:
+
+$$ r_i = \alpha_i + \beta_{i1}f_1 + \dots + \beta_{ik}f_k + \varepsilon_i $$
+
+with the specific parts \( \varepsilon_i \) assumed uncorrelated with the factors and with each other.
+
+# The CAPM
+
+The **capital asset pricing model** (Sharpe, 1964) is the one-factor case, derived from the separation theorem of lesson [[q-mean-variance]]: if everyone holds the tangency portfolio, it must be the market portfolio, and each asset's expected excess return is proportional to its beta to the market:
+
+$$ E[r_i] - r_f = \beta_i\,\big(E[r_m] - r_f\big) \qquad \beta_i = \frac{\operatorname{Cov}(r_i, r_m)}{\operatorname{Var}(r_m)} $$
+
+Only market risk is rewarded; specific risk can be diversified away and earns nothing. Empirically the CAPM fits poorly (low-beta assets have historically done better than it predicts), but its language is universal: **beta** is exposure to the market, **alpha** (lesson [[q-regression]]) is return not explained by factor exposures.
+
+# The factor covariance matrix
+
+If returns follow a factor model with exposure matrix \( B \) (\( n \times k \)), factor covariance \( \Sigma_f \) (\( k \times k \)) and specific variances on a diagonal \( D \), then
+
+$$ \Sigma = B\,\Sigma_f\,B^\top + D $$
+
+For 50 assets and 3 factors this needs \( 50 \times 3 + 6 + 50 = 206 \) numbers instead of 1,275. Fewer parameters, less estimation error (lesson [[q-estimation-error]]), and the matrix is always invertible because \( D \) is positive.
+
+Portfolio risk splits cleanly into a **factor** part and a **specific** part:
+
+$$ \sigma_p^2 = \underbrace{(B^\top w)^\top\Sigma_f\,(B^\top w)}_{\text{factor}} + \underbrace{w^\top D\,w}_{\text{specific}} $$
+
+\( B^\top w \) is the portfolio's exposure to each factor. A "diversified" altcoin basket with a combined beta of 1.3 to bitcoin is, to a first approximation, 1.3 bitcoins plus noise.
+
+:::exercise factor-cov A factor covariance matrix
+Write `factor_cov(B, Sf, d)`: \( B\Sigma_f B^\top + \operatorname{diag}(d) \). Then write `risk_split(w, B, Sf, d)`: return `(factor_share, specific_share)` of the portfolio variance.
+~~~starter
+import numpy as np
+
+def factor_cov(B, Sf, d):
+    raise NotImplementedError("Replace this line with your code")
+
+def risk_split(w, B, Sf, d):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def factor_cov(B, Sf, d):
+    B, Sf = np.asarray(B, float), np.asarray(Sf, float)
+    return B @ Sf @ B.T + np.diag(np.asarray(d, float))
+
+def risk_split(w, B, Sf, d):
+    w, B, Sf, d = (np.asarray(a, float) for a in (w, B, Sf, d))
+    x = B.T @ w
+    fac = x @ Sf @ x
+    spec = (w ** 2 * d).sum()
+    return float(fac / (fac + spec)), float(spec / (fac + spec))
+~~~check
+import numpy as np
+B = np.array([[1.0], [1.5], [0.8]])
+Sf = np.array([[0.36]])
+d = np.array([0.04, 0.09, 0.16])
+C = factor_cov(B, Sf, d)
+assert abs(C[0, 1] - 1.0 * 1.5 * 0.36) < 1e-12, "off-diagonals come only from the factor: beta_i beta_j var(f)"
+assert abs(C[2, 2] - (0.64 * 0.36 + 0.16)) < 1e-12, "the diagonal adds the specific variance"
+w = np.array([1 / 3] * 3)
+f, s = risk_split(w, B, Sf, d)
+assert abs(f + s - 1) < 1e-12, "the shares add up to 1"
+assert abs(f - (1.1 ** 2 * 0.36) / (1.1 ** 2 * 0.36 + (0.04 + 0.09 + 0.16) / 9)) < 1e-12, "the basket has beta 1.1; its factor variance is 1.1^2 x 0.36"
+assert f > 0.9, "an equal-weight coin basket is mostly market risk"
+~~~
+:::
+
+# Statistical factors: principal components
+
+When you do not know the factors, extract them from the data. The eigenvectors of the correlation matrix (lesson [[q-matrices]]) are the **principal components**: uncorrelated portfolios ordered by how much variance they explain. In crypto, the first component (roughly "everything moves together") typically explains 50–70 % of the variance of a basket of large coins; in stocks, 30–40 %.
+
+The share of variance explained by the first component is a useful **concentration** gauge: when it jumps, diversification has collapsed (lesson [[q-correlation-regimes]]).
+
+:::exercise first-pc The first principal component
+Write `first_pc_share(returns)`: the share of total variance explained by the largest eigenvalue of the **correlation** matrix of the columns of `returns` (`np.corrcoef(returns, rowvar=False)`, `np.linalg.eigvalsh`). The eigenvalues of a correlation matrix add up to the number of assets.
+~~~starter
+import numpy as np
+
+def first_pc_share(returns):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def first_pc_share(returns):
+    c = np.corrcoef(np.asarray(returns, float), rowvar=False)
+    ev = np.linalg.eigvalsh(c)
+    return float(ev[-1] / ev.sum())
+~~~check
+import numpy as np
+rng = np.random.default_rng(321)
+T, n = 2000, 10
+market = rng.standard_normal(T)
+together = market[:, None] * 1.0 + rng.standard_normal((T, n)) * 0.7
+apart = rng.standard_normal((T, n))
+s1, s2 = first_pc_share(together), first_pc_share(apart)
+assert s1 > 0.6, f"coins driven by one market factor: the first component explains most of the variance (got {s1:.2f})"
+assert s2 < 0.2, f"independent series: about 1 / n each (got {s2:.2f})"
+~~~
+:::
+
+# Hedging factor exposure
+
+A strategy that buys "strong" altcoins will mostly carry market beta. To isolate its alpha, **hedge** the beta: short \( \beta_p \) units of the factor for each unit of the portfolio. The hedged return is
+
+$$ r_{\text{hedged}} = r_p - \beta_p\,r_m $$
+
+Its variance falls from \( \beta_p^2\sigma_m^2 + \sigma_\varepsilon^2 \) to roughly \( \sigma_\varepsilon^2 \), and what remains is the part you claim to forecast. If the hedged returns have no edge left, the strategy was a leveraged bet on the market.
+
+Hedge ratios are estimates too: betas drift (lesson [[q-kalman]] showed a filter for that), and they rise in sell-offs.
+
+:::exercise beta-hedge Hedging market beta
+Write `hedge(r_p, r_m)`: estimate \( \beta_p \) by least squares with a constant, and return `(beta, hedged_returns)` with \( r_p - \beta_p r_m \).
+~~~starter
+import numpy as np
+
+def hedge(r_p, r_m):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def hedge(r_p, r_m):
+    r_p, r_m = np.asarray(r_p, float), np.asarray(r_m, float)
+    beta = np.cov(r_p, r_m)[0, 1] / r_m.var(ddof=1)
+    return float(beta), r_p - beta * r_m
+~~~check
+import numpy as np
+rng = np.random.default_rng(322)
+m = rng.normal(0.0, 0.04, 1500)
+alpha = 0.0008
+p = alpha + 1.3 * m + rng.normal(0, 0.01, 1500)
+b, h = hedge(p, m)
+assert abs(b - 1.3) < 0.03, f"the beta should be close to 1.3, got {b:.3f}"
+assert h.std() < 0.25 * p.std(), "hedging removes most of the variance"
+assert abs(np.corrcoef(h, m)[0, 1]) < 1e-9, "the hedged returns are uncorrelated with the market in this sample"
+se_h = h.std(ddof=1) / np.sqrt(1500)
+assert abs(h.mean() - alpha) < 3 * se_h, "the hedged average estimates the true alpha of 0.08 % a day"
+assert se_h < 0.25 * p.std(ddof=1) / np.sqrt(1500), "and its standard error is far smaller once the market noise is removed"
+~~~
+:::
+
+:::drill hedge-size
+:::
+
+# Work it by hand
+
+1. A coin has beta 1.4 to bitcoin. Bitcoin's volatility is 60 %, the coin's specific volatility 50 %. What is the coin's total volatility?
+2. What share of that coin's variance is market risk?
+3. You hold a basket with beta 1.2 worth 50,000. How much bitcoin do you short to be market-neutral?
+4. The CAPM says the market's expected excess return is 6 % and a coin has beta 1.5. What expected excess return does the CAPM give it? What would its alpha be if it actually earns 12 %?
+
+:::deeper Solutions
+1. \( \sqrt{1.4^2 \times 0.36 + 0.25} = \sqrt{0.7056 + 0.25} = \sqrt{0.9556} = 97.8\% \).
+2. \( 0.7056/0.9556 = 73.8\% \).
+3. \( 1.2 \times 50{,}000 = 60{,}000 \) of bitcoin short.
+4. \( 1.5 \times 6\% = 9\% \). Alpha \( = 12\% - 9\% = 3\% \).
+:::
+
+# Quiz
+
+? What does the CAPM say is rewarded with extra expected return?
+- Total volatility
+* Exposure to the market (beta)
+- Specific risk
+> Specific risk can be diversified away, so it earns nothing in the CAPM.
+
+? Why does a factor model reduce estimation error in the covariance matrix?
+* It needs far fewer parameters than the full sample matrix
+- It ignores correlations
+- It uses more data
+> 206 instead of 1,275 numbers for 50 assets and 3 factors.
+
+? The first principal component of a coin basket jumps from 55 % to 80 % of variance. What does that mean?
+- The coins became less correlated
+* Diversification within the basket has largely disappeared
+- One coin became more volatile
+> Everything is moving together.
+
+? A strategy's hedged returns show no edge. What was the strategy?
+- A good alpha strategy
+* Mostly a leveraged bet on the market
+- Market-neutral already
+> The return came from beta, not alpha.
+
+? A basket has beta 0.8 and is worth 100,000. What hedge makes it market-neutral?
+- Short 100,000 of the market
+* Short 80,000 of the market
+- Long 80,000 of the market
+> Short β × value.

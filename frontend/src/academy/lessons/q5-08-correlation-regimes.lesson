@@ -1,0 +1,186 @@
+---
+id: q-correlation-regimes
+track: q5
+order: 8
+title: When correlations change
+minutes: 50
+scope: general
+tools: portfolio, robustness
+needs: q-factor-models, q-ewma
+summary: Correlations that rise in sell-offs, tracking them with exponentially weighted covariance, the statistical trap that makes correlations look higher in volatile periods even when they are not, tail dependence, and stress-testing a portfolio.
+---
+
+# Diversification that disappears
+
+A portfolio's risk depends on correlations (lesson [[q-mean-variance]]), and correlations are not constant. In calm markets, coins and strategies drift partly independently. In a crash, forced selling and liquidations hit everything at once, and correlations jump towards 1. Diversification is weakest exactly when it is needed.
+
+Three tools help: tracking correlations as they change, understanding which apparent changes are real, and stress-testing for the moments when they all go to 1.
+
+# Exponentially weighted covariance
+
+The EWMA variance of lesson [[q-ewma]] extends directly to covariances. For a vector of returns \( r_t \):
+
+$$ \Sigma_t = \lambda\,\Sigma_{t-1} + (1 - \lambda)\,r_{t-1}r_{t-1}^\top $$
+
+The correlation at each time follows from \( \Sigma_t \): \( \rho_t = \Sigma_{t,12}/\sqrt{\Sigma_{t,11}\Sigma_{t,22}} \). With \( \lambda = 0.94 \) it reacts within a few weeks. Multivariate GARCH models (such as DCC) refine this, but EWMA is the common workhorse.
+
+:::exercise ewma-corr An exponentially weighted correlation
+Write `ewma_corr(x, y, lam, start_cov)`: track the 2×2 covariance with the recursion above (the estimate for day `t` uses returns up to `t - 1`), starting from the 2×2 matrix `start_cov`, and return the array of correlations, one per day.
+~~~starter
+import numpy as np
+
+def ewma_corr(x, y, lam, start_cov):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def ewma_corr(x, y, lam, start_cov):
+    S = np.array(start_cov, float)
+    out = np.empty(len(x))
+    for t in range(len(x)):
+        out[t] = S[0, 1] / np.sqrt(S[0, 0] * S[1, 1])
+        r = np.array([x[t], y[t]])
+        S = lam * S + (1 - lam) * np.outer(r, r)
+    return out
+~~~check
+import numpy as np
+rng = np.random.default_rng(361)
+n = 600
+z1, z2 = rng.standard_normal(n), rng.standard_normal(n)
+rho = np.where(np.arange(n) < 300, 0.2, 0.9)
+x = z1 * 0.02
+y = (rho * z1 + np.sqrt(1 - rho ** 2) * z2) * 0.02
+c = ewma_corr(x, y, 0.94, [[4e-4, 0.0], [0.0, 4e-4]])
+assert len(c) == n and c[0] == 0, "one value per day; day 0 uses the starting matrix"
+assert abs(c[200:300].mean() - 0.2) < 0.12, "in the first half the correlation is near 0.2"
+assert abs(c[-100:].mean() - 0.9) < 0.06, "after the change it moves to about 0.9"
+~~~
+:::
+
+# The conditioning trap
+
+You split history into calm and volatile days and find that correlations are much higher on volatile days. Is that proof that correlations rise in crises? Not by itself.
+
+Boyer, Gibson and Loretan (1997) showed that **selecting** observations by the size of returns biases the correlation, even when the true correlation never changes. With a constant correlation \( \rho \), choosing the days when asset 1 moves a lot inflates the conditional correlation towards 1; choosing quiet days pushes it towards 0. The same selection effect appears in lesson [[q-multiple-testing]] in another form.
+
+So a correlation that "rises in sell-offs" may be partly real and partly an artefact of how the days were chosen. Real tests compare the observed conditional correlation with what a constant-correlation model would produce under the same selection, or use models such as DCC that estimate time variation directly.
+
+:::exercise conditioning Correlation conditional on big moves
+Write `conditional_corr(x, y, q)`: the correlation of `x` and `y` computed only on the days where `abs(x)` is above its `q` quantile. The check uses data with a **constant** true correlation of 0.5.
+~~~starter
+import numpy as np
+
+def conditional_corr(x, y, q):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def conditional_corr(x, y, q):
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    keep = np.abs(x) > np.quantile(np.abs(x), q)
+    return float(np.corrcoef(x[keep], y[keep])[0, 1])
+~~~check
+import numpy as np
+rng = np.random.default_rng(362)
+n = 200_000
+z1, z2 = rng.standard_normal(n), rng.standard_normal(n)
+x, y = z1, 0.5 * z1 + np.sqrt(0.75) * z2
+whole = np.corrcoef(x, y)[0, 1]
+big = conditional_corr(x, y, 0.9)
+assert abs(whole - 0.5) < 0.01, "the true correlation is constant at 0.5"
+assert big > 0.75, f"yet on the 10 % biggest days of x it looks much higher ({big:.2f}): a selection effect, not a regime change"
+small = np.corrcoef(x[np.abs(x) < np.quantile(np.abs(x), 0.5)], y[np.abs(x) < np.quantile(np.abs(x), 0.5)])[0, 1]
+assert small < 0.3, "and on quiet days much lower"
+~~~
+:::
+
+# Tail dependence
+
+Even with a correct correlation, the **shape** of the joint distribution matters. Two series can have the same correlation and very different chances of crashing **together**. The **tail dependence** asks: given that one asset has its worst 1 % day, how likely is the other to have its worst 1 % day too?
+
+For jointly normal returns this probability falls towards zero as the threshold gets more extreme. Real crypto returns show strong joint crashes, which normal models with the same correlation miss. A Student t model with the same correlation has positive tail dependence: joint extremes stay likely however far into the tail you look.
+
+:::exercise tail-dep Joint crashes
+Write `joint_tail(x, y, q)`: among the days when `x` is at or below its `q` quantile, the share of days when `y` is also at or below its own `q` quantile.
+~~~starter
+import numpy as np
+
+def joint_tail(x, y, q):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def joint_tail(x, y, q):
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    bx, by = x <= np.quantile(x, q), y <= np.quantile(y, q)
+    return float((bx & by).sum() / bx.sum())
+~~~check
+import numpy as np
+rng = np.random.default_rng(363)
+n, rho, nu = 400_000, 0.5, 3
+z1, z2 = rng.standard_normal(n), rng.standard_normal(n)
+a, b = z1, rho * z1 + np.sqrt(1 - rho ** 2) * z2
+w = np.sqrt(nu / rng.chisquare(nu, n))
+ta, tb = a * w, b * w
+normal_tail = joint_tail(a, b, 0.001)
+t_tail = joint_tail(ta, tb, 0.001)
+assert normal_tail < 0.15, f"normal returns with correlation 0.5 rarely crash together at the 0.1 % level ({normal_tail:.2f})"
+assert t_tail > 2 * normal_tail, f"fat-tailed returns with the same correlation crash together far more often ({t_tail:.2f})"
+~~~
+:::
+
+# Stress testing
+
+Because correlations and tails are unstable, risk managers also ask scenario questions that statistics cannot answer:
+
+- **Historical scenarios**: what would today's portfolio have lost on the worst days of the past (March 2020, May 2021, the FTX collapse in November 2022)?
+- **Hypothetical scenarios**: bitcoin −40 %, all correlations 1, funding rates flip, one exchange halts withdrawals.
+- **Reverse stress test**: which scenario would cause a loss you cannot survive, and how plausible is it?
+
+The Robustness tab's tests (resampling, cost shocks, parameter changes) are stress tests of a strategy; this lesson adds the portfolio view: assume diversification fails and check that the result is survivable.
+
+# Work it by hand
+
+1. Two strategies with 20 % volatility each. At correlation 0.2, what is the volatility of a 50/50 mix? At correlation 0.9?
+2. An EWMA covariance has \( \lambda = 0.9 \). Yesterday the covariance estimate was 0.0002 and the returns were +3 % and +2 %. What is today's estimate?
+3. You find correlation 0.8 on the 5 % most volatile days and 0.4 overall. What must you check before concluding that correlations rise in stress?
+4. A portfolio is 50 % bitcoin and 50 % in three altcoins with beta 1.5. Bitcoin falls 30 % in a day and the altcoins follow their beta. What is the portfolio loss?
+
+:::deeper Solutions
+1. \( \sqrt{0.25 \times 0.04 \times 2 + 2 \times 0.25 \times 0.2 \times 0.04} = \sqrt{0.024} = 15.5\% \). At 0.9: \( \sqrt{0.02 + 0.018} = \sqrt{0.038} = 19.5\% \): almost no diversification left.
+2. \( 0.9 \times 0.0002 + 0.1 \times 0.03 \times 0.02 = 0.00018 + 0.00006 = 0.00024 \).
+3. Whether a constant correlation of 0.4 would also look like 0.8 when only the most volatile days are selected (the conditioning bias).
+4. \( 0.5 \times 30\% + 0.5 \times 45\% = 37.5\% \).
+:::
+
+# Quiz
+
+? Why is diversification weakest in a crash?
+* Forced selling and liquidations push correlations towards 1
+- Because volatility falls
+- Because returns become normal
+> Everything is sold at once.
+
+? Correlation on high-volatility days is higher than overall. Does that prove correlations change?
+- Yes
+* Not alone: selecting days by size inflates correlation even when it is constant
+- No, correlations never change
+> The conditioning bias.
+
+? What does tail dependence measure?
+- The average correlation
+* How likely joint extreme moves are, given an extreme move in one asset
+- The volatility of the tails
+> Normal distributions have none; fat-tailed ones can have a lot.
+
+? What does an EWMA covariance with λ = 0.94 do after a sudden change in correlation?
+* It adapts within a few weeks
+- It never changes
+- It changes instantly
+> Its memory is about 17 days.
+
+? What is a reverse stress test?
+- Running a stress test backwards in time
+* Finding which scenario would cause an unsurvivable loss and judging its plausibility
+- Testing only profitable scenarios
+> Start from the outcome you cannot accept.

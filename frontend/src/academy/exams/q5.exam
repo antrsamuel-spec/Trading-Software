@@ -1,0 +1,111 @@
+---
+track: q5
+drills: diversification, inverse-vol, var-normal, kelly-growth, hedge-size, sharpe-annual, portfolio-vol, std-error
+---
+? Two assets with 20 % and 10 % volatility and correlation 0.2, half in each. What is the portfolio volatility?
+- 15 %
+* About 12 %
+- 10 %
+> √(0.01 + 0.0025 + 0.002) = √0.0145.
+
+? With very many equally weighted assets, each with volatility σ and pairwise correlation ρ, what volatility remains?
+* √ρ × σ
+- 0
+- σ / n
+> Only the common (systematic) part remains.
+
+? What inputs does the minimum-variance portfolio need?
+- Expected returns only
+* The covariance matrix only
+- Both expected returns and covariances
+> That is why it is more robust than the tangency portfolio.
+
+? What does the separation theorem say about investors with different risk appetites?
+- They hold different risky portfolios
+* They hold the same risky portfolio and differ only in cash or leverage
+- They should not hold risky assets
+> The tangency portfolio is the same for all.
+
+? Why do optimised mean–variance weights often disappoint out of sample?
+* Errors in estimated expected returns are large, and the optimiser bets heavily on them
+- Covariances cannot be estimated
+- Optimisers ignore volatility
+> The error maximiser.
+
+? Sampling returns daily instead of monthly over the same 5 years makes which estimate more precise?
+- The expected return
+* Volatility and correlations
+- Neither
+> The mean depends only on the start and end of the history.
+
+? A holding has 60 % of the capital. What is its share of the risk?
+- Always 60 %
+* It depends on its volatility and correlations; it can be far more or less
+- Always 100 %
+> Risk contributions are wᵢ(Σw)ᵢ / σₚ².
+
+? What does an equal-risk-contribution portfolio need as inputs?
+- Expected returns
+* Volatilities and correlations only
+- Market weights
+> No expected returns.
+
+? A coin has beta 1.4 to bitcoin. How much bitcoin do you short against 100,000 of the coin to be market-neutral?
+- 100,000
+* 140,000
+- 71,400
+> β × value.
+
+? A one-day 99 % VaR is 6 %. What does it tell you about the worst day in 100?
+- It loses exactly 6 %
+* It loses more than 6 %, by an amount VaR does not say
+- It loses less than 6 %
+> Expected shortfall describes the size beyond VaR.
+
+? A 99 % VaR model has 12 exceptions in 500 days. What do you conclude?
+* It probably understates risk
+- It is too conservative
+- It is exactly right
+> About 5 were expected; the Kupiec test rejects.
+
+? Why does a backtest's maximum drawdown understate future drawdowns?
+- Backtests ignore costs
+* It is one draw from a wide distribution, often selected for looking good, and longer periods contain deeper drawdowns
+- It does not
+> Plan for drawdowns beyond the worst seen.
+
+? What is the continuous Kelly leverage of a strategy with 10 % excess return and 25 % volatility?
+- 0.4
+* 1.6
+- 2.5
+> 0.1 / 0.0625.
+
+? What share of the maximum growth rate does half Kelly keep?
+- 50 %
+* 75 %
+- 90 %
+> 2c − c².
+
+? Correlations look much higher on the most volatile days. What must you check?
+* Whether selecting days by size alone would produce the same rise with a constant correlation
+- Nothing, it proves correlations rise in crises
+- Whether volatility is measured in percent
+> The conditioning bias.
+
+? Two strategies have the same Sharpe ratio, one with negative skew. Which has the higher probabilistic Sharpe ratio?
+- The negatively skewed one
+* The other one
+- They are equal
+> Negative skew widens the uncertainty of the estimate.
+
+? Turnover is 40 times a year and costs are 0.1 % per unit traded. What is the cost drag?
+- 0.1 %
+* 4 % a year
+- 40 % a year
+> 40 × 0.1 %.
+
+? Which benchmark should any optimised portfolio beat, walk-forward and after costs?
+- The best single strategy in hindsight
+* Equal weights or equal risk
+- Cash
+> Simple portfolios have no estimation error.

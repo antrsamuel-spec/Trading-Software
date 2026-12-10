@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/q4-10-futures-perps.lesson
 
 > **In plain words:** The no-arbitrage price of a future, the basis and its annualised yield, cash-and-carry trades, how perpetual futures are anchored to spot by funding payments, and the risks of carry trades.
 
-Up: [[Academy Index]] · Previous: [[AC Q4.9 Monte Carlo pricing and variance reduction|Monte Carlo pricing and variance reduction]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q4.9 Monte Carlo pricing and variance reduction|Monte Carlo pricing and variance reduction]] · Next: [[AC Q5.1 Mean–variance portfolios|Mean–variance portfolios]]
 
 | | |
 |---|---|
@@ -181,4 +181,4 @@ The returns of carry trades look like those of short options (lesson [[AC Q4.7 D
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q4.9 Monte Carlo pricing and variance reduction|Monte Carlo pricing and variance reduction]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q4.9 Monte Carlo pricing and variance reduction|Monte Carlo pricing and variance reduction]] · Next: [[AC Q5.1 Mean–variance portfolios|Mean–variance portfolios]]

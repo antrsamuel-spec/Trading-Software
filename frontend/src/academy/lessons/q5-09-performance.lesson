@@ -1,0 +1,216 @@
+---
+id: q-performance
+track: q5
+order: 9
+title: Measuring performance honestly
+minutes: 50
+scope: general
+tools: backtest, portfolio
+needs: q-factor-models, q-multiple-testing
+summary: Sharpe, Sortino and information ratios and what each hides, annualising correctly when returns are autocorrelated, the probabilistic Sharpe ratio that accounts for track length, skew and fat tails, and attributing returns to factors.
+---
+
+# One number is never enough
+
+Every performance number compresses a whole history into one figure, and each one hides something. Knowing what each hides is the point of this lesson.
+
+# Sharpe, Sortino, information ratio
+
+- **Sharpe ratio**: mean excess return divided by volatility. Treats upside and downside alike.
+- **Sortino ratio**: mean excess return divided by **downside deviation**, \( \sqrt{E[\min(r - \tau, 0)^2]} \) for a target \( \tau \) (often 0). It does not penalise upside volatility, which suits skewed strategies, and can be flattered by strategies that rarely lose but lose big.
+- **Information ratio**: mean **active** return (strategy minus benchmark) divided by **tracking error** (volatility of the active return). It measures skill relative to a benchmark, for example alpha against bitcoin (lesson [[q-factor-models]]).
+- **Calmar ratio**: annual return divided by maximum drawdown. Intuitive, but the maximum drawdown is a single noisy draw (lesson [[q-drawdowns]]).
+
+:::exercise ratios Sharpe, Sortino and information ratio
+Write `sharpe(r, periods)`, `sortino(r, periods)` and `info_ratio(r, bench, periods)`: all annualised with \( \sqrt{\text{periods}} \), using population standard deviations (`np.std`), target 0 for Sortino (downside deviation \( \sqrt{\operatorname{mean}(\min(r,0)^2)} \)).
+~~~starter
+import numpy as np
+
+def sharpe(r, periods):
+    raise NotImplementedError("Replace this line with your code")
+
+def sortino(r, periods):
+    raise NotImplementedError("Replace this line with your code")
+
+def info_ratio(r, bench, periods):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def sharpe(r, periods):
+    r = np.asarray(r, float)
+    return float(r.mean() / r.std() * np.sqrt(periods))
+
+def sortino(r, periods):
+    r = np.asarray(r, float)
+    dd = np.sqrt((np.minimum(r, 0) ** 2).mean())
+    return float(r.mean() / dd * np.sqrt(periods))
+
+def info_ratio(r, bench, periods):
+    a = np.asarray(r, float) - np.asarray(bench, float)
+    return float(a.mean() / a.std() * np.sqrt(periods))
+~~~check
+import numpy as np
+r = np.array([0.02, -0.01, 0.03, -0.02, 0.01])
+assert abs(sharpe(r, 1) - r.mean() / r.std()) < 1e-12, "unannualised Sharpe is mean / std"
+assert abs(sortino(r, 1) - r.mean() / np.sqrt((0.0001 + 0.0004) / 5)) < 1e-12, "downside deviation uses only the losses, divided by all n"
+assert abs(sharpe(r, 365) - sharpe(r, 1) * np.sqrt(365)) < 1e-12, "annualise with the square root of periods per year"
+assert abs(info_ratio(r, r * 0, 1) - sharpe(r, 1)) < 1e-12, "against a zero benchmark, the information ratio is the Sharpe ratio"
+skewed = np.array([0.05, -0.01, -0.01, -0.01, -0.01, 0.0])
+assert sortino(skewed, 1) > sharpe(skewed, 1), "rare big gains and small losses: Sortino looks better than Sharpe"
+~~~
+:::
+
+# Annualising with autocorrelation
+
+The \( \sqrt{\text{periods}} \) rule assumes independent returns. Lo (2002) showed that with autocorrelation \( \rho_k \) at lag \( k \), the annual Sharpe ratio from \( q \) periods is
+
+$$ SR_{\text{annual}} = SR_{\text{period}} \cdot \frac{q}{\sqrt{q + 2\sum_{k=1}^{q-1}(q-k)\rho_k}} $$
+
+Positive autocorrelation, common in strategies holding illiquid positions or smoothing their marks, makes the naive annualised Sharpe ratio **too high**, sometimes by 50 % or more. It is the same correction as Newey–West (lesson [[q-regression-traps]]) and the variance ratio (lesson [[q-stationarity]]).
+
+:::exercise lo-sharpe Annualising with autocorrelation
+Write `lo_annual_sharpe(sr_period, rhos, q)`: Lo's formula above, where `rhos[k - 1]` is the autocorrelation at lag `k` (missing lags count as 0). Then write `autocorr(r, k)`: the lag-`k` autocorrelation of `r` (as in lesson Q3.1).
+~~~starter
+import numpy as np
+
+def lo_annual_sharpe(sr_period, rhos, q):
+    raise NotImplementedError("Replace this line with your code")
+
+def autocorr(r, k):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def lo_annual_sharpe(sr_period, rhos, q):
+    s = sum((q - k) * (rhos[k - 1] if k - 1 < len(rhos) else 0.0) for k in range(1, q))
+    return sr_period * q / np.sqrt(q + 2 * s)
+
+def autocorr(r, k):
+    d = np.asarray(r, float) - np.mean(r)
+    return float(d[k:] @ d[:-k] / (d @ d))
+~~~check
+import numpy as np
+assert abs(lo_annual_sharpe(0.2, [], 12) - 0.2 * np.sqrt(12)) < 1e-12, "with no autocorrelation it is the square-root rule"
+assert abs(lo_annual_sharpe(1.0, [0.3], 12) - 12 / np.sqrt(18.6)) < 1e-12, "lag-1 autocorrelation 0.3 over 12 months: 12 / sqrt(18.6)"
+rng = np.random.default_rng(372)
+e = rng.standard_normal(240_001)
+smooth = 0.5 * (e[1:] + e[:-1]) + 0.05
+monthly = smooth[:240_000]
+yearly = monthly.reshape(-1, 12).sum(axis=1)
+true_annual = yearly.mean() / yearly.std()
+naive = monthly.mean() / monthly.std() * np.sqrt(12)
+lo = lo_annual_sharpe(monthly.mean() / monthly.std(), [autocorr(monthly, 1)], 12)
+assert naive > 1.25 * true_annual, "smoothed returns make the naive annual Sharpe ratio too high"
+assert abs(lo / true_annual - 1) < 0.05, f"Lo's correction matches the Sharpe ratio of actual yearly sums ({lo:.3f} vs {true_annual:.3f})"
+~~~
+:::
+
+# The probabilistic Sharpe ratio
+
+A Sharpe ratio of 2 from three months is not the same as 2 from five years. Bailey and López de Prado's **probabilistic Sharpe ratio** (PSR) is the probability that the true Sharpe ratio exceeds a benchmark \( SR^* \), given the track length and the shape of returns:
+
+$$ \operatorname{PSR}(SR^*) = \Phi\!\left(\frac{(\widehat{SR} - SR^*)\sqrt{n - 1}}{\sqrt{1 - \gamma_3\widehat{SR} + \frac{\gamma_4 - 1}{4}\widehat{SR}^2}}\right) $$
+
+with \( \widehat{SR} \) the **per-period** (not annualised) estimate, \( n \) the number of returns, \( \gamma_3 \) the skewness and \( \gamma_4 \) the (non-excess) kurtosis of returns. Negative skew and fat tails widen the denominator and lower the PSR: the same Sharpe ratio is less convincing when it comes with crash risk. The deflated Sharpe ratio of lesson [[q-multiple-testing]] uses this formula with \( SR^* \) set to the expected best of \( N \) trials.
+
+:::exercise psr The probabilistic Sharpe ratio
+Write `psr(r, sr_star=0.0)`: compute the per-period Sharpe ratio (population standard deviation), the skewness and the kurtosis (\( E[z^3] \) and \( E[z^4] \) of standardised returns), and return the PSR with `NormalDist().cdf`.
+~~~starter
+import numpy as np
+from statistics import NormalDist
+
+def psr(r, sr_star=0.0):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+from statistics import NormalDist
+
+def psr(r, sr_star=0.0):
+    r = np.asarray(r, float)
+    sr = r.mean() / r.std()
+    z = (r - r.mean()) / r.std()
+    g3, g4 = (z ** 3).mean(), (z ** 4).mean()
+    den = np.sqrt(1 - g3 * sr + (g4 - 1) / 4 * sr ** 2)
+    return NormalDist().cdf((sr - sr_star) * np.sqrt(len(r) - 1) / den)
+~~~check
+import numpy as np
+rng = np.random.default_rng(371)
+daily_sr = 1.5 / np.sqrt(365)
+short = rng.normal(daily_sr * 0.01, 0.01, 90)
+long = rng.normal(daily_sr * 0.01, 0.01, 1825)
+p_short, p_long = psr(short), psr(long)
+assert p_long > 0.99, f"five years of a Sharpe-1.5 strategy are convincing (PSR {p_long:.3f})"
+assert p_short < p_long, "three months are much less convincing"
+base = rng.normal(0, 1, 3000)
+std = lambda v: (v - v.mean()) / v.std() * 0.01 + 0.0008
+sym = std(base)
+crash = std(np.where(base < -2.5, base * 4, base))
+assert abs(crash.mean() / crash.std() - sym.mean() / sym.std()) < 1e-9, "both series have the same Sharpe ratio"
+assert psr(crash) < psr(sym), "with negative skew and fat tails, the same Sharpe ratio is less convincing"
+~~~
+:::
+
+# Attribution: where did the return come from?
+
+A strategy made 60 % in a year when bitcoin made 100 %. Good or bad? Regress the returns on factors (lesson [[q-factor-models]]):
+
+$$ r_t = \alpha + \beta_{\text{mkt}}\,r_{\text{mkt},t} + \beta_{\text{mom}}\,r_{\text{mom},t} + \dots + \varepsilon_t $$
+
+Each \( \beta \times \) factor return is the part explained by that exposure; \( \alpha \) is what remains. Many "great" crypto strategies turn out to be long beta in a bull market. Report alpha with its t-statistic (Newey–West if returns overlap), and the factor exposures, next to the raw return.
+
+# Turnover and capacity
+
+Gross performance hides costs that scale with trading:
+
+- **Turnover** (the value traded per year as a multiple of capital) times the cost per trade is the annual cost drag. A strategy turning over its capital 200 times a year at 0.05 % per side loses 20 % a year to costs.
+- **Capacity**: market impact grows with size (roughly with the square root of the order relative to volume). A strategy that works with 10,000 may not work with 10 million.
+
+:::drill sharpe-annual
+:::
+
+# Work it by hand
+
+1. Daily mean return 0.1 %, daily volatility 2 %. What is the annualised Sharpe ratio (365 days)?
+2. A strategy's monthly returns have lag-1 autocorrelation 0.3 and no other autocorrelation. Using Lo's formula with \( q = 12 \), by what factor does the naive annual Sharpe ratio overstate the correct one?
+3. A strategy has a per-period Sharpe ratio of 0.1 over 400 periods, with normal returns. What is its PSR against \( SR^* = 0 \)?
+4. Turnover 50 times a year, cost 0.08 % per round trip. What is the annual cost drag?
+
+:::deeper Solutions
+1. \( 0.001/0.02 \times \sqrt{365} = 0.05 \times 19.1 = 0.955 \).
+2. Naive: \( SR\sqrt{12} = 3.46\,SR \). Lo: denominator \( \sqrt{12 + 2 \times 11 \times 0.3} = \sqrt{18.6} = 4.31 \); \( SR_{\text{annual}} = 12/4.31\,SR = 2.78\,SR \). Overstated by \( 3.46/2.78 = 1.25 \): 25 %.
+3. Normal: skew 0, kurtosis 3. Denominator \( \sqrt{1 + 0.5 \times 0.01} = 1.0025 \). \( z = 0.1 \times \sqrt{399}/1.0025 = 1.99 \). PSR \( = \Phi(1.99) \approx 97.7\% \).
+4. \( 50 \times 0.08\% = 4\% \) a year.
+:::
+
+# Quiz
+
+? What does the Sortino ratio change compared with the Sharpe ratio?
+* It divides by downside deviation, so upside volatility is not penalised
+- It uses the median return
+- It ignores losses
+> Only returns below the target count as risk.
+
+? Returns are positively autocorrelated. What does the naive √12 annualisation of a monthly Sharpe ratio do?
+- Understates it
+* Overstates it
+- Gets it exactly right
+> Positive autocorrelation makes annual volatility larger than √12 times monthly.
+
+? Two strategies have the same Sharpe ratio; one has strong negative skew. Which has the higher probabilistic Sharpe ratio?
+- The negatively skewed one
+* The one without negative skew
+- They are equal
+> Negative skew widens the uncertainty of the Sharpe estimate.
+
+? A strategy made 60 % while bitcoin made 100 %, with beta 0.8 and no other exposures. What was its alpha, roughly?
+- +60 %
+* −20 %
+- +20 %
+> 60 % − 0.8 × 100 % = −20 %.
+
+? Turnover is 100 times a year and costs are 0.1 % per round trip. What is the cost drag?
+- 0.1 %
+* 10 % a year
+- 1 % a year
+> 100 × 0.1 %.
