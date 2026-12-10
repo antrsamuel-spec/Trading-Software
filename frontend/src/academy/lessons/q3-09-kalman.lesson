@@ -3,7 +3,7 @@ id: q-kalman
 track: q3
 order: 9
 title: State-space models and the Kalman filter
-minutes: 24
+minutes: 48
 scope: general
 tools: research
 needs: q-bayesian, q-cointegration
@@ -119,6 +119,50 @@ assert abs(est[2010] - 1.0) < abs(est[2010] - 2.0) + 0.5, "it does not jump inst
 # Choosing Q and R
 
 The filter is only as good as its two variances. They can be estimated by maximum likelihood (lesson [[q-likelihood]]): the prediction errors are normal with known variances, so the likelihood is a by-product of the filter. Chosen by hand to make a backtest look good, they are parameters like any other and count towards your number of trials (lesson [[q-multiple-testing]]).
+
+# Putting it together
+
+**Worked example.** A local-level filter with process variance \( Q = 1 \) and measurement variance \( R = 4 \). After many steps, the prior variance \( M \) settles where \( M^2 = QM + QR \), so \( M^2 - M - 4 = 0 \) and \( M = (1 + \sqrt{17})/2 = 2.56 \). The steady-state gain is
+
+$$ K = \frac{M}{M + R} = \frac{2.56}{6.56} = 0.39 $$
+
+So the filter becomes an EWMA that puts 39 % weight on each new observation. Only the **ratio** \( Q/R \) matters: a larger \( Q \) (the level moves a lot) means a larger gain and a faster, noisier estimate.
+
+:::exercise kalman-gain The steady-state gain
+Write `steady_gain(Q, R, steps=1000)`: start from posterior variance \( P = 1 \) and repeat: \( M = P + Q \), \( K = M/(M + R) \), \( P = (1 - K)M \). Return the final \( K \).
+~~~starter
+def steady_gain(Q, R, steps=1000):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def steady_gain(Q, R, steps=1000):
+    P = 1.0
+    for _ in range(steps):
+        M = P + Q
+        K = M / (M + R)
+        P = (1 - K) * M
+    return K
+~~~check
+import math
+M = (1 + math.sqrt(17)) / 2
+assert abs(steady_gain(1, 4) - M / (M + 4)) < 1e-9, "Q = 1, R = 4: K = 2.56 / 6.56 = 0.39"
+assert abs(steady_gain(2, 8) - steady_gain(1, 4)) < 1e-9, "only the ratio Q / R matters"
+assert steady_gain(100, 1) > 0.99 and steady_gain(0.0001, 1) < 0.02, "large Q: trust the data; small Q: trust the past"
+~~~
+:::
+
+# Work it by hand
+
+1. Prior mean 10 with variance 4; a measurement of 12 with variance 4. What are the posterior mean and variance?
+2. Same, but the measurement variance is 12.
+3. Verify the steady-state gain 0.39 for \( Q = 1 \), \( R = 4 \).
+4. What does \( Q = 0 \) mean, and what happens to the gain over time?
+
+:::deeper Solutions
+1. \( K = 4/8 = 0.5 \): mean 11, variance \( (1 - 0.5) \times 4 = 2 \).
+2. \( K = 4/16 = 0.25 \): mean 10.5, variance 3.
+3. \( M = 2.56 \), \( K = 2.56/6.56 = 0.39 \).
+4. The level never changes. The gain falls like \( 1/n \): the filter becomes a running average of all observations.
+:::
 
 # Quiz
 

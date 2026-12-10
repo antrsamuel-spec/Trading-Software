@@ -30,6 +30,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 28 - Quant Portfolios]] | Built; awaiting review (branch `phase-28-quant-portfolios`, on top of Phase 27) |
 | [[Phase 29 - Quant 1 Deeper]] | Built; awaiting review (branch `phase-29-quant1-deeper`, on top of Phase 28) |
 | [[Phase 30 - Quant 2 Deeper]] | Built; awaiting review (branch `phase-30-quant2-deeper`, on top of Phase 29) |
+| [[Phase 31 - Quant 3 Deeper]] | Built; awaiting review (branch `phase-31-quant3-deeper`, on top of Phase 30) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -82,6 +83,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-10 S31 | [[2026-12-10 S31 Quant portfolios]] | [[PE-45 Combining strategies and surviving bad days]] |
 | 2026-12-10 S32 | [[2026-12-10 S32 Quant 1 deeper]] | [[PE-46 The maths lessons got deeper]] |
 | 2026-12-10 S33 | [[2026-12-10 S33 Quant 2 deeper]] | [[PE-47 The statistics lessons got deeper]] |
+| 2026-12-10 S34 | [[2026-12-10 S34 Quant 3 deeper]] | [[PE-48 The time-series lessons got deeper]] |
 
 ## The app runs in the browser
 

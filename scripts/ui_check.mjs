@@ -1597,6 +1597,30 @@ try {
       q2d = await js(`(() => { const r = document.querySelector("#ex-expected-max .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
     }
     check("Quant 2: the worked step's 'expected best of N' exercise passes in the browser's Python (D-116)", q2d.ok && q2Secs < 10, `${q2d.text.slice(0, 120)} in ${q2Secs.toFixed(1)} s`);
+
+    // Quant 3 deeper format (D-117): the noise-bias simulation (200 days of one-minute prices) runs in the browser's Python.
+    await js(`window.__academy.open("q-high-frequency")`);
+    await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("Putting it together"))?.click()`);
+    let q3d = { ok: false, text: "exercise not found" }, q3Secs = 0;
+    if (await until(`!!document.querySelector("#ex-noise-bias .ac-ex-run")`, 10000)) {
+      await js(`document.querySelector("#ex-noise-bias .ac-ex-run").click()`);   // a first try unlocks "Show solution"
+      await sleep(300);
+      await until(`!document.querySelector("#ex-noise-bias .ac-ex-run").disabled`, 60000);
+      await js(`document.querySelector("#ex-noise-bias .ac-ex-solution").click()`);
+      await until(`(document.querySelector("#ex-noise-bias pre.solution")?.textContent || "").includes("expected_rv")`, 10000);
+      const sol = await js(`document.querySelector("#ex-noise-bias pre.solution")?.textContent || ""`);
+      await js(`(() => { const t = document.querySelector("#ex-noise-bias textarea");
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(sol)});
+        t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      const t0 = Date.now();
+      await js(`document.querySelector("#ex-noise-bias .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-noise-bias .ac-ex-run").disabled`, 60000);
+      q3Secs = (Date.now() - t0) / 1000;
+      q3d = await js(`(() => { const r = document.querySelector("#ex-noise-bias .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
+    }
+    check("Quant 3: the worked step's noise-bias simulation passes in the browser's Python (D-117)", q3d.ok && q3Secs < 10, `${q3d.text.slice(0, 120)} in ${q3Secs.toFixed(1)} s`);
   }
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");

@@ -3,7 +3,7 @@ id: q-ewma
 track: q3
 order: 5
 title: Volatility clustering and EWMA
-minutes: 20
+minutes: 45
 scope: general
 tools: chart, backtest
 needs: q-stationarity
@@ -112,6 +112,63 @@ assert blocks_vt.max() / blocks_vt.min() < 1.6, f"targeting should keep it close
 capped = vol_target_returns(np.full(10, 1e-6), 0.94, 0.02, 1e-12, max_lev=2.0)
 assert np.allclose(capped, 2e-6), "the weight is capped at max_lev"
 ~~~
+:::
+
+# Putting it together
+
+**Worked example.** RiskMetrics-style EWMA with \( \lambda = 0.94 \). Yesterday's volatility estimate was 2 % (variance 0.0004). Today the coin moved 5 % (squared: 0.0025).
+
+$$ \sigma^2_\text{new} = 0.94 \times 0.0004 + 0.06 \times 0.0025 = 0.000526 \quad\Rightarrow\quad \sigma_\text{new} = 2.29\% $$
+
+One shock of 2.5 standard deviations raises the estimate by about 15 %. The weights halve every \( \ln 0.5/\ln 0.94 = 11.2 \) days. A volatility target of 2 % a day would now cut the position to \( 2/2.29 = 87\% \).
+
+:::exercise ewma-halflife Choosing lambda by half-life
+Write `lam_from_halflife(h)`: the \( \lambda \) whose weights halve after `h` days, \( 0.5^{1/h} \). Write `halflife(lam)`: the inverse. Write `ewma_weights(lam, n)`: the weights \( (1-\lambda)\lambda^k \) for \( k = 0, \dots, n-1 \), today first.
+~~~starter
+import numpy as np
+
+def lam_from_halflife(h):
+    raise NotImplementedError("Replace this line with your code")
+
+def halflife(lam):
+    raise NotImplementedError("Replace this line with your code")
+
+def ewma_weights(lam, n):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def lam_from_halflife(h):
+    return 0.5 ** (1 / h)
+
+def halflife(lam):
+    return np.log(0.5) / np.log(lam)
+
+def ewma_weights(lam, n):
+    return (1 - lam) * lam ** np.arange(n)
+~~~check
+import numpy as np
+assert abs(halflife(0.94) - 11.2) < 0.05, "lambda 0.94: about 11.2 days"
+assert abs(halflife(lam_from_halflife(30)) - 30) < 1e-9, "the two functions are inverses"
+w = ewma_weights(0.94, 1000)
+assert abs(w.sum() - 1) < 1e-9, "the weights sum to one"
+k = round(halflife(0.94))
+assert abs(w[k] / w[0] - 0.5) < 0.03, "after one half-life the weight has halved"
+~~~
+:::
+
+# Work it by hand
+
+1. Check the worked example: \( \lambda = 0.94 \), yesterday's volatility 2 %, today's move 5 %.
+2. What is the half-life of \( \lambda = 0.97 \)?
+3. A volatility target of 20 % a year; the forecast is 80 %. What position size, relative to normal?
+4. Why does volatility targeting not protect against a sudden crash?
+
+:::deeper Solutions
+1. \( 0.000376 + 0.00015 = 0.000526 \); volatility 2.29 %.
+2. \( \ln 0.5/\ln 0.97 = 22.8 \) days.
+3. \( 20/80 = 0.25 \).
+4. The estimate reacts only after large moves. A crash from calm conditions meets a full-size position.
 :::
 
 # Quiz

@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-garch
 path: quant track
-minutes: 24
+minutes: 48
 source: frontend/src/academy/lessons/q3-06-garch.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.5 Volatility clustering and EWMA|Vola
 |---|---|
 | Path | Quant 3 · Time series · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 24 minutes |
+| Time | about 48 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q3.6 · about the Research and Robustness tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -37,7 +37,9 @@ Up: [[Academy Index]] · Previous: [[AC Q3.5 Volatility clustering and EWMA|Vola
 3. Forecasting several days ahead
 4. Fitting GARCH by maximum likelihood
 5. The leverage effect
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: From EWMA to GARCH
 
@@ -157,6 +159,50 @@ Standardised residuals $r_t / \sigma_t$ of a good fit look much closer to normal
 ## Step 5: The leverage effect
 
 In stock markets, falling prices raise volatility more than rising prices do: the **leverage effect**. **GJR-GARCH** adds a term $\gamma\,r_{t-1}^2\,\mathbf{1}[r_{t-1} < 0]$ for it. In crypto the asymmetry is weaker and sometimes reversed: sharp rallies with short squeezes can be as volatile as sell-offs. Fit, do not assume.
+
+## Step 6: Putting it together
+
+**Worked example.** A GARCH(1,1) with $\omega = 0.000002$, $\alpha = 0.08$, $\beta = 0.90$.
+
+- Persistence $\alpha + \beta = 0.98$. Long-run variance $\omega/(1 - 0.98) = 0.0001$: 1 % a day.
+- Today's variance is 0.0004 (2 %). The $h$-day-ahead forecast is $0.0001 + 0.98^{h-1}(0.0004 - 0.0001)$. Ten days ahead: $0.0001 + 0.98^9 \times 0.0003 = 0.000350$, so 1.87 %.
+- A shock fades by half in $\ln 0.5/\ln 0.98 = 34$ days.
+
+For the risk of the **next ten days together**, add the ten daily variance forecasts. That is less than ten times today's variance and more than ten times the long-run one.
+
+> [!example] Exercise: Volatility over a horizon
+> Write `horizon_vol(var1, omega, alpha, beta, H)`: the standard deviation of the sum of the next `H` daily returns, $\sqrt{\sum_{k=0}^{H-1} \left[\bar\sigma^2 + (\alpha+\beta)^k(\text{var1} - \bar\sigma^2)\right]}$, where `var1` is the forecast for tomorrow and $\bar\sigma^2 = \omega/(1-\alpha-\beta)$.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def horizon_vol(var1, omega, alpha, beta, H):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def horizon_vol(var1, omega, alpha, beta, H):
+>     p = alpha + beta
+>     lr = omega / (1 - p)
+>     k = np.arange(H)
+>     return float(np.sqrt(np.sum(lr + p ** k * (var1 - lr))))
+> ```
+
+## Step 7: Work it by hand
+
+1. $\omega = 0.000002$, $\alpha = 0.08$, $\beta = 0.90$: what is the long-run daily volatility?
+2. What is the half-life of a volatility shock in that model?
+3. Today's variance is 0.0004. What is the variance forecast ten days ahead?
+4. What happens when $\alpha + \beta = 1$?
+
+> [!info] Solutions
+> 1. $\sqrt{0.000002/0.02} = \sqrt{0.0001} = 1\%$.
+> 2. $\ln 0.5/\ln 0.98 = 34$ days.
+> 3. $0.0001 + 0.98^9 \times 0.0003 = 0.000350$.
+> 4. There is no long-run variance and shocks never fade (integrated GARCH). EWMA is this case with $\omega = 0$.
 
 ## Check yourself
 

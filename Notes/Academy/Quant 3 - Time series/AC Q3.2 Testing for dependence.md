@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-dependence
 path: quant track
-minutes: 20
+minutes: 45
 source: frontend/src/academy/lessons/q3-02-dependence.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.1 Stationarity and random walks|Stati
 |---|---|
 | Path | Quant 3 · Time series · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 20 minutes |
+| Time | about 45 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q3.2 · about the Research tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -35,7 +35,9 @@ Up: [[Academy Index]] · Previous: [[AC Q3.1 Stationarity and random walks|Stati
 2. The Ljung–Box test
 3. Partial autocorrelation
 4. What dependence in returns is worth
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: One lag at a time is not enough
 
@@ -119,6 +121,55 @@ The two functions together suggest a model: an AR(p) has a PACF that cuts off af
 Suppose daily returns have a lag-1 autocorrelation of 0.05, statistically significant with ten years of data. A strategy that bets on the sign of yesterday's return captures roughly $\rho \times \sigma$ per day in the best case, about 0.05 × 3 % = 0.15 % for a volatile coin, while trading almost every day. After fees, spread and slippage (lesson [[AC 4.2 Trading costs|Trading costs]]), little or nothing may remain.
 
 Significant autocorrelation is a starting point for research, not a strategy. Most of the usable dependence in markets is in **volatility**, not in direction.
+
+## Step 5: Putting it together
+
+**Worked example.** 500 daily returns have $r_1 = 0.10$, $r_2 = 0.05$. The Ljung–Box statistic for two lags is
+
+$$ Q = n(n+2)\left(\frac{r_1^2}{n-1} + \frac{r_2^2}{n-2}\right) = 500 \times 502 \times \left(\frac{0.01}{499} + \frac{0.0025}{498}\right) = 6.29 $$
+
+The 5 % critical value of a chi-squared with 2 degrees of freedom is 5.99, so the dependence is just significant. But what is it worth? An AR(1) with coefficient 0.1 predicts only $0.1^2 = 1\%$ of the next day's variance. Statistically real, economically small, and usually smaller than trading costs.
+
+> [!example] Exercise: How much does autocorrelation predict?
+> Write `ar1_sim(rng, phi, n)`: simulate $x_t = \phi x_{t-1} + \varepsilon_t$ with standard normal shocks, starting at 0. Then write `pred_r2(x)`: the $R^2$ of regressing $x_t$ on $x_{t-1}$, which for one regressor is the squared correlation.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def ar1_sim(rng, phi, n):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def pred_r2(x):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def ar1_sim(rng, phi, n):
+>     e = rng.standard_normal(n)
+>     x = np.zeros(n)
+>     for t in range(1, n):
+>         x[t] = phi * x[t - 1] + e[t]
+>     return x
+>
+> def pred_r2(x):
+>     return float(np.corrcoef(x[1:], x[:-1])[0, 1] ** 2)
+> ```
+
+## Step 6: Work it by hand
+
+1. Check the worked example: is $Q = 6.29$ significant at 5 % with two lags?
+2. Returns have a lag-1 autocorrelation of 0.05. What share of the next day's variance can an AR(1) predict?
+3. What does the partial autocorrelation function of an AR(1) look like beyond lag 1?
+4. An AR(1) has $\phi = 0.6$. What is its autocorrelation at lag 3?
+
+> [!info] Solutions
+> 1. Yes, just: $6.29 > 5.99$.
+> 2. $0.05^2 = 0.25\%$.
+> 3. Zero (up to noise): once the previous value is known, earlier ones add nothing.
+> 4. $0.6^3 = 0.216$.
 
 ## Check yourself
 

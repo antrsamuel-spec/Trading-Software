@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-cointegration
 path: quant track
-minutes: 24
+minutes: 48
 source: frontend/src/academy/lessons/q3-08-cointegration.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.7 Structural breaks and regimes|Struc
 |---|---|
 | Path | Quant 3 · Time series · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 24 minutes |
+| Time | about 48 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q3.8 · about the Research and Portfolio tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -38,7 +38,9 @@ Up: [[Academy Index]] · Previous: [[AC Q3.7 Structural breaks and regimes|Struc
 2. The Engle–Granger two-step test
 3. Trading the spread
 4. Why pairs break
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: Correlated is not the same as tied together
 
@@ -120,6 +122,51 @@ Two look-ahead traps are common here:
 ## Step 4: Why pairs break
 
 Cointegration is a statistical relationship between two prices, and it lasts only as long as the economic link behind it. A pair of "similar" tokens decouples the day one of them gets a major upgrade, loses its main exchange listing or suffers a hack. When it breaks, the spread trade is short the winner and long the loser, and adds to the position as the gap widens. Size pairs trades for that possibility, set a maximum holding time a few half-lives long, and monitor the relationship (lesson [[AC Q3.7 Structural breaks and regimes|Structural breaks and regimes]]).
+
+## Step 5: Putting it together
+
+**Worked example.** The spread $s = y - \beta x$ of a pair follows an AR(1) with $\phi = 0.95$ a day and shock standard deviation 1.
+
+- Stationary standard deviation $1/\sqrt{1 - 0.9025} = 3.20$. An entry at 2 standard deviations is a spread of 6.4.
+- Half-life $\ln 0.5/\ln 0.95 = 13.5$ days: half the gap closes in about two weeks, on average.
+- To estimate $\phi$ from data, regress $\Delta s_t$ on $s_{t-1}$: the slope is $b = \phi - 1$.
+
+If the slope is near zero, the half-life is enormous and the pair is not mean-reverting on any useful horizon, whatever the correlation of the returns.
+
+> [!example] Exercise: The half-life of a spread
+> Write `fit_halflife(s)`: regress $\Delta s_t$ on $(1, s_{t-1})$ by least squares, set $\phi = 1 + b$, and return $\ln 0.5/\ln\phi$. Return `float("inf")` when $\phi \ge 1$.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def fit_halflife(s):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def fit_halflife(s):
+>     s = np.asarray(s, dtype=float)
+>     A = np.column_stack([np.ones(len(s) - 1), s[:-1]])
+>     (a, b), *_ = np.linalg.lstsq(A, np.diff(s), rcond=None)
+>     phi = 1 + b
+>     return float("inf") if phi >= 1 else float(np.log(0.5) / np.log(phi))
+> ```
+
+## Step 6: Work it by hand
+
+1. What is the half-life of a spread with $\phi = 0.95$?
+2. What is its stationary standard deviation with shock standard deviation 1?
+3. Regressing $\Delta s_t$ on $s_{t-1}$ gives a slope of −0.1. What are $\phi$ and the half-life?
+4. Two coins' daily returns have correlation 0.9, but the spread is not cointegrated. What can happen to a pairs trade?
+
+> [!info] Solutions
+> 1. 13.5 days.
+> 2. $1/\sqrt{1 - 0.95^2} = 3.20$.
+> 3. $\phi = 0.9$; half-life 6.6 days.
+> 4. The spread can drift without limit: the trade's losses have no anchor, however tightly the daily moves agree.
 
 ## Check yourself
 
