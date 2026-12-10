@@ -1,0 +1,154 @@
+---
+id: q-greeks
+track: q4
+order: 6
+title: The Greeks
+minutes: 22
+scope: general
+tools: chart
+needs: q-black-scholes
+summary: Delta, gamma, vega and theta as derivatives of the option price, their Black–Scholes formulas, checking them with finite differences, the gamma–theta trade-off, and the dealer gamma idea behind the positioning lesson.
+---
+
+# Sensitivities
+
+The **Greeks** are partial derivatives of an option's value (lesson [[q-calculus]]): they say how the price changes when one input moves and the others stay fixed. For Black–Scholes, with \( \varphi \) the standard normal density:
+
+| Greek | Meaning | Call formula |
+|---|---|---|
+| Delta \( \Delta = \partial V/\partial S \) | change per 1 move in spot; the hedge ratio | \( \Phi(d_1) \) |
+| Gamma \( \Gamma = \partial^2 V/\partial S^2 \) | change of delta per 1 move in spot | \( \varphi(d_1)/(S\sigma\sqrt{T}) \) |
+| Vega \( \nu = \partial V/\partial\sigma \) | change per 1.00 (100 points) of volatility | \( S\,\varphi(d_1)\sqrt{T} \) |
+| Theta \( \Theta = \partial V/\partial t \) | change per year passing | \( -\frac{S\varphi(d_1)\sigma}{2\sqrt{T}} - rKe^{-rT}\Phi(d_2) \) |
+
+A put's delta is \( \Phi(d_1) - 1 \); its gamma and vega equal the call's. Traders usually quote vega per 1 volatility point (divide by 100) and theta per day (divide by 365).
+
+:::exercise greeks Black–Scholes Greeks
+Write `bs_greeks(s, k, T, r, sigma)` returning a dictionary with keys `"delta"`, `"gamma"`, `"vega"`, `"theta"` for a **call**, using the formulas above. The check compares them with finite differences of the price.
+~~~starter
+import math
+from statistics import NormalDist
+
+def bs_greeks(s, k, T, r, sigma):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+from statistics import NormalDist
+
+def bs_greeks(s, k, T, r, sigma):
+    nd = NormalDist()
+    d1 = (math.log(s / k) + (r + 0.5 * sigma ** 2) * T) / (sigma * math.sqrt(T))
+    d2 = d1 - sigma * math.sqrt(T)
+    pdf = nd.pdf(d1)
+    return {
+        "delta": nd.cdf(d1),
+        "gamma": pdf / (s * sigma * math.sqrt(T)),
+        "vega": s * pdf * math.sqrt(T),
+        "theta": -s * pdf * sigma / (2 * math.sqrt(T)) - r * k * math.exp(-r * T) * nd.cdf(d2),
+    }
+~~~check
+import math
+from statistics import NormalDist
+def price(s, k, T, r, v):
+    N = NormalDist().cdf
+    d1 = (math.log(s / k) + (r + v * v / 2) * T) / (v * math.sqrt(T)); d2 = d1 - v * math.sqrt(T)
+    return s * N(d1) - k * math.exp(-r * T) * N(d2)
+g = bs_greeks(100, 105, 0.5, 0.03, 0.4)
+h = 0.01
+assert abs(g["delta"] - (price(100 + h, 105, 0.5, 0.03, 0.4) - price(100 - h, 105, 0.5, 0.03, 0.4)) / (2 * h)) < 1e-5, "delta should match a central difference in spot"
+assert abs(g["gamma"] - (price(100 + h, 105, 0.5, 0.03, 0.4) - 2 * price(100, 105, 0.5, 0.03, 0.4) + price(100 - h, 105, 0.5, 0.03, 0.4)) / h ** 2) < 1e-3, "gamma should match the second difference"
+assert abs(g["vega"] - (price(100, 105, 0.5, 0.03, 0.4 + 1e-4) - price(100, 105, 0.5, 0.03, 0.4 - 1e-4)) / 2e-4) < 1e-3, "vega should match a difference in volatility"
+dT = 1e-4
+assert abs(g["theta"] + (price(100, 105, 0.5 + dT, 0.03, 0.4) - price(100, 105, 0.5 - dT, 0.03, 0.4)) / (2 * dT)) < 1e-3, "theta is minus the derivative with respect to time to expiry"
+~~~
+:::
+
+# Gamma and theta: two sides of one coin
+
+Put the Greeks into the Black–Scholes equation (lesson [[q-black-scholes]]) for a delta-hedged position with \( r \approx 0 \):
+
+$$ \Theta + \tfrac{1}{2}\sigma^2 S^2\,\Gamma \approx 0 $$
+
+A long option position has positive gamma and negative theta: it loses a little every day (time decay) and gains when the price moves a lot. A short option position is the mirror image: it collects time decay and loses on big moves. There is no free lunch; Lesson [[q-delta-hedging]] makes the trade-off exact.
+
+Gamma is highest for at-the-money options close to expiry. A short-dated at-the-money option behaves like a switch: its delta jumps from near 0 to near 1 as the price crosses the strike.
+
+# Dealer gamma, revisited
+
+The positioning lesson [[gamma]] estimates where option dealers hold large gamma. The reasoning in terms of Greeks:
+
+- A dealer who is **long gamma** delta-hedges by selling into rallies and buying into dips: hedging dampens moves.
+- A dealer who is **short gamma** must buy into rallies and sell into dips: hedging amplifies moves.
+
+The size of the hedging flow per 1 % move is roughly \( \Gamma \times S \times 0.01S \) summed over open interest. That is why the app labels those levels **estimates**: who is long or short gamma is not observed, only inferred.
+
+:::exercise gamma-profile Gamma across strikes
+Write `gamma_curve(s, strikes, T, r, sigma)`: a numpy array of Black–Scholes gammas for each strike in `strikes` (same spot). Then write `peak_strike(s, strikes, T, r, sigma)`: the strike with the largest gamma.
+~~~starter
+import math
+import numpy as np
+from statistics import NormalDist
+
+def gamma_curve(s, strikes, T, r, sigma):
+    raise NotImplementedError("Replace this line with your code")
+
+def peak_strike(s, strikes, T, r, sigma):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+import numpy as np
+from statistics import NormalDist
+
+def gamma_curve(s, strikes, T, r, sigma):
+    nd = NormalDist()
+    out = []
+    for k in strikes:
+        d1 = (math.log(s / k) + (r + 0.5 * sigma ** 2) * T) / (sigma * math.sqrt(T))
+        out.append(nd.pdf(d1) / (s * sigma * math.sqrt(T)))
+    return np.array(out)
+
+def peak_strike(s, strikes, T, r, sigma):
+    return strikes[int(np.argmax(gamma_curve(s, strikes, T, r, sigma)))]
+~~~check
+import numpy as np
+strikes = list(range(80, 121, 5))
+g = gamma_curve(100, strikes, 30 / 365, 0.0, 0.6)
+assert g.shape == (9,), "one gamma per strike"
+assert peak_strike(100, strikes, 30 / 365, 0.0, 0.6) == 100, "gamma peaks at the money"
+short = gamma_curve(100, [100], 2 / 365, 0.0, 0.6)[0]
+long = gamma_curve(100, [100], 180 / 365, 0.0, 0.6)[0]
+assert short > 5 * long, "close to expiry, at-the-money gamma is much larger"
+~~~
+:::
+
+# Quiz
+
+? A call has delta 0.6. The spot rises by 100. Roughly how much does the call gain?
+- 100
+* 60
+- 0.6
+> ΔV ≈ Δ × ΔS.
+
+? Which option has the highest gamma?
+- A deep in-the-money call with a year left
+* An at-the-money option a few days from expiry
+- A far out-of-the-money put with a year left
+> Gamma concentrates at the strike near expiry.
+
+? A delta-hedged long option position has what sign of theta?
+- Positive
+* Negative: it loses value every day the price does not move enough
+- Zero
+> Θ ≈ −½σ²S²Γ for a hedged position.
+
+? A dealer is short gamma. How does their hedging affect price moves?
+* It amplifies them: they buy rallies and sell dips
+- It dampens them
+- It has no effect
+> Short gamma means delta moves against the dealer, who must chase the price.
+
+? Why are dealer gamma levels shown as estimates?
+- The formula is uncertain
+* Who is long or short each option is not observed, only inferred
+- Gamma cannot be computed
+> Open interest does not reveal the side.

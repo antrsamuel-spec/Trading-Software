@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/q3-10-high-frequency.lesson
 
 > **In plain words:** Realised variance from intraday returns, why microstructure noise makes very fine sampling misleading, the volatility signature plot, intraday and weekly seasonality, and adjusting for it.
 
-Up: [[Academy Index]] · Previous: [[AC Q3.9 State-space models and the Kalman filter|State-space models and the Kalman filter]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q3.9 State-space models and the Kalman filter|State-space models and the Kalman filter]] · Next: [[AC Q4.1 Brownian motion|Brownian motion]]
 
 | | |
 |---|---|
@@ -165,4 +165,4 @@ Two consequences:
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q3.9 State-space models and the Kalman filter|State-space models and the Kalman filter]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q3.9 State-space models and the Kalman filter|State-space models and the Kalman filter]] · Next: [[AC Q4.1 Brownian motion|Brownian motion]]

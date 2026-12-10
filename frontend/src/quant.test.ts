@@ -103,4 +103,20 @@ describe("quant track formulas and exercises (D-110)", () => {
     expect(DRILLS["garch-forecast"]!.make(fixed(0)).answer).toBe(round2(2 + 0.9 * 4));
     expect(DRILLS["vol-scale"]!.make(fixed(0)).answer).toBe(2.6);                // 1 % × √7
   });
+
+  it("Quant 4 has ten lessons, exercises, a final test and correct drills (D-113)", () => {
+    const q4 = LESSONS.filter((l) => l.track === "q4");
+    expect(q4).toHaveLength(10);
+    expect(q4.flatMap((l) => l.steps.flatMap((s) => s.blocks.filter((b) => b.kind === "exercise"))).length).toBeGreaterThanOrEqual(18);
+    for (const l of q4) expect(l.quiz.length, l.id).toBeGreaterThanOrEqual(5);
+    const exam = EXAMS.get("q4")!;
+    expect(exam.questions.length + exam.drills.length).toBeGreaterThanOrEqual(25);
+    for (const d of exam.drills) expect(DRILLS[d], d).toBeDefined();
+    const fixed = (v: number) => () => v;
+    expect(DRILLS["gbm-median"]!.make(fixed(0)).answer).toBe(-2);             // 0 − 0.2² / 2
+    expect(DRILLS["put-call-parity"]!.make(fixed(0)).answer).toBe(5);         // 5 − 80 + 80
+    expect(DRILLS["risk-neutral"]!.make(fixed(0)).answer).toBe(0.5);          // u = 1.05, d = 0.95
+    expect(DRILLS["delta-hedge"]!.make(fixed(0)).answer).toBe(0.2);           // 2 × 0.10
+    expect(DRILLS["funding-annual"]!.make(fixed(0)).answer).toBe(round2(0.005 * 3 * 365));
+  });
 });

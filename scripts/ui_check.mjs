@@ -1456,7 +1456,7 @@ try {
     const order = await js(`[...document.querySelectorAll("[id^=track-q]")].map((t) => t.id).join(",")`);
     check("Quant 2: its own section after Quant 1, with ten lessons", q2Cards === 10 && order.startsWith("track-q1,track-q2"), `${q2Cards} cards, order ${order}`);
     const q3Cards = await js(`document.querySelectorAll("#track-q3 .ac-card").length`);
-    check("Quant 3: its own section after Quant 2, with ten lessons (D-112)", q3Cards === 10 && order === "track-q1,track-q2,track-q3", `${q3Cards} cards, order ${order}`);
+    check("Quant 3: its own section after Quant 2, with ten lessons (D-112)", q3Cards === 10 && order.startsWith("track-q1,track-q2,track-q3"), `${q3Cards} cards, order ${order}`);
     await js(`window.__academy.open("q-multiple-testing")`);
     await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
     await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("The best of many"))?.click()`);
@@ -1502,6 +1502,34 @@ try {
     }
     check("Quant 3 exercise: the GARCH fit passes in the browser's Python well inside 15 s", g.ok && gSecs < 10, `${g.text.slice(0, 120)} in ${gSecs.toFixed(1)} s`);
     await snap("53-quant3-garch");
+    // Quant 4 (D-113): its own section, and the delta-hedging simulation runs well inside the 15 s limit.
+    await js(`document.getElementById("ac-home")?.click()`);
+    await until(`!!document.getElementById("academy-home")`, 10000);
+    const q4Cards = await js(`document.querySelectorAll("#track-q4 .ac-card").length`);
+    const order4 = await js(`[...document.querySelectorAll("[id^=track-q]")].map((t) => t.id).join(",")`);
+    check("Quant 4: its own section after Quant 3, with ten lessons (D-113)", q4Cards === 10 && order4 === "track-q1,track-q2,track-q3,track-q4", `${q4Cards} cards, order ${order4}`);
+    await js(`window.__academy.open("q-delta-hedging")`);
+    await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("The hedging error"))?.click()`);
+    let h ={ ok: false, text: "exercise not found" }, hSecs = 0;
+    if (await until(`!!document.querySelector("#ex-hedge-error .ac-ex-run")`, 10000)) {
+      await js(`document.querySelector("#ex-hedge-error .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-hedge-error .ac-ex-run").disabled`, 60000);
+      await js(`document.querySelector("#ex-hedge-error .ac-ex-solution").click()`);
+      const sol = await js(`document.querySelector("#ex-hedge-error pre.solution")?.textContent || ""`);
+      await js(`(() => { const t = document.querySelector("#ex-hedge-error textarea");
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(sol)});
+        t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      const t0 = Date.now();
+      await js(`document.querySelector("#ex-hedge-error .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-hedge-error .ac-ex-run").disabled`, 60000);
+      hSecs = (Date.now() - t0) / 1000;
+      h = await js(`(() => { const r = document.querySelector("#ex-hedge-error .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
+    }
+    check("Quant 4 exercise: the delta-hedging simulation passes in the browser's Python well inside 15 s", h.ok && hSecs < 10, `${h.text.slice(0, 120)} in ${hSecs.toFixed(1)} s`);
+    await snap("54-quant4-hedging");
   }
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");
