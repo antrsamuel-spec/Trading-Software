@@ -272,6 +272,80 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.6, unit: "$", how: `${w / 100} × ${a} + ${round(1 - w / 100)} × ${b} = ${v}` };
     },
   },
+
+  // ---- Quant 1: mathematical foundations (D-110) ----------------------------------------
+  "log-return": {
+    title: "Log return from two prices",
+    make: (rnd) => {
+      const p0 = int(rnd, 50, 400), p1 = Math.round(p0 * (0.6 + rnd() * 0.9)), v = round(Math.log(p1 / p0), 4);
+      return { prompt: `A price moves from ${p0} to ${p1}. What is the log return? (four decimals)`,
+        answer: v, tolerance: 0.00011, unit: "", how: `ln(${p1} ÷ ${p0}) = ${v}` };
+    },
+  },
+  compound: {
+    title: "Compound growth of a sequence of returns",
+    make: (rnd) => {
+      const rs = [0, 1, 2].map(() => int(rnd, -30, 40));
+      const v = round((rs.reduce((g, r) => g * (1 + r / 100), 1) - 1) * 100, 2);
+      return { prompt: `Three periods return ${rs.map((r) => `${r > 0 ? "+" : ""}${r} %`).join(", ")}. What is the total return in percent? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "%", how: `${rs.map((r) => `(1 ${r < 0 ? "−" : "+"} ${Math.abs(r) / 100})`).join(" × ")} − 1 = ${v} %` };
+    },
+  },
+  bayes: {
+    title: "Is an idea that passed the test real?",
+    make: (rnd) => {
+      const prior = int(rnd, 2, 20), power = 10 * int(rnd, 5, 9), fp = [1, 2, 5, 10][int(rnd, 0, 3)]!;
+      const hit = (power / 100) * (prior / 100), v = round((100 * hit) / (hit + (fp / 100) * (1 - prior / 100)), 1);
+      return { prompt: `${prior} % of the ideas you test are real. The test passes ${power} % of real ideas and ${fp} % of useless ones. An idea passes. How likely is it to be real, in percent? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `${power / 100} × ${prior / 100} ÷ (${power / 100} × ${prior / 100} + ${fp / 100} × ${round(1 - prior / 100)}) = ${v} %` };
+    },
+  },
+  "z-move": {
+    title: "How many standard deviations was the move?",
+    make: (rnd) => {
+      const vol = round(1 + rnd() * 4, 1), move = round((rnd() < 0.5 ? -1 : 1) * vol * (0.5 + rnd() * 5), 1), v = round(move / vol, 2);
+      return { prompt: `Daily volatility is ${vol} % (mean about 0). Today's return is ${move} %. What is its z-score? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `${move} ÷ ${vol} = ${v}` };
+    },
+  },
+  "ev-var": {
+    title: "Expected value and standard deviation of a trade",
+    make: (rnd) => {
+      const p = 5 * int(rnd, 6, 14), win = 10 * int(rnd, 5, 30), loss = 10 * int(rnd, 5, 20);
+      const ev = (p / 100) * win - (1 - p / 100) * loss;
+      const v = round(Math.sqrt((p / 100) * (win - ev) ** 2 + (1 - p / 100) * (-loss - ev) ** 2), 1);
+      return { prompt: `A trade wins $${win} with probability ${p} % and loses $${loss} otherwise. What is the standard deviation of its result, in dollars? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "$", how: `mean = ${round(ev, 2)}; √(${p / 100} × (${win} − ${round(ev, 2)})² + ${round(1 - p / 100)} × (−${loss} − ${round(ev, 2)})²) = ${v}` };
+    },
+  },
+  "portfolio-vol": {
+    title: "Volatility of a two-asset portfolio",
+    make: (rnd) => {
+      const s1 = 10 * int(rnd, 2, 9), s2 = 10 * int(rnd, 2, 9), rho = round(int(rnd, -5, 9) / 10, 1), w = 10 * int(rnd, 2, 8);
+      const a = w / 100, b = 1 - a;
+      const v = round(100 * Math.sqrt(a * a * (s1 / 100) ** 2 + b * b * (s2 / 100) ** 2 + 2 * a * b * rho * (s1 / 100) * (s2 / 100)), 1);
+      return { prompt: `${w} % in an asset with ${s1} % volatility, ${100 - w} % in one with ${s2} %, correlation ${rho}. What is the portfolio's volatility in percent? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `√(${a}² × ${s1 / 100}² + ${round(b, 1)}² × ${s2 / 100}² + 2 × ${a} × ${round(b, 1)} × ${rho} × ${s1 / 100} × ${s2 / 100}) = ${v} %` };
+    },
+  },
+  "std-error": {
+    title: "Standard error and t-statistic of an average",
+    make: (rnd) => {
+      const n = [25, 64, 100, 144, 400, 900][int(rnd, 0, 5)]!, sd = round(0.5 + rnd() * 4.5, 1), mean = round(0.05 + rnd() * 0.6, 2);
+      const v = round(mean / (sd / Math.sqrt(n)), 2);
+      return { prompt: `${n} independent trades average ${mean} % with a standard deviation of ${sd} %. What is the t-statistic of the average? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `SE = ${sd} ÷ √${n} = ${round(sd / Math.sqrt(n), 4)}; t = ${mean} ÷ ${round(sd / Math.sqrt(n), 4)} = ${v}` };
+    },
+  },
+  kelly: {
+    title: "Kelly fraction of a bet",
+    make: (rnd) => {
+      const p = int(rnd, 45, 65), b = [0.8, 1, 1.5, 2, 3][int(rnd, 0, 4)]!;
+      const v = round(Math.max(0, 100 * (p / 100 - (1 - p / 100) / b)), 1);
+      return { prompt: `A bet wins ${b} times the stake with probability ${p} % and otherwise loses the stake. What is the Kelly fraction in percent of capital? (one decimal; 0 if there is no edge)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `max(0, ${p / 100} − ${round(1 - p / 100)} ÷ ${b}) = ${v} %` };
+    },
+  },
 };
 
 /** "1,5" and "1.5", a true minus sign and a unit are all accepted. */

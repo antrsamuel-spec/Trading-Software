@@ -1,0 +1,68 @@
+import katex from "katex";
+import { describe, expect, it } from "vitest";
+
+import { DRILLS } from "./academy/drills";
+import { EXAMS, LESSONS } from "./academy/lessons";
+import { inline, mdBlocks, parseLesson, type Exercise } from "./academy/parse";
+
+/** Every piece of Markdown in a lesson: step text, callouts, deeper notes, exercise tasks, quiz. */
+function texts(): { where: string; text: string }[] {
+  const out: { where: string; text: string }[] = [];
+  for (const l of LESSONS) {
+    for (const s of l.steps) for (const b of s.blocks) if ("text" in b && b.kind !== "chart" && b.kind !== "tour") out.push({ where: `${l.id} / ${s.title}`, text: b.text });
+    for (const q of l.quiz) out.push({ where: `${l.id} / quiz`, text: [q.prompt, q.explain, ...q.choices].join("\n") });
+  }
+  return out;
+}
+
+function formulas(): { where: string; tex: string; display: boolean }[] {
+  const out: { where: string; tex: string; display: boolean }[] = [];
+  for (const { where, text } of texts()) {
+    for (const node of mdBlocks(text)) {
+      if (node.t === "math") { out.push({ where, tex: node.tex, display: true }); continue; }
+      const parts = node.t === "table" ? [...node.head, ...node.rows.flat()] : node.t === "ul" || node.t === "ol" ? node.items : "text" in node ? [node.text] : [];
+      for (const p of parts) for (const tok of inline(p)) if (tok.t === "math") out.push({ where, tex: tok.v, display: false });
+    }
+  }
+  return out;
+}
+
+describe("quant track formulas and exercises (D-110)", () => {
+  it("every formula in every lesson renders without a KaTeX error", () => {
+    const all = formulas();
+    expect(all.length).toBeGreaterThan(150);
+    for (const f of all) {
+      expect(() => katex.renderToString(f.tex, { displayMode: f.display, throwOnError: true, strict: "error" }), `${f.where}: ${f.tex}`).not.toThrow();
+    }
+  });
+
+  it("parses inline and displayed maths, and leaves dollar prices alone", () => {
+    expect(inline("costs $50 and $60")).toEqual([{ t: "text", v: "costs $50 and $60" }]);
+    expect(inline("is \\( x^2 \\) here")).toEqual([{ t: "text", v: "is " }, { t: "math", v: "x^2" }, { t: "text", v: " here" }]);
+    expect(mdBlocks("$$ a + b $$")).toEqual([{ t: "math", tex: "a + b" }]);
+    expect(mdBlocks("$$\n\\frac{1}{2}\n$$\nafter")).toEqual([{ t: "math", tex: "\\frac{1}{2}" }, { t: "p", text: "after" }]);
+  });
+
+  it("parses an exercise block and rejects one without checks", () => {
+    const src = (body: string) => `---\nid: x\ntrack: q1\norder: 1\ntitle: T\nminutes: 1\nscope: general\nsummary: S\n---\n# Step\n:::exercise ex-one My task\nDo it.\n${body}\n:::\n`;
+    const lesson = parseLesson(src("~~~starter\n# comment, not a step\nx = 1\n~~~solution\nx = 2\n~~~check\nassert x == 2, \"x should be 2\""));
+    const ex = lesson.steps[0]!.blocks[0] as Exercise;
+    expect(ex).toMatchObject({ kind: "exercise", id: "ex-one", title: "My task", text: "Do it.", starter: "# comment, not a step\nx = 1", solution: "x = 2" });
+    expect(lesson.steps).toHaveLength(1);
+    expect(() => parseLesson(src("~~~starter\nx = 1\n~~~solution\nx = 2"))).toThrow(/~~~check/);
+  });
+
+  it("the quant track has ten lessons with exercises, a final test, and working drills", () => {
+    const q1 = LESSONS.filter((l) => l.track === "q1");
+    expect(q1).toHaveLength(10);
+    const exercises = q1.flatMap((l) => l.steps.flatMap((s) => s.blocks.filter((b) => b.kind === "exercise")));
+    expect(exercises.length).toBeGreaterThanOrEqual(18);
+    for (const l of q1) expect(l.quiz.length, l.id).toBeGreaterThanOrEqual(5);
+    const exam = EXAMS.get("q1")!;
+    expect(exam.questions.length + exam.drills.length).toBeGreaterThanOrEqual(25);
+    // Drills give sensible numbers: Kelly is 0 without an edge, the log return of no move is 0.
+    const fixed = (v: number) => () => v;
+    expect(DRILLS.kelly!.make(fixed(0)).answer).toBe(0);                  // p = 45 %, b = 0.8: no edge
+    expect(DRILLS["log-return"]!.make(fixed(0)).answer).toBe(Math.round(Math.log(30 / 50) * 1e4) / 1e4);  // 50 → round(50 × 0.6)
+  });
+});

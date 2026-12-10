@@ -1,0 +1,171 @@
+---
+id: q-vectors
+track: q1
+order: 8
+title: Vectors, matrices and portfolio risk
+minutes: 22
+scope: general
+tools: portfolio
+needs: q-moments
+summary: Vectors and the dot product, matrices and matrix multiplication, the covariance matrix, portfolio variance as w-transpose-Sigma-w, and solving linear systems in numpy.
+---
+
+# Vectors
+
+A **vector** is an ordered list of numbers. Portfolio weights are a vector, and so are the returns of several coins on one day:
+
+$$ w = \begin{pmatrix} 0.5 \\ 0.3 \\ 0.2 \end{pmatrix} \qquad r = \begin{pmatrix} 0.02 \\ -0.01 \\ 0.04 \end{pmatrix} $$
+
+The **dot product** multiplies matching entries and adds them up:
+
+$$ w^\top r = \sum_{i} w_i r_i = 0.5 \cdot 0.02 + 0.3 \cdot (-0.01) + 0.2 \cdot 0.04 = 0.015 $$
+
+That is the portfolio's return: a dot product. The \( \top \) (transpose) turns the column of weights into a row so the shapes fit.
+
+The **length** (norm) of a vector is \( \|x\| = \sqrt{x^\top x} \). Two vectors are **orthogonal** when their dot product is zero. For demeaned return series, the dot product divided by the product of lengths is exactly the correlation: correlation is the cosine of the angle between the two series.
+
+# Matrices
+
+A **matrix** is a table of numbers with \( m \) rows and \( n \) columns. A return history with 1,000 days and 5 coins is a \( 1000 \times 5 \) matrix \( X \): row \( t \) is day \( t \), column \( j \) is coin \( j \).
+
+**Matrix multiplication** \( C = AB \) takes dot products of the rows of \( A \) with the columns of \( B \):
+
+$$ C_{ij} = \sum_k A_{ik} B_{kj} $$
+
+It needs the inner sizes to match: an \( m \times k \) matrix times a \( k \times n \) matrix gives \( m \times n \). The order matters: in general \( AB \ne BA \).
+
+Useful at once: \( Xw \) is the vector of the portfolio's daily returns over the whole history, one dot product per day. In numpy, `X @ w`.
+
+| Object | numpy | Shape |
+|---|---|---|
+| returns, days × coins | `X` | (T, n) |
+| weights | `w` | (n,) |
+| portfolio returns | `X @ w` | (T,) |
+| transpose | `X.T` | (n, T) |
+
+# The covariance matrix
+
+For \( n \) assets, all variances and covariances fit in the \( n \times n \) **covariance matrix** \( \Sigma \): variances on the diagonal, covariances off it.
+
+$$ \Sigma = \begin{pmatrix} \sigma_1^2 & \sigma_{12} & \sigma_{13} \\ \sigma_{12} & \sigma_2^2 & \sigma_{23} \\ \sigma_{13} & \sigma_{23} & \sigma_3^2 \end{pmatrix} $$
+
+It is **symmetric** (\( \sigma_{12} = \sigma_{21} \)). From data: subtract each column's mean to get \( \tilde{X} \), then
+
+$$ \hat{\Sigma} = \frac{1}{T - 1}\,\tilde{X}^\top \tilde{X} $$
+
+The **correlation matrix** divides each entry by the two volatilities: \( \rho_{ij} = \sigma_{ij}/(\sigma_i\sigma_j) \), with ones on the diagonal.
+
+# Portfolio risk in one line
+
+The two-asset formula of lesson [[q-moments]] becomes, for any number of assets,
+
+$$ \sigma_p^2 = w^\top \Sigma\, w = \sum_i \sum_j w_i w_j \sigma_{ij} $$
+
+and the expected return is \( \mu_p = w^\top \mu \). Every risk model in Quant 5 builds on these two expressions. With 50 assets, \( \Sigma \) has 1,275 different entries to estimate, which is why estimation error in covariance matrices is a serious problem (lesson [[q-matrices]]).
+
+:::exercise portfolio-stats Portfolio return and risk
+Write `portfolio_stats(w, mu, cov)` returning `(expected_return, volatility)` for weights `w`, expected returns `mu` and covariance matrix `cov`. Use `@`.
+~~~starter
+import numpy as np
+
+def portfolio_stats(w, mu, cov):
+    w, mu, cov = np.asarray(w, float), np.asarray(mu, float), np.asarray(cov, float)
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def portfolio_stats(w, mu, cov):
+    w, mu, cov = np.asarray(w, float), np.asarray(mu, float), np.asarray(cov, float)
+    return float(w @ mu), float(np.sqrt(w @ cov @ w))
+~~~check
+import numpy as np
+cov = np.array([[0.04, 0.006], [0.006, 0.09]])
+r, v = portfolio_stats([1, 0], [0.1, 0.2], cov)
+assert abs(r - 0.1) < 1e-12 and abs(v - 0.2) < 1e-12, "all in asset 1: its return and its volatility sqrt(0.04)"
+r, v = portfolio_stats([0.5, 0.5], [0.1, 0.2], cov)
+assert abs(r - 0.15) < 1e-12, "the expected return is the weighted average"
+expected = np.sqrt(0.25 * 0.04 + 0.25 * 0.09 + 2 * 0.25 * 0.006)
+assert abs(v - expected) < 1e-12, "the volatility should match the two-asset formula"
+r3, v3 = portfolio_stats([0.2, 0.3, 0.5], [0, 0, 0], np.eye(3) * 0.01)
+assert abs(v3 - 0.1 * np.sqrt(0.04 + 0.09 + 0.25)) < 1e-12, "with uncorrelated assets only the diagonal counts"
+~~~
+:::
+
+:::exercise covariance Covariance matrix by hand
+Write `cov_matrix(X)` for a returns matrix `X` with one row per day and one column per asset: subtract the column means and compute \( \tilde{X}^\top\tilde{X}/(T-1) \). Do **not** call `np.cov`; the check compares your result with it. Then write `corr_matrix(X)` from your covariance matrix.
+~~~starter
+import numpy as np
+
+def cov_matrix(X):
+    X = np.asarray(X, float)
+    raise NotImplementedError("Replace this line with your code")
+
+def corr_matrix(X):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def cov_matrix(X):
+    X = np.asarray(X, float)
+    D = X - X.mean(axis=0)
+    return D.T @ D / (len(X) - 1)
+
+def corr_matrix(X):
+    C = cov_matrix(X)
+    s = np.sqrt(np.diag(C))
+    return C / np.outer(s, s)
+~~~check
+import numpy as np
+rng = np.random.default_rng(3)
+X = rng.normal(size=(500, 4)) @ np.array([[1, 0.5, 0, 0], [0, 1, 0.3, 0], [0, 0, 1, 0], [0, 0, 0, 2]])
+C = cov_matrix(X)
+assert C.shape == (4, 4), "four assets give a 4 x 4 matrix"
+assert np.allclose(C, np.cov(X, rowvar=False)), "your matrix should equal np.cov(X, rowvar=False)"
+assert np.allclose(C, C.T), "a covariance matrix is symmetric"
+R = corr_matrix(X)
+assert np.allclose(np.diag(R), 1), "a correlation matrix has ones on its diagonal"
+assert np.allclose(R, np.corrcoef(X, rowvar=False)), "your correlations should equal np.corrcoef"
+~~~
+:::
+
+# Solving linear systems
+
+Many quant problems end in a set of linear equations \( A x = b \). The **inverse** \( A^{-1} \) undoes \( A \): \( A^{-1}A = I \), the identity matrix (ones on the diagonal). Then \( x = A^{-1} b \).
+
+In code, do not compute the inverse: `np.linalg.solve(A, b)` is faster and more accurate. A matrix without an inverse is **singular**; this happens with a covariance matrix when one asset is an exact combination of others (for example the same coin listed twice), and nearly happens with highly correlated assets, which makes optimised portfolios unstable.
+
+:::tip
+If your optimiser puts +300 % in one coin and −280 % in a near-copy of it, the covariance matrix is close to singular. The fix is a better-conditioned estimate, not a better optimiser (Quant 5 covers shrinkage).
+:::
+
+# Quiz
+
+? Weights (0.6, 0.4), returns (0.05, −0.02). What is the portfolio return?
+* 0.022
+- 0.03
+- 0.015
+> 0.6 × 0.05 + 0.4 × (−0.02) = 0.030 − 0.008 = 0.022.
+
+? A returns matrix has 365 rows (days) and 10 columns (coins). What is the shape of its covariance matrix?
+- 365 × 365
+* 10 × 10
+- 365 × 10
+> One row and one column per asset.
+
+? What does w⊤Σw give?
+- The expected return of the portfolio
+* The variance of the portfolio's return
+- The number of assets
+> σp² = w⊤Σw; its square root is the volatility.
+
+? Why should you use np.linalg.solve(A, b) rather than np.linalg.inv(A) @ b?
+* It is faster and numerically more accurate
+- inv does not exist in numpy
+- solve gives a different answer
+> Both solve the same system; solving directly avoids the extra rounding of forming the inverse.
+
+? An optimiser puts huge opposite positions in two coins that move almost identically. What is the likely cause?
+- A bug in numpy
+* A covariance matrix that is nearly singular
+- Too few assets
+> Near-duplicate assets make Σ nearly singular, and tiny estimation errors produce wild weights.

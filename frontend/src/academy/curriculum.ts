@@ -7,8 +7,8 @@
 export interface Track {
   id: string;
   title: string;
-  kind: "core" | "elective";
-  /** Core: phase number (learn in this order). Electives: tie-breaker after relevance. */
+  kind: "core" | "quant" | "elective";
+  /** Core and quant: number (learn in this order). Electives: tie-breaker after relevance. */
   order: number;
   /** Electives only: 5 = most relevant to this app. */
   relevance: number;
@@ -39,6 +39,9 @@ export const TRACKS: Track[] = [
   { id: "p7", kind: "core", order: 7, relevance: 0, title: "Working as a trader",
     blurb: "A trading plan, one trade from start to finish, managing trades, a journal, a routine, and the gates before real money.",
     why: "Knowledge becomes trading only through a plan you follow and a record you check." },
+  { id: "q1", kind: "quant", order: 1, relevance: 0, title: "Mathematical foundations",
+    blurb: "Returns and compounding, probability, distributions, moments, the laws of averages, calculus, optimisation, matrices and simulation, each with Python you run here.",
+    why: "Every quant method rests on these tools. Without them a backtest, a volatility model or a position size is a number you cannot check." },
   { id: "e-workspace", kind: "elective", order: 1, relevance: 1, title: "Make the app yours",
     blurb: "Layouts, colour themes and how the Academy itself works.",
     why: "Comfort matters when you spend hours looking at charts." },
@@ -49,14 +52,16 @@ export const TAB_LABELS: Record<string, string> = {
   robustness: "Robustness", portfolio: "Portfolio", appearance: "Appearance", academy: "Academy",
 };
 
-/** Core phases first (in phase order), then electives by relevance (highest first). */
+/** Core phases first (in phase order), then the quant track (D-110), then electives by relevance (highest first). */
 export function orderedTracks(): Track[] {
   const core = TRACKS.filter((t) => t.kind === "core").sort((a, b) => a.order - b.order);
+  const quant = TRACKS.filter((t) => t.kind === "quant").sort((a, b) => a.order - b.order);
   const electives = TRACKS.filter((t) => t.kind === "elective").sort((a, b) => b.relevance - a.relevance || a.order - b.order);
-  return [...core, ...electives];
+  return [...core, ...quant, ...electives];
 }
 
 export function trackLabel(track: Track): string {
+  if (track.kind === "quant") return `Quant ${track.order} · ${track.title}`;
   return track.kind === "core" ? `Phase ${track.order} · ${track.title}` : track.title;
 }
 

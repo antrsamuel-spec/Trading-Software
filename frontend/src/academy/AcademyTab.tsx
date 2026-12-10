@@ -9,6 +9,7 @@ import { CapIcon } from "../components/Icons";
 import { orderedTracks, relevanceLabel, TAB_LABELS, trackLabel, TRACKS, type Track } from "./curriculum";
 import { DEMO_INFO } from "./demoInfo";
 import { DRILLS } from "./drills";
+import { ExerciseView } from "./Exercise";
 import { Drill, ExamView } from "./Practice";
 import { wordsIn } from "./glossary";
 import { FIGURES } from "./figures";
@@ -32,12 +33,12 @@ interface Props {
 const TRACK_BY_ID = new Map(TRACKS.map((t) => [t.id, t]));
 
 function trackIndex(track: Track): number {
-  return track.kind === "core" ? track.order : orderedTracks().filter((t) => t.kind === "elective").indexOf(track) + 1;
+  return track.kind !== "elective" ? track.order : orderedTracks().filter((t) => t.kind === "elective").indexOf(track) + 1;
 }
 
 function numberOf(lesson: Lesson): string {
   const track = TRACK_BY_ID.get(lesson.track)!;
-  return lessonNumber(lesson, trackIndex(track), track.kind === "core");
+  return lessonNumber(lesson, trackIndex(track), track.kind);
 }
 
 /** The first lesson not done yet: core phases in order, then electives by relevance. */
@@ -97,7 +98,7 @@ function Home({ onOpen }: { onOpen: (id: string) => void }) {
   const q = query.trim().toLowerCase();
   const match = (l: Lesson) => !q || [l.title, l.summary, ...l.steps.map((s) => s.title)].some((t) => t.toLowerCase().includes(q));
   const tracks = orderedTracks();
-  const section = (kind: "core" | "elective") => tracks.filter((t) => t.kind === kind).map((track) => {
+  const section = (kind: "core" | "quant" | "elective") => tracks.filter((t) => t.kind === kind).map((track) => {
     const lessons = LESSONS.filter((l) => l.track === track.id);
     const shown = lessons.filter(match);
     if (!shown.length) return null;
@@ -105,8 +106,8 @@ function Home({ onOpen }: { onOpen: (id: string) => void }) {
     return (
       <section key={track.id} className={`ac-track ${kind}`} id={`track-${track.id}`}>
         <div className="ac-track-head">
-          {kind === "core"
-            ? <span className="ac-phase">Phase {track.order}</span>
+          {kind !== "elective"
+            ? <span className="ac-phase">{kind === "quant" ? "Quant" : "Phase"} {track.order}</span>
             : <span className="ac-relevance" title={relevanceLabel(track.relevance)}>
                 {[1, 2, 3, 4, 5].map((k) => <i key={k} className={k <= track.relevance ? "on" : ""} />)}
                 <span>{relevanceLabel(track.relevance)}</span>
@@ -165,6 +166,8 @@ function Home({ onOpen }: { onOpen: (id: string) => void }) {
       </div>
       <h3 className="ac-section"><span>Core path</span><small>Required · learn in this order</small></h3>
       {section("core")}
+      <h3 className="ac-section"><span>Quant track</span><small>Advanced · the mathematics and statistics of systematic trading, with Python exercises</small></h3>
+      {section("quant")}
       <h3 className="ac-section"><span>Electives</span><small>Optional · sorted by relevance to this app</small></h3>
       {section("elective")}
       {q && !LESSONS.some(match) && <p className="muted">No lesson matches "{query}".</p>}
@@ -192,6 +195,7 @@ function BlockView({ block, lesson, stopIndex }: { block: Block; lesson: Lesson;
     case "tip": return <div className="ac-callout tip"><b>Tip</b><Markdown text={block.text} /></div>;
     case "warn": return <div className="ac-callout warn"><b>Careful</b><Markdown text={block.text} /></div>;
     case "drill": return <Drill name={block.name} title={DRILLS[block.name]?.title ?? block.name} />;
+    case "exercise": return <ExerciseView exercise={block} />;
     case "deeper":
       return (
         <details className="ac-deeper">
@@ -299,7 +303,7 @@ function LessonView({ lesson, step, onRoute }: { lesson: Lesson; step: number; o
     <div className="panel academy lesson" id="academy-lesson" data-lesson={lesson.id}>
       <div className="ac-crumbs">
         <button type="button" id="ac-home" onClick={() => onRoute({ lesson: null, step: 0 })}>◂ Academy</button>
-        <span className="muted">{trackLabel(track)}{track.kind === "elective" ? ` · optional · ${relevanceLabel(track.relevance).toLowerCase()}` : " · required"}</span>
+        <span className="muted">{trackLabel(track)}{track.kind === "elective" ? ` · optional · ${relevanceLabel(track.relevance).toLowerCase()}` : track.kind === "quant" ? " · quant track" : " · required"}</span>
       </div>
       <div className="ac-lesson">
         <aside className="ac-outline">

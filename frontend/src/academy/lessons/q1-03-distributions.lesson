@@ -1,0 +1,163 @@
+---
+id: q-distributions
+track: q1
+order: 3
+title: Random variables and distributions
+minutes: 20
+scope: general
+tools: chart
+needs: q-probability
+summary: Random variables, PMF, PDF, CDF and quantiles; the binomial, normal, lognormal and Student-t distributions, and why crypto returns have fat tails.
+---
+
+# Random variables
+
+A **random variable** is a number whose value depends on chance: tomorrow's return, the number of winning trades this month, the time until the next large order.
+
+- A **discrete** variable takes separate values (0, 1, 2 … wins). Its **probability mass function** (PMF) gives \( P(X = k) \) for each value.
+- A **continuous** variable can take any value in a range (a return of 0.0137…). The chance of any one exact value is zero; instead a **probability density function** (PDF) \( f(x) \) gives probabilities as areas:
+
+$$ P(a \le X \le b) = \int_a^b f(x)\,dx $$
+
+Both kinds have a **cumulative distribution function** (CDF), the probability of being at or below a value:
+
+$$ F(x) = P(X \le x) $$
+
+The CDF rises from 0 to 1. Its inverse gives **quantiles**: the 5 % quantile is the value \( q \) with \( F(q) = 0.05 \), the level that results fall below one time in twenty. Value at Risk (Quant 5) is exactly such a quantile.
+
+# Bernoulli and binomial
+
+A **Bernoulli** variable is a single yes/no: 1 with probability \( p \), 0 otherwise. One trade winning or not.
+
+Count the wins in \( n \) independent trades, each winning with probability \( p \), and you get the **binomial** distribution:
+
+$$ P(K = k) = \binom{n}{k} p^k (1-p)^{n-k} \qquad \binom{n}{k} = \frac{n!}{k!\,(n-k)!} $$
+
+\( \binom{n}{k} \) counts the different orders in which \( k \) wins can fall among \( n \) trades. Its mean is \( np \) and its standard deviation \( \sqrt{np(1-p)} \).
+
+With 100 trades and a true win rate of 50 %, the standard deviation of the number of wins is 5. Seeing 58 wins (a 58 % win rate) is only 1.6 standard deviations from 50: unremarkable. A win rate measured on 100 trades says little.
+
+:::exercise binomial Binomial probabilities
+Write `binom_pmf(k, n, p)` using `math.comb`, and `prob_at_least(k, n, p)`: the probability of **at least** `k` wins in `n` trades.
+~~~starter
+import math
+
+def binom_pmf(k, n, p):
+    raise NotImplementedError("Replace this line with your code")
+
+def prob_at_least(k, n, p):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+
+def binom_pmf(k, n, p):
+    return math.comb(n, k) * p ** k * (1 - p) ** (n - k)
+
+def prob_at_least(k, n, p):
+    return sum(binom_pmf(j, n, p) for j in range(k, n + 1))
+~~~check
+assert abs(binom_pmf(2, 4, 0.5) - 6 / 16) < 1e-12, "2 wins in 4 fair trades: 6 orders out of 16"
+assert abs(sum(binom_pmf(k, 10, 0.3) for k in range(11)) - 1) < 1e-12, "the probabilities of 0 to n wins add up to 1"
+assert abs(prob_at_least(0, 7, 0.2) - 1) < 1e-12, "at least 0 wins is certain"
+assert abs(prob_at_least(3, 3, 0.5) - 0.125) < 1e-12, "3 wins out of 3 fair trades has probability 1/8"
+assert abs(prob_at_least(58, 100, 0.5) - 0.0666) < 0.0005, "58 or more wins in 100 fair trades happens about 6.7 % of the time"
+~~~
+:::
+
+# The normal distribution
+
+The **normal** (Gaussian) distribution with mean \( \mu \) and standard deviation \( \sigma \) has the bell-shaped density
+
+$$ f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right) $$
+
+Its importance comes from the central limit theorem (lesson [[q-averages]]): sums of many small independent effects are close to normal.
+
+The **z-score** \( z = (x - \mu)/\sigma \) measures distance from the mean in standard deviations. For a normal variable:
+
+| Within | Probability |
+|---|---|
+| ±1 σ | 68.3 % |
+| ±2 σ | 95.4 % |
+| ±3 σ | 99.7 % |
+
+The standard normal CDF has no simple formula, but it can be written with the **error function**, which Python's `math.erf` provides:
+
+$$ \Phi(z) = \tfrac{1}{2}\left(1 + \operatorname{erf}\!\left(z/\sqrt{2}\right)\right) $$
+
+:::drill z-move
+:::
+
+# Lognormal prices
+
+If log returns are normal, the price itself is **lognormal**: \( P_T = P_0\,e^{r} \) with normal \( r \). Lognormal prices can never go below zero and are skewed to the right: a doubling and a halving are equally likely, but the doubling adds more in dollars. The Black-Scholes model (Quant 4) assumes exactly this.
+
+# Fat tails
+
+Real returns are not normal. Daily crypto returns have **fat tails**: very large moves happen far more often than the normal distribution allows.
+
+Under a normal distribution a 5 σ day should happen about once in 4,800 years of daily data. BTC has had several. Days beyond 3 σ, which should be 0.27 % of days, are typically two to four times as common in crypto data.
+
+A standard model with fat tails is **Student's t-distribution** with \( \nu \) degrees of freedom. Small \( \nu \) (3 to 5) gives heavy tails; as \( \nu \) grows it approaches the normal. Its variance is \( \nu/(\nu-2) \) for \( \nu > 2 \), so it must be rescaled before comparing it with a normal of the same volatility.
+
+:::warn
+Any risk number computed from a normal distribution (a "3-sigma stop", a 99 % loss limit) understates how often extreme losses happen in crypto. Measure tails from data, and size positions for moves larger than you have seen.
+:::
+
+:::exercise normal-tails Normal tail probabilities
+Write `norm_cdf(z)` with `math.erf`, then `prob_beyond(k)`: the probability that a normal variable lands more than `k` standard deviations from its mean, **in either direction**.
+~~~starter
+import math
+
+def norm_cdf(z):
+    raise NotImplementedError("Replace this line with your code")
+
+def prob_beyond(k):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+
+def norm_cdf(z):
+    return 0.5 * (1 + math.erf(z / math.sqrt(2)))
+
+def prob_beyond(k):
+    return 2 * (1 - norm_cdf(k))
+~~~check
+assert abs(norm_cdf(0) - 0.5) < 1e-12, "half the probability lies below the mean"
+assert abs(norm_cdf(1.96) - 0.975) < 1e-4, "1.96 is the 97.5 % quantile"
+assert abs(norm_cdf(-1) + norm_cdf(1) - 1) < 1e-12, "the normal is symmetric"
+assert abs(prob_beyond(3) - 0.0027) < 1e-4, "beyond 3 standard deviations: about 0.27 %"
+assert abs(prob_beyond(1) - 0.3173) < 1e-4, "beyond 1 standard deviation: about 31.7 %"
+~~~
+:::
+
+# Quiz
+
+? What does the CDF value F(−0.03) = 0.04 mean for a daily return?
+* A daily return of −3 % or worse happens with probability 4 %
+- 4 % of returns are exactly −3 %
+- The average return is −3 %
+> The CDF is the probability of being at or below a value.
+
+? A strategy really wins 50 % of the time. Over 100 trades, what is the standard deviation of the number of wins?
+- 50
+* 5
+- 0.5
+> √(n p (1−p)) = √(100 × 0.5 × 0.5) = 5.
+
+? Why are prices often modelled as lognormal rather than normal?
+- Because prices are always rising
+* Because normal log returns give positive, right-skewed prices
+- Because the normal distribution has no mean
+> P = P₀ e^r is always positive, and a lognormal is skewed to the right.
+
+? A model assumes normal returns with 4 % daily volatility. How should you treat its estimate that a −12 % day happens 0.13 % of the time?
+- Trust it: the normal distribution is exact
+* As an underestimate: crypto returns have fat tails
+- As an overestimate: such days never happen
+> Moves beyond 3 σ happen several times more often in crypto than a normal distribution predicts.
+
+? Which distribution counts wins in a fixed number of independent trades?
+- Normal
+- Lognormal
+* Binomial
+> The binomial counts successes in n independent tries with the same probability.

@@ -3,6 +3,7 @@ import { createContext, Fragment, useContext, type ReactNode } from "react";
 
 import { useAcademyNav } from "./guide";
 import { LESSON_BY_ID } from "./lessons";
+import { MathTex } from "./MathTex";
 import { inline, mdBlocks } from "./parse";
 
 /** Where [[id]] links lead. Default: Academy lessons; the Legal tab points them at legal texts. */
@@ -19,6 +20,7 @@ function Inline({ text }: { text: string }) {
           case "b": return <strong key={i}>{tok.v}</strong>;
           case "i": return <em key={i}>{tok.v}</em>;
           case "code": return <code key={i}>{tok.v}</code>;
+          case "math": return <MathTex key={i} tex={tok.v} />;
           case "link": {
             if (links) {
               return (
@@ -50,6 +52,7 @@ export function Markdown({ text, className }: { text: string; className?: string
           case "ul": return <ul key={i}>{node.items.map((item, k) => <li key={k}><Inline text={item} /></li>)}</ul>;
           case "ol": return <ol key={i}>{node.items.map((item, k) => <li key={k}><Inline text={item} /></li>)}</ol>;
           case "quote": return <blockquote key={i}><Inline text={node.text} /></blockquote>;
+          case "math": return <MathTex key={i} tex={node.tex} display />;
           case "table":
             return (
               <div key={i} className="md-table">
