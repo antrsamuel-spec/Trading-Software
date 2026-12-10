@@ -67,6 +67,7 @@ Read them in order the first time; each one is short.
 - [[PE-S30 Session 30 story]]: how options and futures are priced (10 Dec 2026)
 - [[PE-S31 Session 31 story]]: combining strategies, deeper lessons (10 Dec 2026)
 - [[PE-S32 Session 32 story]]: the maths lessons got deeper (10 Dec 2026)
+- [[PE-S33 Session 33 story]]: the statistics lessons got deeper (10 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
@@ -87,6 +88,7 @@ Read them in order the first time; each one is short.
 - [[PE-44 How options and futures are priced]]
 - [[PE-45 Combining strategies and surviving bad days]]
 - [[PE-46 The maths lessons got deeper]]
+- [[PE-47 The statistics lessons got deeper]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

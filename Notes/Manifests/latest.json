@@ -20,14 +20,14 @@
   "sha256": "7e56f1370caa6a2b97cbc053fabc23fc220c3f0e1151fb00885157631009030d"
  },
  "DECISIONS.md": {
-  "bytes": 18960,
-  "lines": 121,
-  "sha256": "8bbc25afca3cbb1f8baf2bbd74732ab8eea354734e1bc5560cfa29031598823f"
+  "bytes": 19076,
+  "lines": 122,
+  "sha256": "5cc04aab2ae8ffc3858c1ce022bb7730641a7106c971af2e13e79c0b7e5c03b0"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 18390,
   "lines": 244,
-  "sha256": "b97f95eb8e2f811968b4e7364faec28e9d901da5c107900ed3265895dd823bd0"
+  "sha256": "b09ac7d2b9d9ae458023725da67d0c380c7d94c8c513e371f417cd8fcf76b38d"
  },
  "Notes/Academy/Elective - Make the app yours/AC E1.1 Layouts, colours and the Academy itself.md": {
   "bytes": 5211,
@@ -450,54 +450,54 @@
   "sha256": "7d68bcae8d459ec3de59ffde6e861ef5d0c32b91b2041d5fd433ab45ed698a9c"
  },
  "Notes/Academy/Quant 2 - Statistics and inference/AC Q2.1 Estimators, bias and efficiency.md": {
-  "bytes": 10028,
-  "lines": 190,
-  "sha256": "cd0e9e9c00648c4b72892850efd74d296b897ec73efda8ec7d021fe1d21b16fb"
+  "bytes": 12255,
+  "lines": 236,
+  "sha256": "5a5f9a89fbb394d3ceff6bd6fb77b193e4864a6a58e6f93be7b4b75165652250"
  },
  "Notes/Academy/Quant 2 - Statistics and inference/AC Q2.10 Designing an honest test.md": {
-  "bytes": 9253,
-  "lines": 204,
-  "sha256": "822fa6c8bf6a21a4a11481cdad71e4dc642312e97a571cee4907e21851333559"
+  "bytes": 11453,
+  "lines": 249,
+  "sha256": "286a0ad7874dc1eb2a2c1772e73cf183d91a989c614b791250a2c8772deae39e"
  },
  "Notes/Academy/Quant 2 - Statistics and inference/AC Q2.2 Maximum likelihood.md": {
-  "bytes": 9399,
-  "lines": 201,
-  "sha256": "56be1d1bd545249b0f76d2c1af6e56ac79dd59aa0026176d04364003a1db8503"
+  "bytes": 11967,
+  "lines": 257,
+  "sha256": "a093fd789cf7a21a7fd4c9c916d907f360975f2ce0d1c274b27f1a372acff4cf"
  },
  "Notes/Academy/Quant 2 - Statistics and inference/AC Q2.3 Hypothesis tests, p-values and power.md": {
-  "bytes": 8354,
-  "lines": 195,
-  "sha256": "4a01007737fe47029cdd10d6c20782355236fdc065e4ed451ced43040e4b8194"
+  "bytes": 10994,
+  "lines": 249,
+  "sha256": "f3c96cf9bc2b33c162f963f45ca2a8a461a0552c2cfa498fd99da277778461a2"
  },
  "Notes/Academy/Quant 2 - Statistics and inference/AC Q2.4 The bootstrap and permutation tests.md": {
-  "bytes": 7934,
-  "lines": 171,
-  "sha256": "d74a93b7d77cccb220b541082308bc80b7dd983011800cfb1a2cfe1ed9fffc0e"
+  "bytes": 10397,
+  "lines": 221,
+  "sha256": "3c1aa1d829cc4827fab6bbc71084eca94001fc94e5fe78cc39aa691feffbf28c"
  },
  "Notes/Academy/Quant 2 - Statistics and inference/AC Q2.5 Linear regression.md": {
-  "bytes": 7748,
-  "lines": 185,
-  "sha256": "03ab45df2f8ecaba8a47459f18280d4ba228a999b634f189216f320cd2804920"
+  "bytes": 9876,
+  "lines": 233,
+  "sha256": "41bb46385c9c99c3e804f154b0e9868d267125d6e2da8bb8b698a92bf16c8a7d"
  },
  "Notes/Academy/Quant 2 - Statistics and inference/AC Q2.6 When regressions lie.md": {
-  "bytes": 9382,
-  "lines": 193,
-  "sha256": "8553dc1790adabdc3208d5156c2b9d4466205902a5021947ae9aa69e25ea882a"
+  "bytes": 11714,
+  "lines": 241,
+  "sha256": "0d5907bc51b3298790618479f71fcd187695d81c7d64be5685bbbf9b9cf37e3c"
  },
  "Notes/Academy/Quant 2 - Statistics and inference/AC Q2.7 Multiple testing and data snooping.md": {
-  "bytes": 8512,
-  "lines": 197,
-  "sha256": "b8465cee1a29cc29e3643335abc4b426e60a0a40025d5413bff7f1d4b9dd923e"
+  "bytes": 11003,
+  "lines": 246,
+  "sha256": "dd5410fa6931e605de4bb0d42ace9512baaa0de48c430d2c13e55fe6bb4e93db"
  },
  "Notes/Academy/Quant 2 - Statistics and inference/AC Q2.8 Bayesian inference and shrinkage.md": {
-  "bytes": 8940,
-  "lines": 179,
-  "sha256": "0d70be581fc6f5743b2ac3bb48fbb143db8843651d50b938dac862e20fa1b9d6"
+  "bytes": 11095,
+  "lines": 222,
+  "sha256": "ef87bd210119faef23678865fa116669ce3bd750702e3d3dd15c2dc89332fcdc"
  },
  "Notes/Academy/Quant 2 - Statistics and inference/AC Q2.9 Robust statistics and tail estimation.md": {
-  "bytes": 8401,
-  "lines": 199,
-  "sha256": "8a36f9bffbc3de03d61075ce9e637bf1fad2d6fac9dd9089e536357a96db35c4"
+  "bytes": 10247,
+  "lines": 244,
+  "sha256": "5687f9d208b2ecc740ba56980c70ca8d3c49c14125c1ac6d6733829124a583e1"
  },
  "Notes/Academy/Quant 3 - Time series/AC Q3.1 Stationarity and random walks.md": {
   "bytes": 8397,
@@ -1329,6 +1329,11 @@
   "lines": 20,
   "sha256": "27ae9ccbfa56220642d52731bcf1898fd4ac4dfb4a8e62e1da8f1e1c8bf24751"
  },
+ "Notes/Decisions/D-116 Quant 2 deeper format.md": {
+  "bytes": 1146,
+  "lines": 20,
+  "sha256": "74e88981727ea221745f5719a287127afdc680a3723a69c0f842294d0169a9a0"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -1710,19 +1715,19 @@
   "sha256": "a46bc835de239b435d6ee62a712d402972862473453064f066a3a684809814fe"
  },
  "Notes/Findings/F-077 Quant lessons too thin for mastery.md": {
-  "bytes": 1226,
+  "bytes": 1313,
   "lines": 16,
-  "sha256": "66434b7caf1d132edab3c93a2eda2da39ae6a0d8c52b30c7dee5b41490ef9d27"
+  "sha256": "61b873cff79f88e4a0ccae72330f39415aed63da53a240616f464a03bb8a0896"
  },
  "Notes/Findings/Findings.md": {
-  "bytes": 9990,
+  "bytes": 9999,
   "lines": 87,
-  "sha256": "e44822b27aa0a9e3d2a806ff58fbef1c816b00ca249b580d164caa823e828466"
+  "sha256": "bcc4e2f261327aaccef50bc51cbb3857458e841ea22b9e5991ae5181d7e98b2b"
  },
  "Notes/Index.md": {
-  "bytes": 8290,
-  "lines": 123,
-  "sha256": "4add56b1e93b10d19de4532a55183083d78e93a2ea79c81a8217c47c886c8fee"
+  "bytes": 8504,
+  "lines": 125,
+  "sha256": "6151cc1708aad48aae3d6979c0ae2da86f1cba4a1b602a7be9f53005e9a2a3a2"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -2000,9 +2005,9 @@
   "sha256": "33f9f61074664fd47b40fde92881c68f4f9bf5dd1629718138a078218983fcdf"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 7548,
-  "lines": 90,
-  "sha256": "828aa41b089de1b858db6036c584cb0162161708f5da0cadeaa2a025535242b9"
+  "bytes": 7650,
+  "lines": 91,
+  "sha256": "72530838bc3c1733d6cc07b084af1d838ea2aba7264bea74f97fa7e377578222"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -2118,6 +2123,11 @@
   "bytes": 2407,
   "lines": 48,
   "sha256": "85d1bbfa1aecb7cdef3ea50410a7fcf03c5ce735603149b330fd14b6664b997f"
+ },
+ "Notes/Phases/Phase 30 - Quant 2 Deeper.md": {
+  "bytes": 1440,
+  "lines": 25,
+  "sha256": "1b25f722aa9ac635d55a4edade90a060965f84722064f95e5ca273bba48552b4"
  },
  "Notes/Phases/Phase 4 - Charts, Risk and Gamma.md": {
   "bytes": 1299,
@@ -2379,6 +2389,11 @@
   "lines": 14,
   "sha256": "de8c1884a0345f5c76577ae411ce0e20995b757983f9189df11773a014f85a8b"
  },
+ "Notes/Plain English/PE-47 The statistics lessons got deeper.md": {
+  "bytes": 576,
+  "lines": 13,
+  "sha256": "fe5edee6e8114fa5fa2475067e94a08ea7344a5a736667c0275c566edb9ee117"
+ },
  "Notes/Plain English/PE-S1 Session 1 story.md": {
   "bytes": 1422,
   "lines": 25,
@@ -2499,6 +2514,11 @@
   "lines": 9,
   "sha256": "e95601dc4e685bf7fe64ec9c5f421fc5830b320e47b563a980e493e0f0e5b45a"
  },
+ "Notes/Plain English/PE-S33 Session 33 story.md": {
+  "bytes": 309,
+  "lines": 9,
+  "sha256": "d63a88f81a03eb9637a80d1769aa4737459ba46fd34ca924cd4cb4110bd74da5"
+ },
  "Notes/Plain English/PE-S4 Session 4 story.md": {
   "bytes": 2089,
   "lines": 30,
@@ -2530,9 +2550,9 @@
   "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
  },
  "Notes/Plain English/Plain English Index.md": {
-  "bytes": 4446,
-  "lines": 101,
-  "sha256": "ecf23ce50d89f920b0ba9f3bf36e02979a6209c1d6a815913ace22281d77391d"
+  "bytes": 4571,
+  "lines": 103,
+  "sha256": "b8c2ae05b4b0d284fcd62e0436bfc4295dbbe4994413fa78b68702f97c5cfedd"
  },
  "Notes/Reference/App Value.md": {
   "bytes": 3816,
@@ -3199,6 +3219,11 @@
   "lines": 13,
   "sha256": "e9d6096bb1556a99f802e9bd66ace8979019fed637e49600751f6b6ea93b6dec"
  },
+ "Notes/Work Sessions/2026-12-10 S33 Quant 2 deeper.md": {
+  "bytes": 414,
+  "lines": 12,
+  "sha256": "831318f87031972259d7f1b7500eb17ca09bbe0e9c255c1c23cb94e2ca1bd35c"
+ },
  "README.md": {
   "bytes": 10547,
   "lines": 116,
@@ -3825,54 +3850,54 @@
   "sha256": "98a84fdfc32168ea8bf9fcabd999a1b5e72de6913cdfd60c61ab0456ca27565f"
  },
  "frontend/src/academy/lessons/q2-01-estimators.lesson": {
-  "bytes": 8937,
-  "lines": 158,
-  "sha256": "273709c6c887d4f057cce7b9abd2f4c1963779a1d551e67518df6339608702ce"
+  "bytes": 11315,
+  "lines": 206,
+  "sha256": "00fa0d38ed457fc7d38e27e8424b684d85acdbd500d6d483497b645c2c420844"
  },
  "frontend/src/academy/lessons/q2-02-likelihood.lesson": {
-  "bytes": 8137,
-  "lines": 170,
-  "sha256": "90fb12ffb4dc94fc13cf8fab2a659426d52032a51c96c90055856395cdbf3e12"
+  "bytes": 10963,
+  "lines": 228,
+  "sha256": "fa7d7c2146bab58493459ebd0d73c856029408f6f732eed5571c2824c57e73ad"
  },
  "frontend/src/academy/lessons/q2-03-hypothesis.lesson": {
-  "bytes": 7269,
-  "lines": 160,
-  "sha256": "5ad62aa59915c48949cf67d5c4297c4cffd3d50c0ef0ee11e3fe7e7217ec370e"
+  "bytes": 10079,
+  "lines": 215,
+  "sha256": "330d0c3715179aea35ea49950d4bb8f8bfbdb2254c83db16f04d80c715cb3e46"
  },
  "frontend/src/academy/lessons/q2-04-bootstrap.lesson": {
-  "bytes": 6940,
-  "lines": 143,
-  "sha256": "ac56e6f0b93d5f47f006d224f49e39767acfdb9ec0d3236d3a6757203c4b6331"
+  "bytes": 9506,
+  "lines": 194,
+  "sha256": "6ad403509c51ee98bd7c68316e3e2f0703ef48a41794acd28479a2ef84a1c911"
  },
  "frontend/src/academy/lessons/q2-05-regression.lesson": {
-  "bytes": 6768,
-  "lines": 158,
-  "sha256": "e76003303ecd37a8fd8883de76fe2756cb97f9e62f3f0d9b7cf11e7e1061623f"
+  "bytes": 9222,
+  "lines": 210,
+  "sha256": "72bdbe4f5542f2ec1cb90a940263271bde8adfd88f07f1c325b448ac088f6a23"
  },
  "frontend/src/academy/lessons/q2-06-regression-traps.lesson": {
-  "bytes": 7742,
-  "lines": 154,
-  "sha256": "ddc474773e290630211ee7ee721ea656d4a12ae013f8b53ab03a2fc8663d10d4"
+  "bytes": 10362,
+  "lines": 210,
+  "sha256": "3483eec94544d37ae230aae848d3874252ab5b112c55a4d3816af6da4a010a09"
  },
  "frontend/src/academy/lessons/q2-07-multiple-testing.lesson": {
-  "bytes": 7334,
-  "lines": 161,
-  "sha256": "01ee45f741c432f8ce9dda498b470a55f22c5353a6d2455efd7869097c93663e"
+  "bytes": 10094,
+  "lines": 212,
+  "sha256": "35518b2d605dec95a31a1d0e45a753b29e1c4983da299160dae1905b2d32cd07"
  },
  "frontend/src/academy/lessons/q2-08-bayesian.lesson": {
-  "bytes": 7614,
-  "lines": 144,
-  "sha256": "3c29b8ab2e606354af504de14f2229802abc5c85a4c6eb8094ed0c98257a1f26"
+  "bytes": 9995,
+  "lines": 190,
+  "sha256": "a8593f9706934472e40609e80e5a5ea55a4bf2b397e528798de8164a5ce66474"
  },
  "frontend/src/academy/lessons/q2-09-robust.lesson": {
-  "bytes": 7666,
-  "lines": 173,
-  "sha256": "4be0dbb1df0624598e8777493978ae7bc4f145ea6e016e3b2dba75050a1b12fb"
+  "bytes": 9848,
+  "lines": 224,
+  "sha256": "368c8d33a1c638823bf1da782575738dbf6a47e34848e5a2b0525cf751ccc135"
  },
  "frontend/src/academy/lessons/q2-10-test-design.lesson": {
-  "bytes": 7457,
-  "lines": 163,
-  "sha256": "22f48938392bdbcb7087bac471fe2757c0bc9da5fc9133674623504bc668f8cf"
+  "bytes": 9828,
+  "lines": 210,
+  "sha256": "cc5c08826d6be3bc6d54faffa38bc30be6a39f0691c56a07bc0fd15d7fca082f"
  },
  "frontend/src/academy/lessons/q3-01-stationarity.lesson": {
   "bytes": 7109,
@@ -4565,9 +4590,9 @@
   "sha256": "8790502f15e021c852e1516b368e5d2ea50eb6859649d17c786b0609bb9698db"
  },
  "frontend/src/quant.test.ts": {
-  "bytes": 9728,
+  "bytes": 9777,
   "lines": 153,
-  "sha256": "7ce8d4d656c60d7f5d441e8fa86353ec4a318cfa6eaa68c215e1a526c25d3698"
+  "sha256": "5a1fc37088de12d8c9fa2389a01059fae0fab5dd52173fa14871c7877fb3480a"
  },
  "frontend/src/research.test.ts": {
   "bytes": 1565,
@@ -4715,9 +4740,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 121155,
-  "lines": 1627,
-  "sha256": "f26fd1937f2b8a68f3a345606f5736fadab1b571537dc4ffc0c5e456901d717a"
+  "bytes": 123176,
+  "lines": 1651,
+  "sha256": "b0bcb3b7389f90b7c326957fe51163aa60c80be8610b1a61a35929249072da48"
  },
  "scripts/verify_against_provider.py": {
   "bytes": 2814,

@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-bayesian
 path: quant track
-minutes: 22
+minutes: 46
 source: frontend/src/academy/lessons/q2-08-bayesian.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.7 Multiple testing and data snooping|
 |---|---|
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q2.8 · about the Backtest tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -37,7 +37,9 @@ Up: [[Academy Index]] · Previous: [[AC Q2.7 Multiple testing and data snooping|
 3. Credible intervals
 4. Shrinkage
 5. Where the prior comes from
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: Parameters with uncertainty
 
@@ -126,6 +128,47 @@ The prior is the controversial part. It should be justified and written down **b
 - From economics: a market-neutral strategy cannot plausibly earn a Sharpe of 5 for years with large capital.
 
 The same idea, a bias that lowers variance, appears when covariance matrices are shrunk (Quant 5) and when machine learning models are regularised (Quant 6).
+
+## Step 6: Putting it together
+
+**Worked example.** Before trading, you believe a win rate is probably near 50 %; you encode that as a Beta(10, 10) prior (worth 20 imaginary trades). You then win 30 of 50 real trades.
+
+- Posterior: Beta(10 + 30, 10 + 20) = Beta(40, 30), with mean $40/70 = 57.1\%$, between the prior's 50 % and the data's 60 %.
+- Its standard deviation is $\sqrt{ab/((a+b)^2(a+b+1))} = \sqrt{1200/(4900 \times 71)} = 5.9\%$.
+- The probability that the true win rate is above 50 % is about $\Phi(0.071/0.059) = \Phi(1.22) \approx 89\%$.
+
+That last number is what a trader actually wants to know, and only the Bayesian view gives it directly.
+
+> [!example] Exercise: The probability of an edge
+> Write `prob_above(a, b, wins, losses, threshold, rng, n=200_000)`: update a Beta(`a`, `b`) prior with the trades, draw `n` samples from the posterior with `rng.beta`, and return the share above `threshold`.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def prob_above(a, b, wins, losses, threshold, rng, n=200_000):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def prob_above(a, b, wins, losses, threshold, rng, n=200_000):
+>     return float((rng.beta(a + wins, b + losses, n) > threshold).mean())
+> ```
+
+## Step 7: Work it by hand
+
+1. Prior Beta(2, 2); 8 wins and 2 losses. What is the posterior and its mean?
+2. The raw win rate in question 1 is 80 %. Why is the posterior mean lower?
+3. A noisy estimate is 1.5 with standard error 1. The prior is normal with mean 0 and standard deviation 1. What is the posterior mean?
+4. After 8 wins in 10 trades, what are the posterior means under a Beta(1, 1) and a Beta(50, 50) prior?
+
+> [!info] Solutions
+> 1. Beta(10, 4); mean $10/14 = 71.4\%$.
+> 2. The prior acts like two earlier wins and two losses and pulls towards 50 %.
+> 3. Equal precision for prior and data, so halfway: $1.5 \times 1/(1 + 1) = 0.75$.
+> 4. $9/12 = 75\%$ and $58/110 = 52.7\%$. A strong prior hardly moves on ten trades.
 
 ## Check yourself
 

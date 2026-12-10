@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-likelihood
 path: quant track
-minutes: 22
+minutes: 46
 source: frontend/src/academy/lessons/q2-02-likelihood.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.1 Estimators, bias and efficiency|Est
 |---|---|
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q2.2 · about the Research tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -26,6 +26,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.1 Estimators, bias and efficiency|Est
 
 > [!abstract]- Words used here
 > - **Ask**: A waiting order to sell.
+> - **Edge**: A reason why your trades should earn money on average, after costs.
 > - **Volatility**: How much the price moves, in either direction.
 
 ## What you will learn
@@ -35,7 +36,9 @@ Up: [[Academy Index]] · Previous: [[AC Q2.1 Estimators, bias and efficiency|Est
 3. The normal distribution in closed form
 4. Fat tails: the Student t distribution
 5. Comparing models
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: Which parameters explain the data best?
 
@@ -148,6 +151,59 @@ The **likelihood ratio test** asks the same question as a hypothesis test: when 
 
 > [!warning] Careful
 > Maximum likelihood gives the best parameters **for the model you chose**. If the model is wrong (returns are not independent, volatility changes over time), the estimates can be precise and still misleading. Quant 3 models changing volatility directly.
+
+## Step 6: Putting it together
+
+**Worked example.** A strategy wins 7 of 10 trades. The Bernoulli log-likelihood of a win rate $p$ is
+
+$$ \ell(p) = 7\ln p + 3\ln(1-p) $$
+
+It is highest at $\hat p = 0.7$, where $\ell = 7\ln 0.7 + 3\ln 0.3 = -6.109$. At $p = 0.5$ it is $10\ln 0.5 = -6.931$. The **likelihood-ratio statistic** is twice the difference, $2 \times 0.823 = 1.65$. Under "no edge" it follows a chi-squared distribution with one degree of freedom, whose 5 % critical value is 3.84 ($= 1.96^2$). So 7 of 10 is no evidence at all against a coin flip.
+
+> [!example] Exercise: A likelihood-ratio test
+> Write `bern_loglik(p, wins, n)`: the Bernoulli log-likelihood. Then write `lr_stat(wins, n, p0)`: twice the gap between the log-likelihood at $\hat p =$ `wins / n` and at `p0`. Finally write `lr_pvalue(stat)`: for one degree of freedom, $2(1 - \Phi(\sqrt{\text{stat}}))$.
+>
+> Start from:
+> ```python
+> import math
+> from statistics import NormalDist
+>
+> def bern_loglik(p, wins, n):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def lr_stat(wins, n, p0):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def lr_pvalue(stat):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import math
+> from statistics import NormalDist
+>
+> def bern_loglik(p, wins, n):
+>     return wins * math.log(p) + (n - wins) * math.log(1 - p)
+>
+> def lr_stat(wins, n, p0):
+>     return 2 * (bern_loglik(wins / n, wins, n) - bern_loglik(p0, wins, n))
+>
+> def lr_pvalue(stat):
+>     return 2 * (1 - NormalDist().cdf(math.sqrt(stat)))
+> ```
+
+## Step 7: Work it by hand
+
+1. A strategy wins 30 of 50 trades. What is the maximum-likelihood win rate?
+2. Data 1, 3, 5 from a normal distribution. What are the maximum-likelihood estimates of the mean and the variance?
+3. Model A: log-likelihood −100 with 2 parameters. Model B: −99 with 4. Which has the lower AIC $= 2k - 2\ell$?
+4. Adding one parameter raises the log-likelihood by 2.6. Is the improvement significant at 5 %?
+
+> [!info] Solutions
+> 1. $30/50 = 0.6$.
+> 2. Mean 3. Variance $(4 + 0 + 4)/3 = 2.67$: maximum likelihood divides by $n$, not $n - 1$.
+> 3. A: $4 + 200 = 204$. B: $8 + 198 = 206$. A is preferred: one point of likelihood does not pay for two extra parameters.
+> 4. LR statistic $2 \times 2.6 = 5.2 > 3.84$: yes.
 
 ## Check yourself
 

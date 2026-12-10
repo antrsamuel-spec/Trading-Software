@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-regression
 path: quant track
-minutes: 24
+minutes: 48
 source: frontend/src/academy/lessons/q2-05-regression.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.4 The bootstrap and permutation tests
 |---|---|
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 24 minutes |
+| Time | about 48 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q2.5 · about the Research and Portfolio tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -25,6 +25,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.4 The bootstrap and permutation tests
 **Learn these first:** [[AC Q2.3 Hypothesis tests, p-values and power|Hypothesis tests, p-values and power]] and [[AC Q1.9 Eigenvalues, PCA and correlated simulation|Eigenvalues, PCA and correlated simulation]]
 
 > [!abstract]- Words used here
+> - **Leverage**: Position size divided by the deposit for it.
 > - **t-statistic**: How large a result is compared with what luck produces.
 
 ## What you will learn
@@ -34,7 +35,9 @@ Up: [[Academy Index]] · Previous: [[AC Q2.4 The bootstrap and permutation tests
 3. Many variables: the matrix form
 4. How good is the fit?
 5. Standard errors of the coefficients
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: Fitting a line
 
@@ -132,6 +135,51 @@ These standard errors rest on assumptions that returns often break. The next les
 >     se = np.sqrt(np.diag(s2 * np.linalg.inv(X.T @ X)))
 >     return float(beta[0]), float(beta[1]), float(beta[0] / se[0])
 > ```
+
+## Step 6: Putting it together
+
+**Worked example.** Daily returns of a coin $y$ and of bitcoin $x$: $\operatorname{Cov}(x, y) = 0.0006$, $\operatorname{Var}(x) = 0.0004$, $\operatorname{Var}(y) = 0.0016$, mean returns 0.1 % (bitcoin) and 0.2 % (coin).
+
+- $\beta = 0.0006/0.0004 = 1.5$.
+- $\alpha = 0.2\% - 1.5 \times 0.1\% = 0.05\%$ a day.
+- $R^2 = \beta^2\operatorname{Var}(x)/\operatorname{Var}(y) = 2.25 \times 0.0004/0.0016 = 56\%$.
+
+Over half of the coin's daily variance is bitcoin. Its higher average return is mostly beta: leveraged bitcoin exposure, not skill.
+
+> [!example] Exercise: R² and why it always rises
+> Write `r2(X, y)`: regress `y` on the columns of `X` plus an intercept with `np.linalg.lstsq` and return $R^2 = 1 - \text{SS}_\text{res}/\text{SS}_\text{tot}$. The check shows that for one regressor $R^2$ equals the squared correlation, and that adding a column of pure noise never lowers it.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def r2(X, y):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def r2(X, y):
+>     X = np.asarray(X, dtype=float).reshape(len(y), -1)
+>     A = np.column_stack([np.ones(len(y)), X])
+>     coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+>     res = y - A @ coef
+>     return float(1 - (res @ res) / ((y - y.mean()) @ (y - y.mean())))
+> ```
+
+## Step 7: Work it by hand
+
+1. $\operatorname{Cov}(x, y) = 0.0008$, $\operatorname{Var}(x) = 0.0004$. What is $\beta$?
+2. With that $\beta$, mean $y$ is 0.3 % and mean $x$ 0.1 %. What is $\alpha$?
+3. The correlation is 0.6. What is $R^2$?
+4. Residual standard deviation 2 %, standard deviation of $x$ 1 %, $n = 100$. What is the standard error of $\beta$, and the t-statistic for $\beta = 1$ against zero?
+
+> [!info] Solutions
+> 1. $0.0008/0.0004 = 2$.
+> 2. $0.3\% - 2 \times 0.1\% = 0.1\%$.
+> 3. $0.36$.
+> 4. $0.02/(0.01 \times \sqrt{100}) = 0.2$; $t = 1/0.2 = 5$.
 
 ## Check yourself
 

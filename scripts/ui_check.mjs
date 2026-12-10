@@ -1573,6 +1573,30 @@ try {
     const hand1 = await js(`(() => { const d = document.querySelector("#ac-step details.ac-deeper"); return { found: !!d, open: d ? d.open : null, items: document.querySelectorAll("#ac-step ol li").length }; })()`);
     check("Quant 1: worked step with its exercise, and hand problems with solutions closed (D-115)", worked1 && hand1.found && hand1.open === false && hand1.items >= 4, JSON.stringify({ worked1, ...hand1 }));
     await snap("56-quant1-hand");
+
+    // Quant 2 deeper format (D-116): the worked step's exercise runs in the browser's Python.
+    await js(`window.__academy.open("q-multiple-testing")`);
+    await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("Putting it together"))?.click()`);
+    let q2d = { ok: false, text: "exercise not found" }, q2Secs = 0;
+    if (await until(`!!document.querySelector("#ex-expected-max .ac-ex-run")`, 10000)) {
+      await js(`document.querySelector("#ex-expected-max .ac-ex-run").click()`);   // a first try unlocks "Show solution"
+      await sleep(300);
+      await until(`!document.querySelector("#ex-expected-max .ac-ex-run").disabled`, 60000);
+      await js(`document.querySelector("#ex-expected-max .ac-ex-solution").click()`);
+      await until(`(document.querySelector("#ex-expected-max pre.solution")?.textContent || "").includes("approx_expected_max")`, 10000);
+      const sol = await js(`document.querySelector("#ex-expected-max pre.solution")?.textContent || ""`);
+      await js(`(() => { const t = document.querySelector("#ex-expected-max textarea");
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(sol)});
+        t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      const t0 = Date.now();
+      await js(`document.querySelector("#ex-expected-max .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-expected-max .ac-ex-run").disabled`, 60000);
+      q2Secs = (Date.now() - t0) / 1000;
+      q2d = await js(`(() => { const r = document.querySelector("#ex-expected-max .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
+    }
+    check("Quant 2: the worked step's 'expected best of N' exercise passes in the browser's Python (D-116)", q2d.ok && q2Secs < 10, `${q2d.text.slice(0, 120)} in ${q2Secs.toFixed(1)} s`);
   }
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");

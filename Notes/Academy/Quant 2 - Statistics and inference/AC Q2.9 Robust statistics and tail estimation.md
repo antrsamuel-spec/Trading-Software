@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-robust
 path: quant track
-minutes: 22
+minutes: 45
 source: frontend/src/academy/lessons/q2-09-robust.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.8 Bayesian inference and shrinkage|Ba
 |---|---|
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 45 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q2.9 · about the Research and Robustness tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -34,7 +34,9 @@ Up: [[Academy Index]] · Previous: [[AC Q2.8 Bayesian inference and shrinkage|Ba
 2. Robust scale: the MAD
 3. Winsorising and trimming
 4. How fat is the tail?
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: One bad point can ruin a mean
 
@@ -146,6 +148,49 @@ The choice of $k$ is a bias-variance trade-off once more: too few points and it 
 >     x = np.sort(np.asarray(losses, dtype=float))[::-1]
 >     return float(1 / np.mean(np.log(x[:k] / x[k])))
 > ```
+
+## Step 5: Putting it together
+
+**Worked example.** Ten daily returns (in %): 1, −1, 2, 0, 1, −2, 1, 0, 1 and one bad tick of 50.
+
+- Mean: $53/10 = 5.3$. Without the bad tick: $3/9 = 0.33$.
+- Median: sorted, the middle two are 1 and 1, so 1. The bad tick does not matter.
+- 10 % trimmed mean (drop the lowest and highest value): $(-1 + 0 + 0 + 1 + 1 + 1 + 1 + 2)/8 = 0.625$.
+
+One wrong number moved the mean sixteen-fold. Robust estimators trade a little efficiency on clean data for protection against such points.
+
+> [!example] Exercise: A trimmed mean
+> Write `trimmed_mean(x, frac)`: sort the data, drop `int(frac * n)` values from each end, and average the rest.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def trimmed_mean(x, frac):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def trimmed_mean(x, frac):
+>     x = np.sort(np.asarray(x, dtype=float))
+>     k = int(frac * len(x))
+>     return float(x[k:len(x) - k].mean())
+> ```
+
+## Step 6: Work it by hand
+
+1. What is the median of 3, 1, 100, 2, 4?
+2. What is the MAD of the same data, and the robust standard deviation $1.4826 \times \text{MAD}$?
+3. Winsorise the same data by replacing the lowest and highest value with their neighbours. What is the new mean?
+4. A Hill estimate of the tail index is 3. Which moments are finite?
+
+> [!info] Solutions
+> 1. Sorted: 1, 2, 3, 4, 100; median 3.
+> 2. Absolute deviations from 3: 2, 1, 0, 1, 97; median 1. Robust standard deviation 1.48.
+> 3. 2, 2, 3, 4, 4: mean 3.
+> 4. Moments below the tail index: the mean and the variance. Skewness is a borderline case, kurtosis is infinite, so kurtosis estimates from such data are unreliable.
 
 ## Check yourself
 
