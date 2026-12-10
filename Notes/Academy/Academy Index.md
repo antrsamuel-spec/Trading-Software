@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**84 lessons**, about 14.8 hours in all. Open it in the app with the cap icon above the settings gear.
+**94 lessons**, about 18.5 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -158,6 +158,23 @@ Returns and compounding, probability, distributions, moments, the laws of averag
 | Q1.8 | [[AC Q1.8 Vectors, matrices and portfolio risk\|Vectors, matrices and portfolio risk]] | General | 22 |
 | Q1.9 | [[AC Q1.9 Eigenvalues, PCA and correlated simulation\|Eigenvalues, PCA and correlated simulation]] | General | 24 |
 | Q1.10 | [[AC Q1.10 Simulation and numerical methods\|Simulation and numerical methods]] | General | 24 |
+
+### Quant 2 · Statistics and inference
+
+Estimators, likelihood, hypothesis tests and power, the bootstrap, regression and its traps, multiple testing, Bayesian shrinkage, robust statistics and honest test design. A backtest is an estimate from one noisy sample. This part teaches you to measure how much of it is skill and how much is luck.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| Q2.1 | [[AC Q2.1 Estimators, bias and efficiency\|Estimators, bias and efficiency]] | General | 22 |
+| Q2.2 | [[AC Q2.2 Maximum likelihood\|Maximum likelihood]] | General | 22 |
+| Q2.3 | [[AC Q2.3 Hypothesis tests, p-values and power\|Hypothesis tests, p-values and power]] | General | 22 |
+| Q2.4 | [[AC Q2.4 The bootstrap and permutation tests\|The bootstrap and permutation tests]] | General | 22 |
+| Q2.5 | [[AC Q2.5 Linear regression\|Linear regression]] | General | 24 |
+| Q2.6 | [[AC Q2.6 When regressions lie\|When regressions lie]] | General | 24 |
+| Q2.7 | [[AC Q2.7 Multiple testing and data snooping\|Multiple testing and data snooping]] | General | 24 |
+| Q2.8 | [[AC Q2.8 Bayesian inference and shrinkage\|Bayesian inference and shrinkage]] | General | 22 |
+| Q2.9 | [[AC Q2.9 Robust statistics and tail estimation\|Robust statistics and tail estimation]] | General | 22 |
+| Q2.10 | [[AC Q2.10 Designing an honest test\|Designing an honest test]] | General | 22 |
 
 ## Electives (optional, by relevance)
 

@@ -1,0 +1,158 @@
+---
+id: q-regression
+track: q2
+order: 5
+title: Linear regression
+minutes: 24
+scope: general
+tools: research, portfolio
+needs: q-hypothesis, q-matrices
+summary: Least squares in one and many variables, alpha and beta against a market, the matrix solution, R², and standard errors and t-statistics for every coefficient.
+---
+
+# Fitting a line
+
+**Linear regression** explains one variable \( y \) with others. With a single explanatory variable \( x \):
+
+$$ y_i = \alpha + \beta x_i + \varepsilon_i $$
+
+**Ordinary least squares** (OLS) picks \( \alpha \) and \( \beta \) to minimise the sum of squared errors \( \sum \varepsilon_i^2 \). Setting the derivatives to zero gives
+
+$$ \hat{\beta} = \frac{\operatorname{Cov}(x, y)}{\operatorname{Var}(x)} = \rho_{xy}\,\frac{\sigma_y}{\sigma_x} \qquad \hat{\alpha} = \bar{y} - \hat{\beta}\,\bar{x} $$
+
+:::drill beta
+:::
+
+# Alpha and beta
+
+In finance the most common regression is the **market model**: a strategy's or coin's return against the market's return.
+
+- **Beta** measures how much of the market move it carries. A coin with beta 1.5 to bitcoin tends to move 1.5 % for each 1 % bitcoin moves.
+- **Alpha** is the average return left over after removing the market part. That is the only part of the return the market itself cannot give you for free.
+
+A strategy that made 40 % while bitcoin made 60 %, with beta 0.8, has negative alpha: holding 0.8 bitcoin would have done better. Hedge fund returns are judged this way.
+
+# Many variables: the matrix form
+
+With \( k \) explanatory variables (factors), stack them as the columns of a matrix \( X \) (with a column of ones for the constant). The model is \( y = X\beta + \varepsilon \), and the least-squares solution is
+
+$$ \hat{\beta} = (X^\top X)^{-1} X^\top y $$
+
+In code, never invert the matrix: use `np.linalg.lstsq(X, y, rcond=None)` or solve \( (X^\top X)\beta = X^\top y \) with `np.linalg.solve`. Both are faster and more accurate (lesson [[q-matrices]]).
+
+# How good is the fit?
+
+The **coefficient of determination** is the share of the variance of \( y \) the model explains:
+
+$$ R^2 = 1 - \frac{\sum_i \hat{\varepsilon}_i^2}{\sum_i (y_i - \bar{y})^2} $$
+
+In return forecasting, an honest \( R^2 \) is tiny. A daily forecast with \( R^2 = 0.5\% \) can be very valuable; a "forecast" with \( R^2 = 30\% \) almost certainly contains look-ahead or overfitting.
+
+# Standard errors of the coefficients
+
+Each coefficient is an estimate with a standard error. If the errors are independent with constant variance \( \sigma^2 \),
+
+$$ \operatorname{Var}(\hat{\beta}) = \sigma^2 (X^\top X)^{-1} \qquad \hat{\sigma}^2 = \frac{\sum_i \hat{\varepsilon}_i^2}{n - k} $$
+
+where \( k \) counts all columns including the constant. The standard errors are the square roots of the diagonal; each t-statistic is the coefficient divided by its standard error. Testing whether alpha differs from zero is exactly this t-test.
+
+These standard errors rest on assumptions that returns often break. The next lesson shows what goes wrong and how to fix it.
+
+:::exercise ols Least squares with standard errors
+Write `ols(X, y)`: given a matrix `X` (it already contains a column of ones) and a vector `y`, return `(beta, se, r2)`: the coefficients, their standard errors from the formula above (dividing by `n - k`), and \( R^2 \).
+~~~starter
+import numpy as np
+
+def ols(X, y):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def ols(X, y):
+    X, y = np.asarray(X, dtype=float), np.asarray(y, dtype=float)
+    n, k = X.shape
+    beta = np.linalg.solve(X.T @ X, X.T @ y)
+    resid = y - X @ beta
+    s2 = resid @ resid / (n - k)
+    se = np.sqrt(np.diag(s2 * np.linalg.inv(X.T @ X)))
+    r2 = 1 - resid @ resid / ((y - y.mean()) @ (y - y.mean()))
+    return beta, se, float(r2)
+~~~check
+import numpy as np
+rng = np.random.default_rng(12)
+n = 1000
+x = rng.normal(0, 1, n)
+y = 0.5 + 2.0 * x + rng.normal(0, 1, n)
+X = np.column_stack([np.ones(n), x])
+beta, se, r2 = ols(X, y)
+ref = np.linalg.lstsq(X, y, rcond=None)[0]
+assert np.allclose(beta, ref), "the coefficients should match np.linalg.lstsq"
+assert abs(se[1] - 1 / np.sqrt(n)) < 0.005, f"the slope's standard error should be close to 1 / sqrt(1000) = 0.032, got {se[1]:.4f}"
+assert abs(r2 - 0.8) < 0.03, f"with slope 2 and unit noise, R^2 should be about 4 / 5 = 0.8, got {r2:.3f}"
+~~~
+:::
+
+:::exercise alpha-beta Alpha and beta of a coin
+Write `alpha_beta(r, m)`: regress the returns `r` on the market returns `m` with a constant, and return `(alpha, beta, t_alpha)`. You may call your `ols` from the previous exercise only if you paste it in; otherwise write it again.
+~~~starter
+import numpy as np
+
+def alpha_beta(r, m):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def alpha_beta(r, m):
+    r, m = np.asarray(r, dtype=float), np.asarray(m, dtype=float)
+    X = np.column_stack([np.ones(len(m)), m])
+    beta = np.linalg.solve(X.T @ X, X.T @ r)
+    resid = r - X @ beta
+    s2 = resid @ resid / (len(r) - 2)
+    se = np.sqrt(np.diag(s2 * np.linalg.inv(X.T @ X)))
+    return float(beta[0]), float(beta[1]), float(beta[0] / se[0])
+~~~check
+import numpy as np
+rng = np.random.default_rng(21)
+m = rng.normal(0.0005, 0.03, 2000)
+r = 0.0 + 1.4 * m + rng.normal(0, 0.02, 2000)
+a, b, t = alpha_beta(r, m)
+assert abs(b - 1.4) < 0.05, f"beta should be close to 1.4, got {b:.3f}"
+assert abs(t) < 3, "a coin with no true alpha should not show a large alpha t-statistic"
+r2 = r + 0.003
+a2, b2, t2 = alpha_beta(r2, m)
+assert abs(a2 - a - 0.003) < 1e-9 and abs(b2 - b) < 1e-9, "adding 0.3 % a day raises alpha by exactly that and leaves beta unchanged"
+assert t2 > 5, "a true alpha of 0.3 % a day over 2,000 days should be clearly significant"
+~~~
+:::
+
+# Quiz
+
+? A coin has beta 1.5 to bitcoin. Bitcoin rises 2 % today. What is the coin's expected move from the market part alone?
+- 1.5 %
+* 3 %
+- 2 %
+> Beta × market move = 1.5 × 2 %.
+
+? A strategy returned 40 % while the market returned 60 %, with beta 0.8 and no risk-free rate. What was its alpha, roughly?
+* −8 %
+- +40 %
+- −20 %
+> 40 % − 0.8 × 60 % = −8 %.
+
+? Correlation 0.5, σ of y 4 %, σ of x 2 %. What is the regression slope of y on x?
+- 0.5
+* 1
+- 2
+> β = ρ σy / σx = 0.5 × 4 / 2.
+
+? A daily return forecast shows R² = 35 % in a backtest. What is the most likely explanation?
+- An excellent model
+* Look-ahead or overfitting
+- Too little data
+> Honest return forecasts have R² close to zero.
+
+? How do you compute least squares coefficients in code?
+- Invert X'X with np.linalg.inv and multiply
+* Use a solver such as np.linalg.lstsq or np.linalg.solve
+- Take the correlation of each column with y
+> Solvers are faster and numerically safer than explicit inverses.

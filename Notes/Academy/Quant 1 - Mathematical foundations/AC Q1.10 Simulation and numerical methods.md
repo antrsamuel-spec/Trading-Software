@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/q1-10-simulation.lesson
 
 > **In plain words:** Pseudo-random numbers and seeds, Monte Carlo estimates and their error, simulating price paths, the bootstrap, and Newton's method for solving equations.
 
-Up: [[Academy Index]] · Previous: [[AC Q1.9 Eigenvalues, PCA and correlated simulation|Eigenvalues, PCA and correlated simulation]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q1.9 Eigenvalues, PCA and correlated simulation|Eigenvalues, PCA and correlated simulation]] · Next: [[AC Q2.1 Estimators, bias and efficiency|Estimators, bias and efficiency]]
 
 | | |
 |---|---|
@@ -198,4 +198,4 @@ Near the root it converges very fast: the number of correct digits roughly **dou
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q1.9 Eigenvalues, PCA and correlated simulation|Eigenvalues, PCA and correlated simulation]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q1.9 Eigenvalues, PCA and correlated simulation|Eigenvalues, PCA and correlated simulation]] · Next: [[AC Q2.1 Estimators, bias and efficiency|Estimators, bias and efficiency]]

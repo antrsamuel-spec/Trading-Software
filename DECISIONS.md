@@ -114,3 +114,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-108 Drawings alarms shortcuts setups\|D-108]] | Drawings, alarms, shortcuts, setups, search prices | Owner request | Active |
 | [[D-109 Live footprint\|D-109]] | Footprint fills in trade by trade from Binance's stream on top of the server's bars | Owner request | Active |
 | [[D-110 Quant track with Python exercises\|D-110]] | Quant track: KaTeX formulas, Python exercises in a separate browser lab; Quant 1 built | Owner request | Active |
+| [[D-111 Quant 2 statistics and inference\|D-111]] | Quant 2: statistics and inference, 10 lessons, numpy and standard-library exercises | Owner request | Active |
