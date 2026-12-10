@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-probability
 path: quant track
-minutes: 18
+minutes: 45
 source: frontend/src/academy/lessons/q1-02-probability.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q1.1 Returns, compounding and volatility
 |---|---|
 | Path | Quant 1 · Mathematical foundations · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 18 minutes |
+| Time | about 45 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q1.2 · about the Research tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -38,7 +38,9 @@ Up: [[Academy Index]] · Previous: [[AC Q1.1 Returns, compounding and volatility
 4. The law of total probability
 5. Bayes' rule
 6. Counting streaks
-7. Check yourself (5 questions)
+7. Putting it together
+8. Work it by hand
+9. Check yourself (5 questions)
 
 ## Step 1: The language of probability
 
@@ -158,6 +160,48 @@ Probability questions about sequences (streaks, runs, drawdowns) are where intui
 >         best = max(best, run)
 >     return best
 > ```
+
+## Step 7: Putting it together
+
+**Worked example.** You test strategy ideas. Experience says about 10 % of ideas have a real edge. Your test detects a real edge 80 % of the time (its power) and passes a useless idea 5 % of the time. An idea passes. How likely is it real?
+
+$$ P(\text{real} \mid \text{pass}) = \frac{0.8 \times 0.1}{0.8 \times 0.1 + 0.05 \times 0.9} = \frac{0.08}{0.125} = 64\% $$
+
+More than a third of the ideas that pass are useless. Now test the same idea again on **new, independent** data, and it passes again. The 64 % becomes the new prior:
+
+$$ \frac{0.8 \times 0.64}{0.8 \times 0.64 + 0.05 \times 0.36} = \frac{0.512}{0.530} = 96.6\% $$
+
+A second, independent test is far more convincing than a stricter first test. That is the case for out-of-sample confirmation.
+
+> [!example] Exercise: Bayes' rule, applied repeatedly
+> Write `posterior_after(prior, power, alpha, passes)`: apply Bayes' rule `passes` times in a row, each time using the previous posterior as the new prior, and return the final probability that the idea is real. (The tests must be independent for this to be valid.)
+>
+> Start from:
+> ```python
+> def posterior_after(prior, power, alpha, passes):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def posterior_after(prior, power, alpha, passes):
+>     p = prior
+>     for _ in range(passes):
+>         p = power * p / (power * p + alpha * (1 - p))
+>     return p
+> ```
+
+## Step 8: Work it by hand
+
+1. Two fair coins are tossed. What is the probability of at least one head?
+2. $P(A) = 0.3$, $P(B) = 0.5$, $P(A \text{ and } B) = 0.15$. Are A and B independent?
+3. A strategy wins 55 % of independent trades. What is the probability of 5 losses in a row?
+4. Prior 5 %, power 50 %, false-positive rate 5 %. An idea passes. What is the probability that it is real?
+
+> [!info] Solutions
+> 1. $1 - P(\text{no heads}) = 1 - 1/4 = 3/4$.
+> 2. Yes: $0.3 \times 0.5 = 0.15$.
+> 3. $0.45^5 = 1.85\%$. Over hundreds of trades, such streaks will happen several times.
+> 4. $0.025/(0.025 + 0.0475) = 34.5\%$.
 
 ## Check yourself
 

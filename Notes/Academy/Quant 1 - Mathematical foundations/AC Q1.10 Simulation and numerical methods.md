@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-simulation
 path: quant track
-minutes: 24
+minutes: 48
 source: frontend/src/academy/lessons/q1-10-simulation.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q1.9 Eigenvalues, PCA and correlated sim
 |---|---|
 | Path | Quant 1 · Mathematical foundations · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 24 minutes |
+| Time | about 48 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q1.10 · about the Robustness tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -38,7 +38,9 @@ Up: [[Academy Index]] · Previous: [[AC Q1.9 Eigenvalues, PCA and correlated sim
 3. Simulating price paths
 4. The bootstrap
 5. Newton's method
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: Random numbers on a computer
 
@@ -148,6 +150,52 @@ Near the root it converges very fast: the number of correct digits roughly **dou
 >             return x
 >     raise ValueError("Newton's method did not converge")
 > ```
+
+## Step 6: Putting it together
+
+**Worked example.** A Monte Carlo estimate with 10,000 paths has a standard error of 0.02. You need 0.005. The error falls like $1/\sqrt{N}$, so a quarter of the error needs $4^2 = 16$ times the paths: 160,000.
+
+Variance reduction can be cheaper than more paths. **Antithetic variates** pair every draw $Z$ with $-Z$. For a payoff that rises with $Z$, the two results are negatively correlated, so their average varies less. It costs nothing. How much it helps depends on the payoff: for $e^{Z}$ the error falls by about 20 %, for a nearly linear payoff by far more (Quant 4 uses it for option pricing).
+
+> [!example] Exercise: Antithetic variates
+> Write `plain_mc(rng, n)` and `antithetic_mc(rng, n)`, each estimating $E[e^{Z}]$ for standard normal $Z$ (true value $e^{0.5}$) with `n` evaluations in total. The antithetic version draws `n // 2` values and averages $(e^{Z} + e^{-Z})/2$. Each returns `(estimate, standard_error)`, where the antithetic standard error is the standard deviation of the pair averages divided by $\sqrt{n/2}$.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def plain_mc(rng, n):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def antithetic_mc(rng, n):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def plain_mc(rng, n):
+>     x = np.exp(rng.standard_normal(n))
+>     return float(x.mean()), float(x.std(ddof=1) / np.sqrt(n))
+>
+> def antithetic_mc(rng, n):
+>     z = rng.standard_normal(n // 2)
+>     pairs = 0.5 * (np.exp(z) + np.exp(-z))
+>     return float(pairs.mean()), float(pairs.std(ddof=1) / np.sqrt(n // 2))
+> ```
+
+## Step 7: Work it by hand
+
+1. 10,000 paths give a standard error of 0.02. How many paths for 0.005?
+2. Use Newton's method on $f(x) = x^2 - 2$ from $x_0 = 1$. What are $x_1$ and $x_2$?
+3. GBM with $S_0 = 100$, $\mu = 10\%$, $\sigma = 50\%$. What is the median price after one year?
+4. Why does the bootstrap draw **with** replacement?
+
+> [!info] Solutions
+> 1. $10{,}000 \times 16 = 160{,}000$.
+> 2. $x_{n+1} = x_n - (x_n^2 - 2)/(2x_n)$: $x_1 = 1.5$, $x_2 = 1.5 - 0.25/3 = 1.4167$. ($\sqrt{2} = 1.4142$.)
+> 3. $100\,e^{(0.1 - 0.125)} = 100\,e^{-0.025} = 97.5$. The median falls although the mean rises.
+> 4. Without replacement, every resample of the full size would be the original sample reordered, and every statistic would come out the same.
 
 ## Check yourself
 

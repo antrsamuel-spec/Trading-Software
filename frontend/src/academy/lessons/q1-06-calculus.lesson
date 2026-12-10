@@ -3,7 +3,7 @@ id: q-calculus
 track: q1
 order: 6
 title: Calculus for finance
-minutes: 22
+minutes: 48
 scope: general
 tools: chart
 needs: q-returns
@@ -117,6 +117,53 @@ assert abs(deriv(lambda x: x ** 3, 2.0) - 12) < 1e-8, "the derivative of x^3 at 
 assert abs(deriv2(lambda x: x ** 3, 2.0) - 12) < 1e-5, "the second derivative of x^3 at 2 is 6 * 2 = 12"
 assert abs(deriv2(math.log, 1.0) + 1) < 1e-5, "the second derivative of ln x at 1 is -1: the logarithm is concave"
 ~~~
+:::
+
+# Putting it together
+
+**Worked example.** Take \( f(S) = S^2 \) at \( S = 10 \): \( f' = 2S = 20 \) (the "delta") and \( f'' = 2 \) (the "gamma"). If \( S \) moves to 10.5:
+
+- First order: \( 100 + 20 \times 0.5 = 110 \).
+- Second order: \( 110 + \tfrac{1}{2} \times 2 \times 0.5^2 = 110.25 \), which is exact here because \( f \) is quadratic.
+
+For a convex position, the first-order estimate always undershoots, and the gap is the gamma term \( \tfrac{1}{2}f''\,\Delta S^2 \). That term is why options gain from big moves either way (Quant 4).
+
+:::exercise second-order A second-order approximation by computer
+Write `taylor2(f, x, h, eps=1e-4)`: approximate \( f(x + h) \) by \( f(x) + f'(x)h + \tfrac{1}{2}f''(x)h^2 \), computing \( f' \) and \( f'' \) with central differences of step `eps`: \( (f(x+\epsilon) - f(x-\epsilon))/(2\epsilon) \) and \( (f(x+\epsilon) - 2f(x) + f(x-\epsilon))/\epsilon^2 \).
+~~~starter
+import math
+
+def taylor2(f, x, h, eps=1e-4):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+
+def taylor2(f, x, h, eps=1e-4):
+    d1 = (f(x + eps) - f(x - eps)) / (2 * eps)
+    d2 = (f(x + eps) - 2 * f(x) + f(x - eps)) / eps ** 2
+    return f(x) + d1 * h + 0.5 * d2 * h * h
+~~~check
+import math
+assert abs(taylor2(lambda s: s * s, 10.0, 0.5) - 110.25) < 1e-4, "exact for a quadratic: 110.25"
+approx = taylor2(math.exp, 0.0, 0.1)
+assert abs(approx - 1.105) < 1e-4, "e^0.1 to second order: 1 + 0.1 + 0.005"
+first = math.log(1) + 1 * 0.05
+assert abs(taylor2(math.log, 1.0, 0.05) - math.log(1.05)) < abs(first - math.log(1.05)), "the second-order term improves on the first-order one"
+~~~
+:::
+
+# Work it by hand
+
+1. What is the derivative of \( \ln x \) at \( x = 2 \)? Of \( e^{3x} \) at \( x = 0 \)?
+2. \( f(x, y) = x^2 y \). What are \( \partial f/\partial x \) and \( \partial f/\partial y \) at \( (1, 2) \)?
+3. Approximate \( \ln(1.05) \) to first and to second order around 1.
+4. \( X \) is uniform on \( [0, 2] \), with density \( 1/2 \). Compute \( E[X] = \int_0^2 x \cdot \tfrac{1}{2}\,dx \).
+
+:::deeper Solutions
+1. \( 1/x = 0.5 \); \( 3e^{0} = 3 \).
+2. \( 2xy = 4 \); \( x^2 = 1 \).
+3. First order: \( 0.05 \). Second: \( 0.05 - 0.05^2/2 = 0.04875 \). True value 0.04879.
+4. \( \tfrac{1}{2}\left[\tfrac{x^2}{2}\right]_0^2 = \tfrac{1}{2} \times 2 = 1 \).
 :::
 
 # Quiz

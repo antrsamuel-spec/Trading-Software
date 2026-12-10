@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-moments
 path: quant track
-minutes: 20
+minutes: 45
 source: frontend/src/academy/lessons/q1-04-moments.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q1.3 Random variables and distributions|
 |---|---|
 | Path | Quant 1 · Mathematical foundations · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 20 minutes |
+| Time | about 45 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q1.4 · about the Portfolio and Backtest tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -26,6 +26,9 @@ Up: [[Academy Index]] · Previous: [[AC Q1.3 Random variables and distributions|
 
 > [!abstract]- Words used here
 > - **Expectancy**: The average result of one trade after costs.
+> - **Edge**: A reason why your trades should earn money on average, after costs.
+> - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
+> - **Spread**: The gap between the highest bid and the lowest ask.
 > - **Volatility**: How much the price moves, in either direction.
 
 ## What you will learn
@@ -36,7 +39,9 @@ Up: [[Academy Index]] · Previous: [[AC Q1.3 Random variables and distributions|
 4. The variance of a sum
 5. Skewness and kurtosis
 6. Estimating from data
-7. Check yourself (5 questions)
+7. Putting it together
+8. Work it by hand
+9. Check yourself (5 questions)
 
 ## Step 1: Expected value
 
@@ -159,6 +164,54 @@ The $n-1$ (Bessel's correction) compensates for measuring distances from $\bar{x
 >     z = (x - m) / x.std(ddof=0)
 >     return float(m), float(x.std(ddof=1)), float((z ** 3).mean()), float((z ** 4).mean() - 3)
 > ```
+
+## Step 7: Putting it together
+
+**Worked example.** A trade wins 2 R with probability 0.4 and loses 1 R with probability 0.6.
+
+- Expected value: $0.4 \times 2 + 0.6 \times (-1) = 0.2$ R.
+- $E[X^2] = 0.4 \times 4 + 0.6 \times 1 = 2.2$, so $\operatorname{Var}(X) = 2.2 - 0.2^2 = 2.16$ and the standard deviation is 1.47 R.
+
+Over 100 independent trades the total has mean $100 \times 0.2 = 20$ R and standard deviation $\sqrt{100} \times 1.47 = 14.7$ R. A total below zero is still about 9 % likely ($20/14.7 = 1.36$ standard deviations). The mean grows with $n$, the spread only with $\sqrt{n}$, which is why edges show up over many trades and hide over few.
+
+> [!example] Exercise: Mean and spread of many bets
+> Write `ev_var(outcomes, probs)`: the expected value and variance of a discrete random variable. Then write `total_stats(ev, sd, n)`: the mean and standard deviation of the sum of `n` independent copies. The check simulates the worked example.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def ev_var(outcomes, probs):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def total_stats(ev, sd, n):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def ev_var(outcomes, probs):
+>     x, p = np.asarray(outcomes, dtype=float), np.asarray(probs, dtype=float)
+>     m = float((x * p).sum())
+>     return m, float((x * x * p).sum() - m * m)
+>
+> def total_stats(ev, sd, n):
+>     return n * ev, sd * np.sqrt(n)
+> ```
+
+## Step 8: Work it by hand
+
+1. $E[X] = 1$ and $\operatorname{Var}(X) = 4$. What are $E[2X + 3]$ and $\operatorname{Var}(2X + 3)$?
+2. The covariance of two returns is 0.0006; their volatilities are 2 % and 5 %. What is the correlation?
+3. Two returns each have 10 % volatility and correlation 0.5. What is the volatility of their difference $X - Y$?
+4. A distribution has a long left tail: a few very large losses and many small gains. What sign does its skewness have?
+
+> [!info] Solutions
+> 1. $2 \times 1 + 3 = 5$; $2^2 \times 4 = 16$. Adding a constant does not change the variance.
+> 2. $0.0006/(0.02 \times 0.05) = 0.6$.
+> 3. $\operatorname{Var} = 0.01 + 0.01 - 2 \times 0.5 \times 0.01 = 0.01$, so 10 %. A spread between correlated assets can be as volatile as each leg.
+> 4. Negative. Short-option and carry strategies often look like this.
 
 ## Check yourself
 

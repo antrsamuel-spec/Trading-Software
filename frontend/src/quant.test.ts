@@ -120,6 +120,17 @@ describe("quant track formulas and exercises (D-110)", () => {
     expect(DRILLS["funding-annual"]!.make(fixed(0)).answer).toBe(round2(0.005 * 3 * 365));
   });
 
+  it("Quant 1 uses the deeper format: worked steps, hand problems, three exercises per lesson (D-115)", () => {
+    const q1 = LESSONS.filter((l) => l.track === "q1");
+    expect(q1).toHaveLength(10);
+    expect(q1.flatMap((l) => l.steps.flatMap((s) => s.blocks.filter((b) => b.kind === "exercise"))).length).toBeGreaterThanOrEqual(31);
+    for (const l of q1) {
+      expect(l.minutes, `${l.id}: study time`).toBeGreaterThanOrEqual(45);
+      expect(l.steps.some((s) => s.title === "Putting it together"), `${l.id}: worked example`).toBe(true);
+      expect(l.steps.some((s) => s.title === "Work it by hand"), `${l.id}: hand problems`).toBe(true);
+    }
+  });
+
   it("Quant 5 has ten deeper lessons with hand problems, exercises, a final test and correct drills (D-114)", () => {
     const q5 = LESSONS.filter((l) => l.track === "q5");
     expect(q5).toHaveLength(10);

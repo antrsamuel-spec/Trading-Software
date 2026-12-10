@@ -3,7 +3,7 @@ id: q-probability
 track: q1
 order: 2
 title: Probability and Bayes' rule
-minutes: 18
+minutes: 45
 scope: general
 tools: research
 needs: q-returns
@@ -136,6 +136,51 @@ assert longest_losing_streak([-1, -1, 2, -1, -1, -1, 3]) == 3, "the second run h
 assert longest_losing_streak([-1, 0, -1]) == 1, "a result of exactly 0 is not a loss and breaks the run"
 assert longest_losing_streak([-2] * 7) == 7, "seven losses in a row"
 ~~~
+:::
+
+# Putting it together
+
+**Worked example.** You test strategy ideas. Experience says about 10 % of ideas have a real edge. Your test detects a real edge 80 % of the time (its power) and passes a useless idea 5 % of the time. An idea passes. How likely is it real?
+
+$$ P(\text{real} \mid \text{pass}) = \frac{0.8 \times 0.1}{0.8 \times 0.1 + 0.05 \times 0.9} = \frac{0.08}{0.125} = 64\% $$
+
+More than a third of the ideas that pass are useless. Now test the same idea again on **new, independent** data, and it passes again. The 64 % becomes the new prior:
+
+$$ \frac{0.8 \times 0.64}{0.8 \times 0.64 + 0.05 \times 0.36} = \frac{0.512}{0.530} = 96.6\% $$
+
+A second, independent test is far more convincing than a stricter first test. That is the case for out-of-sample confirmation.
+
+:::exercise repeat-tests Bayes' rule, applied repeatedly
+Write `posterior_after(prior, power, alpha, passes)`: apply Bayes' rule `passes` times in a row, each time using the previous posterior as the new prior, and return the final probability that the idea is real. (The tests must be independent for this to be valid.)
+~~~starter
+def posterior_after(prior, power, alpha, passes):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def posterior_after(prior, power, alpha, passes):
+    p = prior
+    for _ in range(passes):
+        p = power * p / (power * p + alpha * (1 - p))
+    return p
+~~~check
+assert abs(posterior_after(0.1, 0.8, 0.05, 1) - 0.64) < 1e-12, "one pass: 0.08 / 0.125 = 64 %"
+assert abs(posterior_after(0.1, 0.8, 0.05, 2) - 0.512 / 0.530) < 1e-12, "two passes: about 96.6 %"
+assert posterior_after(0.1, 0.8, 0.05, 0) == 0.1, "with no tests, the prior is unchanged"
+assert posterior_after(0.01, 0.5, 0.05, 1) < 0.1, "a rare kind of idea that passes one weak test is still probably false"
+~~~
+:::
+
+# Work it by hand
+
+1. Two fair coins are tossed. What is the probability of at least one head?
+2. \( P(A) = 0.3 \), \( P(B) = 0.5 \), \( P(A \text{ and } B) = 0.15 \). Are A and B independent?
+3. A strategy wins 55 % of independent trades. What is the probability of 5 losses in a row?
+4. Prior 5 %, power 50 %, false-positive rate 5 %. An idea passes. What is the probability that it is real?
+
+:::deeper Solutions
+1. \( 1 - P(\text{no heads}) = 1 - 1/4 = 3/4 \).
+2. Yes: \( 0.3 \times 0.5 = 0.15 \).
+3. \( 0.45^5 = 1.85\% \). Over hundreds of trades, such streaks will happen several times.
+4. \( 0.025/(0.025 + 0.0475) = 34.5\% \).
 :::
 
 # Quiz
