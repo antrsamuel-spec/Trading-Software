@@ -3,7 +3,7 @@ id: q-binomial
 track: q4
 order: 4
 title: The binomial model and risk-neutral pricing
-minutes: 24
+minutes: 46
 scope: general
 tools: chart
 needs: q-options
@@ -90,6 +90,50 @@ assert ap > ep + 0.1, f"an in-the-money American put is worth more than the Euro
 
 :::warn
 A risk-neutral probability of 70 % that bitcoin ends above a strike does not mean the market "expects" a 70 % chance. Risk-neutral probabilities mix real probabilities with the price of risk: protection against crashes is expensive, so crash states get more risk-neutral weight than real-world weight.
+:::
+
+# Putting it together
+
+**Worked example.** A stock at 100 moves to 120 or to 80 in one step; interest is zero. A call with strike 100 pays 20 or 0.
+
+- **Replicate it:** hold \( \Delta \) shares and \( B \) in cash so that \( 120\Delta + B = 20 \) and \( 80\Delta + B = 0 \). So \( \Delta = 20/40 = 0.5 \) and \( B = -40 \): buy half a share, borrow 40. Cost today: \( 50 - 40 = 10 \).
+- **Risk-neutral view:** \( q = (100 - 80)/(120 - 80) = 0.5 \) and price \( = 0.5 \times 20 + 0.5 \times 0 = 10 \). Same answer.
+
+The real probability of going up never appeared. The price follows from replication alone.
+
+:::exercise one-step Replication in one step
+Write `one_step(S, u, d, K)`: for a call with strike `K` on a stock at `S` that moves to `S*u` or `S*d` (zero interest), return `(price, delta)` using replication.
+~~~starter
+def one_step(S, u, d, K):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def one_step(S, u, d, K):
+    cu, cd = max(S * u - K, 0.0), max(S * d - K, 0.0)
+    delta = (cu - cd) / (S * u - S * d)
+    cash = cu - delta * S * u
+    return delta * S + cash, delta
+~~~check
+price, delta = one_step(100, 1.2, 0.8, 100)
+assert abs(price - 10) < 1e-12 and abs(delta - 0.5) < 1e-12, "the worked example: price 10, delta 0.5"
+p2, d2 = one_step(100, 1.1, 0.9, 95)
+q = (1 - 0.9) / (1.1 - 0.9)
+assert abs(p2 - (q * 15 + (1 - q) * 0)) < 1e-12, "replication agrees with the risk-neutral expectation"
+assert abs(one_step(100, 1.2, 0.8, 50)[1] - 1) < 1e-12, "a call that is certain to pay has delta 1"
+~~~
+:::
+
+# Work it by hand
+
+1. In the worked example, what is the risk-neutral probability of an up move?
+2. Price a put with strike 100 on the same tree. Does put–call parity hold?
+3. \( S = 100 \), up 110, down 90, strike 95, zero interest. Price the call.
+4. Why does the real-world probability of an up move not matter?
+
+:::deeper Solutions
+1. \( q = 0.5 \).
+2. The put pays 0 or 20: price 10. \( C - P = 0 = S - K \). Yes.
+3. \( q = 0.5 \); payoffs 15 and 0; price 7.5.
+4. The option can be built exactly from shares and cash; any other price allows arbitrage, whatever anyone expects.
 :::
 
 # Quiz

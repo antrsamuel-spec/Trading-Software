@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-black-scholes
 path: quant track
-minutes: 24
+minutes: 46
 source: frontend/src/academy/lessons/q4-05-black-scholes.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.4 The binomial model and risk-neutral
 |---|---|
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 24 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q4.5 · about the Chart tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -34,7 +34,9 @@ Up: [[Academy Index]] · Previous: [[AC Q4.4 The binomial model and risk-neutral
 2. The formula
 3. What each input does
 4. Checking with Monte Carlo
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: The hedging argument
 
@@ -137,6 +139,56 @@ Simulate, average, discount: the result must match the formula within its Monte 
 
 > [!warning] Careful
 > Black–Scholes assumes constant volatility, no jumps, continuous costless hedging and normal log returns. None holds in crypto. Traders use the formula anyway, as a **quoting convention**: they plug in whatever volatility makes the formula match the market price, and that volatility varies by strike and expiry (lesson [[AC Q4.8 Implied volatility and the smile|Implied volatility and the smile]]).
+
+## Step 5: Putting it together
+
+**Worked example.** An at-the-money call on a coin at 100, 30 days to expiry, volatility 80 %, zero interest. A useful rule of thumb is
+
+$$ C \approx 0.4\,S\,\sigma\sqrt{T} = 0.4 \times 100 \times 0.8 \times \sqrt{30/365} = 9.17 $$
+
+The exact formula with $r = 0$ gives $d_1 = \sigma\sqrt{T}/2 = 0.115$ and $C = S(2\Phi(d_1) - 1) = 9.13$. The rule follows from $\Phi(x) \approx 0.5 + 0.4x$ for small $x$. It shows at a glance that an at-the-money price grows in proportion to volatility and to the square root of time.
+
+> [!example] Exercise: The at-the-money rule of thumb
+> Write `bs_call(S, K, T, sigma)`: the Black–Scholes call price with zero interest. Write `atm_approx(S, T, sigma)`: $0.4\,S\sigma\sqrt{T}$. The check shows where the rule works and where it breaks.
+>
+> Start from:
+> ```python
+> import math
+> from statistics import NormalDist
+>
+> def bs_call(S, K, T, sigma):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def atm_approx(S, T, sigma):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import math
+> from statistics import NormalDist
+>
+> def bs_call(S, K, T, sigma):
+>     N = NormalDist().cdf
+>     v = sigma * math.sqrt(T)
+>     d1 = math.log(S / K) / v + v / 2
+>     return S * N(d1) - K * N(d1 - v)
+>
+> def atm_approx(S, T, sigma):
+>     return 0.4 * S * sigma * math.sqrt(T)
+> ```
+
+## Step 6: Work it by hand
+
+1. Use the rule of thumb for $S = 100$, $\sigma = 80\%$, 30 days.
+2. Volatility doubles. Roughly what happens to an at-the-money price?
+3. Time to expiry is four times as long. What happens?
+4. $S = 150$, $K = 100$, one day to expiry. Roughly what is the call worth?
+
+> [!info] Solutions
+> 1. $0.4 \times 100 \times 0.8 \times 0.2867 = 9.17$.
+> 2. It roughly doubles.
+> 3. It roughly doubles ($\sqrt{4} = 2$).
+> 4. About 50, its intrinsic value: one day is far too short to fall 50.
 
 ## Check yourself
 

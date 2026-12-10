@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-futures-perps
 path: quant track
-minutes: 22
+minutes: 45
 source: frontend/src/academy/lessons/q4-10-futures-perps.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.9 Monte Carlo pricing and variance re
 |---|---|
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 45 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q4.10 · about the Chart and Backtest tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -38,7 +38,9 @@ Up: [[Academy Index]] · Previous: [[AC Q4.9 Monte Carlo pricing and variance re
 3. Perpetual futures
 4. The funding carry trade
 5. What can go wrong
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: The fair price of a future
 
@@ -131,6 +133,45 @@ Carry trades look riskless and are not:
 - **Basis risk.** Before expiry the basis can widen, showing a large mark-to-market loss on a trade that is fine at expiry, which matters if margin is tight.
 
 The returns of carry trades look like those of short options (lesson [[AC Q4.7 Delta hedging in practice|Delta hedging in practice]]): many small gains, and occasional large losses.
+
+## Step 6: Putting it together
+
+**Worked example.** Spot is 100 and the 3-month future trades at 102. The annualised basis is $2\% \times 4 = 8\%$ (or $4\ln 1.02 = 7.9\%$ continuously compounded).
+
+A perpetual pays funding instead. At 0.01 % every 8 hours, that is $0.03\% \times 365 = 10.95\%$ a year (simple). A cash-and-carry position, long spot and short the perpetual, collects that funding while staying roughly price-neutral. Fees come first: with 0.05 % per trade on two legs, opening and closing costs $4 \times 0.05\% = 0.2\%$, about a week of that funding.
+
+Funding is not fixed. It can turn negative within days, and the short leg can be liquidated in a spike if it is not well funded.
+
+> [!example] Exercise: Carry after costs
+> Write `carry_pnl(notional, funding_rates, fee_rate)`: the profit of a long-spot, short-perpetual position held through the given funding periods (the short receives `notional * rate` each period, pays when the rate is negative), minus fees for opening and closing both legs ($4 \times$ `fee_rate` $\times$ `notional`).
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def carry_pnl(notional, funding_rates, fee_rate):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def carry_pnl(notional, funding_rates, fee_rate):
+>     return float(notional * np.sum(funding_rates) - 4 * fee_rate * notional)
+> ```
+
+## Step 7: Work it by hand
+
+1. Spot 100, 3-month future 102. What is the annualised basis (simple)?
+2. Funding of 0.01 % every 8 hours: what is it per year?
+3. 10,000 notional held 30 days at that rate, 0.05 % fees per trade on both legs, in and out. What is the net result?
+4. Name two ways the carry trade can lose money.
+
+> [!info] Solutions
+> 1. $2\% \times 4 = 8\%$.
+> 2. $0.03\% \times 365 = 10.95\%$.
+> 3. Funding $10{,}000 \times 0.0001 \times 90 = 90$; fees $4 \times 5 = 20$; net 70.
+> 4. Funding turns negative; the short leg is liquidated in a price spike; the exchange fails or freezes withdrawals; the perpetual's price drifts from spot at the moment you close.
 
 ## Check yourself
 

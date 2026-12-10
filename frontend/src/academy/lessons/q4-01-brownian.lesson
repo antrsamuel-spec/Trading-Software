@@ -3,7 +3,7 @@ id: q-brownian
 track: q4
 order: 1
 title: Brownian motion
-minutes: 22
+minutes: 46
 scope: general
 tools: chart
 needs: q-simulation, q-stationarity
@@ -101,6 +101,59 @@ Over a small interval, the typical move is \( \sqrt{\Delta t} \), so the slope \
 
 :::deeper Is a price really Brownian?
 Real prices have jumps (liquidations, news), clustered volatility (lesson [[q-garch]]) and fat tails (lesson [[q-distributions]]). Brownian motion is the starting point because it makes the mathematics tractable and because, over many small independent trades, sums tend towards normal (the central limit theorem). Extensions add jumps (Merton) or random volatility (Heston).
+:::
+
+# Putting it together
+
+**Worked example.** A standard Brownian motion starts at 0. How likely is it to be above 1 at time 1? \( W_1 \sim N(0, 1) \), so \( P(W_1 > 1) = 1 - \Phi(1) = 15.9\% \).
+
+How likely is it to **touch** 1 at some point before time 1? By the reflection principle (every path that touches 1 and ends below has a mirror image that ends above), it is exactly twice that: **31.7 %**.
+
+For a trader: a stop or a take-profit level is touched about twice as often as the price ends the period beyond it. A simulation that checks only at the end of each bar, or at too few points, will understate how often levels are hit.
+
+:::exercise reflection Touching a level
+Write `touch_prob(rng, a, n_steps, reps)`: simulate `reps` Brownian paths on \( [0, 1] \) with `n_steps` steps each and return the share whose maximum reaches `a`. Write `reflection(a)`: \( 2(1 - \Phi(a)) \).
+~~~starter
+import numpy as np
+from statistics import NormalDist
+
+def touch_prob(rng, a, n_steps, reps):
+    raise NotImplementedError("Replace this line with your code")
+
+def reflection(a):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+from statistics import NormalDist
+
+def touch_prob(rng, a, n_steps, reps):
+    paths = np.cumsum(rng.standard_normal((reps, n_steps)) * np.sqrt(1 / n_steps), axis=1)
+    return float((paths.max(axis=1) >= a).mean())
+
+def reflection(a):
+    return 2 * (1 - NormalDist().cdf(a))
+~~~check
+import numpy as np
+assert abs(reflection(1.0) - 0.3173) < 1e-3, "twice 15.9 %: 31.7 %"
+p = touch_prob(np.random.default_rng(701), 1.0, 1000, 5000)
+assert 0.29 < p < reflection(1.0) + 0.015, f"1,000 steps come close to the reflection principle, got {p:.3f}"
+coarse = touch_prob(np.random.default_rng(702), 1.0, 10, 5000)
+assert coarse < p - 0.03, f"checking only 10 times misses many touches ({coarse:.3f} against {p:.3f})"
+~~~
+:::
+
+# Work it by hand
+
+1. What is the standard deviation of \( W_4 \)?
+2. What is \( P(W_1 > 1) \)?
+3. What is the probability that \( W \) touches 1 before time 1?
+4. What is the quadratic variation of \( W \) over \( [0, 3] \)?
+
+:::deeper Solutions
+1. \( \sqrt{4} = 2 \).
+2. \( 1 - \Phi(1) = 15.9\% \).
+3. \( 2 \times 15.9\% = 31.7\% \).
+4. 3: quadratic variation equals elapsed time.
 :::
 
 # Quiz

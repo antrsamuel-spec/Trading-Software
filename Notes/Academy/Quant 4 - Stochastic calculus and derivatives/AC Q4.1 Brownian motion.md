@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-brownian
 path: quant track
-minutes: 22
+minutes: 46
 source: frontend/src/academy/lessons/q4-01-brownian.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.10 Intraday data, realised volatility
 |---|---|
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q4.1 · about the Chart tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -27,6 +27,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.10 Intraday data, realised volatility
 > [!abstract]- Words used here
 > - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Liquidation**: The exchange closes a trader's position because the deposit is used up.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
 > - **Volatility**: How much the price moves, in either direction.
 
 ## What you will learn
@@ -36,7 +37,9 @@ Up: [[Academy Index]] · Previous: [[AC Q3.10 Intraday data, realised volatility
 3. Simulating it
 4. Quadratic variation
 5. Nowhere smooth
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: From random walk to continuous time
 
@@ -115,6 +118,54 @@ Over a small interval, the typical move is $\sqrt{\Delta t}$, so the slope $\Del
 
 > [!info] Is a price really Brownian?
 > Real prices have jumps (liquidations, news), clustered volatility (lesson [[AC Q3.6 GARCH volatility models|GARCH volatility models]]) and fat tails (lesson [[AC Q1.3 Random variables and distributions|Random variables and distributions]]). Brownian motion is the starting point because it makes the mathematics tractable and because, over many small independent trades, sums tend towards normal (the central limit theorem). Extensions add jumps (Merton) or random volatility (Heston).
+
+## Step 6: Putting it together
+
+**Worked example.** A standard Brownian motion starts at 0. How likely is it to be above 1 at time 1? $W_1 \sim N(0, 1)$, so $P(W_1 > 1) = 1 - \Phi(1) = 15.9\%$.
+
+How likely is it to **touch** 1 at some point before time 1? By the reflection principle (every path that touches 1 and ends below has a mirror image that ends above), it is exactly twice that: **31.7 %**.
+
+For a trader: a stop or a take-profit level is touched about twice as often as the price ends the period beyond it. A simulation that checks only at the end of each bar, or at too few points, will understate how often levels are hit.
+
+> [!example] Exercise: Touching a level
+> Write `touch_prob(rng, a, n_steps, reps)`: simulate `reps` Brownian paths on $[0, 1]$ with `n_steps` steps each and return the share whose maximum reaches `a`. Write `reflection(a)`: $2(1 - \Phi(a))$.
+>
+> Start from:
+> ```python
+> import numpy as np
+> from statistics import NormalDist
+>
+> def touch_prob(rng, a, n_steps, reps):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def reflection(a):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+> from statistics import NormalDist
+>
+> def touch_prob(rng, a, n_steps, reps):
+>     paths = np.cumsum(rng.standard_normal((reps, n_steps)) * np.sqrt(1 / n_steps), axis=1)
+>     return float((paths.max(axis=1) >= a).mean())
+>
+> def reflection(a):
+>     return 2 * (1 - NormalDist().cdf(a))
+> ```
+
+## Step 7: Work it by hand
+
+1. What is the standard deviation of $W_4$?
+2. What is $P(W_1 > 1)$?
+3. What is the probability that $W$ touches 1 before time 1?
+4. What is the quadratic variation of $W$ over $[0, 3]$?
+
+> [!info] Solutions
+> 1. $\sqrt{4} = 2$.
+> 2. $1 - \Phi(1) = 15.9\%$.
+> 3. $2 \times 15.9\% = 31.7\%$.
+> 4. 3: quadratic variation equals elapsed time.
 
 ## Check yourself
 

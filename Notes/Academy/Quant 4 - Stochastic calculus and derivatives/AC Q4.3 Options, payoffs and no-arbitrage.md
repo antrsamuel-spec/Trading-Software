@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-options
 path: quant track
-minutes: 22
+minutes: 45
 source: frontend/src/academy/lessons/q4-03-options.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.2 Itô's lemma and geometric Brownian
 |---|---|
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 45 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q4.3 · about the Chart tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -35,7 +35,9 @@ Up: [[Academy Index]] · Previous: [[AC Q4.2 Itô's lemma and geometric Brownian
 3. Put–call parity
 4. No-arbitrage bounds
 5. Pricing by replication, not forecasting
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: Calls and puts
 
@@ -150,6 +152,54 @@ The question "what is this option worth?" seems to need a forecast of the price.
 >         return "sell call, buy put, buy asset"
 >     return "none"
 > ```
+
+## Step 6: Putting it together
+
+**Worked example.** A bull call spread: buy the 100 call for 12, sell the 110 call for 7. Net cost 5.
+
+- Below 100 at expiry, both expire worthless: loss 5.
+- Above 110, the spread pays the full 10: gain $10 - 5 = 5$.
+- Break-even: $100 + 5 = 105$.
+
+Selling the upper call gives up gains above 110 in exchange for a cheaper position. Every option strategy is a payoff shape bought at a price; drawing the payoff at expiry is always the first step.
+
+> [!example] Exercise: Payoffs of combinations
+> Write `spread_payoff(S, k1, k2)`: the expiry payoff of a long `k1` call and short `k2` call, for an array of prices `S`. Write `straddle_breakevens(K, cost)`: the two prices at which a long straddle (call and put at `K`, total cost `cost`) breaks even, as a tuple (low, high).
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def spread_payoff(S, k1, k2):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def straddle_breakevens(K, cost):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def spread_payoff(S, k1, k2):
+>     S = np.asarray(S, dtype=float)
+>     return np.maximum(S - k1, 0) - np.maximum(S - k2, 0)
+>
+> def straddle_breakevens(K, cost):
+>     return K - cost, K + cost
+> ```
+
+## Step 7: Work it by hand
+
+1. In the worked example, what are the maximum gain, the maximum loss and the break-even?
+2. A straddle at 100 costs 12. Where does it break even at expiry?
+3. With zero interest, $S = 100$, $K = 100$, a call costs 8. What does the put cost? And if $K = 95$, what is $C - P$?
+4. A call costs more than the stock. What is the arbitrage?
+
+> [!info] Solutions
+> 1. Gain 5, loss 5, break-even 105.
+> 2. 88 and 112.
+> 3. $P = C - S + K = 8$. For $K = 95$: $C - P = S - K = 5$.
+> 4. Sell the call, buy the stock: you collect more than the stock costs, and the stock always covers the call's payoff.
 
 ## Check yourself
 
