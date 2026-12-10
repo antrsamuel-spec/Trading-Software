@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] 路 Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] 路 Plain English: [[PE-25 The Academy]]
 
-**114 lessons**, about 26.1 hours in all. Open it in the app with the cap icon above the settings gear.
+**124 lessons**, about 34.8 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -209,6 +209,23 @@ Brownian motion, It么's lemma, options and no-arbitrage, binomial trees, Black鈥
 | Q4.8 | [[AC Q4.8 Implied volatility and the smile\|Implied volatility and the smile]] | General | 22 |
 | Q4.9 | [[AC Q4.9 Monte Carlo pricing and variance reduction\|Monte Carlo pricing and variance reduction]] | General | 22 |
 | Q4.10 | [[AC Q4.10 Futures, basis and perpetual funding\|Futures, basis and perpetual funding]] | General | 22 |
+
+### Quant 5 路 Portfolios and risk
+
+Mean鈥搗ariance and its pitfalls, shrinkage, risk parity, factor models, VaR and expected shortfall, drawdowns, Kelly leverage, changing correlations, honest performance measurement and practical construction. Several modest, different edges combined and sized well beat one great-looking backtest. This part shows how, and how to survive the bad days.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| Q5.1 | [[AC Q5.1 Mean鈥搗ariance portfolios\|Mean鈥搗ariance portfolios]] | General | 55 |
+| Q5.2 | [[AC Q5.2 Estimation error and shrinkage in portfolios\|Estimation error and shrinkage in portfolios]] | General | 55 |
+| Q5.3 | [[AC Q5.3 Risk contributions and risk parity\|Risk contributions and risk parity]] | General | 50 |
+| Q5.4 | [[AC Q5.4 Factor models and hedging\|Factor models and hedging]] | General | 55 |
+| Q5.5 | [[AC Q5.5 Value at risk and expected shortfall\|Value at risk and expected shortfall]] | General | 55 |
+| Q5.6 | [[AC Q5.6 The mathematics of drawdowns\|The mathematics of drawdowns]] | General | 50 |
+| Q5.7 | [[AC Q5.7 Leverage, growth and the Kelly portfolio\|Leverage, growth and the Kelly portfolio]] | General | 50 |
+| Q5.8 | [[AC Q5.8 When correlations change\|When correlations change]] | General | 50 |
+| Q5.9 | [[AC Q5.9 Measuring performance honestly\|Measuring performance honestly]] | General | 50 |
+| Q5.10 | [[AC Q5.10 Building a portfolio in practice\|Building a portfolio in practice]] | General | 55 |
 
 ## Electives (optional, by relevance)
 
