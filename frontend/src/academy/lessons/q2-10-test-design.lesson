@@ -3,7 +3,7 @@ id: q-test-design
 track: q2
 order: 10
 title: Designing an honest test
-minutes: 22
+minutes: 46
 scope: general
 tools: backtest, robustness
 needs: q-hypothesis, q-multiple-testing
@@ -129,6 +129,53 @@ Putting Quant 2 together, a minimal research protocol:
 6. **Check fragility**: remove the best trades, split by time and market, vary costs.
 
 None of these guarantees an edge. Together they make it much harder to believe in one that is not there.
+
+# Putting it together
+
+**Worked example.** You plan a test before looking at the data. You expect about 500 trades with a standard deviation of 1.5 R and want 5 % significance with 80 % power. The smallest edge you can reliably detect is
+
+$$ \text{MDE} = (1.96 + 0.84)\frac{1.5}{\sqrt{500}} = 0.19 \text{ R} $$
+
+If you believe the edge is about 0.1 R, this test cannot find it; you would need \( (2.8 \times 1.5/0.1)^2 \approx 1{,}764 \) trades. Write the plan down: hypothesis, data, holdout period, test and threshold. Then run it once.
+
+:::exercise holdout-split A clean holdout
+Write `holdout_split(n, test_frac, gap)`: for `n` time-ordered observations, return `(train, test)` index arrays. The test set is the last `round(test_frac * n)` observations, and the `gap` observations just before it (an embargo, so that overlapping labels cannot leak) belong to neither set.
+~~~starter
+import numpy as np
+
+def holdout_split(n, test_frac, gap):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def holdout_split(n, test_frac, gap):
+    n_test = round(test_frac * n)
+    test = np.arange(n - n_test, n)
+    train = np.arange(0, max(n - n_test - gap, 0))
+    return train, test
+~~~check
+import numpy as np
+train, test = holdout_split(1000, 0.2, 20)
+assert len(test) == 200 and test[-1] == 999, "the test set is the last 20 %"
+assert len(train) == 780 and train[0] == 0, "the training set ends 20 observations before the test set"
+assert test[0] - train[-1] == 21, "the embargo leaves a gap of 20 unused observations"
+assert len(np.intersect1d(train, test)) == 0, "no observation is in both sets"
+~~~
+:::
+
+# Work it by hand
+
+1. 500 trades, standard deviation 1.5 R, 5 % significance, 80 % power: what is the minimum detectable edge?
+2. How many trades are needed to detect 0.1 R with the same spread?
+3. You check the p-value after every 50 of 500 trades and stop at the first \( p < 0.05 \). What happens to the false-positive rate?
+4. Why hold out the **last** year rather than a random 20 % of days?
+
+:::deeper Solutions
+1. \( 2.8 \times 1.5/\sqrt{500} = 0.19 \) R.
+2. \( (2.8 \times 15)^2 = 1{,}764 \).
+3. It rises well above 5 %; with ten looks, to about 19 %.
+4. A random split puts future days into training and neighbouring days on both sides; the last year imitates real use: fit on the past, trade the future.
+:::
 
 # Quiz
 

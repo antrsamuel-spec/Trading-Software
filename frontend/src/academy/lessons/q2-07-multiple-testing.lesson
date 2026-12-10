@@ -3,7 +3,7 @@ id: q-multiple-testing
 track: q2
 order: 7
 title: Multiple testing and data snooping
-minutes: 24
+minutes: 48
 scope: general
 tools: optimize, robustness
 needs: q-hypothesis
@@ -127,6 +127,57 @@ Practical rules that follow:
 - Keep a log of every variant you test, including failures. The Optimize tab's grid size is your \( N \).
 - Demand a higher bar when \( N \) is large. Harvey, Liu and Zhu (2016) argue that new factors in finance need \( t > 3 \), not 2.
 - Keep a final **holdout** period that you test **once**. One test has \( N = 1 \).
+
+# Putting it together
+
+**Worked example.** You backtest 100 variations of an idea, none of which has an edge, over three years. The annual Sharpe ratio of each has a standard error of about \( 1/\sqrt{3} = 0.58 \). The **best** of 100 independent standard normal draws is, on average, about 2.5. So the best useless variation shows an annual Sharpe ratio of about \( 2.5 \times 0.58 = 1.45 \).
+
+A good-looking best result from a search is the expected outcome of the search, not evidence. The deflated Sharpe ratio compares the winner with that expected maximum instead of with zero.
+
+:::exercise expected-max The expected best of N
+Write `sim_expected_max(rng, N, reps)`: the average, over `reps` trials, of the largest of `N` standard normal draws. Then write `approx_expected_max(N)`: the approximation used by the deflated Sharpe ratio, \( (1-\gamma)\,\Phi^{-1}(1 - 1/N) + \gamma\,\Phi^{-1}(1 - 1/(Ne)) \) with \( \gamma = 0.5772 \).
+~~~starter
+import numpy as np
+from statistics import NormalDist
+
+def sim_expected_max(rng, N, reps):
+    raise NotImplementedError("Replace this line with your code")
+
+def approx_expected_max(N):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+from statistics import NormalDist
+
+def sim_expected_max(rng, N, reps):
+    return float(rng.standard_normal((reps, N)).max(axis=1).mean())
+
+def approx_expected_max(N):
+    g, inv = 0.5772156649, NormalDist().inv_cdf
+    return (1 - g) * inv(1 - 1 / N) + g * inv(1 - 1 / (N * np.e))
+~~~check
+import numpy as np
+assert abs(approx_expected_max(100) - 2.53) < 0.01, "about 2.53 for N = 100"
+for N, reps in ((10, 20_000), (100, 10_000), (1000, 3000)):
+    sim = sim_expected_max(np.random.default_rng(510 + N), N, reps)
+    assert abs(sim - approx_expected_max(N)) < 0.06, f"N = {N}: simulation {sim:.3f} vs approximation {approx_expected_max(N):.3f}"
+assert sim_expected_max(np.random.default_rng(511), 1000, 3000) > 3, "the best of 1,000 useless tries is over 3 standard errors"
+~~~
+:::
+
+# Work it by hand
+
+1. You test 20 useless ideas at 5 %. Expected false positives? Probability of at least one?
+2. What is the Bonferroni threshold for 50 tests at a 5 % family-wise level?
+3. Holm's method, \( m = 3 \), sorted p-values 0.001, 0.012, 0.03. Which are rejected at 5 %?
+4. Benjamini–Hochberg, \( m = 4 \), \( q = 5\% \), sorted p-values 0.001, 0.02, 0.04, 0.3. Which are rejected?
+
+:::deeper Solutions
+1. One; \( 1 - 0.95^{20} = 64\% \).
+2. \( 0.05/50 = 0.001 \).
+3. Compare with \( 0.05/3 = 0.0167 \), \( 0.05/2 = 0.025 \), \( 0.05 \): all three pass in turn, so all three are rejected.
+4. Thresholds \( k q/m \): 0.0125, 0.025, 0.0375, 0.05. The largest \( k \) with \( p_k \le kq/m \) is 2, so the first two are rejected.
+:::
 
 # Quiz
 

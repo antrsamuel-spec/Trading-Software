@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-bootstrap
 path: quant track
-minutes: 22
+minutes: 46
 source: frontend/src/academy/lessons/q2-04-bootstrap.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.3 Hypothesis tests, p-values and powe
 |---|---|
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q2.4 · about the Robustness tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -27,6 +27,8 @@ Up: [[Academy Index]] · Previous: [[AC Q2.3 Hypothesis tests, p-values and powe
 > [!abstract]- Words used here
 > - **Drawdown**: How far the account has fallen from its highest point.
 > - **Profit factor**: All money won, divided by all money lost.
+> - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
+> - **Spread**: The gap between the highest bid and the lowest ask.
 > - **Volatility**: How much the price moves, in either direction.
 
 ## What you will learn
@@ -35,7 +37,9 @@ Up: [[Academy Index]] · Previous: [[AC Q2.3 Hypothesis tests, p-values and powe
 2. The percentile bootstrap
 3. When resampling breaks: dependence
 4. Permutation tests
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: When no formula exists
 
@@ -118,6 +122,52 @@ It assumes nothing about the distribution of returns, only that under the null t
 
 > [!warning] Careful
 > The bootstrap cannot invent information the sample lacks. If your history contains no crash, no resample will contain one. It measures sampling noise, not the risk of a regime the data never saw.
+
+## Step 5: Putting it together
+
+**Worked example.** 500 daily returns have a daily Sharpe ratio of 0.1. For independent normal returns its standard error is about $\sqrt{(1 + SR^2/2)/n} = \sqrt{1.005/500} = 0.045$. Annualised ($\times\sqrt{365}$): $1.91 \pm 0.86$, so a 95 % interval runs from about 0.2 to 3.6.
+
+Real returns are fat-tailed, so the formula is only a guide. The bootstrap gives the standard error without it: resample the 500 returns many times and look at the spread of the Sharpe ratios. On normal data both methods should agree, which is the check below.
+
+> [!example] Exercise: The bootstrap standard error of a Sharpe ratio
+> Write `sharpe(x)`: mean divided by standard deviation (`ddof=1`). Then write `boot_se(x, stat, rng, B)`: draw `B` resamples of `x` with replacement (same length), apply `stat` to each, and return the standard deviation of the results.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def sharpe(x):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def boot_se(x, stat, rng, B):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def sharpe(x):
+>     x = np.asarray(x, dtype=float)
+>     return float(x.mean() / x.std(ddof=1))
+>
+> def boot_se(x, stat, rng, B):
+>     x = np.asarray(x, dtype=float)
+>     idx = rng.integers(0, len(x), (B, len(x)))
+>     return float(np.std([stat(x[i]) for i in idx]))
+> ```
+
+## Step 6: Work it by hand
+
+1. How many ordered resamples of size 3 can be drawn from the data 1, 2, 3?
+2. You have 1,000 bootstrap Sharpe ratios, sorted. Which ones bound a 95 % percentile interval?
+3. Why does a plain bootstrap understate the uncertainty of returns with volatility clustering?
+4. A permutation test shuffles labels 1,000 times; 12 shuffles give a difference at least as large as the real one. What is the p-value?
+
+> [!info] Solutions
+> 1. $3^3 = 27$.
+> 2. The 25th and the 975th.
+> 3. It resamples single days independently, which breaks up calm and turbulent stretches. Block bootstraps resample runs of days and keep that structure.
+> 4. About $12/1000 = 0.012$ (one-sided; a common refinement is $13/1001$).
 
 ## Check yourself
 

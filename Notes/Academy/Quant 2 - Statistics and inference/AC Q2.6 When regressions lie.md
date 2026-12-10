@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-regression-traps
 path: quant track
-minutes: 24
+minutes: 48
 source: frontend/src/academy/lessons/q2-06-regression-traps.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.5 Linear regression|Linear regression
 |---|---|
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 24 minutes |
+| Time | about 48 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q2.6 · about the Research tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -26,6 +26,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.5 Linear regression|Linear regression
 
 > [!abstract]- Words used here
 > - **Liquidation**: The exchange closes a trader's position because the deposit is used up.
+> - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
 > - **t-statistic**: How large a result is compared with what luck produces.
 > - **Volatility**: How much the price moves, in either direction.
 
@@ -37,7 +38,9 @@ Up: [[Academy Index]] · Previous: [[AC Q2.5 Linear regression|Linear regression
 4. Trap 2: changing volatility
 5. Trap 3: spurious regression
 6. Trap 4: outliers
-7. Check yourself (5 questions)
+7. Putting it together
+8. Work it by hand
+9. Check yourself (5 questions)
 
 ## Step 1: The assumptions behind the standard errors
 
@@ -140,6 +143,51 @@ Checks that cost little:
 
 > [!warning] Careful
 > Fixing standard errors does not fix look-ahead. If $x$ contains information not known at the time (a close used for a signal at the open), no statistical correction helps. This app enforces "signal on the close, trade at the next open" for that reason.
+
+## Step 7: Putting it together
+
+**Worked example.** You test whether a signal predicts the **next 20 days'** return, sampled every day for 1,000 days. Consecutive 20-day returns share 19 of their 20 days, so the 1,000 observations hold only about $1000/20 = 50$ independent ones. Ordinary standard errors treat them as 1,000, which makes them too small by roughly $\sqrt{20} \approx 4.5$. A naive $t$ of 4 shrinks to about $4/4.5 \approx 0.9$: nothing.
+
+The exercise shows the damage directly: with pure noise, the naive test "finds" an effect most of the time.
+
+> [!example] Exercise: Overlapping returns fool the t-test
+> Write `overlapping(r, h)`: all sums of `h` consecutive values (length `len(r) - h + 1`), using `np.cumsum`. Then write `naive_t(x)`: the ordinary t-statistic of the mean, $\bar{x}/(s/\sqrt{n})$ with `ddof=1`. The check counts how often pure noise looks significant.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def overlapping(r, h):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def naive_t(x):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def overlapping(r, h):
+>     c = np.concatenate([[0.0], np.cumsum(r)])
+>     return c[h:] - c[:-h]
+>
+> def naive_t(x):
+>     x = np.asarray(x, dtype=float)
+>     return float(x.mean() / (x.std(ddof=1) / np.sqrt(len(x))))
+> ```
+
+## Step 8: Work it by hand
+
+1. 1,000 days of overlapping 20-day returns: roughly how many independent observations?
+2. A naive t-statistic of 4 on that data: roughly what is a corrected one?
+3. You regress one random walk's **level** on another's and get $R^2 = 0.7$. What should you do?
+4. Residuals are much larger in volatile periods. Which standard errors should you use?
+
+> [!info] Solutions
+> 1. About 50.
+> 2. About $4/\sqrt{20} \approx 0.9$.
+> 3. Nothing is shown: levels of independent random walks often look related (spurious regression). Regress changes (returns) instead, or test for cointegration (Quant 3).
+> 4. Heteroskedasticity-robust (White) standard errors, or Newey–West, which also handles autocorrelation.
 
 ## Check yourself
 

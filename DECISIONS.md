@@ -119,3 +119,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-113 Quant 4 stochastic calculus and derivatives\|D-113]] | Quant 4: stochastic calculus and derivatives, 10 lessons, prices checked against textbook values | Owner request | Active |
 | [[D-114 Quant 5 portfolios and risk\|D-114]] | Quant 5: portfolios and risk, deeper format with hand problems (F-077) | Owner request | Active |
 | [[D-115 Quant 1 deeper format\|D-115]] | Quant 1 upgraded to the deeper format: worked steps, third exercise, hand problems (F-077) | Owner request | Active |
+| [[D-116 Quant 2 deeper format\|D-116]] | Quant 2 upgraded to the deeper format (F-077) | Owner request | Active |
