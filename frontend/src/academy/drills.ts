@@ -398,6 +398,59 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 1, unit: "", how: `(2.8 × ${sd} ÷ ${mu})² = ${v}` };
     },
   },
+  // ---- Quant 3: time series (D-112) ----
+  "half-life": {
+    title: "Half-life of mean reversion",
+    make: (rnd) => {
+      const phi = [0.5, 0.7, 0.8, 0.85, 0.9, 0.95, 0.97, 0.99][int(rnd, 0, 7)]!, v = round(Math.log(0.5) / Math.log(phi), 1);
+      return { prompt: `A series follows an AR(1) with φ = ${phi} per day. What is the half-life of a deviation in days? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "", how: `ln 0.5 ÷ ln ${phi} = ${v}` };
+    },
+  },
+  "ar-forecast": {
+    title: "Forecast of a mean-reverting series",
+    make: (rnd) => {
+      const mu = int(rnd, 0, 4), x = mu + int(rnd, 3, 12), phi = [0.5, 0.6, 0.7, 0.8, 0.9][int(rnd, 0, 4)]!, k = int(rnd, 1, 5);
+      const v = round(mu + phi ** k * (x - mu), 2);
+      return { prompt: `An AR(1) has mean ${mu} and φ = ${phi}. Today's value is ${x}. What is the expected value ${k} step${k > 1 ? "s" : ""} ahead? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `${mu} + ${phi}^${k} × (${x} − ${mu}) = ${v}` };
+    },
+  },
+  "ewma-update": {
+    title: "Update an EWMA variance",
+    make: (rnd) => {
+      const lam = [0.9, 0.94, 0.97][int(rnd, 0, 2)]!, vol = int(rnd, 1, 5), r = int(rnd, -8, 8) || 6;
+      const v = round(lam * vol * vol + (1 - lam) * r * r, 2);
+      return { prompt: `EWMA with λ = ${lam}. Yesterday's volatility estimate was ${vol} % (variance ${vol * vol} %²), and yesterday's return was ${r} %. What is today's variance estimate in %²? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `${lam} × ${vol * vol} + ${round(1 - lam)} × ${r * r} = ${v}` };
+    },
+  },
+  "garch-long-run": {
+    title: "Long-run volatility of a GARCH model",
+    make: (rnd) => {
+      const a = [0.05, 0.08, 0.1][int(rnd, 0, 2)]!, b = [0.8, 0.85, 0.88][int(rnd, 0, 2)]!, lr = int(rnd, 1, 9);   // long-run variance in %²
+      const omega = round(lr * (1 - a - b), 4), v = round(Math.sqrt(omega / (1 - a - b)), 2);
+      return { prompt: `A GARCH(1,1) on daily returns in percent has ω = ${omega}, α = ${a}, β = ${b}. What is its long-run daily volatility in percent? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "%", how: `√(${omega} ÷ (1 − ${a} − ${b})) = √${round(omega / (1 - a - b), 3)} = ${v} %` };
+    },
+  },
+  "garch-forecast": {
+    title: "GARCH variance forecast several days ahead",
+    make: (rnd) => {
+      const lr = int(rnd, 2, 6), now = lr + int(rnd, 4, 20), p = [0.9, 0.95, 0.98][int(rnd, 0, 2)]!, k = [2, 5, 10, 20][int(rnd, 0, 3)]!;
+      const v = round(lr + p ** (k - 1) * (now - lr), 2);
+      return { prompt: `A GARCH model has long-run variance ${lr} %², persistence α + β = ${p}, and tomorrow's variance forecast is ${now} %². What is the variance forecast for day ${k} from now, in %²? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `${lr} + ${p}^${k - 1} × (${now} − ${lr}) = ${v}` };
+    },
+  },
+  "vol-scale": {
+    title: "Scale volatility with the square root of time",
+    make: (rnd) => {
+      const d = round(1 + rnd() * 4, 1), days = [7, 30, 90, 365][int(rnd, 0, 3)]!, v = round(d * Math.sqrt(days), 1);
+      return { prompt: `Daily volatility is ${d} % and returns are independent. What is the volatility over ${days} days, in percent? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `${d} × √${days} = ${v} %` };
+    },
+  },
 };
 
 /** Standard normal distribution function (Abramowitz and Stegun 26.2.17, error below 1e-7). */

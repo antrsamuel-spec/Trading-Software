@@ -1,0 +1,153 @@
+---
+id: q-forecasting
+track: q3
+order: 4
+title: Forecasting honestly
+minutes: 22
+scope: general
+tools: backtest, research
+needs: q-arma, q-test-design
+summary: In-sample fit against out-of-sample forecasts, rolling and expanding windows without look-ahead, the out-of-sample R² against a simple benchmark, and comparing two forecasts with the Diebold–Mariano test.
+---
+
+# In-sample fit proves little
+
+A model fitted to the whole history and evaluated on the same history will always look better than it is: the fit has seen the answers. The only convincing evidence is an **out-of-sample** forecast, where each prediction uses only data available at the time.
+
+In a time series, "available at the time" is strict: no future values in the fit, the normalisation, the parameter choice or the data cleaning. This is the same no-look-ahead rule the app's backtester enforces (signal on the close, trade at the next open).
+
+# Rolling and expanding windows
+
+A **walk-forward** evaluation repeats two steps through time:
+
+1. Fit the model on the data up to time \( t \).
+2. Forecast \( t + 1 \), record the forecast, move on.
+
+- An **expanding** window uses all data up to \( t \): more data, but old regimes never leave.
+- A **rolling** window uses the last \( w \) observations: adapts to change, but each fit is noisier.
+
+The window choice is itself a parameter. Choosing it by looking at the out-of-sample results turns them back into in-sample results (lesson [[q-multiple-testing]]).
+
+:::exercise walk-forward A walk-forward AR(1) forecast
+Write `walk_forward(x, window)`: for every \( t \) from `window` to `len(x) - 1`, fit an AR(1) by least squares (constant and slope) on `x[t - window:t]` only, and forecast `x[t]` as \( c + \phi\,x_{t-1} \). Return the array of forecasts (length `len(x) - window`). The check plants a trap: changing any value at or after \( t \) must not change the forecast for \( t \).
+~~~starter
+import numpy as np
+
+def walk_forward(x, window):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def walk_forward(x, window):
+    x = np.asarray(x, dtype=float)
+    out = []
+    for t in range(window, len(x)):
+        past = x[t - window:t]
+        X = np.column_stack([np.ones(window - 1), past[:-1]])
+        c, phi = np.linalg.lstsq(X, past[1:], rcond=None)[0]
+        out.append(c + phi * x[t - 1])
+    return np.array(out)
+~~~check
+import numpy as np
+rng = np.random.default_rng(131)
+e = rng.standard_normal(600)
+x = e.copy()
+for t in range(1, 600):
+    x[t] = 0.6 * x[t - 1] + e[t]
+f = walk_forward(x, 200)
+assert len(f) == 400, "one forecast for each t from window to the end"
+y = x.copy(); y[350:] += 100
+g = walk_forward(y, 200)
+assert np.allclose(f[:150], g[:150]), "forecasts before t = 350 must not use data from t = 350 on (no look-ahead)"
+mse = ((x[200:] - f) ** 2).mean()
+assert mse < 1.15, f"the forecast error variance should be close to the shock variance 1, got {mse:.2f}"
+~~~
+:::
+
+# Scoring against a benchmark
+
+A forecast is only useful if it beats a simple alternative. For returns, the usual benchmark is the **historical mean** (or zero). The **out-of-sample R²** of Campbell and Thompson compares mean squared errors:
+
+$$ R^2_{\text{OOS}} = 1 - \frac{\sum_t (y_t - \hat{y}_t)^2}{\sum_t (y_t - \bar{y}_t)^2} $$
+
+where \( \bar{y}_t \) is the benchmark forecast made with data up to \( t - 1 \). A negative value means the model is **worse** than the benchmark, a common outcome for sophisticated return forecasts. For monthly market returns, even 0.5 % can be economically valuable; values above a few percent for daily returns deserve deep suspicion.
+
+# Comparing two forecasts
+
+Is forecast A really better than forecast B, or just luckier in this sample? Let \( d_t = e_{A,t}^2 - e_{B,t}^2 \) be the difference in squared errors. The **Diebold–Mariano** test is a t-test that the mean of \( d_t \) is zero:
+
+$$ \operatorname{DM} = \frac{\bar{d}}{\operatorname{SE}(\bar{d})} $$
+
+For forecasts more than one step ahead, \( d_t \) is autocorrelated, so the standard error should be Newey–West (lesson [[q-regression-traps]]).
+
+:::exercise oos-r2 Out-of-sample R² and Diebold–Mariano
+Write `oos_r2(y, pred, bench)` with the formula above. Then write `dm_stat(y, pred_a, pred_b)`: the Diebold–Mariano statistic with the ordinary standard error \( \operatorname{sd}(d)/\sqrt{n} \) (`ddof=1`). Positive values mean A has the **larger** errors.
+~~~starter
+import numpy as np
+
+def oos_r2(y, pred, bench):
+    raise NotImplementedError("Replace this line with your code")
+
+def dm_stat(y, pred_a, pred_b):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def oos_r2(y, pred, bench):
+    y, pred, bench = (np.asarray(a, dtype=float) for a in (y, pred, bench))
+    return float(1 - ((y - pred) ** 2).sum() / ((y - bench) ** 2).sum())
+
+def dm_stat(y, pred_a, pred_b):
+    y, a, b = (np.asarray(v, dtype=float) for v in (y, pred_a, pred_b))
+    d = (y - a) ** 2 - (y - b) ** 2
+    return float(d.mean() / (d.std(ddof=1) / np.sqrt(len(d))))
+~~~check
+import numpy as np
+y = np.array([1.0, -1.0, 2.0, 0.0])
+assert abs(oos_r2(y, y, np.zeros(4)) - 1) < 1e-12, "a perfect forecast gives 1"
+assert abs(oos_r2(y, np.zeros(4), np.zeros(4))) < 1e-12, "the benchmark itself gives 0"
+assert oos_r2(y, -y, np.zeros(4)) < 0, "a forecast worse than the benchmark gives a negative value"
+rng = np.random.default_rng(132)
+signal = rng.standard_normal(3000)
+target = 0.2 * signal + rng.standard_normal(3000)
+good, bad = 0.2 * signal, np.zeros(3000)
+assert dm_stat(target, bad, good) > 2, "the informative forecast should beat zero clearly"
+assert abs(dm_stat(target, good, bad) + dm_stat(target, bad, good)) < 1e-9, "swapping the two forecasts flips the sign"
+~~~
+:::
+
+:::warn
+Out-of-sample results are only out-of-sample the **first** time. Each time you go back, change the model and test again on the same period, that period becomes part of your training data. Keep a final holdout untouched (lesson [[q-test-design]]).
+:::
+
+# Quiz
+
+? Why is an in-sample R² weak evidence?
+* The model was fitted to the very data it is scored on
+- Because R² is always zero
+- Because it ignores the mean
+> Out-of-sample forecasts are the honest test.
+
+? What is the trade-off between rolling and expanding windows?
+- None, they always agree
+* Rolling adapts to change but is noisier; expanding uses more data but keeps old regimes
+- Expanding windows cause look-ahead
+> Both are legitimate; the choice is itself a parameter.
+
+? An out-of-sample R² of −2 % means what?
+- The model explains 2 % of the variance
+* The model forecasts worse than the simple benchmark
+- The model is overfitted in-sample only
+> Negative means larger squared errors than the benchmark.
+
+? What does the Diebold–Mariano test compare?
+- Two models' in-sample fits
+* The average difference in forecast losses of two forecasts
+- A forecast with the true values
+> It is a t-test on the loss differential.
+
+? You tune the window length until the out-of-sample results look best. What has happened?
+- The results are now more reliable
+* The out-of-sample period has become part of the fitting
+- Nothing, the window is not a parameter
+> Choosing by out-of-sample results is selection on that sample.

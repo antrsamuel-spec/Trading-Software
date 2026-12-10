@@ -1,0 +1,134 @@
+---
+id: q-regimes
+track: q3
+order: 7
+title: Structural breaks and regimes
+minutes: 22
+scope: general
+tools: chart, robustness
+needs: q-forecasting, q-hypothesis
+summary: When the rules of a market change, finding a single break in the mean, CUSUM monitoring of a live strategy, the danger of finding breaks after the fact, and regime-switching models.
+---
+
+# Stationarity can end
+
+Stationarity (lesson [[q-stationarity]]) is an assumption about a period, not a law. Markets change: an exchange changes its fee schedule, a futures market launches, leverage limits are introduced, a large participant enters or leaves. After such a **structural break**, parameters estimated before it describe a market that no longer exists.
+
+For a strategy this matters in two directions: a backtest can be dominated by a regime that is over, and a live strategy can stop working without any single dramatic loss.
+
+# Finding one break in the mean
+
+Suppose the mean changes once, at an unknown time \( \tau \). For each candidate \( \tau \), split the series into two parts, fit each with its own mean, and add up the squared errors. The best estimate of \( \tau \) minimises that total:
+
+$$ \hat{\tau} = \arg\min_{\tau}\left[\sum_{t \le \tau}(x_t - \bar{x}_{1:\tau})^2 + \sum_{t > \tau}(x_t - \bar{x}_{\tau+1:n})^2\right] $$
+
+Restrict \( \tau \) away from the edges (say the middle 70 % of the sample): a "break" after three observations is just noise.
+
+:::warn
+Searching over all possible break dates is a multiple-testing problem (lesson [[q-multiple-testing]]). The largest t-statistic over all \( \tau \) does **not** follow the usual distribution, and even pure noise produces an impressive-looking best break. Andrews (1993) gives proper critical values: for one break in the mean, roughly 8.9 for the squared t-statistic at 5 %, not 3.84.
+:::
+
+:::exercise break-point Locating a break
+Write `best_break(x, trim=0.15)`: search \( \tau \) from `int(trim * n)` to `n - int(trim * n)` (each \( \tau \) is the length of the first part), compute the total squared error of the two-mean fit, and return the \( \tau \) with the smallest total. Use cumulative sums for speed if you like.
+~~~starter
+import numpy as np
+
+def best_break(x, trim=0.15):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def best_break(x, trim=0.15):
+    x = np.asarray(x, dtype=float)
+    n = len(x)
+    lo, hi = int(trim * n), n - int(trim * n)
+    best, best_sse = None, np.inf
+    for tau in range(lo, hi + 1):
+        a, b = x[:tau], x[tau:]
+        sse = ((a - a.mean()) ** 2).sum() + ((b - b.mean()) ** 2).sum()
+        if sse < best_sse:
+            best, best_sse = tau, sse
+    return best
+~~~check
+import numpy as np
+rng = np.random.default_rng(161)
+x = np.concatenate([rng.normal(0, 1, 600), rng.normal(0.6, 1, 400)])
+tau = best_break(x)
+assert abs(tau - 600) <= 40, f"the break at 600 should be found within a few dozen points, got {tau}"
+assert 150 <= best_break(rng.normal(0, 1, 1000)) <= 850, "the search stays inside the trimmed range"
+~~~
+:::
+
+# Monitoring a live strategy: CUSUM
+
+For a strategy already trading, the question is not "where was the break?" but "has it broken **yet**?". The **CUSUM** chart accumulates deviations from the expected performance:
+
+$$ S_t = \max\big(0,\; S_{t-1} + (\mu_0 - x_t) - k\big) $$
+
+where \( \mu_0 \) is the expected return per trade from the backtest, and \( k \) is a slack (often half the shortfall you want to detect). \( S_t \) stays near zero while performance is as expected and climbs steadily when the true mean has dropped. Raise an alarm when \( S_t \) exceeds a threshold \( h \), chosen by simulation so that false alarms are rare.
+
+This is a disciplined replacement for "it has been a bad month, maybe it stopped working". It accounts for noise and makes the stopping rule a decision taken **before** the losses arrive, as lesson [[trading-plan]] recommends.
+
+:::exercise cusum A CUSUM alarm
+Write `cusum_alarm(x, mu0, k, h)`: run the one-sided CUSUM above on the trade results `x`, and return the index of the first trade where \( S_t > h \), or `None` if it never happens.
+~~~starter
+def cusum_alarm(x, mu0, k, h):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def cusum_alarm(x, mu0, k, h):
+    s = 0.0
+    for t, v in enumerate(x):
+        s = max(0.0, s + (mu0 - v) - k)
+        if s > h:
+            return t
+    return None
+~~~check
+import numpy as np
+assert cusum_alarm([0.0, 0.0, 0.0], 1.0, 0.0, 2.5) == 2, "a shortfall of 1 per trade crosses 2.5 on the third trade (index 2)"
+assert cusum_alarm([1.0] * 100, 1.0, 0.1, 1.0) is None, "results exactly as expected never alarm"
+rng = np.random.default_rng(162)
+false = [cusum_alarm(rng.normal(0.2, 1, 300), 0.2, 0.2, 12.0) for _ in range(300)]
+assert sum(a is not None for a in false) / 300 < 0.15, "with no change, alarms within 300 trades should be rare"
+x = np.concatenate([rng.normal(0.2, 1, 200), rng.normal(-0.2, 1, 300)])
+hit = cusum_alarm(x, 0.2, 0.2, 12.0)
+assert hit is not None and 200 <= hit <= 330, f"after the edge disappears at trade 200, the alarm should follow (got {hit})"
+~~~
+:::
+
+# Regime-switching models
+
+Instead of one break, a **Markov regime-switching** model (Hamilton, 1989) lets the market alternate between a few hidden states, for example "calm, slight upward drift" and "turbulent, negative drift", with fixed probabilities of moving between them. The model gives, for every day, the probability of being in each state.
+
+They are attractive and easy to overfit: the regimes are found with hindsight, and the probability of the current regime is only known clearly after it has already lasted a while. Test any regime-based rule walk-forward (lesson [[q-forecasting]]), using only the filtered probabilities available at the time, never the smoothed ones computed with later data.
+
+# Quiz
+
+? Why do structural breaks matter for a backtest?
+* Parameters estimated across a break may describe a market that no longer exists
+- They make prices stationary
+- They only matter for stocks
+> A long history can be dominated by a regime that is over.
+
+? You search 800 dates for the biggest break and find a t-statistic of 2.5. Is that significant at 5 %?
+- Yes, it is above 1.96
+* Not necessarily: the maximum over many dates needs much higher critical values
+- Yes, if the sample is large
+> Searching is multiple testing; t² of 2.5² = 6.25 is below the ≈ 8.9 critical value.
+
+? What does a CUSUM chart detect?
+- The best trade
+* A sustained shift in the average result, while ignoring ordinary noise
+- A single large loss
+> It accumulates shortfalls beyond a slack k.
+
+? Why set the CUSUM threshold before trading?
+* So the stopping rule is decided calmly in advance, not under pressure after losses
+- Because it cannot be changed later
+- Because thresholds depend on the market price
+> A pre-committed rule avoids emotional decisions.
+
+? A regime model looks excellent using smoothed regime probabilities. What is the problem?
+- None
+* Smoothed probabilities use later data: that is look-ahead
+- Regime models cannot be backtested
+> Only filtered probabilities are known in real time.

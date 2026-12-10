@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/q2-10-test-design.lesson
 
 > **In plain words:** Planning a test before running it, how many trades you need to detect an edge, the minimum detectable effect, why peeking at results inflates false positives, and a protocol that keeps a research programme honest.
 
-Up: [[Academy Index]] · Previous: [[AC Q2.9 Robust statistics and tail estimation|Robust statistics and tail estimation]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q2.9 Robust statistics and tail estimation|Robust statistics and tail estimation]] · Next: [[AC Q3.1 Stationarity and random walks|Stationarity and random walks]]
 
 | | |
 |---|---|
@@ -201,4 +201,4 @@ None of these guarantees an edge. Together they make it much harder to believe i
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q2.9 Robust statistics and tail estimation|Robust statistics and tail estimation]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q2.9 Robust statistics and tail estimation|Robust statistics and tail estimation]] · Next: [[AC Q3.1 Stationarity and random walks|Stationarity and random walks]]

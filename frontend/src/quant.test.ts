@@ -86,4 +86,21 @@ describe("quant track formulas and exercises (D-110)", () => {
     expect(DRILLS.shrink!.make(fixed(0)).answer).toBe(round2(0.09 / 1.09)); // SR 1, 1 year, prior spread 0.3
     expect(DRILLS["sample-size"]!.make(fixed(0)).answer).toBe(Math.round(7.84 * (0.8 / 0.05) ** 2));
   });
+
+  it("Quant 3 has ten lessons, exercises, a final test and correct drills (D-112)", () => {
+    const q3 = LESSONS.filter((l) => l.track === "q3");
+    expect(q3).toHaveLength(10);
+    expect(q3.flatMap((l) => l.steps.flatMap((s) => s.blocks.filter((b) => b.kind === "exercise"))).length).toBeGreaterThanOrEqual(18);
+    for (const l of q3) expect(l.quiz.length, l.id).toBeGreaterThanOrEqual(5);
+    const exam = EXAMS.get("q3")!;
+    expect(exam.questions.length + exam.drills.length).toBeGreaterThanOrEqual(25);
+    for (const d of exam.drills) expect(DRILLS[d], d).toBeDefined();
+    const fixed = (v: number) => () => v;
+    expect(DRILLS["half-life"]!.make(fixed(0)).answer).toBe(1);                // φ = 0.5: one step
+    expect(DRILLS["ar-forecast"]!.make(fixed(0)).answer).toBe(1.5);            // 0 + 0.5 × 3
+    expect(DRILLS["ewma-update"]!.make(fixed(0)).answer).toBe(round2(0.9 * 1 + 0.1 * 64));  // r = −8
+    expect(DRILLS["garch-long-run"]!.make(fixed(0)).answer).toBe(1);           // long-run variance 1 %²
+    expect(DRILLS["garch-forecast"]!.make(fixed(0)).answer).toBe(round2(2 + 0.9 * 4));
+    expect(DRILLS["vol-scale"]!.make(fixed(0)).answer).toBe(2.6);                // 1 % × √7
+  });
 });

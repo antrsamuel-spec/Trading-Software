@@ -1,0 +1,186 @@
+---
+id: q-garch
+track: q3
+order: 6
+title: GARCH volatility models
+minutes: 24
+scope: general
+tools: research, robustness
+needs: q-ewma, q-likelihood
+summary: The GARCH(1,1) model, persistence and the long-run variance, forecasting volatility over several days, fitting by maximum likelihood, and the leverage effect.
+---
+
+# From EWMA to GARCH
+
+EWMA (lesson [[q-ewma]]) has one weakness: its forecasts never return to a normal level. After a crash, it predicts high volatility forever, until new calm data arrive. Real volatility mean-reverts.
+
+**GARCH(1,1)** (Bollerslev, 1986) adds a constant that pulls the variance towards a long-run level:
+
+$$ \sigma_t^2 = \omega + \alpha\,r_{t-1}^2 + \beta\,\sigma_{t-1}^2 \qquad \omega > 0,\; \alpha, \beta \ge 0,\; \alpha + \beta < 1 $$
+
+- \( \alpha \): how strongly a new shock moves the variance.
+- \( \beta \): how much of yesterday's variance carries over.
+- \( \alpha + \beta \): the **persistence**. Daily data typically give 0.95 to 0.99: shocks to volatility fade slowly.
+
+EWMA is the special case \( \omega = 0 \), \( \alpha = 1 - \lambda \), \( \beta = \lambda \), persistence exactly 1.
+
+# The long-run variance
+
+Take expectations in a stationary state, where \( E[\sigma_t^2] = E[r_t^2] = \bar{\sigma}^2 \):
+
+$$ \bar{\sigma}^2 = \omega + (\alpha + \beta)\,\bar{\sigma}^2 \quad\Longrightarrow\quad \bar{\sigma}^2 = \frac{\omega}{1 - \alpha - \beta} $$
+
+That is the level the model's forecasts return to, and it exists only when \( \alpha + \beta < 1 \).
+
+:::drill garch-long-run
+:::
+
+# Forecasting several days ahead
+
+Because the expected squared return equals the variance, the \( k \)-step forecast decays geometrically to the long-run level, just like the AR(1) forecast of lesson [[q-arma]]:
+
+$$ E[\sigma_{t+k}^2] = \bar{\sigma}^2 + (\alpha + \beta)^{k-1}\left(\sigma_{t+1}^2 - \bar{\sigma}^2\right) $$
+
+The variance of a \( K \)-day return is the sum of the daily forecasts. After a shock, it is larger than \( K \) times today's long-run variance, and the square-root-of-time rule understates the risk. In calm periods it overstates it.
+
+The half-life of a volatility shock is \( \ln 0.5 / \ln(\alpha + \beta) \): about 14 days for a persistence of 0.95, 69 days for 0.99.
+
+:::exercise garch-filter The GARCH(1,1) variance and its forecast
+Write `garch_var(r, omega, alpha, beta)`: an array whose element \( t \) is \( \sigma_t^2 \), the variance known before return \( t \). Start at the long-run variance and update with the formula. Then write `garch_forecast(next_var, omega, alpha, beta, k)`: the array of forecasts \( E[\sigma_{t+1}^2], \dots, E[\sigma_{t+k}^2] \), where `next_var` is \( \sigma_{t+1}^2 \).
+~~~starter
+import numpy as np
+
+def garch_var(r, omega, alpha, beta):
+    raise NotImplementedError("Replace this line with your code")
+
+def garch_forecast(next_var, omega, alpha, beta, k):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def garch_var(r, omega, alpha, beta):
+    r = np.asarray(r, dtype=float)
+    v = np.empty(len(r))
+    v[0] = omega / (1 - alpha - beta)
+    for t in range(1, len(r)):
+        v[t] = omega + alpha * r[t - 1] ** 2 + beta * v[t - 1]
+    return v
+
+def garch_forecast(next_var, omega, alpha, beta, k):
+    lr = omega / (1 - alpha - beta)
+    p = alpha + beta
+    return lr + p ** np.arange(k) * (next_var - lr)
+~~~check
+import numpy as np
+om, a, b = 2e-6, 0.08, 0.9
+lr = om / (1 - a - b)
+v = garch_var(np.array([0.0, 0.05, 0.0]), om, a, b)
+assert abs(v[0] - lr) < 1e-15, "start at the long-run variance omega / (1 - alpha - beta) = 1e-4"
+assert abs(v[1] - (om + b * lr)) < 1e-15, "day 1 uses day 0's return (zero) and day 0's variance"
+assert abs(v[2] - (om + a * 0.0025 + b * v[1])) < 1e-15, "day 2 reacts to the 5 % move of day 1"
+f = garch_forecast(9e-4, om, a, b, 200)
+assert len(f) == 200 and abs(f[0] - 9e-4) < 1e-15, "the first forecast is next_var itself"
+assert abs(f[-1] - lr) < 2e-5 and np.all(np.diff(f) < 0), "after a shock the forecasts fall back towards the long-run level"
+rng = np.random.default_rng(151)
+z = rng.standard_normal(200_000)
+r = np.empty(200_000); s2 = lr
+for t in range(200_000):
+    r[t] = np.sqrt(s2) * z[t]
+    s2 = om + a * r[t] ** 2 + b * s2
+assert abs(r.var() / lr - 1) < 0.1, "simulated GARCH returns have the long-run variance on average"
+~~~
+:::
+
+# Fitting GARCH by maximum likelihood
+
+If \( r_t = \sigma_t z_t \) with \( z_t \sim N(0,1) \), each return has a normal density with its own variance, and the log-likelihood (lesson [[q-likelihood]]) is
+
+$$ \ell(\omega, \alpha, \beta) = -\frac{1}{2}\sum_{t}\left(\ln(2\pi) + \ln\sigma_t^2 + \frac{r_t^2}{\sigma_t^2}\right) $$
+
+There is no closed form: compute \( \sigma_t^2 \) with the recursion for candidate parameters and maximise numerically. A common trick is **variance targeting**: fix \( \bar{\sigma}^2 \) at the sample variance, set \( \omega = \bar{\sigma}^2(1 - \alpha - \beta) \), and search only over \( \alpha \) and \( \beta \).
+
+Standardised residuals \( r_t / \sigma_t \) of a good fit look much closer to normal than the raw returns, but usually still have fat tails; a Student t for \( z_t \) fits better.
+
+:::exercise garch-fit Fitting GARCH on a grid
+Write `garch_loglik(r, alpha, beta)` using variance targeting (long-run variance = `r.var()`), the recursion starting at the long-run variance, and the normal log-likelihood above. Then write `fit_garch(r)`: search `alpha` in `np.arange(0.02, 0.21, 0.02)` and `beta` in `np.arange(0.70, 0.99, 0.02)`, skipping pairs with `alpha + beta >= 0.999`, and return the best `(alpha, beta)`.
+~~~starter
+import numpy as np
+
+def garch_loglik(r, alpha, beta):
+    raise NotImplementedError("Replace this line with your code")
+
+def fit_garch(r):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def garch_loglik(r, alpha, beta):
+    r = np.asarray(r, dtype=float)
+    lr = r.var()
+    omega = lr * (1 - alpha - beta)
+    v = np.empty(len(r))
+    v[0] = lr
+    for t in range(1, len(r)):
+        v[t] = omega + alpha * r[t - 1] ** 2 + beta * v[t - 1]
+    return float(-0.5 * np.sum(np.log(2 * np.pi) + np.log(v) + r ** 2 / v))
+
+def fit_garch(r):
+    best, best_ll = None, -np.inf
+    for a in np.arange(0.02, 0.21, 0.02):
+        for b in np.arange(0.70, 0.99, 0.02):
+            if a + b >= 0.999:
+                continue
+            ll = garch_loglik(r, a, b)
+            if ll > best_ll:
+                best, best_ll = (float(a), float(b)), ll
+    return best
+~~~check
+import numpy as np
+rng = np.random.default_rng(152)
+om, a, b = 1e-5, 0.1, 0.85
+z = rng.standard_normal(3000)
+r = np.empty(3000); s2 = om / (1 - a - b)
+for t in range(3000):
+    r[t] = np.sqrt(s2) * z[t]
+    s2 = om + a * r[t] ** 2 + b * s2
+fa, fb = fit_garch(r)
+assert abs(fa - 0.1) <= 0.04 and abs(fb - 0.85) <= 0.06, f"the fit should find alpha near 0.1 and beta near 0.85, got {fa:.2f}, {fb:.2f}"
+assert garch_loglik(r, fa, fb) > garch_loglik(r, 0.02, 0.70), "the fitted pair scores better than a weak-memory model"
+~~~
+:::
+
+# The leverage effect
+
+In stock markets, falling prices raise volatility more than rising prices do: the **leverage effect**. **GJR-GARCH** adds a term \( \gamma\,r_{t-1}^2\,\mathbf{1}[r_{t-1} < 0] \) for it. In crypto the asymmetry is weaker and sometimes reversed: sharp rallies with short squeezes can be as volatile as sell-offs. Fit, do not assume.
+
+# Quiz
+
+? A GARCH(1,1) has α = 0.05 and β = 0.93. What is the persistence?
+- 0.05
+* 0.98
+- 0.88
+> Persistence is α + β.
+
+? ω = 0.00002, α = 0.1, β = 0.88. What is the long-run daily variance?
+* 0.001 (about 3.2 % daily volatility)
+- 0.00002
+- 0.02
+> 0.00002 / (1 − 0.98) = 0.001.
+
+? Why does EWMA's forecast never return to a normal level?
+- Because λ is too small
+* Because it has persistence exactly 1 and no long-run constant
+- Because it uses squared returns
+> GARCH's ω and α + β < 1 make forecasts mean-revert.
+
+? Just after a market shock, how does the square-root-of-time rule compare with a GARCH forecast of 10-day risk?
+- It overstates the risk
+* It understates the risk, because it ignores that volatility stays high for a while
+- They agree
+> The daily forecasts are above the long-run level and decay slowly.
+
+? Persistence is 0.99. What is the half-life of a volatility shock?
+- 1 day
+- 7 days
+* About 69 days
+> ln 0.5 / ln 0.99 ≈ 69.
