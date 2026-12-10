@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-regimes
 path: quant track
-minutes: 22
+minutes: 45
 source: frontend/src/academy/lessons/q3-07-regimes.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.6 GARCH volatility models|GARCH volat
 |---|---|
 | Path | Quant 3 · Time series · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 45 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q3.7 · about the Chart and Robustness tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -27,6 +27,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.6 GARCH volatility models|GARCH volat
 > [!abstract]- Words used here
 > - **Leverage**: Position size divided by the deposit for it.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
+> - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
 > - **Stop-loss**: An order that closes a losing trade at a set price.
 > - **t-statistic**: How large a result is compared with what luck produces.
 
@@ -36,7 +37,9 @@ Up: [[Academy Index]] · Previous: [[AC Q3.6 GARCH volatility models|GARCH volat
 2. Finding one break in the mean
 3. Monitoring a live strategy: CUSUM
 4. Regime-switching models
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: Stationarity can end
 
@@ -116,6 +119,50 @@ This is a disciplined replacement for "it has been a bad month, maybe it stopped
 Instead of one break, a **Markov regime-switching** model (Hamilton, 1989) lets the market alternate between a few hidden states, for example "calm, slight upward drift" and "turbulent, negative drift", with fixed probabilities of moving between them. The model gives, for every day, the probability of being in each state.
 
 They are attractive and easy to overfit: the regimes are found with hindsight, and the probability of the current regime is only known clearly after it has already lasted a while. Test any regime-based rule walk-forward (lesson [[AC Q3.4 Forecasting honestly|Forecasting honestly]]), using only the filtered probabilities available at the time, never the smoothed ones computed with later data.
+
+## Step 5: Putting it together
+
+**Worked example.** A strategy earned 0.1 R a trade with a standard deviation of 1 R. Suppose its edge has disappeared. How long until the data say so?
+
+The standard error of a mean over $n$ trades is $1/\sqrt{n}$. To tell 0.1 from 0 with 5 % significance and 80 % power needs $(2.8/0.1)^2 = 784$ trades. A rolling window of 100 trades has a standard error of 0.1, as large as the edge itself: it cannot tell a working strategy from a broken one.
+
+This is why monitoring uses tools like CUSUM, which accumulate evidence, and why the decision to stop should be set out in advance.
+
+> [!example] Exercise: A rolling t-statistic
+> Write `rolling_t(x, w)`: for every window of `w` consecutive values, the t-statistic $\bar{x}/(s/\sqrt{w})$ with `ddof=1`. Return an array of length `n - w + 1`.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def rolling_t(x, w):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def rolling_t(x, w):
+>     x = np.asarray(x, dtype=float)
+>     out = []
+>     for i in range(len(x) - w + 1):
+>         s = x[i:i + w]
+>         out.append(s.mean() / (s.std(ddof=1) / np.sqrt(w)))
+>     return np.array(out)
+> ```
+
+## Step 6: Work it by hand
+
+1. Edge 0.1 R, standard deviation 1 R: how many trades for an expected $t$ of 2? How many for 80 % power?
+2. What is the standard error of the mean over a rolling window of 100 such trades?
+3. A two-state regime model stays in its state with probability 0.98 a day. What is the average length of a regime?
+4. A break test on the full history finds a break in March. Why can't a backtest trade on that break?
+
+> [!info] Solutions
+> 1. $(2/0.1)^2 = 400$; $(2.8/0.1)^2 = 784$.
+> 2. $1/\sqrt{100} = 0.1$ R.
+> 3. $1/(1 - 0.98) = 50$ days.
+> 4. The break date was found using data after March: look-ahead.
 
 ## Check yourself
 

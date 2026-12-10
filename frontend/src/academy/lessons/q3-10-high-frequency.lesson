@@ -3,7 +3,7 @@ id: q-high-frequency
 track: q3
 order: 10
 title: Intraday data, realised volatility and seasonality
-minutes: 22
+minutes: 46
 scope: general
 tools: chart, research
 needs: q-garch, q-arma
@@ -103,6 +103,64 @@ d = deseasonalise(r, hours, prof)
 by_hour = np.array([d[hours == k].std() for k in range(24)])
 assert by_hour.max() / by_hour.min() < 1.2, "after deseasonalising, every hour has about the same volatility"
 ~~~
+:::
+
+# Putting it together
+
+**Worked example.** A coin's true daily variance is 0.0004 (2 % volatility). Each observed price carries independent noise with standard deviation 0.05 % (half the spread, roughly). With \( n \) returns a day, realised variance is biased upwards:
+
+$$ E[RV] = IV + 2n\,\omega^2 $$
+
+- One-minute returns (\( n = 1440 \)): \( 0.0004 + 2 \times 1440 \times 0.00000025 = 0.00112 \): 3.35 % instead of 2 %.
+- Five-minute returns (\( n = 288 \)): \( 0.0004 + 0.000144 = 0.000544 \): 2.33 %.
+
+More data is not always better: at high frequency, you measure the spread rather than the volatility.
+
+:::exercise noise-bias The noise bias of realised variance
+Write `rv(logp, step)`: the realised variance from log prices sampled every `step` observations (sum of squared differences of `logp[::step]`). Write `expected_rv(iv, n, noise_sd)`: \( iv + 2n\,\text{noise\_sd}^2 \). The check simulates 200 days of one-minute prices with noise.
+~~~starter
+import numpy as np
+
+def rv(logp, step):
+    raise NotImplementedError("Replace this line with your code")
+
+def expected_rv(iv, n, noise_sd):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def rv(logp, step):
+    return float(np.sum(np.diff(logp[::step]) ** 2))
+
+def expected_rv(iv, n, noise_sd):
+    return iv + 2 * n * noise_sd ** 2
+~~~check
+import numpy as np
+rng = np.random.default_rng(610)
+iv, noise, m = 0.0004, 0.0005, 1440
+r1, r5 = [], []
+for _ in range(200):
+    true = np.concatenate([[0.0], np.cumsum(rng.normal(0, np.sqrt(iv / m), m))])
+    obs = true + rng.normal(0, noise, m + 1)
+    r1.append(rv(obs, 1)); r5.append(rv(obs, 5))
+assert abs(np.mean(r1) / expected_rv(iv, 1440, noise) - 1) < 0.05, "one-minute sampling matches the formula"
+assert abs(np.mean(r5) / expected_rv(iv, 288, noise) - 1) < 0.05, "five-minute sampling matches too"
+assert np.mean(r1) > 2.5 * iv, "at one minute, noise dominates the true variance"
+~~~
+:::
+
+# Work it by hand
+
+1. Check the one-minute figure in the worked example. What volatility does it imply?
+2. Check the five-minute figure.
+3. Without noise, the relative standard error of realised variance from \( n \) returns is about \( \sqrt{2/n} \). What is it for 288 returns?
+4. Intraday volatility is higher around the US open. Why scale returns by a time-of-day profile before comparing them?
+
+:::deeper Solutions
+1. \( 0.0004 + 0.00072 = 0.00112 \); \( \sqrt{0.00112} = 3.35\% \).
+2. \( 0.0004 + 0.000144 = 0.000544 \); 2.33 %.
+3. \( \sqrt{2/288} = 8.3\% \). Lower frequency means less noise bias but more sampling error.
+4. Otherwise a normal busy hour looks like a volatility shock, and a quiet hour like calm.
 :::
 
 # Quiz

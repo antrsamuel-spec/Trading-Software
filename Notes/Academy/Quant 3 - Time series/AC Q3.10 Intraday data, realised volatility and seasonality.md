@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-high-frequency
 path: quant track
-minutes: 22
+minutes: 46
 source: frontend/src/academy/lessons/q3-10-high-frequency.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.9 State-space models and the Kalman f
 |---|---|
 | Path | Quant 3 · Time series · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q3.10 · about the Chart and Research tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -28,6 +28,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.9 State-space models and the Kalman f
 > - **Ask**: A waiting order to sell.
 > - **Bid**: A waiting order to buy.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
+> - **Spread**: The gap between the highest bid and the lowest ask.
 > - **Tick**: The smallest step a price can move.
 > - **Volatility**: How much the price moves, in either direction.
 
@@ -37,7 +38,9 @@ Up: [[Academy Index]] · Previous: [[AC Q3.9 State-space models and the Kalman f
 2. Microstructure noise
 3. The signature plot
 4. Seasonality
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: Volatility measured from inside the day
 
@@ -115,6 +118,54 @@ Two consequences:
 > def deseasonalise(returns, hours, profile):
 >     return np.asarray(returns, dtype=float) / np.asarray(profile)[np.asarray(hours)]
 > ```
+
+## Step 5: Putting it together
+
+**Worked example.** A coin's true daily variance is 0.0004 (2 % volatility). Each observed price carries independent noise with standard deviation 0.05 % (half the spread, roughly). With $n$ returns a day, realised variance is biased upwards:
+
+$$ E[RV] = IV + 2n\,\omega^2 $$
+
+- One-minute returns ($n = 1440$): $0.0004 + 2 \times 1440 \times 0.00000025 = 0.00112$: 3.35 % instead of 2 %.
+- Five-minute returns ($n = 288$): $0.0004 + 0.000144 = 0.000544$: 2.33 %.
+
+More data is not always better: at high frequency, you measure the spread rather than the volatility.
+
+> [!example] Exercise: The noise bias of realised variance
+> Write `rv(logp, step)`: the realised variance from log prices sampled every `step` observations (sum of squared differences of `logp[::step]`). Write `expected_rv(iv, n, noise_sd)`: $iv + 2n\,\text{noise\_sd}^2$. The check simulates 200 days of one-minute prices with noise.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def rv(logp, step):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def expected_rv(iv, n, noise_sd):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def rv(logp, step):
+>     return float(np.sum(np.diff(logp[::step]) ** 2))
+>
+> def expected_rv(iv, n, noise_sd):
+>     return iv + 2 * n * noise_sd ** 2
+> ```
+
+## Step 6: Work it by hand
+
+1. Check the one-minute figure in the worked example. What volatility does it imply?
+2. Check the five-minute figure.
+3. Without noise, the relative standard error of realised variance from $n$ returns is about $\sqrt{2/n}$. What is it for 288 returns?
+4. Intraday volatility is higher around the US open. Why scale returns by a time-of-day profile before comparing them?
+
+> [!info] Solutions
+> 1. $0.0004 + 0.00072 = 0.00112$; $\sqrt{0.00112} = 3.35\%$.
+> 2. $0.0004 + 0.000144 = 0.000544$; 2.33 %.
+> 3. $\sqrt{2/288} = 8.3\%$. Lower frequency means less noise bias but more sampling error.
+> 4. Otherwise a normal busy hour looks like a volatility shock, and a quiet hour like calm.
 
 ## Check yourself
 
