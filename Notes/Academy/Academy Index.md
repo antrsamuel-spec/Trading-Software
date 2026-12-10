@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**124 lessons**, about 34.8 hours in all. Open it in the app with the cap icon above the settings gear.
+**124 lessons**, about 39.1 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -148,16 +148,16 @@ Returns and compounding, probability, distributions, moments, the laws of averag
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| Q1.1 | [[AC Q1.1 Returns, compounding and volatility drag\|Returns, compounding and volatility drag]] | General | 18 |
-| Q1.2 | [[AC Q1.2 Probability and Bayes' rule\|Probability and Bayes' rule]] | General | 18 |
-| Q1.3 | [[AC Q1.3 Random variables and distributions\|Random variables and distributions]] | General | 20 |
-| Q1.4 | [[AC Q1.4 Expectation, variance and correlation\|Expectation, variance and correlation]] | General | 20 |
-| Q1.5 | [[AC Q1.5 The laws of averages and the standard error\|The laws of averages and the standard error]] | General | 20 |
-| Q1.6 | [[AC Q1.6 Calculus for finance\|Calculus for finance]] | General | 22 |
-| Q1.7 | [[AC Q1.7 Optimisation and the Kelly criterion\|Optimisation and the Kelly criterion]] | General | 22 |
-| Q1.8 | [[AC Q1.8 Vectors, matrices and portfolio risk\|Vectors, matrices and portfolio risk]] | General | 22 |
-| Q1.9 | [[AC Q1.9 Eigenvalues, PCA and correlated simulation\|Eigenvalues, PCA and correlated simulation]] | General | 24 |
-| Q1.10 | [[AC Q1.10 Simulation and numerical methods\|Simulation and numerical methods]] | General | 24 |
+| Q1.1 | [[AC Q1.1 Returns, compounding and volatility drag\|Returns, compounding and volatility drag]] | General | 48 |
+| Q1.2 | [[AC Q1.2 Probability and Bayes' rule\|Probability and Bayes' rule]] | General | 45 |
+| Q1.3 | [[AC Q1.3 Random variables and distributions\|Random variables and distributions]] | General | 45 |
+| Q1.4 | [[AC Q1.4 Expectation, variance and correlation\|Expectation, variance and correlation]] | General | 45 |
+| Q1.5 | [[AC Q1.5 The laws of averages and the standard error\|The laws of averages and the standard error]] | General | 48 |
+| Q1.6 | [[AC Q1.6 Calculus for finance\|Calculus for finance]] | General | 48 |
+| Q1.7 | [[AC Q1.7 Optimisation and the Kelly criterion\|Optimisation and the Kelly criterion]] | General | 48 |
+| Q1.8 | [[AC Q1.8 Vectors, matrices and portfolio risk\|Vectors, matrices and portfolio risk]] | General | 45 |
+| Q1.9 | [[AC Q1.9 Eigenvalues, PCA and correlated simulation\|Eigenvalues, PCA and correlated simulation]] | General | 48 |
+| Q1.10 | [[AC Q1.10 Simulation and numerical methods\|Simulation and numerical methods]] | General | 48 |
 
 ### Quant 2 · Statistics and inference
 

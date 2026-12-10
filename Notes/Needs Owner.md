@@ -23,7 +23,8 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [ ] **Review and merge `phase-26-quant-time-series`** after Phase 25 ([[Phase 26 - Quant Time Series]]).
 - [ ] **Review and merge `phase-27-quant-derivatives`** after Phase 26 ([[Phase 27 - Quant Derivatives]]).
 - [ ] **Review and merge `phase-28-quant-portfolios`** after Phase 27 ([[Phase 28 - Quant Portfolios]]).
-- [ ] **Decide whether Quant 1-4 get the deeper lesson format** of Quant 5 ([[F-077 Quant lessons too thin for mastery|F-077]]).
+- [ ] **Review and merge `phase-29-quant1-deeper`** after Phase 28 ([[Phase 29 - Quant 1 Deeper]]).
+- [x] Decided: Quant 1-4 get the deeper format (D-115); Quant 1 done, Quant 2-4 to follow.
 - [ ] **Have a qualified quant review the Quant track's maths** (D-110). Lessons in `Notes/Academy/Quant 1 - Mathematical foundations` `Quant 2 - Statistics and inference` (D-111) `Quant 3 - Time series` (D-112) `Quant 4 - Stochastic calculus and derivatives` (D-113) and `Quant 5 - Portfolios and risk` (D-114).
 - [ ] **Merge `fix-black-screen`** first: it fixes the black screen on main.
 - [ ] **By mid-January 2027:** ask for the calendar's official dates to be checked again (the app warns after 45 days).

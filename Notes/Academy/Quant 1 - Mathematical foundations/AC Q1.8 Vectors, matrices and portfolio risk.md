@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-vectors
 path: quant track
-minutes: 22
+minutes: 45
 source: frontend/src/academy/lessons/q1-08-vectors.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q1.7 Optimisation and the Kelly criterio
 |---|---|
 | Path | Quant 1 · Mathematical foundations · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 45 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q1.8 · about the Portfolio tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -34,7 +34,9 @@ Up: [[Academy Index]] · Previous: [[AC Q1.7 Optimisation and the Kelly criterio
 3. The covariance matrix
 4. Portfolio risk in one line
 5. Solving linear systems
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: Vectors
 
@@ -146,6 +148,48 @@ In code, do not compute the inverse: `np.linalg.solve(A, b)` is faster and more 
 
 > [!tip] Tip
 > If your optimiser puts +300 % in one coin and −280 % in a near-copy of it, the covariance matrix is close to singular. The fix is a better-conditioned estimate, not a better optimiser (Quant 5 covers shrinkage).
+
+## Step 6: Putting it together
+
+**Worked example.** Three assets with expected returns $\mu = (10\%, 6\%, 8\%)$ and weights $w = (0.5, 0.3, 0.2)$. The portfolio's expected return is the dot product $w^\top\mu = 5 + 1.8 + 1.6 = 8.4\%$.
+
+Two assets must reach a **target** return of 8 % and be fully invested. That is a linear system:
+
+$$ \begin{pmatrix} 1 & 1 \\ 10 & 6 \end{pmatrix}\begin{pmatrix} w_1 \\ w_2 \end{pmatrix} = \begin{pmatrix} 1 \\ 8 \end{pmatrix} \quad\Rightarrow\quad w = (0.5,\; 0.5) $$
+
+Constraints written as matrix equations are the starting point of every portfolio optimiser (Quant 5).
+
+> [!example] Exercise: Weights for a target return
+> Write `target_weights(mu1, mu2, target)`: solve the 2×2 system above with `np.linalg.solve` and return the two weights as a numpy array.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def target_weights(mu1, mu2, target):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def target_weights(mu1, mu2, target):
+>     A = np.array([[1.0, 1.0], [mu1, mu2]])
+>     return np.linalg.solve(A, np.array([1.0, target]))
+> ```
+
+## Step 7: Work it by hand
+
+1. Compute $(1, 2, 3) \cdot (4, -1, 2)$.
+2. Compute $\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}\begin{pmatrix} 1 \\ 1 \end{pmatrix}$.
+3. $w = (0.5, 0.5)$, $\Sigma = \begin{pmatrix} 0.04 & 0.01 \\ 0.01 & 0.09 \end{pmatrix}$. What is the portfolio volatility?
+4. Solve $2x + y = 5$, $x - y = 1$.
+
+> [!info] Solutions
+> 1. $4 - 2 + 6 = 8$.
+> 2. $(3, 7)$.
+> 3. $0.25 \times 0.04 + 0.25 \times 0.09 + 2 \times 0.25 \times 0.01 = 0.0375$; volatility $19.4\%$.
+> 4. Adding the equations: $3x = 6$, $x = 2$, $y = 1$.
 
 ## Check yourself
 

@@ -35,7 +35,9 @@ The site's interface and its in-browser engine use the open-source packages list
 |---|---|---|---|
 | @fontsource-variable/jetbrains-mono | 5.3.0 | OFL-1.1 | Interface (your browser) |
 | @fontsource-variable/space-grotesk | 5.3.0 | OFL-1.1 | Interface (your browser) |
+| commander | 15.1.0 | MIT | Interface (your browser) |
 | fancy-canvas | 2.1.0 | MIT | Interface (your browser) |
+| katex | 0.19.1 | MIT | Interface (your browser) |
 | lightweight-charts | 5.2.1 | Apache-2.0 | Interface (your browser) |
 | react | 19.3.1 | MIT | Interface (your browser) |
 | react-dom | 19.3.1 | MIT | Interface (your browser) |
