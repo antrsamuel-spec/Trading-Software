@@ -1,0 +1,168 @@
+---
+id: q-matrices
+track: q1
+order: 9
+title: Eigenvalues, PCA and correlated simulation
+minutes: 24
+scope: general
+tools: portfolio
+needs: q-vectors
+summary: Eigenvalues and eigenvectors of a covariance matrix, principal component analysis of crypto returns, the Cholesky decomposition for simulating correlated returns, and the minimum-variance portfolio in matrix form.
+---
+
+# Eigenvalues and eigenvectors
+
+For a square matrix \( A \), an **eigenvector** \( v \) is a direction that \( A \) only stretches, without turning:
+
+$$ A v = \lambda v $$
+
+The number \( \lambda \) is its **eigenvalue**, the stretch factor. In numpy, `np.linalg.eigh(A)` finds them for symmetric matrices (use `eigh`, not `eig`: it is made for symmetric matrices, faster, and returns real numbers sorted in increasing order).
+
+A covariance matrix \( \Sigma \) is symmetric, and its eigenvalues are never negative (it is **positive semi-definite**: \( w^\top\Sigma w \ge 0 \) for every \( w \), since a variance cannot be negative). It can be written as
+
+$$ \Sigma = Q \Lambda Q^\top $$
+
+where the columns of \( Q \) are orthogonal eigenvectors of length 1 and \( \Lambda \) is the diagonal matrix of eigenvalues.
+
+# What the eigenvectors mean
+
+Each eigenvector is a **portfolio** (a set of weights), and its eigenvalue is that portfolio's **variance**:
+
+$$ v^\top \Sigma v = v^\top \lambda v = \lambda $$
+
+The eigenvectors are uncorrelated with each other, and together they explain all the variance: the eigenvalues add up to the sum of the variances (the **trace** of \( \Sigma \)).
+
+- The eigenvector with the **largest** eigenvalue is the single direction in which the market moves most. In crypto it has positive weights on almost every coin: the "market factor".
+- The one with the **smallest** eigenvalue is the least risky combination, often a long-short pair of near-identical assets.
+
+# Principal component analysis
+
+**Principal component analysis** (PCA) is exactly this decomposition applied to returns (usually to their correlation matrix, so that volatile coins do not dominate). The share of variance explained by component \( k \) is
+
+$$ \frac{\lambda_k}{\sum_j \lambda_j} $$
+
+For a basket of large crypto coins, the first component typically explains 50 % to 75 % of daily variance. Two consequences:
+
+- Most of what looks like a diversified crypto portfolio is one bet on the market factor.
+- A "market-neutral" strategy should be neutral to this first component, not just have equal long and short dollar amounts.
+
+:::exercise pca-share How much is one factor?
+Write `explained_share(X)`: the share of total variance explained by the first principal component of the **correlation** matrix of the returns matrix `X` (rows are days). Use `np.corrcoef(X, rowvar=False)` and `np.linalg.eigh`. Then write `first_component(X)`: its eigenvector, with the sign chosen so that its entries sum to a positive number.
+~~~starter
+import numpy as np
+
+def explained_share(X):
+    raise NotImplementedError("Replace this line with your code")
+
+def first_component(X):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def explained_share(X):
+    vals, _ = np.linalg.eigh(np.corrcoef(X, rowvar=False))
+    return float(vals[-1] / vals.sum())
+
+def first_component(X):
+    vals, vecs = np.linalg.eigh(np.corrcoef(X, rowvar=False))
+    v = vecs[:, -1]
+    return v if v.sum() > 0 else -v
+~~~check
+import numpy as np
+rng = np.random.default_rng(11)
+market = rng.normal(size=(2000, 1))
+X = 0.9 * market + 0.45 * rng.normal(size=(2000, 5))
+share = explained_share(X)
+assert 0.7 < share < 0.9, f"five coins driven mostly by one market factor: the first component should explain most of the variance, got {share:.2f}"
+v = first_component(X)
+assert v.shape == (5,), "one weight per coin"
+assert abs(np.linalg.norm(v) - 1) < 1e-9, "eigenvectors from eigh have length 1"
+assert (v > 0).all(), "the market factor has positive weights on every coin"
+Y = rng.normal(size=(5000, 4))
+assert explained_share(Y) < 0.32, "independent coins: no single component dominates (about 1/4 each)"
+~~~
+:::
+
+# Cholesky: simulating correlated returns
+
+To simulate returns with a given covariance matrix (for risk tests and Monte Carlo, lesson [[q-simulation]]), start from independent standard normals \( z \) and give them the right correlation with the **Cholesky decomposition**
+
+$$ \Sigma = L L^\top $$
+
+where \( L \) is lower triangular. Then \( x = L z \) has covariance \( E[xx^\top] = L\,E[zz^\top]\,L^\top = L I L^\top = \Sigma \). For many draws at once, with \( Z \) a matrix whose rows are draws, compute `Z @ L.T`.
+
+Cholesky works only for positive definite matrices. If it fails (`LinAlgError`), the matrix has a zero or negative eigenvalue, usually because it was assembled from inconsistent pieces (correlations estimated on different periods). The eigenvalues tell you how far off it is.
+
+:::exercise cholesky Correlated normal draws
+Write `correlated_normals(rng, cov, n)`: `n` draws (rows) of a normal vector with mean zero and covariance `cov`, using `np.linalg.cholesky` and `rng.standard_normal`. Do not use `rng.multivariate_normal`.
+~~~starter
+import numpy as np
+
+def correlated_normals(rng, cov, n):
+    cov = np.asarray(cov, float)
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def correlated_normals(rng, cov, n):
+    cov = np.asarray(cov, float)
+    L = np.linalg.cholesky(cov)
+    Z = rng.standard_normal((n, len(cov)))
+    return Z @ L.T
+~~~check
+import numpy as np
+cov = np.array([[0.04, 0.03, 0.0], [0.03, 0.09, -0.01], [0.0, -0.01, 0.01]])
+X = correlated_normals(np.random.default_rng(5), cov, 200_000)
+assert X.shape == (200_000, 3), "one row per draw, one column per asset"
+assert np.allclose(X.mean(axis=0), 0, atol=0.003), "the draws should have mean zero"
+assert np.allclose(np.cov(X, rowvar=False), cov, atol=0.002), "the sample covariance should match cov"
+~~~
+:::
+
+# The minimum-variance portfolio in matrix form
+
+Minimise \( w^\top\Sigma w \) subject to the weights adding up to 1 (\( \mathbf{1}^\top w = 1 \)). With a Lagrange multiplier (lesson [[q-optimisation]]):
+
+$$ \frac{\partial}{\partial w}\left(w^\top\Sigma w - \lambda(\mathbf{1}^\top w - 1)\right) = 2\Sigma w - \lambda\mathbf{1} = 0 \quad\Longrightarrow\quad w^* = \frac{\Sigma^{-1}\mathbf{1}}{\mathbf{1}^\top\Sigma^{-1}\mathbf{1}} $$
+
+In code: `x = np.linalg.solve(cov, np.ones(n)); w = x / x.sum()`.
+
+:::warn
+This portfolio depends only on the covariance matrix, which is estimated far better than expected returns are, so it is a popular starting point. But \( \Sigma^{-1} \) amplifies estimation errors along the eigenvectors with small eigenvalues, exactly the directions estimated worst. With many assets and short histories, the result can be extreme. Quant 5 covers the remedies (shrinkage, factor models).
+:::
+
+:::deeper Random matrix theory in one paragraph
+Even for completely independent assets, a sample correlation matrix has eigenvalues spread out by chance. For \( n \) assets and \( T \) days, pure noise produces eigenvalues between roughly \( (1 - \sqrt{n/T})^2 \) and \( (1 + \sqrt{n/T})^2 \) (the Marchenko-Pastur range). Eigenvalues inside that range carry little information. With 50 coins and one year of daily data, \( \sqrt{50/365} \approx 0.37 \), so the noise range is about 0.40 to 1.88: only components well above 1.9 are reliably real.
+:::
+
+# Quiz
+
+? What does the eigenvalue of a covariance matrix's eigenvector represent?
+* The variance of the portfolio given by that eigenvector
+- The expected return of that portfolio
+- The number of assets in it
+> v⊤Σv = λ for an eigenvector of length 1.
+
+? The first principal component of 20 coins explains 70 % of their variance. What does that suggest?
+- The portfolio is well diversified
+* Most of the risk is one common market factor
+- One coin has 70 % of the weight
+> A dominant first component means the coins mostly move together.
+
+? Why use np.linalg.eigh instead of np.linalg.eig for a covariance matrix?
+* It is designed for symmetric matrices: faster, real results, sorted eigenvalues
+- eig does not work on square matrices
+- eigh gives the Cholesky factor
+> Covariance matrices are symmetric, which eigh exploits.
+
+? Independent standard normals z and Σ = LL⊤. What is the covariance of Lz?
+- L
+- The identity
+* Σ
+> Cov(Lz) = L I L⊤ = Σ.
+
+? np.linalg.cholesky fails on a covariance matrix you built by hand. What is the most likely reason?
+- The matrix is too small
+* It is not positive definite, for example because its correlations were estimated on different periods
+- Cholesky only works on correlation matrices
+> Inconsistent pieces can produce negative eigenvalues, which no real covariance matrix has.

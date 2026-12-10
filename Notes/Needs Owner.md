@@ -18,6 +18,8 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [ ] **Review and merge `phase-21-chart-style`** ([[Phase 21 - Chart Style and Live Prices]]).
 - [ ] **Review and merge `phase-22-pro-tools`** after Phase 21 ([[Phase 22 - Pro Chart Tools]]). Try an alarm with sound on.
 - [ ] **Review and merge `phase-23-live-footprint`** after Phase 22 ([[Phase 23 - Live Footprint]]). Watch a live footprint for a minute.
+- [ ] **Review and merge `phase-24-quant-foundations`** after Phase 23 ([[Phase 24 - Quant Foundations]]).
+- [ ] **Have a qualified quant review the Quant track's maths** (D-110). Lessons in `Notes/Academy/Quant 1 - Mathematical foundations`.
 - [ ] **Merge `fix-black-screen`** first: it fixes the black screen on main.
 - [ ] **By mid-January 2027:** ask for the calendar's official dates to be checked again (the app warns after 45 days).
 

@@ -18,7 +18,7 @@ export const EXAMS: Map<string, Exam> = new Map(Object.entries(examFiles).map(([
   return [exam.track, exam];
 }));
 
-/** Lesson number as shown on the cards: phase.lesson for core tracks, E.lesson for electives. */
-export function lessonNumber(lesson: Lesson, trackIndex: number, core: boolean): string {
-  return core ? `${trackIndex}.${lesson.order}` : `E${trackIndex}.${lesson.order}`;
+/** Lesson number as shown on the cards: phase.lesson for core tracks, Q.lesson for the quant track, E.lesson for electives. */
+export function lessonNumber(lesson: Lesson, trackIndex: number, kind: "core" | "quant" | "elective"): string {
+  return kind === "core" ? `${trackIndex}.${lesson.order}` : `${kind === "quant" ? "Q" : "E"}${trackIndex}.${lesson.order}`;
 }

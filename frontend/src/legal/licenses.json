@@ -17,8 +17,20 @@
    "where": "browser"
   },
   {
+   "name": "commander",
+   "version": "15.1.0",
+   "license": "MIT",
+   "where": "browser"
+  },
+  {
    "name": "fancy-canvas",
    "version": "2.1.0",
+   "license": "MIT",
+   "where": "browser"
+  },
+  {
+   "name": "katex",
+   "version": "0.19.1",
    "license": "MIT",
    "where": "browser"
   },

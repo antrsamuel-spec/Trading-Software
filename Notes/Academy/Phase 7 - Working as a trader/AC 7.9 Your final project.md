@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p7-09-capstone.lesson
 
 > **In plain words:** Do the whole job once, from an idea to a written verdict, and check your own work against a scoring list.
 
-Up: [[Academy Index]] · Previous: [[AC 7.8 From practice to real money|From practice to real money]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC 7.8 From practice to real money|From practice to real money]] · Next: [[AC Q1.1 Returns, compounding and volatility drag|Returns, compounding and volatility drag]]
 
 | | |
 |---|---|
@@ -170,4 +170,4 @@ Ask a second person to read it. If they cannot repeat your test from the report,
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 7.8 From practice to real money|From practice to real money]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC 7.8 From practice to real money|From practice to real money]] · Next: [[AC Q1.1 Returns, compounding and volatility drag|Returns, compounding and volatility drag]]

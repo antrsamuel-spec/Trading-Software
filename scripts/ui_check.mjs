@@ -1407,6 +1407,47 @@ try {
   await sleep(200);
   check("Academy: progress can be reset", !(await js(`document.getElementById("lesson-backtest-basics").classList.contains("done")`)));
 
+  // ---- Quant track: formulas and Python exercises in the browser (D-110) -------------------------
+  {
+    await click("tab-academy");
+    await js(`document.getElementById("ac-home")?.click()`);
+    await until(`!!document.getElementById("academy-home")`, 10000);
+    const quantCards = await js(`document.querySelectorAll("#track-q1 .ac-card").length`);
+    check("Quant track: its own section with the ten Quant 1 lessons", quantCards === 10, `${quantCards} cards`);
+    await js(`window.__academy.open("q-returns")`);
+    const rendered = await until(`document.querySelectorAll("#ac-step .katex").length >= 3`, 20000);
+    check("Quant track: formulas are drawn by KaTeX (bundled, no outside request)", rendered,
+      `${await js(`document.querySelectorAll("#ac-step .katex").length`)} formulas on the first step`);
+    await snap("50-quant-formulas");
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim() === "In Python")?.click()`);
+    await until(`!!document.querySelector("#ex-log-returns .ac-ex-run")`, 10000);
+    const runEx = async (code) => {
+      if (code !== null) await js(`(() => { const t = document.querySelector("#ex-log-returns textarea");
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(code)});
+        t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      await js(`document.querySelector("#ex-log-returns .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!!document.querySelector("#ex-log-returns .ac-ex-result") && !document.querySelector("#ex-log-returns .ac-ex-run").disabled`, 180000);
+      return js(`(() => { const r = document.querySelector("#ex-log-returns .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
+    };
+    const started = Date.now();
+    const first = await runEx(null);
+    check("Quant exercise: the starter code runs in the browser's Python and is told it is not done yet",
+      !first.ok && /NotImplementedError|Not yet/.test(first.text), `${first.text.slice(0, 160)} (${Math.round((Date.now() - started) / 1000)} s incl. start)`);
+    await js(`document.querySelector("#ex-log-returns .ac-ex-solution").click()`);
+    const solution = await js(`document.querySelector("#ex-log-returns pre.solution")?.textContent || ""`);
+    const good = await runEx(solution);
+    check("Quant exercise: the solution passes every check and the exercise is marked solved",
+      good.ok && (await js(`!!document.querySelector("#ex-log-returns .ac-ex-done")`)), good.text.slice(0, 160));
+    await snap("51-quant-exercise");
+    const t0 = Date.now();
+    const loop = await runEx("while True:\n    pass");
+    check("Quant exercise: an endless loop is stopped after 15 seconds", !loop.ok && /stopped/.test(loop.text) && Date.now() - t0 < 40000,
+      `${loop.text.slice(0, 120)} after ${Math.round((Date.now() - t0) / 1000)} s`);
+    const again = await runEx(solution);
+    check("Quant exercise: the lab starts again after a stopped run", again.ok, again.text.slice(0, 120));
+    check("Quant exercise: the research engine was not affected", !/failed/i.test(await js(`document.getElementById("engine-status")?.dataset.state || ""`)));
+  }
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");
   await until(`!!document.getElementById("legal-page")`, 10000);

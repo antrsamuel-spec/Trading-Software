@@ -61,6 +61,7 @@ Read them in order the first time; each one is short.
 - [[PE-S22 Session 22 story]]: one course per topic (3 Dec 2026)
 - [[PE-S23 Session 23 story]]: charts fixed, Academy complete (3 Dec 2026)
 - [[PE-S25 Session 25 story]]: live footprint candles (8 Dec 2026)
+- [[PE-S27 Session 27 story]]: the quant track begins (10 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
@@ -75,6 +76,7 @@ Read them in order the first time; each one is short.
 - [[PE-38 Drawing tools and alarms]]
 - [[PE-39 Live footprint]]
 - [[PE-40 No more black screen]]
+- [[PE-41 Quant maths foundations]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)
