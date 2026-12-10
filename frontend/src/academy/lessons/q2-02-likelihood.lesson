@@ -1,0 +1,170 @@
+---
+id: q-likelihood
+track: q2
+order: 2
+title: Maximum likelihood
+minutes: 22
+scope: general
+tools: research
+needs: q-estimators, q-optimisation
+summary: The likelihood function, why we maximise its logarithm, the normal distribution's estimates in closed form, fitting fat tails with a Student t distribution, and comparing models with AIC.
+---
+
+# Which parameters explain the data best?
+
+Suppose you believe daily returns follow some distribution with unknown parameters, for example a normal distribution with mean \( \mu \) and volatility \( \sigma \). Which values should you pick?
+
+**Maximum likelihood** answers: pick the parameters under which the data you actually saw were most probable. For independent observations with density \( f(x \mid \theta) \), the **likelihood** is
+
+$$ L(\theta) = \prod_{i=1}^{n} f(x_i \mid \theta) $$
+
+The likelihood is not a probability of \( \theta \). It is the probability (density) of the data, read as a function of the parameters.
+
+# The log-likelihood
+
+A product of thousands of small densities underflows to zero on a computer. The logarithm turns it into a sum, and because the logarithm is increasing, it has its maximum in the same place:
+
+$$ \ell(\theta) = \ln L(\theta) = \sum_{i=1}^{n} \ln f(x_i \mid \theta) $$
+
+Maximising \( \ell \) is an optimisation problem (lesson [[q-optimisation]]): set the derivative to zero where you can, search numerically where you cannot.
+
+# The normal distribution in closed form
+
+For the normal density the log-likelihood is
+
+$$ \ell(\mu, \sigma) = -\frac{n}{2}\ln(2\pi) - n\ln\sigma - \frac{1}{2\sigma^2}\sum_{i=1}^{n}(x_i - \mu)^2 $$
+
+Setting both derivatives to zero gives
+
+$$ \hat{\mu} = \bar{x} \qquad \hat{\sigma}^2 = \frac{1}{n}\sum_{i=1}^{n}(x_i - \bar{x})^2 $$
+
+The familiar sample mean, and the variance dividing by \( n \): maximum likelihood estimates can be biased in small samples (lesson [[q-estimators]]). They are consistent, and for large samples they are as efficient as any estimator can be, which is why they are the default in statistics.
+
+:::exercise normal-loglik The normal log-likelihood
+Write `normal_loglik(x, mu, sigma)`: the log-likelihood of the numpy array `x` under a normal distribution, using the formula above. Then write `normal_mle(x)` returning `(mu_hat, sigma_hat)` from the closed-form solution.
+~~~starter
+import numpy as np
+
+def normal_loglik(x, mu, sigma):
+    raise NotImplementedError("Replace this line with your code")
+
+def normal_mle(x):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def normal_loglik(x, mu, sigma):
+    x = np.asarray(x, dtype=float)
+    n = len(x)
+    return float(-n / 2 * np.log(2 * np.pi) - n * np.log(sigma) - ((x - mu) ** 2).sum() / (2 * sigma ** 2))
+
+def normal_mle(x):
+    x = np.asarray(x, dtype=float)
+    return float(x.mean()), float(x.std(ddof=0))
+~~~check
+import math
+import numpy as np
+assert abs(normal_loglik([0.0], 0.0, 1.0) - (-0.5 * math.log(2 * math.pi))) < 1e-12, "one point at the mean of N(0, 1): -0.5 ln(2 pi)"
+x = np.random.default_rng(5).normal(0.001, 0.03, 2000)
+mu, s = normal_mle(x)
+assert abs(mu - x.mean()) < 1e-12 and abs(s - x.std()) < 1e-12, "the estimates are the mean and the standard deviation dividing by n"
+best = normal_loglik(x, mu, s)
+for dm, ds in [(0.002, 0), (-0.002, 0), (0, 0.002), (0, -0.002)]:
+    assert normal_loglik(x, mu + dm, s + ds) < best, "moving away from the estimates must lower the log-likelihood"
+~~~
+:::
+
+# Fat tails: the Student t distribution
+
+Daily returns have fatter tails than a normal distribution (lesson [[q-distributions]]). A common replacement is the **Student t** distribution with \( \nu \) degrees of freedom. Small \( \nu \) means fat tails; as \( \nu \to \infty \) it becomes normal. Its variance exists only for \( \nu > 2 \), and its kurtosis only for \( \nu > 4 \).
+
+The density of a t variable with location \( \mu \) and scale \( s \) is
+
+$$ f(x) = \frac{\Gamma\!\left(\frac{\nu+1}{2}\right)}{\Gamma\!\left(\frac{\nu}{2}\right)\sqrt{\nu\pi}\,s}\left(1 + \frac{1}{\nu}\left(\frac{x-\mu}{s}\right)^2\right)^{-\frac{\nu+1}{2}} $$
+
+There is no closed-form maximum, so you search numerically. Fitted to daily crypto or stock returns, \( \nu \) usually comes out between 3 and 5: tails far heavier than normal. In Python, `math.lgamma` gives \( \ln\Gamma \) without overflow.
+
+:::exercise fit-t Fitting the tails
+Write `t_loglik(x, mu, s, nu)` with the density above, summed in logs. Then write `fit_nu(x)`: set `mu` to the sample mean, and for each `nu` in `np.arange(2.5, 30.01, 0.5)` choose the scale that matches the sample standard deviation, \( s = \operatorname{sd}(x)\sqrt{(\nu-2)/\nu} \). Return the `nu` with the highest log-likelihood.
+~~~starter
+import math
+import numpy as np
+
+def t_loglik(x, mu, s, nu):
+    raise NotImplementedError("Replace this line with your code")
+
+def fit_nu(x):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+import numpy as np
+
+def t_loglik(x, mu, s, nu):
+    z = (np.asarray(x, dtype=float) - mu) / s
+    const = math.lgamma((nu + 1) / 2) - math.lgamma(nu / 2) - 0.5 * math.log(nu * math.pi) - math.log(s)
+    return float(len(z) * const - (nu + 1) / 2 * np.log1p(z * z / nu).sum())
+
+def fit_nu(x):
+    x = np.asarray(x, dtype=float)
+    mu, sd = x.mean(), x.std(ddof=1)
+    grid = np.arange(2.5, 30.01, 0.5)
+    scores = [t_loglik(x, mu, sd * math.sqrt((nu - 2) / nu), nu) for nu in grid]
+    return float(grid[int(np.argmax(scores))])
+~~~check
+import math
+import numpy as np
+assert abs(t_loglik([0.0], 0.0, 1.0, 1.0) - math.log(1 / math.pi)) < 1e-9, "with nu = 1 (Cauchy) the density at 0 is 1 / pi"
+rng = np.random.default_rng(2)
+fat = rng.standard_t(4, 5000) * 0.01
+nu_fat = fit_nu(fat)
+assert 3 <= nu_fat <= 6, f"data drawn with nu = 4 should fit nu near 4, got {nu_fat}"
+thin = rng.normal(0, 0.01, 5000)
+assert fit_nu(thin) >= 12, "normal data should fit a large nu (thin tails)"
+~~~
+:::
+
+# Comparing models
+
+A model with more parameters always fits the data at least as well, so a higher likelihood alone does not prove it is better. The **Akaike information criterion** charges for every parameter \( k \):
+
+$$ \operatorname{AIC} = 2k - 2\ell(\hat{\theta}) $$
+
+Lower is better. The Student t has one parameter more than the normal (\( \nu \)), so it must raise the log-likelihood by more than 1 to be preferred. For daily returns it usually wins by hundreds.
+
+The **likelihood ratio test** asks the same question as a hypothesis test: when the simpler model is a special case of the larger one, \( 2(\ell_{\text{large}} - \ell_{\text{small}}) \) is approximately chi-squared, with as many degrees of freedom as extra parameters.
+
+:::warn
+Maximum likelihood gives the best parameters **for the model you chose**. If the model is wrong (returns are not independent, volatility changes over time), the estimates can be precise and still misleading. Quant 3 models changing volatility directly.
+:::
+
+# Quiz
+
+? What does the likelihood measure?
+- The probability that the parameters are right
+* How probable the observed data are under given parameters
+- The average error of the model
+> It is the density of the data, read as a function of the parameters.
+
+? Why maximise the log-likelihood instead of the likelihood?
+- It has a different maximum that is easier to interpret
+* The maximum is in the same place, and a sum of logs avoids numbers too small for the computer
+- The logarithm removes the need for data
+> The logarithm is increasing, so the argmax does not change.
+
+? The maximum likelihood estimate of the normal variance divides by what?
+* n
+- n − 1
+- n + 1
+> It is the biased estimator from lesson Q2.1; the bias vanishes as n grows.
+
+? A Student t fit to daily returns gives ν = 3.5. What does that tell you?
+- Returns are close to normal
+* Tails are much fatter than normal
+- The volatility is 3.5 %
+> Small degrees of freedom mean heavy tails.
+
+? Model B has two parameters more than model A and a log-likelihood higher by 1.5. Which does AIC prefer?
+* A
+- B
+- Neither, they tie
+> AIC change for B: +2 × 2 − 2 × 1.5 = +1, so B scores worse.

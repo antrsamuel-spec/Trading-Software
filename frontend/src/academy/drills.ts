@@ -346,7 +346,67 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.11, unit: "%", how: `max(0, ${p / 100} − ${round(1 - p / 100)} ÷ ${b}) = ${v} %` };
     },
   },
+  // ---- Quant 2: statistics and inference (D-111) ----
+  "p-value": {
+    title: "Two-sided p-value of a t-statistic",
+    make: (rnd) => {
+      const t = [1.0, 1.28, 1.645, 1.96, 2.33, 2.58, 3.0][int(rnd, 0, 6)]!;
+      const v = round(100 * 2 * (1 - normCdf(t)), 1);
+      return { prompt: `A test statistic is t = ${t}, approximately normal. What is the two-sided p-value in percent? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `2 × (1 − Φ(${t})) = 2 × ${round(1 - normCdf(t), 4)} = ${v} %` };
+    },
+  },
+  "conf-int": {
+    title: "Upper end of a 95 % confidence interval",
+    make: (rnd) => {
+      const n = [25, 64, 100, 400][int(rnd, 0, 3)]!, sd = int(rnd, 10, 30) / 10, mean = int(rnd, 5, 40) / 100;
+      const se = sd / Math.sqrt(n), v = round(mean + 1.96 * se, 3);
+      return { prompt: `${n} trades average ${mean} R with a standard deviation of ${sd} R. What is the upper end of the 95 % confidence interval for the average, in R? (three decimals, use 1.96)`,
+        answer: v, tolerance: 0.0011, unit: "R", how: `SE = ${sd} ÷ √${n} = ${round(se, 4)}; ${mean} + 1.96 × ${round(se, 4)} = ${v}` };
+    },
+  },
+  bonferroni: {
+    title: "Bonferroni threshold",
+    make: (rnd) => {
+      const m = [10, 20, 25, 50, 100, 200][int(rnd, 0, 5)]!, v = round(5 / m, 4);
+      return { prompt: `You test ${m} ideas and want at most a 5 % chance of any false positive. Below what p-value must each one be, in percent? (Bonferroni)`,
+        answer: v, tolerance: 0.00011, unit: "%", how: `5 % ÷ ${m} = ${v} %` };
+    },
+  },
+  beta: {
+    title: "Regression beta from correlation and volatility",
+    make: (rnd) => {
+      const rho = int(rnd, 2, 9) / 10, sy = 10 * int(rnd, 3, 12), sx = 10 * int(rnd, 3, 8), v = round(rho * sy / sx, 2);
+      return { prompt: `A coin has ${sy} % volatility, the market ${sx} %, and their correlation is ${rho}. What is the coin's beta to the market? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `β = ρ × σ_coin ÷ σ_market = ${rho} × ${sy} ÷ ${sx} = ${v}` };
+    },
+  },
+  shrink: {
+    title: "Shrink a backtest Sharpe ratio",
+    make: (rnd) => {
+      const sr = int(rnd, 10, 30) / 10, years = [1, 2, 4][int(rnd, 0, 2)]!, tau = [0.3, 0.5][int(rnd, 0, 1)]!;
+      const s2 = 1 / years, w = tau * tau / (tau * tau + s2), v = round(w * sr, 2);
+      return { prompt: `A ${years}-year backtest shows a Sharpe ratio of ${sr} (standard error about 1/√${years}). Your prior for true Sharpe ratios is centred on 0 with a spread of ${tau}. What is the shrunk estimate? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `w = ${tau}² ÷ (${tau}² + ${round(s2, 3)}) = ${round(w, 3)}; ${round(w, 3)} × ${sr} = ${v}` };
+    },
+  },
+  "sample-size": {
+    title: "How many trades does a test need?",
+    make: (rnd) => {
+      const mu = [0.05, 0.1, 0.15, 0.2, 0.25][int(rnd, 0, 4)]!, sd = int(rnd, 8, 20) / 10, v = Math.round(7.84 * (sd / mu) ** 2);
+      return { prompt: `An edge of ${mu} R per trade, trades scatter by ${sd} R. About how many trades does a 5 % test with 80 % power need? (use (2.8 × σ ÷ μ)²)`,
+        answer: v, tolerance: 1, unit: "", how: `(2.8 × ${sd} ÷ ${mu})² = ${v}` };
+    },
+  },
 };
+
+/** Standard normal distribution function (Abramowitz and Stegun 26.2.17, error below 1e-7). */
+export function normCdf(x: number): number {
+  const t = 1 / (1 + 0.2316419 * Math.abs(x));
+  const d = 0.3989422804014327 * Math.exp(-x * x / 2);
+  const p = d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return x >= 0 ? 1 - p : p;
+}
 
 /** "1,5" and "1.5", a true minus sign and a unit are all accepted. */
 export function readNumber(text: string): number | null {

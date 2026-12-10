@@ -1,9 +1,11 @@
 import katex from "katex";
 import { describe, expect, it } from "vitest";
 
-import { DRILLS } from "./academy/drills";
+import { DRILLS, normCdf } from "./academy/drills";
 import { EXAMS, LESSONS } from "./academy/lessons";
 import { inline, mdBlocks, parseLesson, type Exercise } from "./academy/parse";
+
+const round2 = (x: number) => Number(x.toFixed(2));
 
 /** Every piece of Markdown in a lesson: step text, callouts, deeper notes, exercise tasks, quiz. */
 function texts(): { where: string; text: string }[] {
@@ -64,5 +66,24 @@ describe("quant track formulas and exercises (D-110)", () => {
     const fixed = (v: number) => () => v;
     expect(DRILLS.kelly!.make(fixed(0)).answer).toBe(0);                  // p = 45 %, b = 0.8: no edge
     expect(DRILLS["log-return"]!.make(fixed(0)).answer).toBe(Math.round(Math.log(30 / 50) * 1e4) / 1e4);  // 50 → round(50 × 0.6)
+  });
+
+  it("Quant 2 has ten lessons, exercises, a final test and correct drills (D-111)", () => {
+    const q2 = LESSONS.filter((l) => l.track === "q2");
+    expect(q2).toHaveLength(10);
+    expect(q2.flatMap((l) => l.steps.flatMap((s) => s.blocks.filter((b) => b.kind === "exercise"))).length).toBeGreaterThanOrEqual(18);
+    for (const l of q2) expect(l.quiz.length, l.id).toBeGreaterThanOrEqual(5);
+    const exam = EXAMS.get("q2")!;
+    expect(exam.questions.length + exam.drills.length).toBeGreaterThanOrEqual(25);
+    for (const d of exam.drills) expect(DRILLS[d], d).toBeDefined();
+    const fixed = (v: number) => () => v;
+    // Known values: t = 1.0 gives p = 31.7 %; normCdf matches the table at 1.96.
+    expect(DRILLS["p-value"]!.make(fixed(0)).answer).toBe(31.7);
+    expect(Math.abs(normCdf(1.96) - 0.975)).toBeLessThan(1e-4);
+    expect(normCdf(0)).toBeCloseTo(0.5, 7);
+    expect(DRILLS.bonferroni!.make(fixed(0)).answer).toBe(0.5);           // 5 % ÷ 10
+    expect(DRILLS.beta!.make(fixed(0)).answer).toBe(0.2);                 // 0.2 × 30 ÷ 30
+    expect(DRILLS.shrink!.make(fixed(0)).answer).toBe(round2(0.09 / 1.09)); // SR 1, 1 year, prior spread 0.3
+    expect(DRILLS["sample-size"]!.make(fixed(0)).answer).toBe(Math.round(7.84 * (0.8 / 0.05) ** 2));
   });
 });

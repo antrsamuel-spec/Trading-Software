@@ -1,0 +1,143 @@
+---
+id: q-bootstrap
+track: q2
+order: 4
+title: The bootstrap and permutation tests
+minutes: 22
+scope: general
+tools: robustness
+needs: q-hypothesis, q-simulation
+summary: Confidence intervals without formulas by resampling the data, why ordinary resampling fails for dependent returns and how block bootstrap fixes it, and permutation tests for comparing strategies.
+---
+
+# When no formula exists
+
+The standard error of an average has a formula. The standard error of a maximum drawdown, a profit factor or a median trade does not, or the formula needs assumptions that returns break.
+
+The **bootstrap** (Efron, 1979) replaces the formula with computing power. The idea: the sample is the best picture you have of the population, so draw many new samples **from the sample itself**, with replacement, and see how much the statistic varies.
+
+# The percentile bootstrap
+
+1. Draw \( n \) observations from the data with replacement.
+2. Compute the statistic on this resample.
+3. Repeat \( B \) times (a few thousand).
+4. The 2.5 % and 97.5 % quantiles of the \( B \) values form an approximate 95 % confidence interval.
+
+$$ \text{CI}_{95\%} \approx \left[\, \hat{\theta}^*_{(0.025)},\; \hat{\theta}^*_{(0.975)} \,\right] $$
+
+You met a simple form in lesson [[q-simulation]]. The Robustness tab's resampling tests use the same idea on trades.
+
+:::exercise boot-ci A bootstrap confidence interval
+Write `bootstrap_ci(rng, x, stat, b=2000, level=0.95)`: draw `b` resamples of `x` (all at once with `rng.choice(x, size=(b, len(x)), replace=True)` or in a loop), apply the function `stat` to each resample, and return the `(low, high)` percentile interval. `stat` takes a one-dimensional array and returns a number.
+~~~starter
+import numpy as np
+
+def bootstrap_ci(rng, x, stat, b=2000, level=0.95):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def bootstrap_ci(rng, x, stat, b=2000, level=0.95):
+    x = np.asarray(x, dtype=float)
+    draws = rng.choice(x, size=(b, len(x)), replace=True)
+    values = np.array([stat(row) for row in draws])
+    tail = (1 - level) / 2
+    return float(np.quantile(values, tail)), float(np.quantile(values, 1 - tail))
+~~~check
+import numpy as np
+x = np.random.default_rng(1).normal(0.2, 2.0, 400)
+lo, hi = bootstrap_ci(np.random.default_rng(9), x, np.mean)
+se = x.std(ddof=1) / np.sqrt(len(x))
+assert lo < x.mean() < hi, "the interval should contain the sample mean"
+assert abs((hi - lo) - 2 * 1.96 * se) < 0.06, f"for the mean, the width should be close to 2 x 1.96 x SE = {2 * 1.96 * se:.3f}, got {hi - lo:.3f}"
+lo2, hi2 = bootstrap_ci(np.random.default_rng(9), x, np.median, level=0.5)
+assert hi2 - lo2 < hi - lo, "a 50 % interval is narrower than a 95 % one"
+~~~
+:::
+
+# When resampling breaks: dependence
+
+The ordinary bootstrap shuffles observations as if they were independent. Returns are not quite: volatility clusters, and trend strategies produce runs of wins and losses. Shuffling destroys those runs, so the bootstrap makes long losing streaks look rarer and drawdowns shallower than they really are.
+
+The **moving block bootstrap** resamples **blocks** of consecutive observations instead of single points. Pick a block length \( \ell \), draw random starting points, and glue blocks together until the series has the original length. Inside each block, the dependence survives.
+
+The block length is a trade-off: too short and the dependence is lost, too long and there are few distinct blocks. A common starting point is around \( n^{1/3} \).
+
+:::exercise block-boot The moving block bootstrap
+Write `block_resample(rng, x, block)`: return one resampled series of the same length as `x`, built from blocks of `block` consecutive values. Draw starting points with `rng.integers(0, len(x) - block + 1, size=count)`, where `count` is enough blocks to cover the length, then cut the result to `len(x)`.
+~~~starter
+import numpy as np
+
+def block_resample(rng, x, block):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def block_resample(rng, x, block):
+    x = np.asarray(x)
+    n = len(x)
+    count = -(-n // block)
+    starts = rng.integers(0, n - block + 1, size=count)
+    return np.concatenate([x[s:s + block] for s in starts])[:n]
+~~~check
+import numpy as np
+x = np.arange(100)
+r = block_resample(np.random.default_rng(0), x, 10)
+assert len(r) == 100, "the resample must have the same length as the data"
+assert all(r[k + 1] - r[k] == 1 for k in range(99) if k % 10 != 9), "inside each block, the values are consecutive"
+rng = np.random.default_rng(6)
+e = rng.standard_normal(3000)
+ar = np.empty(3000); ar[0] = e[0]
+for i in range(1, 3000):
+    ar[i] = 0.6 * ar[i - 1] + e[i]
+lag1 = lambda s: np.corrcoef(s[:-1], s[1:])[0, 1]
+kept = np.mean([lag1(block_resample(rng, ar, 50)) for _ in range(50)])
+assert kept > 0.45, f"blocks of 50 should keep most of the 0.6 autocorrelation, got {kept:.2f}"
+~~~
+:::
+
+# Permutation tests
+
+To test whether a signal has any value, a **permutation test** builds the null distribution by breaking the link between signal and outcome:
+
+1. Compute the statistic on the real data, for example the average return on days the signal is on.
+2. Shuffle the signal relative to the returns many times, recomputing the statistic each time.
+3. The p-value is the share of shuffles that score at least as well as the real data.
+
+It assumes nothing about the distribution of returns, only that under the null the labels are exchangeable. Shuffle in blocks if the signal is persistent, for the same reason as above.
+
+:::warn
+The bootstrap cannot invent information the sample lacks. If your history contains no crash, no resample will contain one. It measures sampling noise, not the risk of a regime the data never saw.
+:::
+
+# Quiz
+
+? What does the bootstrap resample?
+- New data from the exchange
+* The observed sample itself, with replacement
+- A normal distribution fitted to the data
+> The sample stands in for the population.
+
+? Why can the ordinary bootstrap understate drawdowns of a trend strategy?
+* Shuffling single returns breaks up runs of losses
+- It uses too few resamples
+- It assumes the returns are positive
+> Dependence between consecutive returns is destroyed by independent resampling.
+
+? What does a moving block bootstrap keep that the ordinary bootstrap destroys?
+- The average return
+* Dependence within each block of consecutive values
+- The exact order of the whole series
+> Blocks keep short-range structure; their order is random.
+
+? In a permutation test, 12 of 1,000 shuffles beat the real result. What is the approximate p-value?
+- 0.12
+* 0.012
+- 0.988
+> p ≈ share of shuffles at least as good as the real data.
+
+? Your 3-year sample contains no crash. What can a bootstrap tell you about crash risk?
+- That it is zero
+* Nothing beyond what the sample contains
+- That it equals the historical average
+> Resampling only rearranges what was observed.
