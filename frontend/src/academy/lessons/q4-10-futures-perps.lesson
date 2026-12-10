@@ -1,0 +1,142 @@
+---
+id: q-futures-perps
+track: q4
+order: 10
+title: Futures, basis and perpetual funding
+minutes: 22
+scope: general
+tools: chart, backtest
+needs: q-options, q-cointegration
+summary: The no-arbitrage price of a future, the basis and its annualised yield, cash-and-carry trades, how perpetual futures are anchored to spot by funding payments, and the risks of carry trades.
+---
+
+# The fair price of a future
+
+A **future** is an agreement to trade an asset at a fixed price on a later date. By the same no-arbitrage logic as put–call parity (lesson [[q-options]]), its fair price follows from the cost of buying the asset now and holding it:
+
+$$ F_0 = S_0\,e^{(r - y)T} $$
+
+where \( r \) is the interest rate (the cost of financing the purchase) and \( y \) is any yield the asset pays (staking rewards, dividends). This is the **cost of carry** model. If \( F_0 \) were higher, you could buy spot, sell the future and lock in the difference; if lower, the reverse.
+
+# The basis
+
+The **basis** is the gap between future and spot, usually quoted as an **annualised** yield:
+
+$$ \text{basis yield} = \frac{F_0 / S_0 - 1}{T} \quad\text{or, continuously,}\quad \frac{\ln(F_0/S_0)}{T} $$
+
+In crypto, quarterly futures often trade with a basis well above interest rates, 10 % to 30 % a year in strong bull markets: demand for leveraged long exposure pays a premium. A **cash-and-carry** trade buys spot, sells the future, and earns the basis at expiry, with no exposure to the price if both legs are held.
+
+:::exercise basis The annualised basis
+Write `basis_yield(future, spot, days)`: the simple annualised basis \( (F/S - 1) \times 365/\text{days} \). Then write `fair_future(spot, r, y, days)`: the cost-of-carry price with continuous rates over `days / 365` years.
+~~~starter
+import math
+
+def basis_yield(future, spot, days):
+    raise NotImplementedError("Replace this line with your code")
+
+def fair_future(spot, r, y, days):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+
+def basis_yield(future, spot, days):
+    return (future / spot - 1) * 365 / days
+
+def fair_future(spot, r, y, days):
+    return spot * math.exp((r - y) * days / 365)
+~~~check
+import math
+assert abs(basis_yield(102_000, 100_000, 73) - 0.10) < 1e-12, "2 % over 73 days is 10 % a year"
+assert basis_yield(99_000, 100_000, 30) < 0, "a future below spot has a negative basis (backwardation)"
+assert abs(fair_future(100.0, 0.05, 0.0, 365) - 100 * math.exp(0.05)) < 1e-12, "one year at 5 % with no yield"
+assert abs(fair_future(100.0, 0.05, 0.05, 200) - 100.0) < 1e-12, "a yield equal to the rate leaves the future at spot"
+~~~
+:::
+
+# Perpetual futures
+
+A **perpetual** future never expires, so nothing forces its price to converge to spot. Exchanges anchor it with **funding**: every few hours (8 hours on many venues), longs pay shorts, or shorts pay longs, an amount proportional to the position:
+
+$$ \text{payment} = \text{position value} \times \text{funding rate} $$
+
+The funding rate rises when the perpetual trades above spot (too many leveraged longs) and turns negative when it trades below. Paying funding makes holding the expensive side costly, pushing the perpetual back towards spot.
+
+Funding is quoted per period, so it looks small. Annualised, it is not: 0.01 % every 8 hours is \( 0.01\% \times 3 \times 365 \approx 11\% \) a year, and in euphoric markets rates of 0.1 % per 8 hours (110 % a year) have occurred. The positioning lesson [[positioning]] uses funding as a sentiment signal.
+
+:::drill funding-annual
+:::
+
+# The funding carry trade
+
+Long spot, short an equal value of the perpetual: the price exposure cancels, and while funding is positive, the short perpetual receives it. This **basis** or **funding carry** trade is how much of crypto's "market-neutral yield" is produced.
+
+:::exercise funding-carry Funding carry
+Write `funding_carry(rates, notional)`: given an array of funding rates per period (positive means longs pay shorts), return the cumulative profit of a position that is long spot and short the perpetual for `notional`, period by period (a numpy array). Then write `annualised(rates, periods_per_day=3)`: the mean rate per period times periods per year.
+~~~starter
+import numpy as np
+
+def funding_carry(rates, notional):
+    raise NotImplementedError("Replace this line with your code")
+
+def annualised(rates, periods_per_day=3):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def funding_carry(rates, notional):
+    return np.cumsum(np.asarray(rates, dtype=float) * notional)
+
+def annualised(rates, periods_per_day=3):
+    return float(np.mean(rates) * periods_per_day * 365)
+~~~check
+import numpy as np
+r = np.array([0.0001, 0.0001, -0.0002, 0.0003])
+c = funding_carry(r, 100_000)
+assert np.allclose(c, [10, 20, 0, 30]), "the short perpetual receives positive funding and pays negative funding"
+assert abs(annualised([0.0001] * 9) - 0.1095) < 1e-12, "0.01 % every 8 hours is 10.95 % a year"
+assert annualised([0.0001, -0.0001]) == 0, "positive and negative periods cancel"
+~~~
+:::
+
+# What can go wrong
+
+Carry trades look riskless and are not:
+
+- **Funding flips.** In a sell-off funding turns negative, and the short perpetual starts paying.
+- **Liquidation of one leg.** The short perpetual is margined. In a sharp rally it can be liquidated (lesson [[leverage]]) while the spot leg is still held, leaving a naked long at the top.
+- **Exchange and custody risk.** The two legs often sit on different venues; one can fail or freeze withdrawals.
+- **Basis risk.** Before expiry the basis can widen, showing a large mark-to-market loss on a trade that is fine at expiry, which matters if margin is tight.
+
+The returns of carry trades look like those of short options (lesson [[q-delta-hedging]]): many small gains, and occasional large losses.
+
+# Quiz
+
+? Spot 100, 5 % rate, no yield, one year. What is the fair future price (continuous compounding)?
+* About 105.13
+- 100
+- 95
+> 100 × e^0.05.
+
+? A 90-day future trades 3 % above spot. What is the annualised basis, roughly?
+- 3 %
+* About 12 %
+- 30 %
+> 3 % × 365 / 90 ≈ 12.2 %.
+
+? Funding is positive. Who pays whom?
+* Longs pay shorts
+- Shorts pay longs
+- Nobody pays
+> Positive funding means the perpetual trades rich; longs pay.
+
+? Funding of 0.03 % every 8 hours, annualised?
+- 0.09 %
+* About 33 %
+- 3 %
+> 0.0003 × 3 × 365 ≈ 0.33.
+
+? Why is a long-spot, short-perpetual carry trade not riskless?
+- It has full price exposure
+* Funding can flip, the short leg can be liquidated, and venues can fail
+- Funding is always negative
+> The price risk cancels, other risks remain.

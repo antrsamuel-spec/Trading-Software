@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**104 lessons**, about 22.3 hours in all. Open it in the app with the cap icon above the settings gear.
+**114 lessons**, about 26.1 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -192,6 +192,23 @@ Stationarity, testing for dependence, ARMA models, honest forecasting, EWMA and 
 | Q3.8 | [[AC Q3.8 Cointegration and pairs\|Cointegration and pairs]] | General | 24 |
 | Q3.9 | [[AC Q3.9 State-space models and the Kalman filter\|State-space models and the Kalman filter]] | General | 24 |
 | Q3.10 | [[AC Q3.10 Intraday data, realised volatility and seasonality\|Intraday data, realised volatility and seasonality]] | General | 22 |
+
+### Quant 4 · Stochastic calculus and derivatives
+
+Brownian motion, Itô's lemma, options and no-arbitrage, binomial trees, Black–Scholes, the Greeks, delta hedging, implied volatility, Monte Carlo pricing, futures and perpetual funding. Options, futures and perpetuals are priced by replication, not by forecasting. Knowing how lets you read what their prices say and what their risks are.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| Q4.1 | [[AC Q4.1 Brownian motion\|Brownian motion]] | General | 22 |
+| Q4.2 | [[AC Q4.2 Itô's lemma and geometric Brownian motion\|Itô's lemma and geometric Brownian motion]] | General | 24 |
+| Q4.3 | [[AC Q4.3 Options, payoffs and no-arbitrage\|Options, payoffs and no-arbitrage]] | General | 22 |
+| Q4.4 | [[AC Q4.4 The binomial model and risk-neutral pricing\|The binomial model and risk-neutral pricing]] | General | 24 |
+| Q4.5 | [[AC Q4.5 The Black–Scholes model\|The Black–Scholes model]] | General | 24 |
+| Q4.6 | [[AC Q4.6 The Greeks\|The Greeks]] | General | 22 |
+| Q4.7 | [[AC Q4.7 Delta hedging in practice\|Delta hedging in practice]] | General | 24 |
+| Q4.8 | [[AC Q4.8 Implied volatility and the smile\|Implied volatility and the smile]] | General | 22 |
+| Q4.9 | [[AC Q4.9 Monte Carlo pricing and variance reduction\|Monte Carlo pricing and variance reduction]] | General | 22 |
+| Q4.10 | [[AC Q4.10 Futures, basis and perpetual funding\|Futures, basis and perpetual funding]] | General | 22 |
 
 ## Electives (optional, by relevance)
 

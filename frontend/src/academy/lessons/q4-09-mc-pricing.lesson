@@ -1,0 +1,131 @@
+---
+id: q-mc-pricing
+track: q4
+order: 9
+title: Monte Carlo pricing and variance reduction
+minutes: 22
+scope: general
+tools: robustness
+needs: q-black-scholes, q-simulation
+summary: Pricing path-dependent options such as Asian and barrier options by simulation, antithetic variates and control variates to cut the error, and the discretisation bias of checking a barrier only at fixed times.
+---
+
+# When there is no formula
+
+Black–Scholes prices plain European options. Many contracts depend on the whole **path**:
+
+- An **Asian** option pays on the **average** price over its life, for example \( \max(\bar{S} - K, 0) \). Averaging makes it cheaper and harder to manipulate at expiry.
+- A **barrier** option switches on or off if the price touches a level. A knock-out call dies if the price ever reaches the barrier.
+- A **lookback** pays on the maximum or minimum of the path.
+
+The recipe from lesson [[q-black-scholes]] still works: simulate risk-neutral paths, compute the payoff on each, average, discount. The cost is the Monte Carlo error, which falls only like \( 1/\sqrt{N} \) (lesson [[q-simulation]]). **Variance reduction** gets the same accuracy with far fewer paths.
+
+:::exercise asian Pricing an Asian option
+Write `asian_call(rng, s0, k, T, r, sigma, steps, n)`: simulate `n` risk-neutral GBM paths with `steps` steps (exact scheme), average each path's prices **excluding** the start, and return `(price, standard_error)` of the discounted payoff \( \max(\bar{S} - K, 0) \). Also return the array of discounted payoffs as a third value.
+~~~starter
+import numpy as np
+
+def asian_call(rng, s0, k, T, r, sigma, steps, n):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def asian_call(rng, s0, k, T, r, sigma, steps, n):
+    dt = T / steps
+    z = rng.standard_normal((n, steps))
+    paths = s0 * np.exp(np.cumsum((r - 0.5 * sigma ** 2) * dt + sigma * np.sqrt(dt) * z, axis=1))
+    pay = np.exp(-r * T) * np.maximum(paths.mean(axis=1) - k, 0.0)
+    return float(pay.mean()), float(pay.std(ddof=1) / np.sqrt(n)), pay
+~~~check
+import numpy as np
+price, se, pay = asian_call(np.random.default_rng(241), 100, 100, 1.0, 0.05, 0.2, 50, 100_000)
+assert len(pay) == 100_000, "return one discounted payoff per path"
+assert abs(price - 5.78) < 0.1, f"the Asian call is worth about 5.78, much less than the European 10.45, got {price:.3f}"
+assert se < 0.05, "with 100,000 paths the standard error is small"
+~~~
+:::
+
+# Antithetic variates
+
+For every normal draw \( Z \), also use \( -Z \). The two paths are negatively correlated, so their average varies less than two independent paths. It costs nothing and helps most for payoffs that are close to linear in \( Z \).
+
+# Control variates
+
+Suppose you simulate the payoff \( X \) you care about together with another quantity \( Y \) whose expectation you **know** exactly. Then
+
+$$ \hat{\theta}_{\text{cv}} = \bar{X} - b\,\big(\bar{Y} - E[Y]\big) \qquad b = \frac{\operatorname{Cov}(X, Y)}{\operatorname{Var}(Y)} $$
+
+has the same expectation as \( \bar{X} \) and variance reduced by the factor \( 1 - \rho_{XY}^2 \). A control that is 95 % correlated with the payoff cuts the variance by about 90 %, worth ten times the paths.
+
+For an Asian option, a good control is the discounted terminal price \( e^{-rT}S_T \), whose risk-neutral expectation is \( S_0 \). An even better one is the **geometric**-average Asian option, which has a closed-form price.
+
+:::exercise control-variate A control variate
+Write `control_variate(x, y, y_mean)`: the estimate \( \hat{\theta}_{\text{cv}} \) above (estimate `b` from the samples) and its standard error, computed as the standard deviation of \( x - b(y - E[y]) \) divided by \( \sqrt{n} \). Return `(estimate, standard_error)`.
+~~~starter
+import numpy as np
+
+def control_variate(x, y, y_mean):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def control_variate(x, y, y_mean):
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    b = np.cov(x, y)[0, 1] / y.var(ddof=1)
+    adj = x - b * (y - y_mean)
+    return float(adj.mean()), float(adj.std(ddof=1) / np.sqrt(len(x)))
+~~~check
+import numpy as np
+rng = np.random.default_rng(242)
+n, s0, k, T, r, sigma, steps = 20_000, 100, 100, 1.0, 0.05, 0.2, 50
+dt = T / steps
+z = rng.standard_normal((n, steps))
+paths = s0 * np.exp(np.cumsum((r - 0.5 * sigma ** 2) * dt + sigma * np.sqrt(dt) * z, axis=1))
+x = np.exp(-r * T) * np.maximum(paths.mean(axis=1) - k, 0.0)
+y = np.exp(-r * T) * paths[:, -1]
+est, se = control_variate(x, y, s0)
+plain_se = x.std(ddof=1) / np.sqrt(n)
+assert abs(est - 5.78) < 4 * se + 0.02, f"the controlled estimate should still be close to 5.78, got {est:.3f}"
+assert se < 0.6 * plain_se, f"the control variate should cut the standard error a lot ({se:.4f} vs {plain_se:.4f})"
+same, _ = control_variate(x, np.ones(n) + 1e-12 * rng.standard_normal(n), 1.0)
+assert abs(same - x.mean()) < 0.01, "a useless control leaves the estimate essentially unchanged"
+~~~
+:::
+
+# Barriers and the discretisation trap
+
+A knock-out barrier is breached if the **continuous** path touches it. A simulation only checks at its time steps and misses touches between them, so it overprices knock-out options. The error shrinks slowly, like \( \sqrt{\Delta t} \). Two fixes: shift the barrier towards the price by \( 0.5826\,\sigma\sqrt{\Delta t} \) (Broadie, Glasserman and Kou), or compute the probability of a touch between steps with the **Brownian bridge** formula.
+
+The same trap exists for stop orders in a backtest on bar data: a stop between the bar's high and low may or may not have been hit first, and the bar does not tell you. This app's backtester takes the conservative side in such cases.
+
+# Quiz
+
+? Why is an Asian call cheaper than the European call with the same strike?
+* The average of the path varies less than the final price
+- Because it expires earlier
+- Because it has no time value
+> Averaging lowers the effective volatility.
+
+? How do antithetic variates work?
+- By using fewer paths
+* By pairing each draw Z with −Z so that errors partly cancel
+- By changing the volatility
+> Negatively correlated pairs average out.
+
+? A control variate has correlation 0.9 with the payoff. By how much does the variance fall?
+- 10 %
+* About 81 %
+- 90 %
+> The factor is 1 − ρ² = 0.19.
+
+? What does a control variate need?
+- A payoff with a high price
+* A quantity simulated alongside the payoff whose exact expectation is known
+- A different random seed
+> The known mean anchors the correction.
+
+? A simulation checks a knock-out barrier only once a day. Which way is the price biased?
+* Too high: touches between checks are missed
+- Too low
+- It is unbiased
+> Missed knock-outs leave options alive that should be dead.

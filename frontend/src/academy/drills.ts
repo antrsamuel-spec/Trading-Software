@@ -451,6 +451,56 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.11, unit: "%", how: `${d} × √${days} = ${v} %` };
     },
   },
+  // ---- Quant 4: stochastic calculus and derivatives (D-113) ----
+  "gbm-median": {
+    title: "Median growth under geometric Brownian motion",
+    make: (rnd) => {
+      const mu = int(rnd, 0, 30), sigma = 10 * int(rnd, 2, 10), v = round(mu - (sigma * sigma) / 200, 1);
+      return { prompt: `A price follows GBM with expected return μ = ${mu} % and volatility σ = ${sigma} % a year. At what yearly rate does the median price grow, in percent? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `μ − σ²/2 = ${mu} − ${sigma / 100}² ÷ 2 × 100 = ${v} %` };
+    },
+  },
+  "put-call-parity": {
+    title: "Put–call parity",
+    make: (rnd) => {
+      const s = 10 * int(rnd, 8, 12), k = 10 * int(rnd, 8, 12), c = int(rnd, 5, 30), v = round(c - s + k, 2);
+      return { prompt: `Interest rates are zero. A call with strike ${k} costs ${c}, and the spot price is ${s}. What must the put with the same strike and expiry cost?`,
+        answer: v, tolerance: 0.011, unit: "", how: `P = C − S + K = ${c} − ${s} + ${k} = ${v}` };
+    },
+  },
+  "risk-neutral": {
+    title: "Risk-neutral probability in a one-step tree",
+    make: (rnd) => {
+      const u = round(1 + int(rnd, 5, 30) / 100), d = round(1 - int(rnd, 5, 30) / 100), v = round((1 - d) / (u - d), 3);
+      return { prompt: `In one step the price either rises by the factor ${u} or falls by the factor ${d}. The interest rate is zero. What is the risk-neutral probability of the up move? (three decimals)`,
+        answer: v, tolerance: 0.0011, unit: "", how: `q = (1 − ${d}) ÷ (${u} − ${d}) = ${v}` };
+    },
+  },
+  "atm-option": {
+    title: "Quick value of an at-the-money option",
+    make: (rnd) => {
+      const s = 1000 * int(rnd, 20, 100), sigma = 10 * int(rnd, 3, 10), days = [7, 14, 30, 90][int(rnd, 0, 3)]!;
+      const v = Math.round(0.4 * s * (sigma / 100) * Math.sqrt(days / 365));
+      return { prompt: `Spot ${s}, implied volatility ${sigma} %, ${days} days to expiry, rates zero. Using the rule 0.4 × S × σ × √T, roughly what is the at-the-money call worth? (whole number)`,
+        answer: v, tolerance: Math.min(4, Math.max(1, Math.round(v * 0.002))), unit: "", how: `0.4 × ${s} × ${sigma / 100} × √(${days}/365) ≈ ${v}` };
+    },
+  },
+  "delta-hedge": {
+    title: "Coins needed to delta-hedge",
+    make: (rnd) => {
+      const n = int(rnd, 2, 40), delta = int(rnd, 10, 90) / 100, v = round(n * delta, 2);
+      return { prompt: `You sold ${n} calls, each on 1 coin, with delta ${delta}. How many coins must you buy to be delta-neutral? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `${n} × ${delta} = ${v}` };
+    },
+  },
+  "funding-annual": {
+    title: "Annualise a funding rate",
+    make: (rnd) => {
+      const f = [0.005, 0.01, 0.02, 0.03, 0.05, 0.1][int(rnd, 0, 5)]!, v = round(f * 3 * 365, 2);
+      return { prompt: `A perpetual pays ${f} % funding every 8 hours. What is that per year, in percent, without compounding? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "%", how: `${f} % × 3 × 365 = ${v} %` };
+    },
+  },
 };
 
 /** Standard normal distribution function (Abramowitz and Stegun 26.2.17, error below 1e-7). */

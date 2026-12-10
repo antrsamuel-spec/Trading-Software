@@ -1,0 +1,111 @@
+---
+track: q4
+drills: gbm-median, put-call-parity, risk-neutral, atm-option, delta-hedge, funding-annual, vol-scale, half-life
+---
+? Brownian motion has variance t at time t. What is the standard deviation of its move over 9 time units?
+- 9
+* 3
+- 81
+> The standard deviation is √9 = 3.
+
+? What is the quadratic variation of standard Brownian motion over [0, T]?
+* T, on every path
+- 0
+- A random number with mean T
+> Squared increments add up to exactly T in the limit.
+
+? Which term does Itô's lemma add to the ordinary chain rule?
+- f'(X) dW
+* ½ b² f''(X) dt
+- f(X) dt
+> It comes from (dW)² = dt.
+
+? Under GBM with μ = 15 % and σ = 70 %, what happens to the median price over time?
+- It grows at 15 % a year
+* It falls by about 9.5 % a year
+- It stays constant
+> μ − σ²/2 = 0.15 − 0.245.
+
+? With zero rates, a call costs 8 and the put with the same strike 100 costs 3. What is the spot price?
+* 105
+- 100
+- 95
+> C − P = S − K.
+
+? u = 1.25, d = 0.8, r = 0. What is the risk-neutral up probability?
+- 0.5
+* About 0.444
+- 0.556
+> (1 − 0.8) / (1.25 − 0.8) = 0.2 / 0.45.
+
+? What return does the asset earn under the risk-neutral measure?
+- Its real expected return
+* The risk-free rate
+- Zero
+> That defines the measure.
+
+? When does an American call on an asset with no income get exercised early?
+- When deep in the money
+* Never; it is worth the same as the European call
+- At half time
+> Early exercise gives up time value.
+
+? In the Black–Scholes formula, what is Φ(d1) for a call?
+* Its delta
+- The risk-neutral exercise probability
+- Its vega
+> Φ(d2) is the risk-neutral exercise probability.
+
+? Roughly what is a 30-day at-the-money call worth with spot 60,000 and implied volatility 50 %?
+- 600
+* About 3,440
+- 30,000
+> 0.4 × 60,000 × 0.5 × √(30/365) ≈ 3,440.
+
+? Which option has the largest gamma?
+- A deep in-the-money call with a year left
+* An at-the-money option a day before expiry
+- A far out-of-the-money put with a year left
+> Gamma concentrates at the strike near expiry.
+
+? A delta-hedged long option: implied 60 %, realised 40 %. Ignoring costs, what is the likely result?
+- A profit
+* A loss
+- Exactly zero
+> Long gamma loses when realised is below implied.
+
+? You hedge four times as often. What happens to the spread of the hedging error?
+- It falls to a quarter
+* It roughly halves
+- It does not change
+> It shrinks with the square root of the rebalance count.
+
+? Low-strike puts trade at much higher implied volatility than high-strike calls. What is that?
+* A downside skew
+- An inverted term structure
+- A flat smile
+> Crash protection is priced richer.
+
+? Why is implied volatility usually above realised volatility?
+- The formula is wrong
+* It includes a premium paid for protection against large moves
+- Realised volatility is measured badly
+> The variance risk premium.
+
+? A control variate has correlation 0.95 with the payoff. By roughly how much does the variance fall?
+- 5 %
+* About 90 %
+- 95 %
+> The remaining factor is 1 − 0.95² ≈ 0.10.
+
+? A future trades 2 % above spot with 60 days to expiry. What is the annualised basis, roughly?
+- 2 %
+* About 12 %
+- 24 %
+> 2 % × 365 / 60 ≈ 12.2 %.
+
+? Funding is 0.01 % every 8 hours and positive. You are long spot and short the perpetual. What happens?
+* You receive about 11 % a year while it lasts
+- You pay about 11 % a year
+- Nothing, funding only affects longs
+> Positive funding means longs pay shorts.
