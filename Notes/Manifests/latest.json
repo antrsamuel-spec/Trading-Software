@@ -20,19 +20,19 @@
   "sha256": "7e56f1370caa6a2b97cbc053fabc23fc220c3f0e1151fb00885157631009030d"
  },
  "DECISIONS.md": {
-  "bytes": 18325,
-  "lines": 117,
-  "sha256": "1edc9b65164868616b9b3392e7e549ba209d600e619d8daf62b2e2f0e9b5f2df"
+  "bytes": 18463,
+  "lines": 118,
+  "sha256": "8fd0b9319c9900642018dc9dbf806381d1e124cf6aa01c0e7c7b2a9924abd121"
  },
  "Notes/Academy/Academy Index.md": {
-  "bytes": 14049,
-  "lines": 193,
-  "sha256": "282b3e185eb439cc63dc19747440a5f807dd233c8bcece6fd6a245da199a0d0c"
+  "bytes": 15435,
+  "lines": 210,
+  "sha256": "58597ba8af2d5b0bd1ba0bff7d72a53b84e8f7ea3679510e49da4fad05b0cc19"
  },
  "Notes/Academy/Elective - Make the app yours/AC E1.1 Layouts, colours and the Academy itself.md": {
-  "bytes": 5179,
+  "bytes": 5283,
   "lines": 106,
-  "sha256": "2a7343002e05684791ef467f7a3f691b974dc32aadc6c1d9cc5a4d8ed57cf4d0"
+  "sha256": "44a4f6662e700992aa134dd893a3821a365ed4ed39ac997c3e77fba6fa1c0e89"
  },
  "Notes/Academy/Phase 1 - Market foundations/AC 1.1 What you are trading.md": {
   "bytes": 7935,
@@ -455,9 +455,9 @@
   "sha256": "cd0e9e9c00648c4b72892850efd74d296b897ec73efda8ec7d021fe1d21b16fb"
  },
  "Notes/Academy/Quant 2 - Statistics and inference/AC Q2.10 Designing an honest test.md": {
-  "bytes": 9293,
+  "bytes": 9253,
   "lines": 204,
-  "sha256": "995a568d5cf619d42868562e53047bce2f719c07c16f3af5ab23b5e8cb4587b6"
+  "sha256": "822fa6c8bf6a21a4a11481cdad71e4dc642312e97a571cee4907e21851333559"
  },
  "Notes/Academy/Quant 2 - Statistics and inference/AC Q2.2 Maximum likelihood.md": {
   "bytes": 9399,
@@ -498,6 +498,56 @@
   "bytes": 8401,
   "lines": 199,
   "sha256": "8a36f9bffbc3de03d61075ce9e637bf1fad2d6fac9dd9089e536357a96db35c4"
+ },
+ "Notes/Academy/Quant 3 - Time series/AC Q3.1 Stationarity and random walks.md": {
+  "bytes": 8397,
+  "lines": 186,
+  "sha256": "6d5a9ec934dd15a6e2f6cd1084d94b7d865d66003aebdb4357726e677183554f"
+ },
+ "Notes/Academy/Quant 3 - Time series/AC Q3.10 Intraday data, realised volatility and seasonality.md": {
+  "bytes": 8295,
+  "lines": 168,
+  "sha256": "b9daa42fbcba35b8030fc54663e4131794db641cf2a84e83b590f241d5cef9a2"
+ },
+ "Notes/Academy/Quant 3 - Time series/AC Q3.2 Testing for dependence.md": {
+  "bytes": 7573,
+  "lines": 172,
+  "sha256": "cba94f0aa3d37a92414477da1ffecd61af2eef92660549f38775e14c0151221b"
+ },
+ "Notes/Academy/Quant 3 - Time series/AC Q3.3 AR, MA and ARMA models.md": {
+  "bytes": 8356,
+  "lines": 202,
+  "sha256": "b6e861992f59961e4754e71f12a8c1ca73283c04a5aea80d9b090c60638aa14f"
+ },
+ "Notes/Academy/Quant 3 - Time series/AC Q3.4 Forecasting honestly.md": {
+  "bytes": 8214,
+  "lines": 176,
+  "sha256": "17e379d6eaf4580db77f7907f418d73ff17db1872a9d88c1b7da6f5647c4dfcf"
+ },
+ "Notes/Academy/Quant 3 - Time series/AC Q3.5 Volatility clustering and EWMA.md": {
+  "bytes": 7332,
+  "lines": 173,
+  "sha256": "04d99da9494613c6a4c12bcb44566cd19748653d683de25b5be712788f3d86a0"
+ },
+ "Notes/Academy/Quant 3 - Time series/AC Q3.6 GARCH volatility models.md": {
+  "bytes": 9318,
+  "lines": 210,
+  "sha256": "b78229bc22cfd5c94be6fb095246d6c466770f8d54f7d3ae05365ecc1fa30f7f"
+ },
+ "Notes/Academy/Quant 3 - Time series/AC Q3.7 Structural breaks and regimes.md": {
+  "bytes": 8607,
+  "lines": 169,
+  "sha256": "cf886ac9d3e3b552051f91d96026541f0bc8ee1736e51e77d03328d20f766f86"
+ },
+ "Notes/Academy/Quant 3 - Time series/AC Q3.8 Cointegration and pairs.md": {
+  "bytes": 8365,
+  "lines": 173,
+  "sha256": "4d1606717323f19c8057b789a8128fa3d954c3532ea5007027001f3f5dd1b90a"
+ },
+ "Notes/Academy/Quant 3 - Time series/AC Q3.9 State-space models and the Kalman filter.md": {
+  "bytes": 7834,
+  "lines": 181,
+  "sha256": "92c1c921032487122765da4081c190adb32435d84a56829cda5f559dae3c3d5a"
  },
  "Notes/Academy/assets/fig-bands.svg": {
   "bytes": 9749,
@@ -1159,6 +1209,11 @@
   "lines": 23,
   "sha256": "2387f71bbeecffe02fdb4cb18d5fffefacc2e947ca46c1d7ce5f656f44ef8abb"
  },
+ "Notes/Decisions/D-112 Quant 3 time series.md": {
+  "bytes": 1432,
+  "lines": 22,
+  "sha256": "c9ef11095d9a0c2258380de6f3894ff38cea0c8acd403910a1d1a855db8611c5"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -1545,9 +1600,9 @@
   "sha256": "b3be60bded8c5e4508e5617362e8c51bb39def370bca6914b34f5d87a829eaa9"
  },
  "Notes/Index.md": {
-  "bytes": 7414,
-  "lines": 115,
-  "sha256": "ec1101831ed1bf3a82122642bc6f910fc92493f08dba311db9225d4550929157"
+  "bytes": 7625,
+  "lines": 117,
+  "sha256": "212f677d6f5c751134cde160352da406afab2c4830594ffa7e59a1f82e2aaa63"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -1825,9 +1880,9 @@
   "sha256": "33f9f61074664fd47b40fde92881c68f4f9bf5dd1629718138a078218983fcdf"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 6910,
-  "lines": 85,
-  "sha256": "f252f823af0f1902bedf7a47187d43daab8201e99039bd0754a9e56866ea1c2e"
+  "bytes": 7049,
+  "lines": 86,
+  "sha256": "47c71a0d96c293e3323535852d387151765bbdd3914fb9a8680a093dcf8ac162"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -1918,6 +1973,11 @@
   "bytes": 1566,
   "lines": 26,
   "sha256": "56368aa0a8e942f49356b154f9a947dfb3ef29dbb0478b65b5990928ca3e0238"
+ },
+ "Notes/Phases/Phase 26 - Quant Time Series.md": {
+  "bytes": 1558,
+  "lines": 27,
+  "sha256": "53fd4f92057104b43f2b9da3da3e729fb44c879fd070610f900db8d7e7a49125"
  },
  "Notes/Phases/Phase 3 - Footprint Design.md": {
   "bytes": 2407,
@@ -2164,6 +2224,11 @@
   "lines": 16,
   "sha256": "d43fab6e3dbe055beff79ff9f4ad200f1bea07d868c97845a10358535a5e887b"
  },
+ "Notes/Plain English/PE-43 Markets as sequences.md": {
+  "bytes": 945,
+  "lines": 16,
+  "sha256": "0369b2eec632eddd64e449161c94de63928ea7149dc14a615a1ea45e93164616"
+ },
  "Notes/Plain English/PE-S1 Session 1 story.md": {
   "bytes": 1422,
   "lines": 25,
@@ -2259,6 +2324,11 @@
   "lines": 9,
   "sha256": "f6cd608a3bb4685c6fda0b25797cd3f5f87785978c91a033fcbcdcefd350ef01"
  },
+ "Notes/Plain English/PE-S29 Session 29 story.md": {
+  "bytes": 275,
+  "lines": 9,
+  "sha256": "8fa3cb5c5c9906a55c0614b9c16eef84980471635ba95227b812c3b146781db8"
+ },
  "Notes/Plain English/PE-S3 Session 3 story.md": {
   "bytes": 1737,
   "lines": 30,
@@ -2295,9 +2365,9 @@
   "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
  },
  "Notes/Plain English/Plain English Index.md": {
-  "bytes": 3967,
-  "lines": 93,
-  "sha256": "649305800fa7d4e01693d9311d9fbe1ca8d9668b060b4e3c0177dbb614b7f3fc"
+  "bytes": 4066,
+  "lines": 95,
+  "sha256": "dad2e646f82a554bd6c29dd71ce30d3fb5c88c430cf77e4368fdc6dd14de32b9"
  },
  "Notes/Reference/App Value.md": {
   "bytes": 3816,
@@ -2944,6 +3014,11 @@
   "lines": 13,
   "sha256": "fb483406c9f085dab0e2c1423cb04d8da2a415d63d2b224f99497e76b5203325"
  },
+ "Notes/Work Sessions/2026-12-10 S29 Quant time series.md": {
+  "bytes": 440,
+  "lines": 13,
+  "sha256": "b0c77423969edfd99d5779600052632ec3a76fc77ecad7d63fdfe3c4a4585605"
+ },
  "README.md": {
   "bytes": 10547,
   "lines": 116,
@@ -3050,9 +3125,9 @@
   "sha256": "eb06aaffaf5e8654ce907f662c223ab4b6f260a57986093df9592138833f9412"
  },
  "frontend/src/academy/curriculum.ts": {
-  "bytes": 5356,
-  "lines": 79,
-  "sha256": "34d831a44d2de7cc115f04a372aba7097aa7d2f50fd9cd701699a300a7d9f85e"
+  "bytes": 5776,
+  "lines": 82,
+  "sha256": "e31bce7c04c62f07f5243c42f5a3018fe820e54cc8f4265eb6fc6ba2f2ceaa2a"
  },
  "frontend/src/academy/demoInfo.ts": {
   "bytes": 5810,
@@ -3065,9 +3140,9 @@
   "sha256": "45977ce320faefa6f2416b339dacb925ab92858d2f4b8e7514e8d1393bfa9eec"
  },
  "frontend/src/academy/drills.ts": {
-  "bytes": 24353,
-  "lines": 421,
-  "sha256": "a20a9ae0d88444fb74faa264de3e62670ca74aaf2b700a1c2f792b6058db365e"
+  "bytes": 27744,
+  "lines": 474,
+  "sha256": "4b70a0d152ccdae36a4f0e8c656efcafa63f24b2fc49bd7c666d9d41bcdd9c49"
  },
  "frontend/src/academy/exams/p3.exam": {
   "bytes": 6416,
@@ -3103,6 +3178,11 @@
   "bytes": 3938,
   "lines": 111,
   "sha256": "3196d158ae3c62cab293aeeeb8792d5747635a7d8a5500a30aa79b62664b09c4"
+ },
+ "frontend/src/academy/exams/q3.exam": {
+  "bytes": 3914,
+  "lines": 111,
+  "sha256": "80faee57eaad90d52e0a6db380479988fcc4d92e5d67b668995fcb43fa32a7a9"
  },
  "frontend/src/academy/figures.ts": {
   "bytes": 21982,
@@ -3603,6 +3683,56 @@
   "bytes": 7457,
   "lines": 163,
   "sha256": "22f48938392bdbcb7087bac471fe2757c0bc9da5fc9133674623504bc668f8cf"
+ },
+ "frontend/src/academy/lessons/q3-01-stationarity.lesson": {
+  "bytes": 7109,
+  "lines": 153,
+  "sha256": "8a6992002c072925949d774b9a47f68a5ece5b03ae0111ffc0ff8c30bf891ef6"
+ },
+ "frontend/src/academy/lessons/q3-02-dependence.lesson": {
+  "bytes": 6169,
+  "lines": 141,
+  "sha256": "f12028dbabd5105757ece23ca58dec63c892aa4a5add91d8758d57825c73f725"
+ },
+ "frontend/src/academy/lessons/q3-03-arma.lesson": {
+  "bytes": 7571,
+  "lines": 169,
+  "sha256": "5ab8f8f14b1b7d48fb7ea52c334136e68d6732f3deb0a3bdbfdeb0de829d10bd"
+ },
+ "frontend/src/academy/lessons/q3-04-forecasting.lesson": {
+  "bytes": 7289,
+  "lines": 153,
+  "sha256": "408fe4f81c6cf5a3a698329b98ebcd2b91a417ea870bd4cf2843ece87390a230"
+ },
+ "frontend/src/academy/lessons/q3-05-ewma.lesson": {
+  "bytes": 6705,
+  "lines": 147,
+  "sha256": "192be3f1860eb0c056e195889811202d9f0acaa24348f13ca9b657c33a311df3"
+ },
+ "frontend/src/academy/lessons/q3-06-garch.lesson": {
+  "bytes": 8370,
+  "lines": 186,
+  "sha256": "cd3898e63cce0324ecb02d1654f198f47d6c51ff5815cf6cec58fb3d696f5b5c"
+ },
+ "frontend/src/academy/lessons/q3-07-regimes.lesson": {
+  "bytes": 7178,
+  "lines": 134,
+  "sha256": "3e0d9d51c1eb3d6410d939403db3835f606a711aede225398cbceaed8a876b93"
+ },
+ "frontend/src/academy/lessons/q3-08-cointegration.lesson": {
+  "bytes": 6825,
+  "lines": 142,
+  "sha256": "40773713db851506d08efdc73c73b27129e25243f90125a8186fbacb7fdd6990"
+ },
+ "frontend/src/academy/lessons/q3-09-kalman.lesson": {
+  "bytes": 6729,
+  "lines": 153,
+  "sha256": "fcb55077fb5a3a7d00e90d46c54280780bb64c465585acb8ffea672d25a9cf17"
+ },
+ "frontend/src/academy/lessons/q3-10-high-frequency.lesson": {
+  "bytes": 7217,
+  "lines": 138,
+  "sha256": "05b7e269c277071f0c922a065e1678c9580285fa8751ba8bf0098567d9925591"
  },
  "frontend/src/academy/parse.ts": {
   "bytes": 17794,
@@ -4145,9 +4275,9 @@
   "sha256": "8790502f15e021c852e1516b368e5d2ea50eb6859649d17c786b0609bb9698db"
  },
  "frontend/src/quant.test.ts": {
-  "bytes": 5401,
-  "lines": 89,
-  "sha256": "280acdd5d66f00836ad548991b1a18cbf2e6b7801ca5fd2153681d3080edfa7f"
+  "bytes": 6622,
+  "lines": 106,
+  "sha256": "146afe7c227c9d5b2fc0f83e3fca2183f24d579c5ec926669ac9e8c0716d1691"
  },
  "frontend/src/research.test.ts": {
   "bytes": 1565,
@@ -4295,9 +4425,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 112577,
-  "lines": 1531,
-  "sha256": "38ab6ef98903c00e3b62eb5e9d6a9b6fd3f419bea490881f92d4c561c50d10d1"
+  "bytes": 114663,
+  "lines": 1556,
+  "sha256": "e9a5ff3c160ed5597c9c59985ac28ae47defcc4ebb6a401b4162d0b6b7d13e9c"
  },
  "scripts/verify_against_provider.py": {
   "bytes": 2814,

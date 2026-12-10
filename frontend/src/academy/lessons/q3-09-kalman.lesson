@@ -1,0 +1,153 @@
+---
+id: q-kalman
+track: q3
+order: 9
+title: State-space models and the Kalman filter
+minutes: 24
+scope: general
+tools: research
+needs: q-bayesian, q-cointegration
+summary: Hidden states seen through noisy observations, the local-level model, the Kalman filter's predict-and-update steps, the Kalman gain as a precision weight, and a hedge ratio that changes over time.
+---
+
+# What you see is not what is there
+
+Many quantities in trading are not observed directly: the "fair" price behind noisy trades, the current hedge ratio of a pair, the true trend under daily noise. A **state-space model** separates the hidden **state** \( \mu_t \) from the noisy **observation** \( y_t \):
+
+$$ \text{observation:}\quad y_t = \mu_t + \varepsilon_t \qquad \varepsilon_t \sim N(0, R) $$
+$$ \text{state:}\quad \mu_t = \mu_{t-1} + \eta_t \qquad \eta_t \sim N(0, Q) $$
+
+This is the **local-level** model: the hidden level wanders like a random walk (variance \( Q \) per step), and each observation adds independent noise (variance \( R \)).
+
+# The Kalman filter
+
+The **Kalman filter** (1960) tracks the best estimate of the state, \( m_t \), and its uncertainty, \( P_t \), with two steps per observation:
+
+**Predict.** Before seeing \( y_t \), the level may have moved:
+
+$$ m_{t \mid t-1} = m_{t-1} \qquad P_{t \mid t-1} = P_{t-1} + Q $$
+
+**Update.** Combine the prediction with the new observation, weighted by their precisions:
+
+$$ K_t = \frac{P_{t \mid t-1}}{P_{t \mid t-1} + R} \qquad m_t = m_{t \mid t-1} + K_t\,(y_t - m_{t \mid t-1}) \qquad P_t = (1 - K_t)\,P_{t \mid t-1} $$
+
+The **Kalman gain** \( K_t \) is exactly the shrinkage weight of lesson [[q-bayesian]]: the share of the surprise \( y_t - m_{t \mid t-1} \) that you believe. Noisy observations (large \( R \)) give a small gain and a smooth estimate; a fast-moving state (large \( Q \)) gives a large gain and a responsive one.
+
+In the local-level model the gain settles to a constant, and the filter becomes an EWMA of the observations (lesson [[q-ewma]]). The Kalman filter tells you which \( \lambda \) is optimal for a given ratio \( Q/R \).
+
+:::exercise local-level The local-level Kalman filter
+Write `kalman_level(y, q, r, m0, p0)`: run the filter above and return the array of updated estimates \( m_t \), one per observation. Start from `m0` with variance `p0`.
+~~~starter
+import numpy as np
+
+def kalman_level(y, q, r, m0, p0):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def kalman_level(y, q, r, m0, p0):
+    m, p = m0, p0
+    out = np.empty(len(y))
+    for t, obs in enumerate(y):
+        p = p + q
+        k = p / (p + r)
+        m = m + k * (obs - m)
+        p = (1 - k) * p
+        out[t] = m
+    return out
+~~~check
+import numpy as np
+m = kalman_level([1.0], 0.0, 1.0, 0.0, 1.0)
+assert abs(m[0] - 0.5) < 1e-12, "equal prior and observation variance: the estimate moves halfway"
+assert abs(kalman_level([5.0], 0.0, 1e-12, 0.0, 1.0)[0] - 5.0) < 1e-9, "an almost exact observation is believed fully"
+rng = np.random.default_rng(181)
+level = np.cumsum(rng.normal(0, 0.1, 3000))
+y = level + rng.normal(0, 1.0, 3000)
+est = kalman_level(y, 0.01, 1.0, 0.0, 10.0)
+err_filter = ((est[100:] - level[100:]) ** 2).mean()
+err_raw = ((y[100:] - level[100:]) ** 2).mean()
+assert err_filter < 0.3 * err_raw, f"the filter should track the hidden level much better than raw observations ({err_filter:.3f} vs {err_raw:.3f})"
+~~~
+:::
+
+# A hedge ratio that changes
+
+The hedge ratio of a pair (lesson [[q-cointegration]]) is rarely constant. Make it a hidden state:
+
+$$ y_t = \beta_t\,x_t + \varepsilon_t \qquad \beta_t = \beta_{t-1} + \eta_t $$
+
+The filter is the same with one change: the observation multiplies the state by \( x_t \). The gain becomes
+
+$$ K_t = \frac{P_{t \mid t-1}\,x_t}{x_t^2\,P_{t \mid t-1} + R} \qquad \beta_t = \beta_{t \mid t-1} + K_t\,(y_t - \beta_{t \mid t-1}x_t) \qquad P_t = (1 - K_t x_t)\,P_{t \mid t-1} $$
+
+and the one-step prediction error \( y_t - \beta_{t \mid t-1}x_t \) is a spread that adapts automatically, using only past data. Its variance \( x_t^2 P_{t \mid t-1} + R \) gives a z-score with no rolling window to choose.
+
+:::exercise kalman-beta A time-varying hedge ratio
+Write `kalman_beta(y, x, q, r, b0, p0)`: run the filter for \( \beta_t \) above and return the array of updated \( \beta_t \).
+~~~starter
+import numpy as np
+
+def kalman_beta(y, x, q, r, b0, p0):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def kalman_beta(y, x, q, r, b0, p0):
+    b, p = b0, p0
+    out = np.empty(len(y))
+    for t in range(len(y)):
+        p = p + q
+        k = p * x[t] / (x[t] ** 2 * p + r)
+        b = b + k * (y[t] - b * x[t])
+        p = (1 - k * x[t]) * p
+        out[t] = b
+    return out
+~~~check
+import numpy as np
+rng = np.random.default_rng(182)
+n = 4000
+x = rng.normal(0, 1, n)
+beta = np.where(np.arange(n) < 2000, 1.0, 2.0)
+y = beta * x + rng.normal(0, 0.3, n)
+est = kalman_beta(y, x, 1e-4, 0.09, 0.0, 1.0)
+assert abs(est[1900:2000].mean() - 1.0) < 0.05, "before the change the estimate is close to 1"
+assert abs(est[-100:].mean() - 2.0) < 0.05, "after the change it adapts to 2"
+assert abs(est[2010] - 1.0) < abs(est[2010] - 2.0) + 0.5, "it does not jump instantly: it only uses past and current data"
+~~~
+:::
+
+# Choosing Q and R
+
+The filter is only as good as its two variances. They can be estimated by maximum likelihood (lesson [[q-likelihood]]): the prediction errors are normal with known variances, so the likelihood is a by-product of the filter. Chosen by hand to make a backtest look good, they are parameters like any other and count towards your number of trials (lesson [[q-multiple-testing]]).
+
+# Quiz
+
+? In the local-level model, what does a large observation noise R do to the Kalman gain?
+- Increases it
+* Decreases it: new observations are trusted less
+- Nothing
+> K = P / (P + R).
+
+? Prior variance 2, observation variance 2. By what share of the surprise does the estimate move?
+- 100 %
+* 50 %
+- 0 %
+> K = 2 / (2 + 2).
+
+? What does the local-level Kalman filter become once its gain has settled?
+* An exponentially weighted moving average
+- A simple moving average
+- A random walk
+> A constant gain is a constant smoothing weight.
+
+? What is the advantage of a Kalman hedge ratio over one fitted on the whole sample?
+- It is always more accurate
+* It uses only past data and adapts as the relationship changes
+- It needs no parameters
+> No look-ahead, and no fixed β.
+
+? Q and R were tuned until the backtest looked best. What should you remember?
+- Nothing, they are not parameters
+* They are fitted parameters and count as trials
+- They guarantee out-of-sample performance
+> Tuning by results is selection.

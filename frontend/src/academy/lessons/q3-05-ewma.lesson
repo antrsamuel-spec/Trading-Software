@@ -1,0 +1,147 @@
+---
+id: q-ewma
+track: q3
+order: 5
+title: Volatility clustering and EWMA
+minutes: 20
+scope: general
+tools: chart, backtest
+needs: q-stationarity
+summary: Why calm and wild periods cluster, measuring volatility with rolling windows and with exponential weights, the RiskMetrics model, and scaling positions to a volatility target.
+---
+
+# Calm and storm come in runs
+
+Look at any chart of daily returns: big moves cluster together, and quiet weeks follow quiet weeks. Returns themselves are nearly uncorrelated, but their **size** is strongly autocorrelated (lesson [[q-stationarity]]). This is **volatility clustering**, one of the most reliable facts in finance.
+
+It has two practical consequences:
+
+- Risk is forecastable even when direction is not. Tomorrow is likely to be about as volatile as the recent past.
+- A single volatility number for the whole history is misleading. A position sized for an average day is too large in a storm and too small in a calm.
+
+# Rolling-window volatility
+
+The simplest estimate uses the last \( w \) returns with equal weights:
+
+$$ \hat{\sigma}_t^2 = \frac{1}{w}\sum_{i=1}^{w} r_{t-i}^2 $$
+
+(For daily returns the mean is so small that it is usually left out.) Equal weights cause **ghosting**: a crash day keeps the estimate high for exactly \( w \) days, then drops out all at once, and the estimate falls sharply on a day when nothing happened.
+
+# Exponential weighting
+
+The **exponentially weighted moving average** (EWMA) gives each older return a weight that shrinks by a factor \( \lambda \) per day:
+
+$$ \hat{\sigma}_t^2 = \lambda\,\hat{\sigma}_{t-1}^2 + (1 - \lambda)\,r_{t-1}^2 $$
+
+One line, updated recursively, no window to drop data from. \( \lambda \) controls the memory: the weights have a centre of mass about \( 1/(1-\lambda) \) days back. J.P. Morgan's **RiskMetrics** (1994) used \( \lambda = 0.94 \) for daily data, a memory of roughly 17 days.
+
+Note the timing: the estimate for day \( t \) uses returns up to \( t - 1 \). Using \( r_t \) to size a position taken at the start of day \( t \) is look-ahead.
+
+:::drill ewma-update
+:::
+
+:::exercise ewma EWMA volatility
+Write `ewma_vol(r, lam, start_var)`: return an array whose element \( t \) is the EWMA volatility (square root of the variance) **known before** return \( t \): element 0 is `sqrt(start_var)`, and each later element updates with the previous return.
+~~~starter
+import numpy as np
+
+def ewma_vol(r, lam, start_var):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def ewma_vol(r, lam, start_var):
+    r = np.asarray(r, dtype=float)
+    v = np.empty(len(r))
+    v[0] = start_var
+    for t in range(1, len(r)):
+        v[t] = lam * v[t - 1] + (1 - lam) * r[t - 1] ** 2
+    return np.sqrt(v)
+~~~check
+import numpy as np
+r = np.array([0.0, 0.1, 0.0, 0.0])
+s = ewma_vol(r, 0.9, 0.0)
+assert len(s) == 4 and s[0] == 0.0, "element 0 is the starting value"
+assert s[1] == 0.0, "the estimate for day 1 uses only the return of day 0 (no look-ahead)"
+assert abs(s[2] - np.sqrt(0.1 * 0.01)) < 1e-12, "day 2: 0.9 x 0 + 0.1 x 0.1^2"
+assert abs(s[3] - np.sqrt(0.9 * 0.001)) < 1e-12, "day 3: the shock decays by 0.9"
+rng = np.random.default_rng(141)
+calm, wild = rng.normal(0, 0.01, 300), rng.normal(0, 0.04, 300)
+v = ewma_vol(np.concatenate([calm, wild]), 0.94, 0.01 ** 2)
+assert abs(v[200:300].mean() - 0.01) < 0.002 and abs(v[-100:].mean() - 0.04) < 0.006, "the estimate follows the change from calm to wild"
+~~~
+:::
+
+# Volatility targeting
+
+If volatility is forecastable, positions can be scaled to keep risk steady. A **volatility target** sizes each position as
+
+$$ w_t = \frac{\sigma_{\text{target}}}{\hat{\sigma}_t} $$
+
+When the forecast doubles, the position halves. For many assets this smooths returns and, because large losses often come in high-volatility periods, improves risk-adjusted returns (Moreira and Muir, 2017). It is not free: it trades more, it can buy back in just before a second shock, and with leverage limits it cannot fully scale up in calm periods.
+
+:::exercise vol-target Volatility targeting
+Write `vol_target_returns(r, lam, target, start_var, max_lev=3.0)`: compute the EWMA volatility known before each return (as above), the weight `min(target / vol, max_lev)`, and return the strategy returns `w * r`. The check compares the stability of risk with and without targeting.
+~~~starter
+import numpy as np
+
+def vol_target_returns(r, lam, target, start_var, max_lev=3.0):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def vol_target_returns(r, lam, target, start_var, max_lev=3.0):
+    r = np.asarray(r, dtype=float)
+    v = np.empty(len(r))
+    v[0] = start_var
+    for t in range(1, len(r)):
+        v[t] = lam * v[t - 1] + (1 - lam) * r[t - 1] ** 2
+    w = np.minimum(target / np.sqrt(v), max_lev)
+    return w * r
+~~~check
+import numpy as np
+rng = np.random.default_rng(142)
+vols = np.repeat([0.01, 0.04, 0.015, 0.05, 0.02], 400)
+r = rng.standard_normal(2000) * vols
+out = vol_target_returns(r, 0.94, 0.02, 0.02 ** 2)
+assert len(out) == 2000, "one strategy return per day"
+blocks_raw = r.reshape(5, 400).std(axis=1)
+blocks_vt = out.reshape(5, 400)[:, 50:].std(axis=1)
+assert blocks_raw.max() / blocks_raw.min() > 4, "the raw returns' volatility varies five-fold"
+assert blocks_vt.max() / blocks_vt.min() < 1.6, f"targeting should keep it close to 2 % in every regime (got {np.round(blocks_vt, 4)})"
+capped = vol_target_returns(np.full(10, 1e-6), 0.94, 0.02, 1e-12, max_lev=2.0)
+assert np.allclose(capped, 2e-6), "the weight is capped at max_lev"
+~~~
+:::
+
+# Quiz
+
+? Daily returns are uncorrelated, but volatility clusters. What can you forecast?
+- The direction of tomorrow's move
+* The likely size of tomorrow's move
+- Neither
+> Size is persistent even when sign is not.
+
+? What is "ghosting" in a 30-day rolling volatility?
+* A big day lifts the estimate for exactly 30 days, then it drops on a day when nothing happened
+- The estimate reacts too slowly to new shocks
+- The estimate can become negative
+> Equal weights make old shocks fall out abruptly.
+
+? With λ = 0.94, a variance of 4 and today's squared return 16 (in %²), what is the new EWMA variance?
+- 16
+* 4.72
+- 4
+> 0.94 × 4 + 0.06 × 16 = 4.72.
+
+? Why must the volatility used to size a position on day t exclude day t's return?
+- It is more accurate
+* Using it would be look-ahead: the return is not known when the position is opened
+- It makes the estimate smaller
+> Same rule as signals: only information available at the decision.
+
+? The volatility forecast doubles. What does a volatility target do to the position?
+- Doubles it
+* Halves it
+- Leaves it unchanged
+> w = target / forecast.

@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**94 lessons**, about 18.5 hours in all. Open it in the app with the cap icon above the settings gear.
+**104 lessons**, about 22.3 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -175,6 +175,23 @@ Estimators, likelihood, hypothesis tests and power, the bootstrap, regression an
 | Q2.8 | [[AC Q2.8 Bayesian inference and shrinkage\|Bayesian inference and shrinkage]] | General | 22 |
 | Q2.9 | [[AC Q2.9 Robust statistics and tail estimation\|Robust statistics and tail estimation]] | General | 22 |
 | Q2.10 | [[AC Q2.10 Designing an honest test\|Designing an honest test]] | General | 22 |
+
+### Quant 3 · Time series
+
+Stationarity, testing for dependence, ARMA models, honest forecasting, EWMA and GARCH volatility, structural breaks, cointegration, the Kalman filter and intraday data. Markets are sequences, not independent draws. Most of what can be forecast is volatility, and most false discoveries come from ignoring time order.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| Q3.1 | [[AC Q3.1 Stationarity and random walks\|Stationarity and random walks]] | General | 22 |
+| Q3.2 | [[AC Q3.2 Testing for dependence\|Testing for dependence]] | General | 20 |
+| Q3.3 | [[AC Q3.3 AR, MA and ARMA models\|AR, MA and ARMA models]] | General | 24 |
+| Q3.4 | [[AC Q3.4 Forecasting honestly\|Forecasting honestly]] | General | 22 |
+| Q3.5 | [[AC Q3.5 Volatility clustering and EWMA\|Volatility clustering and EWMA]] | General | 20 |
+| Q3.6 | [[AC Q3.6 GARCH volatility models\|GARCH volatility models]] | General | 24 |
+| Q3.7 | [[AC Q3.7 Structural breaks and regimes\|Structural breaks and regimes]] | General | 22 |
+| Q3.8 | [[AC Q3.8 Cointegration and pairs\|Cointegration and pairs]] | General | 24 |
+| Q3.9 | [[AC Q3.9 State-space models and the Kalman filter\|State-space models and the Kalman filter]] | General | 24 |
+| Q3.10 | [[AC Q3.10 Intraday data, realised volatility and seasonality\|Intraday data, realised volatility and seasonality]] | General | 22 |
 
 ## Electives (optional, by relevance)
 
