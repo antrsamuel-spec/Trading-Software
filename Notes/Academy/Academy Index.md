@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**134 lessons**, about 59.3 hours in all. Open it in the app with the cap icon above the settings gear.
+**144 lessons**, about 67.4 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -243,6 +243,23 @@ The learning problem, ridge and lasso, cross-validation for time series, classif
 | Q6.8 | [[AC Q6.8 Overfitting the search\|Overfitting the search]] | General | 52 |
 | Q6.9 | [[AC Q6.9 Unsupervised learning - clusters and regimes\|Unsupervised learning: clusters and regimes]] | General | 48 |
 | Q6.10 | [[AC Q6.10 Neural networks, honestly\|Neural networks, honestly]] | General | 50 |
+
+### Quant 7 · Research craft and microstructure
+
+Spreads and their estimators, price impact, the statistics of order flow, optimal execution, market making, realistic backtests, research design, data pitfalls, capacity and decay, and taking a strategy live. An edge exists only after costs, at a size the market can absorb, in data that were really available. This part turns everything before it into a working research practice.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| Q7.1 | [[AC Q7.1 The spread, measured three ways\|The spread, measured three ways]] | General | 48 |
+| Q7.2 | [[AC Q7.2 Price impact\|Price impact]] | General | 48 |
+| Q7.3 | [[AC Q7.3 The statistics of order flow\|The statistics of order flow]] | General | 48 |
+| Q7.4 | [[AC Q7.4 Optimal execution\|Optimal execution]] | General | 48 |
+| Q7.5 | [[AC Q7.5 Market making and adverse selection\|Market making and adverse selection]] | General | 50 |
+| Q7.6 | [[AC Q7.6 Backtest realism - fills and costs\|Backtest realism: fills and costs]] | This app | 48 |
+| Q7.7 | [[AC Q7.7 Research design and the research log\|Research design and the research log]] | General | 48 |
+| Q7.8 | [[AC Q7.8 Data pitfalls\|Data pitfalls]] | General | 48 |
+| Q7.9 | [[AC Q7.9 Capacity, crowding and alpha decay\|Capacity, crowding and alpha decay]] | General | 48 |
+| Q7.10 | [[AC Q7.10 From idea to live - monitoring and stopping\|From idea to live: monitoring and stopping]] | This app | 50 |
 
 ## Electives (optional, by relevance)
 

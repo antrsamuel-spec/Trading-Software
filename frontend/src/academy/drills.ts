@@ -600,6 +600,55 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.0011, unit: "", how: `√(2 × ${round(1 - rho, 1)}) = ${v}` };
     },
   },
+  // ---- Quant 7: research craft and microstructure (D-120) ----
+  "roll-spread": {
+    title: "Roll's spread estimator",
+    make: (rnd) => {
+      const s = int(rnd, 2, 20) / 10, c = round(-(s * s) / 4, 4);
+      return { prompt: `Consecutive trade price changes have an autocovariance of ${c}. What spread does Roll's estimator give? (two decimals)`,
+        answer: round(s, 2), tolerance: 0.011, unit: "", how: `2 × √${-c} = ${round(s, 2)}` };
+    },
+  },
+  "sqrt-impact": {
+    title: "Square-root impact",
+    make: (rnd) => {
+      const sig = int(rnd, 2, 6), pct = [0.25, 1, 4, 9, 16][int(rnd, 0, 4)]!, v = round(sig * Math.sqrt(pct / 100), 2);
+      return { prompt: `Daily volatility ${sig} %, an order of ${pct} % of daily volume, Y = 1. What is the expected impact, in %? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "%", how: `${sig} % × √(${pct / 100}) = ${v} %` };
+    },
+  },
+  "kyle-impact": {
+    title: "Kyle's lambda",
+    make: (rnd) => {
+      const lam = int(rnd, 1, 9) / 100, flow = 50 * int(rnd, 1, 20), v = round(lam * flow, 2);
+      return { prompt: `Kyle's lambda is ${lam} per unit of net order flow. Net buying of ${flow} units moves the price by how much? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `${lam} × ${flow} = ${v}` };
+    },
+  },
+  "gm-spread": {
+    title: "Glosten–Milgrom spread",
+    make: (rnd) => {
+      const lo = int(rnd, 95, 99), gap = int(rnd, 1, 6) * 2, pi = int(rnd, 1, 6) / 10, v = round(pi * gap, 2);
+      return { prompt: `An asset is worth ${lo} or ${lo + gap} with equal chance, and ${Math.round(pi * 100)} % of traders know which. What is the Glosten–Milgrom spread? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `π × (V_H − V_L) = ${pi} × ${gap} = ${v}` };
+    },
+  },
+  "reservation-price": {
+    title: "Avellaneda–Stoikov reservation price",
+    make: (rnd) => {
+      const s = 100, q = int(rnd, -5, 5), g = int(rnd, 1, 5) / 10, v2 = int(rnd, 1, 4), v = round(s - q * g * v2, 2);
+      return { prompt: `Mid 100, inventory ${q}, risk aversion ${g}, variance ${v2} per unit time, one unit of time left. What is the reservation price? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `100 − ${q} × ${g} × ${v2} × 1 = ${v}` };
+    },
+  },
+  "min-sharpe": {
+    title: "Years needed for a Sharpe ratio",
+    make: (rnd) => {
+      const sr = [0.4, 0.5, 0.8, 1, 1.5, 2][int(rnd, 0, 5)]!, v = round((2 / sr) ** 2, 2);
+      return { prompt: `A strategy has a true annual Sharpe ratio of ${sr}. How many years of data give an expected t-statistic of 2? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "years", how: `(2 ÷ ${sr})² = ${v}` };
+    },
+  },
 };
 
 /** Standard normal distribution function (Abramowitz and Stegun 26.2.17, error below 1e-7). */

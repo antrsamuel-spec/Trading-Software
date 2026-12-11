@@ -1,0 +1,189 @@
+---
+id: q-impact
+track: q7
+order: 2
+title: Price impact
+minutes: 48
+scope: general
+tools: chart, backtest
+needs: q-spreads, book-engine, q-regression
+summary: Why trading moves prices, Kyle's lambda as the slope of price on order flow, how much of returns order flow explains, and the square-root law for the impact of large orders.
+---
+
+# Why trading moves prices
+
+Lesson [[book-engine]] showed the mechanics: a market buy consumes the asks, and if it is larger than the best level, the price moves. But prices also move **after** the book refills, because the other side treats buying as a hint that someone knows something. Impact has two parts:
+
+- **mechanical**: walking the book;
+- **informational**: liquidity providers raise their quotes when they see persistent buying.
+
+The second part is why impact persists, and why even small orders move prices a little on average.
+
+# Kyle's lambda
+
+In Kyle's (1985) model, an informed trader hides among noise traders, and a market maker sets the price from the **net order flow** \( x \) it sees. In equilibrium the price change is linear in the flow:
+
+$$ \Delta p = \lambda\,x $$
+
+The slope \( \lambda \), **Kyle's lambda**, measures illiquidity: how much the price moves per unit of net buying. It is estimated by regressing short-horizon price changes on signed volume (buy volume minus sell volume, from aggressor flags, lesson [[delta]]). A small \( \lambda \) means a deep market.
+
+:::drill kyle-impact
+:::
+
+:::exercise kyle-lambda Estimating Kyle's lambda
+Write `kyle_lambda(dp, flow)`: regress price changes on net signed volume with an intercept (`np.polyfit` of degree 1 works) and return the slope. Then write `flow_r2(dp, flow)`: the squared correlation, the share of price variance explained by order flow.
+~~~starter
+import numpy as np
+
+def kyle_lambda(dp, flow):
+    raise NotImplementedError("Replace this line with your code")
+
+def flow_r2(dp, flow):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def kyle_lambda(dp, flow):
+    return float(np.polyfit(flow, dp, 1)[0])
+
+def flow_r2(dp, flow):
+    return float(np.corrcoef(flow, dp)[0, 1] ** 2)
+~~~check
+import numpy as np
+rng = np.random.default_rng(911)
+flow = rng.normal(0, 50, 5000)
+dp = 0.4 * flow + rng.normal(0, 20, 5000)
+lam = kyle_lambda(dp, flow)
+assert abs(lam - 0.4) < 0.02, f"recovers lambda 0.4 per unit of net flow, got {lam:.3f}"
+expected = (0.4 * 50) ** 2 / ((0.4 * 50) ** 2 + 20 ** 2)
+assert abs(flow_r2(dp, flow) - expected) < 0.03, f"R² near the signal share {expected:.2f}"
+~~~
+:::
+
+# Order flow explains returns, but only at the same time
+
+Regress 5-minute returns on 5-minute net order flow and the \( R^2 \) is often large: a substantial part of price changes coincides with net aggressive buying or selling. That is why delta and the footprint (lessons [[delta]], [[footprint-reading]]) feel informative.
+
+The trap is timing. That \( R^2 \) is **contemporaneous**: the flow and the return happen in the same interval. Predicting the **next** interval's return from this interval's flow is far harder, and the predictive \( R^2 \) is usually tiny. A backtest that uses a bar's delta to trade at that bar's open has looked ahead; this app's rule of executing at the next bar's open prevents exactly that.
+
+# The square-root law
+
+For large orders executed over hours or days (a "metaorder"), a remarkably stable empirical regularity holds across markets:
+
+$$ \text{impact} \approx Y\,\sigma\sqrt{\frac{Q}{V}} $$
+
+where \( \sigma \) is the daily volatility, \( Q \) the order size, \( V \) the daily volume, and \( Y \) a constant of order 1 (often between 0.5 and 1). Consequences:
+
+- Impact grows with the **square root** of size: four times the order, twice the impact per unit, eight times the total cost.
+- Impact is measured in units of volatility: the same fraction of daily volume costs more in a volatile market.
+- It is a rule of thumb with wide error bars, not a law of nature; small orders are dominated by the spread instead.
+
+:::drill sqrt-impact
+:::
+
+:::exercise sqrt-impact The cost of a large order
+Write `impact_frac(Q, V, sigma, Y=1.0)`: \( Y\sigma\sqrt{Q/V} \) as a fraction of the price. Write `impact_cost(Q, V, sigma, price, Y=1.0)`: the total cost in money, impact times \( Q \) times the price.
+~~~starter
+import math
+
+def impact_frac(Q, V, sigma, Y=1.0):
+    raise NotImplementedError("Replace this line with your code")
+
+def impact_cost(Q, V, sigma, price, Y=1.0):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+
+def impact_frac(Q, V, sigma, Y=1.0):
+    return Y * sigma * math.sqrt(Q / V)
+
+def impact_cost(Q, V, sigma, price, Y=1.0):
+    return impact_frac(Q, V, sigma, Y) * Q * price
+~~~check
+assert abs(impact_frac(100, 10_000, 0.03) - 0.003) < 1e-12, "1 % of daily volume at 3 % volatility: 0.3 %"
+assert abs(impact_frac(400, 10_000, 0.03) / impact_frac(100, 10_000, 0.03) - 2) < 1e-12, "four times the size: twice the impact per unit"
+assert abs(impact_cost(400, 10_000, 0.03, 60_000) / impact_cost(100, 10_000, 0.03, 60_000) - 8) < 1e-9, "and eight times the total cost"
+~~~
+:::
+
+# Putting it together
+
+**Worked example.** You want to buy 50 BTC. Daily volume on your venue is 20,000 BTC and daily volatility 3 %.
+
+- \( Q/V = 0.0025 \); \( \sqrt{0.0025} = 0.05 \); impact \( \approx 3\% \times 0.05 = 0.15\% \).
+- At 60,000 per BTC that is about 90 per coin, 4,500 in total, on top of fees and spread.
+- If your strategy's edge per trade is 0.2 %, three quarters of it goes to impact at this size. At 200 BTC the impact is 0.3 %, more than the edge.
+
+This is the root of strategy **capacity** (lesson [[q-capacity]]).
+
+:::exercise ofi-r2 Contemporaneous against predictive
+Write `contemp_and_next_r2(ret, flow)`: return two \( R^2 \) values (squared correlations): `ret[t]` against `flow[t]`, and `ret[t+1]` against `flow[t]`. The check simulates returns that are driven by same-interval flow plus a very weak next-interval effect.
+~~~starter
+import numpy as np
+
+def contemp_and_next_r2(ret, flow):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def contemp_and_next_r2(ret, flow):
+    ret, flow = np.asarray(ret, dtype=float), np.asarray(flow, dtype=float)
+    now = np.corrcoef(ret, flow)[0, 1] ** 2
+    nxt = np.corrcoef(ret[1:], flow[:-1])[0, 1] ** 2
+    return float(now), float(nxt)
+~~~check
+import numpy as np
+rng = np.random.default_rng(912)
+flow = rng.standard_normal(50_000)
+ret = 0.8 * flow + 0.03 * np.r_[0.0, flow[:-1]] + 0.6 * rng.standard_normal(50_000)
+now, nxt = contemp_and_next_r2(ret, flow)
+assert now > 0.5, f"same-interval flow explains most of the move ({now:.2f})"
+assert nxt < 0.01, f"but predicts almost nothing about the next interval ({nxt:.4f})"
+~~~
+:::
+
+# Work it by hand
+
+1. \( \lambda = 0.02 \) per BTC of net flow. Net buying of 300 BTC in an interval moves the price by how much?
+2. Daily volatility 4 %, order of 1 % of daily volume, \( Y = 1 \). What is the impact?
+3. The order is doubled. What happens to the impact per unit and to the total cost?
+4. 5-minute returns regressed on same-interval delta give \( R^2 = 40\% \). Does delta predict returns?
+
+:::deeper Solutions
+1. \( 0.02 \times 300 = 6 \).
+2. \( 4\% \times 0.1 = 0.4\% \).
+3. Per unit \( \times\sqrt{2} = 1.41 \); total \( \times 2\sqrt{2} = 2.83 \).
+4. Not shown: that is a contemporaneous fit. Only the relation to the **next** interval's return is a prediction, and it is usually far weaker.
+:::
+
+# Quiz
+
+? What does Kyle's lambda measure?
+- Volatility
+* How far the price moves per unit of net order flow
+- The bid–ask spread
+> A small lambda means a deep market.
+
+? Why does impact persist after the book refills?
+* Other participants treat persistent buying as information and move their quotes
+- Because of fees
+- It does not persist
+> The informational part of impact.
+
+? A high R² between same-interval returns and order flow shows:
+- That order flow predicts returns
+* That flow and price moves coincide, which is not a forecast
+- Look-ahead in the data
+> Prediction needs the next interval's return.
+
+? Under the square-root law, quadrupling an order does what to its impact per unit?
+- Quadruples it
+* Doubles it
+- Leaves it unchanged
+> Impact ∝ √(Q/V).
+
+? In the square-root law, impact is proportional to:
+- The price
+* Daily volatility times √(order size / daily volume)
+- The number of trades
+> Impact = Y σ √(Q/V), in units of daily volatility.

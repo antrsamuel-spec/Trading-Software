@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/q6-10-neural-nets.lesson
 
 > **In plain words:** Neurons and layers, gradient descent and stochastic gradients, backpropagation for one hidden layer, early stopping, why deep learning rarely helps on low signal-to-noise market data, and a checklist for any ML trading claim.
 
-Up: [[Academy Index]] · Previous: [[AC Q6.9 Unsupervised learning - clusters and regimes|Unsupervised learning: clusters and regimes]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q6.9 Unsupervised learning - clusters and regimes|Unsupervised learning: clusters and regimes]] · Next: [[AC Q7.1 The spread, measured three ways|The spread, measured three ways]]
 
 | | |
 |---|---|
@@ -234,4 +234,4 @@ Networks do find uses where data are plentiful and structure is richer, such as 
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q6.9 Unsupervised learning - clusters and regimes|Unsupervised learning: clusters and regimes]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q6.9 Unsupervised learning - clusters and regimes|Unsupervised learning: clusters and regimes]] · Next: [[AC Q7.1 The spread, measured three ways|The spread, measured three ways]]

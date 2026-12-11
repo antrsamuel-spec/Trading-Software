@@ -1,0 +1,177 @@
+---
+id: q-data-pitfalls
+track: q7
+order: 8
+title: Data pitfalls
+minutes: 48
+scope: general
+tools: research, backtest
+needs: q-research-design, data-quality, positioning
+summary: Survivorship bias, look-ahead through timestamps and the known-at rule this app uses for positioning data, as-of joins, bad ticks and filtering them without peeking, and time zones.
+---
+
+# Results are only as good as the data
+
+Many published strategies that fail live did not have a bad idea; they had bad data. The classic pitfalls are few and well known, and each one makes a backtest look better than reality. Lesson [[data-quality]] describes how this app checks its own data; this lesson is about the traps in any dataset you use.
+
+# Survivorship bias
+
+A list of coins that trade **today** excludes the ones that died. A strategy that buys "all coins" tested on today's list never owns a coin that went to zero. The bias can be large in crypto, where many coins have faded or been delisted.
+
+The fix is a **point-in-time universe**: at each date, the coins that were tradable on that date, including those that later died. If that is unavailable, at least know which direction the bias points: up.
+
+:::exercise survivorship Survivorship bias by simulation
+Write `survivor_bias(rng, n_coins, days, sigma, floor)`: simulate `n_coins` price paths of `days` daily log returns with mean 0 and standard deviation `sigma` (starting at 1). A coin "dies" if its price ever falls below `floor`. Return `(all_mean, survivor_mean)`: the average total simple return of all coins (dead ones count with their final price, kept at the moment they fell below the floor) and of the survivors only.
+~~~starter
+import numpy as np
+
+def survivor_bias(rng, n_coins, days, sigma, floor):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def survivor_bias(rng, n_coins, days, sigma, floor):
+    paths = np.exp(np.cumsum(rng.normal(0, sigma, (n_coins, days)), axis=1))
+    below = paths < floor
+    dead = below.any(axis=1)
+    first = np.argmax(below, axis=1)
+    final = np.where(dead, paths[np.arange(n_coins), first], paths[:, -1])
+    return float(np.mean(final - 1)), float(np.mean(final[~dead] - 1))
+~~~check
+import numpy as np
+allm, surv = survivor_bias(np.random.default_rng(961), 4000, 365, 0.05, 0.2)
+assert surv > allm + 0.1, f"survivors look much better than the whole universe ({surv:.2f} against {allm:.2f})"
+assert surv > 0.3, "a universe of zero-drift coins looks strongly profitable if the dead are dropped"
+~~~
+:::
+
+# Look-ahead through timestamps
+
+The subtlest look-ahead comes from **when a value was known**, not when it refers to:
+
+- An exchange may publish "the open interest at 12:00" a few minutes later. Using it in the 12:00 bar is look-ahead.
+- Data are often **revised** (corrected volumes, restated metrics); the history you download today is not what was visible then.
+- Daily data stamped at midnight may describe the day that **ends** at that time, or the day that **starts**.
+
+This app records for every positioning value a `known_at` time, the first moment it was public, and joins it to a bar only if it was known **strictly before** that bar closed (lesson [[positioning]]). One of its findings: a Binance metric was stamped earlier than it was actually available, so the app shifts it by five minutes.
+
+The general tool is the **as-of join**: for each decision time, take the latest value whose `known_at` is before it.
+
+:::exercise asof-join An as-of join on known-at times
+Write `asof(decision_times, known_at, values)`: for each decision time, the value with the latest `known_at` **strictly before** it (`known_at` is sorted), or `nan` if none. Use `np.searchsorted` with `side="left"`.
+~~~starter
+import numpy as np
+
+def asof(decision_times, known_at, values):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def asof(decision_times, known_at, values):
+    idx = np.searchsorted(np.asarray(known_at), np.asarray(decision_times), side="left") - 1
+    vals = np.asarray(values, dtype=float)
+    return np.where(idx >= 0, vals[np.clip(idx, 0, None)], np.nan)
+~~~check
+import numpy as np
+known = np.array([10, 20, 30]); vals = np.array([1.0, 2.0, 3.0])
+out = asof(np.array([5, 10, 15, 20, 31]), known, vals)
+assert np.isnan(out[0]) and np.isnan(out[1]), "nothing is known before 10, and a value published at 10 is not yet usable at 10"
+assert np.allclose(out[2:], [1, 1, 3]), "at 15 the 10 value; at 20 still the 10 value (strictly before); at 31 the 30 value"
+~~~
+:::
+
+# Bad ticks
+
+Tick data contain errors: a trade printed at a tenth of the price, a fat-finger spike, a duplicated burst. A single bad tick can create a fake breakout, trigger a stop in a backtest, or add a huge "volatility" spike. Filters compare each price with a **robust** local reference (lesson [[q-robust]]): flag a tick that deviates from the median of recent prices by more than \( k \) times their MAD.
+
+For a backtest, the filter must itself be **causal** if it decides anything at the time (a centred median uses future ticks). For cleaning a historical dataset before research, a centred window is acceptable, as long as the cleaned data are not then treated as what was visible live.
+
+:::exercise bad-ticks A causal bad-tick filter
+Write `flag_bad(p, w, k)`: for each index \( t \ge w \), compare `p[t]` with the median `m` of the previous `w` prices (`p[t-w:t]`); flag it if \( |p_t - m| > k \cdot \text{MAD} \), where MAD is the median absolute deviation of that window from `m` (use a tiny floor such as `1e-12` if MAD is 0). Return a boolean array (the first `w` entries are `False`).
+~~~starter
+import numpy as np
+
+def flag_bad(p, w, k):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def flag_bad(p, w, k):
+    p = np.asarray(p, dtype=float)
+    out = np.zeros(len(p), dtype=bool)
+    for t in range(w, len(p)):
+        win = p[t - w:t]
+        m = np.median(win)
+        mad = max(np.median(np.abs(win - m)), 1e-12)
+        out[t] = abs(p[t] - m) > k * mad
+    return out
+~~~check
+import numpy as np
+rng = np.random.default_rng(962)
+p = 60_000 + np.cumsum(rng.normal(0, 5, 2000))
+p[700] = 6_000.0; p[1500] = 66_000.0
+f = flag_bad(p, 50, 10)
+assert f[700] and f[1500], "both bad prints are flagged"
+assert f.sum() <= 6, f"few normal ticks are flagged ({f.sum()})"
+q = p.copy(); q[1800:] = 0
+assert np.array_equal(flag_bad(q, 50, 10)[:1800], f[:1800]), "the filter does not look at later prices"
+~~~
+:::
+
+# Time zones
+
+Store everything in UTC and convert only for display, as this app does. Mixed time zones shift data by hours, which can create look-ahead (an "8:00" value from a source in UTC+8 is midnight UTC) and break session filters twice a year when daylight saving time changes. CME sessions are defined in US Central time; crypto runs on UTC.
+
+# Putting it together
+
+**Worked example.** A strategy buys coins with rising open interest. It looks excellent on a dataset of today's top 100 coins, with daily open interest stamped at 00:00.
+
+- Survivorship: today's top 100 excludes coins that collapsed: the bias is upwards.
+- Timestamps: if "00:00" is the end-of-day value of the day **before**, using it at 00:00 is fine; if it was published at 00:05, it is five minutes of look-ahead; if it describes the day **starting** at 00:00, it is a full day.
+- Each fix (point-in-time universe, `known_at` join) usually lowers the result. A strategy that survives all of them is worth testing further.
+
+# Work it by hand
+
+1. Why does a backtest on today's coin list overstate returns?
+2. A value is published at 12:03 and refers to 12:00. Can a bar closing at 12:00 use it? A bar closing at 12:05?
+3. Recent prices have median 100 and MAD 0.5. With \( k = 10 \), is a tick at 106 flagged?
+4. A source stamps data in UTC+8 as "08:00". What time is that in UTC?
+
+:::deeper Solutions
+1. It excludes coins that died or were delisted, so the losers are missing.
+2. No: it was not known before 12:00. Yes for 12:05: it was public at 12:03, strictly before the close.
+3. \( |106 - 100| = 6 > 10 \times 0.5 = 5 \): yes.
+4. 00:00 UTC.
+:::
+
+# Quiz
+
+? Survivorship bias makes backtests look:
+* Better than reality
+- Worse than reality
+- Unchanged
+> The losers are missing.
+
+? What does `known_at` record?
+- The time the value refers to
+* The first moment the value was public
+- When the data were downloaded
+> Join on it, strictly before the bar close.
+
+? Why can a centred median filter be a problem in a backtest?
+- It is too slow
+* It uses future ticks, which were not visible at the time
+- It misses spikes
+> Use a trailing window for decisions.
+
+? An as-of join takes, for each decision time:
+* The latest value known strictly before that time
+- The nearest value in either direction
+- The average of all values
+> Never a value published later.
+
+? Why store timestamps in UTC?
+- It is shorter
+* To avoid shifts and look-ahead from mixed time zones and daylight saving changes
+- Exchanges require it
+> Convert only for display.

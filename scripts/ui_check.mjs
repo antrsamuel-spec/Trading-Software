@@ -1683,6 +1683,44 @@ try {
     }
     check("Quant 6 exercise: the probability of backtest overfitting (CSCV) passes in the browser's Python (D-119)", q6d.ok && q6Secs < 10, `${q6d.text.slice(0, 120)} in ${q6Secs.toFixed(1)} s`);
     await snap("57-quant6-overfitting");
+
+    // Quant 7 section (D-120)
+    await js(`document.getElementById("ac-home")?.click()`);
+    await until(`!!document.getElementById("academy-home")`, 10000);
+    const q7Cards = await js(`document.querySelectorAll("#track-q7 .ac-card").length`);
+    const order7 = await js(`[...document.querySelectorAll("[id^=track-q]")].map((t) => t.id).join(",")`);
+    check("Quant 7: its own section after Quant 6, with ten lessons (D-120)", q7Cards === 10 && order7.startsWith("track-q1,track-q2,track-q3,track-q4,track-q5,track-q6,track-q7"), `${q7Cards} cards, order ${order7}`);
+    await js(`window.__academy.open("q-spreads")`);
+    await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("Work it by hand"))?.click()`);
+    await until(`!!document.querySelector("#ac-step details.ac-deeper")`, 10000);
+    const hand7 = await js(`(() => { const d = document.querySelector("#ac-step details.ac-deeper"); return { found: !!d, open: d ? d.open : null, items: document.querySelectorAll("#ac-step ol li").length }; })()`);
+    check("Quant 7: hand problems shown with their solutions closed", hand7.found && hand7.open === false && hand7.items >= 4, JSON.stringify(hand7));
+
+    // Quant 7 (D-120): the order-splitting simulation (200,000 trade signs) runs in the browser's Python.
+    await js(`window.__academy.open("q-order-flow")`);
+    await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("Predictable flow, unpredictable prices"))?.click()`);
+    let q7d = { ok: false, text: "exercise not found" }, q7Secs = 0;
+    if (await until(`!!document.querySelector("#ex-sign-memory .ac-ex-run")`, 10000)) {
+      await js(`document.querySelector("#ex-sign-memory .ac-ex-run").click()`);   // a first try unlocks "Show solution"
+      await sleep(300);
+      await until(`!document.querySelector("#ex-sign-memory .ac-ex-run").disabled`, 60000);
+      await js(`document.querySelector("#ex-sign-memory .ac-ex-solution").click()`);
+      await until(`(document.querySelector("#ex-sign-memory pre.solution")?.textContent || "").includes("sign_acf")`, 10000);
+      const sol = await js(`document.querySelector("#ex-sign-memory pre.solution")?.textContent || ""`);
+      await js(`(() => { const t = document.querySelector("#ex-sign-memory textarea");
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(sol)});
+        t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      const t0 = Date.now();
+      await js(`document.querySelector("#ex-sign-memory .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-sign-memory .ac-ex-run").disabled`, 60000);
+      q7Secs = (Date.now() - t0) / 1000;
+      q7d = await js(`(() => { const r = document.querySelector("#ex-sign-memory .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
+    }
+    check("Quant 7 exercise: long memory of trade signs passes in the browser's Python (D-120)", q7d.ok && q7Secs < 10, `${q7d.text.slice(0, 120)} in ${q7Secs.toFixed(1)} s`);
+    await snap("58-quant7-order-flow");
   }
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");
