@@ -1,0 +1,111 @@
+---
+track: q1
+drills: log-return, compound, bayes, z-move, ev-var, portfolio-vol, std-error, kelly
+---
+? Over a year, monthly log returns sum to 0.18. What was the simple return for the year?
+- 18 %
+* e^0.18 − 1 ≈ 19.7 %
+- 0.18 ÷ 12
+> Log returns add over time; e raised to their sum gives the growth factor.
+
+? Returns have mean 12 % and volatility 60 % a year. Roughly what compound growth rate do they give?
+- 12 %
+* About −6 %
+- 6 %
+> g ≈ μ − σ²/2 = 0.12 − 0.18 = −0.06.
+
+? Two events are independent. What follows?
+* P(A and B) = P(A) × P(B)
+- P(A or B) = P(A) + P(B)
+- P(A | B) = P(B)
+> Independence means conditioning changes nothing, so joint probabilities multiply.
+
+? Why do most ideas that pass a 5 % significance test turn out false, even with a powerful test?
+- Because tests are usually computed wrongly
+* Because real edges are rare: the prior is low, so false positives outnumber true ones
+- Because 5 % is too strict
+> Bayes' rule: with a low prior, the false-positive term dominates the denominator.
+
+? A daily return series has excess kurtosis of 12. What does that tell you?
+- The returns are skewed to the right
+* Extreme days are far more common than a normal distribution allows
+- The volatility is 12 %
+> Positive excess kurtosis means fat tails.
+
+? Which statement about expectation is always true, whether or not X and Y are independent?
+* E[X + Y] = E[X] + E[Y]
+- Var(X + Y) = Var(X) + Var(Y)
+- E[XY] = E[X] E[Y]
+> Linearity of expectation needs no independence; the other two do.
+
+? Two assets with correlation 1 are combined 50/50. How does the portfolio's volatility compare with the average of the two volatilities?
+- Lower
+* Equal
+- Higher
+> With ρ = 1 there is no diversification: volatility is the weighted average.
+
+? The standard error of an average is 1 % with 100 observations. With 2,500 observations it is about
+- 0.04 %
+* 0.2 %
+- 0.5 %
+> √(2500/100) = 5, so the error falls to a fifth.
+
+? A strategy has a true annual Sharpe ratio of 1. How many years of data give a t-statistic of about 3?
+- 3
+* 9
+- 1
+> T ≈ (t/SR)² = 9.
+
+? A position has delta 0 and gamma −2 (short options). The price moves by 3 in either direction. Roughly what happens to its value?
+* It falls by about 9, whichever way the price moved
+- It rises by about 9
+- Nothing, because delta is zero
+> ½ Γ (ΔS)² = ½ × (−2) × 9 = −9.
+
+? Why is the logarithm's concavity linked to volatility drag?
+- Because ln(x) is defined only for x > 1
+* Because for a concave function the average of f(R) is below f of the average, so swings cost growth
+- Because concave functions have no derivative
+> Jensen's inequality: E[ln(1+R)] < ln(1 + E[R]).
+
+? A bet pays 1:1 with a 52 % chance to win. What is the Kelly fraction?
+- 52 %
+* 4 %
+- 2 %
+> f* = p − q/b = 0.52 − 0.48 = 0.04.
+
+? What does w⊤Σw compute for a weight vector w and covariance matrix Σ?
+- The expected return
+* The portfolio's variance
+- The correlation of the assets
+> Its square root is the portfolio's volatility.
+
+? The first principal component of a crypto basket's correlation matrix has positive weights on all coins and explains 65 % of the variance. What is it?
+* A common market factor that drives most of the coins' moves
+- The best coin to buy
+- A sign of a calculation error
+> A dominant all-positive first component is the market factor.
+
+? How do you simulate draws with covariance Σ from independent standard normals Z (one draw per row)?
+- Z @ Σ
+* Z @ L.T, where Σ = L L⊤ (Cholesky)
+- Z + Σ
+> Lz has covariance L I L⊤ = Σ; for rows, multiply by L transposed.
+
+? A Monte Carlo estimate uses 40,000 paths. To halve its error you need
+- 80,000 paths
+* 160,000 paths
+- 20,000 paths
+> The error falls with √N: halving it needs four times as many paths.
+
+? Under geometric Brownian motion, why does the median final price lie below the mean?
+- Because the simulation has a bug
+* Because the distribution of prices is skewed right: a few large paths pull up the mean, while the typical path grows at μ − σ²/2
+- Because prices cannot rise
+> The mean grows at μ, the median at μ − σ²/2.
+
+? Newton's method jumps far away from the root after the first step. What is a sensible response in code?
+* Limit the number of steps, check progress, and start closer to the root or switch to a safer method
+- Increase the number of steps to a million
+- Accept the last value
+> Newton's method is fast near a root but can diverge from a poor start.

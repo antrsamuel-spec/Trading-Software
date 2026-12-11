@@ -4,7 +4,7 @@ tags: [plain-english]
 
 # No more black screen
 
-Up: [[Plain English Index]] · Technical: [[F-076 Black screen when adding indicators|F-076]]
+Up: [[Plain English Index]] · Previous: [[PE-39 Live footprint]] · Technical: [[F-076 Black screen when adding indicators|F-076]]
 
 > **In plain words:** adding an indicator no longer turns the screen black.
 

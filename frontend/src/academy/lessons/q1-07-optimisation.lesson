@@ -1,0 +1,163 @@
+---
+id: q-optimisation
+track: q1
+order: 7
+title: Optimisation and the Kelly criterion
+minutes: 22
+scope: general
+tools: backtest, optimize
+needs: q-calculus, q-moments
+summary: Finding maxima and minima, optimising under a constraint with Lagrange multipliers, the Kelly criterion derived from first principles, and the minimum-variance portfolio.
+---
+
+# Maxima and minima
+
+At the top of a smooth hill the ground is flat. So the maxima and minima of a smooth function are found where the derivative is zero:
+
+$$ f'(x^*) = 0 $$
+
+The second derivative tells which it is: \( f''(x^*) < 0 \) is a maximum (the function curves down), \( f''(x^*) > 0 \) a minimum. Check the edges of the allowed range too: the best value can sit on a boundary where the derivative is not zero.
+
+Example: \( f(x) = 4x - x^2 \). Then \( f'(x) = 4 - 2x = 0 \) at \( x^* = 2 \), and \( f'' = -2 < 0 \): a maximum, \( f(2) = 4 \).
+
+# The Kelly criterion
+
+How much of your capital should you risk on a bet with an edge? Too little wastes the edge; too much ruins you through volatility drag (lesson [[q-returns]]). The **Kelly criterion** answers by maximising the expected **log** growth of capital, which is the same as maximising the long-run compound growth rate.
+
+A bet wins \( b \) times the stake with probability \( p \) and loses the stake with probability \( q = 1 - p \). Risking a fraction \( f \) of capital, capital is multiplied by \( 1 + bf \) or \( 1 - f \). The expected log growth per bet is
+
+$$ g(f) = p\,\ln(1 + bf) + q\,\ln(1 - f) $$
+
+Set the derivative to zero:
+
+$$ g'(f) = \frac{pb}{1 + bf} - \frac{q}{1 - f} = 0 \quad\Longrightarrow\quad f^* = p - \frac{q}{b} = \frac{bp - q}{b} $$
+
+The second derivative \( g''(f) = -\frac{pb^2}{(1+bf)^2} - \frac{q}{(1-f)^2} \) is always negative, so this is a maximum.
+
+Example: a bet paying 1:1 (\( b = 1 \)) with \( p = 0.55 \) gives \( f^* = 0.55 - 0.45 = 10\% \). With no edge (\( bp = q \)), \( f^* = 0 \): do not bet.
+
+:::drill kelly
+:::
+
+# Kelly in practice
+
+For returns with mean \( \mu \) (above cash) and variance \( \sigma^2 \), the continuous version is
+
+$$ f^* = \frac{\mu}{\sigma^2} $$
+
+which follows from maximising \( g(f) \approx f\mu - \tfrac{1}{2}f^2\sigma^2 \). This \( f^* \) is a **leverage**: an asset with \( \mu = 10\% \) and \( \sigma = 50\% \) a year has \( f^* = 0.4 \).
+
+Why practitioners bet **less** than Kelly:
+
+- **The inputs are estimates.** Kelly grows with \( \mu \), which is measured with large error (lesson [[q-averages]]). Overestimating the edge by a factor of 2 means betting twice Kelly, and at twice Kelly the expected growth is **zero**.
+- **The ride is rough.** Full Kelly has roughly a 50 % chance of halving your capital at some point. Half Kelly gives about three quarters of the growth with much smaller drawdowns.
+- **Tails.** The formulas assume known, stable odds; real returns have fat tails and changing edges.
+
+:::warn
+Kelly is a ceiling, not a target. Lesson [[sizing]] gives the practical side: risk per trade and position size from the stop distance. Nothing here says that any strategy has an edge.
+:::
+
+:::exercise kelly Kelly fraction, checked by brute force
+Write `kelly(p, b)` with the formula \( f^* = p - (1-p)/b \), returning 0 when the edge is not positive. Then write `growth(f, p, b)`: the expected log growth \( p\ln(1+bf) + (1-p)\ln(1-f) \). The check maximises `growth` on a fine grid and compares.
+~~~starter
+import math
+
+def kelly(p, b):
+    raise NotImplementedError("Replace this line with your code")
+
+def growth(f, p, b):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+
+def kelly(p, b):
+    return max(0.0, p - (1 - p) / b)
+
+def growth(f, p, b):
+    return p * math.log(1 + b * f) + (1 - p) * math.log(1 - f)
+~~~check
+import numpy as np
+assert abs(kelly(0.55, 1) - 0.10) < 1e-12, "p = 0.55 at even odds gives 10 %"
+assert abs(kelly(0.4, 2) - 0.1) < 1e-12, "p = 0.4 at 2:1 gives 0.4 - 0.6 / 2 = 0.1"
+assert kelly(0.5, 1) == 0.0, "no edge: bet nothing"
+assert kelly(0.3, 1) == 0.0, "a negative edge also gives 0, never a negative bet"
+for p, b in [(0.55, 1), (0.4, 2), (0.6, 0.8)]:
+    grid = np.linspace(0, 0.99, 99_001)
+    best = grid[np.argmax([growth(f, p, b) for f in grid])]
+    assert abs(best - kelly(p, b)) < 2e-4, f"growth({p}, {b}) should peak at the Kelly fraction"
+assert growth(0.2, 0.55, 1) < 1e-3, "at twice Kelly, growth is about zero"
+~~~
+:::
+
+# Optimising under a constraint
+
+Often the inputs must satisfy a condition: portfolio weights add up to 1, risk stays under a limit. **Lagrange multipliers** handle this. To optimise \( f(x, y) \) subject to \( g(x, y) = c \), form the **Lagrangian**
+
+$$ \mathcal{L}(x, y, \lambda) = f(x, y) - \lambda\,\big(g(x, y) - c\big) $$
+
+and set all its partial derivatives to zero. At the optimum, the gradient of \( f \) points the same way as the gradient of the constraint; \( \lambda \) tells how much the optimum improves if the constraint is relaxed a little.
+
+# The minimum-variance portfolio
+
+With two assets and \( w_1 + w_2 = 1 \), minimise the variance from lesson [[q-moments]]:
+
+$$ \sigma_p^2(w) = w^2\sigma_1^2 + (1-w)^2\sigma_2^2 + 2w(1-w)\sigma_{12} $$
+
+where \( \sigma_{12} = \rho\sigma_1\sigma_2 \). Setting the derivative to zero gives
+
+$$ w^* = \frac{\sigma_2^2 - \sigma_{12}}{\sigma_1^2 + \sigma_2^2 - 2\sigma_{12}} $$
+
+With many assets the same calculation, done with matrices, gives \( w^* \propto \Sigma^{-1}\mathbf{1} \) (lesson [[q-matrices]]). It is the starting point of modern portfolio theory (Quant 5).
+
+:::exercise min-variance The minimum-variance weight
+Write `min_var_weight(s1, s2, rho)`: the weight on asset 1 that minimises the variance of a two-asset portfolio (weights add up to 1), using the formula above.
+~~~starter
+def min_var_weight(s1, s2, rho):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def min_var_weight(s1, s2, rho):
+    c = rho * s1 * s2
+    return (s2 ** 2 - c) / (s1 ** 2 + s2 ** 2 - 2 * c)
+~~~check
+import numpy as np
+assert abs(min_var_weight(0.3, 0.3, 0.5) - 0.5) < 1e-12, "equal volatilities: split 50/50"
+assert abs(min_var_weight(0.2, 0.4, 0.0) - 0.8) < 1e-12, "uncorrelated, asset 1 half as volatile: 80 % in asset 1"
+s1, s2, rho = 0.5, 0.8, 0.6
+w = min_var_weight(s1, s2, rho)
+grid = np.linspace(-1, 2, 300_001)
+var = grid**2 * s1**2 + (1 - grid)**2 * s2**2 + 2 * grid * (1 - grid) * rho * s1 * s2
+assert abs(grid[np.argmin(var)] - w) < 1e-4, "the formula should match the minimum found by brute force"
+~~~
+:::
+
+# Quiz
+
+? A bet pays 2:1 (b = 2) and wins with probability 0.4. What is the Kelly fraction?
+* 10 %
+- 40 %
+- 20 %
+> f* = p − q/b = 0.4 − 0.6/2 = 0.1.
+
+? Why does the Kelly criterion maximise expected log growth rather than expected profit?
+- Because logarithms are easier to compute
+* Because log growth adds up over repeated bets, so maximising it maximises long-run compound growth
+- Because profits are always negative
+> Maximising expected profit alone says "bet everything", which ruins you with certainty over many bets.
+
+? You estimate an edge twice as large as the real one and bet full Kelly on your estimate. What happens to long-run growth?
+- It doubles
+* It drops to about zero
+- It is unchanged
+> Betting twice the true Kelly fraction gives zero expected growth.
+
+? Expected excess return 8 % a year, volatility 40 %. What is the continuous Kelly leverage?
+- 20 %
+* 50 %
+- 2
+> f* = μ/σ² = 0.08 / 0.16 = 0.5.
+
+? At a candidate maximum f'(x) = 0. What confirms it is a maximum?
+* A negative second derivative
+- A positive second derivative
+- A positive first derivative
+> f'' < 0 means the function curves downward there.

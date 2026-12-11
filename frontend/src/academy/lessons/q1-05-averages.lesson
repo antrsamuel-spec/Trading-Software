@@ -1,0 +1,152 @@
+---
+id: q-averages
+track: q1
+order: 5
+title: The laws of averages and the standard error
+minutes: 20
+scope: general
+tools: backtest, robustness
+needs: q-moments
+summary: The law of large numbers, the central limit theorem, standard errors and confidence intervals, and how many years of data it takes to tell skill from luck.
+---
+
+# The law of large numbers
+
+Average \( n \) independent draws of the same random variable with mean \( \mu \):
+
+$$ \bar{X}_n = \frac{1}{n}\sum_{i=1}^{n} X_i $$
+
+The **law of large numbers** says that \( \bar{X}_n \) gets closer and closer to \( \mu \) as \( n \) grows. It is the reason a casino with a small edge earns money with near certainty over millions of bets, and the reason a backtest with many trades tells you more than one with a few.
+
+It says nothing about how fast. That is the job of the next result.
+
+# The standard error
+
+Because variances of independent variables add, the variance of the average is
+
+$$ \operatorname{Var}(\bar{X}_n) = \frac{1}{n^2} \cdot n\sigma^2 = \frac{\sigma^2}{n} \qquad \operatorname{SE} = \frac{\sigma}{\sqrt{n}} $$
+
+The **standard error** \( \sigma/\sqrt{n} \) is the typical size of the error of an average. It shrinks only with the **square root** of the sample: four times as much data halves the error, a hundred times as much divides it by ten.
+
+Example. A strategy's trades average +0.2 % with a standard deviation of 2 %. After 100 trades the standard error of the average is \( 2\%/10 = 0.2\% \), as large as the average itself. You cannot yet tell it apart from zero.
+
+:::drill std-error
+:::
+
+# The central limit theorem
+
+The **central limit theorem** (CLT) says more: whatever the distribution of each \( X_i \) (with finite variance), the average is approximately **normal** for large \( n \):
+
+$$ \frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} \;\approx\; N(0, 1) $$
+
+That is why the normal distribution appears everywhere, and why "estimate ± 2 standard errors" is a sensible 95 % **confidence interval**:
+
+$$ \bar{x} \pm 1.96\,\frac{s}{\sqrt{n}} $$
+
+The **t-statistic** of lesson [[statistics]] is the same idea: \( t = \bar{x} / (s/\sqrt{n}) \) counts how many standard errors the average lies from zero.
+
+:::warn
+"Large \( n \)" depends on the distribution. For fat-tailed returns, the average converges slowly: a few extreme days can dominate a whole sample. A backtest whose profit comes mostly from three trades has far less information than its trade count suggests.
+:::
+
+:::exercise clt Watching the central limit theorem
+Write `sample_means(rng, n, trials)`: draw `trials` samples of `n` values each from an exponential distribution with mean 1 (`rng.exponential(1.0, size=(trials, n))`), and return the array of the `trials` sample means. The check confirms that their spread matches \( 1/\sqrt{n} \), even though a single exponential draw is very skewed.
+~~~starter
+import numpy as np
+
+def sample_means(rng, n, trials):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def sample_means(rng, n, trials):
+    return rng.exponential(1.0, size=(trials, n)).mean(axis=1)
+~~~check
+import numpy as np
+m = sample_means(np.random.default_rng(7), 100, 20_000)
+assert m.shape == (20_000,), "return one mean per trial"
+assert abs(m.mean() - 1) < 0.01, "the means centre on the true mean, 1"
+assert abs(m.std() - 0.1) < 0.005, "their spread is close to 1 / sqrt(100) = 0.1: the standard error"
+small = sample_means(np.random.default_rng(7), 4, 20_000)
+assert abs(small.std() - 0.5) < 0.02, "with n = 4 the spread is about 1 / sqrt(4) = 0.5"
+skew = ((m - m.mean()) ** 3).mean() / m.std() ** 3
+assert abs(skew) < 0.4, "averages of 100 skewed draws are already nearly symmetric (the CLT)"
+~~~
+:::
+
+# How noisy is a Sharpe ratio?
+
+The **Sharpe ratio** is mean return divided by volatility, usually annualised. With \( T \) years of independent, roughly normal returns, its standard error is approximately
+
+$$ \operatorname{SE}(\widehat{SR}) \approx \sqrt{\frac{1 + \tfrac{1}{2}SR^2}{T}} $$
+
+where \( SR \) is the annual Sharpe ratio. For realistic values the term in the numerator is close to 1, so the standard error is roughly \( 1/\sqrt{T} \).
+
+To show that a true Sharpe of 0.5 is above zero with \( t \approx 2 \), you need \( 0.5\sqrt{T} \approx 2 \), so \( T \approx 16 \) **years** of data. For a Sharpe of 1, four years. For 2, one year.
+
+$$ T \approx \left(\frac{t}{SR}\right)^2 $$
+
+This is sobering and important: moderate edges cannot be confirmed from a few months of results, live or backtested. High-frequency strategies escape the problem only because they produce many independent bets per day.
+
+:::deeper Where the formula comes from
+For normal returns, the estimated mean has variance \( \sigma^2/T \) and the estimated volatility has variance about \( \sigma^2/(2T) \). The Sharpe ratio combines both errors; the delta method (a first-order Taylor expansion, lesson [[q-calculus]]) gives the formula above. Fat tails and autocorrelation make the true error larger. Lo (2002) gives the corrections.
+:::
+
+:::exercise years-needed How much data do you need?
+Write `years_needed(sr, t=2.0)`: the years of data needed for a strategy with annual Sharpe ratio `sr` to reach the t-statistic `t`, using \( T = (t/SR)^2 \). Then write `sharpe_se(sr, years)` with the formula \( \sqrt{(1 + SR^2/2)/T} \).
+~~~starter
+import math
+
+def years_needed(sr, t=2.0):
+    raise NotImplementedError("Replace this line with your code")
+
+def sharpe_se(sr, years):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+
+def years_needed(sr, t=2.0):
+    return (t / sr) ** 2
+
+def sharpe_se(sr, years):
+    return math.sqrt((1 + sr ** 2 / 2) / years)
+~~~check
+assert abs(years_needed(0.5) - 16) < 1e-12, "a Sharpe of 0.5 needs 16 years for t = 2"
+assert abs(years_needed(1.0) - 4) < 1e-12, "a Sharpe of 1 needs 4 years"
+assert abs(years_needed(1.0, 3.0) - 9) < 1e-12, "a stricter t of 3 needs (3 / 1)^2 = 9 years"
+assert abs(sharpe_se(0.0, 4) - 0.5) < 1e-12, "with SR = 0 and 4 years, the standard error is 1 / sqrt(4)"
+assert abs(sharpe_se(2.0, 1) - 3 ** 0.5) < 1e-12, "SR = 2 over one year: sqrt(1 + 2) = 1.73"
+~~~
+:::
+
+# Quiz
+
+? You quadruple the number of independent trades in a backtest. What happens to the standard error of the average trade?
+- It falls to a quarter
+* It halves
+- It stays the same
+> The standard error is σ/√n: four times n halves it.
+
+? Average trade +0.5 %, standard deviation 5 %, 400 trades. What is the t-statistic of the average?
+* 2
+- 0.1
+- 40
+> SE = 5 % / √400 = 0.25 %; t = 0.5 / 0.25 = 2.
+
+? What does the central limit theorem say?
+- Every return series is normal
+* Averages of many independent draws are approximately normal, whatever the distribution of one draw
+- The average always equals the true mean
+> It is about the distribution of the average, not of single draws.
+
+? Roughly how many years of independent data are needed to show a true annual Sharpe of 0.5 with t ≈ 2?
+- 1
+- 4
+* 16
+> T ≈ (2 / 0.5)² = 16.
+
+? Why can a backtest of 500 trades carry much less information than its count suggests?
+- Because 500 is a small number
+* Because with fat tails a few extreme trades can dominate the result, and clustered trades are not independent
+- Because the standard error grows with n
+> The √n rule assumes independent draws with finite, well-behaved variance.

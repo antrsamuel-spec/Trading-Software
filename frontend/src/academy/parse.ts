@@ -34,7 +34,13 @@
  *                               a "Show me in the app" stop: opens the tab, highlights the element
  *   :::tour chart #screen-bars view=livescreen
  *                               the same, after switching the first chart to that chart type
+ *   :::exercise some-id Title   a Python exercise run in the browser (D-110); sections inside:
+ *     the task in Markdown, then ~~~starter (code the learner starts from), ~~~solution
+ *     (never shown before a try) and ~~~check (assert statements; the message is the hint)
  *   :::                         closes any block
+ *
+ *   Maths (D-110): \( x^2 \) inline, and a paragraph of its own between $$ lines for a
+ *   displayed formula. KaTeX syntax. ($ alone stays a dollar sign: lessons quote prices.)
  *
  *   # Quiz                      the last section: questions for the end of the lesson
  *   ? Question
@@ -78,7 +84,19 @@ export type Block =
   | { kind: "tip"; text: string }
   | { kind: "warn"; text: string }
   | { kind: "drill"; name: string }
+  | Exercise
   | Stop;
+
+export interface Exercise {
+  kind: "exercise";
+  id: string;
+  title: string;
+  /** The task, Markdown */
+  text: string;
+  starter: string;
+  solution: string;
+  check: string;
+}
 
 export interface Step {
   title: string;
@@ -158,6 +176,23 @@ function makeBlock(header: string, inner: string[], file: string, line: number):
       return { kind: "drill", name: args[0] };
     case "deeper":
       return { kind: "deeper", title: args.join(" ") || "Go deeper", text };
+    case "exercise": {
+      const [id, ...title] = args;
+      if (!id || !/^[a-z0-9-]+$/.test(id)) fail(file, line, ":::exercise needs a lower-case id");
+      const parts: Record<string, string[]> = { text: [] };
+      let into = "text";
+      for (const l of inner) {
+        const marker = /^~~~\s*(\w*)\s*$/.exec(l);
+        if (marker) { into = marker[1] || "end"; parts[into] = []; continue; }
+        parts[into]!.push(l);
+      }
+      for (const need of ["starter", "solution", "check"]) {
+        if (!parts[need] || !trimBlock(parts[need]!)) fail(file, line, `:::exercise ${id} needs a ~~~${need} section`);
+      }
+      const code = (lines: string[]) => trimBlock(lines);
+      return { kind: "exercise", id, title: title.join(" ") || "Exercise", text: trimBlock(parts.text!),
+        starter: code(parts.starter!), solution: code(parts.solution!), check: code(parts.check!) };
+    }
     case "tip":
       return { kind: "tip", text };
     case "warn":
@@ -315,7 +350,8 @@ export type MdNode =
   | { t: "ul"; items: string[] }
   | { t: "ol"; items: string[] }
   | { t: "table"; head: string[]; rows: string[][] }
-  | { t: "quote"; text: string };
+  | { t: "quote"; text: string }
+  | { t: "math"; tex: string };
 
 const cells = (line: string) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
 
@@ -329,6 +365,20 @@ export function mdBlocks(text: string): MdNode[] {
     const trimmed = line.trim();
     if (!trimmed) { i++; continue; }
     if (trimmed.startsWith("## ")) { out.push({ t: "h", text: trimmed.slice(3).trim() }); i++; continue; }
+    if (trimmed.startsWith("$$")) {
+      // A displayed formula: from a line starting with $$ to the line ending with $$.
+      const parts: string[] = [];
+      let rest = trimmed.slice(2);
+      while (true) {
+        if (rest.trimEnd().endsWith("$$")) { parts.push(rest.trimEnd().slice(0, -2)); i++; break; }
+        parts.push(rest);
+        i++;
+        if (i >= lines.length) break;
+        rest = lines[i]!.trim();
+      }
+      out.push({ t: "math", tex: parts.join("\n").trim() });
+      continue;
+    }
     if (trimmed.startsWith("|")) {
       const rows: string[][] = [];
       while (i < lines.length && lines[i]!.trim().startsWith("|")) {
@@ -368,18 +418,19 @@ export function mdBlocks(text: string): MdNode[] {
 }
 
 export type InlineToken =
-  | { t: "text" | "b" | "i" | "code"; v: string }
+  | { t: "text" | "b" | "i" | "code" | "math"; v: string }
   | { t: "link"; lesson: string; label: string | null };
 
 /** Inline formatting: **bold**, *italic*, `code`, [[lesson-id|label]]. */
 export function inline(text: string): InlineToken[] {
   const out: InlineToken[] = [];
-  const pattern = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\[\[[^\]]+\]\])/g;
+  const pattern = /(\\\(.+?\\\)|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\[\[[^\]]+\]\])/g;
   let last = 0;
   for (const m of text.matchAll(pattern)) {
     if (m.index! > last) out.push({ t: "text", v: text.slice(last, m.index) });
     const s = m[0];
-    if (s.startsWith("**")) out.push({ t: "b", v: s.slice(2, -2) });
+    if (s.startsWith("\\(")) out.push({ t: "math", v: s.slice(2, -2).trim() });
+    else if (s.startsWith("**")) out.push({ t: "b", v: s.slice(2, -2) });
     else if (s.startsWith("`")) out.push({ t: "code", v: s.slice(1, -1) });
     else if (s.startsWith("[[")) {
       const [lesson, label] = s.slice(2, -2).split("|");

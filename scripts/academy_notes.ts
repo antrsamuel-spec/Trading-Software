@@ -43,6 +43,7 @@ const electives = tracks.filter((t) => t.kind === "elective");
 
 function number(lesson: Lesson): string {
   const track = trackById.get(lesson.track)!;
+  if (track.kind === "quant") return `Q${track.order}.${lesson.order}`;
   return track.kind === "core" ? `${track.order}.${lesson.order}` : `E${electives.indexOf(track) + 1}.${lesson.order}`;
 }
 
@@ -56,6 +57,7 @@ function noteName(lesson: Lesson): string {
 }
 
 function trackFolder(track: Track): string {
+  if (track.kind === "quant") return safe(`Quant ${track.order} - ${track.title}`);
   return safe(track.kind === "core" ? `Phase ${track.order} - ${track.title}` : `Elective - ${track.title}`);
 }
 
@@ -68,6 +70,7 @@ function md(text: string): string {
     const heading = /^## (.*)$/.exec(line.trim());
     const body = heading ? `### ${heading[1]}` : line;
     return inline(body).map((tok) => {
+      if (tok.t === "math") return `$${tok.v}$`;   // Obsidian renders $…$ as maths
       if (tok.t !== "link") return tok.t === "text" ? tok.v : tok.t === "b" ? `**${tok.v}**` : tok.t === "i" ? `*${tok.v}*` : `\`${tok.v}\``;
       const target = byId.get(tok.lesson);
       if (!target) throw new Error(`unknown lesson link [[${tok.lesson}]]`);
@@ -92,6 +95,9 @@ function block(b: Block, lesson: Lesson): string {
     case "warn": return `> [!warning] Careful\n${quote(md(b.text))}`;
     case "drill": return `> [!question] Practice: ${DRILLS[b.name]!.title}\n> In the app this gives a new task with new numbers each time.`;
     case "deeper": return `> [!info] ${b.title}\n${quote(md(b.text))}`;
+    case "exercise":
+      return [`> [!example] Exercise: ${b.title}`, quote(md(b.text)), ">", "> Start from:", "> ```python", quote(b.starter), "> ```",
+        "> In the app, *Run and check* runs your code in the browser and tests it. The solution:", "> ```python", quote(b.solution), "> ```"].join("\n");
     case "chart": {
       const info = DEMO_INFO[b.demo]!;
       const kind = b.type === "footprint" ? "footprint chart" : "candles";
@@ -123,7 +129,7 @@ function lessonNote(lesson: Lesson, index: number): string {
     "---",
     "tags: [academy, lesson]",
     `lesson: ${lesson.id}`,
-    `path: ${track.kind === "core" ? "required" : "optional"}`,
+    `path: ${track.kind === "core" ? "required" : track.kind === "quant" ? "quant track" : "optional"}`,
     `minutes: ${lesson.minutes}`,
     `source: frontend/src/academy/lessons/${sources.get(lesson.id)}`,
     "---",
@@ -136,7 +142,7 @@ function lessonNote(lesson: Lesson, index: number): string {
     "",
     "| | |",
     "|---|---|",
-    `| Path | ${trackLabel(track)} · ${track.kind === "core" ? "required, in order" : `optional · ${relevanceLabel(track.relevance).toLowerCase()}`} |`,
+    `| Path | ${trackLabel(track)} · ${track.kind === "core" ? "required, in order" : track.kind === "quant" ? "quant track, in order" : `optional · ${relevanceLabel(track.relevance).toLowerCase()}`} |`,
     `| Kind | ${lesson.scope === "app" ? "A tool of this app" : "General trading knowledge"} |`,
     `| Time | about ${lesson.minutes} minutes |`,
     `| In the app | Academy (cap icon above the settings gear) → lesson ${number(lesson)}${lesson.tools.length ? ` · about the ${listWords(lesson.tools.map((t) => TAB_LABELS[t] ?? t))} tab${lesson.tools.length > 1 ? "s" : ""}` : ""} |`,
@@ -190,6 +196,7 @@ function indexNote(): string {
     "",
   ];
   for (const track of tracks) {
+    if (track.kind === "quant" && tracks.find((t) => t.kind === "quant") === track) out.push("## Quant track (advanced, in order)", "");
     if (track.kind === "elective" && track === electives[0]) out.push("## Electives (optional, by relevance)", "");
     const list = lessons.filter((l) => l.track === track.id);
     out.push(`### ${trackLabel(track)}${track.kind === "elective" ? ` · ${relevanceLabel(track.relevance)}` : ""}`, "",

@@ -1,0 +1,171 @@
+---
+id: q-simulation
+track: q1
+order: 10
+title: Simulation and numerical methods
+minutes: 24
+scope: general
+tools: robustness
+needs: q-averages, q-calculus
+summary: Pseudo-random numbers and seeds, Monte Carlo estimates and their error, simulating price paths, the bootstrap, and Newton's method for solving equations.
+---
+
+# Random numbers on a computer
+
+Computers produce **pseudo-random** numbers: a deterministic sequence that passes statistical tests for randomness. The sequence is fixed by a **seed**. The same seed gives the same numbers, which makes simulations reproducible, a rule this app follows everywhere (every robustness test takes the request's seed).
+
+In numpy, create one generator and pass it around:
+
+`rng = np.random.default_rng(42)` then `rng.normal(size=1000)`, `rng.integers(0, 10, 5)`, `rng.choice(data, size=n)`.
+
+Avoid the old global functions (`np.random.seed`, `np.random.normal`): a generator object makes it clear which numbers belong to which experiment.
+
+# Monte Carlo
+
+**Monte Carlo** estimates an expectation by averaging over simulated draws:
+
+$$ E[g(X)] \approx \frac{1}{N}\sum_{i=1}^{N} g(X_i) $$
+
+It works for anything you can simulate, however complicated: the probability that a strategy's drawdown exceeds 30 %, the value of a path-dependent option, the distribution of a portfolio's worst month.
+
+Its error is a standard error (lesson [[q-averages]]): \( \operatorname{SD}(g(X))/\sqrt{N} \). Ten thousand paths give about 1 % of the spread; to gain one more correct digit you need **one hundred times** as many paths. Always report the Monte Carlo error with the estimate.
+
+:::exercise mc-pi Monte Carlo and its error
+Write `mc_estimate(rng, n)`: estimate \( \pi \) by drawing `n` points uniformly in the unit square and computing 4 times the share that lands inside the quarter circle \( x^2 + y^2 \le 1 \). Return `(estimate, standard_error)`, where the standard error is 4 times the standard deviation of the 0/1 "inside" indicator divided by \( \sqrt{n} \).
+~~~starter
+import numpy as np
+
+def mc_estimate(rng, n):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def mc_estimate(rng, n):
+    x, y = rng.random(n), rng.random(n)
+    inside = (x * x + y * y <= 1).astype(float)
+    return float(4 * inside.mean()), float(4 * inside.std(ddof=1) / np.sqrt(n))
+~~~check
+import numpy as np
+est, se = mc_estimate(np.random.default_rng(0), 400_000)
+assert abs(est - np.pi) < 4 * se, "the estimate should be within a few standard errors of pi"
+assert 0.002 < se < 0.004, f"with 400,000 points the standard error is about 0.0026, got {se:.4f}"
+_, se_small = mc_estimate(np.random.default_rng(0), 4_000)
+assert abs(se_small / se - 10) < 1, "100 times fewer points should give about 10 times the error"
+~~~
+:::
+
+# Simulating price paths
+
+The standard model for a price in continuous time is **geometric Brownian motion** (Quant 4 derives it). Its exact simulation over steps of length \( \Delta t \) is
+
+$$ S_{t+\Delta t} = S_t \exp\!\left(\left(\mu - \tfrac{1}{2}\sigma^2\right)\Delta t + \sigma\sqrt{\Delta t}\,Z\right) \qquad Z \sim N(0, 1) $$
+
+The \( -\tfrac{1}{2}\sigma^2 \) is volatility drag again: it makes the **expected** price grow at \( \mu \), \( E[S_T] = S_0 e^{\mu T} \), while the **typical** (median) price grows only at \( \mu - \tfrac{1}{2}\sigma^2 \). With high volatility, most paths end below the average path, which is pulled up by a few huge winners.
+
+:::exercise gbm Price paths
+Write `gbm_paths(rng, s0, mu, sigma, years, steps, n)`: an array of shape `(n, steps + 1)` with `n` simulated paths, each starting at `s0` and taking `steps` equal steps over `years`. Build the log returns for all steps at once, use `np.cumsum` along each path, and `np.exp`.
+~~~starter
+import numpy as np
+
+def gbm_paths(rng, s0, mu, sigma, years, steps, n):
+    dt = years / steps
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def gbm_paths(rng, s0, mu, sigma, years, steps, n):
+    dt = years / steps
+    z = rng.standard_normal((n, steps))
+    logs = (mu - 0.5 * sigma ** 2) * dt + sigma * np.sqrt(dt) * z
+    paths = s0 * np.exp(np.cumsum(logs, axis=1))
+    return np.hstack([np.full((n, 1), float(s0)), paths])
+~~~check
+import numpy as np
+P = gbm_paths(np.random.default_rng(2), 100, 0.1, 0.6, 1.0, 52, 100_000)
+assert P.shape == (100_000, 53), "n paths, each with steps + 1 prices including the start"
+assert np.all(P[:, 0] == 100), "every path starts at s0"
+assert np.all(P > 0), "geometric Brownian motion never goes below zero"
+mean_end = P[:, -1].mean()
+assert abs(mean_end / (100 * np.exp(0.1)) - 1) < 0.02, f"the average final price should be close to s0 e^(mu T) = 110.5, got {mean_end:.1f}"
+median_end = np.median(P[:, -1])
+assert abs(median_end / (100 * np.exp(0.1 - 0.18)) - 1) < 0.02, "the median grows at mu - sigma^2 / 2 only"
+~~~
+:::
+
+# The bootstrap
+
+Often you have data but no model. The **bootstrap** simulates new samples by drawing from the data itself **with replacement**. To judge how much a backtest's Sharpe ratio could vary, resample its trades thousands of times and look at the spread of the results.
+
+The bootstrap assumes the observations are independent. For returns with volatility clusters or trends, resample **blocks** of consecutive days instead of single days. The app's robustness lab (lesson [[robustness]]) uses both ideas.
+
+# Newton's method
+
+Many quantities are defined by an equation that cannot be solved by hand: the implied volatility that makes a model price equal a market price, the growth rate of a series of cash flows. **Newton's method** finds a root of \( f(x) = 0 \) by following the tangent:
+
+$$ x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)} $$
+
+Near the root it converges very fast: the number of correct digits roughly **doubles** at each step. Far from the root it can jump away, so practical code limits the steps and checks progress. Quant 4 uses it to compute implied volatilities.
+
+:::exercise newton Newton's method
+Write `newton(f, df, x0, tol=1e-12, max_steps=50)`: repeat the Newton step from `x0` until the step is smaller than `tol`, and return the root. Raise `ValueError` if it has not converged after `max_steps`, or if the tangent is flat (`df(x) == 0`).
+~~~starter
+def newton(f, df, x0, tol=1e-12, max_steps=50):
+    x = x0
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def newton(f, df, x0, tol=1e-12, max_steps=50):
+    x = x0
+    for _ in range(max_steps):
+        slope = df(x)
+        if slope == 0:
+            raise ValueError("flat tangent: Newton's method cannot continue")
+        step = f(x) / slope
+        x -= step
+        if abs(step) < tol:
+            return x
+    raise ValueError("Newton's method did not converge")
+~~~check
+import math
+assert abs(newton(lambda x: x * x - 2, lambda x: 2 * x, 1.0) - math.sqrt(2)) < 1e-12, "the root of x^2 - 2 is sqrt(2)"
+assert abs(newton(lambda x: math.exp(x) - 3, math.exp, 0.0) - math.log(3)) < 1e-12, "the root of e^x - 3 is ln 3"
+assert abs(newton(lambda r: 1.1 ** 2 - math.exp(2 * r), lambda r: -2 * math.exp(2 * r), 0.0) - math.log(1.1)) < 1e-12, "the continuous rate equal to 10 % a year is ln 1.1"
+try:
+    newton(lambda x: x * x + 1, lambda x: 2 * x, 0.5)
+    raised = False
+except ValueError:
+    raised = True
+assert raised, "x^2 + 1 has no real root: raise ValueError instead of looping forever"
+~~~
+:::
+
+# Quiz
+
+? A Monte Carlo estimate with 10,000 paths has a standard error of 0.02. About how many paths are needed for 0.002?
+- 100,000
+* 1,000,000
+- 20,000
+> The error falls with √N: ten times smaller needs a hundred times as many paths.
+
+? Why fix the seed of a random number generator in research code?
+* So that the same run gives the same numbers and results can be reproduced
+- So that the numbers are more random
+- So that the simulation runs faster
+> A seed makes a pseudo-random sequence repeatable.
+
+? Under geometric Brownian motion with high volatility, how does the median final price compare with the mean?
+- They are equal
+* The median is lower: it grows at μ − σ²/2 while the mean grows at μ
+- The median is higher
+> A few very large paths pull the mean up; the typical path suffers volatility drag.
+
+? What does the bootstrap draw from?
+- A normal distribution fitted to the data
+* The observed data itself, with replacement
+- New market data downloaded each time
+> It resamples the data, so it needs no distribution assumption, only independence (or blocks).
+
+? Close to the root, how fast does Newton's method converge?
+- One more correct digit per step
+* The number of correct digits roughly doubles per step
+- It never converges exactly
+> Newton's method converges quadratically near a simple root.

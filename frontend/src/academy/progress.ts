@@ -10,17 +10,18 @@ export interface Progress {
   step: Record<string, number>;                 // lesson id -> last step viewed
   exam: Record<string, { best: number; total: number; passed: boolean }>; // track id -> final test
   last: string | null;                          // last lesson opened
+  code: Record<string, string>;                 // exercise id -> ISO time first solved (D-110)
 }
 
 const KEY = "academy.v1";
-const EMPTY: Progress = { done: {}, quiz: {}, step: {}, exam: {}, last: null };
+const EMPTY: Progress = { done: {}, quiz: {}, step: {}, exam: {}, last: null, code: {} };
 
 function load(): Progress {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return EMPTY;
     const p = JSON.parse(raw) as Partial<Progress>;
-    return { done: p.done ?? {}, quiz: p.quiz ?? {}, step: p.step ?? {}, exam: p.exam ?? {}, last: p.last ?? null };
+    return { done: p.done ?? {}, quiz: p.quiz ?? {}, step: p.step ?? {}, exam: p.exam ?? {}, last: p.last ?? null, code: p.code ?? {} };
   } catch {
     return EMPTY;
   }
@@ -79,4 +80,9 @@ export function useProgress(): Progress {
     return () => { listeners.delete(setValue); };
   }, []);
   return value;
+}
+
+/** An exercise passed its checks (D-110). */
+export function recordExercise(id: string): void {
+  updateProgress((p) => (p.code[id] ? p : { ...p, code: { ...p.code, [id]: new Date().toISOString() } }));
 }
