@@ -1507,7 +1507,7 @@ try {
     await until(`!!document.getElementById("academy-home")`, 10000);
     const q4Cards = await js(`document.querySelectorAll("#track-q4 .ac-card").length`);
     const order4 = await js(`[...document.querySelectorAll("[id^=track-q]")].map((t) => t.id).join(",")`);
-    check("Quant 4: its own section after Quant 3, with ten lessons (D-113)", q4Cards === 10 && order4 === "track-q1,track-q2,track-q3,track-q4", `${q4Cards} cards, order ${order4}`);
+    check("Quant 4: its own section after Quant 3, with ten lessons (D-113)", q4Cards === 10 && order4.startsWith("track-q1,track-q2,track-q3,track-q4"), `${q4Cards} cards, order ${order4}`);
     await js(`window.__academy.open("q-delta-hedging")`);
     await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
     await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("The hedging error"))?.click()`);
@@ -1530,6 +1530,38 @@ try {
     }
     check("Quant 4 exercise: the delta-hedging simulation passes in the browser's Python well inside 15 s", h.ok && hSecs < 10, `${h.text.slice(0, 120)} in ${hSecs.toFixed(1)} s`);
     await snap("54-quant4-hedging");
+    // Quant 5 (D-114): deeper lessons with hand problems whose solutions start closed, and a drawdown simulation.
+    await js(`document.getElementById("ac-home")?.click()`);
+    await until(`!!document.getElementById("academy-home")`, 10000);
+    const q5Cards = await js(`document.querySelectorAll("#track-q5 .ac-card").length`);
+    const order5 = await js(`[...document.querySelectorAll("[id^=track-q]")].map((t) => t.id).join(",")`);
+    check("Quant 5: its own section after Quant 4, with ten lessons (D-114)", q5Cards === 10 && order5 === "track-q1,track-q2,track-q3,track-q4,track-q5", `${q5Cards} cards, order ${order5}`);
+    await js(`window.__academy.open("q-drawdowns")`);
+    await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("Work it by hand"))?.click()`);
+    await until(`!!document.querySelector("#ac-step details.ac-deeper")`, 10000);
+    const hand = await js(`(() => { const d = document.querySelector("#ac-step details.ac-deeper"); return { found: !!d, open: d ? d.open : null, items: document.querySelectorAll("#ac-step ol li").length }; })()`);
+    check("Quant 5: the hand problems are shown with their worked solutions closed", hand.found && hand.open === false && hand.items >= 4, JSON.stringify(hand));
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("Your backtest"))?.click()`);
+    let q = { ok: false, text: "exercise not found" }, qSecs = 0;
+    if (await until(`!!document.querySelector("#ex-dd-sim .ac-ex-run")`, 10000)) {
+      await js(`document.querySelector("#ex-dd-sim .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-dd-sim .ac-ex-run").disabled`, 60000);
+      await js(`document.querySelector("#ex-dd-sim .ac-ex-solution").click()`);
+      const sol = await js(`document.querySelector("#ex-dd-sim pre.solution")?.textContent || ""`);
+      await js(`(() => { const t = document.querySelector("#ex-dd-sim textarea");
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(sol)});
+        t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      const t0 = Date.now();
+      await js(`document.querySelector("#ex-dd-sim .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-dd-sim .ac-ex-run").disabled`, 60000);
+      qSecs = (Date.now() - t0) / 1000;
+      q = await js(`(() => { const r = document.querySelector("#ex-dd-sim .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
+    }
+    check("Quant 5 exercise: the drawdown simulation passes in the browser's Python well inside 15 s", q.ok && qSecs < 10, `${q.text.slice(0, 120)} in ${qSecs.toFixed(1)} s`);
+    await snap("55-quant5-drawdowns");
   }
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");

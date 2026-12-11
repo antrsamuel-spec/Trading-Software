@@ -1,0 +1,178 @@
+---
+id: q-drawdowns
+track: q5
+order: 6
+title: The mathematics of drawdowns
+minutes: 50
+scope: general
+tools: backtest, robustness, portfolio
+needs: q-var-es, q-simulation
+summary: Computing the drawdown path, why the deepest drawdown of a backtest understates what is likely to come, the expected maximum drawdown of a random walk with drift, time under water, and setting drawdown limits that do not stop a good strategy by accident.
+---
+
+# The risk traders actually feel
+
+Volatility and VaR describe single periods. What ends trading careers is a sequence of losses: the **drawdown**, the fall from the highest equity so far.
+
+$$ \text{DD}_t = 1 - \frac{E_t}{\max_{s \le t} E_s} \qquad \text{MaxDD} = \max_t \text{DD}_t $$
+
+The core lesson [[drawdown]] showed the practical side and the recovery problem: after a loss of \( d \), you need a gain of \( d/(1-d) \) to get back (50 % after a 33 % loss, 100 % after a 50 % loss). This lesson asks how large drawdowns should be **expected** to be.
+
+:::exercise dd-path The drawdown path
+Write `drawdowns(equity)`: an array of drawdowns \( 1 - E_t/\max_{s\le t}E_s \) (use `np.maximum.accumulate`). Then write `max_drawdown(equity)` and `time_under_water(equity)`: the longest stretch of consecutive periods with a drawdown above zero.
+~~~starter
+import numpy as np
+
+def drawdowns(equity):
+    raise NotImplementedError("Replace this line with your code")
+
+def max_drawdown(equity):
+    raise NotImplementedError("Replace this line with your code")
+
+def time_under_water(equity):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def drawdowns(equity):
+    e = np.asarray(equity, float)
+    return 1 - e / np.maximum.accumulate(e)
+
+def max_drawdown(equity):
+    return float(drawdowns(equity).max())
+
+def time_under_water(equity):
+    longest = run = 0
+    for d in drawdowns(equity):
+        run = run + 1 if d > 0 else 0
+        longest = max(longest, run)
+    return longest
+~~~check
+import numpy as np
+e = [100, 120, 90, 100, 130, 117, 117, 140]
+d = drawdowns(e)
+assert np.allclose(d, [0, 0, 0.25, 1 / 6, 0, 0.1, 0.1, 0]), "drawdowns are measured from the running peak"
+assert abs(max_drawdown(e) - 0.25) < 1e-12, "the deepest fall is 120 to 90, 25 %"
+assert time_under_water(e) == 2, "the longest stretch below a peak lasts two periods"
+assert max_drawdown([100, 110, 120]) == 0, "a rising curve has no drawdown"
+~~~
+:::
+
+# Your backtest's worst drawdown is not the worst to expect
+
+The maximum drawdown of one backtest is a single draw from a distribution, and a biased one: researchers keep strategies whose backtest happened to avoid a deep drawdown (selection, lesson [[q-multiple-testing]]). Simulating the same edge many times shows how wide that distribution is.
+
+For a random walk with drift (log equity with mean \( \mu \) and volatility \( \sigma \) per period), Magdon-Ismail and others derived the expected maximum drawdown. Two useful facts follow:
+
+- A weaker edge means deeper drawdowns. Over very long horizons the drawdown scale is \( \sigma^2/\mu \), so halving the Sharpe ratio at the same volatility eventually doubles the typical deep drawdown. Over a few years the effect is smaller (about a quarter deeper over ten years in the exercise below), because volatility alone already produces deep drawdowns.
+- Over a long enough time, the expected maximum drawdown grows like \( \frac{\sigma^2}{2\mu}\ln(T) \) for a positive edge: longer track records **always** contain deeper drawdowns. A strategy that has never had a 30 % drawdown in 2 years can easily have one in 10.
+
+:::exercise dd-sim The distribution of maximum drawdowns
+Write `simulate_maxdd(rng, mu, sigma, periods, paths)`: simulate `paths` log-equity random walks with normal steps of mean `mu` and standard deviation `sigma`, and return the array of maximum drawdowns (as fractions of the peak, using `np.exp` of the log equity). Work on all paths at once.
+~~~starter
+import numpy as np
+
+def simulate_maxdd(rng, mu, sigma, periods, paths):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def simulate_maxdd(rng, mu, sigma, periods, paths):
+    steps = rng.normal(mu, sigma, (paths, periods))
+    log_eq = np.concatenate([np.zeros((paths, 1)), np.cumsum(steps, axis=1)], axis=1)
+    peak = np.maximum.accumulate(log_eq, axis=1)
+    return (1 - np.exp(log_eq - peak)).max(axis=1)
+~~~check
+import numpy as np
+rng = np.random.default_rng(341)
+sr_daily = 1.0 / np.sqrt(365)
+sigma = 0.01
+dd2 = simulate_maxdd(rng, sr_daily * sigma, sigma, 730, 1500)
+dd10 = simulate_maxdd(rng, sr_daily * sigma, sigma, 3650, 1500)
+assert dd2.shape == (1500,), "one maximum drawdown per path"
+assert np.median(dd10) > np.median(dd2), "longer histories contain deeper drawdowns"
+spread = np.quantile(dd2, 0.95) / np.quantile(dd2, 0.5)
+assert spread > 1.5, f"the same edge produces very different worst drawdowns (95th / median = {spread:.2f})"
+weak = simulate_maxdd(rng, 0.5 * sr_daily * sigma, sigma, 3650, 1500)
+assert np.median(weak) > 1.15 * np.median(dd10), "a weaker edge with the same volatility has deeper drawdowns"
+~~~
+:::
+
+# Drawdown limits
+
+Many traders stop a strategy (or are stopped by an investor or a prop firm) after a fixed drawdown, say 20 %. If the limit is set without looking at the strategy's own distribution, it will often stop a **good** strategy during an ordinary bad patch. The right questions are:
+
+1. Given the edge and volatility you believe in (shrunk, lesson [[q-bayesian]]), what is the probability of hitting the limit within the horizon? If it is 40 %, the limit and the sizing do not fit together.
+2. What sizing keeps that probability acceptable? Drawdowns scale roughly with leverage: halving the position roughly halves the drawdowns while keeping the Sharpe ratio.
+3. Which drawdown would be **evidence** that the edge is gone, rather than bad luck? That is the CUSUM question of lesson [[q-regimes]].
+
+:::exercise dd-limit Probability of hitting a drawdown limit
+Write `prob_hit_limit(rng, mu, sigma, periods, limit, paths=4000)`: the share of simulated paths (as in the previous exercise) whose maximum drawdown reaches `limit` or more. The check compares two position sizes for the same edge.
+~~~starter
+import numpy as np
+
+def prob_hit_limit(rng, mu, sigma, periods, limit, paths=4000):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def prob_hit_limit(rng, mu, sigma, periods, limit, paths=4000):
+    steps = rng.normal(mu, sigma, (paths, periods))
+    log_eq = np.concatenate([np.zeros((paths, 1)), np.cumsum(steps, axis=1)], axis=1)
+    dd = 1 - np.exp(log_eq - np.maximum.accumulate(log_eq, axis=1))
+    return float((dd.max(axis=1) >= limit).mean())
+~~~check
+import numpy as np
+sr = 1.0 / np.sqrt(365)
+full = prob_hit_limit(np.random.default_rng(342), sr * 0.01, 0.01, 730, 0.20)
+half = prob_hit_limit(np.random.default_rng(342), sr * 0.005, 0.005, 730, 0.20)
+assert full > 0.25, f"a Sharpe-1 strategy at 1 % daily volatility (19 % a year) hits a 20 % limit within 2 years about a third of the time ({full:.0%})"
+assert half < 0.1, f"at half the size, the same edge rarely does ({half:.0%})"
+~~~
+:::
+
+# Work it by hand
+
+1. Equity goes 100 → 150 → 105 → 160 → 120. What is the maximum drawdown? What gain is needed after it to recover?
+2. A strategy's backtest maximum drawdown is 15 % over 3 years. Why should you plan for more?
+3. You halve the leverage of a strategy. Roughly what happens to its typical drawdowns and its Sharpe ratio?
+4. A prop firm stops you at a 10 % drawdown. Your strategy has 1 % daily volatility and a Sharpe ratio of 1.5. Is the limit compatible with that sizing? (Use the scaling: typical deep drawdowns are several times \( \sigma^2/\mu \) per period.)
+
+:::deeper Solutions
+1. Peaks 150 and 160. Falls: 150 → 105 is 30 %; 160 → 120 is 25 %. MaxDD = 30 %, recovery needs \( 0.3/0.7 = 42.9\% \).
+2. The observed maximum is one draw, likely a lucky one if the strategy was selected, and longer periods contain deeper drawdowns.
+3. Drawdowns roughly halve; the Sharpe ratio is unchanged (both return and volatility halve).
+4. Daily \( \mu = 1.5/\sqrt{365} \times 1\% \approx 0.0785\% \); \( \sigma^2/\mu = 0.0001/0.000785 \approx 12.7\% \). Typical deep drawdowns of the order of 13 % or more mean a 10 % limit will often be hit by bad luck: reduce the size.
+:::
+
+# Quiz
+
+? Equity goes 100, 80, 120, 90. What is the maximum drawdown?
+- 20 %
+* 25 %
+- 33 %
+> 120 to 90 is 25 %; 100 to 80 is 20 %.
+
+? Why does a backtest's maximum drawdown understate future drawdowns?
+* It is one draw from a wide distribution, often selected for looking good, and longer periods hold deeper drawdowns
+- Because backtests ignore costs
+- It does not; it is an upper bound
+> The worst drawdown so far is not the worst to come.
+
+? Halving the position size does what to the Sharpe ratio?
+- Halves it
+* Leaves it unchanged
+- Doubles it
+> Return and volatility both halve.
+
+? Halving a strategy's Sharpe ratio at the same volatility does what to typical drawdowns?
+* Deepens them; over very long horizons it roughly doubles them
+- Halves them
+- Nothing
+> The long-run drawdown scale is σ²/μ.
+
+? What should a drawdown limit be based on?
+- A round number such as 20 %
+* The strategy's own simulated drawdown distribution and the chosen size
+- The best month
+> Otherwise it stops good strategies during normal bad luck.

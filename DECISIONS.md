@@ -117,3 +117,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-111 Quant 2 statistics and inference\|D-111]] | Quant 2: statistics and inference, 10 lessons, numpy and standard-library exercises | Owner request | Active |
 | [[D-112 Quant 3 time series\|D-112]] | Quant 3: time series, 10 lessons, look-ahead checked inside exercises | Owner request | Active |
 | [[D-113 Quant 4 stochastic calculus and derivatives\|D-113]] | Quant 4: stochastic calculus and derivatives, 10 lessons, prices checked against textbook values | Owner request | Active |
+| [[D-114 Quant 5 portfolios and risk\|D-114]] | Quant 5: portfolios and risk, deeper format with hand problems (F-077) | Owner request | Active |

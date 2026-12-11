@@ -1,0 +1,168 @@
+---
+id: q-risk-parity
+track: q5
+order: 3
+title: Risk contributions and risk parity
+minutes: 50
+scope: general
+tools: portfolio
+needs: q-mean-variance
+summary: Splitting portfolio risk into the contribution of each holding with Euler's theorem, why capital weights hide where the risk is, inverse-volatility and equal-risk-contribution portfolios, and leverage in risk parity.
+---
+
+# Capital is not risk
+
+A portfolio that is 60 % in a volatile coin and 40 % in a stable carry strategy looks balanced by capital. By risk it is not: the coin may produce 95 % of the swings. To see where the risk comes from, split the portfolio volatility into one piece per holding.
+
+# Euler's decomposition
+
+Portfolio volatility \( \sigma_p(w) = \sqrt{w^\top\Sigma w} \) has a useful property: doubling every weight doubles the volatility (it is **homogeneous of degree one**). Euler's theorem then says it equals the sum of each weight times its partial derivative:
+
+$$ \sigma_p = \sum_{i=1}^{n} w_i\,\frac{\partial \sigma_p}{\partial w_i} \qquad \frac{\partial \sigma_p}{\partial w} = \frac{\Sigma w}{\sigma_p} $$
+
+The **risk contribution** of holding \( i \) is
+
+$$ \text{RC}_i = w_i\,\frac{(\Sigma w)_i}{\sigma_p} \qquad \sum_i \text{RC}_i = \sigma_p $$
+
+and \( \text{RC}_i/\sigma_p \) is its percentage share. The **marginal** contribution \( (\Sigma w)_i/\sigma_p \) says how much portfolio volatility rises per small increase in weight \( i \). A holding with a **negative** marginal contribution reduces risk when you add more of it: a hedge.
+
+**Worked example.** Two assets, 60 % and 40 %, volatilities 80 % and 10 %, correlation 0.1.
+
+- \( \Sigma w = (0.64 \times 0.6 + 0.008 \times 0.4,\; 0.008 \times 0.6 + 0.01 \times 0.4) = (0.3872,\; 0.0088) \)
+- \( \sigma_p^2 = 0.6 \times 0.3872 + 0.4 \times 0.0088 = 0.23584 \), \( \sigma_p = 48.6\% \)
+- Shares: \( 0.6 \times 0.3872/0.23584 = 98.5\% \) and \( 1.5\% \).
+
+60 % of the capital, 98.5 % of the risk.
+
+:::exercise risk-contrib Risk contributions
+Write `risk_contributions(w, cov)`: return the array of percentage risk contributions \( w_i(\Sigma w)_i / (w^\top\Sigma w) \), which sum to 1.
+~~~starter
+import numpy as np
+
+def risk_contributions(w, cov):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def risk_contributions(w, cov):
+    w, cov = np.asarray(w, float), np.asarray(cov, float)
+    m = cov @ w
+    return w * m / (w @ m)
+~~~check
+import numpy as np
+cov = np.array([[0.64, 0.008], [0.008, 0.01]])
+rc = risk_contributions([0.6, 0.4], cov)
+assert abs(rc.sum() - 1) < 1e-12, "the shares add up to 100 %"
+assert abs(rc[0] - 0.6 * 0.3872 / 0.23584) < 1e-9, "the worked example: 98.5 % from the volatile asset"
+hedge = np.array([[0.04, -0.03], [-0.03, 0.04]])
+assert risk_contributions([0.8, 0.2], hedge)[1] < 0, "a hedge has a negative risk contribution"
+~~~
+:::
+
+# Inverse volatility
+
+The simplest risk-aware weighting gives each holding a weight proportional to \( 1/\sigma_i \):
+
+$$ w_i = \frac{1/\sigma_i}{\sum_j 1/\sigma_j} $$
+
+If all correlations are equal, this gives every holding exactly the same risk contribution. It needs only volatilities, which are much easier to estimate than returns (lesson [[q-estimation-error]]). This is the `inverse_vol` option of the Portfolio tab, computed there from each leg's daily profit and loss.
+
+:::drill inverse-vol
+:::
+
+# Equal risk contribution
+
+When correlations differ, inverse volatility no longer balances risk. The **equal-risk-contribution** (ERC) portfolio, often called **risk parity**, solves
+
+$$ w_i\,(\Sigma w)_i = w_j\,(\Sigma w)_j \quad \text{for all } i, j $$
+
+There is no closed form for more than two assets, but a simple iteration works well for long-only portfolios. Compute each contribution \( c_i = w_i(\Sigma w)_i \) and their average \( \bar{c} \), update \( w_i \leftarrow w_i\sqrt{\bar{c}/c_i} \), renormalise, and repeat. Holdings that contribute too much risk are cut, those that contribute too little are raised, until all contributions match.
+
+ERC sits between minimum variance and equal weights: it uses risks and correlations, never expected returns, and every holding is guaranteed a positive weight.
+
+:::exercise erc Equal risk contribution
+Write `erc_weights(cov, iters=500)`: start from inverse-volatility weights, and repeat: compute \( c = w \odot (\Sigma w) \), multiply each \( w_i \) by \( \sqrt{\bar{c}/c_i} \) (the square root damps the steps), and renormalise to sum to 1. Return the weights.
+~~~starter
+import numpy as np
+
+def erc_weights(cov, iters=500):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def erc_weights(cov, iters=500):
+    cov = np.asarray(cov, float)
+    w = 1 / np.sqrt(np.diag(cov))
+    w = w / w.sum()
+    for _ in range(iters):
+        c = w * (cov @ w)
+        w = w * np.sqrt(c.mean() / c)
+        w = w / w.sum()
+    return w
+~~~check
+import numpy as np
+vol = np.array([0.8, 0.6, 0.2, 0.1])
+corr = np.array([[1, 0.8, 0.1, 0.0], [0.8, 1, 0.1, 0.0], [0.1, 0.1, 1, 0.3], [0.0, 0.0, 0.3, 1]])
+cov = corr * np.outer(vol, vol)
+w = erc_weights(cov)
+c = w * (cov @ w)
+assert abs(w.sum() - 1) < 1e-12 and np.all(w > 0), "weights are positive and sum to 1"
+assert c.max() / c.min() < 1.001, "every holding contributes the same risk"
+iv = (1 / vol) / (1 / vol).sum()
+civ = iv * (cov @ iv)
+assert civ.max() / civ.min() > 1.2, "inverse volatility alone does not balance risk when correlations differ"
+assert w[0] + w[1] < iv[0] + iv[1], "the two highly correlated volatile assets get less weight than under inverse volatility"
+~~~
+:::
+
+# Leverage and risk parity
+
+A risk-parity portfolio of stocks, bonds and commodities has low volatility because bonds get a large weight. To reach a useful return, risk-parity funds **lever** the whole portfolio, for example to 10 % volatility. The argument: if leverage is available, the highest-Sharpe portfolio levered to the desired risk beats an unlevered portfolio concentrated in risky assets (separation again, lesson [[q-mean-variance]]).
+
+The costs are the ones of lesson [[leverage]]: borrowing costs, margin calls, and losses in episodes where correlations between the holdings jump (2022, when stocks and bonds fell together). For a portfolio of trading strategies, the same logic suggests sizing each strategy by risk, not by capital, and levering the whole only as far as drawdown limits allow (lesson [[q-drawdowns]]).
+
+# Work it by hand
+
+1. Two uncorrelated strategies with 30 % and 10 % volatility. What are the inverse-volatility weights, and what share of risk does each contribute?
+2. With the weights of question 1, what is the portfolio volatility?
+3. Portfolio volatility is 20 %. Holding A has weight 0.5 and marginal contribution \( (\Sigma w)_A/\sigma_p = 0.3 \). What is A's percentage risk contribution?
+4. A strategy has a negative correlation with the rest of the portfolio. What can its risk contribution be?
+
+:::deeper Solutions
+1. \( 1/0.3 = 3.33 \), \( 1/0.1 = 10 \). Weights 25 % and 75 %. Risk contributions with zero correlation: \( w_i^2\sigma_i^2 \): \( 0.0625 \times 0.09 = 0.005625 \) and \( 0.5625 \times 0.01 = 0.005625 \). Equal: 50 % each.
+2. \( \sqrt{0.005625 + 0.005625} = \sqrt{0.01125} = 10.6\% \).
+3. \( \text{RC}_A = 0.5 \times 0.3 = 0.15 \); share \( 0.15/0.20 = 75\% \).
+4. Negative: increasing it reduces the portfolio's volatility. Its percentage contribution is below zero and the others' shares add up to more than 100 %.
+:::
+
+# Quiz
+
+? A holding has 60 % of the capital. Does it have 60 % of the risk?
+- Always
+* Not necessarily; volatile holdings can dominate the risk
+- Never
+> Risk contributions depend on volatility and correlation.
+
+? What do the risk contributions add up to?
+* The portfolio volatility
+- The number of holdings
+- 1 for each holding
+> Euler's theorem for a function homogeneous of degree one.
+
+? A holding has a negative marginal risk contribution. What happens if you add a little more?
+- Portfolio risk rises
+* Portfolio risk falls
+- Nothing changes
+> It acts as a hedge.
+
+? When does inverse-volatility weighting give exactly equal risk contributions?
+- Always
+* When all pairwise correlations are equal
+- Only with two assets
+> Different correlations need the full ERC solution.
+
+? What does a risk-parity portfolio need as inputs?
+- Expected returns and covariances
+* Only volatilities and correlations
+- Only expected returns
+> No expected returns, which is the source of its robustness.

@@ -1,0 +1,219 @@
+---
+id: q-construction
+track: q5
+order: 10
+title: Building a portfolio in practice
+minutes: 55
+scope: general
+tools: portfolio
+needs: q-estimation-error, q-risk-parity, q-performance
+summary: Constraints that keep an optimiser sensible, long-only optimisation by projected gradient descent, the cost of turnover and rebalancing bands, estimating weights walk-forward instead of in-sample, and a complete checklist for combining strategies.
+---
+
+# From formula to portfolio
+
+The formulas of this part assume no costs, no limits and known inputs. A real portfolio of strategies or coins needs four more things: **constraints**, **costs**, a **rebalancing rule**, and weights estimated **without look-ahead**. This lesson adds each and finishes with a checklist.
+
+# Constraints
+
+Constraints are a form of shrinkage (lesson [[q-estimation-error]]): they stop the optimiser from acting on extreme, noisy inputs. Jagannathan and Ma (2003) showed that simply forbidding short positions in a minimum-variance portfolio has an effect similar to shrinking the covariance matrix. Common constraints:
+
+- **Long only**: \( w_i \ge 0 \).
+- **Fully invested**: \( \sum_i w_i = 1 \).
+- **Position limits**: \( w_i \le w_{\max} \), for example 25 %.
+- **Risk limits**: maximum volatility, maximum beta, maximum share of risk per holding (lesson [[q-risk-parity]]).
+
+With inequality constraints, closed-form solutions disappear and you need a numerical optimiser. A simple and robust method is **projected gradient descent**: take a gradient step on the objective, then project back onto the allowed set.
+
+# Projecting onto the simplex
+
+The set \( \{w : w_i \ge 0,\, \sum w_i = 1\} \) is the **simplex**. The Euclidean projection of any vector \( v \) onto it has a neat algorithm (Duchi et al., 2008): sort \( v \) in decreasing order as \( u \), find the largest \( k \) with \( u_k - (\sum_{j\le k}u_j - 1)/k > 0 \), set \( \theta = (\sum_{j\le k}u_j - 1)/k \), and return \( \max(v - \theta, 0) \).
+
+:::exercise simplex Long-only minimum variance
+Write `project_simplex(v)` with the algorithm above. Then write `long_only_min_var(cov, steps=2000, lr=None)`: start at equal weights and repeat \( w \leftarrow \text{project}(w - \eta\,2\Sigma w) \), with step size `lr` defaulting to `0.5 / max eigenvalue of cov`.
+~~~starter
+import numpy as np
+
+def project_simplex(v):
+    raise NotImplementedError("Replace this line with your code")
+
+def long_only_min_var(cov, steps=2000, lr=None):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def project_simplex(v):
+    v = np.asarray(v, float)
+    u = np.sort(v)[::-1]
+    css = np.cumsum(u)
+    k = np.arange(1, len(v) + 1)
+    ok = u - (css - 1) / k > 0
+    kmax = k[ok][-1]
+    theta = (css[kmax - 1] - 1) / kmax
+    return np.maximum(v - theta, 0.0)
+
+def long_only_min_var(cov, steps=2000, lr=None):
+    cov = np.asarray(cov, float)
+    if lr is None:
+        lr = 0.5 / np.linalg.eigvalsh(cov).max()
+    w = np.full(len(cov), 1 / len(cov))
+    for _ in range(steps):
+        w = project_simplex(w - lr * 2 * cov @ w)
+    return w
+~~~check
+import numpy as np
+p = project_simplex([0.5, 0.5])
+assert np.allclose(p, [0.5, 0.5]), "a point already on the simplex stays put"
+assert np.allclose(project_simplex([2.0, 0.0]), [1.0, 0.0]), "projection clips and rescales"
+assert np.allclose(project_simplex([0.3, -1.0, 0.9]).sum(), 1) and np.all(project_simplex([0.3, -1.0, 0.9]) >= 0), "projections are non-negative and sum to 1"
+vol = np.array([0.2, 0.25, 0.3])
+corr = np.array([[1, 0.9, 0.2], [0.9, 1, 0.2], [0.2, 0.2, 1]])
+cov = corr * np.outer(vol, vol)
+unc = np.linalg.solve(cov, np.ones(3)); unc = unc / unc.sum()
+assert unc.min() < 0, "the unconstrained minimum-variance portfolio shorts one of the two similar assets"
+w = long_only_min_var(cov)
+assert np.all(w >= -1e-12) and abs(w.sum() - 1) < 1e-9, "the constrained portfolio is long only and fully invested"
+rng = np.random.default_rng(381)
+for _ in range(500):
+    x = rng.dirichlet(np.ones(3))
+    assert x @ cov @ x >= w @ cov @ w - 1e-9, "no long-only portfolio has lower variance"
+~~~
+:::
+
+# Costs and turnover
+
+Every rebalance costs money: fees, spread and market impact. A useful way to include costs is to penalise **turnover** in the objective:
+
+$$ \min_w\; w^\top\Sigma w - \lambda\,w^\top\mu + \kappa\,\lVert w - w_{\text{current}}\rVert_1 $$
+
+The absolute-value penalty creates a **no-trade region**: small deviations from the target are not worth paying for. In practice the simplest version is a **rebalancing band**: trade back to the target only when a weight has drifted outside a band, for example ±5 points.
+
+:::exercise bands Rebalancing bands
+Write `rebalance(returns, target, band)`: start at the `target` weights; each period, let the weights drift with the returns of the holdings (\( w_i \leftarrow w_i(1+r_i)/\sum_j w_j(1+r_j) \)); if any weight is more than `band` away from its target, trade back to the target. Return `(turnover, tracking)`: the total of \( \tfrac{1}{2}\sum|w_{\text{new}} - w_{\text{old}}| \) over all trades, and the average over periods of \( \sum|w - w_{\text{target}}| \) **after** any trade.
+~~~starter
+import numpy as np
+
+def rebalance(returns, target, band):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def rebalance(returns, target, band):
+    target = np.asarray(target, float)
+    w = target.copy()
+    turnover, gaps = 0.0, []
+    for r in np.asarray(returns, float):
+        w = w * (1 + r)
+        w = w / w.sum()
+        if np.abs(w - target).max() > band:
+            turnover += 0.5 * np.abs(target - w).sum()
+            w = target.copy()
+        gaps.append(np.abs(w - target).sum())
+    return float(turnover), float(np.mean(gaps))
+~~~check
+import numpy as np
+rng = np.random.default_rng(382)
+R = rng.normal(0.0005, 0.03, (1000, 4))
+target = np.full(4, 0.25)
+t0, g0 = rebalance(R, target, 0.0)
+t5, g5 = rebalance(R, target, 0.05)
+assert g0 < 1e-12, "with no band you are always exactly on target"
+assert t5 < 0.25 * t0, f"a 5-point band cuts turnover by far more than half ({t5:.1f} vs {t0:.1f})"
+assert g5 < 0.15, "while the portfolio stays close to the target on average"
+t_none, _ = rebalance(np.zeros((10, 4)), target, 0.0)
+assert t_none == 0, "no price changes, no trades"
+~~~
+:::
+
+# Weights without look-ahead
+
+Every input to the weights, whether volatilities, correlations or expected returns, must come from data **before** the period the weights are applied to. The Portfolio tab's inverse-volatility option estimates on the same period it tests, and it says so; a fair test estimates on a window, applies the weights to the next period, and rolls forward (lesson [[q-forecasting]]).
+
+The difference is not cosmetic. In-sample weights know which strategy will be calm and which will blow up; walk-forward weights must find out.
+
+:::exercise walk-weights Walk-forward inverse volatility
+Write `walk_forward_invvol(pnl, window)`: `pnl` is a 2-D array (days × strategies) of daily results. For each day `t` from `window` on, compute inverse-volatility weights from `pnl[t - window:t]` (standard deviation with `ddof=1`), and record the portfolio result `w @ pnl[t]`. Return the array of portfolio results.
+~~~starter
+import numpy as np
+
+def walk_forward_invvol(pnl, window):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def walk_forward_invvol(pnl, window):
+    pnl = np.asarray(pnl, float)
+    out = []
+    for t in range(window, len(pnl)):
+        iv = 1 / pnl[t - window:t].std(axis=0, ddof=1)
+        out.append((iv / iv.sum()) @ pnl[t])
+    return np.array(out)
+~~~check
+import numpy as np
+rng = np.random.default_rng(383)
+pnl = rng.normal(0, [0.01, 0.02, 0.04], (500, 3))
+res = walk_forward_invvol(pnl, 60)
+assert len(res) == 440, "one result per day after the first window"
+spiked = pnl.copy(); spiked[300:, 0] *= 10
+res2 = walk_forward_invvol(spiked, 60)
+assert np.allclose(res[:240], res2[:240]), "results before day 300 must not depend on what happens from day 300 on"
+assert np.abs(res2[240:]).mean() > np.abs(res[240:]).mean(), "a walk-forward portfolio is hit when a calm strategy suddenly turns volatile; in-sample weights would have known"
+~~~
+:::
+
+# A checklist for combining strategies
+
+1. **Start from a benchmark**: equal weights or equal risk. Any optimiser must beat it walk-forward, after costs.
+2. **Estimate risks, not returns**, unless you have strong, shrunk evidence for return differences (lessons [[q-estimation-error]] and [[q-bayesian]]).
+3. **Look at risk contributions**, not capital weights (lesson [[q-risk-parity]]), and at factor exposures (lesson [[q-factor-models]]).
+4. **Constrain**: long only where sensible, position and risk limits.
+5. **Size the whole** by drawdown tolerance and fractional Kelly at most (lessons [[q-drawdowns]] and [[q-leverage-growth]]).
+6. **Stress test** with correlations at 1 and fat tails (lessons [[q-correlation-regimes]] and [[q-var-es]]).
+7. **Rebalance with bands**, count turnover, include costs.
+8. **Measure honestly**: walk-forward, after costs, with the probabilistic Sharpe ratio and the number of trials (lesson [[q-performance]]).
+
+# Work it by hand
+
+1. Project \( v = (0.6, 0.6, -0.2) \) onto the simplex.
+2. Target 50/50. After a period, asset A rose 20 % and B fell 10 %. What are the new weights? With a ±5-point band, do you trade? How much turnover?
+3. Turnover of 3 times a year at a cost of 0.2 % per unit traded. What is the annual cost?
+4. Why does forbidding short positions act like shrinkage?
+
+:::deeper Solutions
+1. Sorted \( u = (0.6, 0.6, -0.2) \). \( k = 1 \): \( 0.6 - (0.6 - 1)/1 = 1.0 > 0 \). \( k = 2 \): \( 0.6 - (1.2 - 1)/2 = 0.5 > 0 \). \( k = 3 \): \( -0.2 - (1.0 - 1)/3 = -0.2 \), not positive. So \( k = 2 \), \( \theta = 0.1 \): \( (0.5, 0.5, 0) \).
+2. Values \( 0.6 \) and \( 0.45 \), total 1.05: weights 57.1 % and 42.9 %. The gap is 7.1 points, beyond the band: trade. Turnover \( \tfrac{1}{2}(7.1 + 7.1) = 7.1\% \) of the portfolio.
+3. \( 3 \times 0.2\% = 0.6\% \) a year.
+4. The optimiser wants to short assets whose estimated covariances make them look like perfect hedges, which are mostly estimation errors. The constraint caps exactly those extreme bets; Jagannathan and Ma showed it is equivalent to adjusting the covariance matrix.
+:::
+
+# Quiz
+
+? Why do constraints often improve optimised portfolios out of sample?
+* They stop the optimiser from acting on extreme, noisy estimates
+- They raise the expected return
+- They are required by law
+> Constraints act like shrinkage.
+
+? What does a rebalancing band do?
+- Rebalances every day
+* Trades only when weights drift far enough from target to be worth the cost
+- Prevents all trading
+> A no-trade region around the target.
+
+? What must the inputs to a portfolio's weights for a given day be based on?
+- The whole history
+* Only data before that day
+- Only that day's data
+> Otherwise the backtest knows the future.
+
+? What should any optimised portfolio be compared with?
+- The best single strategy in hindsight
+* A simple benchmark such as equal weight or equal risk, walk-forward and after costs
+- Nothing
+> Equal weights are hard to beat.
+
+? What is the projection of a vector onto the simplex used for?
+- To compute correlations
+* To keep weights long-only and fully invested inside an iterative optimiser
+- To annualise returns
+> Projected gradient descent.

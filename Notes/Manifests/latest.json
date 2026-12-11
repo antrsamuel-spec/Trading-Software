@@ -20,19 +20,19 @@
   "sha256": "7e56f1370caa6a2b97cbc053fabc23fc220c3f0e1151fb00885157631009030d"
  },
  "DECISIONS.md": {
-  "bytes": 18652,
-  "lines": 119,
-  "sha256": "dc53113ffe8e1ffef16fc88b9a57c6c74a86b170112dc3ed2707e850d49c03a5"
+  "bytes": 18799,
+  "lines": 120,
+  "sha256": "79a83c89b77b1d3eb04173dd180ef754287613d2d8d082443019779abe7d7ea6"
  },
  "Notes/Academy/Academy Index.md": {
-  "bytes": 16899,
-  "lines": 227,
-  "sha256": "45625258155461d312f28ece1a7962791dbe73d50f18fd80e1f5c718a9d086b8"
+  "bytes": 18390,
+  "lines": 244,
+  "sha256": "c066d374de75c054a27e7e68724979d76d401d11ad427ac28eec72a33efd2195"
  },
  "Notes/Academy/Elective - Make the app yours/AC E1.1 Layouts, colours and the Academy itself.md": {
-  "bytes": 5227,
+  "bytes": 5211,
   "lines": 106,
-  "sha256": "f952a74c95b984927cc8fc0d2a4917c056f989b80d712ca3afb9b4a505d049cf"
+  "sha256": "1bcff3ffd3ed5505518816c00eb501b15a1541e749ee5aa9c0a0a78fcc5df138"
  },
  "Notes/Academy/Phase 1 - Market foundations/AC 1.1 What you are trading.md": {
   "bytes": 7935,
@@ -555,9 +555,9 @@
   "sha256": "5188cb57abd8ad9ea9b7ccb4b6ea33898ec779453f8427fca6fddeb07ddd962b"
  },
  "Notes/Academy/Quant 4 - Stochastic calculus and derivatives/AC Q4.10 Futures, basis and perpetual funding.md": {
-  "bytes": 8492,
+  "bytes": 8440,
   "lines": 184,
-  "sha256": "24f8f51410ffb8580a2cca18615ced6b2bbe414ca5fbda1f2ef9271cde8a6494"
+  "sha256": "de16693eb11b8380601df861deeb203bf84b4622c7ead47f2461609538693584"
  },
  "Notes/Academy/Quant 4 - Stochastic calculus and derivatives/AC Q4.2 It\u00f4's lemma and geometric Brownian motion.md": {
   "bytes": 7793,
@@ -598,6 +598,56 @@
   "bytes": 7790,
   "lines": 161,
   "sha256": "2a81b51a18e933368be7f609a6dc310c21d52b7ae1645af83d4ff888047139ff"
+ },
+ "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.1 Mean\u2013variance portfolios.md": {
+  "bytes": 14819,
+  "lines": 270,
+  "sha256": "f57affd6ffbc83cd9f121b2091338370579c65034ce361baa4974fdf2fdcac19"
+ },
+ "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.10 Building a portfolio in practice.md": {
+  "bytes": 12905,
+  "lines": 241,
+  "sha256": "1c84cb82e6222426ec7f2d32ff4e0485ccd3b335f9bcc53ea44970ea6f75d159"
+ },
+ "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.2 Estimation error and shrinkage in portfolios.md": {
+  "bytes": 13056,
+  "lines": 234,
+  "sha256": "73266983f6415ca6d9feab1b1be0896c2d2b0ced3e345dbdd393310ac9f73ee8"
+ },
+ "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.3 Risk contributions and risk parity.md": {
+  "bytes": 9828,
+  "lines": 201,
+  "sha256": "ab21137829735181d3caa1cdc81bdc0cc1a992aeab88bdacc5df38f1e11a093a"
+ },
+ "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.4 Factor models and hedging.md": {
+  "bytes": 10704,
+  "lines": 223,
+  "sha256": "d50813fab6758e1c10716c7398c30e8971bb0b365691aa8f29ef6f9c679bd364"
+ },
+ "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.5 Value at risk and expected shortfall.md": {
+  "bytes": 11470,
+  "lines": 225,
+  "sha256": "22c558a60f4a25194d0fc75d240b0a1f5c901e5f8e38b54451c20edc7765b04f"
+ },
+ "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.6 The mathematics of drawdowns.md": {
+  "bytes": 10818,
+  "lines": 208,
+  "sha256": "1834234ec4f2e02ced86a567dce44750cff4c9b370db09fe9cc4c5d827ec4fbe"
+ },
+ "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.7 Leverage, growth and the Kelly portfolio.md": {
+  "bytes": 11401,
+  "lines": 231,
+  "sha256": "2fa1d08d255f824120dfb67be59bfd74bf20185798ae80d91a79064c0fca9eee"
+ },
+ "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.8 When correlations change.md": {
+  "bytes": 10630,
+  "lines": 207,
+  "sha256": "88d989839d65eeb24ae4b1d02d9700d5119e68c9c2b7261d47accd65b8d51fd1"
+ },
+ "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.9 Measuring performance honestly.md": {
+  "bytes": 11796,
+  "lines": 237,
+  "sha256": "541e2bdf0225cb20fce5d005de17dc9d4d2b29c18622241053f1d0183461fa1a"
  },
  "Notes/Academy/assets/fig-bands.svg": {
   "bytes": 9749,
@@ -1269,6 +1319,11 @@
   "lines": 22,
   "sha256": "6f5dcaa9c0b8bb9f34e6ac5aed1d30cc91f7ce617d577e1a84694193d0645c4a"
  },
+ "Notes/Decisions/D-114 Quant 5 portfolios and risk.md": {
+  "bytes": 1857,
+  "lines": 22,
+  "sha256": "43ead0c5be6ff6a5563638ed84e07eb750bbfaf3c765a3c66d189f392f9ebac5"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -1649,15 +1704,20 @@
   "lines": 21,
   "sha256": "a46bc835de239b435d6ee62a712d402972862473453064f066a3a684809814fe"
  },
+ "Notes/Findings/F-077 Quant lessons too thin for mastery.md": {
+  "bytes": 1179,
+  "lines": 16,
+  "sha256": "6a0e449189525a3c46c7613f8af442e0061f949c20a10467dffe195302f2f691"
+ },
  "Notes/Findings/Findings.md": {
-  "bytes": 9798,
-  "lines": 86,
-  "sha256": "b3be60bded8c5e4508e5617362e8c51bb39def370bca6914b34f5d87a829eaa9"
+  "bytes": 9964,
+  "lines": 87,
+  "sha256": "d62cbc67407688d6a729d015c183c92d293ede2f13466a7a7e08dd25d3f1a3b6"
  },
  "Notes/Index.md": {
-  "bytes": 7850,
-  "lines": 119,
-  "sha256": "a9251ab760eedc9c88b6e28b2ea2498619013f44fca4747263763ce1da45b87a"
+  "bytes": 8081,
+  "lines": 121,
+  "sha256": "7f437b678cbcdd79da105b9fb56aee9b3e8f0abbd4cc4351d6d8a9175afc3af3"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -1935,9 +1995,9 @@
   "sha256": "33f9f61074664fd47b40fde92881c68f4f9bf5dd1629718138a078218983fcdf"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 7212,
-  "lines": 87,
-  "sha256": "3a115a892f7214eaaa75d0a1ff26653f5439a451146183e6238d0ab7c6b66bb8"
+  "bytes": 7486,
+  "lines": 89,
+  "sha256": "dd5e7a639cfa818c38cc5ed710fbc82abfe085155d73a82359b67165dccba37d"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -2038,6 +2098,11 @@
   "bytes": 1668,
   "lines": 28,
   "sha256": "fae4b7513c6e27a547a16c0573c42c186a9a85041981ae5b39ad209b75a94d8d"
+ },
+ "Notes/Phases/Phase 28 - Quant Portfolios.md": {
+  "bytes": 1955,
+  "lines": 31,
+  "sha256": "e329c9b25542c3394334de59cb1ad8f6665f4ac0d44b8a9c7d9223a609cf6154"
  },
  "Notes/Phases/Phase 3 - Footprint Design.md": {
   "bytes": 2407,
@@ -2294,6 +2359,11 @@
   "lines": 17,
   "sha256": "81c473ec95116f6c4b067565617e8b059b9a8d5106c7dd779547804653941348"
  },
+ "Notes/Plain English/PE-45 Combining strategies and surviving bad days.md": {
+  "bytes": 971,
+  "lines": 16,
+  "sha256": "7e09560a4f4ffda28ace41642d5fe62efec983a56a958b7517f2804f5e4110f9"
+ },
  "Notes/Plain English/PE-S1 Session 1 story.md": {
   "bytes": 1422,
   "lines": 25,
@@ -2404,6 +2474,11 @@
   "lines": 9,
   "sha256": "5d44900fb9b68b334bd655bc5cb54baaef238186c41d0e8e8d5c4e2f0991bf60"
  },
+ "Notes/Plain English/PE-S31 Session 31 story.md": {
+  "bytes": 413,
+  "lines": 9,
+  "sha256": "f4059c06e75be9c22d4435128812a1bf1dc46852c4b61367f5b125ec4f8cd9d9"
+ },
  "Notes/Plain English/PE-S4 Session 4 story.md": {
   "bytes": 2089,
   "lines": 30,
@@ -2435,9 +2510,9 @@
   "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
  },
  "Notes/Plain English/Plain English Index.md": {
-  "bytes": 4193,
-  "lines": 97,
-  "sha256": "f08df3f9835dc2f1991dbc791e29fca2c6457a2df588427519999913b8df8f42"
+  "bytes": 4331,
+  "lines": 99,
+  "sha256": "fb1a258cb2232fb3819371a70b149ec4ae39d42cbaaa026c5b5088319a29ddaf"
  },
  "Notes/Reference/App Value.md": {
   "bytes": 3816,
@@ -3094,6 +3169,11 @@
   "lines": 13,
   "sha256": "b357de316d6be1f829ff58f5c28715744ec765d4b5d6d38d51ec1192a43ac88a"
  },
+ "Notes/Work Sessions/2026-12-10 S31 Quant portfolios.md": {
+  "bytes": 593,
+  "lines": 13,
+  "sha256": "f97b12d3cbbfc1aa61a2bbcb354bc71f663d23eb3fbec28f28cabededbaa9f38"
+ },
  "README.md": {
   "bytes": 10547,
   "lines": 116,
@@ -3200,9 +3280,9 @@
   "sha256": "eb06aaffaf5e8654ce907f662c223ab4b6f260a57986093df9592138833f9412"
  },
  "frontend/src/academy/curriculum.ts": {
-  "bytes": 6245,
-  "lines": 85,
-  "sha256": "e3db14539ae7b27a93b4601c47c78b9d66119a285350db90c72b19410bbbc257"
+  "bytes": 6709,
+  "lines": 88,
+  "sha256": "e222c98a04c6f40949ad0d496805c29884788b4ba29ff3014a769cb5afe1607a"
  },
  "frontend/src/academy/demoInfo.ts": {
   "bytes": 5810,
@@ -3215,9 +3295,9 @@
   "sha256": "45977ce320faefa6f2416b339dacb925ab92858d2f4b8e7514e8d1393bfa9eec"
  },
  "frontend/src/academy/drills.ts": {
-  "bytes": 30843,
-  "lines": 524,
-  "sha256": "0acff2a33fc1997737b516042fda82ddb293ef5da9ddf019740a39d120add78f"
+  "bytes": 33829,
+  "lines": 574,
+  "sha256": "4103f95feb8594ac793ea19e186322ea40e87c4239ad5ca501dd3ee0c640273a"
  },
  "frontend/src/academy/exams/p3.exam": {
   "bytes": 6416,
@@ -3263,6 +3343,11 @@
   "bytes": 3426,
   "lines": 111,
   "sha256": "99542b4cb121bcc2c26b2e42d860236ea1c82d7e2281499dc9380d9fa9a78367"
+ },
+ "frontend/src/academy/exams/q5.exam": {
+  "bytes": 3845,
+  "lines": 111,
+  "sha256": "17ad3c37446d2f5457b952ce20eaafc775c0a7b336d8f7d1bc12b7b3f0e70c36"
  },
  "frontend/src/academy/figures.ts": {
   "bytes": 21982,
@@ -3864,6 +3949,56 @@
   "lines": 142,
   "sha256": "bed6622963ebe8bbe7a958524f5348166c13eddc19756a7c29b5c1e9160e824b"
  },
+ "frontend/src/academy/lessons/q5-01-mean-variance.lesson": {
+  "bytes": 13243,
+  "lines": 249,
+  "sha256": "748bcf3e1566b62fb6daaa7a1de05a2411a7a00797e7376ee36899988ecbb161"
+ },
+ "frontend/src/academy/lessons/q5-02-estimation-error.lesson": {
+  "bytes": 12201,
+  "lines": 217,
+  "sha256": "0359db824ac7e0183be61f5c9cad9544f0fdacadbf36dbaff825132316817a95"
+ },
+ "frontend/src/academy/lessons/q5-03-risk-parity.lesson": {
+  "bytes": 8470,
+  "lines": 168,
+  "sha256": "fb37d5ce4cf525e358ef7e881f065a6ab9ce7f016c8819b15da78c9fe8b6a78e"
+ },
+ "frontend/src/academy/lessons/q5-04-factor-models.lesson": {
+  "bytes": 9680,
+  "lines": 202,
+  "sha256": "45571f95b07650147ad04cb343ede714c41dd6249d1952f956c550ee47e38509"
+ },
+ "frontend/src/academy/lessons/q5-05-var-es.lesson": {
+  "bytes": 10462,
+  "lines": 196,
+  "sha256": "e8d4e4e5adbe280d77b2053bdb36efa688d4d2c1f528b6d2f3f00fe98f66aaaa"
+ },
+ "frontend/src/academy/lessons/q5-06-drawdowns.lesson": {
+  "bytes": 9444,
+  "lines": 178,
+  "sha256": "df3909f67eabc05e2f999fc16c81128eb6d3c467709138e5b1a61427e7da5d77"
+ },
+ "frontend/src/academy/lessons/q5-07-leverage-growth.lesson": {
+  "bytes": 10587,
+  "lines": 206,
+  "sha256": "1f87eb59ca9fd970ebc4183b34cc9e5f89e5521d73c154c68caf6e312928e55b"
+ },
+ "frontend/src/academy/lessons/q5-08-correlation-regimes.lesson": {
+  "bytes": 9638,
+  "lines": 186,
+  "sha256": "aa850c8afd2abe266dec246651e966f3df037cf3349b4b9640fcfd41893f0b76"
+ },
+ "frontend/src/academy/lessons/q5-09-performance.lesson": {
+  "bytes": 11334,
+  "lines": 216,
+  "sha256": "209280423baff9221504f1f3119ff0f53ba1b18839c88cf3f2a4cd8899c7f270"
+ },
+ "frontend/src/academy/lessons/q5-10-construction.lesson": {
+  "bytes": 11451,
+  "lines": 219,
+  "sha256": "aae0bd30ff78623494bbc74dc25f01741efaab33c883b5748ab51c1002ccc697"
+ },
  "frontend/src/academy/parse.ts": {
   "bytes": 17794,
   "lines": 451,
@@ -4405,9 +4540,9 @@
   "sha256": "8790502f15e021c852e1516b368e5d2ea50eb6859649d17c786b0609bb9698db"
  },
  "frontend/src/quant.test.ts": {
-  "bytes": 7728,
-  "lines": 122,
-  "sha256": "95e15d4bd65eef4c446d892632bdb9c9c34581e3e4a4b5477634423d5a83899c"
+  "bytes": 9066,
+  "lines": 142,
+  "sha256": "43e6486d0289facd7e9ee98a033b48fca74015711fceaf1144b6523a2d7d27aa"
  },
  "frontend/src/research.test.ts": {
   "bytes": 1565,
@@ -4555,9 +4690,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 117042,
-  "lines": 1584,
-  "sha256": "4f02d43c3b92999c085a534c9bcd7011e771de004b43e2139184dcec199d1195"
+  "bytes": 119981,
+  "lines": 1616,
+  "sha256": "813bcfdcc34068d8c59d2ce9f6ea5fb99b75fe62f93e9d9cf6171bb72c3bebd6"
  },
  "scripts/verify_against_provider.py": {
   "bytes": 2814,

@@ -501,6 +501,56 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.011, unit: "%", how: `${f} % × 3 × 365 = ${v} %` };
     },
   },
+  // ---- Quant 5: portfolios and risk (D-114) ----
+  diversification: {
+    title: "Volatility of an equally weighted basket",
+    make: (rnd) => {
+      const n = [2, 5, 10, 20, 50][int(rnd, 0, 4)]!, sigma = 10 * int(rnd, 2, 9), rho = int(rnd, 0, 9) / 10;
+      const v = round(sigma * Math.sqrt(1 / n + (1 - 1 / n) * rho), 1);
+      return { prompt: `${n} assets, each with ${sigma} % volatility and pairwise correlation ${rho}, equally weighted. What is the basket's volatility in percent? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `${sigma} × √(1/${n} + (1 − 1/${n}) × ${rho}) = ${v} %` };
+    },
+  },
+  "inverse-vol": {
+    title: "Inverse-volatility weight",
+    make: (rnd) => {
+      const a = 10 * int(rnd, 1, 8), b = 10 * int(rnd, 1, 8), v = round(100 * (1 / a) / (1 / a + 1 / b), 1);
+      return { prompt: `Two strategies have ${a} % and ${b} % volatility. With inverse-volatility weights, what weight does the first get, in percent? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `(1/${a}) ÷ (1/${a} + 1/${b}) = ${v} %` };
+    },
+  },
+  "var-normal": {
+    title: "Normal 99 % value at risk",
+    make: (rnd) => {
+      const sigma = round(1 + rnd() * 5, 1), value = 10000 * int(rnd, 1, 50), v = Math.round(2.326 * sigma / 100 * value);
+      return { prompt: `A position of ${value} has daily volatility ${sigma} % and mean zero. Using z = 2.326, what is the normal one-day 99 % VaR in money? (whole number)`,
+        answer: v, tolerance: Math.min(4, Math.max(1, Math.round(v * 0.001))), unit: "", how: `2.326 × ${sigma} % × ${value} = ${v}` };
+    },
+  },
+  "kelly-growth": {
+    title: "Continuous Kelly leverage",
+    make: (rnd) => {
+      const mu = 5 * int(rnd, 1, 10), sigma = 10 * int(rnd, 2, 8), v = round((mu / 100) / (sigma / 100) ** 2, 2);
+      return { prompt: `A strategy has ${mu} % expected excess return and ${sigma} % volatility a year. What is the continuous Kelly leverage μ/σ²? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `${mu / 100} ÷ ${sigma / 100}² = ${v}` };
+    },
+  },
+  "hedge-size": {
+    title: "Size of a beta hedge",
+    make: (rnd) => {
+      const value = 10000 * int(rnd, 1, 20), beta = int(rnd, 5, 20) / 10, v = Math.round(value * beta);
+      return { prompt: `A basket worth ${value} has beta ${beta} to bitcoin. How much bitcoin (in money) do you short to make it market-neutral?`,
+        answer: v, tolerance: 1, unit: "", how: `${value} × ${beta} = ${v}` };
+    },
+  },
+  "sharpe-annual": {
+    title: "Annualise a daily Sharpe ratio",
+    make: (rnd) => {
+      const m = int(rnd, 1, 20) / 100, s = round(0.5 + rnd() * 3.5, 1), v = round((m / s) * Math.sqrt(365), 2);
+      return { prompt: `Daily returns average ${m} % with ${s} % volatility, independent from day to day. What is the annualised Sharpe ratio (365 days)? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `${m} ÷ ${s} × √365 = ${v}` };
+    },
+  },
 };
 
 /** Standard normal distribution function (Abramowitz and Stegun 26.2.17, error below 1e-7). */
