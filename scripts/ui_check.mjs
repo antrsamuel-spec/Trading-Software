@@ -1535,7 +1535,7 @@ try {
     await until(`!!document.getElementById("academy-home")`, 10000);
     const q5Cards = await js(`document.querySelectorAll("#track-q5 .ac-card").length`);
     const order5 = await js(`[...document.querySelectorAll("[id^=track-q]")].map((t) => t.id).join(",")`);
-    check("Quant 5: its own section after Quant 4, with ten lessons (D-114)", q5Cards === 10 && order5 === "track-q1,track-q2,track-q3,track-q4,track-q5", `${q5Cards} cards, order ${order5}`);
+    check("Quant 5: its own section after Quant 4, with ten lessons (D-114)", q5Cards === 10 && order5.startsWith("track-q1,track-q2,track-q3,track-q4,track-q5"), `${q5Cards} cards, order ${order5}`);
     await js(`window.__academy.open("q-drawdowns")`);
     await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
     await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("Work it by hand"))?.click()`);
@@ -1645,6 +1645,44 @@ try {
       q4d = await js(`(() => { const r = document.querySelector("#ex-reflection .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
     }
     check("Quant 4: the worked step's reflection-principle simulation passes in the browser's Python (D-118)", q4d.ok && q4Secs < 10, `${q4d.text.slice(0, 120)} in ${q4Secs.toFixed(1)} s`);
+
+    // Quant 6 section (D-119)
+    await js(`document.getElementById("ac-home")?.click()`);
+    await until(`!!document.getElementById("academy-home")`, 10000);
+    const q6Cards = await js(`document.querySelectorAll("#track-q6 .ac-card").length`);
+    const order6 = await js(`[...document.querySelectorAll("[id^=track-q]")].map((t) => t.id).join(",")`);
+    check("Quant 6: its own section after Quant 5, with ten lessons (D-119)", q6Cards === 10 && order6.startsWith("track-q1,track-q2,track-q3,track-q4,track-q5,track-q6"), `${q6Cards} cards, order ${order6}`);
+    await js(`window.__academy.open("q-cv-time")`);
+    await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("Work it by hand"))?.click()`);
+    await until(`!!document.querySelector("#ac-step details.ac-deeper")`, 10000);
+    const hand6 = await js(`(() => { const d = document.querySelector("#ac-step details.ac-deeper"); return { found: !!d, open: d ? d.open : null, items: document.querySelectorAll("#ac-step ol li").length }; })()`);
+    check("Quant 6: hand problems shown with their solutions closed", hand6.found && hand6.open === false && hand6.items >= 4, JSON.stringify(hand6));
+
+    // Quant 6 (D-119): its own section after Quant 5; hand problems closed; the CSCV overfitting exercise (70 splits) runs in the browser's Python.
+    await js(`window.__academy.open("q-ml-overfitting")`);
+    await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("The probability of backtest overfitting"))?.click()`);
+    let q6d = { ok: false, text: "exercise not found" }, q6Secs = 0;
+    if (await until(`!!document.querySelector("#ex-cscv-pbo .ac-ex-run")`, 10000)) {
+      await js(`document.querySelector("#ex-cscv-pbo .ac-ex-run").click()`);   // a first try unlocks "Show solution"
+      await sleep(300);
+      await until(`!document.querySelector("#ex-cscv-pbo .ac-ex-run").disabled`, 60000);
+      await js(`document.querySelector("#ex-cscv-pbo .ac-ex-solution").click()`);
+      await until(`(document.querySelector("#ex-cscv-pbo pre.solution")?.textContent || "").includes("combinations")`, 10000);
+      const sol = await js(`document.querySelector("#ex-cscv-pbo pre.solution")?.textContent || ""`);
+      await js(`(() => { const t = document.querySelector("#ex-cscv-pbo textarea");
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(sol)});
+        t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      const t0 = Date.now();
+      await js(`document.querySelector("#ex-cscv-pbo .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-cscv-pbo .ac-ex-run").disabled`, 60000);
+      q6Secs = (Date.now() - t0) / 1000;
+      q6d = await js(`(() => { const r = document.querySelector("#ex-cscv-pbo .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
+    }
+    check("Quant 6 exercise: the probability of backtest overfitting (CSCV) passes in the browser's Python (D-119)", q6d.ok && q6Secs < 10, `${q6d.text.slice(0, 120)} in ${q6Secs.toFixed(1)} s`);
+    await snap("57-quant6-overfitting");
   }
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");

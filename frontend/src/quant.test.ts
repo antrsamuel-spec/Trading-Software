@@ -131,6 +131,27 @@ describe("quant track formulas and exercises (D-110)", () => {
     }
   });
 
+  it("Quant 6 has ten deeper lessons with hand problems, exercises, a final test and correct drills (D-119)", () => {
+    const q6 = LESSONS.filter((l) => l.track === "q6");
+    expect(q6).toHaveLength(10);
+    expect(q6.flatMap((l) => l.steps.flatMap((s) => s.blocks.filter((b) => b.kind === "exercise"))).length).toBeGreaterThanOrEqual(29);
+    for (const l of q6) {
+      expect(l.quiz.length, l.id).toBeGreaterThanOrEqual(5);
+      expect(l.minutes, `${l.id}: study time`).toBeGreaterThanOrEqual(45);
+      expect(l.steps.some((s) => s.title === "Putting it together"), `${l.id}: worked example`).toBe(true);
+      expect(l.steps.some((s) => s.title === "Work it by hand"), `${l.id}: hand problems`).toBe(true);
+    }
+    const exam = EXAMS.get("q6")!;
+    expect(exam.questions.length + exam.drills.length).toBeGreaterThanOrEqual(25);
+    for (const d of exam.drills) expect(DRILLS[d], d).toBeDefined();
+    const fixed = (v: number) => () => v;
+    expect(DRILLS["ridge-1d"]!.make(fixed(0)).answer).toBe(Number((10 / 60).toFixed(3)));      // Σxy 10, Σx² 50, λ 10
+    expect(DRILLS.precision!.make(fixed(0)).answer).toBe(66.7);                     // 10 of 15
+    expect(DRILLS["fundamental-law"]!.make(fixed(0)).answer).toBe(0.02);            // 0.01 × √4
+    expect(DRILLS["corr-distance"]!.make(fixed(0)).answer).toBe(Number(Math.sqrt(3.8).toFixed(3))); // ρ = −0.9
+    expect(DRILLS["ic-tstat"]!.make(fixed(0)).answer).toBe(round2(0.01 * Math.sqrt(198 / 0.9999)));
+  });
+
   it("Quant 5 has ten deeper lessons with hand problems, exercises, a final test and correct drills (D-114)", () => {
     const q5 = LESSONS.filter((l) => l.track === "q5");
     expect(q5).toHaveLength(10);

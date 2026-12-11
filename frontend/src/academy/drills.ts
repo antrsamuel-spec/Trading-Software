@@ -551,6 +551,55 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.011, unit: "", how: `${m} ÷ ${s} × √365 = ${v}` };
     },
   },
+  // ---- Quant 6: machine learning (D-119) ----
+  "ridge-1d": {
+    title: "A one-feature ridge coefficient",
+    make: (rnd) => {
+      const sxy = int(rnd, 10, 80), sxx = int(rnd, 50, 200), lam = 10 * int(rnd, 1, 20), v = round(sxy / (sxx + lam), 3);
+      return { prompt: `One standardised feature: Σxy = ${sxy}, Σx² = ${sxx}. What is the ridge coefficient with λ = ${lam}? (three decimals)`,
+        answer: v, tolerance: 0.0011, unit: "", how: `${sxy} ÷ (${sxx} + ${lam}) = ${v} (least squares would give ${round(sxy / sxx, 3)})` };
+    },
+  },
+  "log-loss": {
+    title: "Log loss of one forecast",
+    make: (rnd) => {
+      const p = int(rnd, 55, 95) / 100, hit = rnd() < 0.5, v = round(-Math.log(hit ? p : 1 - p), 3);
+      return { prompt: `A model gives a ${Math.round(p * 100)} % probability that the price rises. It ${hit ? "rises" : "falls"}. What is the log loss of this forecast? (three decimals)`,
+        answer: v, tolerance: 0.0011, unit: "", how: `−ln(${hit ? p : round(1 - p, 2)}) = ${v}` };
+    },
+  },
+  precision: {
+    title: "Precision of a trade filter",
+    make: (rnd) => {
+      const tp = int(rnd, 10, 60), fp = int(rnd, 5, 40), v = round((100 * tp) / (tp + fp), 1);
+      return { prompt: `A filter flagged ${tp + fp} trades: ${tp} worked, ${fp} did not. What is its precision, in %? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `${tp} ÷ ${tp + fp} = ${v} %` };
+    },
+  },
+  "ic-tstat": {
+    title: "t-statistic of an information coefficient",
+    make: (rnd) => {
+      const ic = int(rnd, 1, 8) / 100, n = 100 * int(rnd, 2, 20), v = round(ic * Math.sqrt((n - 2) / (1 - ic * ic)), 2);
+      return { prompt: `A feature has a rank IC of ${ic} over ${n} observations. What is its t-statistic, t = IC·√((n − 2)/(1 − IC²))? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `${ic} × √(${n - 2} ÷ ${round(1 - ic * ic, 4)}) = ${v}` };
+    },
+  },
+  "fundamental-law": {
+    title: "The fundamental law",
+    make: (rnd) => {
+      const ic = int(rnd, 1, 10) / 100, N = int(rnd, 2, 20) ** 2, v = round(ic * Math.sqrt(N), 2);
+      return { prompt: `A forecast has IC ${ic} and is applied to ${N} independent bets per period. Roughly what is the information ratio per period? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `IR ≈ IC × √breadth = ${ic} × √${N} = ${v}` };
+    },
+  },
+  "corr-distance": {
+    title: "Correlation distance",
+    make: (rnd) => {
+      const rho = int(rnd, -9, 9) / 10, v = round(Math.sqrt(2 * (1 - rho)), 3);
+      return { prompt: `Two coins have a correlation of ${rho}. What is their correlation distance √(2(1 − ρ))? (three decimals)`,
+        answer: v, tolerance: 0.0011, unit: "", how: `√(2 × ${round(1 - rho, 1)}) = ${v}` };
+    },
+  },
 };
 
 /** Standard normal distribution function (Abramowitz and Stegun 26.2.17, error below 1e-7). */
