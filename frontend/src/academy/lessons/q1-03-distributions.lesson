@@ -3,7 +3,7 @@ id: q-distributions
 track: q1
 order: 3
 title: Random variables and distributions
-minutes: 20
+minutes: 45
 scope: general
 tools: chart
 needs: q-probability
@@ -128,6 +128,59 @@ assert abs(norm_cdf(-1) + norm_cdf(1) - 1) < 1e-12, "the normal is symmetric"
 assert abs(prob_beyond(3) - 0.0027) < 1e-4, "beyond 3 standard deviations: about 0.27 %"
 assert abs(prob_beyond(1) - 0.3173) < 1e-4, "beyond 1 standard deviation: about 31.7 %"
 ~~~
+:::
+
+# Putting it together
+
+**Worked example.** A coin has daily volatility of 4 % and mean zero. Under a normal model, how often should it fall more than 10 % in a day?
+
+\( 10\%/4\% = 2.5 \) standard deviations. \( \Phi(-2.5) = 0.62\% \): about once every 160 days, a little more than twice a year. Check that against real history: crypto has had many more such days, and moves of 5 or more standard deviations that a normal model says should happen once in thousands of years. The normal model is a convenient centre, not a description of the tails.
+
+:::exercise tail-frequency Counting tail events
+Write `empirical_tail(x, k)`: the share of values whose absolute deviation from the mean is more than `k` standard deviations (`np.std`). Then write `normal_tail(k)`: the same share for a normal distribution, \( 2(1 - \Phi(k)) \), using `NormalDist`. The check compares fat-tailed data with the normal model.
+~~~starter
+import numpy as np
+from statistics import NormalDist
+
+def empirical_tail(x, k):
+    raise NotImplementedError("Replace this line with your code")
+
+def normal_tail(k):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+from statistics import NormalDist
+
+def empirical_tail(x, k):
+    x = np.asarray(x, dtype=float)
+    return float((np.abs(x - x.mean()) > k * x.std()).mean())
+
+def normal_tail(k):
+    return 2 * (1 - NormalDist().cdf(k))
+~~~check
+import numpy as np
+assert abs(normal_tail(1.96) - 0.05) < 0.001, "about 5 % beyond 1.96 standard deviations"
+rng = np.random.default_rng(401)
+z = rng.standard_normal(400_000)
+assert abs(empirical_tail(z, 2) - normal_tail(2)) < 0.002, "normal data match the normal model"
+t = rng.standard_t(3, 400_000)
+assert empirical_tail(t, 4) > 3 * normal_tail(4), "fat-tailed data have many more 4-sigma days than the normal model allows"
+assert empirical_tail(t, 1) < normal_tail(1), "and fewer moderate ones: fat tails come with a narrow peak"
+~~~
+:::
+
+# Work it by hand
+
+1. 10 independent trades, each winning with probability 0.5. What is the probability of exactly 7 wins?
+2. Daily returns are normal with mean 0 and volatility 2 %. What is the probability of a move larger than 4 % in either direction?
+3. The log of a price is normal with mean \( \ln 100 \) and standard deviation 0.5. What are the median and the mean price?
+4. Under a normal model, how often should a move of more than 5 standard deviations (either direction) happen with daily data?
+
+:::deeper Solutions
+1. \( \binom{10}{7}/2^{10} = 120/1024 = 11.7\% \).
+2. Two standard deviations: \( 2(1 - \Phi(2)) = 4.55\% \), about once a month.
+3. Median \( 100 \); mean \( 100\,e^{0.5^2/2} = 100\,e^{0.125} = 113.3 \).
+4. \( P(|Z| > 5) \approx 5.7 \times 10^{-7} \): about once in 4,800 years of daily data. Markets have shown several such moves per decade, which is the clearest evidence of fat tails.
 :::
 
 # Quiz

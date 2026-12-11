@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-returns
 path: quant track
-minutes: 18
+minutes: 48
 source: frontend/src/academy/lessons/q1-01-returns.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC 7.9 Your final project|Your final projec
 |---|---|
 | Path | Quant 1 · Mathematical foundations · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 18 minutes |
+| Time | about 48 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q1.1 · about the Chart tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -34,7 +34,9 @@ Up: [[Academy Index]] · Previous: [[AC 7.9 Your final project|Your final projec
 5. Continuous compounding and the number e
 6. Annualising
 7. In Python
-8. Check yourself (5 questions)
+8. Putting it together
+9. Work it by hand
+10. Check yourself (5 questions)
 
 ## Step 1: Two ways to measure a return
 
@@ -181,6 +183,54 @@ numpy works on whole arrays at once. If `prices` is an array, `prices[1:] / pric
 > def drag_growth(mu, sigma):
 >     return mu - sigma ** 2 / 2
 > ```
+
+## Step 8: Putting it together
+
+**Worked example.** A coin goes from 100 to 150, then back down to 75.
+
+- Simple returns: $+50\%$ and $-50\%$. Their average is $0\%$, yet the price fell by a quarter.
+- Log returns: $\ln 1.5 = 0.405$ and $\ln 0.5 = -0.693$. Their **sum**, $-0.288$, is the log return of the whole period, and $e^{-0.288} = 0.75$ recovers the 25 % loss exactly.
+- The compound (geometric) growth per period is $\sqrt{1.5 \times 0.5} - 1 = -13.4\%$, far below the arithmetic average of 0 %.
+
+This is the whole lesson in one example: simple returns average misleadingly, log returns add, and compound growth is what your account experiences.
+
+> [!example] Exercise: Recovery and compound growth
+> Write `gain_to_recover(loss)`: the gain needed to get back to the start after a loss given as a fraction (0.5 means 50 %), $\text{loss}/(1-\text{loss})$. Then write `compound_growth(returns)`: the geometric average return per period of a list of simple returns, $\left(\prod(1+r_i)\right)^{1/n} - 1$.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def gain_to_recover(loss):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def compound_growth(returns):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def gain_to_recover(loss):
+>     return loss / (1 - loss)
+>
+> def compound_growth(returns):
+>     r = np.asarray(returns, dtype=float)
+>     return float(np.prod(1 + r) ** (1 / len(r)) - 1)
+> ```
+
+## Step 9: Work it by hand
+
+1. A price rises from 80 to 100. What are the simple and the log return?
+2. Starting at 100, returns are +10 %, −10 %, +10 %, −10 %. What is the final value? What is the average return?
+3. Daily volatility is 3 %. What is the annualised volatility for a market that trades every day?
+4. Returns have an arithmetic mean of 20 % a year and volatility of 50 %. Roughly what is the compound growth rate?
+
+> [!info] Solutions
+> 1. Simple: $100/80 - 1 = 25\%$. Log: $\ln 1.25 = 0.223$.
+> 2. $100 \times 1.1 \times 0.9 \times 1.1 \times 0.9 = 98.01$. The average return is 0 %, the result a loss of about 2 %: volatility drag.
+> 3. $3\% \times \sqrt{365} = 57.3\%$.
+> 4. $\mu - \sigma^2/2 = 20\% - 12.5\% = 7.5\%$.
 
 ## Check yourself
 

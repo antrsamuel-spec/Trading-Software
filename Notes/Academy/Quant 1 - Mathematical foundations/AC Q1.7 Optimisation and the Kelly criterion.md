@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-optimisation
 path: quant track
-minutes: 22
+minutes: 48
 source: frontend/src/academy/lessons/q1-07-optimisation.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q1.6 Calculus for finance|Calculus for f
 |---|---|
 | Path | Quant 1 · Mathematical foundations · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 48 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q1.7 · about the Backtest and Optimize tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -39,7 +39,9 @@ Up: [[Academy Index]] · Previous: [[AC Q1.6 Calculus for finance|Calculus for f
 3. Kelly in practice
 4. Optimising under a constraint
 5. The minimum-variance portfolio
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: Maxima and minima
 
@@ -145,6 +147,52 @@ With many assets the same calculation, done with matrices, gives $w^* \propto \S
 >     c = rho * s1 * s2
 >     return (s2 ** 2 - c) / (s1 ** 2 + s2 ** 2 - 2 * c)
 > ```
+
+## Step 6: Putting it together
+
+**Worked example.** A bet wins the stake with probability 0.6 and loses it otherwise ($b = 1$). Betting a fraction $f$, the growth per bet is
+
+$$ g(f) = 0.6\ln(1 + f) + 0.4\ln(1 - f) $$
+
+Setting $g'(f) = 0.6/(1+f) - 0.4/(1-f) = 0$ gives $f^* = 0.2$, and $g(0.2) = 0.6\ln 1.2 + 0.4\ln 0.8 = 0.1094 - 0.0893 = 0.0201$: about 2 % growth per bet. At $f = 0.4$ the growth is $0.6\ln 1.4 + 0.4\ln 0.6 = 0.2019 - 0.2043 < 0$: betting twice Kelly loses money in the long run even though every bet has a positive expected value.
+
+> [!example] Exercise: Maximising by search
+> Write `maximize_1d(fn, lo, hi, tol=1e-8)`: find the maximum of a function with a single peak on `[lo, hi]` by **ternary search**: while the interval is wider than `tol`, compare `fn` at the points one third and two thirds of the way, and drop the third of the interval that cannot contain the peak. Return the midpoint of the final interval.
+>
+> Start from:
+> ```python
+> import math
+>
+> def maximize_1d(fn, lo, hi, tol=1e-8):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import math
+>
+> def maximize_1d(fn, lo, hi, tol=1e-8):
+>     while hi - lo > tol:
+>         a = lo + (hi - lo) / 3
+>         b = hi - (hi - lo) / 3
+>         if fn(a) < fn(b):
+>             lo = a
+>         else:
+>             hi = b
+>     return 0.5 * (lo + hi)
+> ```
+
+## Step 7: Work it by hand
+
+1. Find the minimum of $f(x) = x^2 - 4x + 7$.
+2. Kelly fraction for $p = 0.55$, $b = 1$?
+3. Kelly fraction for $p = 0.4$, $b = 2$?
+4. Maximise $xy$ subject to $x + y = 10$ with a Lagrange multiplier.
+
+> [!info] Solutions
+> 1. $f'(x) = 2x - 4 = 0 \Rightarrow x = 2$, $f(2) = 3$. $f'' = 2 > 0$: a minimum.
+> 2. $p - (1-p)/b = 0.55 - 0.45 = 0.1$.
+> 3. $0.4 - 0.6/2 = 0.1$. A bet that loses more often than it wins can still have an edge.
+> 4. $\mathcal{L} = xy - \lambda(x + y - 10)$: $y = \lambda$, $x = \lambda$, so $x = y = 5$ and $xy = 25$.
 
 ## Check yourself
 

@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-distributions
 path: quant track
-minutes: 20
+minutes: 45
 source: frontend/src/academy/lessons/q1-03-distributions.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q1.2 Probability and Bayes' rule|Probabi
 |---|---|
 | Path | Quant 1 · Mathematical foundations · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 20 minutes |
+| Time | about 45 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q1.3 · about the Chart tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -36,7 +36,9 @@ Up: [[Academy Index]] · Previous: [[AC Q1.2 Probability and Bayes' rule|Probabi
 3. The normal distribution
 4. Lognormal prices
 5. Fat tails
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: Random variables
 
@@ -150,6 +152,52 @@ A standard model with fat tails is **Student's t-distribution** with $\nu$ degre
 > def prob_beyond(k):
 >     return 2 * (1 - norm_cdf(k))
 > ```
+
+## Step 6: Putting it together
+
+**Worked example.** A coin has daily volatility of 4 % and mean zero. Under a normal model, how often should it fall more than 10 % in a day?
+
+$10\%/4\% = 2.5$ standard deviations. $\Phi(-2.5) = 0.62\%$: about once every 160 days, a little more than twice a year. Check that against real history: crypto has had many more such days, and moves of 5 or more standard deviations that a normal model says should happen once in thousands of years. The normal model is a convenient centre, not a description of the tails.
+
+> [!example] Exercise: Counting tail events
+> Write `empirical_tail(x, k)`: the share of values whose absolute deviation from the mean is more than `k` standard deviations (`np.std`). Then write `normal_tail(k)`: the same share for a normal distribution, $2(1 - \Phi(k))$, using `NormalDist`. The check compares fat-tailed data with the normal model.
+>
+> Start from:
+> ```python
+> import numpy as np
+> from statistics import NormalDist
+>
+> def empirical_tail(x, k):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def normal_tail(k):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+> from statistics import NormalDist
+>
+> def empirical_tail(x, k):
+>     x = np.asarray(x, dtype=float)
+>     return float((np.abs(x - x.mean()) > k * x.std()).mean())
+>
+> def normal_tail(k):
+>     return 2 * (1 - NormalDist().cdf(k))
+> ```
+
+## Step 7: Work it by hand
+
+1. 10 independent trades, each winning with probability 0.5. What is the probability of exactly 7 wins?
+2. Daily returns are normal with mean 0 and volatility 2 %. What is the probability of a move larger than 4 % in either direction?
+3. The log of a price is normal with mean $\ln 100$ and standard deviation 0.5. What are the median and the mean price?
+4. Under a normal model, how often should a move of more than 5 standard deviations (either direction) happen with daily data?
+
+> [!info] Solutions
+> 1. $\binom{10}{7}/2^{10} = 120/1024 = 11.7\%$.
+> 2. Two standard deviations: $2(1 - \Phi(2)) = 4.55\%$, about once a month.
+> 3. Median $100$; mean $100\,e^{0.5^2/2} = 100\,e^{0.125} = 113.3$.
+> 4. $P(|Z| > 5) \approx 5.7 \times 10^{-7}$: about once in 4,800 years of daily data. Markets have shown several such moves per decade, which is the clearest evidence of fat tails.
 
 ## Check yourself
 

@@ -3,7 +3,7 @@ id: q-vectors
 track: q1
 order: 8
 title: Vectors, matrices and portfolio risk
-minutes: 22
+minutes: 45
 scope: general
 tools: portfolio
 needs: q-moments
@@ -136,6 +136,52 @@ In code, do not compute the inverse: `np.linalg.solve(A, b)` is faster and more 
 
 :::tip
 If your optimiser puts +300 % in one coin and −280 % in a near-copy of it, the covariance matrix is close to singular. The fix is a better-conditioned estimate, not a better optimiser (Quant 5 covers shrinkage).
+:::
+
+# Putting it together
+
+**Worked example.** Three assets with expected returns \( \mu = (10\%, 6\%, 8\%) \) and weights \( w = (0.5, 0.3, 0.2) \). The portfolio's expected return is the dot product \( w^\top\mu = 5 + 1.8 + 1.6 = 8.4\% \).
+
+Two assets must reach a **target** return of 8 % and be fully invested. That is a linear system:
+
+$$ \begin{pmatrix} 1 & 1 \\ 10 & 6 \end{pmatrix}\begin{pmatrix} w_1 \\ w_2 \end{pmatrix} = \begin{pmatrix} 1 \\ 8 \end{pmatrix} \quad\Rightarrow\quad w = (0.5,\; 0.5) $$
+
+Constraints written as matrix equations are the starting point of every portfolio optimiser (Quant 5).
+
+:::exercise target-weights Weights for a target return
+Write `target_weights(mu1, mu2, target)`: solve the 2×2 system above with `np.linalg.solve` and return the two weights as a numpy array.
+~~~starter
+import numpy as np
+
+def target_weights(mu1, mu2, target):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def target_weights(mu1, mu2, target):
+    A = np.array([[1.0, 1.0], [mu1, mu2]])
+    return np.linalg.solve(A, np.array([1.0, target]))
+~~~check
+import numpy as np
+assert np.allclose(target_weights(10, 6, 8), [0.5, 0.5]), "8 % from 10 % and 6 %: half each"
+w = target_weights(0.12, 0.04, 0.10)
+assert np.allclose(w, [0.75, 0.25]) and abs(w.sum() - 1) < 1e-12, "10 % from 12 % and 4 %: 75 / 25"
+assert target_weights(0.10, 0.05, 0.15)[1] < 0, "a target above both returns needs a short position (leverage)"
+~~~
+:::
+
+# Work it by hand
+
+1. Compute \( (1, 2, 3) \cdot (4, -1, 2) \).
+2. Compute \( \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}\begin{pmatrix} 1 \\ 1 \end{pmatrix} \).
+3. \( w = (0.5, 0.5) \), \( \Sigma = \begin{pmatrix} 0.04 & 0.01 \\ 0.01 & 0.09 \end{pmatrix} \). What is the portfolio volatility?
+4. Solve \( 2x + y = 5 \), \( x - y = 1 \).
+
+:::deeper Solutions
+1. \( 4 - 2 + 6 = 8 \).
+2. \( (3, 7) \).
+3. \( 0.25 \times 0.04 + 0.25 \times 0.09 + 2 \times 0.25 \times 0.01 = 0.0375 \); volatility \( 19.4\% \).
+4. Adding the equations: \( 3x = 6 \), \( x = 2 \), \( y = 1 \).
 :::
 
 # Quiz

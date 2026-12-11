@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-calculus
 path: quant track
-minutes: 22
+minutes: 48
 source: frontend/src/academy/lessons/q1-06-calculus.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q1.5 The laws of averages and the standa
 |---|---|
 | Path | Quant 1 · Mathematical foundations · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 48 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q1.6 · about the Chart tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -37,7 +37,9 @@ Up: [[Academy Index]] · Previous: [[AC Q1.5 The laws of averages and the standa
 4. Taylor expansion
 5. Integrals: areas and expectations
 6. Derivatives by computer
-7. Check yourself (5 questions)
+7. Putting it together
+8. Work it by hand
+9. Check yourself (5 questions)
 
 ## Step 1: The derivative is a sensitivity
 
@@ -139,6 +141,48 @@ Its error shrinks like $h^2$ rather than $h$. But $h$ cannot be made arbitrarily
 > def deriv2(f, x, h=1e-4):
 >     return (f(x + h) - 2 * f(x) + f(x - h)) / h ** 2
 > ```
+
+## Step 7: Putting it together
+
+**Worked example.** Take $f(S) = S^2$ at $S = 10$: $f' = 2S = 20$ (the "delta") and $f'' = 2$ (the "gamma"). If $S$ moves to 10.5:
+
+- First order: $100 + 20 \times 0.5 = 110$.
+- Second order: $110 + \tfrac{1}{2} \times 2 \times 0.5^2 = 110.25$, which is exact here because $f$ is quadratic.
+
+For a convex position, the first-order estimate always undershoots, and the gap is the gamma term $\tfrac{1}{2}f''\,\Delta S^2$. That term is why options gain from big moves either way (Quant 4).
+
+> [!example] Exercise: A second-order approximation by computer
+> Write `taylor2(f, x, h, eps=1e-4)`: approximate $f(x + h)$ by $f(x) + f'(x)h + \tfrac{1}{2}f''(x)h^2$, computing $f'$ and $f''$ with central differences of step `eps`: $(f(x+\epsilon) - f(x-\epsilon))/(2\epsilon)$ and $(f(x+\epsilon) - 2f(x) + f(x-\epsilon))/\epsilon^2$.
+>
+> Start from:
+> ```python
+> import math
+>
+> def taylor2(f, x, h, eps=1e-4):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import math
+>
+> def taylor2(f, x, h, eps=1e-4):
+>     d1 = (f(x + eps) - f(x - eps)) / (2 * eps)
+>     d2 = (f(x + eps) - 2 * f(x) + f(x - eps)) / eps ** 2
+>     return f(x) + d1 * h + 0.5 * d2 * h * h
+> ```
+
+## Step 8: Work it by hand
+
+1. What is the derivative of $\ln x$ at $x = 2$? Of $e^{3x}$ at $x = 0$?
+2. $f(x, y) = x^2 y$. What are $\partial f/\partial x$ and $\partial f/\partial y$ at $(1, 2)$?
+3. Approximate $\ln(1.05)$ to first and to second order around 1.
+4. $X$ is uniform on $[0, 2]$, with density $1/2$. Compute $E[X] = \int_0^2 x \cdot \tfrac{1}{2}\,dx$.
+
+> [!info] Solutions
+> 1. $1/x = 0.5$; $3e^{0} = 3$.
+> 2. $2xy = 4$; $x^2 = 1$.
+> 3. First order: $0.05$. Second: $0.05 - 0.05^2/2 = 0.04875$. True value 0.04879.
+> 4. $\tfrac{1}{2}\left[\tfrac{x^2}{2}\right]_0^2 = \tfrac{1}{2} \times 2 = 1$.
 
 ## Check yourself
 

@@ -3,7 +3,7 @@ id: q-averages
 track: q1
 order: 5
 title: The laws of averages and the standard error
-minutes: 20
+minutes: 48
 scope: general
 tools: backtest, robustness
 needs: q-moments
@@ -117,6 +117,57 @@ assert abs(years_needed(1.0, 3.0) - 9) < 1e-12, "a stricter t of 3 needs (3 / 1)
 assert abs(sharpe_se(0.0, 4) - 0.5) < 1e-12, "with SR = 0 and 4 years, the standard error is 1 / sqrt(4)"
 assert abs(sharpe_se(2.0, 1) - 3 ** 0.5) < 1e-12, "SR = 2 over one year: sqrt(1 + 2) = 1.73"
 ~~~
+:::
+
+# Putting it together
+
+**Worked example.** 400 trades average +0.3 R with a standard deviation of 2 R.
+
+- Standard error: \( 2/\sqrt{400} = 0.1 \) R.
+- t-statistic: \( 0.3/0.1 = 3 \).
+- 95 % confidence interval: \( 0.3 \pm 1.96 \times 0.1 = [0.104,\; 0.496] \) R.
+
+The interval is wide: the true edge could be a third of what you measured or two thirds more. And this assumes independent trades. If they cluster (several trades on the same move), the effective \( n \) is smaller and the interval wider still.
+
+:::exercise ci-coverage Confidence intervals that work
+Write `mean_ci(x, z=1.96)`: the interval \( \bar{x} \pm z\,s/\sqrt{n} \) with `ddof=1`, as a tuple. The check verifies that about 95 % of intervals from repeated samples contain the true mean.
+~~~starter
+import numpy as np
+
+def mean_ci(x, z=1.96):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def mean_ci(x, z=1.96):
+    x = np.asarray(x, dtype=float)
+    se = x.std(ddof=1) / np.sqrt(len(x))
+    return float(x.mean() - z * se), float(x.mean() + z * se)
+~~~check
+import numpy as np
+lo, hi = mean_ci([1.0, 2.0, 3.0, 4.0])
+assert abs((lo + hi) / 2 - 2.5) < 1e-12, "the interval is centred on the mean"
+rng = np.random.default_rng(403)
+hits = 0
+for _ in range(4000):
+    lo, hi = mean_ci(rng.normal(0.3, 2.0, 400))
+    hits += lo <= 0.3 <= hi
+assert abs(hits / 4000 - 0.95) < 0.012, f"about 95 % of intervals contain the true mean, got {hits / 4000:.3f}"
+~~~
+:::
+
+# Work it by hand
+
+1. 100 trades average +0.5 % with a standard deviation of 4 %. What are the standard error and the t-statistic?
+2. How many times as many trades do you need to halve the standard error?
+3. A strategy has a true annual Sharpe ratio of 0.8. About how many years of data are needed for \( t \approx 2 \)?
+4. Mean 1.2, standard deviation 3, 36 observations. What is the 95 % confidence interval?
+
+:::deeper Solutions
+1. SE \( = 4/10 = 0.4\% \); \( t = 0.5/0.4 = 1.25 \). Not distinguishable from zero.
+2. Four times: the error falls with \( \sqrt{n} \).
+3. \( (2/0.8)^2 = 6.25 \) years.
+4. SE \( = 3/6 = 0.5 \). \( 1.2 \pm 0.98 = [0.22,\; 2.18] \).
 :::
 
 # Quiz

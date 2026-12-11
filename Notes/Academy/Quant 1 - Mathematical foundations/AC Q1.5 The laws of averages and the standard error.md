@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-averages
 path: quant track
-minutes: 20
+minutes: 48
 source: frontend/src/academy/lessons/q1-05-averages.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q1.4 Expectation, variance and correlati
 |---|---|
 | Path | Quant 1 · Mathematical foundations · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 20 minutes |
+| Time | about 48 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q1.5 · about the Backtest and Robustness tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -27,6 +27,7 @@ Up: [[Academy Index]] · Previous: [[AC Q1.4 Expectation, variance and correlati
 > [!abstract]- Words used here
 > - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
+> - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
 > - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
 > - **Spread**: The gap between the highest bid and the lowest ask.
 > - **t-statistic**: How large a result is compared with what luck produces.
@@ -38,7 +39,9 @@ Up: [[Academy Index]] · Previous: [[AC Q1.4 Expectation, variance and correlati
 2. The standard error
 3. The central limit theorem
 4. How noisy is a Sharpe ratio?
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: The law of large numbers
 
@@ -136,6 +139,49 @@ This is sobering and important: moderate edges cannot be confirmed from a few mo
 > def sharpe_se(sr, years):
 >     return math.sqrt((1 + sr ** 2 / 2) / years)
 > ```
+
+## Step 5: Putting it together
+
+**Worked example.** 400 trades average +0.3 R with a standard deviation of 2 R.
+
+- Standard error: $2/\sqrt{400} = 0.1$ R.
+- t-statistic: $0.3/0.1 = 3$.
+- 95 % confidence interval: $0.3 \pm 1.96 \times 0.1 = [0.104,\; 0.496]$ R.
+
+The interval is wide: the true edge could be a third of what you measured or two thirds more. And this assumes independent trades. If they cluster (several trades on the same move), the effective $n$ is smaller and the interval wider still.
+
+> [!example] Exercise: Confidence intervals that work
+> Write `mean_ci(x, z=1.96)`: the interval $\bar{x} \pm z\,s/\sqrt{n}$ with `ddof=1`, as a tuple. The check verifies that about 95 % of intervals from repeated samples contain the true mean.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def mean_ci(x, z=1.96):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def mean_ci(x, z=1.96):
+>     x = np.asarray(x, dtype=float)
+>     se = x.std(ddof=1) / np.sqrt(len(x))
+>     return float(x.mean() - z * se), float(x.mean() + z * se)
+> ```
+
+## Step 6: Work it by hand
+
+1. 100 trades average +0.5 % with a standard deviation of 4 %. What are the standard error and the t-statistic?
+2. How many times as many trades do you need to halve the standard error?
+3. A strategy has a true annual Sharpe ratio of 0.8. About how many years of data are needed for $t \approx 2$?
+4. Mean 1.2, standard deviation 3, 36 observations. What is the 95 % confidence interval?
+
+> [!info] Solutions
+> 1. SE $= 4/10 = 0.4\%$; $t = 0.5/0.4 = 1.25$. Not distinguishable from zero.
+> 2. Four times: the error falls with $\sqrt{n}$.
+> 3. $(2/0.8)^2 = 6.25$ years.
+> 4. SE $= 3/6 = 0.5$. $1.2 \pm 0.98 = [0.22,\; 2.18]$.
 
 ## Check yourself
 
