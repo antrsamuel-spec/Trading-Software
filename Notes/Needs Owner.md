@@ -15,23 +15,23 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [x] **Review and merge `phase-18-mastery`** ([[Phase 18 - Mastery Lessons]]).
 - [x] **Review and merge `phase-19-order-flow-course`** ([[Phase 19 - Order Flow Course]]).
 - [x] **Review and merge `phase-20-trader-academy`** ([[Phase 20 - Trader Academy]]).
-- [ ] **Review and merge `phase-21-chart-style`** ([[Phase 21 - Chart Style and Live Prices]]).
-- [ ] **Review and merge `phase-22-pro-tools`** after Phase 21 ([[Phase 22 - Pro Chart Tools]]). Try an alarm with sound on.
-- [ ] **Review and merge `phase-23-live-footprint`** after Phase 22 ([[Phase 23 - Live Footprint]]). Watch a live footprint for a minute.
-- [ ] **Review and merge `phase-24-quant-foundations`** after Phase 23 ([[Phase 24 - Quant Foundations]]).
-- [ ] **Review and merge `phase-25-quant-statistics`** after Phase 24 ([[Phase 25 - Quant Statistics]]).
-- [ ] **Review and merge `phase-26-quant-time-series`** after Phase 25 ([[Phase 26 - Quant Time Series]]).
-- [ ] **Review and merge `phase-27-quant-derivatives`** after Phase 26 ([[Phase 27 - Quant Derivatives]]).
-- [ ] **Review and merge `phase-28-quant-portfolios`** after Phase 27 ([[Phase 28 - Quant Portfolios]]).
-- [ ] **Review and merge `phase-29-quant1-deeper`** after Phase 28 ([[Phase 29 - Quant 1 Deeper]]).
-- [ ] **Review and merge `phase-30-quant2-deeper`** after Phase 29 ([[Phase 30 - Quant 2 Deeper]]).
-- [ ] **Review and merge `phase-31-quant3-deeper`** after Phase 30 ([[Phase 31 - Quant 3 Deeper]]).
-- [ ] **Review and merge `phase-32-quant4-deeper`** after Phase 31 ([[Phase 32 - Quant 4 Deeper]]).
-- [ ] **Review and merge `phase-33-quant-ml`** after Phase 32 ([[Phase 33 - Quant Machine Learning]]).
-- [ ] **Review and merge `phase-34-quant-research`** after Phase 33 ([[Phase 34 - Quant Research Craft]]).
+- [x] **Review and merge `phase-21-chart-style`** ([[Phase 21 - Chart Style and Live Prices]]).
+- [x] **Review and merge `phase-22-pro-tools`** after Phase 21 ([[Phase 22 - Pro Chart Tools]]). Try an alarm with sound on.
+- [x] **Review and merge `phase-23-live-footprint`** after Phase 22 ([[Phase 23 - Live Footprint]]). Watch a live footprint for a minute.
+- [x] **Review and merge `phase-24-quant-foundations`** after Phase 23 ([[Phase 24 - Quant Foundations]]).
+- [x] **Review and merge `phase-25-quant-statistics`** after Phase 24 ([[Phase 25 - Quant Statistics]]).
+- [x] **Review and merge `phase-26-quant-time-series`** after Phase 25 ([[Phase 26 - Quant Time Series]]).
+- [x] **Review and merge `phase-27-quant-derivatives`** after Phase 26 ([[Phase 27 - Quant Derivatives]]).
+- [x] **Review and merge `phase-28-quant-portfolios`** after Phase 27 ([[Phase 28 - Quant Portfolios]]).
+- [x] **Review and merge `phase-29-quant1-deeper`** after Phase 28 ([[Phase 29 - Quant 1 Deeper]]).
+- [x] **Review and merge `phase-30-quant2-deeper`** after Phase 29 ([[Phase 30 - Quant 2 Deeper]]).
+- [x] **Review and merge `phase-31-quant3-deeper`** after Phase 30 ([[Phase 31 - Quant 3 Deeper]]).
+- [x] **Review and merge `phase-32-quant4-deeper`** after Phase 31 ([[Phase 32 - Quant 4 Deeper]]).
+- [x] **Review and merge `phase-33-quant-ml`** after Phase 32 ([[Phase 33 - Quant Machine Learning]]).
+- [x] **Review and merge `phase-34-quant-research`** after Phase 33 ([[Phase 34 - Quant Research Craft]]).
 - [x] Decided: Quant 1-4 get the deeper format (D-115); all four done (D-115 to D-118).
 - [ ] **Have a qualified quant review the Quant track's maths** (D-110). Lessons in `Notes/Academy/Quant 1 - Mathematical foundations` `Quant 2 - Statistics and inference` (D-111) `Quant 3 - Time series` (D-112) `Quant 4 - Stochastic calculus and derivatives` (D-113) `Quant 5 - Portfolios and risk` (D-114) `Quant 6 - Machine learning` (D-119) and `Quant 7 - Research craft and microstructure` (D-120).
-- [ ] **Merge `fix-black-screen`** first: it fixes the black screen on main.
+- [x] **Merge `fix-black-screen`** first: it fixes the black screen on main. Merged into main on 2026-12-11 with Phases 22-34.
 - [ ] **By mid-January 2027:** ask for the calendar's official dates to be checked again (the app warns after 45 days).
 
 - [ ] **Review and merge `browser-engine`** ([[Phase 12 - Browser Engine]]). After that the website runs entirely in visitors' browsers: you no longer need `python run.py` or Tailscale Funnel for it.
@@ -50,7 +50,7 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [ ] **Review and merge** `timeframes-and-live-footprint`, then `layout-templates` (built on it), then `rename-trading-research` (built on that), then restart the app.
 
 - [ ] **Review and merge the interface redesign** (branch `ui-theme`), then restart the app (the first start reinstalls the frontend with the new fonts).
-- [ ] **Merge `fix-black-screen`** first: it fixes the black screen on main.
+- [x] **Merge `fix-black-screen`** first: it fixes the black screen on main.
 
 - [x] **Phase 9?** Signal lab + free crypto positioning data (owner, 2026-11-11: "do whatever you need").
 

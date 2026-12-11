@@ -2125,9 +2125,9 @@
   "sha256": "33f9f61074664fd47b40fde92881c68f4f9bf5dd1629718138a078218983fcdf"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 8146,
-  "lines": 95,
-  "sha256": "ac6918fd5dbad331b6ec2ef7326007ec2d66cabc66d581c3848d3cf8d000e592"
+  "bytes": 8273,
+  "lines": 96,
+  "sha256": "a9c194fc23b79b66640c1e7319d78e976ec98fc3b005bf8073bfd6a4485717fc"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -4920,9 +4920,9 @@
   "sha256": "8f817039fdbef2fe023a414ccb59613949583bcc0f11297ce85e3047b1b4edc0"
  },
  "frontend/src/styles.css": {
-  "bytes": 39391,
-  "lines": 615,
-  "sha256": "a1720708512486d0180866b5df93b27616379cb52dc2f5dabdf818fae282a8eb"
+  "bytes": 39432,
+  "lines": 616,
+  "sha256": "ae24ee616352a7168e89b380afaec36560d207f3226be851522cc59db462748f"
  },
  "frontend/src/theme.ts": {
   "bytes": 10426,
