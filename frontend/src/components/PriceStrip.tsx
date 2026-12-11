@@ -25,7 +25,7 @@ export function PriceStrip({ charted, symbols, onPick, title }: { charted: strin
     return () => { off(); window.clearInterval(tick); window.clearTimeout(wait); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  useEffect(() => () => board.stop(), [board]);
+  useEffect(() => () => board.stop("strip"), [board]);
 
   // The browser tab shows the first chart's price.
   const first = shown[0] && board.quotes.get(shown[0].binance_symbol!);

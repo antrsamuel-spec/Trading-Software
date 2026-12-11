@@ -28,15 +28,17 @@ interface Props {
   /** Academy demonstration (D-090). */
   annotations?: Annotations | null;
   annotationKey?: string | null;
+  /** Changes when the user loads new data: only then does the chart jump to the newest bars (live updates keep the view). */
+  viewKey?: number;
 }
 
 interface Hover {
-  bar: FootprintBar;
+  time: number;
   rowPrice: number | null;
 }
 
 /** Footprint candles in the same chart style as the candle chart, with delta panes below. */
-export function FootprintChart({ data, symbol, zone, annotations = null, annotationKey = null }: Props) {
+export function FootprintChart({ data, symbol, zone, annotations = null, annotationKey = null, viewKey = 0 }: Props) {
   const pid = usePid();
   const container = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -48,6 +50,7 @@ export function FootprintChart({ data, symbol, zone, annotations = null, annotat
   // stuck at the first render's row size (no data yet) and never match a row.
   const rowSizeRef = useRef(0);
   const [hover, setHover] = useState<Hover | null>(null);
+  const shownView = useRef<number | null>(null);
   const themeVersion = useThemeVersion();
   zoneRef.current = zone;
   rowSizeRef.current = data?.row_size ?? 0;
@@ -79,7 +82,7 @@ export function FootprintChart({ data, symbol, zone, annotations = null, annotat
       const price = fp.coordinateToPrice(param.point.y);
       const row = price === null ? null
         : bar.levels.find((l) => price >= l.price && price < l.price + rowSizeRef.current)?.price ?? null;
-      setHover({ bar, rowPrice: row });
+      setHover({ time: bar.time, rowPrice: row });
     });
     chartRef.current = chart;
     // Highlights draw above the cells here: the cells are opaque enough to hide anything below.
@@ -115,9 +118,13 @@ export function FootprintChart({ data, symbol, zone, annotations = null, annotat
     s.delta.setData(bars.map((b) => ({ time: b.time as UTCTimestamp, value: b.delta, color: b.delta >= 0 ? rgba(palette.up, 0.7) : rgba(palette.down, 0.7) })));
     s.cum.setData(bars.map((b) => ({ time: b.time as UTCTimestamp, value: b.cumulative_delta })));
     barsByTime.current = new Map(bars.map((b) => [b.time, b]));
-    if (bars.length) chartRef.current?.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 12), to: bars.length });
-    setHover(null);
-  }, [data, symbol]);
+    // Jump to the newest bars on a new load only; a live update keeps the user's zoom and scroll (D-109).
+    if (bars.length && shownView.current !== viewKey) {
+      shownView.current = viewKey;
+      chartRef.current?.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 12), to: bars.length });
+      setHover(null);
+    }
+  }, [data, symbol, viewKey]);
 
   // Theme changed (D-087): re-apply colours; the footprint cells read the palette when drawn.
   useEffect(() => {
@@ -140,7 +147,7 @@ export function FootprintChart({ data, symbol, zone, annotations = null, annotat
     s.layer.focus(annotations, times, annotationKey);
   }, [data, annotations, annotationKey, themeVersion]);
 
-  const bar = hover?.bar ?? data?.bars[data.bars.length - 1] ?? null;
+  const bar = (hover ? data?.bars.find((b) => b.time === hover.time) : undefined) ?? data?.bars[data.bars.length - 1] ?? null;
   const level = hover?.rowPrice != null ? bar?.levels.find((l) => l.price === hover.rowPrice) : undefined;
   const digits = symbol ? pricePrecision(symbol.tick_size) : 2;
 

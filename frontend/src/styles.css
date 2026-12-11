@@ -571,6 +571,44 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .price-chip b { color: var(--muted); font-weight: 600; }
 .price-chip .up { color: var(--up); }
 .price-chip .down { color: var(--down); }
-@media (max-width: 1100px) { .price-chip:nth-child(n + 4) { display: none; } }
+@media (max-width: 1500px) { .price-chip:nth-child(n + 4) { display: none; } }
+@media (max-width: 1100px) { .price-chip:nth-child(n + 3) { display: none; } }
 @media (max-width: 760px) { .price-strip { display: none; } }
 .banner.guard .btn { margin-left: 8px; }
+
+/* Price alarms (D-108) */
+.alarm-center { position: relative; }
+.alarm-bell { display: inline-flex; gap: 4px; align-items: center; padding: 3px 7px; }
+.alarm-bell.on { color: var(--orange); }
+.alarm-bell span { font: 600 10.5px var(--font-mono); }
+.alarm-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 70; width: 320px; padding: 10px; background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: 0 8px 24px var(--shadow); }
+.alarm-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.alarm-panel ul { list-style: none; margin: 0 0 6px; padding: 0; max-height: 260px; overflow-y: auto; }
+.alarm-panel li { display: grid; grid-template-columns: 56px 1fr auto auto; gap: 6px; align-items: center; padding: 3px 0; font-size: 12px; }
+.alarm-panel li.fired { opacity: 0.6; }
+.alarm-panel .link { background: none; border: 0; padding: 0; color: var(--accent); font: 600 12px var(--font-mono); cursor: pointer; text-align: left; }
+.alarm-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 90; display: flex; flex-direction: column; gap: 6px; }
+.alarm-toast { display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: var(--surface); border: 1px solid var(--orange);
+  border-radius: var(--radius); font-size: 13px; }
+
+/* Drawing tools (D-108) */
+.draw-tools { display: inline-flex; gap: 2px; align-items: center; }
+.draw-tools button { padding: 2px 7px; font-size: 11.5px; }
+.draw-tools button.active { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+.chart.drawing { cursor: crosshair; }
+.chart.erasing { cursor: not-allowed; }
+.chart-cell { position: relative; }
+.draw-hint { position: absolute; left: 12px; bottom: 56px; z-index: 6; pointer-events: none; font-size: 11px; padding: 3px 8px;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); }
+.chart-cell.framed.active { border-color: var(--accent-line); }
+.shortcut-help { position: absolute; right: 16px; top: 44px; z-index: 75; width: 360px; padding: 10px 12px; background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: 0 8px 24px var(--shadow); font-size: 12.5px; }
+.shortcut-help td { padding: 2px 8px 2px 0; vertical-align: top; }
+.shortcut-help kbd { font: 600 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(--border-strong); border-radius: 3px; white-space: nowrap; }
+.chart-tab { position: relative; }
+
+/* Live footprint stream badge (D-109) */
+.fp-stream { font-size: 12px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.fp-stream.on { color: var(--up); background: var(--up-soft); }
+.fp-stream.off { color: var(--muted); border: 1px solid var(--border); }

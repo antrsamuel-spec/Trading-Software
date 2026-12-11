@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { FOOTPRINT_DEMOS, type DemoResult } from "../academy/demos";
 import type { DemoRequest } from "../academy/guide";
@@ -9,8 +9,14 @@ import { formatIso, type Zone } from "../format";
 import { FootprintChart } from "./FootprintChart";
 import { FreshnessBadge } from "./FreshnessBadge";
 import { usePid } from "../ids";
+import { INTERVAL_S } from "../live/candleFeed";
+import { TradeStream, afterJoin, mergeTrades } from "../live/footprintLive";
 
 const LIVE_REFRESH_MS = 30_000;
+/** With the trade stream running the bars update by themselves; the reload only trims the window and checks the join. */
+const STREAMING_REFRESH_MS = 120_000;
+/** Redraw at most this often while trades stream in. */
+const DRAW_MS = 500;
 const LOADING_REFRESH_MS = 10_000;  // refresh faster while older hours load in the background
 
 /** Live window choices: 5 minutes to 24 hours (D-086). */
@@ -50,11 +56,16 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
   const [data, setData] = useState<FootprintResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Raised by Load and by a new market: the chart jumps to the newest bars only then, not on every update. */
+  const [viewKey, setViewKey] = useState(0);
+  const stream = useRef<TradeStream | null>(null);
+  const [tick, setTick] = useState(0);
 
   useEffect(() => {
     setRowSize(String(spec?.footprint_row_size ?? spec?.tick_size ?? 1));
     setData(null);
     setError(null);
+    setViewKey((k) => k + 1);
   }, [symbol, spec?.footprint_row_size, spec?.tick_size]);
 
   const load = useCallback(async () => {
@@ -63,7 +74,9 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
     setBusy(true);
     setError(null);
     try {
-      setData(await api.footprint(query));
+      const next = await api.footprint(query);
+      if (next.live_join) stream.current?.dropBefore(next.live_join);
+      setData(next);
     } catch (e) {
       setData(null);
       setError(e instanceof ApiError ? e.message : String(e));
@@ -72,12 +85,51 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
     }
   }, [symbol, interval, rowSize, mode, minutes, day, startHour, hours]);
 
+  // Live trades (D-109): one stream per panel while live mode is shown; it stops when the panel is hidden.
+  const binance = spec?.binance_symbol ?? null;
+  const streaming = mode === "live" && visible && !!binance;
+  useEffect(() => {
+    if (!streaming || !binance) return;
+    const s = new TradeStream(binance);
+    stream.current = s;
+    let timer: number | null = null;
+    const off = s.subscribe(() => {
+      if (timer === null) timer = window.setTimeout(() => { timer = null; setTick((t) => t + 1); }, DRAW_MS);
+    });
+    s.start();
+    return () => { off(); if (timer !== null) window.clearTimeout(timer); s.stop(); stream.current = null; setTick((t) => t + 1); };
+  }, [streaming, binance]);
+
+  const live = stream.current;
+  const shown = useMemo(() => {
+    const join = data?.live_join;
+    if (!data || !join || !live || !spec || data.symbol !== symbol) return data;
+    const fresh = afterJoin(live.trades, join);
+    if (!fresh.length) return data;
+    const bars = mergeTrades(data.bars, fresh, { intervalSec: INTERVAL_S[data.interval] ?? 60, rowSize: data.row_size,
+      tick: spec.tick_size, qtyStep: data.quantity_step });
+    return { ...data, bars, trades: data.trades + fresh.reduce((n, t) => n + t.fills, 0) };
+    // tick: a new trade arrived in the stream (its buffer changes in place).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, live, spec, symbol, tick]);
+  const streamLive = !!live && !live.silent() && !!data?.live_join;
+
+  // Trades were missed (a dropped connection, or the stream opened after the server's bars end): reload
+  // from the server, which fills the hole. At most once every few seconds.
+  const lastHeal = useRef(0);
+  useEffect(() => {
+    const join = data?.live_join;
+    if (!live || !join || busy || Date.now() - lastHeal.current < 5_000) return;
+    if (live.gap || live.holeBefore(join)) { lastHeal.current = Date.now(); void load(); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tick]);
+
   useEffect(() => {
     if (mode !== "live" || !visible || !data) return;
-    const every = data.history?.loading ? LOADING_REFRESH_MS : LIVE_REFRESH_MS;
+    const every = data.history?.loading ? LOADING_REFRESH_MS : streamLive ? STREAMING_REFRESH_MS : LIVE_REFRESH_MS;
     const timer = window.setInterval(() => void load(), every);
     return () => window.clearInterval(timer);
-  }, [mode, visible, data, load]);
+  }, [mode, visible, data, load, streamLive]);
 
   // A demonstration loads the data by itself once, as if Load had been pressed.
   const [autoLoad, setAutoLoad] = useState<string | null>(null);
@@ -92,16 +144,16 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
 
   const demoResult = useMemo(() => {
     const fn = demo ? FOOTPRINT_DEMOS[demo.stop.demo] : undefined;
-    if (!demo || !fn || !data || data.symbol !== symbol) return null;
-    return fn({ bars: data.bars, rowSize: data.row_size, symbol: spec, zone });
-  }, [demo, data, symbol, spec, zone]);
+    if (!demo || !fn || !shown || shown.symbol !== symbol) return null;
+    return fn({ bars: shown.bars, rowSize: shown.row_size, symbol: spec, zone });
+  }, [demo, shown, symbol, spec, zone]);
   useEffect(() => {
     if (!demo || demo.stop.type !== "footprint") return;
     onDemo?.(demo.key, demoResult ?? (error ? { annotations: { markers: [], lines: [], overlays: [], bands: [], zones: [], focus: null },
       notes: [error], ok: false } : "loading"));
   }, [demo, demoResult, error, onDemo]);
 
-  const approximate = data?.bars.some((b) => !b.exact) ?? false;
+  const approximate = shown?.bars.some((b) => !b.exact) ?? false;
 
   return (
     <>
@@ -142,10 +194,17 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
           Row size
           <input id={pid("fp-row-size")} value={rowSize} onChange={(e) => setRowSize(e.target.value)} size={6} />
         </label>
-        <button id={pid("fp-load")} type="button" className="primary" disabled={busy} onClick={() => void load()}>
+        <button id={pid("fp-load")} type="button" className="primary" disabled={busy} onClick={() => { setViewKey((k) => k + 1); void load(); }}>
           {busy ? "Loading…" : "Load"}
         </button>
         {data && <FreshnessBadge freshness={data.freshness} zone={zone} id={pid("fp-freshness")} />}
+        {mode === "live" && data?.live_join && (
+          <span id={pid("fp-stream")} className={`fp-stream ${streamLive ? "on" : "off"}`}
+            title={streamLive ? "Each trade from Binance is added to the newest candle as it happens"
+              : "No live trades are coming in: the chart only updates on each reload"}>
+            {streamLive ? "● Live trades" : live?.state === "reconnecting" ? "Reconnecting…" : "○ Not streaming"}
+          </span>
+        )}
         <LearnLink lesson="footprint-buttons" />
       </div>
       {error && <div id={pid("fp-message")} className="banner" role="alert">{error}</div>}
@@ -169,7 +228,7 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
             : "Choose a window and press Load. Scroll to zoom in until each row shows bid × ask; hover a row for its numbers."}
         </p>
       )}
-      <FootprintChart data={data} symbol={spec} zone={zone} annotations={demoResult?.annotations ?? null} annotationKey={demo?.key ?? null} />
+      <FootprintChart data={shown} viewKey={viewKey} symbol={spec} zone={zone} annotations={demoResult?.annotations ?? null} annotationKey={demo?.key ?? null} />
       <div className="footer">
         <span className="legend"><i className="swatch buyers" />Aggressive buyers dominated</span>
         <span className="legend"><i className="swatch sellers" />Aggressive sellers dominated</span>
@@ -177,8 +236,8 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
         {data && <DataCredit source="binance" id={pid("fp-credit")} />}
         {data && (
           <span id={pid("fp-info")} className="muted">
-            {data.trades.toLocaleString("en-US")} trades · {formatIso(data.window.start, zone)} to{" "}
-            {formatIso(data.window.end, zone)} · row size {data.row_size}
+            {(shown ?? data).trades.toLocaleString("en-US")} trades · {formatIso(data.window.start, zone)} to{" "}
+            {streamLive ? "now (live)" : formatIso(data.window.end, zone)} · row size {data.row_size}
           </span>
         )}
       </div>

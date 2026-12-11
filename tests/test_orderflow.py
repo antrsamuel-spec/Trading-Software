@@ -398,6 +398,8 @@ def test_footprint_endpoint(tmp_path):
     bar = body["bars"][0]
     assert {"levels", "delta", "cumulative_delta", "poc", "complete"} <= set(bar)
     assert body["freshness"]["status"] == "fresh"
+    join = body["live_join"]  # where the browser's live trade stream takes over (D-109)
+    assert join["covered_until_ms"] > 0 and join["covered_until_ms"] <= int(now.timestamp() * 1000)
 
 
 def test_footprint_for_es_explains_trade_data_not_configured(tmp_path):
@@ -427,6 +429,7 @@ def test_footprint_for_a_past_day(tmp_path):
     assert body["mode"] == "past day" and len(body["bars"]) == 8
     assert all(b["complete"] for b in body["bars"]) and not fake.live_calls
     assert body["freshness"]["status"] == "stale"  # a past day is honestly old data
+    assert body["live_join"] is None  # a past day never joins the live stream
 
 
 def test_sources_are_checked_per_symbol(tmp_path):

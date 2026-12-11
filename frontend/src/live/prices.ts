@@ -13,6 +13,8 @@ const SILENT_MS = 15_000;
 export class PriceBoard {
   readonly quotes = new Map<string, Quote>();
   private wanted: string[] = [];
+  /** Markets each user of the board asked for (the top bar, the alarms); the connection carries all of them. */
+  private owners = new Map<string, string[]>();
   private ws: WebSocket | null = null;
   private listeners = new Set<() => void>();
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -22,9 +24,10 @@ export class PriceBoard {
 
   constructor(private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() }) {}
 
-  /** Binance symbols such as BTCUSDT; connects again only when the list changes. */
-  watch(symbols: string[]): void {
-    const next = [...new Set(symbols)].sort();
+  /** Binance symbols such as BTCUSDT for one user of the board; connects again only when the combined list changes. */
+  watch(symbols: string[], owner = "strip"): void {
+    if (symbols.length) this.owners.set(owner, symbols); else this.owners.delete(owner);
+    const next = [...new Set([...this.owners.values()].flat())].sort();
     if (next.join() === this.wanted.join()) return;
     this.wanted = next;
     this.connect();
@@ -38,7 +41,10 @@ export class PriceBoard {
   /** No message for a while: the prices on screen are not live. */
   silent(): boolean { return this.d.now() - this.lastMessage > SILENT_MS; }
 
-  stop(): void { this.wanted = []; this.connect(); }
+  stop(owner?: string): void {
+    if (owner) { this.watch([], owner); return; }
+    this.owners.clear(); this.wanted = []; this.connect();
+  }
 
   private connect(): void {
     const gen = ++this.gen;
