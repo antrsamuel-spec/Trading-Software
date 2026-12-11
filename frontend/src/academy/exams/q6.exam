@@ -1,0 +1,111 @@
+---
+track: q6
+drills: ridge-1d, log-loss, precision, ic-tstat, fundamental-law, corr-distance, bonferroni, std-error
+---
+? What does a machine-learning model have to show to be useful?
+- A high fit on its training data
+* Good predictions on data it has not seen
+- Many parameters
+> Training fit is always optimistic.
+
+? 100 unrelated features, 1,001 observations: about what in-sample R² does noise alone produce?
+- 0 %
+* About 10 %
+- About 50 %
+> p / (n − 1) = 100 / 1000.
+
+? A more flexible model usually has:
+* Lower bias and higher variance
+- Higher bias and lower variance
+- Lower bias and lower variance
+> The best flexibility depends on data and noise.
+
+? Which penalty can set coefficients exactly to zero?
+- Ridge
+* Lasso
+- Neither
+> Soft thresholding stops at zero.
+
+? Where should a regularisation penalty be chosen?
+- On the training data
+* On validation data
+- On the final test data
+> On the training data no penalty always looks best.
+
+? Why does random k-fold cross-validation overstate skill on daily data with 20-day labels?
+* Test days have neighbours in training with almost the same features and labels
+- It uses too little data
+- It ignores outliers
+> Purge and embargo, or validate walk-forward.
+
+? With 20-day labels, how many observations does purging remove on each side of a test block?
+- 1
+* 19
+- 20 on one side only
+> Labels of the 19 neighbours overlap the test labels.
+
+? Always predicting 0.5 gives what log loss?
+- 0
+* About 0.693
+- 1
+> ln 2: the baseline for probability forecasts.
+
+? A model's 70 % calls come true 55 % of the time. It is:
+- Calibrated
+* Overconfident
+- Underconfident
+> Common for flexible models out of sample.
+
+? With trees of prediction variance σ² and pairwise correlation ρ, the variance of a very large forest approaches:
+- 0
+* ρσ²
+- σ²
+> Averaging cannot remove the shared part.
+
+? In gradient boosting each new tree is fitted to:
+- The original labels
+* The residuals of the current model
+- A random subset of labels
+> Added with a small learning rate.
+
+? Which feature is causal?
+- A z-score using the whole sample's mean and standard deviation
+* A rolling rank over the last 50 bars, including the current one
+- Tomorrow's funding rate
+> Only data available at decision time.
+
+? What does a triple-barrier label record?
+* Whether the profit target, the stop or the time limit is reached first
+- The return over a fixed horizon
+- The bar's range
+> It follows the path like a real trade.
+
+? A rank IC of 0.3 for daily returns of one coin most likely means:
+- A great signal
+* A bug or look-ahead
+- A normal signal
+> Real values are usually 0.02 to 0.05.
+
+? A 45 % hit rate with wins 1.5 times the losses gives an expected value per trade of:
+* +0.125 losses
+- −0.1 losses
+- 0
+> 0.45 × 1.5 − 0.55.
+
+? What is the probability of backtest overfitting for pure noise?
+- 0 %
+* About 50 %
+- 100 %
+> The in-sample winner is a coin flip out of sample.
+
+? Best annual Sharpe 1.5 over 4 years after 200 trials: roughly what remains after a Bonferroni haircut?
+- 1.5
+- 1.0
+* About 0.3
+> p rises from 0.0027 to 0.54.
+
+? What does early stopping keep?
+- The weights after the last epoch
+* The weights with the lowest validation loss
+- The weights with the lowest training loss
+> Training loss keeps falling as the model memorises noise.

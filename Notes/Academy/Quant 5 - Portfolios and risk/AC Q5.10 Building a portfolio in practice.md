@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/q5-10-construction.lesson
 
 > **In plain words:** Constraints that keep an optimiser sensible, long-only optimisation by projected gradient descent, the cost of turnover and rebalancing bands, estimating weights walk-forward instead of in-sample, and a complete checklist for combining strategies.
 
-Up: [[Academy Index]] · Previous: [[AC Q5.9 Measuring performance honestly|Measuring performance honestly]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q5.9 Measuring performance honestly|Measuring performance honestly]] · Next: [[AC Q6.1 The learning problem in markets|The learning problem in markets]]
 
 | | |
 |---|---|
@@ -238,4 +238,4 @@ The difference is not cosmetic. In-sample weights know which strategy will be ca
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q5.9 Measuring performance honestly|Measuring performance honestly]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q5.9 Measuring performance honestly|Measuring performance honestly]] · Next: [[AC Q6.1 The learning problem in markets|The learning problem in markets]]

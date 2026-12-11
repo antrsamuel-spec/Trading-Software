@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**124 lessons**, about 50.9 hours in all. Open it in the app with the cap icon above the settings gear.
+**134 lessons**, about 59.3 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -226,6 +226,23 @@ Mean–variance and its pitfalls, shrinkage, risk parity, factor models, VaR and
 | Q5.8 | [[AC Q5.8 When correlations change\|When correlations change]] | General | 50 |
 | Q5.9 | [[AC Q5.9 Measuring performance honestly\|Measuring performance honestly]] | General | 50 |
 | Q5.10 | [[AC Q5.10 Building a portfolio in practice\|Building a portfolio in practice]] | General | 55 |
+
+### Quant 6 · Machine learning
+
+The learning problem, ridge and lasso, cross-validation for time series, classification and calibration, trees and boosting, features and labels, from predictions to profits, overfitting the search, clustering and neural networks. Flexible models find patterns in anything, including noise. This part teaches the methods together with the discipline that separates a real signal from an overfitted one.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| Q6.1 | [[AC Q6.1 The learning problem in markets\|The learning problem in markets]] | General | 50 |
+| Q6.2 | [[AC Q6.2 Regularisation - ridge and lasso\|Regularisation: ridge and lasso]] | General | 50 |
+| Q6.3 | [[AC Q6.3 Cross-validation for time series\|Cross-validation for time series]] | General | 52 |
+| Q6.4 | [[AC Q6.4 Classification and probabilities\|Classification and probabilities]] | General | 50 |
+| Q6.5 | [[AC Q6.5 Trees, forests and boosting\|Trees, forests and boosting]] | General | 52 |
+| Q6.6 | [[AC Q6.6 Features and labels for market data\|Features and labels for market data]] | General | 50 |
+| Q6.7 | [[AC Q6.7 From predictions to profits\|From predictions to profits]] | General | 50 |
+| Q6.8 | [[AC Q6.8 Overfitting the search\|Overfitting the search]] | General | 52 |
+| Q6.9 | [[AC Q6.9 Unsupervised learning - clusters and regimes\|Unsupervised learning: clusters and regimes]] | General | 48 |
+| Q6.10 | [[AC Q6.10 Neural networks, honestly\|Neural networks, honestly]] | General | 50 |
 
 ## Electives (optional, by relevance)
 
