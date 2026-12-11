@@ -1,0 +1,156 @@
+---
+id: q-black-scholes
+track: q4
+order: 5
+title: The Black–Scholes model
+minutes: 24
+scope: general
+tools: chart
+needs: q-binomial, q-ito
+summary: The hedging argument behind the Black–Scholes equation, the closed-form prices of European calls and puts, what each input does, and checking the formula against a risk-neutral Monte Carlo simulation.
+---
+
+# The hedging argument
+
+Assume the asset follows GBM (lesson [[q-ito]]) and let \( V(S, t) \) be an option's value. By Itô's lemma,
+
+$$ dV = \left(\frac{\partial V}{\partial t} + \mu S\frac{\partial V}{\partial S} + \frac{1}{2}\sigma^2S^2\frac{\partial^2 V}{\partial S^2}\right)dt + \sigma S\frac{\partial V}{\partial S}\,dW $$
+
+Now hold the option and short \( \Delta = \partial V/\partial S \) units of the asset. The \( dW \) terms cancel: over the next instant the portfolio is **riskless**. A riskless portfolio must earn the risk-free rate \( r \), or there is an arbitrage. Writing that down gives the **Black–Scholes equation**:
+
+$$ \frac{\partial V}{\partial t} + rS\frac{\partial V}{\partial S} + \frac{1}{2}\sigma^2S^2\frac{\partial^2 V}{\partial S^2} = rV $$
+
+The real drift \( \mu \) has disappeared, exactly as in the binomial tree (lesson [[q-binomial]]). The continuous version of replication is **continuous delta hedging**.
+
+# The formula
+
+Solved with the payoff of a European call as the condition at expiry, the equation gives (Black, Scholes and Merton, 1973):
+
+$$ C = S_0\,\Phi(d_1) - K e^{-rT}\,\Phi(d_2) \qquad P = K e^{-rT}\,\Phi(-d_2) - S_0\,\Phi(-d_1) $$
+
+$$ d_1 = \frac{\ln(S_0/K) + \left(r + \tfrac{1}{2}\sigma^2\right)T}{\sigma\sqrt{T}} \qquad d_2 = d_1 - \sigma\sqrt{T} $$
+
+\( \Phi(d_2) \) is the risk-neutral probability that the call ends in the money, and \( \Phi(d_1) \) is the call's delta.
+
+The five inputs: spot \( S_0 \), strike \( K \), time \( T \) in years, rate \( r \), and volatility \( \sigma \). Four are observable; the fifth is the whole game (lesson [[q-implied-vol]]).
+
+:::exercise black-scholes The Black–Scholes formula
+Write `bs_price(s, k, T, r, sigma, kind="call")` using the formula above. `NormalDist().cdf` gives \( \Phi \).
+~~~starter
+import math
+from statistics import NormalDist
+
+def bs_price(s, k, T, r, sigma, kind="call"):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+from statistics import NormalDist
+
+def bs_price(s, k, T, r, sigma, kind="call"):
+    N = NormalDist().cdf
+    d1 = (math.log(s / k) + (r + 0.5 * sigma ** 2) * T) / (sigma * math.sqrt(T))
+    d2 = d1 - sigma * math.sqrt(T)
+    if kind == "call":
+        return s * N(d1) - k * math.exp(-r * T) * N(d2)
+    return k * math.exp(-r * T) * N(-d2) - s * N(-d1)
+~~~check
+import math
+c = bs_price(100, 100, 1.0, 0.05, 0.2)
+assert abs(c - 10.4506) < 1e-3, f"the textbook value is 10.4506, got {c:.4f}"
+p = bs_price(100, 100, 1.0, 0.05, 0.2, "put")
+assert abs(p - 5.5735) < 1e-3, f"the put should be 5.5735, got {p:.4f}"
+assert abs((c - p) - (100 - 100 * math.exp(-0.05))) < 1e-9, "calls and puts satisfy put-call parity"
+assert abs(bs_price(100, 50, 1.0, 0.0, 0.2) - 50) < 1e-3, "a deep in-the-money call is worth about S - K"
+assert bs_price(100, 100, 1.0, 0.0, 0.8) > bs_price(100, 100, 1.0, 0.0, 0.4), "more volatility, higher option value"
+~~~
+:::
+
+# What each input does
+
+| Input up | Call | Put | Why |
+|---|---|---|---|
+| Spot \( S \) | up | down | Closer to / further from paying |
+| Strike \( K \) | down | up | Higher price to buy at |
+| Volatility \( \sigma \) | up | up | Payoffs are convex: big moves help, losses are capped |
+| Time \( T \) | up (usually) | up (usually) | More time for big moves |
+| Rate \( r \) | up | down | Strike is paid later, discounted more |
+
+The volatility row is the key one. Option buyers are **long volatility**; option sellers are **short volatility**, collecting premium in exchange for exposure to large moves.
+
+A useful rule of thumb for an at-the-money option with \( r \approx 0 \):
+
+$$ C \approx P \approx 0.4\,S_0\,\sigma\sqrt{T} $$
+
+Bitcoin at 50,000 with 60 % volatility, 30 days: \( 0.4 \times 50{,}000 \times 0.6 \times \sqrt{30/365} \approx 3{,}440 \).
+
+:::drill atm-option
+:::
+
+# Checking with Monte Carlo
+
+The price is the discounted risk-neutral expectation of the payoff (lesson [[q-binomial]]). Under the risk-neutral measure the asset drifts at \( r \), not \( \mu \):
+
+$$ C = e^{-rT}\,E^{\mathbb{Q}}\big[\max(S_T - K, 0)\big] \qquad S_T = S_0\,e^{(r - \sigma^2/2)T + \sigma\sqrt{T}Z} $$
+
+Simulate, average, discount: the result must match the formula within its Monte Carlo error. This is how options without a formula are priced (lesson [[q-mc-pricing]]).
+
+:::exercise mc-call A Monte Carlo price
+Write `mc_call(rng, s, k, T, r, sigma, n)`: simulate `n` risk-neutral terminal prices, and return `(price, standard_error)` of the discounted call payoff.
+~~~starter
+import numpy as np
+
+def mc_call(rng, s, k, T, r, sigma, n):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def mc_call(rng, s, k, T, r, sigma, n):
+    z = rng.standard_normal(n)
+    st = s * np.exp((r - 0.5 * sigma ** 2) * T + sigma * np.sqrt(T) * z)
+    pay = np.exp(-r * T) * np.maximum(st - k, 0.0)
+    return float(pay.mean()), float(pay.std(ddof=1) / np.sqrt(n))
+~~~check
+import numpy as np
+price, se = mc_call(np.random.default_rng(221), 100, 100, 1.0, 0.05, 0.2, 400_000)
+assert abs(price - 10.4506) < 4 * se, f"the Monte Carlo price should match 10.4506 within a few standard errors, got {price:.4f} +/- {se:.4f}"
+assert 0.01 < se < 0.04, "with 400,000 paths the standard error is about 0.02"
+p2, _ = mc_call(np.random.default_rng(221), 100, 100, 1.0, 0.05, 0.2, 1000)
+assert p2 != price, "the result depends on the number of paths"
+~~~
+:::
+
+:::warn
+Black–Scholes assumes constant volatility, no jumps, continuous costless hedging and normal log returns. None holds in crypto. Traders use the formula anyway, as a **quoting convention**: they plug in whatever volatility makes the formula match the market price, and that volatility varies by strike and expiry (lesson [[q-implied-vol]]).
+:::
+
+# Quiz
+
+? Why does the asset's expected return μ not appear in the Black–Scholes formula?
+* Delta hedging removes the risk, so the hedged portfolio must earn the risk-free rate whatever μ is
+- Because μ is assumed to be zero
+- Because options are short-dated
+> The dW terms cancel in the hedged portfolio, and with them μ's role.
+
+? What does Φ(d2) represent?
+- The real probability the call ends in the money
+* The risk-neutral probability the call ends in the money
+- The call's delta
+> Φ(d1) is the delta; Φ(d2) is the risk-neutral exercise probability.
+
+? Volatility rises. What happens to both call and put prices?
+* Both rise
+- Calls rise, puts fall
+- Both fall
+> Convex payoffs benefit from bigger moves.
+
+? Roughly what is a 1-year at-the-money call worth with S = 100, σ = 50 %, r = 0?
+- 50
+* About 20
+- About 5
+> 0.4 × 100 × 0.5 × 1 = 20.
+
+? In a risk-neutral Monte Carlo pricer, what drift do the simulated prices use?
+- The historical return
+* The risk-free rate r
+- Zero, always
+> Under Q the asset earns r.

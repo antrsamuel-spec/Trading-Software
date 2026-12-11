@@ -1,0 +1,125 @@
+---
+id: q-binomial
+track: q4
+order: 4
+title: The binomial model and risk-neutral pricing
+minutes: 24
+scope: general
+tools: chart
+needs: q-options
+summary: Pricing an option by replicating it in a one-step world, risk-neutral probabilities and why they are not real probabilities, multi-step trees, and early exercise of American options.
+---
+
+# One step, two outcomes
+
+Take the simplest possible world: the asset is worth \( S \) today and, one period later, either \( uS \) (up) or \( dS \) (down). An option pays \( V_u \) or \( V_d \). Cash grows by \( e^{r\Delta t} \).
+
+Build a portfolio of \( \Delta \) units of the asset and \( B \) in cash that pays the same as the option in both states:
+
+$$ \Delta\,uS + B e^{r\Delta t} = V_u \qquad \Delta\,dS + B e^{r\Delta t} = V_d $$
+
+Two equations, two unknowns:
+
+$$ \Delta = \frac{V_u - V_d}{(u - d)S} $$
+
+The option must cost what the portfolio costs, \( \Delta S + B \), or there is an arbitrage. Nobody needed the probability of an up move.
+
+# Risk-neutral probabilities
+
+Rearranging the price gives a neat form:
+
+$$ V = e^{-r\Delta t}\left(q\,V_u + (1 - q)\,V_d\right) \qquad q = \frac{e^{r\Delta t} - d}{u - d} $$
+
+It looks like a discounted expected payoff with probability \( q \) of going up. But \( q \) is **not** the real probability. It is the probability under which the asset itself earns exactly the risk-free rate, the **risk-neutral** measure. Real-world probabilities and risk preferences are already contained in today's price \( S \), so they cancel out.
+
+This is the most important idea of derivatives pricing: price = discounted expectation of the payoff **under the risk-neutral measure**. It never says anything about what will actually happen.
+
+:::drill risk-neutral
+:::
+
+# Many steps: the CRR tree
+
+Chain the step \( n \) times. Cox, Ross and Rubinstein (1979) chose
+
+$$ u = e^{\sigma\sqrt{\Delta t}} \qquad d = 1/u $$
+
+so that the tree's volatility matches \( \sigma \). Price backwards: at expiry the value is the payoff; at each earlier node it is the discounted risk-neutral average of the two nodes after it. As \( n \) grows, the price converges to the Black–Scholes price (lesson [[q-black-scholes]]).
+
+# American options
+
+An American option can be exercised early. At each node of the tree, its value is the larger of continuing and exercising now:
+
+$$ V = \max\!\big(\text{payoff now},\; e^{-r\Delta t}(qV_u + (1-q)V_d)\big) $$
+
+An American call on an asset with no income is never worth exercising early, so it costs the same as the European one. An American put can be: with high rates and a deep in-the-money put, getting the strike now beats waiting.
+
+:::exercise crr-tree A binomial tree pricer
+Write `crr_price(s0, k, r, sigma, T, n, kind="call", american=False)`: build the CRR tree with `n` steps, start from the payoffs at expiry, step backwards with the risk-neutral average, and, if `american`, take the maximum with immediate exercise at every node. Return today's value. Use numpy arrays for each layer of nodes: at step `i` the prices are `s0 * u ** (i - 2 * j)` for `j = 0..i`.
+~~~starter
+import numpy as np
+
+def crr_price(s0, k, r, sigma, T, n, kind="call", american=False):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def crr_price(s0, k, r, sigma, T, n, kind="call", american=False):
+    dt = T / n
+    u = np.exp(sigma * np.sqrt(dt))
+    d = 1 / u
+    q = (np.exp(r * dt) - d) / (u - d)
+    disc = np.exp(-r * dt)
+    pay = (lambda s: np.maximum(s - k, 0.0)) if kind == "call" else (lambda s: np.maximum(k - s, 0.0))
+    v = pay(s0 * u ** (n - 2 * np.arange(n + 1)))
+    for i in range(n - 1, -1, -1):
+        v = disc * (q * v[:-1] + (1 - q) * v[1:])
+        if american:
+            v = np.maximum(v, pay(s0 * u ** (i - 2 * np.arange(i + 1))))
+    return float(v[0])
+~~~check
+import math
+c = crr_price(100, 100, 0.05, 0.2, 1.0, 1000)
+assert abs(c - 10.4506) < 0.02, f"the 1,000-step European call should be close to the Black-Scholes value 10.45, got {c:.4f}"
+p = crr_price(100, 100, 0.05, 0.2, 1.0, 1000, "put")
+assert abs((c - p) - (100 - 100 * math.exp(-0.05))) < 1e-6, "European prices from the tree satisfy put-call parity"
+assert abs(crr_price(100, 100, 0.05, 0.2, 1.0, 500, american=True) - crr_price(100, 100, 0.05, 0.2, 1.0, 500)) < 1e-9, "an American call on a non-paying asset equals the European call"
+ap, ep = crr_price(100, 110, 0.08, 0.2, 1.0, 500, "put", True), crr_price(100, 110, 0.08, 0.2, 1.0, 500, "put")
+assert ap > ep + 0.1, f"an in-the-money American put is worth more than the European one ({ap:.3f} vs {ep:.3f})"
+~~~
+:::
+
+:::warn
+A risk-neutral probability of 70 % that bitcoin ends above a strike does not mean the market "expects" a 70 % chance. Risk-neutral probabilities mix real probabilities with the price of risk: protection against crashes is expensive, so crash states get more risk-neutral weight than real-world weight.
+:::
+
+# Quiz
+
+? In a one-step model, why does the real probability of an up move not affect the option price?
+* The option is replicated exactly by the asset and cash; their prices already reflect real probabilities
+- Because it is always 50 %
+- Because options ignore risk
+> Replication pins down the price without probabilities.
+
+? u = 1.2, d = 0.8, r = 0. What is the risk-neutral up probability?
+- 0.6
+* 0.5
+- 0.4
+> q = (1 − 0.8) / (1.2 − 0.8) = 0.5.
+
+? Under the risk-neutral measure, what return does the asset earn on average?
+- Its real expected return
+* The risk-free rate
+- Zero
+> That is what defines the measure.
+
+? When is an American call on an asset without income exercised early?
+- When it is deep in the money
+* Never; it is worth the same as the European call
+- At half the time to expiry
+> Waiting keeps the option's time value and delays paying the strike.
+
+? A binomial tree's price converges to which value as the steps increase?
+- The intrinsic value
+* The Black–Scholes price
+- Zero
+> The CRR tree converges to the continuous-time model.

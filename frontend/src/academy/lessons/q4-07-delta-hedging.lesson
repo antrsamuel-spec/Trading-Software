@@ -1,0 +1,151 @@
+---
+id: q-delta-hedging
+track: q4
+order: 7
+title: Delta hedging in practice
+minutes: 24
+scope: general
+tools: chart, robustness
+needs: q-greeks, q-simulation
+summary: Hedging an option position step by step, the error from hedging only at discrete times, why the profit of a hedged option depends on realised against implied volatility, and what costs and jumps do to it.
+---
+
+# Hedging an option you sold
+
+You sell a call and want no exposure to the direction of the price. Hold \( \Delta \) units of the asset against it (lesson [[q-greeks]]), and adjust as the price and the delta move. In the Black–Scholes world, with continuous hedging, the premium you received pays exactly for the hedging, and the final profit is zero whatever path the price takes.
+
+In practice you hedge at discrete times: every hour, every day, or when delta has drifted by a set amount. Between adjustments the hedge is imperfect, and the result is no longer exactly zero.
+
+:::drill delta-hedge
+:::
+
+# The hedging error
+
+With \( N \) rebalances, the hedging error is random with mean about zero and standard deviation shrinking like \( 1/\sqrt{N} \): four times as many rebalances halve it (Derman and Kamal). More frequent hedging costs more in fees and spread, so there is a real trade-off between hedging error and trading cost.
+
+:::exercise hedge-error Discrete delta hedging
+Write `hedged_pnl(rng, s0, k, T, sigma, steps, n)`: simulate `n` paths of GBM with zero rates, drift zero and volatility `sigma` over `steps` equal steps. On each path, sell one call at its Black–Scholes price, hold \( \Delta \) units of the asset (rebalanced at each step start), and at expiry pay the call's payoff. Return the array of final profits. A helper `bs_call_delta(s, k, T, sigma)` that works on arrays is given.
+~~~starter
+import numpy as np
+from statistics import NormalDist
+N = np.vectorize(NormalDist().cdf)
+
+def bs_call_delta(s, k, T, sigma):
+    d1 = (np.log(s / k) + 0.5 * sigma ** 2 * T) / (sigma * np.sqrt(T))
+    return N(d1), d1
+
+def hedged_pnl(rng, s0, k, T, sigma, steps, n):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+from statistics import NormalDist
+N = np.vectorize(NormalDist().cdf)
+
+def bs_call_delta(s, k, T, sigma):
+    d1 = (np.log(s / k) + 0.5 * sigma ** 2 * T) / (sigma * np.sqrt(T))
+    return N(d1), d1
+
+def hedged_pnl(rng, s0, k, T, sigma, steps, n):
+    dt = T / steps
+    delta0, d1 = bs_call_delta(np.array([s0]), k, T, sigma)
+    premium = float(s0 * delta0[0] - k * N(d1 - sigma * np.sqrt(T))[0])
+    s = np.full(n, float(s0))
+    pnl = np.full(n, premium)
+    for i in range(steps):
+        delta, _ = bs_call_delta(s, k, T - i * dt, sigma)
+        s_new = s * np.exp(-0.5 * sigma ** 2 * dt + sigma * np.sqrt(dt) * rng.standard_normal(n))
+        pnl += delta * (s_new - s)
+        s = s_new
+    return pnl - np.maximum(s - k, 0.0)
+~~~check
+import numpy as np
+a = hedged_pnl(np.random.default_rng(231), 100, 100, 0.25, 0.5, 16, 2000)
+b = hedged_pnl(np.random.default_rng(232), 100, 100, 0.25, 0.5, 64, 2000)
+assert a.shape == (2000,), "one profit per path"
+assert abs(b.mean()) < 0.15, f"hedged at the right volatility, the average profit is close to zero, got {b.mean():.3f}"
+ratio = a.std() / b.std()
+assert 1.6 < ratio < 2.5, f"four times as many rebalances should roughly halve the spread (ratio {ratio:.2f})"
+unhedged = 0 - np.maximum(100 * np.exp(-0.5 * 0.25 * 0.25 + 0.5 * 0.5 * np.random.default_rng(233).standard_normal(2000)) - 100, 0)
+assert b.std() < 0.2 * unhedged.std(), "hedging removes most of the risk of the short call"
+~~~
+:::
+
+# Realised against implied volatility
+
+Now suppose you hedge using the volatility at which you sold the option, \( \sigma_i \) (the implied volatility), but the market actually moves with a different volatility \( \sigma_r \) (realised). Each small interval adds to the profit of a **long**, delta-hedged option:
+
+$$ d\text{P\&L} \approx \tfrac{1}{2}\,\Gamma\,S^2\left(\sigma_r^2 - \sigma_i^2\right)dt $$
+
+So a delta-hedged option is a bet on volatility, not on direction:
+
+- Bought at \( \sigma_i \), realised \( \sigma_r > \sigma_i \): profit.
+- Sold at \( \sigma_i \), realised \( \sigma_r < \sigma_i \): profit, collected as theta.
+
+The profit also depends on **where** the volatility happens: it is weighted by \( \Gamma S^2 \), so moves near the strike close to expiry count most. Two paths with the same realised volatility can give different results.
+
+Option sellers earn, on average, a **variance risk premium**: implied volatility has historically been above subsequently realised volatility most of the time, in stocks and in crypto. The premium is compensation for occasional large losses when realised volatility explodes.
+
+:::exercise gamma-pnl The volatility bet
+Write `gamma_pnl(gamma, s, sigma_real, sigma_impl, dt)`: the approximate profit of a long hedged option over one interval, \( \tfrac{1}{2}\Gamma S^2(\sigma_r^2 - \sigma_i^2)\Delta t \). Then write `breakeven_move(sigma_impl, dt)`: the absolute return over `dt` at which a long hedged option breaks even, \( \sigma_i\sqrt{\Delta t} \).
+~~~starter
+import math
+
+def gamma_pnl(gamma, s, sigma_real, sigma_impl, dt):
+    raise NotImplementedError("Replace this line with your code")
+
+def breakeven_move(sigma_impl, dt):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+
+def gamma_pnl(gamma, s, sigma_real, sigma_impl, dt):
+    return 0.5 * gamma * s ** 2 * (sigma_real ** 2 - sigma_impl ** 2) * dt
+
+def breakeven_move(sigma_impl, dt):
+    return sigma_impl * math.sqrt(dt)
+~~~check
+assert gamma_pnl(0.01, 100, 0.5, 0.5, 1 / 365) == 0, "realised equal to implied: no profit"
+assert gamma_pnl(0.01, 100, 0.8, 0.5, 1 / 365) > 0, "realised above implied: the long option profits"
+assert abs(gamma_pnl(0.02, 100, 0.6, 0.4, 0.1) - 0.5 * 0.02 * 10_000 * 0.2 * 0.1) < 1e-12, "0.5 x 0.02 x 100^2 x (0.36 - 0.16) x 0.1 = 2"
+be = breakeven_move(0.73, 1 / 365)
+assert abs(be - 0.0382) < 0.0005, f"73 % implied volatility breaks even on a daily move of about 3.8 %, got {be:.4f}"
+~~~
+:::
+
+# Costs, jumps and reality
+
+- **Transaction costs** grow with hedging frequency. Leland (1985) shows they act like an adjustment to the volatility used: hedgers of short options effectively need a higher volatility to break even.
+- **Jumps** cannot be hedged with delta: a gap through the strike happens between rebalances. Short-gamma positions lose most of their money in a few such moments, which is why the variance risk premium exists.
+- **Funding and margin**: a hedged book still needs collateral, and a liquidation in the hedge leg (lesson [[leverage]]) turns a hedged position into a naked one at the worst time.
+
+# Quiz
+
+? You sold 10 calls with delta 0.35 each on 1 coin each. How many coins do you hold to be delta-neutral?
+* 3.5 coins long
+- 3.5 coins short
+- 10 coins long
+> Short calls have negative delta; buying 10 × 0.35 offsets it.
+
+? Hedging four times as often instead of once: what happens to the hedging error's spread?
+- It falls to a quarter
+* It roughly halves
+- It does not change
+> The error shrinks with the square root of the number of rebalances.
+
+? You bought an option at 50 % implied volatility, hedged it, and the market realised 70 %. Ignoring costs, what is the likely result?
+* A profit
+- A loss
+- Exactly zero
+> Long gamma gains when realised exceeds implied.
+
+? With 73 % implied volatility, roughly what daily move does a hedged long option need to break even?
+- 0.73 %
+* About 3.8 %
+- 73 %
+> 0.73 × √(1/365) ≈ 3.8 %.
+
+? Why does the variance risk premium exist?
+- Option sellers are smarter
+* Buyers pay to insure against rare large moves that delta hedging cannot remove
+- Implied volatility is computed wrongly
+> It compensates for jump and crash risk.

@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/e9-1-workspace.lesson
 
 > **In plain words:** Arrange the app the way you like it, change every colour, and get the most out of the Academy's demonstrations and tours.
 
-Up: [[Academy Index]] · Previous: [[AC Q3.10 Intraday data, realised volatility and seasonality|Intraday data, realised volatility and seasonality]]
+Up: [[Academy Index]] · Previous: [[AC Q4.10 Futures, basis and perpetual funding|Futures, basis and perpetual funding]]
 
 | | |
 |---|---|
@@ -103,4 +103,4 @@ Six starting themes are included (Gold Dark, Obsidian Purple, Midnight Blue, Ter
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q3.10 Intraday data, realised volatility and seasonality|Intraday data, realised volatility and seasonality]]
+Up: [[Academy Index]] · Previous: [[AC Q4.10 Futures, basis and perpetual funding|Futures, basis and perpetual funding]]

@@ -1,0 +1,155 @@
+---
+id: q-ito
+track: q4
+order: 2
+title: Itô's lemma and geometric Brownian motion
+minutes: 24
+scope: general
+tools: chart
+needs: q-brownian, q-calculus
+summary: Stochastic differential equations, Itô's lemma and where its extra term comes from, solving geometric Brownian motion, why the median price grows more slowly than the mean, and simulating with the Euler scheme.
+---
+
+# Stochastic differential equations
+
+A **stochastic differential equation** (SDE) describes how a quantity changes over a tiny interval as a drift plus a random shock:
+
+$$ dX_t = a(X_t, t)\,dt + b(X_t, t)\,dW_t $$
+
+The standard model for a price is **geometric Brownian motion** (GBM): the return over \( dt \) has mean \( \mu\,dt \) and standard deviation \( \sigma\sqrt{dt} \):
+
+$$ \frac{dS_t}{S_t} = \mu\,dt + \sigma\,dW_t $$
+
+To work with such equations, you need to know how a function of \( X_t \), such as \( \ln S_t \) or an option's value, changes. Ordinary calculus gives the wrong answer.
+
+# Itô's lemma
+
+Expand \( f(X_t) \) with a Taylor series (lesson [[q-calculus]]) to second order:
+
+$$ df = f'(X)\,dX + \tfrac{1}{2}f''(X)\,(dX)^2 + \dots $$
+
+In ordinary calculus, \( (dX)^2 \) is negligible. Here it is not: from lesson [[q-brownian]], \( (dW)^2 = dt \), while \( dt\,dW \) and \( (dt)^2 \) vanish. So \( (dX)^2 = b^2\,dt \), and **Itô's lemma** for \( f(X_t, t) \) reads
+
+$$ df = \left(\frac{\partial f}{\partial t} + a\frac{\partial f}{\partial x} + \frac{1}{2}b^2\frac{\partial^2 f}{\partial x^2}\right)dt + b\frac{\partial f}{\partial x}\,dW_t $$
+
+The term \( \tfrac{1}{2}b^2 f'' \) is the whole difference from ordinary calculus. It is why convex payoffs gain from volatility, and it is the gamma term of the Black–Scholes equation (lesson [[q-black-scholes]]).
+
+# Solving GBM
+
+Apply Itô to \( f(S) = \ln S \), with \( f' = 1/S \), \( f'' = -1/S^2 \), \( a = \mu S \), \( b = \sigma S \):
+
+$$ d\ln S_t = \left(\mu - \tfrac{1}{2}\sigma^2\right)dt + \sigma\,dW_t $$
+
+The right side has constant coefficients, so it integrates directly:
+
+$$ S_T = S_0 \exp\!\left(\left(\mu - \tfrac{1}{2}\sigma^2\right)T + \sigma W_T\right) $$
+
+The log price is normal, so the price is **lognormal**. The \( -\tfrac{1}{2}\sigma^2 \) is the volatility drag of lesson [[q-returns]], now derived rather than observed:
+
+- The **mean** price grows at \( \mu \): \( E[S_T] = S_0 e^{\mu T} \).
+- The **median** price grows at \( \mu - \tfrac{1}{2}\sigma^2 \): \( \operatorname{median}(S_T) = S_0 e^{(\mu - \sigma^2/2)T} \).
+
+With \( \mu = 20\% \) and \( \sigma = 80\% \) (a volatile coin), the median grows at \( 0.2 - 0.32 = -12\% \) a year, while the mean grows at +20 %. Most holders lose; a few gain enormously.
+
+:::drill gbm-median
+:::
+
+:::exercise gbm-moments Mean against median
+Write `gbm_terminal(rng, s0, mu, sigma, T, n)`: `n` exact draws of \( S_T \) using the solution above. Then write `gbm_mean_median(s0, mu, sigma, T)` returning the theoretical `(mean, median)`.
+~~~starter
+import numpy as np
+
+def gbm_terminal(rng, s0, mu, sigma, T, n):
+    raise NotImplementedError("Replace this line with your code")
+
+def gbm_mean_median(s0, mu, sigma, T):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def gbm_terminal(rng, s0, mu, sigma, T, n):
+    z = rng.standard_normal(n)
+    return s0 * np.exp((mu - 0.5 * sigma ** 2) * T + sigma * np.sqrt(T) * z)
+
+def gbm_mean_median(s0, mu, sigma, T):
+    return s0 * np.exp(mu * T), s0 * np.exp((mu - 0.5 * sigma ** 2) * T)
+~~~check
+import numpy as np
+s = gbm_terminal(np.random.default_rng(211), 100.0, 0.2, 0.8, 1.0, 400_000)
+mean, med = gbm_mean_median(100.0, 0.2, 0.8, 1.0)
+assert abs(mean - 100 * np.exp(0.2)) < 1e-9 and abs(med - 100 * np.exp(-0.12)) < 1e-9, "mean grows at mu, median at mu - sigma^2 / 2"
+assert abs(s.mean() / mean - 1) < 0.01, f"the simulated mean should be close to {mean:.1f}, got {s.mean():.1f}"
+assert abs(np.median(s) / med - 1) < 0.01, f"the simulated median should be close to {med:.1f}, got {np.median(s):.1f}"
+assert (s < 100).mean() > 0.55, "with these numbers, most paths end below where they started"
+~~~
+:::
+
+# Simulating an SDE: the Euler scheme
+
+Most SDEs have no closed-form solution. The **Euler–Maruyama** scheme steps forward with the SDE itself:
+
+$$ X_{t+\Delta t} = X_t + a(X_t, t)\,\Delta t + b(X_t, t)\sqrt{\Delta t}\,Z $$
+
+It is biased for finite \( \Delta t \), and the bias shrinks as the steps get smaller. For GBM you can compare it with the exact solution. For models like Heston (random volatility) or mean-reverting rates, Euler or a refinement is often all you have.
+
+:::exercise euler Euler against the exact solution
+Write `euler_gbm(rng, s0, mu, sigma, T, steps, n)`: simulate `n` paths with the Euler scheme \( S \leftarrow S(1 + \mu\Delta t + \sigma\sqrt{\Delta t}Z) \) and return the `n` final values. The check compares the distribution of \( \ln S_T \) with the exact one.
+~~~starter
+import numpy as np
+
+def euler_gbm(rng, s0, mu, sigma, T, steps, n):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def euler_gbm(rng, s0, mu, sigma, T, steps, n):
+    dt = T / steps
+    s = np.full(n, float(s0))
+    for _ in range(steps):
+        s = s * (1 + mu * dt + sigma * np.sqrt(dt) * rng.standard_normal(n))
+    return s
+~~~check
+import numpy as np
+mu, sigma = 0.1, 0.5
+fine = euler_gbm(np.random.default_rng(212), 1.0, mu, sigma, 1.0, 250, 100_000)
+coarse = euler_gbm(np.random.default_rng(212), 1.0, mu, sigma, 1.0, 2, 100_000)
+target = mu - 0.5 * sigma ** 2
+m_fine = np.log(fine[fine > 0]).mean()
+assert abs(fine.mean() - np.exp(mu)) < 0.01, "the Euler mean is close to e^mu"
+assert abs(m_fine - target) < 0.01, f"with 250 steps, the mean log price is close to mu - sigma^2 / 2 = {target:.3f}, got {m_fine:.3f}"
+m_coarse = np.log(coarse[coarse > 0]).mean()
+assert abs(m_coarse - target) > 3 * abs(m_fine - target), "with only 2 steps the log-price mean is visibly off"
+~~~
+:::
+
+# Quiz
+
+? What does Itô's lemma add compared with the ordinary chain rule?
+- A term in dW²
+* A term ½ b² f'' dt, coming from (dW)² = dt
+- Nothing
+> The second-order term survives because Brownian motion is rough.
+
+? Under GBM with μ = 10 % and σ = 60 %, at what rate does the median price grow?
+- 10 %
+* −8 %
+- 4 %
+> μ − σ²/2 = 0.10 − 0.18.
+
+? Under GBM, how is the price at time T distributed?
+* Lognormally
+- Normally
+- Uniformly
+> ln S_T is normal.
+
+? Why does a volatile asset with positive expected return often leave most holders with a loss?
+- The expected return is wrong
+* The mean is pulled up by a few huge winners, while the median grows at μ − σ²/2
+- Volatility lowers the mean
+> Mean and median differ for lognormal outcomes.
+
+? How does the Euler scheme's error change as the step size shrinks?
+- It grows
+* It shrinks
+- It stays the same
+> Euler is biased for finite Δt and converges as Δt → 0.
