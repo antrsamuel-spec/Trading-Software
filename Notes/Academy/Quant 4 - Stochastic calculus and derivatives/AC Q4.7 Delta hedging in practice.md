@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-delta-hedging
 path: quant track
-minutes: 24
+minutes: 46
 source: frontend/src/academy/lessons/q4-07-delta-hedging.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.6 The Greeks|The Greeks]] · Next: [[
 |---|---|
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 24 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q4.7 · about the Chart and Robustness tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -38,7 +38,9 @@ Up: [[Academy Index]] · Previous: [[AC Q4.6 The Greeks|The Greeks]] · Next: [[
 2. The hedging error
 3. Realised against implied volatility
 4. Costs, jumps and reality
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: Hedging an option you sold
 
@@ -137,6 +139,66 @@ Option sellers earn, on average, a **variance risk premium**: implied volatility
 - **Transaction costs** grow with hedging frequency. Leland (1985) shows they act like an adjustment to the volatility used: hedgers of short options effectively need a higher volatility to break even.
 - **Jumps** cannot be hedged with delta: a gap through the strike happens between rebalances. Short-gamma positions lose most of their money in a few such moments, which is why the variance risk premium exists.
 - **Funding and margin**: a hedged book still needs collateral, and a liquidation in the hedge leg (lesson [[AC 4.5 Leverage, margin and liquidation|Leverage, margin and liquidation]]) turns a hedged position into a naked one at the worst time.
+
+## Step 5: Putting it together
+
+**Worked example.** You sell the 30-day at-the-money call at 80 % implied volatility and delta-hedge it. The coin then moves with 60 % realised volatility.
+
+- Price at 80 %: 9.13. Price at 60 %: 6.86. Your expected profit from hedging is roughly the difference: **2.27**.
+- In vega terms: vega $= S\sqrt{T}\,\varphi(d_1) = 11.4$ per 100 volatility points, so about 0.11 per point, and 20 points give about 2.3.
+- Had realised volatility been 100 %, you would have lost a similar amount.
+
+A hedged option is a bet on realised against implied volatility, not on direction. The discrete-hedging noise from the earlier exercise comes on top of this.
+
+> [!example] Exercise: The volatility bet in numbers
+> Write `bs_call(S, K, T, sigma)` (zero interest), `vega(S, K, T, sigma)` $= S\sqrt{T}\,\varphi(d_1)$, and `vol_pnl(S, K, T, sig_implied, sig_real)`: the expected profit of a hedged option seller, $C(\sigma_\text{implied}) - C(\sigma_\text{real})$.
+>
+> Start from:
+> ```python
+> import math
+> from statistics import NormalDist
+>
+> def bs_call(S, K, T, sigma):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def vega(S, K, T, sigma):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def vol_pnl(S, K, T, sig_implied, sig_real):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import math
+> from statistics import NormalDist
+>
+> def bs_call(S, K, T, sigma):
+>     N = NormalDist().cdf
+>     v = sigma * math.sqrt(T)
+>     d1 = math.log(S / K) / v + v / 2
+>     return S * N(d1) - K * N(d1 - v)
+>
+> def vega(S, K, T, sigma):
+>     v = sigma * math.sqrt(T)
+>     d1 = math.log(S / K) / v + v / 2
+>     return S * math.sqrt(T) * NormalDist().pdf(d1)
+>
+> def vol_pnl(S, K, T, sig_implied, sig_real):
+>     return bs_call(S, K, T, sig_implied) - bs_call(S, K, T, sig_real)
+> ```
+
+## Step 6: Work it by hand
+
+1. What is the vega of the worked example's option, per volatility point?
+2. Sold at 80 %, realised 60 %: roughly what does the hedged seller make?
+3. And with 100 % realised?
+4. Hedging more often lowers the variance of the result. Does it change the expected result?
+
+> [!info] Solutions
+> 1. $100 \times 0.287 \times 0.396 = 11.4$ per 100 points: about 0.11 per point.
+> 2. About $20 \times 0.11 \approx 2.3$.
+> 3. A loss of about the same size.
+> 4. No (ignoring costs): the expected profit depends on implied against realised volatility. More frequent hedging only removes noise, and costs more in fees.
 
 ## Check yourself
 

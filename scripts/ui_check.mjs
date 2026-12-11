@@ -1621,6 +1621,30 @@ try {
       q3d = await js(`(() => { const r = document.querySelector("#ex-noise-bias .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
     }
     check("Quant 3: the worked step's noise-bias simulation passes in the browser's Python (D-117)", q3d.ok && q3Secs < 10, `${q3d.text.slice(0, 120)} in ${q3Secs.toFixed(1)} s`);
+
+    // Quant 4 deeper format (D-118): the reflection-principle simulation (5,000 paths of 1,000 steps) runs in the browser's Python.
+    await js(`window.__academy.open("q-brownian")`);
+    await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("Putting it together"))?.click()`);
+    let q4d = { ok: false, text: "exercise not found" }, q4Secs = 0;
+    if (await until(`!!document.querySelector("#ex-reflection .ac-ex-run")`, 10000)) {
+      await js(`document.querySelector("#ex-reflection .ac-ex-run").click()`);   // a first try unlocks "Show solution"
+      await sleep(300);
+      await until(`!document.querySelector("#ex-reflection .ac-ex-run").disabled`, 60000);
+      await js(`document.querySelector("#ex-reflection .ac-ex-solution").click()`);
+      await until(`(document.querySelector("#ex-reflection pre.solution")?.textContent || "").includes("touch_prob")`, 10000);
+      const sol = await js(`document.querySelector("#ex-reflection pre.solution")?.textContent || ""`);
+      await js(`(() => { const t = document.querySelector("#ex-reflection textarea");
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(sol)});
+        t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      const t0 = Date.now();
+      await js(`document.querySelector("#ex-reflection .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-reflection .ac-ex-run").disabled`, 60000);
+      q4Secs = (Date.now() - t0) / 1000;
+      q4d = await js(`(() => { const r = document.querySelector("#ex-reflection .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
+    }
+    check("Quant 4: the worked step's reflection-principle simulation passes in the browser's Python (D-118)", q4d.ok && q4Secs < 10, `${q4d.text.slice(0, 120)} in ${q4Secs.toFixed(1)} s`);
   }
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");

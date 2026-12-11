@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**124 lessons**, about 47.1 hours in all. Open it in the app with the cap icon above the settings gear.
+**124 lessons**, about 50.9 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -199,16 +199,16 @@ Brownian motion, Itô's lemma, options and no-arbitrage, binomial trees, Black�
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| Q4.1 | [[AC Q4.1 Brownian motion\|Brownian motion]] | General | 22 |
-| Q4.2 | [[AC Q4.2 Itô's lemma and geometric Brownian motion\|Itô's lemma and geometric Brownian motion]] | General | 24 |
-| Q4.3 | [[AC Q4.3 Options, payoffs and no-arbitrage\|Options, payoffs and no-arbitrage]] | General | 22 |
-| Q4.4 | [[AC Q4.4 The binomial model and risk-neutral pricing\|The binomial model and risk-neutral pricing]] | General | 24 |
-| Q4.5 | [[AC Q4.5 The Black–Scholes model\|The Black–Scholes model]] | General | 24 |
-| Q4.6 | [[AC Q4.6 The Greeks\|The Greeks]] | General | 22 |
-| Q4.7 | [[AC Q4.7 Delta hedging in practice\|Delta hedging in practice]] | General | 24 |
-| Q4.8 | [[AC Q4.8 Implied volatility and the smile\|Implied volatility and the smile]] | General | 22 |
-| Q4.9 | [[AC Q4.9 Monte Carlo pricing and variance reduction\|Monte Carlo pricing and variance reduction]] | General | 22 |
-| Q4.10 | [[AC Q4.10 Futures, basis and perpetual funding\|Futures, basis and perpetual funding]] | General | 22 |
+| Q4.1 | [[AC Q4.1 Brownian motion\|Brownian motion]] | General | 46 |
+| Q4.2 | [[AC Q4.2 Itô's lemma and geometric Brownian motion\|Itô's lemma and geometric Brownian motion]] | General | 48 |
+| Q4.3 | [[AC Q4.3 Options, payoffs and no-arbitrage\|Options, payoffs and no-arbitrage]] | General | 45 |
+| Q4.4 | [[AC Q4.4 The binomial model and risk-neutral pricing\|The binomial model and risk-neutral pricing]] | General | 46 |
+| Q4.5 | [[AC Q4.5 The Black–Scholes model\|The Black–Scholes model]] | General | 46 |
+| Q4.6 | [[AC Q4.6 The Greeks\|The Greeks]] | General | 46 |
+| Q4.7 | [[AC Q4.7 Delta hedging in practice\|Delta hedging in practice]] | General | 46 |
+| Q4.8 | [[AC Q4.8 Implied volatility and the smile\|Implied volatility and the smile]] | General | 46 |
+| Q4.9 | [[AC Q4.9 Monte Carlo pricing and variance reduction\|Monte Carlo pricing and variance reduction]] | General | 46 |
+| Q4.10 | [[AC Q4.10 Futures, basis and perpetual funding\|Futures, basis and perpetual funding]] | General | 45 |
 
 ### Quant 5 · Portfolios and risk
 

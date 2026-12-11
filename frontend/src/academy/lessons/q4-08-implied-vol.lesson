@@ -3,7 +3,7 @@ id: q-implied-vol
 track: q4
 order: 8
 title: Implied volatility and the smile
-minutes: 22
+minutes: 46
 scope: general
 tools: chart
 needs: q-black-scholes, q-optimisation
@@ -143,6 +143,74 @@ Implied volatility translates directly into the move the market prices. Over \( 
 
 :::warn
 Implied volatility is a price, not a forecast. It contains the variance risk premium (lesson [[q-delta-hedging]]) and the cost of crash protection, so it is on average higher than the volatility that is later realised.
+:::
+
+# Putting it together
+
+**Worked example.** A 7-day at-the-money straddle on a coin at 100 costs 9. What move does the market expect?
+
+The rule of thumb from the Black–Scholes lesson, applied to a call plus a put, gives \( \text{straddle} \approx 0.8\,S\sigma\sqrt{T} \). So
+
+$$ \sigma \approx \frac{9}{0.8 \times 100 \times \sqrt{7/365}} = 81\% $$
+
+That is a one-standard-deviation move of about \( 100 \times 0.81 \times \sqrt{7/365} = 11.2 \) over the week, and the straddle price itself is roughly the expected **absolute** move. Bisection (the earlier exercise) gives the exact implied volatility; Newton's method gets there in a few steps by using vega as the slope.
+
+:::exercise iv-newton Implied volatility by Newton's method
+Write `bs_call(S, K, T, sigma)` (zero interest) and `vega(S, K, T, sigma)`. Then write `iv_newton(price, S, K, T, x0=0.5, steps=20)`: repeat \( \sigma \leftarrow \sigma - (C(\sigma) - \text{price})/\text{vega}(\sigma) \) and return \( \sigma \).
+~~~starter
+import math
+from statistics import NormalDist
+
+def bs_call(S, K, T, sigma):
+    raise NotImplementedError("Replace this line with your code")
+
+def vega(S, K, T, sigma):
+    raise NotImplementedError("Replace this line with your code")
+
+def iv_newton(price, S, K, T, x0=0.5, steps=20):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+from statistics import NormalDist
+
+def bs_call(S, K, T, sigma):
+    N = NormalDist().cdf
+    v = sigma * math.sqrt(T)
+    d1 = math.log(S / K) / v + v / 2
+    return S * N(d1) - K * N(d1 - v)
+
+def vega(S, K, T, sigma):
+    v = sigma * math.sqrt(T)
+    d1 = math.log(S / K) / v + v / 2
+    return S * math.sqrt(T) * NormalDist().pdf(d1)
+
+def iv_newton(price, S, K, T, x0=0.5, steps=20):
+    s = x0
+    for _ in range(steps):
+        s -= (bs_call(S, K, T, s) - price) / vega(S, K, T, s)
+    return s
+~~~check
+for K, sig in ((100, 0.8), (110, 0.6), (90, 1.2)):
+    p = bs_call(100, K, 30 / 365, sig)
+    assert abs(iv_newton(p, 100, K, 30 / 365) - sig) < 1e-8, f"strike {K}: recovers {sig}"
+T = 7 / 365
+iv = iv_newton(4.5, 100, 100, T)
+assert abs(iv - 4.5 / (0.4 * 100 * math.sqrt(T))) < 0.01, "a call worth half a 9.00 straddle: about 81 %, as the rule of thumb says"
+~~~
+:::
+
+# Work it by hand
+
+1. A 7-day at-the-money straddle on 100 costs 9. Roughly what is the implied volatility?
+2. Implied volatility is 50 % a year. What is the expected one-day standard deviation of returns?
+3. An at-the-money 3-month call on 100 costs 4. What is the implied volatility by the rule of thumb?
+4. Out-of-the-money puts trade at higher implied volatility than calls. What does that say?
+
+:::deeper Solutions
+1. About 81 %.
+2. \( 50\%/\sqrt{365} = 2.6\% \).
+3. \( 4/(0.4 \times 100 \times 0.5) = 20\% \).
+4. Buyers pay extra for crash protection: the market prices a fatter left tail than the lognormal model assumes.
 :::
 
 # Quiz
