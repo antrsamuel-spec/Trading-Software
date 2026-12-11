@@ -32,6 +32,7 @@ import { usePid } from "../ids";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
 import { formatGex } from "./GammaPanel";
+import { safeUpdate } from "../chart/safeUpdate";
 
 const provisionalColor = () => rgba(palette.neutral, 0.45);
 const INITIAL_VISIBLE_BARS = 300;
@@ -371,7 +372,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         barsByTime.current.set(b.time, b);
         indexByTime.current.set(b.time, kept + i);
         // The bar that just finished is drawn once more with its final values.
-        if (b.time >= candlesTo) h.candles.update(displayOne(b, live.step));
+        if (b.time >= candlesTo) safeUpdate(h.candles, displayOne(b, live.step));
       });
       candlesTo = newest.time;
       setLiveBar(newest);
@@ -388,9 +389,9 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         for (let k = kept; k < all.length; k++) {
           if (all[k]!.time < indicatorsTo) continue;
           const time = all[k]!.time as UTCTimestamp;
-          out.lines.forEach((line, i) => { if (line.values[k] != null) (d.series[i] as ISeriesApi<"Line">).update({ time, value: line.values[k]! }); });
+          out.lines.forEach((line, i) => { if (line.values[k] != null) safeUpdate(d.series[i] as ISeriesApi<"Line">, { time, value: line.values[k]! }); });
           const v = out.histogram?.values[k];
-          if (v != null) (d.series[out.lines.length] as ISeriesApi<"Histogram">).update({ time, value: v, color: rgba(out.histogram!.up[k] ? palette.up : palette.down, 0.45) });
+          if (v != null) safeUpdate(d.series[out.lines.length] as ISeriesApi<"Histogram">, { time, value: v, color: rgba(out.histogram!.up[k] ? palette.up : palette.down, 0.45) });
         }
       }
       indicatorsTo = newest.time;

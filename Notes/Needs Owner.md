@@ -34,6 +34,7 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [ ] **Review and merge** `timeframes-and-live-footprint`, then `layout-templates` (built on it), then `rename-trading-research` (built on that), then restart the app.
 
 - [ ] **Review and merge the interface redesign** (branch `ui-theme`), then restart the app (the first start reinstalls the frontend with the new fonts).
+- [ ] **Merge `fix-black-screen`** first: it fixes the black screen on main.
 
 - [x] **Phase 9?** Signal lab + free crypto positioning data (owner, 2026-11-11: "do whatever you need").
 

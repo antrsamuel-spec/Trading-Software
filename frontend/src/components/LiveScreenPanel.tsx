@@ -11,6 +11,7 @@ import { liveFeed, type LiveFeed } from "../live/feed";
 import { niceRow } from "../live/heatStore";
 import { BAR_MODES, barMode, flow, ladder, rowIndex, TapeBars, type TapeBar, type Trade } from "../live/tape";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion } from "../theme";
+import { safeUpdate } from "../chart/safeUpdate";
 
 const SILENT_MS = 10_000;
 const ROW_PX = 18;
@@ -118,7 +119,7 @@ export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings }:
         h.candles.setData(bars.bars.map(point));
         h.delta.setData(bars.bars.map(deltaPoint));
       } else {
-        for (const b of changed) { h.candles.update(point(b)); h.delta.update(deltaPoint(b)); }
+        for (const b of changed) { safeUpdate(h.candles, point(b)); safeUpdate(h.delta, deltaPoint(b)); }
       }
       if (!placed && bars.bars.length > 1) {
         placed = true;
