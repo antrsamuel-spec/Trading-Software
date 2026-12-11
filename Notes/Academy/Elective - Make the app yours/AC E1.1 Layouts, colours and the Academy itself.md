@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/e9-1-workspace.lesson
 
 > **In plain words:** Arrange the app the way you like it, change every colour, and get the most out of the Academy's demonstrations and tours.
 
-Up: [[Academy Index]] · Previous: [[AC Q6.10 Neural networks, honestly|Neural networks, honestly]]
+Up: [[Academy Index]] · Previous: [[AC Q7.10 From idea to live - monitoring and stopping|From idea to live: monitoring and stopping]]
 
 | | |
 |---|---|
@@ -103,4 +103,4 @@ Six starting themes are included (Gold Dark, Obsidian Purple, Midnight Blue, Ter
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q6.10 Neural networks, honestly|Neural networks, honestly]]
+Up: [[Academy Index]] · Previous: [[AC Q7.10 From idea to live - monitoring and stopping|From idea to live: monitoring and stopping]]

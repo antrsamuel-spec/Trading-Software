@@ -1,0 +1,111 @@
+---
+track: q7
+drills: roll-spread, sqrt-impact, kyle-impact, gm-spread, reservation-price, min-sharpe, std-error, bonferroni
+---
+? What does the realised spread measure?
+* What the liquidity provider kept after the price moved
+- The ask minus the bid
+- The fee paid
+> Effective spread = realised spread + price impact.
+
+? Effective spread 6, realised spread 1. What is the price impact?
+- 7
+* 5
+- 1
+> Impact = effective − realised.
+
+? Roll's estimator recovers the spread from:
+- Order book depth
+* The negative autocovariance of trade price changes
+- Volume
+> s = 2√(−Cov).
+
+? A high R² between same-interval returns and net order flow shows:
+- That flow predicts the next return
+* That flow and price moves coincide in time
+- That the data are wrong
+> Prediction needs the next interval.
+
+? Under the square-root law, a nine times larger order has what impact per unit?
+- Nine times
+* Three times
+- The same
+> Impact per unit grows with the square root: √9 = 3.
+
+? Why do trade signs have long memory?
+* Large orders are split into many small same-side trades
+- Exchanges sort trades by side
+- Prices trend
+> Heavy-tailed order sizes give long runs.
+
+? In Almgren–Chriss, a more risk-averse trader:
+- Trades more slowly at the start
+* Trades faster at the start
+- Trades the same way
+> Higher κ front-loads the schedule.
+
+? In Glosten–Milgrom, what happens to the spread when no traders are informed?
+* It disappears
+- It doubles
+- It is unchanged
+> The spread pays for adverse selection.
+
+? A market maker long inventory shades its quotes:
+- Up
+* Down
+- Wider only
+> The reservation price is below the mid.
+
+? When does this app fill a limit buy at L?
+- When the low touches L
+* When the low trades strictly below L
+- Always at the open
+> Touched is not filled.
+
+? A bar contains both the stop and the target of a long position. The app assumes:
+* The stop was hit first
+- The target was hit first
+- Neither
+> The pessimistic order.
+
+? Why do costs hurt a strategy twice?
+- They raise volatility
+* They reduce the net edge and make it slower to prove
+- They change the timeframe
+> Trades needed grow with (sd / net)².
+
+? The Signal lab's required t-statistic for 20 trials is about:
+- 1.96
+* 3.02
+- 2.5
+> A Bonferroni correction of a 5 % two-sided test.
+
+? Survivorship bias makes a backtest on today's coin list look:
+* Better than reality
+- Worse than reality
+- Exactly right
+> The coins that died are missing.
+
+? A value refers to 12:00 but was published at 12:03. Can a bar that closes at 12:00 use it?
+- Yes
+* No
+- Only for crypto
+> It was not known strictly before the close.
+
+? If an edge halves, a strategy's capacity:
+- Halves
+* Falls to a quarter
+- Doubles
+> Capacity scales with the square of the edge.
+
+? Live results after 30 trades are below the backtest's mean. What can you conclude?
+- The strategy is broken
+* Very little: 30 trades cannot tell a small edge from zero
+- The backtest was wrong
+> Use a drawdown-based stopping rule set in advance.
+
+? A good stopping rule is set:
+* Before going live, from the backtest's simulated drawdown distribution
+- During a losing streak
+- After the strategy is profitable
+> Decisions in the moment are the worst ones.
