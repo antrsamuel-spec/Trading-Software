@@ -1,0 +1,153 @@
+---
+id: q-stationarity
+track: q3
+order: 1
+title: Stationarity and random walks
+minutes: 22
+scope: general
+tools: chart, research
+needs: q-regression-traps
+summary: What a stationary series is, why prices are not and returns nearly are, white noise and random walks, the autocorrelation function, and the variance ratio test for trends and mean reversion.
+---
+
+# Time order matters
+
+Quant 2 mostly treated observations as independent draws. Market data are a **time series**: each value comes after the previous one, and today may depend on yesterday. This part is about that dependence: measuring it, modelling it and not being fooled by it.
+
+The first question about any series is whether its statistical behaviour stays the same over time.
+
+# Stationarity
+
+A series is (weakly) **stationary** if its mean, its variance and its autocovariances do not depend on time:
+
+$$ E[X_t] = \mu \qquad \operatorname{Var}(X_t) = \sigma^2 \qquad \operatorname{Cov}(X_t, X_{t-k}) = \gamma_k \quad \text{for all } t $$
+
+Stationarity is what makes the past informative about the future. Every estimate in Quant 2 (a mean, a volatility, a regression slope) assumes the thing being estimated exists and stays put.
+
+- **Prices** are not stationary. Bitcoin's average price in 2015 says nothing about its average price today; the variance of the price level grows without limit.
+- **Returns** are much closer. Their mean stays near zero and their distribution looks similar across years, although volatility changes (lesson [[q-ewma]] deals with that).
+
+# White noise and the random walk
+
+**White noise** \( \varepsilon_t \) has mean zero, constant variance and no autocorrelation. It is the simplest stationary series.
+
+A **random walk** adds white noise up:
+
+$$ P_t = P_{t-1} + \varepsilon_t = P_0 + \sum_{s=1}^{t}\varepsilon_s \qquad \operatorname{Var}(P_t - P_0) = t\,\sigma^2 $$
+
+Its variance grows with \( t \), so it is not stationary. Its **differences** are white noise, so they are. A series that becomes stationary after differencing once is called **integrated of order one**, I(1). Log prices are close to I(1); log returns are their differences.
+
+This is why lesson [[q-regression-traps]] said: regress returns, not prices.
+
+# The autocorrelation function
+
+The **autocorrelation** at lag \( k \) measures how much a value is related to the value \( k \) steps earlier:
+
+$$ \hat{\rho}_k = \frac{\sum_{t=k+1}^{n}(x_t - \bar{x})(x_{t-k} - \bar{x})}{\sum_{t=1}^{n}(x_t - \bar{x})^2} $$
+
+Plotted against \( k \), it is the **autocorrelation function** (ACF). For white noise, each \( \hat{\rho}_k \) is approximately \( N(0, 1/n) \), so values outside \( \pm 1.96/\sqrt{n} \) are unusual.
+
+Daily returns of liquid markets show autocorrelations very close to zero. Their **absolute** or squared returns show large, slowly decaying autocorrelations: volatility clusters, which is the subject of lessons 5 and 6.
+
+:::exercise acf The autocorrelation function
+Write `acf(x, lags)`: a numpy array of \( \hat{\rho}_1, \dots, \hat{\rho}_{\text{lags}} \) using the formula above (the same denominator for every lag).
+~~~starter
+import numpy as np
+
+def acf(x, lags):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def acf(x, lags):
+    d = np.asarray(x, dtype=float) - np.mean(x)
+    den = d @ d
+    return np.array([d[k:] @ d[:-k] / den for k in range(1, lags + 1)])
+~~~check
+import numpy as np
+rng = np.random.default_rng(101)
+e = rng.standard_normal(20_000)
+r = acf(e, 5)
+assert r.shape == (5,), "return one value per lag, starting at lag 1"
+assert np.all(np.abs(r) < 3 / np.sqrt(20_000)), "white noise has autocorrelations near zero"
+ar = np.empty(20_000); ar[0] = 0
+for t in range(1, 20_000):
+    ar[t] = 0.7 * ar[t - 1] + e[t]
+a = acf(ar, 3)
+assert np.allclose(a, [0.7, 0.49, 0.343], atol=0.03), f"an AR(1) with 0.7 has ACF 0.7, 0.49, 0.343; got {np.round(a, 3)}"
+~~~
+:::
+
+# Testing for a random walk: the variance ratio
+
+If log prices follow a random walk, the variance of \( q \)-period returns is \( q \) times the variance of one-period returns. The **variance ratio** compares them:
+
+$$ \operatorname{VR}(q) = \frac{\operatorname{Var}(r_t + r_{t-1} + \dots + r_{t-q+1})}{q\,\operatorname{Var}(r_t)} $$
+
+- \( \operatorname{VR} \approx 1 \): consistent with a random walk.
+- \( \operatorname{VR} > 1 \): positive autocorrelation, **trending** (momentum).
+- \( \operatorname{VR} < 1 \): negative autocorrelation, **mean reversion**.
+
+It also shows when the square-root-of-time rule for scaling volatility (lesson [[q-estimators]]) fails: annualising with \( \sqrt{365} \) is right only when \( \operatorname{VR} = 1 \).
+
+:::exercise variance-ratio The variance ratio
+Write `variance_ratio(r, q)`: compute the overlapping \( q \)-period sums of the returns `r` (`np.convolve(r, np.ones(q), "valid")`), and divide their variance by `q` times the variance of `r`.
+~~~starter
+import numpy as np
+
+def variance_ratio(r, q):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def variance_ratio(r, q):
+    r = np.asarray(r, dtype=float)
+    sums = np.convolve(r, np.ones(q), "valid")
+    return float(sums.var() / (q * r.var()))
+~~~check
+import numpy as np
+rng = np.random.default_rng(102)
+e = rng.standard_normal(50_000)
+assert abs(variance_ratio(e, 10) - 1) < 0.05, "white noise returns give VR close to 1"
+trend = e + 0.3 * np.concatenate([[0], e[:-1]])
+assert variance_ratio(trend, 10) > 1.3, "positively autocorrelated returns give VR above 1"
+revert = e - 0.3 * np.concatenate([[0], e[:-1]])
+assert variance_ratio(revert, 10) < 0.7, "negatively autocorrelated returns give VR below 1"
+~~~
+:::
+
+:::deeper Unit-root tests
+The **augmented Dickey–Fuller** test asks whether a series has a unit root (is I(1)) by regressing \( \Delta x_t \) on \( x_{t-1} \) and lagged differences. Under the null its t-statistic does **not** follow the usual distribution; it has its own critical values (about −2.86 at 5 % with a constant). Lesson [[q-cointegration]] uses the same idea on a spread.
+:::
+
+# Quiz
+
+? Which series is closest to stationary?
+- Bitcoin's price
+* Bitcoin's daily log returns
+- The cumulative sum of daily returns
+> Prices and cumulative sums wander; returns fluctuate around a stable level.
+
+? How does the variance of a random walk's change over t steps grow?
+- It stays constant
+* In proportion to t
+- In proportion to t²
+> Variances of independent steps add up.
+
+? With 2,500 daily returns, roughly what size of lag-1 autocorrelation is unusual for white noise?
+* Above about 0.04 in absolute value
+- Above 0.5
+- Any value above 0
+> 1.96 / √2500 ≈ 0.039.
+
+? A variance ratio VR(10) of 0.6 suggests what?
+- Trending returns
+* Mean-reverting returns
+- A pure random walk
+> Negative autocorrelation makes long-horizon variance smaller than q times the short one.
+
+? Daily returns show no autocorrelation, but absolute returns do. What does that mean?
+- The returns are independent
+* The direction is unpredictable, but volatility clusters
+- The data are wrong
+> Uncorrelated is not the same as independent.

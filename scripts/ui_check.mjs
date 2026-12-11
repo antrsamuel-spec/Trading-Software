@@ -1454,7 +1454,9 @@ try {
     await until(`!!document.getElementById("academy-home")`, 10000);
     const q2Cards = await js(`document.querySelectorAll("#track-q2 .ac-card").length`);
     const order = await js(`[...document.querySelectorAll("[id^=track-q]")].map((t) => t.id).join(",")`);
-    check("Quant 2: its own section after Quant 1, with ten lessons", q2Cards === 10 && order === "track-q1,track-q2", `${q2Cards} cards, order ${order}`);
+    check("Quant 2: its own section after Quant 1, with ten lessons", q2Cards === 10 && order.startsWith("track-q1,track-q2"), `${q2Cards} cards, order ${order}`);
+    const q3Cards = await js(`document.querySelectorAll("#track-q3 .ac-card").length`);
+    check("Quant 3: its own section after Quant 2, with ten lessons (D-112)", q3Cards === 10 && order === "track-q1,track-q2,track-q3", `${q3Cards} cards, order ${order}`);
     await js(`window.__academy.open("q-multiple-testing")`);
     await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
     await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("The best of many"))?.click()`);
@@ -1477,6 +1479,29 @@ try {
     }
     check("Quant 2 exercise: the solution (statistics.NormalDist in the browser's Python) passes its checks", ok, detail);
     await snap("52-quant2-exercise");
+    // Quant 3: the heaviest exercise (a GARCH fit on a grid) must finish well inside the lab's 15 s limit.
+    await js(`window.__academy.open("q-garch")`);
+    await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("Fitting GARCH"))?.click()`);
+    let g = { ok: false, text: "exercise not found" }, gSecs = 0;
+    if (await until(`!!document.querySelector("#ex-garch-fit .ac-ex-run")`, 10000)) {
+      await js(`document.querySelector("#ex-garch-fit .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-garch-fit .ac-ex-run").disabled`, 60000);
+      await js(`document.querySelector("#ex-garch-fit .ac-ex-solution").click()`);
+      const sol = await js(`document.querySelector("#ex-garch-fit pre.solution")?.textContent || ""`);
+      await js(`(() => { const t = document.querySelector("#ex-garch-fit textarea");
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(sol)});
+        t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      const t0 = Date.now();
+      await js(`document.querySelector("#ex-garch-fit .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-garch-fit .ac-ex-run").disabled`, 60000);
+      gSecs = (Date.now() - t0) / 1000;
+      g = await js(`(() => { const r = document.querySelector("#ex-garch-fit .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
+    }
+    check("Quant 3 exercise: the GARCH fit passes in the browser's Python well inside 15 s", g.ok && gSecs < 10, `${g.text.slice(0, 120)} in ${gSecs.toFixed(1)} s`);
+    await snap("53-quant3-garch");
   }
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");

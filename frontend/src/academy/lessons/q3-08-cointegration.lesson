@@ -1,0 +1,142 @@
+---
+id: q-cointegration
+track: q3
+order: 8
+title: Cointegration and pairs
+minutes: 24
+scope: general
+tools: research, portfolio
+needs: q-arma, q-regression-traps
+summary: Correlation against cointegration, the Engle–Granger two-step test, the hedge ratio and the spread, trading a spread's z-score without look-ahead, and why pairs break.
+---
+
+# Correlated is not the same as tied together
+
+Two coins can have highly correlated daily returns and still drift apart for years: correlation is about **returns**, short-term co-movement. **Cointegration** is about **levels**: two non-stationary prices that are tied together, so that some combination of them is stationary.
+
+$$ y_t - \beta x_t = s_t \quad\text{is stationary, although } x_t \text{ and } y_t \text{ are not} $$
+
+The combination \( s_t \) is the **spread**, and \( \beta \) the **hedge ratio**. Examples: a perpetual future and its spot price (tied by funding arbitrage), the same coin on two exchanges, a liquid staking token and the coin it represents. Two unrelated tokens that "usually move together" are rarely cointegrated.
+
+# The Engle–Granger two-step test
+
+1. Regress \( y_t \) on \( x_t \) (log prices, in levels) to estimate the hedge ratio \( \hat{\beta} \).
+2. Test the residual spread \( \hat{s}_t = y_t - \hat{\alpha} - \hat{\beta}x_t \) for a unit root: regress \( \Delta\hat{s}_t \) on \( \hat{s}_{t-1} \) and look at the t-statistic.
+
+The regression in step 1 is exactly the spurious regression of lesson [[q-regression-traps]] when there is **no** cointegration, so step 2 needs special critical values: about **−3.34** at 5 % for two series, stricter than the Dickey–Fuller −2.86 because \( \hat{\beta} \) was fitted to make the spread look stationary.
+
+:::exercise engle-granger The Engle–Granger test
+Write `engle_granger(y, x)` returning `(beta, t)`: the hedge ratio from regressing `y` on a constant and `x`, and the t-statistic of \( \gamma \) in the regression \( \Delta s_t = \gamma\,s_{t-1} + e_t \) (no constant; ordinary standard error with `n - 1` degrees of freedom).
+~~~starter
+import numpy as np
+
+def engle_granger(y, x):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def engle_granger(y, x):
+    y, x = np.asarray(y, dtype=float), np.asarray(x, dtype=float)
+    X = np.column_stack([np.ones(len(x)), x])
+    a, b = np.linalg.lstsq(X, y, rcond=None)[0]
+    s = y - a - b * x
+    ds, lag = np.diff(s), s[:-1]
+    g = (lag @ ds) / (lag @ lag)
+    resid = ds - g * lag
+    se = np.sqrt(resid @ resid / (len(ds) - 1) / (lag @ lag))
+    return float(b), float(g / se)
+~~~check
+import numpy as np
+rng = np.random.default_rng(171)
+n = 2000
+x = np.cumsum(rng.normal(0, 0.02, n))
+spread = np.zeros(n)
+for t in range(1, n):
+    spread[t] = 0.9 * spread[t - 1] + rng.normal(0, 0.01)
+y = 0.5 + 1.3 * x + spread
+b, t = engle_granger(y, x)
+assert abs(b - 1.3) < 0.02, f"the hedge ratio should be close to 1.3, got {b:.3f}"
+assert t < -3.34, f"a cointegrated pair should give t far below -3.34, got {t:.1f}"
+z = np.cumsum(rng.normal(0, 0.02, n))
+_, t0 = engle_granger(z, x)
+assert t0 > -3.34, f"two independent random walks should not pass, got {t0:.1f}"
+~~~
+:::
+
+# Trading the spread
+
+If the spread is stationary, it mean-reverts with some half-life (lesson [[q-arma]]). A classic rule trades its **z-score**:
+
+$$ z_t = \frac{s_t - \operatorname{mean}(s)}{\operatorname{sd}(s)} $$
+
+Sell the spread (short \( y \), long \( \beta x \)) when \( z_t > 2 \), buy it when \( z_t < -2 \), close near 0.
+
+Two look-ahead traps are common here:
+
+- Computing the mean and standard deviation of the spread over the **whole** sample, including the future. Use rolling or expanding statistics that end at \( t - 1 \).
+- Estimating \( \beta \) on the whole sample. In a walk-forward test, \( \beta \) must also come only from the past.
+
+:::exercise spread-z A causal z-score
+Write `rolling_z(s, window)`: for each \( t \ge \) `window`, the z-score of `s[t]` using the mean and standard deviation (`ddof=1`) of the **previous** `window` values `s[t - window:t]`. Return an array of the same length as `s`, with `np.nan` for the first `window` elements.
+~~~starter
+import numpy as np
+
+def rolling_z(s, window):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def rolling_z(s, window):
+    s = np.asarray(s, dtype=float)
+    z = np.full(len(s), np.nan)
+    for t in range(window, len(s)):
+        past = s[t - window:t]
+        z[t] = (s[t] - past.mean()) / past.std(ddof=1)
+    return z
+~~~check
+import numpy as np
+s = np.array([1.0, 2.0, 3.0, 4.0, 10.0])
+z = rolling_z(s, 3)
+assert np.isnan(z[:3]).all(), "the first window values have no z-score"
+assert abs(z[3] - (4 - 2) / 1.0) < 1e-12, "z at t = 3 uses 1, 2, 3: mean 2, sd 1"
+assert abs(z[4] - (10 - 3) / 1.0) < 1e-12, "z at t = 4 uses 2, 3, 4 only"
+u = s.copy(); u[4] = -50
+assert np.allclose(rolling_z(u, 3)[:4], z[:4], equal_nan=True), "changing a later value must not change earlier z-scores"
+~~~
+:::
+
+# Why pairs break
+
+Cointegration is a statistical relationship between two prices, and it lasts only as long as the economic link behind it. A pair of "similar" tokens decouples the day one of them gets a major upgrade, loses its main exchange listing or suffers a hack. When it breaks, the spread trade is short the winner and long the loser, and adds to the position as the gap widens. Size pairs trades for that possibility, set a maximum holding time a few half-lives long, and monitor the relationship (lesson [[q-regimes]]).
+
+# Quiz
+
+? Two coins have daily return correlation 0.9. Are they cointegrated?
+- Yes, high correlation implies cointegration
+* Not necessarily; correlation is about returns, cointegration about levels
+- No, correlated coins are never cointegrated
+> They can drift apart for years while moving together day to day.
+
+? Why does the Engle–Granger test need stricter critical values than an ordinary Dickey–Fuller test?
+* The hedge ratio was fitted to make the spread look as stationary as possible
+- Because there are two series
+- Because the spread is in logs
+> Fitting β biases the test towards finding stationarity.
+
+? A spread z-score uses the mean and standard deviation of the whole sample. What is wrong?
+- Nothing
+* It uses future data: look-ahead
+- It makes the z-score too small
+> Use statistics from the past only.
+
+? What is the hedge ratio?
+- The correlation between the two prices
+* The amount of x held against one unit of y so that the spread is stationary
+- The half-life of the spread
+> s = y − βx.
+
+? Which pair is most likely to be genuinely cointegrated?
+- Two unrelated tokens in the same sector
+* A perpetual future and the spot price of the same coin
+- Bitcoin and a stock index
+> An arbitrage link ties their levels together.

@@ -1,0 +1,138 @@
+---
+id: q-high-frequency
+track: q3
+order: 10
+title: Intraday data, realised volatility and seasonality
+minutes: 22
+scope: general
+tools: chart, research
+needs: q-garch, q-arma
+summary: Realised variance from intraday returns, why microstructure noise makes very fine sampling misleading, the volatility signature plot, intraday and weekly seasonality, and adjusting for it.
+---
+
+# Volatility measured from inside the day
+
+A daily return gives one noisy observation of the day's variance. With intraday data you can do much better: add up the squared returns of many small intervals. The **realised variance** for a day with \( M \) intraday returns is
+
+$$ \operatorname{RV} = \sum_{i=1}^{M} r_{i}^2 $$
+
+If the price followed a pure random walk, RV would get closer and closer to the true daily variance as \( M \) grows. Realised measures from 5-minute data are the standard "true volatility" against which GARCH models (lesson [[q-garch]]) are evaluated, and modelling RV directly, for example with the HAR model of Corsi (2009), forecasts volatility well.
+
+# Microstructure noise
+
+Observed prices are not the true price. They bounce between bid and ask, they move in ticks, and trades print at slightly stale levels. Model the observed log price as the true one plus noise:
+
+$$ p_i^{\text{obs}} = p_i + u_i \qquad u_i \sim (0, \sigma_u^2) $$
+
+Each observed return then contains \( u_i - u_{i-1} \), adding \( 2\sigma_u^2 \) to every squared return. Summed over \( M \) intervals:
+
+$$ E[\operatorname{RV}] \approx \sigma^2_{\text{day}} + 2M\sigma_u^2 $$
+
+The noise term **grows** with the sampling frequency. Realised variance from tick data can be several times the true variance. The negative lag-1 autocorrelation of tick returns (bid-ask bounce, lesson [[q-arma]]) is the same effect.
+
+# The signature plot
+
+Plot average RV against the sampling interval: the **volatility signature plot**. It is flat for coarse sampling and rises at fine sampling, where noise dominates. The usual compromise is the shortest interval where the plot is still flat, often around 5 minutes for liquid markets, shorter for the most liquid crypto pairs. Better estimators (subsampling, realised kernels) average over several offsets or correct for the autocorrelation directly.
+
+:::exercise realized-var Realised variance and noise
+Write `realized_var(logp, step)`: given one day of observed log prices `logp` sampled every second, take every `step`-th price (`logp[::step]`), and return the sum of squared differences. The check simulates a day with noise and shows the signature effect.
+~~~starter
+import numpy as np
+
+def realized_var(logp, step):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def realized_var(logp, step):
+    p = np.asarray(logp, dtype=float)[::step]
+    return float((np.diff(p) ** 2).sum())
+~~~check
+import numpy as np
+assert abs(realized_var([0.0, 0.01, 0.0, 0.02], 1) - (0.0001 + 0.0001 + 0.0004)) < 1e-15, "the sum of squared one-step changes"
+assert abs(realized_var([0.0, 0.01, 0.0, 0.02, 0.05], 2) - 0.0025) < 1e-15, "with step 2 the prices are 0, 0, 0.05: changes 0 and 0.05"
+rng = np.random.default_rng(191)
+secs, daily = 86_400, 0.03
+true = np.cumsum(rng.normal(0, daily / np.sqrt(secs), secs))
+obs = true + rng.normal(0, 0.0002, secs)
+rv1, rv300 = realized_var(obs, 1), realized_var(obs, 300)
+assert rv1 > 5 * daily ** 2, f"one-second sampling is swamped by noise (RV {rv1:.5f} vs true {daily ** 2:.5f})"
+assert abs(rv300 / daily ** 2 - 1) < 0.35, f"five-minute sampling is close to the true daily variance (ratio {rv300 / daily ** 2:.2f})"
+~~~
+:::
+
+# Seasonality
+
+Volatility and volume follow the clock. Even in crypto, which trades all day every day, activity peaks when major markets are open: around the US equity open (13:30–14:30 UTC), at funding times on many exchanges (every 8 hours), and is lowest on weekend nights. Scheduled news (lesson [[calendar]]) adds spikes at fixed times.
+
+Two consequences:
+
+- A volatility forecast for "the next hour" must include the time-of-day pattern, otherwise it is too high at night and too low at the open.
+- A signal that looks predictive may only be picking up the clock. Deseasonalise first: divide each interval's return by the typical volatility of that time slot, estimated from **past** days only.
+
+:::exercise seasonality An intraday volatility profile
+Write `hour_profile(returns, hours)`: given an array of hourly returns and the matching array of hours (0–23 UTC), return an array of 24 values, the root mean square return for each hour. Then write `deseasonalise(returns, hours, profile)`: divide each return by the profile value of its hour.
+~~~starter
+import numpy as np
+
+def hour_profile(returns, hours):
+    raise NotImplementedError("Replace this line with your code")
+
+def deseasonalise(returns, hours, profile):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def hour_profile(returns, hours):
+    r, h = np.asarray(returns, dtype=float), np.asarray(hours)
+    return np.array([np.sqrt((r[h == k] ** 2).mean()) for k in range(24)])
+
+def deseasonalise(returns, hours, profile):
+    return np.asarray(returns, dtype=float) / np.asarray(profile)[np.asarray(hours)]
+~~~check
+import numpy as np
+rng = np.random.default_rng(192)
+days = 1500
+hours = np.tile(np.arange(24), days)
+shape = 1 + 0.8 * np.exp(-((np.arange(24) - 14) ** 2) / 1.0)
+r = rng.standard_normal(24 * days) * 0.005 * shape[hours]
+prof = hour_profile(r, hours)
+assert prof.shape == (24,), "one value per hour"
+assert prof.argmax() == 14 and abs(prof[14] / prof[2] - shape[14] / shape[2]) < 0.2, "the profile peaks at 14:00 UTC, as simulated"
+d = deseasonalise(r, hours, prof)
+by_hour = np.array([d[hours == k].std() for k in range(24)])
+assert by_hour.max() / by_hour.min() < 1.2, "after deseasonalising, every hour has about the same volatility"
+~~~
+:::
+
+# Quiz
+
+? Why is realised variance from 5-minute returns a better daily volatility measure than the squared daily return?
+* It averages many intraday observations instead of relying on one
+- It ignores large moves
+- It is always smaller
+> More observations of the same day's variance mean less noise.
+
+? Realised variance computed from 1-second data is four times the 5-minute value. What is the likely cause?
+- Volatility was four times higher within seconds
+* Microstructure noise such as bid-ask bounce, which grows with sampling frequency
+- A data error
+> Noise adds about 2σᵤ² per interval.
+
+? What does a volatility signature plot show?
+- Volatility over the years
+* Average realised variance against the sampling interval
+- The distribution of returns
+> It rises at fine intervals where noise dominates.
+
+? A signal predicts higher volatility at 13:30 UTC. Why may it be worthless?
+- Because 13:30 is not important
+* Because volatility at that time is high every day; the clock alone predicts it
+- Because volatility cannot be predicted
+> Compare against the seasonal profile first.
+
+? When deseasonalising returns in a backtest, which data may the profile use?
+- All days, including the future
+* Only past days
+- Only the current day
+> The profile is an estimate and must obey the no-look-ahead rule.

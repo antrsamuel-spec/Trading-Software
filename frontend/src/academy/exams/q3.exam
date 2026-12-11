@@ -1,0 +1,111 @@
+---
+track: q3
+drills: half-life, ar-forecast, ewma-update, garch-long-run, garch-forecast, vol-scale, p-value, std-error
+---
+? Which series is closest to stationary?
+- The price of a coin
+* The coin's daily log returns
+- The running total of its daily returns
+> Prices and running totals wander; returns fluctuate around a stable level.
+
+? A variance ratio VR(10) of 1.5 suggests what?
+* Positively autocorrelated, trending returns
+- Mean-reverting returns
+- A pure random walk
+> Long-horizon variance larger than q times the short one means positive autocorrelation.
+
+? With 10,000 observations of white noise, roughly how large can a single autocorrelation be by chance?
+- 0.2
+* About 0.02
+- 0.002
+> 1.96 / √10000 ≈ 0.02.
+
+? Under white noise, what is the 5 % critical value of the Ljung–Box Q with m = 10?
+- 10
+* About 18.3
+- 1.96
+> Q is approximately chi-squared with 10 degrees of freedom.
+
+? A series' PACF cuts off after lag 1 while its ACF decays slowly. Which model fits?
+* AR(1)
+- MA(1)
+- White noise
+> An AR(p) has a PACF that cuts off after lag p.
+
+? An AR(1) has φ = 0.95 per day. Roughly what is the half-life?
+- 0.95 days
+* About 13.5 days
+- 95 days
+> ln 0.5 / ln 0.95 ≈ 13.5.
+
+? Why are half-lives estimated from short samples often too short?
+- Short samples have lower volatility
+* φ is biased downwards in small samples near a unit root
+- Mean reversion speeds up over time
+> The estimated series looks more mean-reverting than it is.
+
+? Your walk-forward forecast has an out-of-sample R² of −1 % against the historical mean. What does that mean?
+- It explains 1 % of returns
+* It forecasts worse than the simple historical mean
+- It is overfitted only in-sample
+> Negative means larger squared errors than the benchmark.
+
+? Daily returns show no autocorrelation, but absolute returns do. What is forecastable?
+- The direction of tomorrow's move
+* The size of tomorrow's move
+- Nothing
+> Volatility clusters even when direction is unpredictable.
+
+? EWMA with λ = 0.94: yesterday's variance was 4 %², yesterday's return 6 %. What is today's variance?
+* 4.92 %²
+- 6 %²
+- 4.36 %²
+> 0.94 × 4 + 0.06 × 36 = 4.92.
+
+? What does GARCH(1,1) add to EWMA?
+- Fat tails
+* A long-run level towards which volatility forecasts revert
+- Dependence in returns
+> ω > 0 and α + β < 1 make forecasts mean-revert.
+
+? A GARCH model has ω = 0.1, α = 0.1, β = 0.85 (returns in %). What is the long-run daily volatility?
+- 0.1 %
+* About 1.41 %
+- 2 %
+> √(0.1 / 0.05) = √2.
+
+? You search every date for the largest break in a strategy's mean and find t = 2.3. What should you conclude?
+- A significant break
+* Not significant yet: searching all dates needs much higher critical values
+- The strategy is broken
+> The maximum over many candidate dates is a multiple-testing statistic.
+
+? Two coins' returns are 0.95 correlated. Can you conclude their prices are cointegrated?
+- Yes
+* No; correlation of returns does not tie the price levels together
+- Only if both are stationary
+> Cointegration is about levels.
+
+? A spread z-score uses the mean and standard deviation of the full sample. What is wrong?
+* It uses future data
+- Nothing
+- It should use the median
+> Use past statistics only.
+
+? In a Kalman filter, the observations become much noisier (R increases). What happens to the gain?
+- It increases
+* It decreases
+- It stays the same
+> K = P / (P + R).
+
+? Realised variance from 1-second data is far above the 5-minute value. What is the likely cause?
+- Higher true volatility at short horizons
+* Microstructure noise, which grows with sampling frequency
+- Missing data
+> Bid-ask bounce adds variance to every tiny interval.
+
+? A signal predicts high volatility at the US equity open. What should you check first?
+* Whether it adds anything beyond the normal time-of-day pattern
+- Whether the open is important
+- Nothing, volatility signals always work
+> The clock alone predicts that.
