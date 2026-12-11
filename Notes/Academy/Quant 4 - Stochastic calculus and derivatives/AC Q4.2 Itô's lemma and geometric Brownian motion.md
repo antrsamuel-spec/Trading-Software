@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-ito
 path: quant track
-minutes: 24
+minutes: 48
 source: frontend/src/academy/lessons/q4-02-ito.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.1 Brownian motion|Brownian motion]] �
 |---|---|
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 24 minutes |
+| Time | about 48 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q4.2 · about the Chart tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -34,7 +34,9 @@ Up: [[Academy Index]] · Previous: [[AC Q4.1 Brownian motion|Brownian motion]] �
 2. Itô's lemma
 3. Solving GBM
 4. Simulating an SDE: the Euler scheme
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: Stochastic differential equations
 
@@ -134,6 +136,53 @@ It is biased for finite $\Delta t$, and the bias shrinks as the steps get smalle
 >         s = s * (1 + mu * dt + sigma * np.sqrt(dt) * rng.standard_normal(n))
 >     return s
 > ```
+
+## Step 5: Putting it together
+
+**Worked example.** A coin follows GBM with $\mu = 10\%$ and $\sigma = 80\%$ a year. Itô's lemma for $\ln S$ gives
+
+$$ d\ln S = \left(\mu - \tfrac{1}{2}\sigma^2\right)dt + \sigma\,dW = (0.10 - 0.32)\,dt + 0.8\,dW $$
+
+So the log price drifts **down** by 22 % a year. After one year the median price is $e^{-0.22} = 0.80$ times today's, while the mean is $e^{0.10} = 1.105$ times. A few huge winners pull the mean up; the typical path loses. The $-\tfrac{1}{2}\sigma^2$ term is the extra term that makes Itô calculus differ from ordinary calculus.
+
+> [!example] Exercise: Where the extra term comes from
+> For a Brownian path with increments `dW`, write `ito_sum(dW)`: $\sum W_{t_i}\,\Delta W_i$, using the value **before** each step (start at $W_0 = 0$). Write `right_sum(dW)`: the same with the value **after** each step. The check shows that the Itô sum is $(W_T^2 - T)/2$, not the $W_T^2/2$ that ordinary calculus would give, and that the choice of point matters by exactly $\sum (\Delta W)^2 \approx T$.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def ito_sum(dW):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def right_sum(dW):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def ito_sum(dW):
+>     W = np.concatenate([[0.0], np.cumsum(dW)])
+>     return float(np.sum(W[:-1] * dW))
+>
+> def right_sum(dW):
+>     W = np.cumsum(dW)
+>     return float(np.sum(W * dW))
+> ```
+
+## Step 6: Work it by hand
+
+1. $\mu = 10\%$, $\sigma = 80\%$: what is the drift of $\ln S$?
+2. What are the median and the mean of $S_1/S_0$?
+3. Use Itô's lemma on $f(S) = S^2$ for $dS = \mu S\,dt + \sigma S\,dW$.
+4. What is $E[W_T^2]$?
+
+> [!info] Solutions
+> 1. $0.10 - 0.32 = -0.22$ a year.
+> 2. Median $e^{-0.22} = 0.80$; mean $e^{0.10} = 1.105$.
+> 3. $f' = 2S$, $f'' = 2$: $d(S^2) = 2S\,dS + \sigma^2S^2\,dt = (2\mu + \sigma^2)S^2\,dt + 2\sigma S^2\,dW$.
+> 4. $T$.
 
 ## Check yourself
 

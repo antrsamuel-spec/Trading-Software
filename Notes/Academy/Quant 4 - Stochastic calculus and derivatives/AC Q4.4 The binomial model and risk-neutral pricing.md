@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-binomial
 path: quant track
-minutes: 24
+minutes: 46
 source: frontend/src/academy/lessons/q4-04-binomial.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.3 Options, payoffs and no-arbitrage|O
 |---|---|
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 24 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q4.4 · about the Chart tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -34,7 +34,9 @@ Up: [[Academy Index]] · Previous: [[AC Q4.3 Options, payoffs and no-arbitrage|O
 2. Risk-neutral probabilities
 3. Many steps: the CRR tree
 4. American options
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: One step, two outcomes
 
@@ -110,6 +112,45 @@ An American call on an asset with no income is never worth exercising early, so 
 
 > [!warning] Careful
 > A risk-neutral probability of 70 % that bitcoin ends above a strike does not mean the market "expects" a 70 % chance. Risk-neutral probabilities mix real probabilities with the price of risk: protection against crashes is expensive, so crash states get more risk-neutral weight than real-world weight.
+
+## Step 5: Putting it together
+
+**Worked example.** A stock at 100 moves to 120 or to 80 in one step; interest is zero. A call with strike 100 pays 20 or 0.
+
+- **Replicate it:** hold $\Delta$ shares and $B$ in cash so that $120\Delta + B = 20$ and $80\Delta + B = 0$. So $\Delta = 20/40 = 0.5$ and $B = -40$: buy half a share, borrow 40. Cost today: $50 - 40 = 10$.
+- **Risk-neutral view:** $q = (100 - 80)/(120 - 80) = 0.5$ and price $= 0.5 \times 20 + 0.5 \times 0 = 10$. Same answer.
+
+The real probability of going up never appeared. The price follows from replication alone.
+
+> [!example] Exercise: Replication in one step
+> Write `one_step(S, u, d, K)`: for a call with strike `K` on a stock at `S` that moves to `S*u` or `S*d` (zero interest), return `(price, delta)` using replication.
+>
+> Start from:
+> ```python
+> def one_step(S, u, d, K):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def one_step(S, u, d, K):
+>     cu, cd = max(S * u - K, 0.0), max(S * d - K, 0.0)
+>     delta = (cu - cd) / (S * u - S * d)
+>     cash = cu - delta * S * u
+>     return delta * S + cash, delta
+> ```
+
+## Step 6: Work it by hand
+
+1. In the worked example, what is the risk-neutral probability of an up move?
+2. Price a put with strike 100 on the same tree. Does put–call parity hold?
+3. $S = 100$, up 110, down 90, strike 95, zero interest. Price the call.
+4. Why does the real-world probability of an up move not matter?
+
+> [!info] Solutions
+> 1. $q = 0.5$.
+> 2. The put pays 0 or 20: price 10. $C - P = 0 = S - K$. Yes.
+> 3. $q = 0.5$; payoffs 15 and 0; price 7.5.
+> 4. The option can be built exactly from shares and cash; any other price allows arbitrage, whatever anyone expects.
 
 ## Check yourself
 

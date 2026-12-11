@@ -3,7 +3,7 @@ id: q-ito
 track: q4
 order: 2
 title: Itô's lemma and geometric Brownian motion
-minutes: 24
+minutes: 48
 scope: general
 tools: chart
 needs: q-brownian, q-calculus
@@ -120,6 +120,57 @@ assert abs(m_fine - target) < 0.01, f"with 250 steps, the mean log price is clos
 m_coarse = np.log(coarse[coarse > 0]).mean()
 assert abs(m_coarse - target) > 3 * abs(m_fine - target), "with only 2 steps the log-price mean is visibly off"
 ~~~
+:::
+
+# Putting it together
+
+**Worked example.** A coin follows GBM with \( \mu = 10\% \) and \( \sigma = 80\% \) a year. Itô's lemma for \( \ln S \) gives
+
+$$ d\ln S = \left(\mu - \tfrac{1}{2}\sigma^2\right)dt + \sigma\,dW = (0.10 - 0.32)\,dt + 0.8\,dW $$
+
+So the log price drifts **down** by 22 % a year. After one year the median price is \( e^{-0.22} = 0.80 \) times today's, while the mean is \( e^{0.10} = 1.105 \) times. A few huge winners pull the mean up; the typical path loses. The \( -\tfrac{1}{2}\sigma^2 \) term is the extra term that makes Itô calculus differ from ordinary calculus.
+
+:::exercise ito-check Where the extra term comes from
+For a Brownian path with increments `dW`, write `ito_sum(dW)`: \( \sum W_{t_i}\,\Delta W_i \), using the value **before** each step (start at \( W_0 = 0 \)). Write `right_sum(dW)`: the same with the value **after** each step. The check shows that the Itô sum is \( (W_T^2 - T)/2 \), not the \( W_T^2/2 \) that ordinary calculus would give, and that the choice of point matters by exactly \( \sum (\Delta W)^2 \approx T \).
+~~~starter
+import numpy as np
+
+def ito_sum(dW):
+    raise NotImplementedError("Replace this line with your code")
+
+def right_sum(dW):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def ito_sum(dW):
+    W = np.concatenate([[0.0], np.cumsum(dW)])
+    return float(np.sum(W[:-1] * dW))
+
+def right_sum(dW):
+    W = np.cumsum(dW)
+    return float(np.sum(W * dW))
+~~~check
+import numpy as np
+dW = np.random.default_rng(703).standard_normal(200_000) * np.sqrt(1 / 200_000)
+WT = dW.sum()
+assert abs(ito_sum(dW) - (WT ** 2 - 1) / 2) < 0.01, "the Itô sum is (W_T² - T) / 2"
+assert abs(right_sum(dW) - ito_sum(dW) - 1) < 0.01, "the right-point sum is larger by about T = 1"
+~~~
+:::
+
+# Work it by hand
+
+1. \( \mu = 10\% \), \( \sigma = 80\% \): what is the drift of \( \ln S \)?
+2. What are the median and the mean of \( S_1/S_0 \)?
+3. Use Itô's lemma on \( f(S) = S^2 \) for \( dS = \mu S\,dt + \sigma S\,dW \).
+4. What is \( E[W_T^2] \)?
+
+:::deeper Solutions
+1. \( 0.10 - 0.32 = -0.22 \) a year.
+2. Median \( e^{-0.22} = 0.80 \); mean \( e^{0.10} = 1.105 \).
+3. \( f' = 2S \), \( f'' = 2 \): \( d(S^2) = 2S\,dS + \sigma^2S^2\,dt = (2\mu + \sigma^2)S^2\,dt + 2\sigma S^2\,dW \).
+4. \( T \).
 :::
 
 # Quiz

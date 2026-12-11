@@ -20,14 +20,14 @@
   "sha256": "7e56f1370caa6a2b97cbc053fabc23fc220c3f0e1151fb00885157631009030d"
  },
  "DECISIONS.md": {
-  "bytes": 19192,
-  "lines": 123,
-  "sha256": "8eb246ffc728fbd2557bae15aeac4a05b44b42ad58b751cddf69b430c8138f81"
+  "bytes": 19337,
+  "lines": 124,
+  "sha256": "7c596897b90773da7da1f2b238668a9a4619af6bc63a12b5ff8e3ca3bbdd90e7"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 18390,
   "lines": 244,
-  "sha256": "b3a0bcecfd4b37fcab23e5c652a00e5bf9b37b2d53760da11f0794aef60268ed"
+  "sha256": "bf0b4736a99ff13976dcc776c81f786ac20d97f7611fdcbbb067943e1370ddf4"
  },
  "Notes/Academy/Elective - Make the app yours/AC E1.1 Layouts, colours and the Academy itself.md": {
   "bytes": 5211,
@@ -550,54 +550,54 @@
   "sha256": "e2bc5f03d13c2df6f2b3bf9a220e1f7e56529aa01a938885f8d21b6d08c92630"
  },
  "Notes/Academy/Quant 4 - Stochastic calculus and derivatives/AC Q4.1 Brownian motion.md": {
-  "bytes": 7778,
-  "lines": 168,
-  "sha256": "5188cb57abd8ad9ea9b7ccb4b6ea33898ec779453f8427fca6fddeb07ddd962b"
+  "bytes": 9851,
+  "lines": 219,
+  "sha256": "fe3c1c84c7bfe9c6f8c82a98c84f90333980b14ab5d35490e7e6d5fbc0ba21f1"
  },
  "Notes/Academy/Quant 4 - Stochastic calculus and derivatives/AC Q4.10 Futures, basis and perpetual funding.md": {
-  "bytes": 8440,
-  "lines": 184,
-  "sha256": "de16693eb11b8380601df861deeb203bf84b4622c7ead47f2461609538693584"
+  "bytes": 10658,
+  "lines": 225,
+  "sha256": "b73f3677925a0cf233beb5d7f92eae829096aece2b95f46c6dea9c5ba21aa6e1"
  },
  "Notes/Academy/Quant 4 - Stochastic calculus and derivatives/AC Q4.2 It\u00f4's lemma and geometric Brownian motion.md": {
-  "bytes": 7793,
-  "lines": 187,
-  "sha256": "48d5bbc29087397a19c0dca78374d8cd7f9b86fea88eb79f4c3d8f85405e472d"
+  "bytes": 9903,
+  "lines": 236,
+  "sha256": "36b0b90a7e9d52be6b69f49daabadecf7ab9ab34599fcb109b2b574482bd27d8"
  },
  "Notes/Academy/Quant 4 - Stochastic calculus and derivatives/AC Q4.3 Options, payoffs and no-arbitrage.md": {
-  "bytes": 8523,
-  "lines": 203,
-  "sha256": "75a7d589f548d161aa7ee1d17bd5f354403d040d1fa949ff9cbb27cff19fe022"
+  "bytes": 10585,
+  "lines": 253,
+  "sha256": "f262a79c17361e1268dea8e024a828e2402553c90af9b6d2df16ca4ce5430642"
  },
  "Notes/Academy/Quant 4 - Stochastic calculus and derivatives/AC Q4.4 The binomial model and risk-neutral pricing.md": {
-  "bytes": 7236,
-  "lines": 163,
-  "sha256": "0c1f4d79dabeb3e9b4285e44b68241ca42e0490c5d4bacfb5e0a1cf5f301e77d"
+  "bytes": 9089,
+  "lines": 204,
+  "sha256": "064a277b932c5f26e5515ea211f580c30eee7111272f298c11c23caedc4a9c9a"
  },
  "Notes/Academy/Quant 4 - Stochastic calculus and derivatives/AC Q4.5 The Black\u2013Scholes model.md": {
-  "bytes": 8702,
-  "lines": 190,
-  "sha256": "d93c923986e90d1feb12e2be2f5882e1fb27f88ae55fc76aad6f33fa54d2e2a5"
+  "bytes": 10752,
+  "lines": 242,
+  "sha256": "39e5399685d4b69244a74d00917e3210d8acb957e4900455eed5a5e89c25390a"
  },
  "Notes/Academy/Quant 4 - Stochastic calculus and derivatives/AC Q4.6 The Greeks.md": {
-  "bytes": 7822,
-  "lines": 182,
-  "sha256": "990f8f8fb9b6c52bfdc3af90a3dbc16b28bf5d2a487eadc42e1b1c2cd9664665"
+  "bytes": 10098,
+  "lines": 241,
+  "sha256": "3a73df68d1374e954d2f4ffadf3741a6f5c306aee65dfd3051dd869102aa96c4"
  },
  "Notes/Academy/Quant 4 - Stochastic calculus and derivatives/AC Q4.7 Delta hedging in practice.md": {
-  "bytes": 9022,
-  "lines": 190,
-  "sha256": "c9d2a19d5e4b29eb29a0fddaafde8999246099da1295ef70c09b990188a889f3"
+  "bytes": 11683,
+  "lines": 252,
+  "sha256": "084b7e6073de5170d12abb0425c1e5340acea5c361aa8f18f37b5102e0d3dfeb"
  },
  "Notes/Academy/Quant 4 - Stochastic calculus and derivatives/AC Q4.8 Implied volatility and the smile.md": {
-  "bytes": 9343,
-  "lines": 202,
-  "sha256": "e3c86e1bc4239963567cf521900adec00cfa9a6c4fc32c04d328be7ae6794705"
+  "bytes": 12058,
+  "lines": 267,
+  "sha256": "d157d76600c66f8a7c5a313069b3ca8fc9995316c5ac0802b583c16edef678d8"
  },
  "Notes/Academy/Quant 4 - Stochastic calculus and derivatives/AC Q4.9 Monte Carlo pricing and variance reduction.md": {
-  "bytes": 7790,
-  "lines": 161,
-  "sha256": "2a81b51a18e933368be7f609a6dc310c21d52b7ae1645af83d4ff888047139ff"
+  "bytes": 9915,
+  "lines": 206,
+  "sha256": "92d5f4392900750d0d28c483a44df55d9405a71a9625d54ca74f4b687452de33"
  },
  "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.1 Mean\u2013variance portfolios.md": {
   "bytes": 14819,
@@ -1339,6 +1339,11 @@
   "lines": 20,
   "sha256": "569d229066045650ca445c31c514d5583f48349dbb05e370e1ce36c407d8ae28"
  },
+ "Notes/Decisions/D-118 Quant 4 deeper format.md": {
+  "bytes": 1280,
+  "lines": 21,
+  "sha256": "72443df2c94fad20140926280f9b84a3ca1d07a0b809df0bb8983cea8be857e1"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -1720,19 +1725,19 @@
   "sha256": "a46bc835de239b435d6ee62a712d402972862473453064f066a3a684809814fe"
  },
  "Notes/Findings/F-077 Quant lessons too thin for mastery.md": {
-  "bytes": 1382,
-  "lines": 16,
-  "sha256": "19ed2481716df44bde816e9e7e2279080aa83bbfe6c9ba5f5ae8d12ef5f7e8b8"
+  "bytes": 1560,
+  "lines": 17,
+  "sha256": "b48ca49885b658b555afd824548a8dcefccae4b5dc0e52dec3347018e661a56d"
  },
  "Notes/Findings/Findings.md": {
-  "bytes": 9999,
+  "bytes": 10006,
   "lines": 87,
-  "sha256": "573bd2c1560fbf6028b99a94bc4a81084dc6976b597eff72355926d0ca48be70"
+  "sha256": "265c7340416223557e290167135e369ebccaeb801768972a18427191299f6b03"
  },
  "Notes/Index.md": {
-  "bytes": 8719,
-  "lines": 127,
-  "sha256": "04251e72bd686ee20a4ed886b7026e54649908b83364b56637264ac0e538bcc1"
+  "bytes": 8934,
+  "lines": 129,
+  "sha256": "3fff9e5763173ac63f35f8f3f6ea79dd02e1f39f27f6b295c5e88e87bdfebb70"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -2010,9 +2015,9 @@
   "sha256": "33f9f61074664fd47b40fde92881c68f4f9bf5dd1629718138a078218983fcdf"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 7748,
-  "lines": 92,
-  "sha256": "1138baabc644c78fb073e439b5d277d31289558995e3ecdecbc3dae9490f7399"
+  "bytes": 7845,
+  "lines": 93,
+  "sha256": "b06bfedd0d1e8bdba1b05a53f52b57e658b9b69fddc4fca402c6965b94798484"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -2138,6 +2143,11 @@
   "bytes": 1540,
   "lines": 28,
   "sha256": "f3c3fbaf76b20e8d9ddebe567bc2df4dc3b75549e1e279ad0ec2e8be45691a6f"
+ },
+ "Notes/Phases/Phase 32 - Quant 4 Deeper.md": {
+  "bytes": 1340,
+  "lines": 25,
+  "sha256": "03287fe1ea7b58a1b2fd60b755c289938406370f24c8a1594595bb35700c893f"
  },
  "Notes/Phases/Phase 4 - Charts, Risk and Gamma.md": {
   "bytes": 1299,
@@ -2409,6 +2419,11 @@
   "lines": 13,
   "sha256": "ab1c8ecb2d00ff52f61b3a10b1581757dbbf07e1098fe43e9c97391ea8dbd837"
  },
+ "Notes/Plain English/PE-49 The derivatives lessons got deeper.md": {
+  "bytes": 659,
+  "lines": 13,
+  "sha256": "b337b15eced86121195711b29f8490fc295a56bd3d79e42c18e5b8389ef1a728"
+ },
  "Notes/Plain English/PE-S1 Session 1 story.md": {
   "bytes": 1422,
   "lines": 25,
@@ -2539,6 +2554,11 @@
   "lines": 9,
   "sha256": "51333a01165098f3ae64edf09bf5f9e3b7cd658a5aadb9812a668a3c0b8de610"
  },
+ "Notes/Plain English/PE-S35 Session 35 story.md": {
+  "bytes": 378,
+  "lines": 9,
+  "sha256": "7ae8ae9679d3001d76f3a603701be5d25df50c90a82cc8cfe8fd76ecb521ac6d"
+ },
  "Notes/Plain English/PE-S4 Session 4 story.md": {
   "bytes": 2089,
   "lines": 30,
@@ -2570,9 +2590,9 @@
   "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
  },
  "Notes/Plain English/Plain English Index.md": {
-  "bytes": 4698,
-  "lines": 105,
-  "sha256": "cc1dcb7c457b87a5a5855d63e9890fbdaab6dd73c4397c3802b4612c1d6cf023"
+  "bytes": 4825,
+  "lines": 107,
+  "sha256": "ed9686a8f3fef4b3cab930e041532202725c017868291df044a1f02855040e92"
  },
  "Notes/Reference/App Value.md": {
   "bytes": 3816,
@@ -3248,6 +3268,11 @@
   "bytes": 439,
   "lines": 12,
   "sha256": "4a7ea95d54ffab467c1e11bb32215e42475d6a9ca36585aeccd66b4cf176bcb1"
+ },
+ "Notes/Work Sessions/2026-12-10 S35 Quant 4 deeper.md": {
+  "bytes": 432,
+  "lines": 12,
+  "sha256": "6cfeaf6784b4606bb7def8f5ff0034c902bab34192ab76e9356fd48469311857"
  },
  "README.md": {
   "bytes": 10547,
@@ -3975,54 +4000,54 @@
   "sha256": "e59f4ec38950d4086303616fa86a6c318bac17e91c54c08b51d8af57ca1d13ec"
  },
  "frontend/src/academy/lessons/q4-01-brownian.lesson": {
-  "bytes": 6510,
-  "lines": 136,
-  "sha256": "7a09a9b3a3949b979b93add74954a0d8290f3ebeec26d95a8eb9f7307d6c60bc"
+  "bytes": 8787,
+  "lines": 189,
+  "sha256": "aba58c6ff559dc9ab82dbac954970ccb9a2844e18e4b86aba5c83aacfb7afd2e"
  },
  "frontend/src/academy/lessons/q4-02-ito.lesson": {
-  "bytes": 6905,
-  "lines": 155,
-  "sha256": "15f3d13c1b1bc4e21758247deb15a292ee75ac53c8ad6fcf4c7acd64db414988"
+  "bytes": 9218,
+  "lines": 206,
+  "sha256": "b151e845a431c5ec3146e2032770ed794f7cb8ced85c99c660ea789a0a3e4c23"
  },
  "frontend/src/academy/lessons/q4-03-options.lesson": {
-  "bytes": 7267,
-  "lines": 166,
-  "sha256": "866a9af2c2fdcc3e8197164e5a5de2cb0cc10d68edddcfb01114cdc9fb04396e"
+  "bytes": 9543,
+  "lines": 217,
+  "sha256": "72dfc843a8834b54c300375dc68554372e6859a7790cea4405e29004ffcf0508"
  },
  "frontend/src/academy/lessons/q4-04-binomial.lesson": {
-  "bytes": 5987,
-  "lines": 125,
-  "sha256": "1e635a8a179ab62e19b18478116c11b641304b4972f4e975a1bd81ea008eefd2"
+  "bytes": 8126,
+  "lines": 169,
+  "sha256": "9994fa86d48384aa234840444cdcde511a593bf4368ffc4b37a8f2c236d38538"
  },
  "frontend/src/academy/lessons/q4-05-black-scholes.lesson": {
-  "bytes": 7149,
-  "lines": 156,
-  "sha256": "fe679023b3179d2be94f1222a6b8e2b94e3e89e2cabb9d4d3c555a762e18f5ec"
+  "bytes": 9517,
+  "lines": 210,
+  "sha256": "7d3d1e280f1102e4b66d291cae27f1fd3ae50b338e06330e54967b3b105b0d6c"
  },
  "frontend/src/academy/lessons/q4-06-greeks.lesson": {
-  "bytes": 7067,
-  "lines": 154,
-  "sha256": "cd854d2b5bec53263572278a2d2463a0a58fad8ed05323263204b3dbf4a1fa4a"
+  "bytes": 9585,
+  "lines": 215,
+  "sha256": "a073ae8a976cde8ba2946f5f2e204c681e5a4ac59758e1f86103cf82261c0f95"
  },
  "frontend/src/academy/lessons/q4-07-delta-hedging.lesson": {
-  "bytes": 7802,
-  "lines": 151,
-  "sha256": "6d6071f2b2c628066079d3621f442f1bd4fcbeb9018c0d81e6586ae0ee8c68c5"
+  "bytes": 10634,
+  "lines": 215,
+  "sha256": "d34d991ebfee201cf82a86bc44926f76934620fa0fed8bfba2fcb83a46a644b9"
  },
  "frontend/src/academy/lessons/q4-08-implied-vol.lesson": {
-  "bytes": 8110,
-  "lines": 178,
-  "sha256": "b75c280faf71b4c009aafe119456489e6155bc5ef512973501a7b57ae698e93d"
+  "bytes": 10987,
+  "lines": 246,
+  "sha256": "ee060f49cedc29dc553137a8cce988f64f954e638d21703a7cbd7d336736dc01"
  },
  "frontend/src/academy/lessons/q4-09-mc-pricing.lesson": {
-  "bytes": 6795,
-  "lines": 131,
-  "sha256": "0b2be1f31158de9dd9710d417c06bffb82db15aebc96bd5fdc5f18ade1d15db4"
+  "bytes": 9203,
+  "lines": 181,
+  "sha256": "427935fc27ee46259050754cacd71103701187fb07a23dfb9b50c498b1dba349"
  },
  "frontend/src/academy/lessons/q4-10-futures-perps.lesson": {
-  "bytes": 6641,
-  "lines": 142,
-  "sha256": "bed6622963ebe8bbe7a958524f5348166c13eddc19756a7c29b5c1e9160e824b"
+  "bytes": 9094,
+  "lines": 184,
+  "sha256": "27966768c503a3704f3691f998e8d44e16113a350bc39b1c80c3ebc1714125c5"
  },
  "frontend/src/academy/lessons/q5-01-mean-variance.lesson": {
   "bytes": 13243,
@@ -4615,9 +4640,9 @@
   "sha256": "8790502f15e021c852e1516b368e5d2ea50eb6859649d17c786b0609bb9698db"
  },
  "frontend/src/quant.test.ts": {
-  "bytes": 9791,
+  "bytes": 9803,
   "lines": 153,
-  "sha256": "2f491f4b6b519b9d96a5d27658552b1f7a9e0e5345097131bea8b034354c79dd"
+  "sha256": "d3669a155f6f9b3f44170fcd81993c9e3d5a07f8e603acab809e83c85a68d0f5"
  },
  "frontend/src/research.test.ts": {
   "bytes": 1565,
@@ -4765,9 +4790,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 125190,
-  "lines": 1675,
-  "sha256": "3175b761744b174993a55e40a407de67a50645feeccffa141f1250effac9678b"
+  "bytes": 127214,
+  "lines": 1699,
+  "sha256": "33ac1a50b3a83fe24669256f110ca4cdf6b271d00b2944aee344eb269425bd57"
  },
  "scripts/verify_against_provider.py": {
   "bytes": 2814,

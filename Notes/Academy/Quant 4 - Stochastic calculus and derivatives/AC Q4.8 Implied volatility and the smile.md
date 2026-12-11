@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-implied-vol
 path: quant track
-minutes: 22
+minutes: 46
 source: frontend/src/academy/lessons/q4-08-implied-vol.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.7 Delta hedging in practice|Delta hed
 |---|---|
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q4.8 · about the Chart tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -34,7 +34,9 @@ Up: [[Academy Index]] · Previous: [[AC Q4.7 Delta hedging in practice|Delta hed
 1. Inverting the formula
 2. The smile and the skew
 3. The term structure and expected moves
-4. Check yourself (5 questions)
+4. Putting it together
+5. Work it by hand
+6. Check yourself (5 questions)
 
 ## Step 1: Inverting the formula
 
@@ -149,6 +151,69 @@ Implied volatility translates directly into the move the market prices. Over $T$
 
 > [!warning] Careful
 > Implied volatility is a price, not a forecast. It contains the variance risk premium (lesson [[AC Q4.7 Delta hedging in practice|Delta hedging in practice]]) and the cost of crash protection, so it is on average higher than the volatility that is later realised.
+
+## Step 4: Putting it together
+
+**Worked example.** A 7-day at-the-money straddle on a coin at 100 costs 9. What move does the market expect?
+
+The rule of thumb from the Black–Scholes lesson, applied to a call plus a put, gives $\text{straddle} \approx 0.8\,S\sigma\sqrt{T}$. So
+
+$$ \sigma \approx \frac{9}{0.8 \times 100 \times \sqrt{7/365}} = 81\% $$
+
+That is a one-standard-deviation move of about $100 \times 0.81 \times \sqrt{7/365} = 11.2$ over the week, and the straddle price itself is roughly the expected **absolute** move. Bisection (the earlier exercise) gives the exact implied volatility; Newton's method gets there in a few steps by using vega as the slope.
+
+> [!example] Exercise: Implied volatility by Newton's method
+> Write `bs_call(S, K, T, sigma)` (zero interest) and `vega(S, K, T, sigma)`. Then write `iv_newton(price, S, K, T, x0=0.5, steps=20)`: repeat $\sigma \leftarrow \sigma - (C(\sigma) - \text{price})/\text{vega}(\sigma)$ and return $\sigma$.
+>
+> Start from:
+> ```python
+> import math
+> from statistics import NormalDist
+>
+> def bs_call(S, K, T, sigma):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def vega(S, K, T, sigma):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def iv_newton(price, S, K, T, x0=0.5, steps=20):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import math
+> from statistics import NormalDist
+>
+> def bs_call(S, K, T, sigma):
+>     N = NormalDist().cdf
+>     v = sigma * math.sqrt(T)
+>     d1 = math.log(S / K) / v + v / 2
+>     return S * N(d1) - K * N(d1 - v)
+>
+> def vega(S, K, T, sigma):
+>     v = sigma * math.sqrt(T)
+>     d1 = math.log(S / K) / v + v / 2
+>     return S * math.sqrt(T) * NormalDist().pdf(d1)
+>
+> def iv_newton(price, S, K, T, x0=0.5, steps=20):
+>     s = x0
+>     for _ in range(steps):
+>         s -= (bs_call(S, K, T, s) - price) / vega(S, K, T, s)
+>     return s
+> ```
+
+## Step 5: Work it by hand
+
+1. A 7-day at-the-money straddle on 100 costs 9. Roughly what is the implied volatility?
+2. Implied volatility is 50 % a year. What is the expected one-day standard deviation of returns?
+3. An at-the-money 3-month call on 100 costs 4. What is the implied volatility by the rule of thumb?
+4. Out-of-the-money puts trade at higher implied volatility than calls. What does that say?
+
+> [!info] Solutions
+> 1. About 81 %.
+> 2. $50\%/\sqrt{365} = 2.6\%$.
+> 3. $4/(0.4 \times 100 \times 0.5) = 20\%$.
+> 4. Buyers pay extra for crash protection: the market prices a fatter left tail than the lognormal model assumes.
 
 ## Check yourself
 

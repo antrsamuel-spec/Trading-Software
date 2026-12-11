@@ -3,7 +3,7 @@ id: q-options
 track: q4
 order: 3
 title: Options, payoffs and no-arbitrage
-minutes: 22
+minutes: 45
 scope: general
 tools: chart
 needs: q-ito
@@ -131,6 +131,57 @@ assert arbitrage_action(10, 5, 100, 100, 0.0, 1, 1.0) == "sell call, buy put, bu
 assert arbitrage_action(5, 10, 100, 100, 0.0, 1, 1.0) == "buy call, sell put, short asset", "C - P = -5 but should be 0: the call is too cheap"
 assert arbitrage_action(10, 9.5, 100, 100, 0.0, 1, 1.0) == "none", "a gap smaller than the costs is not an arbitrage"
 ~~~
+:::
+
+# Putting it together
+
+**Worked example.** A bull call spread: buy the 100 call for 12, sell the 110 call for 7. Net cost 5.
+
+- Below 100 at expiry, both expire worthless: loss 5.
+- Above 110, the spread pays the full 10: gain \( 10 - 5 = 5 \).
+- Break-even: \( 100 + 5 = 105 \).
+
+Selling the upper call gives up gains above 110 in exchange for a cheaper position. Every option strategy is a payoff shape bought at a price; drawing the payoff at expiry is always the first step.
+
+:::exercise spread-payoff Payoffs of combinations
+Write `spread_payoff(S, k1, k2)`: the expiry payoff of a long `k1` call and short `k2` call, for an array of prices `S`. Write `straddle_breakevens(K, cost)`: the two prices at which a long straddle (call and put at `K`, total cost `cost`) breaks even, as a tuple (low, high).
+~~~starter
+import numpy as np
+
+def spread_payoff(S, k1, k2):
+    raise NotImplementedError("Replace this line with your code")
+
+def straddle_breakevens(K, cost):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def spread_payoff(S, k1, k2):
+    S = np.asarray(S, dtype=float)
+    return np.maximum(S - k1, 0) - np.maximum(S - k2, 0)
+
+def straddle_breakevens(K, cost):
+    return K - cost, K + cost
+~~~check
+import numpy as np
+assert np.allclose(spread_payoff([90, 100, 105, 110, 130], 100, 110), [0, 0, 5, 10, 10]), "zero below 100, rising to 10 at 110, flat above"
+assert np.allclose(spread_payoff([105], 100, 110) - 5, 0), "at 105 the spread bought for 5 breaks even"
+assert straddle_breakevens(100, 12) == (88, 112), "a straddle costing 12 needs a move of 12 either way"
+~~~
+:::
+
+# Work it by hand
+
+1. In the worked example, what are the maximum gain, the maximum loss and the break-even?
+2. A straddle at 100 costs 12. Where does it break even at expiry?
+3. With zero interest, \( S = 100 \), \( K = 100 \), a call costs 8. What does the put cost? And if \( K = 95 \), what is \( C - P \)?
+4. A call costs more than the stock. What is the arbitrage?
+
+:::deeper Solutions
+1. Gain 5, loss 5, break-even 105.
+2. 88 and 112.
+3. \( P = C - S + K = 8 \). For \( K = 95 \): \( C - P = S - K = 5 \).
+4. Sell the call, buy the stock: you collect more than the stock costs, and the stock always covers the call's payoff.
 :::
 
 # Quiz

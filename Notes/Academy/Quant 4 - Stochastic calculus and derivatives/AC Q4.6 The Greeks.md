@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-greeks
 path: quant track
-minutes: 22
+minutes: 46
 source: frontend/src/academy/lessons/q4-06-greeks.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.5 The Black–Scholes model|The Black
 |---|---|
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q4.6 · about the Chart tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -34,7 +34,9 @@ Up: [[Academy Index]] · Previous: [[AC Q4.5 The Black–Scholes model|The Black
 1. Sensitivities
 2. Gamma and theta: two sides of one coin
 3. Dealer gamma, revisited
-4. Check yourself (5 questions)
+4. Putting it together
+5. Work it by hand
+6. Check yourself (5 questions)
 
 ## Step 1: Sensitivities
 
@@ -129,6 +131,63 @@ The size of the hedging flow per 1 % move is roughly $\Gamma \times S \times 0.0
 > def peak_strike(s, strikes, T, r, sigma):
 >     return strikes[int(np.argmax(gamma_curve(s, strikes, T, r, sigma)))]
 > ```
+
+## Step 4: Putting it together
+
+**Worked example.** The same at-the-money call ($S = 100$, $\sigma = 80\%$, 30 days, $r = 0$).
+
+- Gamma: $\Gamma = \varphi(d_1)/(S\sigma\sqrt{T}) = 0.396/(100 \times 0.8 \times 0.287) = 0.0173$.
+- A 5-point move earns a delta-hedged holder about $\tfrac{1}{2}\Gamma\,\Delta S^2 = 0.5 \times 0.0173 \times 25 = 0.22$.
+- Theta (with $r = 0$): $\Theta = -\tfrac{1}{2}\sigma^2S^2\Gamma = -55.3$ a year, or $-0.15$ a day.
+
+The two balance when $\tfrac{1}{2}\Gamma\,\Delta S^2 = 0.15$, at $\Delta S = S\sigma/\sqrt{365} = 4.19$: exactly the daily move implied by 80 % volatility. A hedged option holder wins on days with bigger moves and loses on quieter ones.
+
+> [!example] Exercise: The break-even move
+> Write `bs_gamma(S, K, T, sigma)` (zero interest), `theta_r0(S, K, T, sigma)` $= -\tfrac{1}{2}\sigma^2S^2\Gamma$ per year, and `breakeven_move(S, sigma)` $= S\sigma/\sqrt{365}$.
+>
+> Start from:
+> ```python
+> import math
+> from statistics import NormalDist
+>
+> def bs_gamma(S, K, T, sigma):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def theta_r0(S, K, T, sigma):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def breakeven_move(S, sigma):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import math
+> from statistics import NormalDist
+>
+> def bs_gamma(S, K, T, sigma):
+>     v = sigma * math.sqrt(T)
+>     d1 = math.log(S / K) / v + v / 2
+>     return NormalDist().pdf(d1) / (S * v)
+>
+> def theta_r0(S, K, T, sigma):
+>     return -0.5 * sigma ** 2 * S ** 2 * bs_gamma(S, K, T, sigma)
+>
+> def breakeven_move(S, sigma):
+>     return S * sigma / math.sqrt(365)
+> ```
+
+## Step 5: Work it by hand
+
+1. Compute gamma for the worked example ($\varphi(0.115) = 0.396$).
+2. What does a 5-point move earn a delta-hedged holder?
+3. What is the daily theta?
+4. What daily move makes the holder break even?
+
+> [!info] Solutions
+> 1. $0.396/(100 \times 0.8 \times 0.287) = 0.0173$.
+> 2. $0.5 \times 0.0173 \times 25 = 0.22$.
+> 3. $-0.5 \times 0.64 \times 10{,}000 \times 0.0173/365 = -0.15$.
+> 4. $100 \times 0.8/\sqrt{365} = 4.19$.
 
 ## Check yourself
 

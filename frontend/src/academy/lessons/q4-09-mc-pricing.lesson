@@ -3,7 +3,7 @@ id: q-mc-pricing
 track: q4
 order: 9
 title: Monte Carlo pricing and variance reduction
-minutes: 22
+minutes: 46
 scope: general
 tools: robustness
 needs: q-black-scholes, q-simulation
@@ -97,6 +97,56 @@ assert abs(same - x.mean()) < 0.01, "a useless control leaves the estimate essen
 A knock-out barrier is breached if the **continuous** path touches it. A simulation only checks at its time steps and misses touches between them, so it overprices knock-out options. The error shrinks slowly, like \( \sqrt{\Delta t} \). Two fixes: shift the barrier towards the price by \( 0.5826\,\sigma\sqrt{\Delta t} \) (Broadie, Glasserman and Kou), or compute the probability of a touch between steps with the **Brownian bridge** formula.
 
 The same trap exists for stop orders in a backtest on bar data: a stop between the bar's high and low may or may not have been hit first, and the bar does not tell you. This app's backtester takes the conservative side in such cases.
+
+# Putting it together
+
+**Worked example.** A Monte Carlo price from 10,000 paths has a payoff standard deviation of 15, so a standard error of \( 15/\sqrt{10{,}000} = 0.15 \).
+
+- To reach 0.05 by brute force needs nine times the paths: 90,000.
+- A control variate with correlation 0.95 to the payoff (say, the same option under a model with a known price) reduces the variance by the factor \( 1 - \rho^2 = 0.0975 \). The standard error falls to \( 0.15 \times \sqrt{0.0975} = 0.047 \), with the original 10,000 paths.
+
+The better the control tracks the payoff, the bigger the gain, which is why a geometric-average Asian option is such a good control for an arithmetic one.
+
+:::exercise cv-reduction How much a control variate helps
+Write `cv_estimate(y, x, x_mean)`: with \( b = \operatorname{Cov}(x, y)/\operatorname{Var}(x) \), return the controlled estimate \( \bar{y} - b(\bar{x} - \text{x\_mean}) \) and its standard error (standard deviation of \( y - b(x - \text{x\_mean}) \) over \( \sqrt{n} \)), as a tuple.
+~~~starter
+import numpy as np
+
+def cv_estimate(y, x, x_mean):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def cv_estimate(y, x, x_mean):
+    y, x = np.asarray(y, dtype=float), np.asarray(x, dtype=float)
+    b = np.cov(x, y)[0, 1] / np.var(x, ddof=1)
+    adj = y - b * (x - x_mean)
+    return float(adj.mean()), float(adj.std(ddof=1) / np.sqrt(len(y)))
+~~~check
+import numpy as np
+rng = np.random.default_rng(709)
+x = rng.standard_normal(10_000)
+y = 5 + 15 * (0.95 * x + np.sqrt(1 - 0.95 ** 2) * rng.standard_normal(10_000))
+est, se = cv_estimate(y, x, 0.0)
+plain = y.std(ddof=1) / 100
+assert abs(se / plain - np.sqrt(1 - 0.95 ** 2)) < 0.02, f"the error falls by sqrt(1 - rho²) = 0.31 ({se / plain:.3f})"
+assert abs(est - 5) < 4 * se, "the controlled estimate is still centred on the true value"
+~~~
+:::
+
+# Work it by hand
+
+1. 10,000 paths, payoff standard deviation 15. What is the standard error?
+2. How many paths give 0.05 without variance reduction?
+3. With a control variate of correlation 0.95, what is the standard error from 10,000 paths?
+4. A knock-out option is simulated with the barrier checked once a day. Is the price too high or too low?
+
+:::deeper Solutions
+1. 0.15.
+2. 90,000.
+3. \( 0.15 \times \sqrt{1 - 0.9025} = 0.047 \).
+4. Too high: daily checks miss touches between them, so too few paths are knocked out.
+:::
 
 # Quiz
 

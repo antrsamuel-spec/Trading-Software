@@ -3,7 +3,7 @@ id: q-greeks
 track: q4
 order: 6
 title: The Greeks
-minutes: 22
+minutes: 46
 scope: general
 tools: chart
 needs: q-black-scholes
@@ -119,6 +119,67 @@ short = gamma_curve(100, [100], 2 / 365, 0.0, 0.6)[0]
 long = gamma_curve(100, [100], 180 / 365, 0.0, 0.6)[0]
 assert short > 5 * long, "close to expiry, at-the-money gamma is much larger"
 ~~~
+:::
+
+# Putting it together
+
+**Worked example.** The same at-the-money call (\( S = 100 \), \( \sigma = 80\% \), 30 days, \( r = 0 \)).
+
+- Gamma: \( \Gamma = \varphi(d_1)/(S\sigma\sqrt{T}) = 0.396/(100 \times 0.8 \times 0.287) = 0.0173 \).
+- A 5-point move earns a delta-hedged holder about \( \tfrac{1}{2}\Gamma\,\Delta S^2 = 0.5 \times 0.0173 \times 25 = 0.22 \).
+- Theta (with \( r = 0 \)): \( \Theta = -\tfrac{1}{2}\sigma^2S^2\Gamma = -55.3 \) a year, or \( -0.15 \) a day.
+
+The two balance when \( \tfrac{1}{2}\Gamma\,\Delta S^2 = 0.15 \), at \( \Delta S = S\sigma/\sqrt{365} = 4.19 \): exactly the daily move implied by 80 % volatility. A hedged option holder wins on days with bigger moves and loses on quieter ones.
+
+:::exercise breakeven-move The break-even move
+Write `bs_gamma(S, K, T, sigma)` (zero interest), `theta_r0(S, K, T, sigma)` \( = -\tfrac{1}{2}\sigma^2S^2\Gamma \) per year, and `breakeven_move(S, sigma)` \( = S\sigma/\sqrt{365} \).
+~~~starter
+import math
+from statistics import NormalDist
+
+def bs_gamma(S, K, T, sigma):
+    raise NotImplementedError("Replace this line with your code")
+
+def theta_r0(S, K, T, sigma):
+    raise NotImplementedError("Replace this line with your code")
+
+def breakeven_move(S, sigma):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+from statistics import NormalDist
+
+def bs_gamma(S, K, T, sigma):
+    v = sigma * math.sqrt(T)
+    d1 = math.log(S / K) / v + v / 2
+    return NormalDist().pdf(d1) / (S * v)
+
+def theta_r0(S, K, T, sigma):
+    return -0.5 * sigma ** 2 * S ** 2 * bs_gamma(S, K, T, sigma)
+
+def breakeven_move(S, sigma):
+    return S * sigma / math.sqrt(365)
+~~~check
+g = bs_gamma(100, 100, 30 / 365, 0.8)
+assert abs(g - 0.0173) < 0.0002, f"gamma about 0.0173, got {g:.5f}"
+assert abs(theta_r0(100, 100, 30 / 365, 0.8) / 365 + 0.151) < 0.002, "theta about -0.15 a day"
+m = breakeven_move(100, 0.8)
+assert abs(0.5 * g * m ** 2 + theta_r0(100, 100, 30 / 365, 0.8) / 365) < 1e-12, "at the break-even move, gamma gains exactly pay for a day's theta"
+~~~
+:::
+
+# Work it by hand
+
+1. Compute gamma for the worked example (\( \varphi(0.115) = 0.396 \)).
+2. What does a 5-point move earn a delta-hedged holder?
+3. What is the daily theta?
+4. What daily move makes the holder break even?
+
+:::deeper Solutions
+1. \( 0.396/(100 \times 0.8 \times 0.287) = 0.0173 \).
+2. \( 0.5 \times 0.0173 \times 25 = 0.22 \).
+3. \( -0.5 \times 0.64 \times 10{,}000 \times 0.0173/365 = -0.15 \).
+4. \( 100 \times 0.8/\sqrt{365} = 4.19 \).
 :::
 
 # Quiz
