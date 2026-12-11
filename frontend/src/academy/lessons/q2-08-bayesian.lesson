@@ -3,7 +3,7 @@ id: q-bayesian
 track: q2
 order: 8
 title: Bayesian inference and shrinkage
-minutes: 22
+minutes: 46
 scope: general
 tools: backtest
 needs: q-likelihood, q-probability
@@ -110,6 +110,52 @@ The prior is the controversial part. It should be justified and written down **b
 - From economics: a market-neutral strategy cannot plausibly earn a Sharpe of 5 for years with large capital.
 
 The same idea, a bias that lowers variance, appears when covariance matrices are shrunk (Quant 5) and when machine learning models are regularised (Quant 6).
+
+# Putting it together
+
+**Worked example.** Before trading, you believe a win rate is probably near 50 %; you encode that as a Beta(10, 10) prior (worth 20 imaginary trades). You then win 30 of 50 real trades.
+
+- Posterior: Beta(10 + 30, 10 + 20) = Beta(40, 30), with mean \( 40/70 = 57.1\% \), between the prior's 50 % and the data's 60 %.
+- Its standard deviation is \( \sqrt{ab/((a+b)^2(a+b+1))} = \sqrt{1200/(4900 \times 71)} = 5.9\% \).
+- The probability that the true win rate is above 50 % is about \( \Phi(0.071/0.059) = \Phi(1.22) \approx 89\% \).
+
+That last number is what a trader actually wants to know, and only the Bayesian view gives it directly.
+
+:::exercise beta-prob The probability of an edge
+Write `prob_above(a, b, wins, losses, threshold, rng, n=200_000)`: update a Beta(`a`, `b`) prior with the trades, draw `n` samples from the posterior with `rng.beta`, and return the share above `threshold`.
+~~~starter
+import numpy as np
+
+def prob_above(a, b, wins, losses, threshold, rng, n=200_000):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def prob_above(a, b, wins, losses, threshold, rng, n=200_000):
+    return float((rng.beta(a + wins, b + losses, n) > threshold).mean())
+~~~check
+import numpy as np
+rng = np.random.default_rng(512)
+p = prob_above(10, 10, 30, 20, 0.5, rng)
+assert abs(p - 0.89) < 0.02, f"Beta(40, 30): about 89 % above one half, got {p:.3f}"
+assert abs(prob_above(1, 1, 0, 0, 0.5, rng) - 0.5) < 0.01, "with a flat prior and no data, 50 %"
+assert prob_above(50, 50, 30, 20, 0.5, rng) < p, "a stronger prior towards 50 % lowers the probability"
+~~~
+:::
+
+# Work it by hand
+
+1. Prior Beta(2, 2); 8 wins and 2 losses. What is the posterior and its mean?
+2. The raw win rate in question 1 is 80 %. Why is the posterior mean lower?
+3. A noisy estimate is 1.5 with standard error 1. The prior is normal with mean 0 and standard deviation 1. What is the posterior mean?
+4. After 8 wins in 10 trades, what are the posterior means under a Beta(1, 1) and a Beta(50, 50) prior?
+
+:::deeper Solutions
+1. Beta(10, 4); mean \( 10/14 = 71.4\% \).
+2. The prior acts like two earlier wins and two losses and pulls towards 50 %.
+3. Equal precision for prior and data, so halfway: \( 1.5 \times 1/(1 + 1) = 0.75 \).
+4. \( 9/12 = 75\% \) and \( 58/110 = 52.7\% \). A strong prior hardly moves on ten trades.
+:::
 
 # Quiz
 

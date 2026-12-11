@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-test-design
 path: quant track
-minutes: 22
+minutes: 46
 source: frontend/src/academy/lessons/q2-10-test-design.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.9 Robust statistics and tail estimati
 |---|---|
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q2.10 · about the Backtest and Robustness tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -30,6 +30,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.9 Robust statistics and tail estimati
 > - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
 > - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
 > - **Spread**: The gap between the highest bid and the lowest ask.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
 
 ## What you will learn
 
@@ -38,7 +39,9 @@ Up: [[Academy Index]] · Previous: [[AC Q2.9 Robust statistics and tail estimati
 3. The minimum detectable effect
 4. Peeking
 5. A protocol for honest research
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: Decide before you look
 
@@ -151,6 +154,48 @@ Putting Quant 2 together, a minimal research protocol:
 6. **Check fragility**: remove the best trades, split by time and market, vary costs.
 
 None of these guarantees an edge. Together they make it much harder to believe in one that is not there.
+
+## Step 6: Putting it together
+
+**Worked example.** You plan a test before looking at the data. You expect about 500 trades with a standard deviation of 1.5 R and want 5 % significance with 80 % power. The smallest edge you can reliably detect is
+
+$$ \text{MDE} = (1.96 + 0.84)\frac{1.5}{\sqrt{500}} = 0.19 \text{ R} $$
+
+If you believe the edge is about 0.1 R, this test cannot find it; you would need $(2.8 \times 1.5/0.1)^2 \approx 1{,}764$ trades. Write the plan down: hypothesis, data, holdout period, test and threshold. Then run it once.
+
+> [!example] Exercise: A clean holdout
+> Write `holdout_split(n, test_frac, gap)`: for `n` time-ordered observations, return `(train, test)` index arrays. The test set is the last `round(test_frac * n)` observations, and the `gap` observations just before it (an embargo, so that overlapping labels cannot leak) belong to neither set.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def holdout_split(n, test_frac, gap):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def holdout_split(n, test_frac, gap):
+>     n_test = round(test_frac * n)
+>     test = np.arange(n - n_test, n)
+>     train = np.arange(0, max(n - n_test - gap, 0))
+>     return train, test
+> ```
+
+## Step 7: Work it by hand
+
+1. 500 trades, standard deviation 1.5 R, 5 % significance, 80 % power: what is the minimum detectable edge?
+2. How many trades are needed to detect 0.1 R with the same spread?
+3. You check the p-value after every 50 of 500 trades and stop at the first $p < 0.05$. What happens to the false-positive rate?
+4. Why hold out the **last** year rather than a random 20 % of days?
+
+> [!info] Solutions
+> 1. $2.8 \times 1.5/\sqrt{500} = 0.19$ R.
+> 2. $(2.8 \times 15)^2 = 1{,}764$.
+> 3. It rises well above 5 %; with ten looks, to about 19 %.
+> 4. A random split puts future days into training and neighbouring days on both sides; the last year imitates real use: fit on the past, trade the future.
 
 ## Check yourself
 

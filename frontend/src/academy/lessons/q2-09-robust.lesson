@@ -3,7 +3,7 @@ id: q-robust
 track: q2
 order: 9
 title: Robust statistics and tail estimation
-minutes: 22
+minutes: 45
 scope: general
 tools: research, robustness
 needs: q-estimators, q-distributions
@@ -138,6 +138,57 @@ t3 = np.abs(rng.standard_t(3, 50_000))
 a3 = hill(t3, 1000)
 assert 2.3 < a3 < 3.8, f"Student t with 3 degrees of freedom has tail index 3, got {a3:.2f}"
 ~~~
+:::
+
+# Putting it together
+
+**Worked example.** Ten daily returns (in %): 1, −1, 2, 0, 1, −2, 1, 0, 1 and one bad tick of 50.
+
+- Mean: \( 53/10 = 5.3 \). Without the bad tick: \( 3/9 = 0.33 \).
+- Median: sorted, the middle two are 1 and 1, so 1. The bad tick does not matter.
+- 10 % trimmed mean (drop the lowest and highest value): \( (-1 + 0 + 0 + 1 + 1 + 1 + 1 + 2)/8 = 0.625 \).
+
+One wrong number moved the mean sixteen-fold. Robust estimators trade a little efficiency on clean data for protection against such points.
+
+:::exercise trimmed-mean A trimmed mean
+Write `trimmed_mean(x, frac)`: sort the data, drop `int(frac * n)` values from each end, and average the rest.
+~~~starter
+import numpy as np
+
+def trimmed_mean(x, frac):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def trimmed_mean(x, frac):
+    x = np.sort(np.asarray(x, dtype=float))
+    k = int(frac * len(x))
+    return float(x[k:len(x) - k].mean())
+~~~check
+import numpy as np
+x = [1, -1, 2, 0, 1, -2, 1, 0, 1, 50]
+assert abs(trimmed_mean(x, 0.1) - 0.625) < 1e-12, "the worked example: 0.625"
+assert abs(trimmed_mean(x, 0.0) - 5.3) < 1e-12, "no trimming is the ordinary mean"
+rng = np.random.default_rng(513)
+clean = rng.normal(0.5, 1.0, 1000)
+dirty = clean.copy(); dirty[:5] = 200.0
+assert abs(trimmed_mean(dirty, 0.05) - 0.5) < 0.1, "five huge errors barely move a 5 % trimmed mean"
+assert abs(np.mean(dirty) - 0.5) > 0.9, "but they wreck the ordinary mean"
+~~~
+:::
+
+# Work it by hand
+
+1. What is the median of 3, 1, 100, 2, 4?
+2. What is the MAD of the same data, and the robust standard deviation \( 1.4826 \times \text{MAD} \)?
+3. Winsorise the same data by replacing the lowest and highest value with their neighbours. What is the new mean?
+4. A Hill estimate of the tail index is 3. Which moments are finite?
+
+:::deeper Solutions
+1. Sorted: 1, 2, 3, 4, 100; median 3.
+2. Absolute deviations from 3: 2, 1, 0, 1, 97; median 1. Robust standard deviation 1.48.
+3. 2, 2, 3, 4, 4: mean 3.
+4. Moments below the tail index: the mean and the variance. Skewness is a borderline case, kurtosis is infinite, so kurtosis estimates from such data are unreliable.
 :::
 
 # Quiz

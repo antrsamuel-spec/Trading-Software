@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-multiple-testing
 path: quant track
-minutes: 24
+minutes: 48
 source: frontend/src/academy/lessons/q2-07-multiple-testing.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.6 When regressions lie|When regressio
 |---|---|
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 24 minutes |
+| Time | about 48 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q2.7 · about the Optimize and Robustness tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -26,6 +26,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.6 When regressions lie|When regressio
 
 > [!abstract]- Words used here
 > - **Ask**: A waiting order to sell.
+> - **Edge**: A reason why your trades should earn money on average, after costs.
 > - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
 > - **Stop-loss**: An order that closes a losing trade at a set price.
 
@@ -36,7 +37,9 @@ Up: [[Academy Index]] · Previous: [[AC Q2.6 When regressions lie|When regressio
 3. The false discovery rate
 4. The best of many backtests
 5. The deflated Sharpe ratio
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: The more you test, the more you find
 
@@ -144,6 +147,52 @@ Practical rules that follow:
 - Keep a log of every variant you test, including failures. The Optimize tab's grid size is your $N$.
 - Demand a higher bar when $N$ is large. Harvey, Liu and Zhu (2016) argue that new factors in finance need $t > 3$, not 2.
 - Keep a final **holdout** period that you test **once**. One test has $N = 1$.
+
+## Step 6: Putting it together
+
+**Worked example.** You backtest 100 variations of an idea, none of which has an edge, over three years. The annual Sharpe ratio of each has a standard error of about $1/\sqrt{3} = 0.58$. The **best** of 100 independent standard normal draws is, on average, about 2.5. So the best useless variation shows an annual Sharpe ratio of about $2.5 \times 0.58 = 1.45$.
+
+A good-looking best result from a search is the expected outcome of the search, not evidence. The deflated Sharpe ratio compares the winner with that expected maximum instead of with zero.
+
+> [!example] Exercise: The expected best of N
+> Write `sim_expected_max(rng, N, reps)`: the average, over `reps` trials, of the largest of `N` standard normal draws. Then write `approx_expected_max(N)`: the approximation used by the deflated Sharpe ratio, $(1-\gamma)\,\Phi^{-1}(1 - 1/N) + \gamma\,\Phi^{-1}(1 - 1/(Ne))$ with $\gamma = 0.5772$.
+>
+> Start from:
+> ```python
+> import numpy as np
+> from statistics import NormalDist
+>
+> def sim_expected_max(rng, N, reps):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def approx_expected_max(N):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+> from statistics import NormalDist
+>
+> def sim_expected_max(rng, N, reps):
+>     return float(rng.standard_normal((reps, N)).max(axis=1).mean())
+>
+> def approx_expected_max(N):
+>     g, inv = 0.5772156649, NormalDist().inv_cdf
+>     return (1 - g) * inv(1 - 1 / N) + g * inv(1 - 1 / (N * np.e))
+> ```
+
+## Step 7: Work it by hand
+
+1. You test 20 useless ideas at 5 %. Expected false positives? Probability of at least one?
+2. What is the Bonferroni threshold for 50 tests at a 5 % family-wise level?
+3. Holm's method, $m = 3$, sorted p-values 0.001, 0.012, 0.03. Which are rejected at 5 %?
+4. Benjamini–Hochberg, $m = 4$, $q = 5\%$, sorted p-values 0.001, 0.02, 0.04, 0.3. Which are rejected?
+
+> [!info] Solutions
+> 1. One; $1 - 0.95^{20} = 64\%$.
+> 2. $0.05/50 = 0.001$.
+> 3. Compare with $0.05/3 = 0.0167$, $0.05/2 = 0.025$, $0.05$: all three pass in turn, so all three are rejected.
+> 4. Thresholds $k q/m$: 0.0125, 0.025, 0.0375, 0.05. The largest $k$ with $p_k \le kq/m$ is 2, so the first two are rejected.
 
 ## Check yourself
 

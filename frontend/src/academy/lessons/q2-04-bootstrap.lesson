@@ -3,7 +3,7 @@ id: q-bootstrap
 track: q2
 order: 4
 title: The bootstrap and permutation tests
-minutes: 22
+minutes: 46
 scope: general
 tools: robustness
 needs: q-hypothesis, q-simulation
@@ -108,6 +108,57 @@ It assumes nothing about the distribution of returns, only that under the null t
 
 :::warn
 The bootstrap cannot invent information the sample lacks. If your history contains no crash, no resample will contain one. It measures sampling noise, not the risk of a regime the data never saw.
+:::
+
+# Putting it together
+
+**Worked example.** 500 daily returns have a daily Sharpe ratio of 0.1. For independent normal returns its standard error is about \( \sqrt{(1 + SR^2/2)/n} = \sqrt{1.005/500} = 0.045 \). Annualised (\( \times\sqrt{365} \)): \( 1.91 \pm 0.86 \), so a 95 % interval runs from about 0.2 to 3.6.
+
+Real returns are fat-tailed, so the formula is only a guide. The bootstrap gives the standard error without it: resample the 500 returns many times and look at the spread of the Sharpe ratios. On normal data both methods should agree, which is the check below.
+
+:::exercise boot-sharpe The bootstrap standard error of a Sharpe ratio
+Write `sharpe(x)`: mean divided by standard deviation (`ddof=1`). Then write `boot_se(x, stat, rng, B)`: draw `B` resamples of `x` with replacement (same length), apply `stat` to each, and return the standard deviation of the results.
+~~~starter
+import numpy as np
+
+def sharpe(x):
+    raise NotImplementedError("Replace this line with your code")
+
+def boot_se(x, stat, rng, B):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def sharpe(x):
+    x = np.asarray(x, dtype=float)
+    return float(x.mean() / x.std(ddof=1))
+
+def boot_se(x, stat, rng, B):
+    x = np.asarray(x, dtype=float)
+    idx = rng.integers(0, len(x), (B, len(x)))
+    return float(np.std([stat(x[i]) for i in idx]))
+~~~check
+import numpy as np
+x = np.random.default_rng(505).normal(0.1, 1.0, 500)
+se = boot_se(x, sharpe, np.random.default_rng(506), 2000)
+formula = np.sqrt((1 + sharpe(x) ** 2 / 2) / len(x))
+assert abs(se / formula - 1) < 0.15, f"bootstrap ({se:.4f}) and formula ({formula:.4f}) agree on normal data"
+assert abs(boot_se(x, np.mean, np.random.default_rng(507), 2000) - x.std() / np.sqrt(500)) < 0.006, "for the mean it reproduces s / sqrt(n)"
+~~~
+:::
+
+# Work it by hand
+
+1. How many ordered resamples of size 3 can be drawn from the data 1, 2, 3?
+2. You have 1,000 bootstrap Sharpe ratios, sorted. Which ones bound a 95 % percentile interval?
+3. Why does a plain bootstrap understate the uncertainty of returns with volatility clustering?
+4. A permutation test shuffles labels 1,000 times; 12 shuffles give a difference at least as large as the real one. What is the p-value?
+
+:::deeper Solutions
+1. \( 3^3 = 27 \).
+2. The 25th and the 975th.
+3. It resamples single days independently, which breaks up calm and turbulent stretches. Block bootstraps resample runs of days and keep that structure.
+4. About \( 12/1000 = 0.012 \) (one-sided; a common refinement is \( 13/1001 \)).
 :::
 
 # Quiz

@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**124 lessons**, about 39.1 hours in all. Open it in the app with the cap icon above the settings gear.
+**124 lessons**, about 43.1 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -165,16 +165,16 @@ Estimators, likelihood, hypothesis tests and power, the bootstrap, regression an
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| Q2.1 | [[AC Q2.1 Estimators, bias and efficiency\|Estimators, bias and efficiency]] | General | 22 |
-| Q2.2 | [[AC Q2.2 Maximum likelihood\|Maximum likelihood]] | General | 22 |
-| Q2.3 | [[AC Q2.3 Hypothesis tests, p-values and power\|Hypothesis tests, p-values and power]] | General | 22 |
-| Q2.4 | [[AC Q2.4 The bootstrap and permutation tests\|The bootstrap and permutation tests]] | General | 22 |
-| Q2.5 | [[AC Q2.5 Linear regression\|Linear regression]] | General | 24 |
-| Q2.6 | [[AC Q2.6 When regressions lie\|When regressions lie]] | General | 24 |
-| Q2.7 | [[AC Q2.7 Multiple testing and data snooping\|Multiple testing and data snooping]] | General | 24 |
-| Q2.8 | [[AC Q2.8 Bayesian inference and shrinkage\|Bayesian inference and shrinkage]] | General | 22 |
-| Q2.9 | [[AC Q2.9 Robust statistics and tail estimation\|Robust statistics and tail estimation]] | General | 22 |
-| Q2.10 | [[AC Q2.10 Designing an honest test\|Designing an honest test]] | General | 22 |
+| Q2.1 | [[AC Q2.1 Estimators, bias and efficiency\|Estimators, bias and efficiency]] | General | 46 |
+| Q2.2 | [[AC Q2.2 Maximum likelihood\|Maximum likelihood]] | General | 46 |
+| Q2.3 | [[AC Q2.3 Hypothesis tests, p-values and power\|Hypothesis tests, p-values and power]] | General | 46 |
+| Q2.4 | [[AC Q2.4 The bootstrap and permutation tests\|The bootstrap and permutation tests]] | General | 46 |
+| Q2.5 | [[AC Q2.5 Linear regression\|Linear regression]] | General | 48 |
+| Q2.6 | [[AC Q2.6 When regressions lie\|When regressions lie]] | General | 48 |
+| Q2.7 | [[AC Q2.7 Multiple testing and data snooping\|Multiple testing and data snooping]] | General | 48 |
+| Q2.8 | [[AC Q2.8 Bayesian inference and shrinkage\|Bayesian inference and shrinkage]] | General | 46 |
+| Q2.9 | [[AC Q2.9 Robust statistics and tail estimation\|Robust statistics and tail estimation]] | General | 45 |
+| Q2.10 | [[AC Q2.10 Designing an honest test\|Designing an honest test]] | General | 46 |
 
 ### Quant 3 · Time series
 

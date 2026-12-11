@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-estimators
 path: quant track
-minutes: 22
+minutes: 46
 source: frontend/src/academy/lessons/q2-01-estimators.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q1.10 Simulation and numerical methods|S
 |---|---|
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q2.1 · about the Backtest and Robustness tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -37,7 +37,9 @@ Up: [[Academy Index]] · Previous: [[AC Q1.10 Simulation and numerical methods|S
 4. Consistency and efficiency
 5. Measuring volatility
 6. Range-based volatility
-7. Check yourself (5 questions)
+7. Putting it together
+8. Work it by hand
+9. Check yourself (5 questions)
 
 ## Step 1: Estimates are random too
 
@@ -137,6 +139,50 @@ Its weaknesses are real. It ignores overnight gaps (not an issue for crypto), it
 >     r = np.log(np.asarray(high) / np.asarray(low))
 >     return float(np.sqrt((r ** 2).mean() / (4 * np.log(2))))
 > ```
+
+## Step 7: Putting it together
+
+**Worked example.** You estimate a coin's volatility from the last 20 daily returns and get 60 % a year. How sure is that number?
+
+For normal returns the standard error of a sample standard deviation is about $\sigma/\sqrt{2n}$. With $n = 20$: $60\%/\sqrt{40} = 9.5$ percentage points. A rough 95 % range is $60\% \pm 19\%$, so anything from about 41 % to 79 %. Halving that error needs four times the data (80 days), and by then the volatility itself may have changed. That tension between noise and staleness runs through all of Quant 3.
+
+> [!example] Exercise: How noisy is a volatility estimate?
+> Write `vol_rel_se(n)`: the approximate relative standard error $1/\sqrt{2n}$ of a sample standard deviation. Then write `sim_rel_sd(rng, n, reps)`: draw `reps` samples of `n` standard normal values, compute each sample's standard deviation (`ddof=1`) and return the standard deviation of those estimates.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def vol_rel_se(n):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def sim_rel_sd(rng, n, reps):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def vol_rel_se(n):
+>     return 1 / np.sqrt(2 * n)
+>
+> def sim_rel_sd(rng, n, reps):
+>     s = rng.standard_normal((reps, n)).std(axis=1, ddof=1)
+>     return float(s.std())
+> ```
+
+## Step 8: Work it by hand
+
+1. Estimator A is unbiased with standard deviation 2. Estimator B has bias 1 and standard deviation 1. Which has the lower mean squared error?
+2. For the sample 1, 2, 3, 6: what is the variance dividing by $n - 1$, and dividing by $n$?
+3. A 20-day volatility estimate is 60 % a year. Roughly what is its standard error?
+4. How many days of data halve that standard error?
+
+> [!info] Solutions
+> 1. MSE = bias² + variance. A: $0 + 4 = 4$. B: $1 + 1 = 2$. The biased estimator is better here.
+> 2. Mean 3; squared deviations 4, 1, 0, 9, sum 14. $14/3 = 4.67$ and $14/4 = 3.5$.
+> 3. $60\%/\sqrt{40} \approx 9.5$ percentage points.
+> 4. Four times as many: 80 days.
 
 ## Check yourself
 

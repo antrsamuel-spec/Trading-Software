@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-hypothesis
 path: quant track
-minutes: 22
+minutes: 46
 source: frontend/src/academy/lessons/q2-03-hypothesis.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.2 Maximum likelihood|Maximum likeliho
 |---|---|
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q2.3 · about the Backtest and Research tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -27,6 +27,8 @@ Up: [[Academy Index]] · Previous: [[AC Q2.2 Maximum likelihood|Maximum likeliho
 > [!abstract]- Words used here
 > - **Ask**: A waiting order to sell.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
+> - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
+> - **Spread**: The gap between the highest bid and the lowest ask.
 > - **t-statistic**: How large a result is compared with what luck produces.
 > - **Volatility**: How much the price moves, in either direction.
 
@@ -38,7 +40,9 @@ Up: [[Academy Index]] · Previous: [[AC Q2.2 Maximum likelihood|Maximum likeliho
 4. Two kinds of error
 5. Power
 6. Significant is not the same as important
-7. Check yourself (5 questions)
+7. Putting it together
+8. Work it by hand
+9. Check yourself (5 questions)
 
 ## Step 1: The logic of a test
 
@@ -142,6 +146,56 @@ Low power is the hidden problem of most trading research. A strategy with a real
 With enough data, a tiny effect becomes statistically significant: 0.01 % per trade over a million trades can give a large t-statistic, yet disappear completely after costs. With little data, a large effect can be insignificant.
 
 Always report the **size** of the effect with its confidence interval, not only the p-value. "The average trade is 0.15 % ± 0.12 %" says much more than "p = 0.02".
+
+## Step 7: Putting it together
+
+**Worked example.** 250 trades average +0.1 R with a standard deviation of 1.2 R.
+
+- Standard error $1.2/\sqrt{250} = 0.076$; $t = 0.1/0.076 = 1.32$; two-sided $p \approx 0.19$. Not significant.
+- But suppose the edge really is 0.1 R. The power of this test is about $\Phi(1.32 - 1.96) = \Phi(-0.64) = 26\%$. Three times in four, a real edge of this size would fail the test.
+
+"Not significant" therefore says little here: the test was too weak to find the effect. Before reading a failed test as evidence against an idea, check its power.
+
+> [!example] Exercise: Power by simulation
+> Write `sim_power(rng, effect, sd, n, reps)`: simulate `reps` samples of `n` normal trades with mean `effect` and standard deviation `sd`, compute each sample's t-statistic (`ddof=1`) and return the share with $|t| > 1.96$. Then write `power_formula(effect, sd, n)`: $\Phi(\text{effect}\sqrt{n}/\text{sd} - 1.96)$.
+>
+> Start from:
+> ```python
+> import numpy as np
+> from statistics import NormalDist
+>
+> def sim_power(rng, effect, sd, n, reps):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def power_formula(effect, sd, n):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+> from statistics import NormalDist
+>
+> def sim_power(rng, effect, sd, n, reps):
+>     x = rng.normal(effect, sd, (reps, n))
+>     t = x.mean(axis=1) / (x.std(axis=1, ddof=1) / np.sqrt(n))
+>     return float((np.abs(t) > 1.96).mean())
+>
+> def power_formula(effect, sd, n):
+>     return NormalDist().cdf(effect * np.sqrt(n) / sd - 1.96)
+> ```
+
+## Step 8: Work it by hand
+
+1. 100 trades average 0.2 R with a standard deviation of 2 R. What is the t-statistic?
+2. A test gives $p = 0.03$. Is the probability that the strategy has no edge 3 %?
+3. You test 20 useless strategies at the 5 % level. How many false positives do you expect, and how likely is at least one?
+4. With $t = 1.32$ from 250 trades, how many trades with the same mean and spread would give $t \approx 2$?
+
+> [!info] Solutions
+> 1. SE $= 2/10 = 0.2$, $t = 1$.
+> 2. No. It is the probability of a result at least this extreme **if** there were no edge. The probability of no edge needs a prior (Bayes, Quant 1).
+> 3. One expected. $1 - 0.95^{20} = 64\%$.
+> 4. $t$ grows with $\sqrt{n}$: $250 \times (2/1.32)^2 \approx 575$.
 
 ## Check yourself
 
