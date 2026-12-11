@@ -123,3 +123,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-117 Quant 3 deeper format\|D-117]] | Quant 3 upgraded to the deeper format (F-077) | Owner request | Active |
 | [[D-118 Quant 4 deeper format\|D-118]] | Quant 4 upgraded to the deeper format; all of Quant 1-5 consistent (F-077) | Owner request | Active |
 | [[D-119 Quant 6 machine learning\|D-119]] | Quant 6: machine learning, deeper format, discipline over model variety; app has no ML model | Owner request | Active |
+| [[D-120 Quant 7 research craft and microstructure\|D-120]] | Quant 7: research craft and microstructure; completes the quant track | Owner request | Active |

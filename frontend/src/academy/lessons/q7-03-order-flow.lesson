@@ -1,0 +1,167 @@
+---
+id: q-order-flow
+track: q7
+order: 3
+title: The statistics of order flow
+minutes: 48
+scope: general
+tools: chart, research
+needs: q-impact, delta, q-dependence
+summary: Classifying trades as buys or sells when the aggressor is not reported (tick rule, bulk volume), the long memory of trade signs caused by split orders, and why predictable flow does not mean predictable prices.
+---
+
+# Who was the aggressor?
+
+Crypto exchanges report the aggressor side of every trade, and this app's footprint and delta use that flag directly (lesson [[delta]]). Many other datasets do not: older equity and futures data, or bars without trades. Then the side must be **inferred**:
+
+- **Tick rule**: a trade above the previous trade price is a buy, below is a sell; at the same price it takes the previous trade's side. Simple, and right roughly 70-80 % of the time in studies of equity data.
+- **Quote rule** (Lee–Ready): above the mid is a buy, below a sell; the tick rule decides trades at the mid.
+- **Bulk volume classification**: for a bar with price change \( \Delta p \) and volume \( V \), estimate the buy volume as \( V\,\Phi(\Delta p/\sigma_{\Delta p}) \). Coarse but usable with bars only.
+
+All are estimates; delta built from them is noisier than delta from exchange flags.
+
+:::exercise tick-rule The tick rule
+Write `tick_rule(prices)`: return an array of trade signs (+1 buy, −1 sell). The first trade gets 0; afterwards an uptick is +1, a downtick −1, and an unchanged price repeats the previous sign.
+~~~starter
+import numpy as np
+
+def tick_rule(prices):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def tick_rule(prices):
+    p = np.asarray(prices, dtype=float)
+    s = np.zeros(len(p), dtype=int)
+    for i in range(1, len(p)):
+        s[i] = 1 if p[i] > p[i - 1] else -1 if p[i] < p[i - 1] else s[i - 1]
+    return s
+~~~check
+import numpy as np
+assert np.array_equal(tick_rule([100, 101, 101, 100, 100, 102]), [0, 1, 1, -1, -1, 1]), "up, same (keeps buy), down, same (keeps sell), up"
+rng = np.random.default_rng(921)
+m = 100 + np.cumsum(rng.normal(0, 0.01, 20_000)); side = rng.choice([-1, 1], 20_000)
+p = m + 0.05 * side
+acc = np.mean(tick_rule(p)[1:] == side[1:])
+assert acc > 0.6, f"with bid-ask bounce the tick rule recovers most sides ({acc:.2f})"
+~~~
+:::
+
+:::exercise bvc Bulk volume classification
+Write `bvc_buy_volume(dp, volume, sigma)`: the estimated buy volume of each bar, `volume * Phi(dp / sigma)`, using `statistics.NormalDist`. Write `bvc_delta(dp, volume, sigma)`: buy minus sell volume.
+~~~starter
+import numpy as np
+from statistics import NormalDist
+
+def bvc_buy_volume(dp, volume, sigma):
+    raise NotImplementedError("Replace this line with your code")
+
+def bvc_delta(dp, volume, sigma):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+from statistics import NormalDist
+
+def bvc_buy_volume(dp, volume, sigma):
+    cdf = NormalDist().cdf
+    return np.array([v * cdf(d / sigma) for d, v in zip(dp, volume)])
+
+def bvc_delta(dp, volume, sigma):
+    buy = bvc_buy_volume(dp, volume, sigma)
+    return 2 * buy - np.asarray(volume, dtype=float)
+~~~check
+import numpy as np
+b = bvc_buy_volume([0.0, 3.0, -3.0], [100, 100, 100], 1.0)
+assert abs(b[0] - 50) < 1e-9, "no price change: half buy, half sell"
+assert b[1] > 99 and b[2] < 1, "a 3-sigma rise is almost all buying; a 3-sigma fall almost all selling"
+assert np.allclose(bvc_delta([0.0, 1.0], [100, 100], 1.0), [0, 2 * 100 * NormalDist().cdf(1) - 100]), "delta = buy - sell"
+~~~
+:::
+
+# Trade signs have long memory
+
+Look at the sequence of trade signs (+1, −1). It is strongly **autocorrelated**: buys follow buys. The autocorrelation decays slowly, like a power law \( \rho(k) \propto k^{-\gamma} \) with \( \gamma \) below 1, so it is still measurable hundreds of trades later (Lillo and Farmer; Bouchaud and co-authors).
+
+The main cause is **order splitting**: large traders cut a big order into many small ones (lesson [[q-execution]]), so one decision produces a long run of same-side trades. Heavy-tailed order sizes give heavy-tailed run lengths, and those give the slow decay.
+
+# Predictable flow, unpredictable prices
+
+If buys predict more buys, why do prices not trend? Because liquidity providers anticipate the flow: after a run of buys, they expect more and raise the ask in advance, so the **surprise** in the next buy is smaller. Impact responds to the unexpected part of the flow. Price changes stay close to unpredictable even though the flow is predictable. That is the efficiency of the market at work, and it is why "there are many buyers" is not by itself a signal (lesson [[participants]]).
+
+:::exercise sign-memory Long memory from split orders
+Write `sign_acf(s, lag)`: the sample autocorrelation of a sign series at the given lag (demean, then the usual formula). The check builds signs from runs of heavy-tailed length, as order splitting would, and compares them with independent signs.
+~~~starter
+import numpy as np
+
+def sign_acf(s, lag):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def sign_acf(s, lag):
+    x = np.asarray(s, dtype=float) - np.mean(s)
+    return float(x[lag:] @ x[:-lag] / (x @ x))
+~~~check
+import numpy as np
+rng = np.random.default_rng(922)
+runs, total = [], 0
+while total < 200_000:
+    L = int(rng.pareto(1.5) * 3) + 1
+    runs.append(np.full(L, rng.choice([-1, 1]))); total += L
+split = np.concatenate(runs)[:200_000]
+iid = rng.choice([-1, 1], 200_000)
+assert sign_acf(split, 1) > 0.5, "split orders: a buy is usually followed by a buy"
+assert sign_acf(split, 50) > 0.05, "and the memory is still visible 50 trades later"
+assert abs(sign_acf(iid, 1)) < 0.01, "independent signs have no memory"
+~~~
+:::
+
+# Putting it together
+
+**Worked example.** A bar's price rose by 0.5 standard deviations on 1,000 BTC of volume, and the exchange flag is not available. Bulk volume classification estimates \( 1000 \times \Phi(0.5) = 691 \) BTC bought and 309 sold: a delta of +383. With exchange flags the real delta might be +200 or +500. Treat inferred delta as a rough proxy, and when testing a delta-based idea, prefer data with real aggressor flags, as this app uses for crypto.
+
+# Work it by hand
+
+1. Prices 50, 51, 51, 50.5, 50.5. Apply the tick rule (the first trade unknown).
+2. Bulk volume: a bar rose by exactly one standard deviation on 400 contracts. Estimated buy volume? (\( \Phi(1) = 0.841 \))
+3. Why do trade signs stay correlated over hundreds of trades?
+4. Buys predict more buys. Why does that not make prices predictable?
+
+:::deeper Solutions
+1. ?, +1, +1, −1, −1.
+2. \( 400 \times 0.841 = 336 \).
+3. Large orders are split into many small trades on the same side, and order sizes are heavy-tailed, so runs are long.
+4. Liquidity providers anticipate the flow and adjust quotes in advance; prices respond to the unexpected part of the flow.
+:::
+
+# Quiz
+
+? When is trade classification (tick rule, bulk volume) needed?
+- Always, even with exchange aggressor flags
+* When the data do not report the aggressor side
+- Only for options
+> Crypto exchanges report the aggressor.
+
+? How does the tick rule treat a trade at the same price as the previous one?
+- As a buy
+* With the previous trade's sign
+- It drops it
+> Zero ticks inherit the last sign.
+
+? What mainly causes the long memory of trade signs?
+* Large orders split into many small trades
+- Exchange fees
+- Random noise
+> One decision, many same-side trades.
+
+? Order flow is predictable. Why are price changes nearly unpredictable?
+- Because flow does not move prices
+* Because liquidity providers anticipate the flow, so only its surprise moves prices
+- Because of regulation
+> Impact responds to unexpected flow.
+
+? Bulk volume classification estimates buy volume as:
+- Half the volume
+* Volume × Φ(Δp / σ)
+- Volume × Δp
+> A coarse estimate from bars alone.

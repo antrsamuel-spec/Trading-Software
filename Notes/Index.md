@@ -33,6 +33,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 31 - Quant 3 Deeper]] | Built; awaiting review (branch `phase-31-quant3-deeper`, on top of Phase 30) |
 | [[Phase 32 - Quant 4 Deeper]] | Built; awaiting review (branch `phase-32-quant4-deeper`, on top of Phase 31) |
 | [[Phase 33 - Quant Machine Learning]] | Built; awaiting review (branch `phase-33-quant-ml`, on top of Phase 32) |
+| [[Phase 34 - Quant Research Craft]] | Built; awaiting review (branch `phase-34-quant-research`, on top of Phase 33); quant track complete |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -88,6 +89,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-10 S34 | [[2026-12-10 S34 Quant 3 deeper]] | [[PE-48 The time-series lessons got deeper]] |
 | 2026-12-10 S35 | [[2026-12-10 S35 Quant 4 deeper]] | [[PE-49 The derivatives lessons got deeper]] |
 | 2026-12-11 S36 | [[2026-12-11 S36 Quant machine learning]] | [[PE-50 Machine learning without fooling yourself]] |
+| 2026-12-11 S37 | [[2026-12-11 S37 Quant research craft]] | [[PE-51 Turning knowledge into a research practice]] |
 
 ## The app runs in the browser
 

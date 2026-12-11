@@ -1,0 +1,170 @@
+---
+id: q-market-making
+track: q7
+order: 5
+title: Market making and adverse selection
+minutes: 50
+scope: general
+tools: chart
+needs: q-spreads, q-order-flow, participants
+summary: How a liquidity provider earns the spread and loses to informed traders, the Glosten–Milgrom model of the spread, inventory and the Avellaneda–Stoikov quotes, and a simulation of the break-even point.
+---
+
+# Two sources of profit and loss
+
+A market maker quotes both sides and earns the spread on every round trip. Two forces work against them:
+
+- **Adverse selection**: some counterparties know where the price is going. A market maker who sells to an informed buyer loses when the price rises.
+- **Inventory risk**: after a run of buys, the market maker is short and exposed to the price.
+
+Lesson [[participants]] described who provides liquidity. This lesson puts numbers on their problem, which is also the problem of anyone who trades with limit orders: a limit order is a small market-making position.
+
+# The Glosten–Milgrom spread
+
+In the Glosten–Milgrom (1985) model, an asset is worth \( V_H \) or \( V_L \) with equal probability. A share \( \pi \) of traders know which; the rest trade randomly. A competitive market maker sets the ask to the expected value **given that someone buys**, and the bid to the expected value given a sale. With equal priors:
+
+$$ \text{ask} = \frac{V_H + V_L}{2} + \frac{\pi}{2}(V_H - V_L), \qquad \text{spread} = \pi\,(V_H - V_L) $$
+
+The spread exists only because of informed trading, and it grows with the informed share and with how much they know. With \( V \) either 99 or 101 and \( \pi = 0.2 \): ask 100.2, bid 99.8, spread 0.4.
+
+:::drill gm-spread
+:::
+
+:::exercise gm-quotes Glosten–Milgrom quotes
+Write `gm_quotes(vl, vh, pi)`: compute the probability of a buy given each value (\( \pi + (1 - \pi)/2 \) when the value is high, \( (1 - \pi)/2 \) when low), then the posterior probability of the high value given a buy and given a sell by Bayes' rule (equal priors), and return `(bid, ask)` as the expected values.
+~~~starter
+def gm_quotes(vl, vh, pi):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def gm_quotes(vl, vh, pi):
+    b_h, b_l = pi + (1 - pi) / 2, (1 - pi) / 2
+    p_h_buy = b_h / (b_h + b_l)
+    p_h_sell = (1 - b_h) / ((1 - b_h) + (1 - b_l))
+    ask = p_h_buy * vh + (1 - p_h_buy) * vl
+    bid = p_h_sell * vh + (1 - p_h_sell) * vl
+    return bid, ask
+~~~check
+bid, ask = gm_quotes(99, 101, 0.2)
+assert abs(ask - 100.2) < 1e-12 and abs(bid - 99.8) < 1e-12, "99 or 101 with 20 % informed: 99.8 / 100.2"
+b0, a0 = gm_quotes(99, 101, 0.0)
+assert abs(a0 - b0) < 1e-12, "no informed traders: no spread"
+b1, a1 = gm_quotes(99, 101, 1.0)
+assert abs(a1 - 101) < 1e-12 and abs(b1 - 99) < 1e-12, "only informed traders: the quotes reveal the value"
+~~~
+:::
+
+# Inventory and the Avellaneda–Stoikov quotes
+
+Avellaneda and Stoikov (2008) added inventory. A market maker holding \( q \) units, with risk aversion \( \gamma \), price variance \( \sigma^2 \) per unit time and time \( \tau \) left, values the asset at a **reservation price** below the mid when long:
+
+$$ r = s - q\,\gamma\,\sigma^2\,\tau $$
+
+and quotes around \( r \) with a total spread
+
+$$ \delta = \gamma\sigma^2\tau + \frac{2}{\gamma}\ln\left(1 + \frac{\gamma}{k}\right) $$
+
+where \( k \) describes how fast order arrivals fall off with distance from the mid. A long market maker shades both quotes down: it sells more eagerly and buys less, pushing inventory back to zero.
+
+:::drill reservation-price
+:::
+
+:::exercise as-quotes Avellaneda–Stoikov quotes
+Write `as_quotes(s, q, gamma, sigma2, tau, k)`: return `(bid, ask)` as \( r \mp \delta/2 \) from the formulas above.
+~~~starter
+import math
+
+def as_quotes(s, q, gamma, sigma2, tau, k):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+
+def as_quotes(s, q, gamma, sigma2, tau, k):
+    r = s - q * gamma * sigma2 * tau
+    d = gamma * sigma2 * tau + 2 / gamma * math.log(1 + gamma / k)
+    return r - d / 2, r + d / 2
+~~~check
+b0, a0 = as_quotes(100, 0, 0.1, 4.0, 1.0, 1.5)
+assert abs((a0 + b0) / 2 - 100) < 1e-12, "flat inventory: quotes centred on the mid"
+b1, a1 = as_quotes(100, 5, 0.1, 4.0, 1.0, 1.5)
+assert abs((a1 + b1) / 2 - (100 - 5 * 0.1 * 4.0)) < 1e-12, "long 5: centre shifts down by q gamma sigma² tau = 2"
+assert abs((a1 - b1) - (a0 - b0)) < 1e-12, "inventory moves the centre, not the width"
+~~~
+:::
+
+# Putting it together
+
+**Worked example.** A market maker quotes 0.05 either side of the mid. 30 % of the flow is informed and, after an informed trade, the mid moves 0.10 in that trader's favour. Per trade, the market maker earns 0.05 and loses \( 0.3 \times 0.10 = 0.03 \) on average: a profit of 0.02. If the informed share rises to 60 %, the loss is 0.06 and the quotes lose money. The break-even half-spread is the informed share times the move: \( h = \pi J \).
+
+For your own limit orders this is the reason fills feel bad: the order is most likely to be filled exactly when someone better informed wants to trade against it.
+
+:::exercise mm-sim A market maker's break-even
+Write `mm_pnl(rng, n, h, pi, J)`: simulate `n` trades against quotes at mid ± `h`. Each trade is informed with probability `pi` (it trades in the direction of the next mid move, which is ±`J` with equal chance) or noise (a random side, after which the mid does not move). The market maker earns `h` and then loses the mid move if it went against the position it took. Return the average profit per trade.
+~~~starter
+import numpy as np
+
+def mm_pnl(rng, n, h, pi, J):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def mm_pnl(rng, n, h, pi, J):
+    informed = rng.random(n) < pi
+    move = np.where(informed, J * rng.choice([-1, 1], n), 0.0)
+    trader_side = np.where(informed, np.sign(move), rng.choice([-1, 1], n))
+    mm_position = -trader_side
+    return float(np.mean(h + mm_position * move))
+~~~check
+import numpy as np
+rng = np.random.default_rng(931)
+assert abs(mm_pnl(rng, 200_000, 0.05, 0.0, 0.10) - 0.05) < 1e-9, "no informed flow: the full half-spread"
+p = mm_pnl(rng, 200_000, 0.05, 0.3, 0.10)
+assert abs(p - (0.05 - 0.03)) < 0.002, f"30 % informed: about 0.02 per trade, got {p:.4f}"
+assert mm_pnl(rng, 200_000, 0.05, 0.6, 0.10) < 0, "60 % informed: quoting this tight loses money"
+~~~
+:::
+
+# Work it by hand
+
+1. \( V \) is 98 or 102 with equal chance, and 25 % of traders are informed. What are the Glosten–Milgrom spread, bid and ask?
+2. Mid 100, inventory +4, \( \gamma = 0.1 \), \( \sigma^2 = 2 \), \( \tau = 1 \). What is the reservation price?
+3. Half-spread 0.04, informed share 20 %, informed move 0.15. Profit or loss per trade?
+4. Why does a long market maker lower its ask?
+
+:::deeper Solutions
+1. Spread \( 0.25 \times 4 = 1 \); bid 99.5, ask 100.5.
+2. \( 100 - 4 \times 0.1 \times 2 = 99.2 \).
+3. \( 0.04 - 0.2 \times 0.15 = 0.01 \): a small profit.
+4. To sell more readily and reduce the inventory risk it carries.
+:::
+
+# Quiz
+
+? In Glosten–Milgrom, why is there a spread?
+* Because some traders are informed, and the market maker must recover their gains from everyone
+- Because of processing costs only
+- Because of inventory limits
+> With no informed traders the spread is zero.
+
+? What is the Avellaneda–Stoikov reservation price for a long market maker?
+- Above the mid
+* Below the mid
+- Equal to the mid
+> r = s − qγσ²τ.
+
+? What does inventory change in the Avellaneda–Stoikov quotes?
+- The width of the spread
+* The centre of the quotes
+- Nothing
+> Width depends on γ, σ², τ and k.
+
+? A market maker breaks even when the half-spread equals:
+* The informed share times the informed price move
+- The volatility
+- Zero
+> The half-spread must cover the expected informed loss: h = πJ.
+
+? Why do limit orders often fill just before the price moves against them?
+- Exchange fees
+* Adverse selection: informed traders trade against them
+- Slippage
+> A limit order is a small market-making position.

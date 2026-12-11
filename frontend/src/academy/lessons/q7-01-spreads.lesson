@@ -1,0 +1,183 @@
+---
+id: q-spreads
+track: q7
+order: 1
+title: The spread, measured three ways
+minutes: 48
+scope: general
+tools: chart, backtest
+needs: aggressor, costs, q-dependence
+summary: Quoted, effective and realised spreads, the split of the effective spread into dealer revenue and price impact, and Roll's estimator, which recovers the spread from trade prices alone.
+---
+
+# What the spread pays for
+
+Lesson [[aggressor]] showed that an aggressive buyer pays the ask and an aggressive seller hits the bid. The gap is the price of immediacy, and it pays the liquidity provider for three things:
+
+- **processing costs** (fees, systems);
+- **inventory risk**: holding a position the provider did not choose;
+- **adverse selection**: some counterparties know more, and the provider loses to them.
+
+Market microstructure measures how large each part is. For a trader, the spread is usually the largest cost after fees (lesson [[costs]]), and for short-term strategies it decides whether an edge survives.
+
+# Quoted and effective spread
+
+- **Quoted spread**: ask minus bid. Relative to the mid price \( m = (\text{bid} + \text{ask})/2 \), it is usually given in basis points (1 bp = 0.01 %).
+- **Effective spread**: what a trade actually paid against the mid, doubled to be comparable with the quoted spread:
+
+$$ S^\text{eff} = 2\,q\,(p - m) $$
+
+where \( p \) is the trade price and \( q = +1 \) for a buy, \( -1 \) for a sell. Large orders that walk the book pay more than the quoted spread; orders filled inside the spread (hidden liquidity) pay less.
+
+:::exercise effective-spread Effective spreads in basis points
+Write `effective_bps(price, mid, side)`: arrays of trade prices, mid prices at the trade, and sides (+1 buy, −1 sell); return the effective spread of each trade in basis points, \( 2q(p - m)/m \times 10{,}000 \).
+~~~starter
+import numpy as np
+
+def effective_bps(price, mid, side):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def effective_bps(price, mid, side):
+    p, m, q = (np.asarray(a, dtype=float) for a in (price, mid, side))
+    return 2 * q * (p - m) / m * 1e4
+~~~check
+import numpy as np
+e = effective_bps([60_003, 59_997, 60_000], [60_000, 60_000, 60_000], [1, -1, 1])
+assert np.allclose(e, [1.0, 1.0, 0.0]), "a buy 3 above a 60,000 mid pays 1 bp; so does a sell 3 below; a fill at the mid pays 0"
+assert effective_bps([100.5], [100.0], [-1])[0] < 0, "a sell above the mid has a negative effective spread: price improvement"
+~~~
+:::
+
+# Realised spread and price impact
+
+What happens **after** the trade tells you who was informed. Measure the mid again some time later, \( m_{t+\Delta} \) (say 5 minutes):
+
+$$ S^\text{real} = 2\,q\,(p - m_{t+\Delta}), \qquad \text{impact} = 2\,q\,(m_{t+\Delta} - m_t) $$
+
+and \( S^\text{eff} = S^\text{real} + \text{impact} \).
+
+- The **realised spread** is what the liquidity provider kept after the price moved: their revenue.
+- The **price impact** is how far the mid moved in the trade's direction: the information the trade carried, and the provider's adverse-selection loss.
+
+When most of the effective spread is impact, the flow was informed, and providing liquidity against it loses money.
+
+:::exercise realised-spread Splitting the effective spread
+Write `decompose(price, side, mid_now, mid_later)`: return the averages `(effective, realised, impact)` in price units, using the formulas above.
+~~~starter
+import numpy as np
+
+def decompose(price, side, mid_now, mid_later):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def decompose(price, side, mid_now, mid_later):
+    p, q, m0, m1 = (np.asarray(a, dtype=float) for a in (price, side, mid_now, mid_later))
+    return float(np.mean(2 * q * (p - m0))), float(np.mean(2 * q * (p - m1))), float(np.mean(2 * q * (m1 - m0)))
+~~~check
+import numpy as np
+e, r, i = decompose([60_003], [1], [60_000], [60_004])
+assert (e, r, i) == (6.0, -2.0, 8.0), "effective 6, realised -2, impact 8: the provider lost"
+rng = np.random.default_rng(901)
+n = 20_000; q = rng.choice([-1, 1], n); m0 = np.full(n, 100.0)
+informed = rng.random(n) < 0.3
+m1 = m0 + np.where(informed, 0.08 * q, 0.0) + rng.normal(0, 0.02, n)
+e, r, i = decompose(m0 + 0.05 * q, q, m0, m1)
+assert abs(e - 0.1) < 1e-9 and abs(e - (r + i)) < 1e-9, "effective = realised + impact"
+assert abs(i - 2 * 0.3 * 0.08) < 0.005, "impact reflects the informed share: 2 x 0.3 x 0.08 = 0.048"
+~~~
+:::
+
+# Roll's estimator
+
+Often only trade prices are available, with no quotes. Roll (1984) noticed that bouncing between bid and ask makes successive price changes **negatively** correlated. If the mid follows a random walk and each trade is at \( m_t \pm s/2 \) with independent random signs, then
+
+$$ \operatorname{Cov}(\Delta p_t, \Delta p_{t-1}) = -\frac{s^2}{4} \qquad\Rightarrow\qquad s = 2\sqrt{-\operatorname{Cov}(\Delta p_t, \Delta p_{t-1})} $$
+
+It fails when the covariance is positive (trends, or trade signs that persist, lesson [[q-order-flow]]), and it needs many trades, but it gives a spread from data that contain only prices.
+
+:::drill roll-spread
+:::
+
+:::exercise roll-spread Roll's spread from prices alone
+Write `roll_estimate(p)`: compute the price changes, their first-order autocovariance (`np.cov` of consecutive changes), and return \( 2\sqrt{-\text{cov}} \), or `nan` if the covariance is not negative.
+~~~starter
+import numpy as np
+
+def roll_estimate(p):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def roll_estimate(p):
+    d = np.diff(np.asarray(p, dtype=float))
+    c = np.cov(d[1:], d[:-1])[0, 1]
+    return float(2 * np.sqrt(-c)) if c < 0 else float("nan")
+~~~check
+import numpy as np
+rng = np.random.default_rng(902)
+m = 100 + np.cumsum(rng.normal(0, 0.02, 200_000))
+p = m + 0.05 * rng.choice([-1, 1], 200_000)
+s = roll_estimate(p)
+assert abs(s - 0.10) < 0.01, f"recovers a spread of 0.10 from trade prices, got {s:.4f}"
+assert np.isnan(roll_estimate(np.cumsum(np.arange(1.0, 101.0)))), "an accelerating trend has positively correlated changes: no estimate"
+~~~
+:::
+
+# Putting it together
+
+**Worked example.** A buy fills at 60,003 when the mid is 60,000. Five minutes later the mid is 60,004.
+
+- Effective spread: \( 2 \times 3 = 6 \), or 1 bp of 60,000.
+- Realised spread: \( 2 \times (60{,}003 - 60{,}004) = -2 \): the seller (the liquidity provider) lost.
+- Price impact: \( 2 \times 4 = 8 \).
+
+One trade says little, but averaged over thousands, this split shows whether a venue's flow is informed. For your own strategy, it says something sharper: if your market orders consistently show large impact, you are the informed side and paying the spread is worth it; if your limit orders are filled just before the price runs through them, you are being adversely selected.
+
+# Work it by hand
+
+1. Bid 59,999, ask 60,001. What is the quoted spread in price and in basis points?
+2. Consecutive price changes have an autocovariance of −0.25. What spread does Roll's estimator give?
+3. A sell fills at 99.98 with the mid at 100.00; a minute later the mid is 99.90. Compute the effective spread, the realised spread and the impact.
+4. Why does Roll's estimator fail in a strong trend?
+
+:::deeper Solutions
+1. 2; \( 2/60{,}000 \times 10{,}000 = 0.33 \) bp.
+2. \( 2\sqrt{0.25} = 1 \).
+3. \( q = -1 \): effective \( 2 \times (-1)(99.98 - 100) = 0.04 \); realised \( 2 \times (-1)(99.98 - 99.90) = -0.16 \); impact \( 2 \times (-1)(99.90 - 100) = 0.20 \). The seller was informed.
+4. Trending changes are positively correlated, which hides or outweighs the negative bid–ask bounce; the covariance is no longer negative.
+:::
+
+# Quiz
+
+? What does the effective spread measure?
+* Twice the distance between the trade price and the mid at the time of the trade, signed by the side
+- The ask minus the bid
+- The change in the mid after the trade
+> It is what the trade actually paid for immediacy.
+
+? A large price impact after trades means:
+- The flow was uninformed
+* The trades carried information, and liquidity providers lost to them
+- The spread was too wide
+> Impact is the adverse-selection part.
+
+? Why are successive trade price changes negatively correlated in Roll's model?
+- Because markets mean-revert
+* Because trades bounce between bid and ask
+- Because of fees
+> Bid–ask bounce.
+
+? Roll's estimator needs what data?
+* Trade prices only
+- Quotes and trades
+- Order book depth
+> s = 2√(−Cov(Δpₜ, Δpₜ₋₁)).
+
+? Effective spread 6, price impact 8. What is the realised spread?
+- 14
+* −2
+- 2
+> Effective = realised + impact.
