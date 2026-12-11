@@ -20,19 +20,19 @@
   "sha256": "7e56f1370caa6a2b97cbc053fabc23fc220c3f0e1151fb00885157631009030d"
  },
  "DECISIONS.md": {
-  "bytes": 19337,
-  "lines": 124,
-  "sha256": "7c596897b90773da7da1f2b238668a9a4619af6bc63a12b5ff8e3ca3bbdd90e7"
+  "bytes": 19503,
+  "lines": 125,
+  "sha256": "9dbc207d3461fe52da634c7bdbc8d555b871a19ebae06a05b0a9fbd5868e6285"
  },
  "Notes/Academy/Academy Index.md": {
-  "bytes": 18390,
-  "lines": 244,
-  "sha256": "bf0b4736a99ff13976dcc776c81f786ac20d97f7611fdcbbb067943e1370ddf4"
+  "bytes": 19902,
+  "lines": 261,
+  "sha256": "f69ed6677289b4a92449dba0443b625920f006fed8e8033a41036f219c9e2bff"
  },
  "Notes/Academy/Elective - Make the app yours/AC E1.1 Layouts, colours and the Academy itself.md": {
-  "bytes": 5211,
+  "bytes": 5183,
   "lines": 106,
-  "sha256": "1bcff3ffd3ed5505518816c00eb501b15a1541e749ee5aa9c0a0a78fcc5df138"
+  "sha256": "4565077f5469f3eebd5d2f21a87a8259a20f60c86b7d7aa381b0c0f91a39b416"
  },
  "Notes/Academy/Phase 1 - Market foundations/AC 1.1 What you are trading.md": {
   "bytes": 7935,
@@ -605,9 +605,9 @@
   "sha256": "f57affd6ffbc83cd9f121b2091338370579c65034ce361baa4974fdf2fdcac19"
  },
  "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.10 Building a portfolio in practice.md": {
-  "bytes": 12905,
+  "bytes": 12873,
   "lines": 241,
-  "sha256": "1c84cb82e6222426ec7f2d32ff4e0485ccd3b335f9bcc53ea44970ea6f75d159"
+  "sha256": "7154d1a856f6b1099ab9242d685cf3447f3a658c41a015d25bafb51b013fe5da"
  },
  "Notes/Academy/Quant 5 - Portfolios and risk/AC Q5.2 Estimation error and shrinkage in portfolios.md": {
   "bytes": 13056,
@@ -648,6 +648,56 @@
   "bytes": 11796,
   "lines": 237,
   "sha256": "541e2bdf0225cb20fce5d005de17dc9d4d2b29c18622241053f1d0183461fa1a"
+ },
+ "Notes/Academy/Quant 6 - Machine learning/AC Q6.1 The learning problem in markets.md": {
+  "bytes": 12100,
+  "lines": 235,
+  "sha256": "255cc0ab844e179c5777aa55f329bc5c9b1db4c103ad7926d44487f317bc78eb"
+ },
+ "Notes/Academy/Quant 6 - Machine learning/AC Q6.10 Neural networks, honestly.md": {
+  "bytes": 12461,
+  "lines": 237,
+  "sha256": "eece7dbc604b85ccafb3f2064f2e4d1711cc25dcc133c1beebae629ee54364f6"
+ },
+ "Notes/Academy/Quant 6 - Machine learning/AC Q6.2 Regularisation - ridge and lasso.md": {
+  "bytes": 9752,
+  "lines": 222,
+  "sha256": "0d301317938b221955e46dafcc25dea527c530dc198a244ddaf97a286488b516"
+ },
+ "Notes/Academy/Quant 6 - Machine learning/AC Q6.3 Cross-validation for time series.md": {
+  "bytes": 10494,
+  "lines": 217,
+  "sha256": "75ea860cccc1b47cefce3d47445aeb494da243ef4b7ba69748db6bee0d7864ee"
+ },
+ "Notes/Academy/Quant 6 - Machine learning/AC Q6.4 Classification and probabilities.md": {
+  "bytes": 10012,
+  "lines": 242,
+  "sha256": "0f34a2a97b6ba09798c0232ca40ac9e9da45a7826c8f0b52fb9b640deca0c06f"
+ },
+ "Notes/Academy/Quant 6 - Machine learning/AC Q6.5 Trees, forests and boosting.md": {
+  "bytes": 10990,
+  "lines": 244,
+  "sha256": "badfe7417295501b83299e5d42aecff62621061a0ea15bceb71d2369c427c20a"
+ },
+ "Notes/Academy/Quant 6 - Machine learning/AC Q6.6 Features and labels for market data.md": {
+  "bytes": 10580,
+  "lines": 222,
+  "sha256": "0ef47df6ba9aa9aef569b5814cd3b154a1bde53e2d4b6a7e5d75fba36eae525b"
+ },
+ "Notes/Academy/Quant 6 - Machine learning/AC Q6.7 From predictions to profits.md": {
+  "bytes": 10855,
+  "lines": 236,
+  "sha256": "3dbcd9b0f76d4ac2f7e734ab6514e9e8f865783a7686c1c41ae5bfed032f9b05"
+ },
+ "Notes/Academy/Quant 6 - Machine learning/AC Q6.8 Overfitting the search.md": {
+  "bytes": 10858,
+  "lines": 242,
+  "sha256": "faaecb7ecf43c354faafe2efdd1a80b01837668eed4a83d25e5de54e8b9d217e"
+ },
+ "Notes/Academy/Quant 6 - Machine learning/AC Q6.9 Unsupervised learning - clusters and regimes.md": {
+  "bytes": 10738,
+  "lines": 230,
+  "sha256": "cbdf2ba83668856afd9f7db2b2ee87a803e70adbb194df5de89e4061990daba4"
  },
  "Notes/Academy/assets/fig-bands.svg": {
   "bytes": 9749,
@@ -1344,6 +1394,11 @@
   "lines": 21,
   "sha256": "72443df2c94fad20140926280f9b84a3ca1d07a0b809df0bb8983cea8be857e1"
  },
+ "Notes/Decisions/D-119 Quant 6 machine learning.md": {
+  "bytes": 1964,
+  "lines": 23,
+  "sha256": "4f9a6cf13faf45097eef882e37009f9ae946d4cae86a8c542f9fbd94c9a54334"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -1735,9 +1790,9 @@
   "sha256": "265c7340416223557e290167135e369ebccaeb801768972a18427191299f6b03"
  },
  "Notes/Index.md": {
-  "bytes": 8934,
-  "lines": 129,
-  "sha256": "3fff9e5763173ac63f35f8f3f6ea79dd02e1f39f27f6b295c5e88e87bdfebb70"
+  "bytes": 9167,
+  "lines": 131,
+  "sha256": "940db55d6167059c9906a786e8a9cafdc33d0be6516dd92a55539007f86cb7cc"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -2015,9 +2070,9 @@
   "sha256": "33f9f61074664fd47b40fde92881c68f4f9bf5dd1629718138a078218983fcdf"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 7845,
-  "lines": 93,
-  "sha256": "b06bfedd0d1e8bdba1b05a53f52b57e658b9b69fddc4fca402c6965b94798484"
+  "bytes": 7985,
+  "lines": 94,
+  "sha256": "b8a9a216c52fdba4da77da8badd843345592f4da7c7cccd81b0d1311a571882b"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,
@@ -2148,6 +2203,11 @@
   "bytes": 1340,
   "lines": 25,
   "sha256": "03287fe1ea7b58a1b2fd60b755c289938406370f24c8a1594595bb35700c893f"
+ },
+ "Notes/Phases/Phase 33 - Quant Machine Learning.md": {
+  "bytes": 1675,
+  "lines": 30,
+  "sha256": "498c5c68e75ceaab4937ee88c022111e9272a8f5f071827616748aa788763ef8"
  },
  "Notes/Phases/Phase 4 - Charts, Risk and Gamma.md": {
   "bytes": 1299,
@@ -2424,6 +2484,11 @@
   "lines": 13,
   "sha256": "b337b15eced86121195711b29f8490fc295a56bd3d79e42c18e5b8389ef1a728"
  },
+ "Notes/Plain English/PE-50 Machine learning without fooling yourself.md": {
+  "bytes": 878,
+  "lines": 15,
+  "sha256": "d2aeaf1058661e1b7ac44285da678f2a75fd190958c3b6ecdd2562642330a479"
+ },
  "Notes/Plain English/PE-S1 Session 1 story.md": {
   "bytes": 1422,
   "lines": 25,
@@ -2559,6 +2624,11 @@
   "lines": 9,
   "sha256": "7ae8ae9679d3001d76f3a603701be5d25df50c90a82cc8cfe8fd76ecb521ac6d"
  },
+ "Notes/Plain English/PE-S36 Session 36 story.md": {
+  "bytes": 383,
+  "lines": 9,
+  "sha256": "83babc21f135e1af189d6d228f21de6b505a45aed4d192581758f0fc580bdf82"
+ },
  "Notes/Plain English/PE-S4 Session 4 story.md": {
   "bytes": 2089,
   "lines": 30,
@@ -2590,9 +2660,9 @@
   "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
  },
  "Notes/Plain English/Plain English Index.md": {
-  "bytes": 4825,
-  "lines": 107,
-  "sha256": "ed9686a8f3fef4b3cab930e041532202725c017868291df044a1f02855040e92"
+  "bytes": 4966,
+  "lines": 109,
+  "sha256": "7c846fe4d6e396f07adac70e416d066d4a7e782f36e48d6ca2dbd27a7cb28607"
  },
  "Notes/Reference/App Value.md": {
   "bytes": 3816,
@@ -3274,6 +3344,11 @@
   "lines": 12,
   "sha256": "6cfeaf6784b4606bb7def8f5ff0034c902bab34192ab76e9356fd48469311857"
  },
+ "Notes/Work Sessions/2026-12-11 S36 Quant machine learning.md": {
+  "bytes": 504,
+  "lines": 12,
+  "sha256": "b67d1b2cf4cc02f6e4634b6fca176a1f452df3c9ba1919c38aef875e7dce17ee"
+ },
  "README.md": {
   "bytes": 10547,
   "lines": 116,
@@ -3380,9 +3455,9 @@
   "sha256": "eb06aaffaf5e8654ce907f662c223ab4b6f260a57986093df9592138833f9412"
  },
  "frontend/src/academy/curriculum.ts": {
-  "bytes": 6709,
-  "lines": 88,
-  "sha256": "e222c98a04c6f40949ad0d496805c29884788b4ba29ff3014a769cb5afe1607a"
+  "bytes": 7220,
+  "lines": 91,
+  "sha256": "73fe0fb8a4bae5f2710b284557dc889591e061438d092978fc4ee4c308f6ef92"
  },
  "frontend/src/academy/demoInfo.ts": {
   "bytes": 5810,
@@ -3395,9 +3470,9 @@
   "sha256": "45977ce320faefa6f2416b339dacb925ab92858d2f4b8e7514e8d1393bfa9eec"
  },
  "frontend/src/academy/drills.ts": {
-  "bytes": 33829,
-  "lines": 574,
-  "sha256": "4103f95feb8594ac793ea19e186322ea40e87c4239ad5ca501dd3ee0c640273a"
+  "bytes": 36634,
+  "lines": 623,
+  "sha256": "d36f3f9ba6ff13d80381e1f45767870f316c798905ea4bed60605d8017761360"
  },
  "frontend/src/academy/exams/p3.exam": {
   "bytes": 6416,
@@ -3448,6 +3523,11 @@
   "bytes": 3845,
   "lines": 111,
   "sha256": "17ad3c37446d2f5457b952ce20eaafc775c0a7b336d8f7d1bc12b7b3f0e70c36"
+ },
+ "frontend/src/academy/exams/q6.exam": {
+  "bytes": 3301,
+  "lines": 111,
+  "sha256": "0d56424419242c46fc702af139316c5be70fcc1d4efcaf5c4e10d8c5c9024d06"
  },
  "frontend/src/academy/figures.ts": {
   "bytes": 21982,
@@ -4099,6 +4179,56 @@
   "lines": 219,
   "sha256": "aae0bd30ff78623494bbc74dc25f01741efaab33c883b5748ab51c1002ccc697"
  },
+ "frontend/src/academy/lessons/q6-01-learning.lesson": {
+  "bytes": 11101,
+  "lines": 203,
+  "sha256": "2cda1db968744a356ba5dadf6a062689832fba2e72feefba0b21f04c018f1d96"
+ },
+ "frontend/src/academy/lessons/q6-02-regularisation.lesson": {
+  "bytes": 9232,
+  "lines": 198,
+  "sha256": "c032674220e66abe27802f97f78584b770bd97d822fa400e6761cf9a1f7df051"
+ },
+ "frontend/src/academy/lessons/q6-03-cv.lesson": {
+  "bytes": 9855,
+  "lines": 192,
+  "sha256": "7d2eb5ba04f7f39e9d20e0b6797b8b97013ec20c98993e99dc8c4238478b4ec5"
+ },
+ "frontend/src/academy/lessons/q6-04-classification.lesson": {
+  "bytes": 8930,
+  "lines": 212,
+  "sha256": "2b6e8249e86dcfa4bef0d4713da623907e9c3048772cd7aac6523f379a909f72"
+ },
+ "frontend/src/academy/lessons/q6-05-trees.lesson": {
+  "bytes": 9842,
+  "lines": 208,
+  "sha256": "f0de711a470235fd4a50241203b142823fb0695f3b75f7231b59fe76fbef04b4"
+ },
+ "frontend/src/academy/lessons/q6-06-features-labels.lesson": {
+  "bytes": 9245,
+  "lines": 188,
+  "sha256": "6989b724d21da631a9e7e23ecdf066b3a443cbb11117db110eae1879ad4731a0"
+ },
+ "frontend/src/academy/lessons/q6-07-evaluation.lesson": {
+  "bytes": 9082,
+  "lines": 199,
+  "sha256": "d9b9d1a90b13b1328625ed6c6b3b4340673a4d97e76c66e9b49967b9ff2dd938"
+ },
+ "frontend/src/academy/lessons/q6-08-overfitting.lesson": {
+  "bytes": 9594,
+  "lines": 209,
+  "sha256": "af1288bbcf5f89718d107f9864817175aaff3bc5bfa133296bb05071fe6dfe29"
+ },
+ "frontend/src/academy/lessons/q6-09-unsupervised.lesson": {
+  "bytes": 9857,
+  "lines": 205,
+  "sha256": "0d0b96d3ca77dfee5258c1294d3618625143b9dc6879a1b918f675636eb863fd"
+ },
+ "frontend/src/academy/lessons/q6-10-neural-nets.lesson": {
+  "bytes": 10958,
+  "lines": 206,
+  "sha256": "351ca5cc78c78e233c7b608bfbb11afce9dd735e76041948c71540ee4296ad09"
+ },
  "frontend/src/academy/parse.ts": {
   "bytes": 17794,
   "lines": 451,
@@ -4640,9 +4770,9 @@
   "sha256": "8790502f15e021c852e1516b368e5d2ea50eb6859649d17c786b0609bb9698db"
  },
  "frontend/src/quant.test.ts": {
-  "bytes": 9803,
-  "lines": 153,
-  "sha256": "d3669a155f6f9b3f44170fcd81993c9e3d5a07f8e603acab809e83c85a68d0f5"
+  "bytes": 11295,
+  "lines": 174,
+  "sha256": "934d2af234d8f8012e59364ac848a1d328a0a5d9ce72e70a03334bfd4443a070"
  },
  "frontend/src/research.test.ts": {
   "bytes": 1565,
@@ -4790,9 +4920,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 127214,
-  "lines": 1699,
-  "sha256": "33ac1a50b3a83fe24669256f110ca4cdf6b271d00b2944aee344eb269425bd57"
+  "bytes": 130608,
+  "lines": 1737,
+  "sha256": "7fa28dcde29026ed9ec7b4e80fe4cd2ad91f8734d8b6487fdf3573720db944e6"
  },
  "scripts/verify_against_provider.py": {
   "bytes": 2814,

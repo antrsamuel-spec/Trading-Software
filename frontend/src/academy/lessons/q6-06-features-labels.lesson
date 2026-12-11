@@ -1,0 +1,188 @@
+---
+id: q-features-labels
+track: q6
+order: 6
+title: Features and labels for market data
+minutes: 50
+scope: general
+tools: research, backtest
+needs: q-cv-time, q-stationarity
+summary: Stationary and causal features, normalising with past data only, fixed-horizon and triple-barrier labels, meta-labelling, and weighting overlapping labels by their uniqueness.
+---
+
+# Features must be stationary and causal
+
+A model learns a mapping from features to labels in the training period and applies it later. That only works if the features **mean the same thing** later (lesson [[q-stationarity]]):
+
+- A price **level** (bitcoin at 30,000) is not stationary. A model trained when prices were 30,000 has never seen 90,000. Use returns, distances from a moving average in volatility units, or ranks instead.
+- Volume grows over the years; use volume relative to its recent average.
+
+Features must also be **causal**: computed only from data available at decision time. The classic mistakes: normalising with the mean and standard deviation of the **whole** sample, filling gaps with later values, and using a bar's close to decide a trade at that bar's open. This app's builder checks all its indicators for causality, and its backtests execute at the next bar's open for the same reason.
+
+# Normalising with the past only
+
+To put features on a common scale without look-ahead, normalise each value with statistics from a **trailing window** that ends at that point:
+
+- **Rolling z-score**: \( (x_t - \bar{x}_{t-w+1..t})/s_{t-w+1..t} \).
+- **Rolling rank**: the percentile of \( x_t \) among the last \( w \) values. Ranks are robust to outliers and fat tails.
+
+The test for causality is simple: change a **future** value and check that no **earlier** output changes.
+
+:::exercise causal-rank A causal rolling rank
+Write `causal_rank(x, w)`: for each \( t \ge w - 1 \), the share of the window `x[t-w+1 .. t]` that is less than or equal to `x[t]`; return `nan` for the first `w - 1` positions.
+~~~starter
+import numpy as np
+
+def causal_rank(x, w):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def causal_rank(x, w):
+    x = np.asarray(x, dtype=float)
+    out = np.full(len(x), np.nan)
+    for t in range(w - 1, len(x)):
+        out[t] = np.mean(x[t - w + 1:t + 1] <= x[t])
+    return out
+~~~check
+import numpy as np
+r = causal_rank([1, 3, 2, 5, 4], 3)
+assert np.isnan(r[0]) and np.isnan(r[1]), "no value until the window is full"
+assert np.allclose(r[2:], [2 / 3, 1.0, 2 / 3]), "2 is 2nd of (1, 3, 2); 5 is top of (3, 2, 5); 4 is 2nd of (2, 5, 4)"
+rng = np.random.default_rng(851)
+x = rng.standard_normal(300); y = x.copy(); y[200:] += 100
+assert np.allclose(causal_rank(x, 20)[:200], causal_rank(y, 20)[:200], equal_nan=True), "changing the future does not change the past: causal"
+~~~
+:::
+
+# Labels: fixed horizon and triple barrier
+
+The obvious label is the **fixed-horizon** return: the sign of the return over the next \( h \) bars. It ignores the path: a trade that hits its stop on the way and recovers by the horizon counts as a win, which no real trader with a stop would get.
+
+The **triple-barrier** label (López de Prado) follows the path from the entry:
+
+- an **upper** barrier (profit target, e.g. +2 %): label +1 if touched first;
+- a **lower** barrier (stop, e.g. −1 %): label −1 if touched first;
+- a **vertical** barrier (time limit of \( h \) bars): label 0 (or the sign of the return) if neither is touched.
+
+Barriers are often set in units of recent volatility, so that a label means the same thing in calm and wild markets.
+
+:::exercise triple-barrier Triple-barrier labels
+Write `triple_barrier(prices, t0, up, down, h)`: starting from the price at index `t0`, look at the next `h` prices in order. Return +1 if the return first reaches `+up` or more, −1 if it first reaches `-down` or less, and 0 if neither happens within `h` bars (or the data end).
+~~~starter
+import numpy as np
+
+def triple_barrier(prices, t0, up, down, h):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def triple_barrier(prices, t0, up, down, h):
+    p0 = prices[t0]
+    for p in prices[t0 + 1:t0 + 1 + h]:
+        r = p / p0 - 1
+        if r >= up:
+            return 1
+        if r <= -down:
+            return -1
+    return 0
+~~~check
+import numpy as np
+p = np.array([100, 101, 99.5, 98.9, 103, 104])
+assert triple_barrier(p, 0, 0.02, 0.01, 5) == -1, "the -1 % stop (98.9) is hit before the +2 % target (103)"
+assert triple_barrier(p, 3, 0.02, 0.01, 2) == 1, "from 98.9, 103 is more than +2 %"
+assert triple_barrier(p, 0, 0.05, 0.05, 5) == 0, "neither 5 % barrier is touched: the time limit decides"
+assert triple_barrier(p, 0, 0.02, 0.01, 1) == 0, "within one bar only 101 is seen"
+~~~
+:::
+
+# Meta-labelling
+
+Predicting direction from scratch is hard. **Meta-labelling** splits the job:
+
+1. A simple primary rule (a breakout, a mean-reversion trigger) proposes trades and their side.
+2. A second model, the meta-model, predicts the probability that each proposed trade **succeeds** (hits the target before the stop), using extra features.
+3. Trades are taken, or sized, only when that probability is high enough.
+
+The meta-model's job is a filter: raise precision (lesson [[q-classification]]) by skipping the primary rule's weak setups. It is easier to judge "is this a good moment for my rule?" than "where will the price go?".
+
+# Overlapping labels and uniqueness
+
+Labels that span several bars overlap, so they are not independent observations. A model trained on them overcounts the evidence, and bootstrap resamples (used by forests) overrepresent busy periods. One remedy is to **weight** each label by its **average uniqueness**: for each bar, count how many labels cover it (the concurrency \( c_t \)); a label's uniqueness is the average of \( 1/c_t \) over its bars. A label that shares every bar with 19 others gets weight about 1/20.
+
+# Putting it together
+
+**Worked example.** Daily labels, each covering the next 20 days, one per day. In the middle of the sample every day is covered by 20 labels, so each label's uniqueness is \( 1/20 \), and 1,000 labels carry roughly the information of \( 1000/20 = 50 \) independent ones: the same count as in [[q-regression-traps]], now as sample weights.
+
+:::exercise label-uniqueness Average uniqueness
+Write `uniqueness(starts, h, n)`: each label `i` covers bars `starts[i] .. starts[i] + h - 1` (within `0 .. n-1`). Compute the concurrency of every bar, then return each label's average of \( 1/c_t \) over its bars, as an array.
+~~~starter
+import numpy as np
+
+def uniqueness(starts, h, n):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def uniqueness(starts, h, n):
+    c = np.zeros(n)
+    spans = [(s, min(s + h, n)) for s in starts]
+    for a, b in spans:
+        c[a:b] += 1
+    return np.array([np.mean(1 / c[a:b]) for a, b in spans])
+~~~check
+import numpy as np
+u = uniqueness([0, 5], 3, 10)
+assert np.allclose(u, [1, 1]), "labels that share no bars are fully unique"
+u2 = uniqueness([0, 1], 2, 3)
+assert np.allclose(u2, [0.75, 0.75]), "two 2-bar labels sharing one bar: (1 + 1/2) / 2 each"
+u3 = uniqueness(list(range(1000)), 20, 1020)
+assert abs(u3[500] - 1 / 20) < 1e-12, "in the middle of daily 20-day labels, uniqueness is 1/20"
+~~~
+:::
+
+# Work it by hand
+
+1. Which are stationary features: the bitcoin price, the 1-day return, volume, volume divided by its 30-day average?
+2. Prices 100, 101, 99, 102.5 after entry at 100, target +2 %, stop −1.5 %, horizon 3. What is the triple-barrier label?
+3. Three labels of 4 bars each start at bars 0, 1 and 2. What is the concurrency of bar 2?
+4. In meta-labelling, what does the second model predict?
+
+:::deeper Solutions
+1. The return and relative volume. The price and raw volume trend over time.
+2. 99 is −1 %, not yet the stop; 102.5 is +2.5 %, above the target: label +1.
+3. All three cover bar 2: concurrency 3.
+4. The probability that a trade proposed by the primary rule succeeds; it filters or sizes those trades rather than choosing the side.
+:::
+
+# Quiz
+
+? Why is a raw price level a poor feature?
+* It is not stationary: future values may lie outside anything seen in training
+- It is too noisy
+- It is always causal
+> Use returns, distances in volatility units, or ranks.
+
+? Which normalisation is causal?
+- Subtracting the mean of the whole sample
+* A z-score using only a trailing window ending at the current bar
+- Dividing by the maximum of the whole sample
+> Only past data may be used.
+
+? What does the triple-barrier label capture that a fixed-horizon return misses?
+- The volume
+* The path: whether the stop or the target is touched first
+- The funding rate
+> A real trade with a stop would have been closed.
+
+? What does a meta-model do?
+- Chooses the side of every trade
+* Predicts whether a primary rule's proposed trade will succeed, to filter or size it
+- Replaces the backtest
+> It raises precision.
+
+? Why weight overlapping labels by their uniqueness?
+* Overlapping labels are not independent, and unweighted training overcounts the evidence
+- To make training faster
+- To remove outliers
+> 1,000 daily 20-day labels hold about 50 independent ones.

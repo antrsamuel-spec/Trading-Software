@@ -1,0 +1,199 @@
+---
+id: q-ml-evaluation
+track: q6
+order: 7
+title: From predictions to profits
+minutes: 50
+scope: general
+tools: research, backtest
+needs: q-features-labels, q-performance
+summary: Judging forecasts by rank information coefficient as the Signal lab does, the fundamental law linking IC and breadth to the information ratio, hit rate against payoff, and the effect of turnover and costs on net returns.
+---
+
+# Forecast quality is not profit
+
+A model that predicts well by a statistical score can still lose money: its predictions may be right about small moves and wrong about big ones, or require so much trading that costs eat the edge. Evaluation therefore has two steps: is the forecast informative, and does a trading rule built on it survive costs?
+
+# The information coefficient
+
+The standard measure of forecast quality in quantitative trading is the **information coefficient** (IC): the correlation between forecasts and subsequent returns. Usually the **rank** (Spearman) correlation is used, because it ignores the scale of both and is robust to fat tails.
+
+This is what the app's Signal lab reports ([[signal-lab]]): the Spearman IC between a feature and forward returns, with a t-statistic
+
+$$ t = IC\sqrt{\frac{n - 2}{1 - IC^2}} $$
+
+and a stricter required \( t \) when you test many features (lesson [[q-multiple-testing]]). An IC of 0.02 to 0.05 on single-asset returns is typical of real, useful signals; an IC of 0.3 almost always means a bug or look-ahead.
+
+:::drill ic-tstat
+:::
+
+:::exercise spearman-ic Rank IC and its t-statistic
+Write `ranks(x)`: the ranks 1..n of the values (no ties; use `np.argsort` twice). Write `spearman_ic(f, r)`: the correlation of the ranks. Write `ic_t(ic, n)` from the formula above.
+~~~starter
+import numpy as np
+
+def ranks(x):
+    raise NotImplementedError("Replace this line with your code")
+
+def spearman_ic(f, r):
+    raise NotImplementedError("Replace this line with your code")
+
+def ic_t(ic, n):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def ranks(x):
+    return np.argsort(np.argsort(x)) + 1.0
+
+def spearman_ic(f, r):
+    return float(np.corrcoef(ranks(f), ranks(r))[0, 1])
+
+def ic_t(ic, n):
+    return ic * np.sqrt((n - 2) / (1 - ic * ic))
+~~~check
+import numpy as np
+assert np.allclose(ranks([0.5, -1.0, 3.0]), [2, 1, 3]), "ranks of 0.5, -1, 3 are 2, 1, 3"
+assert abs(spearman_ic([1, 2, 3, 4], [10, 20, 30, 1000]) - 1) < 1e-12, "a monotone relation has rank IC 1, whatever the outlier"
+rng = np.random.default_rng(861)
+f = rng.standard_normal(5000); r = 0.05 * f + rng.standard_t(3, 5000)
+ic = spearman_ic(f, r)
+assert 0.01 < ic < 0.1, f"a weak signal in fat-tailed returns: small positive IC ({ic:.3f})"
+assert abs(ic_t(0.05, 402) - 0.05 * np.sqrt(400 / 0.9975)) < 1e-12, "IC 0.05 over 402 observations: t about 1.0"
+~~~
+:::
+
+# The fundamental law
+
+Grinold's **fundamental law of active management** links forecast skill to the risk-adjusted return of a strategy that uses it:
+
+$$ IR \approx IC \times \sqrt{\text{breadth}} $$
+
+where **breadth** is the number of independent bets per period, and \( IR \) is the information ratio (Sharpe ratio of active returns). Consequences:
+
+- A small IC applied to many **independent** bets (many assets, or many uncorrelated periods) can give a good Sharpe ratio.
+- Breadth counts independent bets only. Thirty coins that all move with bitcoin are far fewer than thirty bets.
+- The law is an upper bound in practice: constraints, costs and an IC that varies over time all reduce it.
+
+:::drill fundamental-law
+:::
+
+:::exercise ic-to-sharpe IC and breadth by simulation
+Write `sim_ir(rng, ic, N, periods)`: in each period, draw `N` independent standard normal forecasts and returns with correlation `ic` (return \( = ic\cdot f + \sqrt{1 - ic^2}\cdot\varepsilon \)); the strategy's period return is the average of forecast times return across the `N` assets. Return the mean divided by the standard deviation of the period returns.
+~~~starter
+import numpy as np
+
+def sim_ir(rng, ic, N, periods):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def sim_ir(rng, ic, N, periods):
+    f = rng.standard_normal((periods, N))
+    r = ic * f + np.sqrt(1 - ic * ic) * rng.standard_normal((periods, N))
+    pnl = (f * r).mean(axis=1)
+    return float(pnl.mean() / pnl.std())
+~~~check
+import numpy as np
+rng = np.random.default_rng(862)
+for N in (1, 25, 100):
+    ir = sim_ir(rng, 0.05, N, 20_000)
+    assert abs(ir - 0.05 * np.sqrt(N)) < 0.03 + 0.05 * 0.05 * np.sqrt(N), f"N = {N}: IR near IC sqrt(N) = {0.05 * np.sqrt(N):.2f}, got {ir:.3f}"
+~~~
+:::
+
+# Hit rate and payoff
+
+A **hit rate** (share of winning trades) means nothing without the **payoff ratio** (average win over average loss). The expected value per trade is
+
+$$ EV = p \cdot W - (1 - p) \cdot L $$
+
+A 45 % hit rate with wins 1.5 times the losses has \( EV = 0.45 \times 1.5 - 0.55 = 0.125 \) losses per trade; a 60 % hit rate with wins half the size of losses has \( EV = 0.6 \times 0.5 - 0.4 = -0.1 \). Classifiers trained on direction alone optimise the hit rate and ignore the payoff; that is why labels that encode the stop and target (lesson [[q-features-labels]]) are preferred.
+
+# Turnover and costs
+
+A model's forecasts change, and every change in position costs fees, spread and slippage. Net return per period:
+
+$$ r^\text{net}_t = w_{t-1}\,r_t - c\,|w_t - w_{t-1}| $$
+
+where \( w \) is the position and \( c \) the cost per unit traded. A forecast that flips every day pays costs every day. Smoothing forecasts, trading only when the forecast changes by enough, or adding a turnover penalty usually helps more than a better model.
+
+:::exercise cost-pnl Net returns after costs
+Write `net_returns(pos, rets, cost)`: given positions `pos[0..n-1]` (decided at each bar's end) and returns `rets[0..n-1]`, return the array of net returns for bars 1..n-1: `pos[t-1] * rets[t] - cost * abs(pos[t] - pos[t-1])`. The check compares a fast-flipping signal with a slow one.
+~~~starter
+import numpy as np
+
+def net_returns(pos, rets, cost):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def net_returns(pos, rets, cost):
+    pos, rets = np.asarray(pos, dtype=float), np.asarray(rets, dtype=float)
+    return pos[:-1] * rets[1:] - cost * np.abs(np.diff(pos))
+~~~check
+import numpy as np
+assert np.allclose(net_returns([1, 1, -1], [0, 0.01, 0.02], 0.001), [0.01, 0.02 - 0.002]), "a flip from +1 to -1 trades 2 units"
+rng = np.random.default_rng(863)
+r = rng.normal(0, 0.01, 5000)
+fast = np.sign(rng.standard_normal(5000))
+slow = np.sign(np.convolve(rng.standard_normal(5000), np.ones(50) / 50, mode="same"))
+cost_fast = -net_returns(fast, np.zeros(5000), 0.0005).sum()
+cost_slow = -net_returns(slow, np.zeros(5000), 0.0005).sum()
+assert cost_fast > 5 * cost_slow, f"a daily coin-flip position pays several times more in costs ({cost_fast:.2f} against {cost_slow:.2f})"
+~~~
+:::
+
+# Putting it together
+
+**Worked example.** A single-coin daily forecast has IC 0.03, and the strategy holds a position proportional to the forecast.
+
+- By the fundamental law with one bet a day, the daily IR is about 0.03, so about \( 0.03\sqrt{365} = 0.57 \) a year before costs.
+- If the position changes on average by half its size each day and a round trip costs 0.1 %, the cost drag can easily exceed the gross edge.
+- Spread across 10 truly independent coins, the gross IR would be about \( 0.57\sqrt{10} = 1.8 \), but crypto coins are highly correlated, so the real gain is much smaller.
+
+# Work it by hand
+
+1. IC 0.05 with 100 independent bets per period. What is the IR per period?
+2. IC 0.05 over 402 observations. What is the t-statistic?
+3. Hit rate 45 %, average win 1.5 R, average loss 1 R. What is the expected value per trade?
+4. Position goes from +1 to −1, cost 0.05 % per unit traded. What is the cost of that change?
+
+:::deeper Solutions
+1. \( 0.05 \times 10 = 0.5 \).
+2. \( 0.05\sqrt{400/0.9975} \approx 1.0 \). Not significant.
+3. \( 0.45 \times 1.5 - 0.55 = 0.125 \) R.
+4. Two units traded: 0.1 %.
+:::
+
+# Quiz
+
+? What is the information coefficient?
+* The correlation between forecasts and subsequent returns, often by rank
+- The share of correct direction calls
+- The Sharpe ratio of a strategy
+> The Signal lab reports the Spearman IC.
+
+? An IC of 0.3 on daily single-coin returns most likely means:
+- An exceptional discovery
+* A bug or look-ahead
+- A normal signal
+> Real signals are usually 0.02 to 0.05.
+
+? According to the fundamental law, how does the information ratio grow with independent bets?
+- Linearly
+* With the square root of the number of independent bets
+- Not at all
+> IR ≈ IC × √breadth.
+
+? A 60 % hit rate with wins half the size of losses gives:
+- A positive expected value
+* A negative expected value
+- Zero
+> 0.6 × 0.5 − 0.4 = −0.1.
+
+? Which usually helps a high-turnover model most?
+- A more complex model
+* Smoothing forecasts or trading only on large changes, to cut costs
+- More features
+> Costs are paid on every change in position.

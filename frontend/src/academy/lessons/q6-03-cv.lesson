@@ -1,0 +1,192 @@
+---
+id: q-cv-time
+track: q6
+order: 3
+title: Cross-validation for time series
+minutes: 52
+scope: general
+tools: research, robustness
+needs: q-regularisation, q-regression-traps
+summary: Why ordinary k-fold cross-validation leaks information in market data, overlapping labels, purging and embargo, walk-forward validation, and nested validation for choosing hyperparameters.
+---
+
+# Cross-validation and its assumption
+
+**k-fold cross-validation** splits the data into \( k \) parts, trains on \( k - 1 \) and tests on the remaining one, rotating so that every part is tested once. The average test error estimates performance on new data, using all the data.
+
+It assumes the observations are **independent**. Market data break that assumption in two ways:
+
+- **Serial dependence**: today resembles yesterday (volatility clusters, slow features drift).
+- **Overlapping labels**: a label such as "the return over the next 20 days" for day \( t \) shares 19 days with the label for day \( t + 1 \) (lesson [[q-regression-traps]]).
+
+If the folds are drawn at random, almost every test day has its neighbours in the training set, with nearly the same features and nearly the same label. The model can "predict" the test label by remembering its neighbour's. The cross-validation score then looks excellent and means nothing.
+
+# Seeing the leak
+
+The exercise makes the leak concrete. The feature drifts slowly (like a long moving average), the label is the sum of the next 20 **independent** returns, so there is truly nothing to predict. A one-nearest-neighbour model, tested with random folds, still scores high, because its nearest neighbour in feature space is usually its neighbour in time and shares most of its label.
+
+:::exercise leak-demo Leakage from random folds
+Write `nn1_corr(x, y, train, test)`: for each test index, find the training index whose feature `x` is closest, predict that training point's label, and return the correlation between predictions and the true test labels. The check compares random folds with one contiguous block.
+~~~starter
+import numpy as np
+
+def nn1_corr(x, y, train, test):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def nn1_corr(x, y, train, test):
+    d = np.abs(x[test][:, None] - x[train][None, :])
+    pred = y[train][np.argmin(d, axis=1)]
+    return float(np.corrcoef(pred, y[test])[0, 1])
+~~~check
+import numpy as np
+rng = np.random.default_rng(821)
+n, h = 2000, 20
+x = np.linspace(0, 1, n) + 0.001 * rng.standard_normal(n)
+r = rng.standard_normal(n + h)
+y = np.array([r[t + 1:t + 1 + h].sum() for t in range(n)])
+idx = rng.permutation(n)
+random_corr = nn1_corr(x, y, np.sort(idx[400:]), np.sort(idx[:400]))
+block_corr = nn1_corr(x, y, np.arange(0, 1600), np.arange(1600, 2000))
+assert random_corr > 0.5, f"random folds: the model 'predicts' unpredictable labels (corr {random_corr:.2f})"
+assert abs(block_corr) < 0.2, f"a contiguous test block removes most of the leak (corr {block_corr:.2f})"
+~~~
+:::
+
+# Purging and embargo
+
+López de Prado's fix keeps k-fold's use of all data but respects time:
+
+- Make each test fold a **contiguous block** of time.
+- **Purge**: remove from training every observation whose label window overlaps any test label window. With labels covering \( h \) days, that is the \( h - 1 \) observations before the block and the \( h - 1 \) after it.
+- **Embargo**: also drop a few observations after the test block, because serial dependence (volatility, slow features) carries information beyond the label window.
+
+The cost is a little less training data; the gain is a score you can believe.
+
+:::exercise purged-kfold Purged k-fold indices
+Write `purged_folds(n, k, h, embargo)`: split `0..n-1` into `k` contiguous test blocks (use `np.array_split`). For each block from `a` to `b - 1`, the training set is every index `i` outside the range \( a - h < i < b - 1 + h + \text{embargo} \). Return a list of `(train, test)` index arrays.
+~~~starter
+import numpy as np
+
+def purged_folds(n, k, h, embargo):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def purged_folds(n, k, h, embargo):
+    out = []
+    for test in np.array_split(np.arange(n), k):
+        a, b = test[0], test[-1] + 1
+        i = np.arange(n)
+        train = i[(i <= a - h) | (i >= b - 1 + h + embargo)]
+        out.append((train, test))
+    return out
+~~~check
+import numpy as np
+folds = purged_folds(1000, 5, 20, 10)
+assert len(folds) == 5 and sum(len(t) for _, t in folds) == 1000, "five test blocks covering every observation once"
+train, test = folds[2]
+assert test[0] == 400 and test[-1] == 599, "the middle block is 400..599"
+assert train[train < 400].max() == 380, "19 observations before the block are purged (last kept: 380)"
+assert train[train > 599].min() == 599 + 20 + 10, "after the block: 19 purged plus 10 embargoed, first kept 629"
+assert len(np.intersect1d(train, test)) == 0, "no overlap between training and test"
+~~~
+:::
+
+# Walk-forward validation
+
+**Walk-forward** imitates real use: train on everything up to a date, test on the next period, move forward, repeat. It never trains on the future, at the price of fewer and smaller training sets early on. The app's walk-forward evaluation for strategies uses the same idea (lesson [[q-forecasting]] for forecasts).
+
+- **Expanding window**: the training set grows each step. More data, but old regimes stay in.
+- **Rolling window**: a fixed length, forgetting the oldest data. Adapts faster, noisier.
+
+Purged k-fold uses more data and gives more test periods; walk-forward is the most realistic. Using both, and checking that they agree, is a good habit.
+
+:::exercise walk-forward-cv Walk-forward splits
+Write `walk_forward_splits(n, initial, step, gap=0)`: expanding-window splits. The first training set is `0..initial-1-gap`, the first test set `initial..initial+step-1`; then move forward by `step` until the data run out (a final shorter test set is allowed). Return a list of `(train, test)` arrays.
+~~~starter
+import numpy as np
+
+def walk_forward_splits(n, initial, step, gap=0):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def walk_forward_splits(n, initial, step, gap=0):
+    out, s = [], initial
+    while s < n:
+        out.append((np.arange(0, s - gap), np.arange(s, min(s + step, n))))
+        s += step
+    return out
+~~~check
+import numpy as np
+sp = walk_forward_splits(1000, 500, 100)
+assert len(sp) == 5, "500 initial days, steps of 100: five test periods"
+assert all(tr[-1] < te[0] for tr, te in sp), "training always ends before testing starts"
+assert len(sp[-1][0]) == 900, "the last training set has grown to 900"
+sp2 = walk_forward_splits(1000, 500, 100, gap=20)
+assert sp2[0][1][0] - sp2[0][0][-1] == 21, "a gap of 20 leaves 20 unused days between train and test"
+assert len(walk_forward_splits(1050, 500, 100)[-1][1]) == 50, "a final short test period is kept"
+~~~
+:::
+
+# Nested validation
+
+If you choose hyperparameters (the ridge penalty, the tree depth) by cross-validation and then report that same cross-validation score, the score is optimistic: it is the best of several tries. **Nested** validation uses an inner loop, inside each training set, to choose the hyperparameters, and an outer loop to score the whole procedure. The outer score estimates how well "my method, including its tuning" works. In time series, both loops must respect time order and purging.
+
+# Putting it together
+
+**Worked example.** 1,000 daily observations, labels covering the next 20 days, 5-fold purged cross-validation with an embargo of 10.
+
+- Each test block has 200 days.
+- For a middle block, training loses 19 days before it and \( 19 + 10 = 29 \) after: 48 days out of 800, 6 %.
+- For the first and last blocks, only one side is lost.
+
+Six percent less training data in exchange for a score that is not inflated by shared labels: an easy trade.
+
+# Work it by hand
+
+1. Labels cover the next 20 days. With random 5-fold splits, roughly what share of test observations have a training neighbour within one day?
+2. How many observations does purging remove around a middle test block with \( h = 20 \), and how many more with an embargo of 5?
+3. 1,000 days, walk-forward with 500 initial days and steps of 100. How many test periods?
+4. You chose a model's depth by cross-validation, and report the best cross-validation score. Why is it optimistic?
+
+:::deeper Solutions
+1. Nearly all: each test day has two neighbours, and each is in training with probability 0.8, so the chance that both are in the test set is only about \( 0.2^2 = 4\% \).
+2. \( 19 + 19 = 38 \); with the embargo, 43.
+3. Five.
+4. It is the maximum over several settings, so it includes some luck. Nested validation removes that.
+:::
+
+# Quiz
+
+? Why does random k-fold cross-validation overstate performance on market data?
+* Test observations have near-copies (neighbours in time, overlapping labels) in the training set
+- It uses too little data
+- It ignores the loss function
+> The model can remember a neighbour's label.
+
+? What does purging remove?
+- Outliers
+* Training observations whose label windows overlap the test labels
+- The oldest data
+> With h-day labels, h − 1 observations on each side.
+
+? What is the embargo for?
+- To speed up training
+* To drop observations just after the test block, where serial dependence still carries information
+- To hide the test results
+> Dependence outlasts the label window.
+
+? Which validation scheme never trains on data later than the test period?
+- Purged k-fold
+* Walk-forward
+- Random k-fold
+> Purged k-fold trains on both sides of the test block.
+
+? Why use nested validation?
+- To get more training data
+* So that choosing hyperparameters does not inflate the reported score
+- To handle missing data
+> The inner loop tunes, the outer loop scores.
