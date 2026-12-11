@@ -3,7 +3,7 @@ id: q-forecasting
 track: q3
 order: 4
 title: Forecasting honestly
-minutes: 22
+minutes: 46
 scope: general
 tools: backtest, research
 needs: q-arma, q-test-design
@@ -118,6 +118,77 @@ assert abs(dm_stat(target, good, bad) + dm_stat(target, bad, good)) < 1e-9, "swa
 
 :::warn
 Out-of-sample results are only out-of-sample the **first** time. Each time you go back, change the model and test again on the same period, that period becomes part of your training data. Keep a final holdout untouched (lesson [[q-test-design]]).
+:::
+
+# Putting it together
+
+**Worked example.** You fit an AR model with 20 lags to 300 days of returns that are pure noise. In-sample, the regression "explains" about \( 20/280 \approx 7\% \) of the variance, just from fitting noise. Out of sample, the same coefficients do **worse** than predicting the training mean, by about the same amount: the out-of-sample \( R^2 \) is around −7 %.
+
+Out of sample, a model has to beat a simple benchmark. An out-of-sample \( R^2 \) of +1 % for daily returns would be remarkable; an in-sample 7 % from many parameters means nothing.
+
+:::exercise overfit-oos Overfitting, in and out of sample
+Write `lag_matrix(x, p)`: rows \( (1, x_{t-1}, \dots, x_{t-p}) \) for \( t = p, \dots, n-1 \), with targets \( x_t \); return `(A, y)`. Write `insample_r2(x, p)`: fit by least squares and return the in-sample \( R^2 \). Write `oos_r2(train, test, p)`: fit on `train`, forecast every test value from its own preceding `p` values (using the end of `train` for the first ones), and return \( 1 - \text{MSE}_\text{model}/\text{MSE}_\text{bench} \), where the benchmark always forecasts the training mean.
+~~~starter
+import numpy as np
+
+def lag_matrix(x, p):
+    raise NotImplementedError("Replace this line with your code")
+
+def insample_r2(x, p):
+    raise NotImplementedError("Replace this line with your code")
+
+def oos_r2(train, test, p):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def lag_matrix(x, p):
+    x = np.asarray(x, dtype=float)
+    n = len(x)
+    A = np.column_stack([np.ones(n - p)] + [x[p - k:n - k] for k in range(1, p + 1)])
+    return A, x[p:]
+
+def insample_r2(x, p):
+    A, y = lag_matrix(x, p)
+    coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+    res = y - A @ coef
+    return float(1 - res @ res / ((y - y.mean()) @ (y - y.mean())))
+
+def oos_r2(train, test, p):
+    A, y = lag_matrix(train, p)
+    coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+    full = np.concatenate([train[-p:], test])
+    B, yt = lag_matrix(full, p)
+    err_model = yt - B @ coef
+    err_bench = yt - np.mean(train)
+    return float(1 - err_model @ err_model / (err_bench @ err_bench))
+~~~check
+import numpy as np
+A, y = lag_matrix(np.arange(6.0), 2)
+assert A.shape == (4, 3) and np.allclose(A[0], [1, 1, 0]) and y[0] == 2, "first row: (1, x1, x0), target x2"
+rng = np.random.default_rng(605)
+ins, oos = [], []
+for _ in range(30):
+    x = rng.standard_normal(600)
+    ins.append(insample_r2(x[:300], 20))
+    oos.append(oos_r2(x[:300], x[300:], 20))
+assert np.mean(ins) > 0.04, f"20 lags 'explain' noise in-sample ({np.mean(ins):.3f})"
+assert np.mean(oos) < 0, f"and do worse than the mean out of sample ({np.mean(oos):.3f})"
+~~~
+:::
+
+# Work it by hand
+
+1. A model's out-of-sample MSE is 0.98; the historical-mean benchmark's is 1.00. What is the out-of-sample \( R^2 \)?
+2. A model shows \( R^2 = 30\% \) in sample and −5 % out of sample. What does that tell you?
+3. When does a rolling window beat an expanding one?
+4. Diebold–Mariano: the loss differences have mean 0.02 and standard deviation 0.5 over 400 forecasts. Is the difference significant?
+
+:::deeper Solutions
+1. \( 1 - 0.98/1.00 = 2\% \).
+2. It is overfitted: out of sample it is worse than the plain average.
+3. When the relationship changes over time; old data then hurts more than the extra sample size helps.
+4. \( t = 0.02/(0.5/\sqrt{400}) = 0.8 \): no. (With overlapping forecasts the standard error must also allow for autocorrelation.)
 :::
 
 # Quiz

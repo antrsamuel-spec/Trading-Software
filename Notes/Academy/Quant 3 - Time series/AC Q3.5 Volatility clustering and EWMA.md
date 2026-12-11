@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-ewma
 path: quant track
-minutes: 20
+minutes: 45
 source: frontend/src/academy/lessons/q3-05-ewma.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.4 Forecasting honestly|Forecasting ho
 |---|---|
 | Path | Quant 3 · Time series · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 20 minutes |
+| Time | about 45 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q3.5 · about the Chart and Backtest tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -34,7 +34,9 @@ Up: [[Academy Index]] · Previous: [[AC Q3.4 Forecasting honestly|Forecasting ho
 2. Rolling-window volatility
 3. Exponential weighting
 4. Volatility targeting
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: Calm and storm come in runs
 
@@ -120,6 +122,57 @@ When the forecast doubles, the position halves. For many assets this smooths ret
 >     w = np.minimum(target / np.sqrt(v), max_lev)
 >     return w * r
 > ```
+
+## Step 5: Putting it together
+
+**Worked example.** RiskMetrics-style EWMA with $\lambda = 0.94$. Yesterday's volatility estimate was 2 % (variance 0.0004). Today the coin moved 5 % (squared: 0.0025).
+
+$$ \sigma^2_\text{new} = 0.94 \times 0.0004 + 0.06 \times 0.0025 = 0.000526 \quad\Rightarrow\quad \sigma_\text{new} = 2.29\% $$
+
+One shock of 2.5 standard deviations raises the estimate by about 15 %. The weights halve every $\ln 0.5/\ln 0.94 = 11.2$ days. A volatility target of 2 % a day would now cut the position to $2/2.29 = 87\%$.
+
+> [!example] Exercise: Choosing lambda by half-life
+> Write `lam_from_halflife(h)`: the $\lambda$ whose weights halve after `h` days, $0.5^{1/h}$. Write `halflife(lam)`: the inverse. Write `ewma_weights(lam, n)`: the weights $(1-\lambda)\lambda^k$ for $k = 0, \dots, n-1$, today first.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def lam_from_halflife(h):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def halflife(lam):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def ewma_weights(lam, n):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def lam_from_halflife(h):
+>     return 0.5 ** (1 / h)
+>
+> def halflife(lam):
+>     return np.log(0.5) / np.log(lam)
+>
+> def ewma_weights(lam, n):
+>     return (1 - lam) * lam ** np.arange(n)
+> ```
+
+## Step 6: Work it by hand
+
+1. Check the worked example: $\lambda = 0.94$, yesterday's volatility 2 %, today's move 5 %.
+2. What is the half-life of $\lambda = 0.97$?
+3. A volatility target of 20 % a year; the forecast is 80 %. What position size, relative to normal?
+4. Why does volatility targeting not protect against a sudden crash?
+
+> [!info] Solutions
+> 1. $0.000376 + 0.00015 = 0.000526$; volatility 2.29 %.
+> 2. $\ln 0.5/\ln 0.97 = 22.8$ days.
+> 3. $20/80 = 0.25$.
+> 4. The estimate reacts only after large moves. A crash from calm conditions meets a full-size position.
 
 ## Check yourself
 

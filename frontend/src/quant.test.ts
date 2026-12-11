@@ -120,7 +120,7 @@ describe("quant track formulas and exercises (D-110)", () => {
     expect(DRILLS["funding-annual"]!.make(fixed(0)).answer).toBe(round2(0.005 * 3 * 365));
   });
 
-  it.each([["q1", 31], ["q2", 31]])("%s uses the deeper format: worked steps, hand problems, three exercises per lesson (D-115, D-116)", (track, minEx) => {
+  it.each([["q1", 31], ["q2", 31], ["q3", 30]])("%s uses the deeper format: worked steps, hand problems, three exercises per lesson (D-115 to D-117)", (track, minEx) => {
     const ls = LESSONS.filter((l) => l.track === track);
     expect(ls).toHaveLength(10);
     expect(ls.flatMap((l) => l.steps.flatMap((s) => s.blocks.filter((b) => b.kind === "exercise"))).length).toBeGreaterThanOrEqual(minEx);

@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-forecasting
 path: quant track
-minutes: 22
+minutes: 46
 source: frontend/src/academy/lessons/q3-04-forecasting.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.3 AR, MA and ARMA models|AR, MA and A
 |---|---|
 | Path | Quant 3 · Time series · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q3.4 · about the Backtest and Research tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -33,7 +33,9 @@ Up: [[Academy Index]] · Previous: [[AC Q3.3 AR, MA and ARMA models|AR, MA and A
 2. Rolling and expanding windows
 3. Scoring against a benchmark
 4. Comparing two forecasts
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: In-sample fit proves little
 
@@ -123,6 +125,67 @@ For forecasts more than one step ahead, $d_t$ is autocorrelated, so the standard
 
 > [!warning] Careful
 > Out-of-sample results are only out-of-sample the **first** time. Each time you go back, change the model and test again on the same period, that period becomes part of your training data. Keep a final holdout untouched (lesson [[AC Q2.10 Designing an honest test|Designing an honest test]]).
+
+## Step 5: Putting it together
+
+**Worked example.** You fit an AR model with 20 lags to 300 days of returns that are pure noise. In-sample, the regression "explains" about $20/280 \approx 7\%$ of the variance, just from fitting noise. Out of sample, the same coefficients do **worse** than predicting the training mean, by about the same amount: the out-of-sample $R^2$ is around −7 %.
+
+Out of sample, a model has to beat a simple benchmark. An out-of-sample $R^2$ of +1 % for daily returns would be remarkable; an in-sample 7 % from many parameters means nothing.
+
+> [!example] Exercise: Overfitting, in and out of sample
+> Write `lag_matrix(x, p)`: rows $(1, x_{t-1}, \dots, x_{t-p})$ for $t = p, \dots, n-1$, with targets $x_t$; return `(A, y)`. Write `insample_r2(x, p)`: fit by least squares and return the in-sample $R^2$. Write `oos_r2(train, test, p)`: fit on `train`, forecast every test value from its own preceding `p` values (using the end of `train` for the first ones), and return $1 - \text{MSE}_\text{model}/\text{MSE}_\text{bench}$, where the benchmark always forecasts the training mean.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def lag_matrix(x, p):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def insample_r2(x, p):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def oos_r2(train, test, p):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def lag_matrix(x, p):
+>     x = np.asarray(x, dtype=float)
+>     n = len(x)
+>     A = np.column_stack([np.ones(n - p)] + [x[p - k:n - k] for k in range(1, p + 1)])
+>     return A, x[p:]
+>
+> def insample_r2(x, p):
+>     A, y = lag_matrix(x, p)
+>     coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+>     res = y - A @ coef
+>     return float(1 - res @ res / ((y - y.mean()) @ (y - y.mean())))
+>
+> def oos_r2(train, test, p):
+>     A, y = lag_matrix(train, p)
+>     coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+>     full = np.concatenate([train[-p:], test])
+>     B, yt = lag_matrix(full, p)
+>     err_model = yt - B @ coef
+>     err_bench = yt - np.mean(train)
+>     return float(1 - err_model @ err_model / (err_bench @ err_bench))
+> ```
+
+## Step 6: Work it by hand
+
+1. A model's out-of-sample MSE is 0.98; the historical-mean benchmark's is 1.00. What is the out-of-sample $R^2$?
+2. A model shows $R^2 = 30\%$ in sample and −5 % out of sample. What does that tell you?
+3. When does a rolling window beat an expanding one?
+4. Diebold–Mariano: the loss differences have mean 0.02 and standard deviation 0.5 over 400 forecasts. Is the difference significant?
+
+> [!info] Solutions
+> 1. $1 - 0.98/1.00 = 2\%$.
+> 2. It is overfitted: out of sample it is worse than the plain average.
+> 3. When the relationship changes over time; old data then hurts more than the extra sample size helps.
+> 4. $t = 0.02/(0.5/\sqrt{400}) = 0.8$: no. (With overlapping forecasts the standard error must also allow for autocorrelation.)
 
 ## Check yourself
 

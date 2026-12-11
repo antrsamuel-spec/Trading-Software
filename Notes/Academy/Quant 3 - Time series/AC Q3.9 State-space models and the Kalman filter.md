@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-kalman
 path: quant track
-minutes: 24
+minutes: 48
 source: frontend/src/academy/lessons/q3-09-kalman.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.8 Cointegration and pairs|Cointegrati
 |---|---|
 | Path | Quant 3 · Time series · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 24 minutes |
+| Time | about 48 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q3.9 · about the Research tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -34,7 +34,9 @@ Up: [[Academy Index]] · Previous: [[AC Q3.8 Cointegration and pairs|Cointegrati
 2. The Kalman filter
 3. A hedge ratio that changes
 4. Choosing Q and R
-5. Check yourself (5 questions)
+5. Putting it together
+6. Work it by hand
+7. Check yourself (5 questions)
 
 ## Step 1: What you see is not what is there
 
@@ -128,6 +130,46 @@ and the one-step prediction error $y_t - \beta_{t \mid t-1}x_t$ is a spread that
 ## Step 4: Choosing Q and R
 
 The filter is only as good as its two variances. They can be estimated by maximum likelihood (lesson [[AC Q2.2 Maximum likelihood|Maximum likelihood]]): the prediction errors are normal with known variances, so the likelihood is a by-product of the filter. Chosen by hand to make a backtest look good, they are parameters like any other and count towards your number of trials (lesson [[AC Q2.7 Multiple testing and data snooping|Multiple testing and data snooping]]).
+
+## Step 5: Putting it together
+
+**Worked example.** A local-level filter with process variance $Q = 1$ and measurement variance $R = 4$. After many steps, the prior variance $M$ settles where $M^2 = QM + QR$, so $M^2 - M - 4 = 0$ and $M = (1 + \sqrt{17})/2 = 2.56$. The steady-state gain is
+
+$$ K = \frac{M}{M + R} = \frac{2.56}{6.56} = 0.39 $$
+
+So the filter becomes an EWMA that puts 39 % weight on each new observation. Only the **ratio** $Q/R$ matters: a larger $Q$ (the level moves a lot) means a larger gain and a faster, noisier estimate.
+
+> [!example] Exercise: The steady-state gain
+> Write `steady_gain(Q, R, steps=1000)`: start from posterior variance $P = 1$ and repeat: $M = P + Q$, $K = M/(M + R)$, $P = (1 - K)M$. Return the final $K$.
+>
+> Start from:
+> ```python
+> def steady_gain(Q, R, steps=1000):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def steady_gain(Q, R, steps=1000):
+>     P = 1.0
+>     for _ in range(steps):
+>         M = P + Q
+>         K = M / (M + R)
+>         P = (1 - K) * M
+>     return K
+> ```
+
+## Step 6: Work it by hand
+
+1. Prior mean 10 with variance 4; a measurement of 12 with variance 4. What are the posterior mean and variance?
+2. Same, but the measurement variance is 12.
+3. Verify the steady-state gain 0.39 for $Q = 1$, $R = 4$.
+4. What does $Q = 0$ mean, and what happens to the gain over time?
+
+> [!info] Solutions
+> 1. $K = 4/8 = 0.5$: mean 11, variance $(1 - 0.5) \times 4 = 2$.
+> 2. $K = 4/16 = 0.25$: mean 10.5, variance 3.
+> 3. $M = 2.56$, $K = 2.56/6.56 = 0.39$.
+> 4. The level never changes. The gain falls like $1/n$: the filter becomes a running average of all observations.
 
 ## Check yourself
 

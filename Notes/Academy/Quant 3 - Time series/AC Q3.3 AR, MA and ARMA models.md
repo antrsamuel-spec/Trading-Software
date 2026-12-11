@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-arma
 path: quant track
-minutes: 24
+minutes: 46
 source: frontend/src/academy/lessons/q3-03-arma.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.2 Testing for dependence|Testing for 
 |---|---|
 | Path | Quant 3 · Time series · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 24 minutes |
+| Time | about 46 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q3.3 · about the Research tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -40,7 +40,9 @@ Up: [[Academy Index]] · Previous: [[AC Q3.2 Testing for dependence|Testing for 
 3. Fitting an AR(1)
 4. Moving-average models
 5. Forecasting with an AR(1)
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: The autoregressive model
 
@@ -149,6 +151,53 @@ and its uncertainty grows towards the unconditional variance. Far enough ahead, 
 > def ar1_forecast_sd(sigma, phi, k):
 >     return sigma * math.sqrt((1 - phi ** (2 * k)) / (1 - phi ** 2))
 > ```
+
+## Step 6: Putting it together
+
+**Worked example.** A spread follows an AR(1) around zero with $\phi = 0.9$ a day and shock standard deviation $\sigma = 1$.
+
+- Half-life: $\ln 0.5/\ln 0.9 = 6.6$ days.
+- Stationary standard deviation: $\sigma/\sqrt{1 - \phi^2} = 1/\sqrt{0.19} = 2.29$.
+- The spread is at 2. Forecast in 5 days: $2 \times 0.9^5 = 1.18$. The forecast error over those 5 days has standard deviation $\sqrt{(1 - 0.9^{10})/(1 - 0.81)} = 1.85$, far larger than the expected move of 0.82.
+
+Mean reversion is a tendency, not a promise: over a week, noise dominates the drift back.
+
+> [!example] Exercise: The size and speed of an AR(1)
+> Write `stationary_sd(phi, sigma)`: $\sigma/\sqrt{1-\phi^2}$. Write `half_life(phi)`: $\ln 0.5/\ln\phi$. The check compares the first with a long simulation.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def stationary_sd(phi, sigma):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def half_life(phi):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def stationary_sd(phi, sigma):
+>     return sigma / np.sqrt(1 - phi ** 2)
+>
+> def half_life(phi):
+>     return np.log(0.5) / np.log(phi)
+> ```
+
+## Step 7: Work it by hand
+
+1. What is the half-life for $\phi = 0.9$?
+2. With $\phi = 0.9$, the spread is 2 above its mean. What is the forecast 5 days ahead?
+3. $\phi = 0.8$, $\sigma = 1$: what is the stationary standard deviation?
+4. An MA(1) $x_t = \varepsilon_t + 0.5\,\varepsilon_{t-1}$: what are its autocorrelations at lags 1 and 2?
+
+> [!info] Solutions
+> 1. $\ln 0.5/\ln 0.9 = 6.6$ days.
+> 2. $2 \times 0.9^5 = 1.18$.
+> 3. $1/\sqrt{0.36} = 1.67$.
+> 4. Lag 1: $0.5/(1 + 0.25) = 0.4$. Lag 2: 0; an MA(1) forgets after one step.
 
 ## Check yourself
 

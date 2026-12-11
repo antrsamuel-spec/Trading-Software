@@ -3,7 +3,7 @@ id: q-arma
 track: q3
 order: 3
 title: AR, MA and ARMA models
-minutes: 24
+minutes: 46
 scope: general
 tools: research
 needs: q-dependence, q-regression
@@ -134,6 +134,60 @@ for _ in range(k):
 assert abs(paths.mean() - ar1_forecast(x0, mu, phi, k)) < 0.02, "the formula should match simulated paths"
 assert abs(paths.std() - ar1_forecast_sd(1.0, phi, k)) < 0.02, "and so should the spread"
 ~~~
+:::
+
+# Putting it together
+
+**Worked example.** A spread follows an AR(1) around zero with \( \phi = 0.9 \) a day and shock standard deviation \( \sigma = 1 \).
+
+- Half-life: \( \ln 0.5/\ln 0.9 = 6.6 \) days.
+- Stationary standard deviation: \( \sigma/\sqrt{1 - \phi^2} = 1/\sqrt{0.19} = 2.29 \).
+- The spread is at 2. Forecast in 5 days: \( 2 \times 0.9^5 = 1.18 \). The forecast error over those 5 days has standard deviation \( \sqrt{(1 - 0.9^{10})/(1 - 0.81)} = 1.85 \), far larger than the expected move of 0.82.
+
+Mean reversion is a tendency, not a promise: over a week, noise dominates the drift back.
+
+:::exercise ar-variance The size and speed of an AR(1)
+Write `stationary_sd(phi, sigma)`: \( \sigma/\sqrt{1-\phi^2} \). Write `half_life(phi)`: \( \ln 0.5/\ln\phi \). The check compares the first with a long simulation.
+~~~starter
+import numpy as np
+
+def stationary_sd(phi, sigma):
+    raise NotImplementedError("Replace this line with your code")
+
+def half_life(phi):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def stationary_sd(phi, sigma):
+    return sigma / np.sqrt(1 - phi ** 2)
+
+def half_life(phi):
+    return np.log(0.5) / np.log(phi)
+~~~check
+import numpy as np
+assert abs(stationary_sd(0.9, 1.0) - 2.294) < 1e-3, "0.9 and 1: about 2.29"
+assert abs(half_life(0.9) - 6.58) < 0.01, "0.9: about 6.6 days"
+rng = np.random.default_rng(604)
+e = rng.standard_normal(200_000); x = np.zeros_like(e)
+for t in range(1, len(e)):
+    x[t] = 0.8 * x[t - 1] + 0.5 * e[t]
+assert abs(x[1000:].std() / stationary_sd(0.8, 0.5) - 1) < 0.03, "the simulated spread matches the formula"
+~~~
+:::
+
+# Work it by hand
+
+1. What is the half-life for \( \phi = 0.9 \)?
+2. With \( \phi = 0.9 \), the spread is 2 above its mean. What is the forecast 5 days ahead?
+3. \( \phi = 0.8 \), \( \sigma = 1 \): what is the stationary standard deviation?
+4. An MA(1) \( x_t = \varepsilon_t + 0.5\,\varepsilon_{t-1} \): what are its autocorrelations at lags 1 and 2?
+
+:::deeper Solutions
+1. \( \ln 0.5/\ln 0.9 = 6.6 \) days.
+2. \( 2 \times 0.9^5 = 1.18 \).
+3. \( 1/\sqrt{0.36} = 1.67 \).
+4. Lag 1: \( 0.5/(1 + 0.25) = 0.4 \). Lag 2: 0; an MA(1) forgets after one step.
 :::
 
 # Quiz

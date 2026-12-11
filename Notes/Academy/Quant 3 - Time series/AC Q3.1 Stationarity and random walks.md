@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: q-stationarity
 path: quant track
-minutes: 22
+minutes: 45
 source: frontend/src/academy/lessons/q3-01-stationarity.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.10 Designing an honest test|Designing
 |---|---|
 | Path | Quant 3 · Time series · quant track, in order |
 | Kind | General trading knowledge |
-| Time | about 22 minutes |
+| Time | about 45 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q3.1 · about the Chart and Research tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
@@ -38,7 +38,9 @@ Up: [[Academy Index]] · Previous: [[AC Q2.10 Designing an honest test|Designing
 3. White noise and the random walk
 4. The autocorrelation function
 5. Testing for a random walk: the variance ratio
-6. Check yourself (5 questions)
+6. Putting it together
+7. Work it by hand
+8. Check yourself (5 questions)
 
 ## Step 1: Time order matters
 
@@ -133,6 +135,51 @@ It also shows when the square-root-of-time rule for scaling volatility (lesson [
 
 > [!info] Unit-root tests
 > The **augmented Dickey–Fuller** test asks whether a series has a unit root (is I(1)) by regressing $\Delta x_t$ on $x_{t-1}$ and lagged differences. Under the null its t-statistic does **not** follow the usual distribution; it has its own critical values (about −2.86 at 5 % with a constant). Lesson [[AC Q3.8 Cointegration and pairs|Cointegration and pairs]] uses the same idea on a spread.
+
+## Step 6: Putting it together
+
+**Worked example.** You compute the first 20 autocorrelations of 500 daily returns. For white noise, each has a standard error of about $1/\sqrt{n} = 0.045$, so the 95 % band is $\pm 1.96/\sqrt{500} = \pm 0.088$. Even for pure noise, about one of the 20 (5 %) should fall outside. One "significant" lag out of 20 is what chance produces. A whole cluster, or a big first lag, is something else.
+
+The same logic applies to the variance ratio: with a lag-1 autocorrelation of $\rho$, $VR(2) = 1 + \rho$. A value of 0.9 means $\rho = -0.1$, a hint of mean reversion that still needs a test.
+
+> [!example] Exercise: How often noise looks significant
+> Write `acf_lags(x, K)`: the sample autocorrelations at lags 1 to `K` (demean, then $\sum x_t x_{t-k} / \sum x_t^2$), as a numpy array. Then write `share_outside(x, K)`: the share of those lags with $|r_k| > 1.96/\sqrt{n}$.
+>
+> Start from:
+> ```python
+> import numpy as np
+>
+> def acf_lags(x, K):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def share_outside(x, K):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def acf_lags(x, K):
+>     x = np.asarray(x, dtype=float) - np.mean(x)
+>     d = x @ x
+>     return np.array([x[k:] @ x[:-k] / d for k in range(1, K + 1)])
+>
+> def share_outside(x, K):
+>     return float((np.abs(acf_lags(x, K)) > 1.96 / np.sqrt(len(x))).mean())
+> ```
+
+## Step 7: Work it by hand
+
+1. Daily volatility is 3 % and returns are independent. What is the 10-day volatility?
+2. The lag-1 autocorrelation is −0.1. What is $VR(2)$?
+3. What is the 95 % white-noise band for autocorrelations from 500 observations?
+4. You test 20 lags of white noise. How many do you expect outside that band?
+
+> [!info] Solutions
+> 1. $3\% \times \sqrt{10} = 9.5\%$.
+> 2. $1 + \rho = 0.9$.
+> 3. $\pm 1.96/\sqrt{500} = \pm 0.088$.
+> 4. One (5 % of 20).
 
 ## Check yourself
 
