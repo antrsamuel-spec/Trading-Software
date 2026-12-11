@@ -1,0 +1,173 @@
+---
+id: q-robust
+track: q2
+order: 9
+title: Robust statistics and tail estimation
+minutes: 22
+scope: general
+tools: research, robustness
+needs: q-estimators, q-distributions
+summary: Means and standard deviations against medians and the MAD, the breakdown point, winsorising and trimming, and measuring how fat a tail is with the Hill estimator.
+---
+
+# One bad point can ruin a mean
+
+The mean and the standard deviation give every observation a say in proportion to its size. One wrong tick at 10 times the price, one flash crash, one liquidation cascade, and both numbers change completely.
+
+The **breakdown point** of an estimator is the share of observations that can be made arbitrarily bad before the estimate becomes arbitrarily bad.
+
+- The mean has breakdown point 0: a single point is enough.
+- The **median** has breakdown point 50 %: half the data must be corrupted.
+
+# Robust scale: the MAD
+
+The **median absolute deviation** is the median distance from the median:
+
+$$ \operatorname{MAD} = \operatorname{median}\big(|x_i - \operatorname{median}(x)|\big) \qquad \hat{\sigma}_{\text{MAD}} = 1.4826 \cdot \operatorname{MAD} $$
+
+The factor 1.4826 makes it estimate \( \sigma \) for normal data. With fat-tailed data, the MAD and the standard deviation disagree, and the disagreement itself is informative: a standard deviation far above \( 1.48 \times \) MAD means a few extreme points carry much of the variance.
+
+Data-cleaning rules in this app's spirit use the MAD: flag a bar whose return is more than, say, 10 robust standard deviations from the median, and check it before trusting it.
+
+:::exercise mad Robust scale
+Write `mad_sigma(x)`: \( 1.4826 \times \) the median absolute deviation of `x`. Then write `flag_outliers(x, k)`: a boolean array marking values more than `k` robust standard deviations from the median.
+~~~starter
+import numpy as np
+
+def mad_sigma(x):
+    raise NotImplementedError("Replace this line with your code")
+
+def flag_outliers(x, k):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def mad_sigma(x):
+    x = np.asarray(x, dtype=float)
+    return float(1.4826 * np.median(np.abs(x - np.median(x))))
+
+def flag_outliers(x, k):
+    x = np.asarray(x, dtype=float)
+    return np.abs(x - np.median(x)) > k * mad_sigma(x)
+~~~check
+import numpy as np
+rng = np.random.default_rng(61)
+x = rng.normal(0, 0.02, 5000)
+assert abs(mad_sigma(x) - 0.02) < 0.001, "for normal data the robust sigma matches the true 2 %"
+bad = x.copy(); bad[:5] = 5.0
+assert abs(mad_sigma(bad) - 0.02) < 0.001, "five bad ticks barely move the robust sigma"
+assert bad.std() > 5 * x.std(), "while the standard deviation grows about eightfold"
+flags = flag_outliers(bad, 10)
+assert flags[:5].all() and flags[5:].sum() == 0, "exactly the five bad ticks are flagged at k = 10"
+~~~
+:::
+
+# Winsorising and trimming
+
+Two gentler fixes keep the mean but limit the damage of extremes:
+
+- **Trimming** drops the most extreme \( p \% \) at each end before averaging.
+- **Winsorising** replaces them with the value at the \( p \% \) and \( (100-p) \% \) quantile.
+
+Both introduce bias when the extremes are real, and in trading they often are: a trend strategy may earn its whole profit from a handful of huge days. Use robust statistics to **detect** that dependence, not to hide it. If the strategy is only profitable with the top 1 % of days included, you need to know.
+
+:::exercise winsor Winsorising returns
+Write `winsorize(x, p)`: clip the array at its `p` and `1 - p` quantiles (`np.quantile`, then `np.clip`). Then write `top_share(x, p)`: the share of the **total** profit (sum of `x`) that comes from the best `p` fraction of observations.
+~~~starter
+import numpy as np
+
+def winsorize(x, p):
+    raise NotImplementedError("Replace this line with your code")
+
+def top_share(x, p):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def winsorize(x, p):
+    x = np.asarray(x, dtype=float)
+    lo, hi = np.quantile(x, [p, 1 - p])
+    return np.clip(x, lo, hi)
+
+def top_share(x, p):
+    x = np.sort(np.asarray(x, dtype=float))[::-1]
+    k = max(1, int(round(p * len(x))))
+    return float(x[:k].sum() / x.sum())
+~~~check
+import numpy as np
+x = np.arange(1.0, 101.0)
+w = winsorize(x, 0.05)
+assert abs(w.min() - np.quantile(x, 0.05)) < 1e-12 and abs(w.max() - np.quantile(x, 0.95)) < 1e-12, "values are clipped at the 5 % and 95 % quantiles"
+assert abs(w[50] - x[50]) < 1e-12, "middle values are untouched"
+assert abs(top_share(x, 0.1) - sum(range(91, 101)) / 5050) < 1e-12, "the best 10 of 1..100 hold 955 / 5050 of the total"
+trend = np.concatenate([np.full(990, -0.001), np.full(10, 0.2)])
+assert top_share(trend, 0.01) > 1, "a strategy that loses on 99 % of days can still make money from the top 1 % (share above 100 %)"
+~~~
+:::
+
+# How fat is the tail?
+
+For many financial series the tail of losses behaves like a **power law**: the chance of a loss larger than \( x \) falls like \( x^{-\alpha} \) for large \( x \). The **tail index** \( \alpha \) measures the fatness: smaller is fatter. Moments of order \( \alpha \) and above do not exist; with \( \alpha < 4 \), kurtosis is infinite, and with \( \alpha < 2 \), so is the variance. Daily returns typically show \( \alpha \) around 3.
+
+The **Hill estimator** uses the \( k \) largest losses \( X_{(1)} \ge X_{(2)} \ge \dots \ge X_{(k+1)} \):
+
+$$ \frac{1}{\hat{\alpha}} = \frac{1}{k}\sum_{i=1}^{k}\ln\frac{X_{(i)}}{X_{(k+1)}} $$
+
+The choice of \( k \) is a bias-variance trade-off once more: too few points and it is noisy, too many and the body of the distribution, which is not a power law, contaminates it.
+
+:::exercise hill The Hill estimator
+Write `hill(losses, k)`: the Hill estimate of the tail index from the `k` largest values of the positive array `losses`. Sort in descending order with `np.sort(losses)[::-1]`.
+~~~starter
+import numpy as np
+
+def hill(losses, k):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def hill(losses, k):
+    x = np.sort(np.asarray(losses, dtype=float))[::-1]
+    return float(1 / np.mean(np.log(x[:k] / x[k])))
+~~~check
+import numpy as np
+rng = np.random.default_rng(71)
+pareto = rng.pareto(3.0, 50_000) + 1
+a = hill(pareto, 2000)
+assert abs(a - 3) < 0.25, f"Pareto losses with alpha = 3 should give about 3, got {a:.2f}"
+t3 = np.abs(rng.standard_t(3, 50_000))
+a3 = hill(t3, 1000)
+assert 2.3 < a3 < 3.8, f"Student t with 3 degrees of freedom has tail index 3, got {a3:.2f}"
+~~~
+:::
+
+# Quiz
+
+? What is the breakdown point of the median?
+- 0 %
+* 50 %
+- 100 %
+> Half the data must be corrupted before the median can go anywhere.
+
+? A return series has standard deviation 4 % and a robust sigma (1.48 × MAD) of 2 %. What does that suggest?
+* A few extreme returns carry much of the variance
+- The data are normal
+- The MAD is computed wrongly
+> For normal data the two agree.
+
+? A strategy is unprofitable once you winsorise the top 1 % of days. What should you do?
+- Report the winsorised result and move on
+* Understand that its profit depends on rare extreme days, and judge it with that in mind
+- Delete the extreme days as errors
+> Robust statistics reveal dependence on extremes; they do not make it go away.
+
+? A tail index of 2.5 means what for the fourth moment (kurtosis)?
+- It is 2.5
+* It does not exist (is infinite)
+- It equals the normal value
+> Moments of order α and above are infinite.
+
+? Why does the Hill estimate depend on the choice of k?
+* Few points make it noisy, many points let the non-power-law body bias it
+- k sets the sign of the result
+- It does not depend on k
+> Another bias-variance trade-off.

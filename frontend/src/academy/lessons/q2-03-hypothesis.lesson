@@ -1,0 +1,160 @@
+---
+id: q-hypothesis
+track: q2
+order: 3
+title: Hypothesis tests, p-values and power
+minutes: 22
+scope: general
+tools: backtest, research
+needs: q-estimators
+summary: Null and alternative hypotheses, test statistics and p-values, the two kinds of error, statistical power, and what a p-value does not tell you.
+---
+
+# The logic of a test
+
+A hypothesis test asks whether the data are surprising if nothing interesting is going on.
+
+- The **null hypothesis** \( H_0 \) is the boring explanation: "this strategy's true average trade is zero".
+- The **alternative** \( H_1 \) is what you hope for: "the true average is above zero".
+
+You compute a **test statistic** whose distribution you know if \( H_0 \) is true, then ask how extreme the observed value is. The test never proves the alternative. At best it shows that the null explains the data badly.
+
+# The t-test
+
+For an average of \( n \) independent returns with sample standard deviation \( s \), the statistic is
+
+$$ t = \frac{\bar{x} - \mu_0}{s/\sqrt{n}} $$
+
+Under \( H_0: \mu = \mu_0 \) it follows a Student t distribution with \( n - 1 \) degrees of freedom, which is very close to \( N(0, 1) \) once \( n \) is above about 30. So \( |t| > 1.96 \) happens by chance only 5 % of the time.
+
+# The p-value
+
+The **p-value** is the probability, assuming \( H_0 \) is true, of a statistic at least as extreme as the one observed. For a two-sided test with a normal statistic,
+
+$$ p = 2\big(1 - \Phi(|t|)\big) $$
+
+where \( \Phi \) is the standard normal distribution function (in Python: `statistics.NormalDist().cdf`). A one-sided test ("is the average above zero?") uses \( 1 - \Phi(t) \), half as large. Decide which one you use **before** looking at the data.
+
+:::drill p-value
+:::
+
+:::warn
+A p-value is **not** the probability that the null is true, and \( 1 - p \) is not the probability that your strategy works. That second probability depends on how many of the ideas you test are real (the prior), which is why most ideas that pass a 5 % test are still false (lesson [[q-probability]]).
+:::
+
+:::exercise p-value Computing p-values
+Write `t_stat(x)`: the t-statistic of the average of the numpy array `x` against zero, using `ddof=1`. Then write `p_two_sided(t)`: the two-sided p-value using the normal approximation. `statistics.NormalDist()` is already imported for you.
+~~~starter
+import numpy as np
+from statistics import NormalDist
+
+def t_stat(x):
+    raise NotImplementedError("Replace this line with your code")
+
+def p_two_sided(t):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+from statistics import NormalDist
+
+def t_stat(x):
+    x = np.asarray(x, dtype=float)
+    return float(x.mean() / (x.std(ddof=1) / np.sqrt(len(x))))
+
+def p_two_sided(t):
+    return 2 * (1 - NormalDist().cdf(abs(t)))
+~~~check
+import numpy as np
+assert abs(p_two_sided(1.96) - 0.05) < 0.0005, "t = 1.96 gives p = 0.05"
+assert abs(p_two_sided(-1.96) - 0.05) < 0.0005, "the sign does not matter in a two-sided test"
+assert abs(p_two_sided(0) - 1) < 1e-12, "t = 0 gives p = 1"
+assert abs(t_stat([1.0, 2.0, 3.0]) - 2 / (1 / np.sqrt(3))) < 1e-12, "mean 2, sd 1, n 3: t = 2 / (1 / sqrt 3)"
+rng = np.random.default_rng(8)
+ps = np.array([p_two_sided(t_stat(rng.normal(0, 1, 200))) for _ in range(2000)])
+assert abs((ps < 0.05).mean() - 0.05) < 0.015, "under the null, about 5 % of tests have p < 0.05"
+~~~
+:::
+
+# Two kinds of error
+
+| | \( H_0 \) true (no edge) | \( H_1 \) true (real edge) |
+|---|---|---|
+| Reject \( H_0 \) | **Type I error**, false positive, rate \( \alpha \) | Correct, rate = power |
+| Keep \( H_0 \) | Correct | **Type II error**, false negative, rate \( \beta \) |
+
+The **significance level** \( \alpha \) (usually 5 %) is the false-positive rate you accept. Lowering it makes false negatives more common. There is no free lunch: only more data reduces both.
+
+# Power
+
+**Power** \( 1 - \beta \) is the probability of detecting an edge that really exists. For a true mean \( \mu \), volatility \( \sigma \), \( n \) observations and a two-sided test at 5 %, approximately
+
+$$ \text{power} \approx 1 - \Phi\!\left(1.96 - \frac{\mu\sqrt{n}}{\sigma}\right) $$
+
+(ignoring the tiny chance of rejecting in the wrong direction). The term \( \mu\sqrt{n}/\sigma \) is the expected t-statistic. When it equals 1.96, power is only 50 %: a coin flip whether a real edge shows up.
+
+Low power is the hidden problem of most trading research. A strategy with a real but small edge tested on too little data will usually "fail", and the researcher moves on to the next idea, which is likely tested just as badly.
+
+:::exercise power Power of a test
+Write `power(mu, sigma, n)`: the approximate power of a two-sided 5 % test, using the formula above with 1.96. The check also simulates it.
+~~~starter
+import math
+from statistics import NormalDist
+
+def power(mu, sigma, n):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+from statistics import NormalDist
+
+def power(mu, sigma, n):
+    return 1 - NormalDist().cdf(1.96 - mu * math.sqrt(n) / sigma)
+~~~check
+import numpy as np
+assert abs(power(0.0, 1.0, 100) - 0.025) < 0.001, "with no edge, the one-sided formula gives alpha / 2"
+assert abs(power(0.196, 1.0, 100) - 0.5) < 1e-6, "an expected t of 1.96 gives 50 % power"
+assert power(0.1, 1.0, 400) > power(0.1, 1.0, 100), "more data means more power"
+rng = np.random.default_rng(4)
+x = rng.normal(0.1, 1.0, (4000, 400))
+t = x.mean(axis=1) / (x.std(axis=1, ddof=1) / 20)
+sim = (np.abs(t) > 1.96).mean()
+assert abs(sim - power(0.1, 1.0, 400)) < 0.03, f"the formula ({power(0.1, 1.0, 400):.3f}) should match the simulation ({sim:.3f})"
+~~~
+:::
+
+# Significant is not the same as important
+
+With enough data, a tiny effect becomes statistically significant: 0.01 % per trade over a million trades can give a large t-statistic, yet disappear completely after costs. With little data, a large effect can be insignificant.
+
+Always report the **size** of the effect with its confidence interval, not only the p-value. "The average trade is 0.15 % ± 0.12 %" says much more than "p = 0.02".
+
+# Quiz
+
+? A backtest gives p = 0.03. What does that mean?
+- There is a 97 % chance the strategy works
+* If the strategy had no edge, results this extreme would appear 3 % of the time
+- The strategy will lose 3 % of the time
+> The p-value is computed assuming the null is true.
+
+? You lower the significance level from 5 % to 1 % without changing the data. What happens?
+* Fewer false positives, more false negatives
+- Fewer errors of both kinds
+- More power
+> Only more data (or a bigger effect) reduces both errors.
+
+? A real edge has an expected t-statistic of 1.96. What is the power of a two-sided 5 % test?
+- 95 %
+* About 50 %
+- 5 %
+> Half the time noise pushes the observed t below the line.
+
+? What is a type II error?
+- Rejecting a true null
+* Failing to detect an edge that exists
+- Using the wrong test
+> Type I is the false positive; type II is the false negative.
+
+? An effect is highly significant with a million trades but tiny in size. What should you check first?
+- Nothing, significance proves it is useful
+* Whether it survives trading costs
+- Whether the p-value is one-sided
+> Statistical significance says nothing about economic size.

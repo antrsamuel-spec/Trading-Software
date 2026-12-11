@@ -1448,6 +1448,36 @@ try {
     check("Quant exercise: the lab starts again after a stopped run", again.ok, again.text.slice(0, 120));
     check("Quant exercise: the research engine was not affected", !/failed/i.test(await js(`document.getElementById("engine-status")?.dataset.state || ""`)));
   }
+  // ---- Quant 2: statistics and inference (D-111) --------------------------------------------
+  {
+    await js(`document.getElementById("ac-home")?.click()`);
+    await until(`!!document.getElementById("academy-home")`, 10000);
+    const q2Cards = await js(`document.querySelectorAll("#track-q2 .ac-card").length`);
+    const order = await js(`[...document.querySelectorAll("[id^=track-q]")].map((t) => t.id).join(",")`);
+    check("Quant 2: its own section after Quant 1, with ten lessons", q2Cards === 10 && order === "track-q1,track-q2", `${q2Cards} cards, order ${order}`);
+    await js(`window.__academy.open("q-multiple-testing")`);
+    await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("The best of many"))?.click()`);
+    const ready = await until(`!!document.querySelector("#ex-max-sharpe .ac-ex-run")`, 10000);
+    let ok = false, detail = "exercise not found";
+    if (ready) {
+      await js(`document.querySelector("#ex-max-sharpe .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!!document.querySelector("#ex-max-sharpe .ac-ex-result") && !document.querySelector("#ex-max-sharpe .ac-ex-run").disabled`, 120000);
+      await js(`document.querySelector("#ex-max-sharpe .ac-ex-solution").click()`);
+      const sol = await js(`document.querySelector("#ex-max-sharpe pre.solution")?.textContent || ""`);
+      await js(`(() => { const t = document.querySelector("#ex-max-sharpe textarea");
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(sol)});
+        t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      await js(`document.querySelector("#ex-max-sharpe .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-max-sharpe .ac-ex-run").disabled`, 120000);
+      const r = await js(`(() => { const r = document.querySelector("#ex-max-sharpe .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
+      ok = r.ok; detail = r.text.slice(0, 160);
+    }
+    check("Quant 2 exercise: the solution (statistics.NormalDist in the browser's Python) passes its checks", ok, detail);
+    await snap("52-quant2-exercise");
+  }
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");
   await until(`!!document.getElementById("legal-page")`, 10000);

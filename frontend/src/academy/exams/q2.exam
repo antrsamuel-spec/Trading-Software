@@ -1,0 +1,111 @@
+---
+track: q2
+drills: p-value, conf-int, bonferroni, beta, shrink, sample-size, std-error, t-stat
+---
+? Estimator A is unbiased with variance 9. Estimator B has bias 2 and variance 1. Which has the lower mean squared error?
+- A
+* B
+- They are equal
+> MSE(A) = 9; MSE(B) = 2² + 1 = 5.
+
+? Why is the Parkinson range estimator more efficient than close-to-close volatility?
+* It uses the high and low, which show how far the price travelled inside each bar
+- It assumes a lower volatility
+- It uses more years of data
+> More information per bar means less data for the same precision.
+
+? A Student t fit to daily returns gives ν = 3. What follows?
+- Returns are close to normal
+* Tails are very fat; the kurtosis does not even exist
+- The mean is 3 %
+> Kurtosis exists only for ν > 4.
+
+? What does p = 0.01 mean?
+- The strategy works with 99 % probability
+* Under the null of no edge, a result this extreme happens 1 % of the time
+- The strategy loses 1 % of the time
+> A p-value is computed assuming the null is true.
+
+? A real edge has an expected t-statistic of 1.96. What is the power of a two-sided 5 % test?
+- 95 %
+* About 50 %
+- 5 %
+> Noise pushes the observed t below the threshold half the time.
+
+? Why use a block bootstrap for the drawdowns of a trend strategy?
+- It is faster
+* Resampling single returns breaks up losing streaks and understates drawdowns
+- It removes outliers
+> Blocks keep the dependence between consecutive returns.
+
+? A strategy returned 30 % while the market returned 50 %, with beta 0.5. Roughly what is its alpha (ignoring the risk-free rate)?
+* +5 %
+- −20 %
+- +30 %
+> 30 % − 0.5 × 50 % = 5 %.
+
+? You regress overlapping 10-day returns, sampled daily, on a signal. What should you do with the standard errors?
+- Nothing, ordinary standard errors are fine
+* Use Newey–West with at least 9 lags, or non-overlapping data
+- Divide them by 10
+> Overlapping targets are strongly autocorrelated.
+
+? Two unrelated price series regressed in levels show t = 8. What is the most likely cause?
+- A strong economic link
+* A spurious regression between non-stationary series
+- Too few observations
+> Regress returns, or test for cointegration.
+
+? With 40 tests and a family-wise level of 5 %, what is the Bonferroni threshold per test?
+- 5 %
+* 0.125 %
+- 2 %
+> 5 % ÷ 40.
+
+? What does the Benjamini–Hochberg procedure control?
+- The chance of any false positive
+* The expected share of false positives among the accepted results
+- The power of each test
+> It controls the false discovery rate.
+
+? You try 1,000 useless strategy variants and keep the best. What will its backtest Sharpe ratio look like?
+- Close to zero
+* Clearly positive, often impressive, purely from selection
+- Negative
+> The expected maximum of many noisy estimates is well above zero.
+
+? Prior Beta(10, 10) for a win rate; you then see 15 wins and 5 losses. What is the posterior mean?
+- 75 %
+* 62.5 %
+- 50 %
+> (10 + 15) / (20 + 20) = 25 / 40.
+
+? A noisy estimate (standard error 1) is combined with a prior of spread 1 centred on 0. What weight goes to the estimate?
+- 100 %
+* 50 %
+- 0 %
+> w = τ² / (τ² + s²) = 1 / 2.
+
+? Five bad ticks enter a series of 5,000 returns. Which estimate of spread barely moves?
+- The standard deviation
+* 1.4826 × the median absolute deviation
+- The range
+> The median-based scale has a 50 % breakdown point.
+
+? A Hill estimate gives a tail index of 1.8. What does that imply?
+* The variance is infinite in theory: extremely fat tails
+- The returns are normal
+- The volatility is 1.8 %
+> Moments of order α and above do not exist.
+
+? An edge of 0.1 R with a spread of 1 R needs roughly how many trades for 80 % power at 5 %?
+- 80
+* About 780
+- About 7,800
+> 7.8 × (1 / 0.1)² ≈ 785.
+
+? You check a running test after every week and stop at the first p < 0.05. What happens to the false-positive rate?
+- It stays at 5 %
+* It rises well above 5 %
+- It falls below 5 %
+> Every look is another test.

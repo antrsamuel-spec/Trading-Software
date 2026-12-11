@@ -1,0 +1,163 @@
+---
+id: q-test-design
+track: q2
+order: 10
+title: Designing an honest test
+minutes: 22
+scope: general
+tools: backtest, robustness
+needs: q-hypothesis, q-multiple-testing
+summary: Planning a test before running it, how many trades you need to detect an edge, the minimum detectable effect, why peeking at results inflates false positives, and a protocol that keeps a research programme honest.
+---
+
+# Decide before you look
+
+Every lesson in this part points to the same conclusion: statistics can only protect you from fooling yourself if the decisions are made **before** the data are seen. A test designed after looking at the results is not a test.
+
+A test plan fixes, in writing:
+
+1. The hypothesis, including the direction (one-sided or two-sided).
+2. The statistic (average trade, Sharpe ratio, alpha) and how costs are handled.
+3. The sample: which market, which period, how many trades.
+4. The significance level and, if many ideas are tested, the correction (lesson [[q-multiple-testing]]).
+5. What you will do with each result.
+
+# How many trades do you need?
+
+From the power formula of lesson [[q-hypothesis]], the number of independent trades needed to detect a true average edge \( \mu \) with trade standard deviation \( \sigma \), at significance \( \alpha \) (two-sided) with power \( 1 - \beta \), is
+
+$$ n = \left(\frac{(z_{1-\alpha/2} + z_{1-\beta})\,\sigma}{\mu}\right)^2 $$
+
+For 5 % significance and 80 % power, \( z_{0.975} + z_{0.8} \approx 1.96 + 0.84 = 2.80 \), so \( n \approx 7.8\,(\sigma/\mu)^2 \).
+
+Example. An edge of 0.1 R per trade with a spread of 1.5 R needs about \( 7.8 \times 15^2 \approx 1{,}760 \) trades. A strategy that trades twice a week needs about 17 years. Know this **before** you start, so you do not abandon real but small edges on too little data, or trust a lucky 60 trades.
+
+:::drill sample-size
+:::
+
+# The minimum detectable effect
+
+Turn the formula around: with the data you have, what is the smallest edge you could reliably detect?
+
+$$ \mu_{\min} = \frac{(z_{1-\alpha/2} + z_{1-\beta})\,\sigma}{\sqrt{n}} $$
+
+If the minimum detectable effect is larger than any edge you could plausibly expect, the test is not worth running. "No significant result" then tells you nothing.
+
+:::exercise sample-size Planning the sample
+Write `trades_needed(mu, sigma, alpha=0.05, power=0.8)`: the formula for \( n \) above, rounded **up** to a whole number with `math.ceil`. Then write `min_effect(sigma, n, alpha=0.05, power=0.8)`. Use `NormalDist().inv_cdf` for the z-values.
+~~~starter
+import math
+from statistics import NormalDist
+
+def trades_needed(mu, sigma, alpha=0.05, power=0.8):
+    raise NotImplementedError("Replace this line with your code")
+
+def min_effect(sigma, n, alpha=0.05, power=0.8):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+from statistics import NormalDist
+
+def _z(alpha, power):
+    inv = NormalDist().inv_cdf
+    return inv(1 - alpha / 2) + inv(power)
+
+def trades_needed(mu, sigma, alpha=0.05, power=0.8):
+    return math.ceil((_z(alpha, power) * sigma / mu) ** 2)
+
+def min_effect(sigma, n, alpha=0.05, power=0.8):
+    return _z(alpha, power) * sigma / math.sqrt(n)
+~~~check
+n = trades_needed(0.1, 1.5)
+assert 1760 <= n <= 1770, f"an edge of 0.1 R with a spread of 1.5 R needs about 1,766 trades, got {n}"
+assert isinstance(n, int), "round up to a whole number of trades"
+assert trades_needed(0.2, 1.5) < n / 3.9, "doubling the edge cuts the trades needed by four"
+assert trades_needed(0.1, 1.5, power=0.9) > n, "more power needs more trades"
+m = min_effect(1.5, n)
+assert abs(m - 0.1) < 0.001, "with that many trades, the minimum detectable effect is the edge you planned for"
+~~~
+:::
+
+# Peeking
+
+Checking a running test every week and stopping as soon as \( |t| > 1.96 \) feels harmless. It is not. Every look is another chance for noise to cross the line, and the false-positive rate rises far above 5 %. With 10 looks it roughly quadruples to about 20 %.
+
+The same happens with a live strategy that you "evaluate" after every losing or winning streak, and with a backtest that you extend "a little more" until it looks good. Fixes:
+
+- Fix the sample size in advance and look once.
+- Or use a **sequential** design with stricter thresholds at each look (such as O'Brien–Fleming boundaries), planned beforehand.
+
+:::exercise peeking The cost of peeking
+Write `peeking_rate(rng, n, looks, trials)`: simulate `trials` tests of `n` observations each, all with **no** edge (standard normal). Look after every `n // looks` observations; a trial is a false positive if \( |t| > 1.96 \) at **any** look. Return the share of false positives. Generate all data at once with `rng.standard_normal((trials, n))` and use `np.cumsum` to get running sums.
+~~~starter
+import numpy as np
+
+def peeking_rate(rng, n, looks, trials):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def peeking_rate(rng, n, looks, trials):
+    x = rng.standard_normal((trials, n))
+    s = np.cumsum(x, axis=1)
+    s2 = np.cumsum(x * x, axis=1)
+    hit = np.zeros(trials, dtype=bool)
+    step = n // looks
+    for m in range(step, n + 1, step):
+        mean = s[:, m - 1] / m
+        var = (s2[:, m - 1] - m * mean ** 2) / (m - 1)
+        hit |= np.abs(mean / np.sqrt(var / m)) > 1.96
+    return float(hit.mean())
+~~~check
+import numpy as np
+one = peeking_rate(np.random.default_rng(81), 500, 1, 20_000)
+assert abs(one - 0.05) < 0.01, f"with a single look the false-positive rate is 5 %, got {one:.3f}"
+ten = peeking_rate(np.random.default_rng(81), 500, 10, 20_000)
+assert 0.15 < ten < 0.25, f"with 10 looks it is about 19 %, got {ten:.3f}"
+~~~
+:::
+
+# A protocol for honest research
+
+Putting Quant 2 together, a minimal research protocol:
+
+1. **Write down** the hypothesis, the statistic, the costs and the test plan before running anything.
+2. **Count** every variant you try. That count is \( N \) for the multiple-testing correction.
+3. **Split** the history: develop on the first part, keep a final holdout you test once.
+4. **Use honest errors**: robust or Newey–West standard errors, block bootstrap for drawdowns.
+5. **Shrink** the result towards a sceptical prior before sizing a position.
+6. **Check fragility**: remove the best trades, split by time and market, vary costs.
+
+None of these guarantees an edge. Together they make it much harder to believe in one that is not there.
+
+# Quiz
+
+? An edge of 0.05 R per trade with a spread of 1 R. About how many trades do you need for 80 % power at 5 %?
+- 300
+* About 3,100
+- 20
+> 7.8 × (1 / 0.05)² ≈ 3,140.
+
+? Doubling the edge you want to detect changes the required sample how?
+- It halves it
+* It cuts it to a quarter
+- No change
+> n grows with (σ/μ)².
+
+? You have 200 trades with a spread of 2 R. What is roughly the minimum detectable edge at 5 % and 80 % power?
+* About 0.4 R
+- About 0.04 R
+- About 2 R
+> 2.80 × 2 / √200 ≈ 0.40.
+
+? Why does checking a running test every week and stopping at the first significant result inflate false positives?
+- Because the data change
+* Because every look is another chance for noise to cross the threshold
+- Because weekly data are less accurate
+> Multiple looks are multiple tests.
+
+? What is the purpose of a final holdout period tested once?
+- To make the backtest longer
+* To get one test with no selection on it, so its result is not inflated by searching
+- To estimate costs
+> A single, untouched test has N = 1.

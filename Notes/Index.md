@@ -24,6 +24,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 22 - Pro Chart Tools]] | Built; awaiting review (branch `phase-22-pro-tools`, on top of Phase 21) |
 | [[Phase 23 - Live Footprint]] | Built; awaiting review (branch `phase-23-live-footprint`, on top of Phase 22) |
 | [[Phase 24 - Quant Foundations]] | Built; awaiting review (branch `phase-24-quant-foundations`, on top of Phase 23) |
+| [[Phase 25 - Quant Statistics]] | Built; awaiting review (branch `phase-25-quant-statistics`, on top of Phase 24) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -70,6 +71,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-08 S25 | [[2026-12-08 S25 Live footprint]] | [[PE-39 Live footprint]] |
 | 2026-12-09 S26 | [[2026-12-09 S26 Black screen fix]] | [[PE-40 No more black screen]] |
 | 2026-12-10 S27 | [[2026-12-10 S27 Quant foundations]] | [[PE-41 Quant maths foundations]] |
+| 2026-12-10 S28 | [[2026-12-10 S28 Quant statistics]] | [[PE-42 Telling skill from luck]] |
 
 ## The app runs in the browser
 
