@@ -113,4 +113,4 @@ Python environment, npm packages, built web interface, price cache and git datab
 
 ## GitHub
 
-Private repository: https://github.com/antrsamuel-spec/Trading-Software. Each phase arrives as a pull request for review.
+Public repository: https://github.com/antrsamuel-spec/Trading-Software. Each phase arrives as a pull request for review.
