@@ -104,9 +104,9 @@ export function HeatmapStatus({ mode, state, zone }: { mode: HeatmapMode; state:
   if (data?.source === "book") {
     const r = data.recorded;
     status = r.minutes
-      ? `Order book: ${r.minutes.toLocaleString("en-US")} minute(s) recorded in this window, from ${formatFull(r.first!, zone)} ` +
+      ? `Order-book history: ${r.minutes.toLocaleString("en-US")} minute(s) recorded in this window, from ${formatFull(r.first!, zone)} ` +
         `to ${formatFull(r.last!, zone)}. Recording continues every 10 s while this chart is open; kept ${r.retention_days} days.`
-      : "Order book: recording has just started. Nothing is recorded while no chart shows this heatmap.";
+      : "Order-book history: recording has just started. Nothing is recorded while no chart shows this heatmap.";
   } else if (data?.source === "bands") {
     status = `Depth bands: ${data.days_shown} day(s) of Binance's archive` + (data.pending_days ? `, ${data.pending_days} still loading.` : ".");
   } else if (state.loading) {

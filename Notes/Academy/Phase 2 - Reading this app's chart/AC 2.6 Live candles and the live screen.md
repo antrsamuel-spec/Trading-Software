@@ -46,12 +46,12 @@ If messages stop for more than 10 seconds, the badge turns red and says **NOT LI
 
 ## Step 2: The live screen
 
-Choose **Live screen (ladder + trades)** as the chart type.
+Choose **Live ladder + trades** as the chart type. This lesson calls it the live screen.
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
-> The live screen is in this list, next to candles, candles with the order book, footprint and the live heatmap.
+> The live screen is in this list, next to **Candles**, **Candles + order-book history**, **Footprint** and **Live order-book heatmap**.
 
 It has three parts:
 

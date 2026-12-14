@@ -29,8 +29,8 @@ import { SessionShade } from "../chart/sessionShade";
 import { continuing, type CandleFeed } from "../live/candleFeed";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
 import { usePid } from "../ids";
-import { addDrawing, DrawingLayer, drawingsFor, logicalToTime, newId, removeDrawing, subscribeDrawings, type Drawing, type Point,
-  type Tool } from "../chart/drawings";
+import { addDrawing, DrawingLayer, drawingsFor, logicalToTime, newId, ONE_CLICK, removeDrawing, subscribeDrawings, type Drawing,
+  type DrawKind, type Point, type Tool } from "../chart/drawings";
 import { addAlarm, removeAlarm, subscribeAlarms, waitingAlarms } from "../live/alarms";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
@@ -238,7 +238,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       }
       const p = pointAt(param.point.x, param.point.y);
       if (!p) return;
-      if (t === "hline") { addDrawing(sym, { id: newId(), kind: "hline", a: p }); doneRef.current?.(); return; }
+      if (ONE_CLICK.includes(t as DrawKind)) { addDrawing(sym, { id: newId(), kind: t as DrawKind, a: p }); doneRef.current?.(); return; }
       if (t === "alarm") {
         const times = timesRef.current;
         const last = barsByTime.current.get(times[times.length - 1] ?? -1);
@@ -268,7 +268,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     el.addEventListener("pointerup", onRelease);
     chart.subscribeCrosshairMove((param) => {
       const t = toolRef.current;
-      if (anchor.current && param.point && (t === "trend" || t === "box")) {
+      if (anchor.current && param.point && t !== "none" && t !== "alarm" && t !== "erase" && !ONE_CLICK.includes(t)) {
         const p = pointAt(param.point.x, param.point.y);
         if (p) draw.setPreview({ id: "preview", kind: t, a: anchor.current, b: p });
       }

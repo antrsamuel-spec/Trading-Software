@@ -75,8 +75,8 @@ You cannot win a speed race from a home computer. Data reaches you late, and you
 
 | Question | Tool | Lesson |
 |---|---|---|
-| Which orders are waiting right now? | Live screen (ladder) | [[AC 3.4 The order ladder (DOM) - every button and number\|The order ladder (DOM): every button and number]] |
-| How have waiting orders changed? | Live heatmap | [[AC 3.6 The heatmaps - every button and colour\|The heatmaps: every button and colour]] |
+| Which orders are waiting right now? | Live ladder + trades | [[AC 3.4 The order ladder (DOM) - every button and number\|The order ladder (DOM): every button and number]] |
+| How have waiting orders changed? | Live order-book heatmap | [[AC 3.6 The heatmaps - every button and colour\|The heatmaps: every button and colour]] |
 | Who was in a hurry inside this candle? | Footprint | [[AC 3.12 The footprint - every button and number\|The footprint: every button and number]] |
 | How fast and how big are the trades? | Trade list and small candles | [[AC 3.14 The trade list - speed, size and rhythm\|The trade list: speed, size and rhythm]] |
 | Who is crowded on one side? | Funding, open interest, gamma | [[AC 5.8 Positioning - funding, open interest, ratios and DVOL\|Positioning: funding, open interest, ratios and DVOL]] |

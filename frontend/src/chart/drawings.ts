@@ -1,5 +1,6 @@
 /**
- * Drawings on the candle chart (D-108): horizontal lines, trend lines, boxes and price alarms. They belong to a market,
+ * Drawings on the candle chart (D-108, D-121): lines, rays, trend lines, boxes, Fibonacci retracements, measurements
+ * and price alarms. They belong to a market,
  * not to one chart, so they show on every timeframe and in every chart of that market. Stored in this browser only.
  * Points are (time, price); time is placed between the loaded bars, so a line drawn on 5m sits at the same moment on 1h.
  */
@@ -14,10 +15,15 @@ import type {
   Time,
 } from "lightweight-charts";
 
-import { palette, rgba } from "../theme";
+import { fonts, palette, rgba } from "../theme";
 
-export type DrawKind = "hline" | "trend" | "box";
+export type DrawKind = "hline" | "ray" | "vline" | "trend" | "box" | "fib" | "measure";
 export type Tool = "none" | DrawKind | "alarm" | "erase";
+/** Drawings placed with one click; the others take two (start, then end). */
+export const ONE_CLICK: readonly DrawKind[] = ["hline", "ray", "vline"];
+const KINDS: readonly DrawKind[] = ["hline", "ray", "vline", "trend", "box", "fib", "measure"];
+/** Retracement levels of the Fibonacci tool: 0 at the end of the move, 1 at its start. */
+export const FIB_LEVELS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1] as const;
 
 export interface Point { time: number; price: number }
 export interface Drawing { id: string; kind: DrawKind; a: Point; b?: Point }
@@ -25,10 +31,14 @@ export interface Drawing { id: string; kind: DrawKind; a: Point; b?: Point }
 export const TOOLS: { id: Tool; label: string; key: string; title: string }[] = [
   { id: "none", label: "Cursor", key: "Esc", title: "Move the chart; no drawing" },
   { id: "hline", label: "Line", key: "H", title: "Horizontal line: one click at a price" },
+  { id: "ray", label: "Ray", key: "R", title: "Horizontal ray: one click; the line starts there and runs to the right" },
+  { id: "vline", label: "Vertical", key: "V", title: "Vertical line: one click at a moment" },
   { id: "trend", label: "Trend", key: "T", title: "Trend line: click the start, then the end" },
   { id: "box", label: "Box", key: "B", title: "Box (zone): click one corner, then the opposite one" },
+  { id: "fib", label: "Fib", key: "G", title: "Fibonacci retracement: click the start of a move, then its end" },
+  { id: "measure", label: "Measure", key: "M", title: "Measure: click two points to see the price change, percent and number of bars" },
   { id: "alarm", label: "Alarm", key: "A", title: "Price alarm: click a price; a sound plays when the live price reaches it" },
-  { id: "erase", label: "Erase", key: "E", title: "Click a drawing or an alarm to remove it" },
+  { id: "erase", label: "Erase", key: "E", title: "Eraser: click a drawing or an alarm to remove it" },
 ];
 
 export const DRAWINGS_KEY = "chart.drawings.v1";
@@ -53,9 +63,10 @@ export function cleanDrawings(raw: unknown): Store {
     const items: Drawing[] = [];
     for (const d of list as Partial<Drawing>[]) {
       const a = cleanPoint(d?.a), b = cleanPoint(d?.b);
-      if (!d || typeof d.id !== "string" || !a || !(d.kind === "hline" || d.kind === "trend" || d.kind === "box")) continue;
-      if (d.kind !== "hline" && !b) continue;
-      items.push(d.kind === "hline" ? { id: d.id, kind: d.kind, a } : { id: d.id, kind: d.kind, a, b: b! });
+      if (!d || typeof d.id !== "string" || !a || !KINDS.includes(d.kind as DrawKind)) continue;
+      const kind = d.kind as DrawKind;
+      if (!ONE_CLICK.includes(kind) && !b) continue;
+      items.push(ONE_CLICK.includes(kind) ? { id: d.id, kind, a } : { id: d.id, kind, a, b: b! });
     }
     if (items.length) out[symbol] = items.slice(-MAX_PER_MARKET);
   }
@@ -164,6 +175,11 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
   }
   setPreview(d: Drawing | null): void { this.preview = d; this.requestUpdate?.(); }
 
+  /** A price written like the price axis writes it. */
+  private price(v: number): string {
+    try { return this.series ? this.series.priceFormatter().format(v) : String(v); } catch { return v.toPrecision(6); }
+  }
+
   /** Pixel position of a point, or null while the chart is not ready. */
   xy(p: Point): Xy | null {
     if (!this.chart || !this.series) return null;
@@ -184,11 +200,18 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
       const d = this.items[i]!;
       const a = this.xy(d.a);
       if (!a) continue;
-      if (d.kind === "hline") { if (Math.abs(a[1] - y) <= HIT_PX) return { type: "drawing", id: d.id }; continue; }
+      const found = { type: "drawing" as const, id: d.id };
+      if (d.kind === "hline") { if (Math.abs(a[1] - y) <= HIT_PX) return found; continue; }
+      if (d.kind === "ray") { if (Math.abs(a[1] - y) <= HIT_PX && x >= a[0] - HIT_PX) return found; continue; }
+      if (d.kind === "vline") { if (Math.abs(a[0] - x) <= HIT_PX) return found; continue; }
       const b = this.xy(d.b!);
       if (!b) continue;
-      if (d.kind === "trend" && segmentDistance([x, y], a, b) <= HIT_PX) return { type: "drawing", id: d.id };
-      if (d.kind === "box") {
+      if (d.kind === "trend" && segmentDistance([x, y], a, b) <= HIT_PX) return found;
+      if (d.kind === "fib") {
+        const inX = x >= Math.min(a[0], b[0]) - HIT_PX && x <= Math.max(a[0], b[0]) + HIT_PX;
+        if (inX && FIB_LEVELS.some((r) => Math.abs(b[1] + (a[1] - b[1]) * r - y) <= HIT_PX)) return found;
+      }
+      if (d.kind === "box" || d.kind === "measure") {
         const [x0, x1] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])], [y0, y1] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])];
         if (x >= x0 - HIT_PX && x <= x1 + HIT_PX && y >= y0 - HIT_PX && y <= y1 + HIT_PX) return { type: "drawing", id: d.id };
       }
@@ -207,13 +230,51 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
         if (!a) continue;
         const colour = d === this.preview ? rgba(palette.accent, 0.7) : palette.accent;
         c.strokeStyle = colour; c.lineWidth = line; c.setLineDash([]);
-        if (d.kind === "hline") {
+        if (d.kind === "hline" || d.kind === "ray") {
           const y = Math.round(a[1] * vr) + 0.5;
-          c.beginPath(); c.moveTo(0, y); c.lineTo(bitmapSize.width, y); c.stroke();
+          c.beginPath(); c.moveTo(d.kind === "ray" ? a[0] * hr : 0, y); c.lineTo(bitmapSize.width, y); c.stroke();
+          if (d.kind === "ray") { c.fillStyle = colour; c.beginPath(); c.arc(a[0] * hr, y, 2.5 * hr, 0, Math.PI * 2); c.fill(); }
+          continue;
+        }
+        if (d.kind === "vline") {
+          const x = Math.round(a[0] * hr) + 0.5;
+          c.beginPath(); c.moveTo(x, 0); c.lineTo(x, bitmapSize.height); c.stroke();
           continue;
         }
         const b = d.b && this.xy(d.b);
         if (!b) continue;
+        c.font = `${Math.round(11 * vr)}px ${fonts.mono}`;
+        c.textBaseline = "bottom";
+        if (d.kind === "fib") {
+          const x0 = Math.min(a[0], b[0]) * hr, x1 = Math.max(a[0], b[0]) * hr;
+          for (const r of FIB_LEVELS) {
+            const price = d.b!.price + (d.a.price - d.b!.price) * r;
+            const y = Math.round((b[1] + (a[1] - b[1]) * r) * vr) + 0.5;
+            c.strokeStyle = r === 0 || r === 1 ? colour : rgba(palette.accent, 0.55);
+            c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke();
+            c.fillStyle = colour;
+            c.fillText(`${r} (${this.price(price)})`, x0 + 3 * hr, y - 2 * vr);
+          }
+          c.strokeStyle = rgba(palette.accent, 0.4); c.setLineDash([4 * hr, 4 * hr]);
+          c.beginPath(); c.moveTo(a[0] * hr, a[1] * vr); c.lineTo(b[0] * hr, b[1] * vr); c.stroke();
+          c.setLineDash([]);
+          continue;
+        }
+        if (d.kind === "measure") {
+          const rising = d.b!.price >= d.a.price;
+          const tone = rising ? palette.up : palette.down;
+          const x0 = Math.min(a[0], b[0]) * hr, y0 = Math.min(a[1], b[1]) * vr;
+          const w = Math.abs(b[0] - a[0]) * hr, h = Math.abs(b[1] - a[1]) * vr;
+          c.fillStyle = rgba(tone, 0.14); c.fillRect(x0, y0, w, h);
+          c.strokeStyle = tone; c.strokeRect(x0 + 0.5, y0 + 0.5, w, h);
+          const label = measureLabel(d.a, d.b!, this.times, (v) => this.price(v));
+          const tw = c.measureText(label).width + 8 * hr;
+          const lx = Math.min(Math.max(0, x0 + w / 2 - tw / 2), bitmapSize.width - tw);
+          const ly = rising ? Math.max(16 * vr, y0 - 4 * vr) : Math.min(bitmapSize.height - 2 * vr, y0 + h + 18 * vr);
+          c.fillStyle = rgba(palette.surface, 0.9); c.fillRect(lx, ly - 15 * vr, tw, 15 * vr);
+          c.fillStyle = tone; c.fillText(label, lx + 4 * hr, ly - 2 * vr);
+          continue;
+        }
         if (d.kind === "trend") {
           c.beginPath(); c.moveTo(a[0] * hr, a[1] * vr); c.lineTo(b[0] * hr, b[1] * vr); c.stroke();
           c.fillStyle = colour;
@@ -238,4 +299,14 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
       }
     });
   }
+}
+
+/** Label of a measurement: price change, percent change and the number of bars between the two points. */
+export function measureLabel(a: Point, b: Point, times: readonly number[], fmt: (v: number) => string = (v) => String(v)): string {
+  const change = b.price - a.price;
+  const pct = a.price !== 0 ? (change / a.price) * 100 : 0;
+  const la = timeToLogical(times, a.time), lb = timeToLogical(times, b.time);
+  const bars = la === null || lb === null ? null : Math.round(lb - la);
+  const sign = change >= 0 ? "+" : "−";
+  return `${sign}${fmt(Math.abs(change))} (${sign}${Math.abs(pct).toFixed(2)}%)` + (bars === null ? "" : ` · ${bars} bar${Math.abs(bars) === 1 ? "" : "s"}`);
 }

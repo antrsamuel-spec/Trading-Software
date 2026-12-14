@@ -46,17 +46,17 @@ Up: [[Academy Index]] · Previous: [[AC 3.3 Who is trading, and why they do it|W
 
 ## Step 1: What you are looking at
 
-**DOM** means depth of market. Here it is called the **ladder**. It is part of the **Live screen**, which has a chart, the ladder and a list of trades.
+**DOM** means depth of market. Here it is called the **ladder**. It is part of the **live screen** (**Live ladder + trades** in the Chart menu), which has a chart, the ladder and a list of trades.
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live screen (ladder + trades)) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
 >
 > The guide has switched the first chart to the live screen. You can always change it back in this menu.
 
 ## Step 2: The status line: look here first
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live screen (ladder + trades)) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
 >
 > If this is not "Live from Binance", do not trust anything else on the screen.
 
@@ -77,7 +77,7 @@ Next to it you see:
 ## Step 3: Button 1: Candles
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live screen (ladder + trades)) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
 >
 > Choose how long each small candle lasts, in seconds or in trades.
 
@@ -97,7 +97,7 @@ The bars below the candles are **delta**: bought minus sold in that candle.
 ## Step 4: Button 2: Ladder rows
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live screen (ladder + trades)) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
 >
 > Choose how many price steps one row of the ladder covers.
 
@@ -122,7 +122,7 @@ Bigger rows **add up** all orders inside them. A number like 80 may be one order
 ## Step 5: Button 3: Trades from
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live screen (ladder + trades)) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
 >
 > Hide small trades from the list. This changes only the list. Candles, ladder and totals still count everything.
 
@@ -135,7 +135,7 @@ A hidden small trade is not unimportant. A big trader can split one order into h
 ## Step 6: The five columns of the ladder
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live screen (ladder + trades)) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
 >
 > Read it from the middle: the price, waiting orders beside it, finished trades outside.
 

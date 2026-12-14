@@ -72,6 +72,7 @@ Read them in order the first time; each one is short.
 - [[PE-S35 Session 35 story]]: the derivatives lessons got deeper (10 Dec 2026)
 - [[PE-S36 Session 36 story]]: machine learning without fooling yourself (11 Dec 2026)
 - [[PE-S37 Session 37 story]]: the quant track is complete (11 Dec 2026)
+- [[PE-S38 Session 38 story]]: clear chart names and one drawing bar (14 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
@@ -97,6 +98,7 @@ Read them in order the first time; each one is short.
 - [[PE-49 The derivatives lessons got deeper]]
 - [[PE-50 Machine learning without fooling yourself]]
 - [[PE-51 Turning knowledge into a research practice]]
+- [[PE-52 Clear chart names and one drawing bar]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

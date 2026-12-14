@@ -17,7 +17,7 @@ The ladder shows waiting orders **now**. A heatmap keeps a picture of every mome
 
 # Two heatmaps, two jobs
 
-| | Live heatmap | Candles + order book |
+| | Live order-book heatmap | Candles + order-book history |
 |---|---|---|
 | Shows | The book, second by second | Candles with the book behind them |
 | A new picture every | Half a second | 10 seconds, averaged per minute |
@@ -121,8 +121,8 @@ The line below the chart says how many minutes were recorded.
 Only candles that were recorded have colour. An empty background means "not recorded". It does not mean "no orders".
 
 :::deeper Two different ways to colour
-- **Live heatmap**: dollars waiting, scaled so that the brightest 1 % of what is on screen gets full colour, changed by Contrast.
-- **Candles + order book**: dollars per unit of price, scaled so that the brightest 3 % of cells look equally bright. One huge order does not wash out the rest. The app asks for 1,000 prices a side every 10 seconds. In busy markets that covers only a few tenths of a percent around the price.
+- **Live order-book heatmap**: dollars waiting, scaled so that the brightest 1 % of what is on screen gets full colour, changed by Contrast.
+- **Candles + order-book history**: dollars per unit of price, scaled so that the brightest 3 % of cells look equally bright. One huge order does not wash out the rest. The app asks for 1,000 prices a side every 10 seconds. In busy markets that covers only a few tenths of a percent around the price.
 :::
 
 :::deeper What is averaged away

@@ -47,8 +47,8 @@ You cannot win a speed race from a home computer. Data reaches you late, and you
 
 | Question | Tool | Lesson |
 |---|---|---|
-| Which orders are waiting right now? | Live screen (ladder) | [[dom-buttons]] |
-| How have waiting orders changed? | Live heatmap | [[heatmap-buttons]] |
+| Which orders are waiting right now? | Live ladder + trades | [[dom-buttons]] |
+| How have waiting orders changed? | Live order-book heatmap | [[heatmap-buttons]] |
 | Who was in a hurry inside this candle? | Footprint | [[footprint-buttons]] |
 | How fast and how big are the trades? | Trade list and small candles | [[tape-mastery]] |
 | Who is crowded on one side? | Funding, open interest, gamma | [[positioning]] |

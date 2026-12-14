@@ -592,10 +592,35 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .alarm-toast { display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: var(--surface); border: 1px solid var(--orange);
   border-radius: var(--radius); font-size: 13px; }
 
-/* Drawing tools (D-108) */
-.draw-tools { display: inline-flex; gap: 2px; align-items: center; }
-.draw-tools button { padding: 2px 7px; font-size: 11.5px; }
-.draw-tools button.active { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+/* Floating drawing bar, one for every chart (D-108, D-121) */
+.draw-bar { position: fixed; z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: 0 8px 24px var(--shadow); }
+.draw-bar.horizontal { flex-direction: row; }
+.draw-grip { display: flex; align-items: center; justify-content: center; width: 30px; height: 16px; color: var(--faint); cursor: grab; touch-action: none; }
+.draw-bar.horizontal .draw-grip { width: 16px; height: 30px; transform: rotate(90deg); }
+.draw-grip:hover { color: var(--muted); }
+.draw-grip:active { cursor: grabbing; }
+.draw-btn { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; color: var(--muted);
+  background: transparent; border: 1px solid transparent; border-radius: var(--radius); cursor: pointer; }
+.draw-btn:hover:not(:disabled) { color: var(--text); background: var(--raised); }
+.draw-btn.active { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
+.draw-btn:disabled { opacity: 0.35; cursor: default; }
+.draw-sep { width: 22px; height: 1px; margin: 2px 0; background: var(--border-strong); }
+.draw-bar.horizontal .draw-sep { width: 1px; height: 22px; margin: 0 2px; }
+.draw-edit { position: absolute; left: calc(100% + 6px); top: 0; width: 290px; padding: 10px 12px; background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: 0 8px 24px var(--shadow); font-size: 12.5px; }
+.draw-bar.horizontal .draw-edit { left: 0; top: calc(100% + 6px); }
+.draw-edit-row { display: grid; grid-template-columns: 16px 22px 1fr auto; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
+.draw-edit-icon { display: flex; color: var(--muted); }
+.draw-edit-row kbd { font: 600 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(--border-strong); border-radius: 3px; }
+.draw-edit-actions { display: flex; gap: 6px; justify-content: flex-end; }
+/* Each chart of a layout says which it is and what it shows (D-121). */
+.cell-title { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 2px; font: 600 12px var(--font-ui);
+  color: var(--text); background: var(--raised); border: 1px solid var(--border-strong); border-radius: var(--radius); cursor: pointer; white-space: nowrap; }
+.cell-title b { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; font: 700 11px var(--font-mono);
+  color: var(--muted); background: var(--surface); border-radius: 3px; }
+.cell-title.active { border-color: var(--accent-line); }
+.cell-title.active b { color: var(--bg); background: var(--accent); }
 .chart.drawing { cursor: crosshair; }
 .chart.erasing { cursor: not-allowed; }
 .chart-cell { position: relative; }

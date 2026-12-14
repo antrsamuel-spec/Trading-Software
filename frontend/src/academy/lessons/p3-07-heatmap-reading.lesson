@@ -55,8 +55,8 @@ That does not say a push will come. It only says **if** one comes, the first par
 
 Use them together:
 
-1. On **Candles + order book**, find prices where large orders sat for a long time.
-2. Open the **live heatmap** when the price comes near.
+1. On **Candles + order-book history**, find prices where large orders sat for a long time.
+2. Open the **Live order-book heatmap** when the price comes near.
 3. Watch which of the four endings you get.
 
 A level with a long history that is also **held** is stronger evidence than one bright flash.
