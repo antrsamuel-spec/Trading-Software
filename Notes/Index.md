@@ -34,7 +34,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 32 - Quant 4 Deeper]] | Merged into main 2026-12-11 (branch `phase-32-quant4-deeper`) |
 | [[Phase 33 - Quant Machine Learning]] | Merged into main 2026-12-11 (branch `phase-33-quant-ml`) |
 | [[Phase 34 - Quant Research Craft]] | Merged into main 2026-12-11 (branch `phase-34-quant-research`); quant track complete |
-| [[Phase 35 - Chart Names and Drawing Bar]] | Built; awaiting review (branch `phase-35-chart-labels-toolbar`, on top of main) |
+| [[Phase 35 - Chart Names and Drawing Bar]] | Merged into main (pull request 44) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |

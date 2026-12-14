@@ -1855,9 +1855,9 @@
   "sha256": "b1a8fe521d7d8675fbe31d43204c9122841dc407d4b2398cfaeca5fa28a71dbe"
  },
  "Notes/Index.md": {
-  "bytes": 9457,
+  "bytes": 9412,
   "lines": 135,
-  "sha256": "c9c3ecda443307af7abc6023cebca41586bc81dade2ec1f9547d5844ca26bd68"
+  "sha256": "730b3dca51763e91780b16b3425648391f44f8d555aeace3aa3dd91f4a1ab5cb"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -2137,7 +2137,7 @@
  "Notes/Needs Owner.md": {
   "bytes": 8447,
   "lines": 97,
-  "sha256": "f3e1e846150b0a1d70d78b6c63dd6311152ab69fab0bf13f5de10161eac8c36d"
+  "sha256": "965b2c458c60a28644394a44289fbd07f85a9af5a112821e744eb170065950c1"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2714,

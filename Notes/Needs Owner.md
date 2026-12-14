@@ -29,7 +29,7 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [x] **Review and merge `phase-32-quant4-deeper`** after Phase 31 ([[Phase 32 - Quant 4 Deeper]]).
 - [x] **Review and merge `phase-33-quant-ml`** after Phase 32 ([[Phase 33 - Quant Machine Learning]]).
 - [x] **Review and merge `phase-34-quant-research`** after Phase 33 ([[Phase 34 - Quant Research Craft]]).
-- [ ] **Review and merge `phase-35-chart-labels-toolbar`** ([[Phase 35 - Chart Names and Drawing Bar]]). Try the drawing bar on a four-chart layout: drag it, edit its tools.
+- [x] **Review and merge `phase-35-chart-labels-toolbar`** ([[Phase 35 - Chart Names and Drawing Bar]]). Try the drawing bar on a four-chart layout: drag it, edit its tools.
 - [x] Decided: Quant 1-4 get the deeper format (D-115); all four done (D-115 to D-118).
 - [ ] **Have a qualified quant review the Quant track's maths** (D-110). Lessons in `Notes/Academy/Quant 1 - Mathematical foundations` `Quant 2 - Statistics and inference` (D-111) `Quant 3 - Time series` (D-112) `Quant 4 - Stochastic calculus and derivatives` (D-113) `Quant 5 - Portfolios and risk` (D-114) `Quant 6 - Machine learning` (D-119) and `Quant 7 - Research craft and microstructure` (D-120).
 - [x] **Merge `fix-black-screen`** first: it fixes the black screen on main. Merged into main on 2026-12-11 with Phases 22-34.
