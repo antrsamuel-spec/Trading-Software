@@ -65,7 +65,7 @@ export function AlarmCenter({ symbols, onPick }: { symbols: SymbolInfo[]; onPick
             <b>Price alarms</b>
             <label><input id="alarm-sound" type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} /> Sound</label>
           </div>
-          {alarms.length === 0 && <p className="muted small">No alarms. Pick "Alarm" in the chart's drawing tools and click a price.</p>}
+          {alarms.length === 0 && <p className="muted small">No alarms. Pick the bell on the drawing bar (or press A) and click a price.</p>}
           <ul>
             {alarms.map((a) => (
               <li key={a.id} data-alarm={a.id} className={a.fired ? "fired" : ""}>

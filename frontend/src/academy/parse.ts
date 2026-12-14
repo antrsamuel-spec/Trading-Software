@@ -71,8 +71,17 @@ export interface TourStop {
   text: string;
 }
 
-export const CHART_VIEWS = { candles: "Candles", "candles-book": "Candles + order book", footprint: "Footprint", livescreen: "Live screen (ladder + trades)",
-  liveheat: "Live heatmap (order book)" } as const;
+/** Names of the chart types, as the Chart menu, each chart's title and the lessons write them (D-121). One place for all. */
+export const CHART_VIEWS = { candles: "Candles", "candles-book": "Candles + order-book history", footprint: "Footprint",
+  livescreen: "Live ladder + trades", liveheat: "Live order-book heatmap" } as const;
+/** What each chart type shows, in a sentence (tooltip of the chart's title). */
+export const CHART_VIEW_HINTS: Record<keyof typeof CHART_VIEWS, string> = {
+  candles: "Candles from finished bars, with indicators and drawings",
+  "candles-book": "Candles with the order book behind them, recorded every 10 s while a chart shows it (history, kept 7 days)",
+  footprint: "Candles split into price rows of bought and sold volume",
+  livescreen: "The order ladder (DOM), second candles and the list of trades, live from Binance",
+  liveheat: "The order book as it changes, live from Binance, as a heatmap (kept only while open)",
+};
 export type ChartView = keyof typeof CHART_VIEWS;
 
 export type Stop = ChartStop | TourStop;

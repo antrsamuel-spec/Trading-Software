@@ -20,20 +20,21 @@ Start here. Every note is reachable from this page.
 | [[Phase 18 - Mastery Lessons]] | Merged into main (pull request 27) |
 | [[Phase 19 - Order Flow Course]] | Merged into main (pull request 28) |
 | [[Phase 20 - Trader Academy]] | Merged into main (pull request 29) |
-| [[Phase 21 - Chart Style and Live Prices]] | Built; awaiting review (branch `phase-21-chart-style`) |
-| [[Phase 22 - Pro Chart Tools]] | Built; awaiting review (branch `phase-22-pro-tools`, on top of Phase 21) |
-| [[Phase 23 - Live Footprint]] | Built; awaiting review (branch `phase-23-live-footprint`, on top of Phase 22) |
-| [[Phase 24 - Quant Foundations]] | Built; awaiting review (branch `phase-24-quant-foundations`, on top of Phase 23) |
-| [[Phase 25 - Quant Statistics]] | Built; awaiting review (branch `phase-25-quant-statistics`, on top of Phase 24) |
-| [[Phase 26 - Quant Time Series]] | Built; awaiting review (branch `phase-26-quant-time-series`, on top of Phase 25) |
-| [[Phase 27 - Quant Derivatives]] | Built; awaiting review (branch `phase-27-quant-derivatives`, on top of Phase 26) |
-| [[Phase 28 - Quant Portfolios]] | Built; awaiting review (branch `phase-28-quant-portfolios`, on top of Phase 27) |
-| [[Phase 29 - Quant 1 Deeper]] | Built; awaiting review (branch `phase-29-quant1-deeper`, on top of Phase 28) |
-| [[Phase 30 - Quant 2 Deeper]] | Built; awaiting review (branch `phase-30-quant2-deeper`, on top of Phase 29) |
-| [[Phase 31 - Quant 3 Deeper]] | Built; awaiting review (branch `phase-31-quant3-deeper`, on top of Phase 30) |
-| [[Phase 32 - Quant 4 Deeper]] | Built; awaiting review (branch `phase-32-quant4-deeper`, on top of Phase 31) |
-| [[Phase 33 - Quant Machine Learning]] | Built; awaiting review (branch `phase-33-quant-ml`, on top of Phase 32) |
-| [[Phase 34 - Quant Research Craft]] | Built; awaiting review (branch `phase-34-quant-research`, on top of Phase 33); quant track complete |
+| [[Phase 21 - Chart Style and Live Prices]] | Merged into main (pull request 30) |
+| [[Phase 22 - Pro Chart Tools]] | Merged into main 2026-12-11 (branch `phase-22-pro-tools`) |
+| [[Phase 23 - Live Footprint]] | Merged into main 2026-12-11 (branch `phase-23-live-footprint`) |
+| [[Phase 24 - Quant Foundations]] | Merged into main 2026-12-11 (branch `phase-24-quant-foundations`) |
+| [[Phase 25 - Quant Statistics]] | Merged into main 2026-12-11 (branch `phase-25-quant-statistics`) |
+| [[Phase 26 - Quant Time Series]] | Merged into main 2026-12-11 (branch `phase-26-quant-time-series`) |
+| [[Phase 27 - Quant Derivatives]] | Merged into main 2026-12-11 (branch `phase-27-quant-derivatives`) |
+| [[Phase 28 - Quant Portfolios]] | Merged into main 2026-12-11 (branch `phase-28-quant-portfolios`) |
+| [[Phase 29 - Quant 1 Deeper]] | Merged into main 2026-12-11 (branch `phase-29-quant1-deeper`) |
+| [[Phase 30 - Quant 2 Deeper]] | Merged into main 2026-12-11 (branch `phase-30-quant2-deeper`) |
+| [[Phase 31 - Quant 3 Deeper]] | Merged into main 2026-12-11 (branch `phase-31-quant3-deeper`) |
+| [[Phase 32 - Quant 4 Deeper]] | Merged into main 2026-12-11 (branch `phase-32-quant4-deeper`) |
+| [[Phase 33 - Quant Machine Learning]] | Merged into main 2026-12-11 (branch `phase-33-quant-ml`) |
+| [[Phase 34 - Quant Research Craft]] | Merged into main 2026-12-11 (branch `phase-34-quant-research`); quant track complete |
+| [[Phase 35 - Chart Names and Drawing Bar]] | Built; awaiting review (branch `phase-35-chart-labels-toolbar`, on top of main) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -90,6 +91,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-10 S35 | [[2026-12-10 S35 Quant 4 deeper]] | [[PE-49 The derivatives lessons got deeper]] |
 | 2026-12-11 S36 | [[2026-12-11 S36 Quant machine learning]] | [[PE-50 Machine learning without fooling yourself]] |
 | 2026-12-11 S37 | [[2026-12-11 S37 Quant research craft]] | [[PE-51 Turning knowledge into a research practice]] |
+| 2026-12-14 S38 | [[2026-12-14 S38 Chart names and drawing bar]] | [[PE-52 Clear chart names and one drawing bar]] |
 
 ## The app runs in the browser
 

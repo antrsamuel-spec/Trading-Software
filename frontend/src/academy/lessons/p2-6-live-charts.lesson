@@ -25,10 +25,10 @@ A live candle is unfinished. Its close, high, low and volume can still change, s
 
 # The live screen
 
-Choose **Live screen (ladder + trades)** as the chart type.
+Choose **Live ladder + trades** as the chart type. This lesson calls it the live screen.
 
 :::tour chart #chart-type
-The live screen is in this list, next to candles, candles with the order book, footprint and the live heatmap.
+The live screen is in this list, next to **Candles**, **Candles + order-book history**, **Footprint** and **Live order-book heatmap**.
 :::
 
 It has three parts:

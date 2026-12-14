@@ -49,7 +49,7 @@ The trade list is also called the **tape**. Do not try to read each line. Listen
 3. **Side**: more green or more red.
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live screen (ladder + trades)) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
 >
 > The last minute in one line: dollars bought, dollars sold, trades per second.
 
@@ -69,7 +69,7 @@ Speed changes with the hour. Compare 15:00 with 15:00, not with 04:00.
 ## Step 3: Size
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live screen (ladder + trades)) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
 >
 > Entries of $100,000 or more are highlighted.
 
@@ -99,7 +99,7 @@ These are hints. Different people can create the same picture by chance.
 If ten 200-trade candles go sideways within one minute, a lot of effort had no result. On the 5-second candles the same minute looks boring.
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live screen (ladder + trades)) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
 >
 > Switch between seconds and trades and compare the same few minutes.
 

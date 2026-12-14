@@ -12,7 +12,7 @@ summary: Each control of the live screen, what its choices change, and what ever
 
 # What you are looking at
 
-**DOM** means depth of market. Here it is called the **ladder**. It is part of the **Live screen**, which has a chart, the ladder and a list of trades.
+**DOM** means depth of market. Here it is called the **ladder**. It is part of the **live screen** (**Live ladder + trades** in the Chart menu), which has a chart, the ladder and a list of trades.
 
 :::tour chart #chart-type view=livescreen
 The guide has switched the first chart to the live screen. You can always change it back in this menu.

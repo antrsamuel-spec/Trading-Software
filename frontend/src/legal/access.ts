@@ -30,7 +30,7 @@ export async function loadLegalState(): Promise<{ access: AccessInfo | null; leg
 export const ACK_KEY = "legal.ack";
 
 /** Every key this site keeps in the browser (listed in Legal → Browser storage). */
-export const STORAGE_KEYS = ["appearance.v1", "chart.workspace.v1", "academy.v1", "academy.guideSide", "research.trials", "news.v1", "chart.drawings.v1", "chart.setups.v1", "alarms.v1", ACK_KEY];
+export const STORAGE_KEYS = ["appearance.v1", "chart.workspace.v1", "academy.v1", "academy.guideSide", "research.trials", "news.v1", "chart.drawings.v1", "chart.drawbar.v1", "chart.setups.v1", "alarms.v1", ACK_KEY];
 
 /** Settings, and the engine's database (prices, trades, saved strategies and portfolios, D-092). */
 /**

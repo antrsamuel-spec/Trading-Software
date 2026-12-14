@@ -2,13 +2,13 @@
 tags: [academy, lesson]
 lesson: chart-layouts
 path: required
-minutes: 5
+minutes: 7
 source: frontend/src/academy/lessons/p2-5-chart-layouts.lesson
 ---
 
 # 2.5 Several charts, indicators and resizing
 
-> **In plain words:** Show up to four charts at once, add indicators such as RSI or MACD, and resize charts and indicator panes by dragging.
+> **In plain words:** Show up to four charts at once, tell them apart, add indicators, resize by dragging, and draw on any chart from one floating bar.
 
 Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]] · Next: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]]
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 |---|---|
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
-| Time | about 5 minutes |
+| Time | about 7 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 2.5 · about the Chart tab |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
@@ -29,7 +29,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 3. Indicators
 4. Style and scale
 5. Drawings, alarms and setups
-6. Check yourself (3 questions)
+6. Check yourself (4 questions)
 
 ## Step 1: Why more than one chart
 
@@ -40,7 +40,19 @@ Traders often watch the same market on several timeframes at once: a 1-hour char
 >
 > Pick a layout here: one chart, two side by side, two stacked, one large with two small, three side by side, or two by two.
 
-Each chart has its own market, timeframe, chart type, gamma levels and indicators. Tick **Same market in all charts** to change the market everywhere at once while each chart keeps its timeframe. **Enlarge** shows one chart alone; **Back to layout** returns to the others.
+Each chart has its own market, timeframe, chart type, gamma levels and indicators. With more than one chart, each starts with a title: its number and its chart type, such as **2 Live order-book heatmap**. The number of the chart you clicked last is highlighted; keyboard shortcuts act on that chart. Click a title to open that chart's settings.
+
+The five chart types have distinct names, the same in the menu, in the titles and in these lessons:
+
+| Chart type | What it shows |
+|---|---|
+| **Candles** | Candles from finished bars, with indicators and drawings |
+| **Candles + order-book history** | Candles with the order book behind them, recorded every 10 seconds while a chart shows it and kept 7 days |
+| **Footprint** | Candles split into price rows of bought and sold volume |
+| **Live ladder + trades** | The order ladder, candles of a few seconds and the list of trades, live |
+| **Live order-book heatmap** | The order book as it changes, live, kept only while the chart is open |
+
+ Tick **Same market in all charts** to change the market everywhere at once while each chart keeps its timeframe. **Enlarge** shows one chart alone; **Back to layout** returns to the others.
 
 ## Step 2: Resizing
 
@@ -84,24 +96,37 @@ The live prices at the top come from Binance about once a second, with the chang
 
 ## Step 5: Drawings, alarms and setups
 
-| Tool | How |
-|---|---|
-| **Line** | One click at a price: a horizontal line, for example at an old high |
-| **Trend** | Click the start, then the end |
-| **Box** | Click one corner, then the opposite one: marks a zone |
-| **Alarm** | Click a price. When the live price reaches it, a sound plays and a notice appears. The bell at the top lists your alarms |
-| **Erase** | Click a drawing or an alarm to remove it |
+One floating **drawing bar** serves every chart on the screen. Pick a tool on it, then click in whichever candle chart you want to draw on. After one drawing the bar goes back to the cursor.
 
-Drawings belong to the market, not to one chart: a line drawn on 5m is at the same price and moment on 1h. Alarms work only while the page is open.
+- Drag the bar by its dotted handle to anywhere on the screen. Double-click the handle to fold it away or unfold it.
+- The pencil at the bottom chooses which tools the bar shows. Hide the ones you never use to keep it small; their keys still work. There you can also lay the bar flat or stand it upright, and **Reset** it.
+- The bin removes every drawing on the market of the chart you clicked last.
+- The app remembers where the bar is and which tools it shows, in this browser.
+
+| Tool | Key | How |
+|---|---|---|
+| **Horizontal line** | H | One click at a price, for example at an old high |
+| **Horizontal ray** | R | One click: the line starts there and runs to the right |
+| **Vertical line** | V | One click at a moment, for example a news release |
+| **Trend line** | T | Click the start, then the end |
+| **Box** | B | Click one corner, then the opposite one: marks a zone |
+| **Fibonacci retracement** | G | Click the start of a move, then its end: lines at 0, 23.6, 38.2, 50, 61.8, 78.6 and 100 % of the move, measured back from its end |
+| **Measure** | M | Click two points: the price change, the percent change and the number of bars between them |
+| **Alarm** | A | Click a price. When the live price reaches it, a sound plays and a notice appears. The bell at the top lists your alarms |
+| **Erase** | E | Click a drawing or an alarm to remove it |
+
+Fibonacci levels are a drawing habit many traders share, not a law of markets. Treat a level as a price to watch, and test any idea built on it before trusting it ([[AC 6.6 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
+
+Drawings belong to the market, not to one chart: a line drawn on 5m is at the same price and moment on 1h, and in every other chart of that market. Alarms work only while the page is open.
 
 **Setup** applies a saved timeframe, style and indicators in one click. "Clean", "Scalping" and "Swing" are starting points for looking at a chart, not advice. Save your own with "Save this chart as a setup".
 
-Press **?** for the keyboard shortcuts: 1 to 9 for the timeframe, / to search a market, H, T, B, A and E for the tools, F to fit.
+Press **?** for the keyboard shortcuts: 1 to 9 for the timeframe, / to search a market, the tool keys above, Esc to stop drawing, F to fit.
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab (Chart: Candles) and outlines the part described here.
 >
-> The drawing tools. Pick one, then click on the chart.
+> The drawing bar. Pick a tool, then click in any candle chart. Drag the dotted handle to move it; the pencil chooses its tools.
 
 ## Check yourself
 
@@ -131,6 +156,15 @@ Press **?** for the keyboard shortcuts: 1 to 9 for the timeframe, / to search a 
 
 > [!success]- Answer
 > **B. No, chart indicators are for reading only; strategies use the Builder's indicators** Backtests use the strategy's own indicators, calculated in the engine.
+
+**4. Four charts are open and you want a trend line on chart 3. What do you do?**
+
+- A. Open chart 3's own drawing tools
+- B. Pick the trend line on the floating drawing bar, then click twice in chart 3
+- C. Enlarge chart 3 first; drawing works only on one chart
+
+> [!success]- Answer
+> **B. Pick the trend line on the floating drawing bar, then click twice in chart 3** There is one drawing bar for every chart: the tool you pick works in whichever candle chart you click.
 
 ---
 

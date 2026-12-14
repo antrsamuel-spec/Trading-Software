@@ -85,3 +85,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-075 Chart library drops quick second clicks\|F-075]] | chart | Quick second clicks were lost when drawing; the app reads clicks itself (D-108) |
 | [[F-076 Black screen when adding indicators\|F-076]] | chart | Adding an indicator with live candles on blanked the page; guarded updates and error boundaries |
 | [[F-077 Quant lessons too thin for mastery\|F-077]] | academy | Quant lessons of about 22 minutes are summaries, not mastery; Quant 5 deeper, resolved: Quant 1-5 all in the deeper format (D-114 to D-118) |
+| [[F-078 Chart types hard to tell apart\|F-078]] | chart | Two chart types both said "order book" and layouts hid the type; resolved with distinct names, chart titles and one drawing bar (D-121) |
