@@ -1,13 +1,13 @@
 /**
- * Live prices for the top bar and the browser tab (D-107): Binance's mini-ticker, about one update per second per
- * market, last price and change over 24 hours. One connection for every market shown; it follows the list.
+ * Live prices for the top bar and the browser tab (D-107): every trade as it happens, and Binance's mini-ticker
+ * (every 2 to 3 seconds) for the change over 24 hours (D-123). One connection for every market shown; it follows the list.
  */
 import { STREAM_HOST, type FeedDeps } from "./feed";
 
 export interface Quote { price: number; open24h: number; time: number }
 
 export const PRICES_URL = (symbols: string[]) =>
-  `${STREAM_HOST}/market/stream?streams=${symbols.map((s) => `${s.toLowerCase()}@miniTicker`).join("/")}`;
+  `${STREAM_HOST}/market/stream?streams=${symbols.flatMap((s) => [`${s.toLowerCase()}@miniTicker`, `${s.toLowerCase()}@aggTrade`]).join("/")}`;
 const SILENT_MS = 15_000;
 
 export class PriceBoard {
@@ -72,11 +72,22 @@ export class PriceBoard {
   }
 
   onMessage(raw: string): void {
-    const m = (JSON.parse(raw) as { data?: { e?: string; s?: string; c?: string; o?: string; E?: number } }).data;
+    const m = (JSON.parse(raw) as { data?: { e?: string; s?: string; c?: string; o?: string; p?: string; E?: number; T?: number } }).data;
+    if (m?.e === "aggTrade") {
+      const q = this.quotes.get(m.s!), p = Number(m.p), t = m.T ?? 0;
+      this.lastMessage = this.d.now();
+      // The 24-hour change needs the mini-ticker first; a late trade never replaces a newer price.
+      if (!q || !(p > 0) || t < q.time) return;
+      this.quotes.set(m.s!, { ...q, price: p, time: t });
+      for (const fn of this.listeners) fn();
+      return;
+    }
     const price = Number(m?.c), open = Number(m?.o);
     if (m?.e !== "24hrMiniTicker" || !m.s || !(price > 0) || !(open > 0)) return;
     this.lastMessage = this.d.now();
-    this.quotes.set(m.s, { price, open24h: open, time: m.E ?? this.lastMessage });
+    // The summary is a little older than the newest trade: it must not move the price back.
+    const q = this.quotes.get(m.s), time = m.E ?? this.lastMessage;
+    this.quotes.set(m.s, q && q.time > time ? { ...q, open24h: open } : { price, open24h: open, time });
     for (const fn of this.listeners) fn();
   }
 }

@@ -34,6 +34,7 @@ import { addDrawing, DrawingLayer, drawingsFor, logicalToTime, timeToLogical, MA
   subscribeDrawings, type Drawing, type Point } from "../chart/drawings";
 import { pointsOf, tidyPosition, withPoints, type Xy } from "../chart/drawShapes";
 import { TOOL, type DrawKind, type Tool } from "../chart/drawTools";
+import { calm, CandleGlide, slideIn } from "../chart/glide";
 import { addAlarm, removeAlarm, subscribeAlarms, waitingAlarms } from "../live/alarms";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
@@ -560,7 +561,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   }, [outputs, payload, indicators, themeVersion, structure]);
 
   // The forming bar (D-099): only the newest points are updated, so panning and hovering are not disturbed.
-  // Candles at most 10 times a second; indicators, which need the whole history, once a second.
+  // The candle glides on every screen frame (D-123); the readout, with the exact values, follows ten times a
+  // second and indicators, which need the whole history, once a second.
   const [liveBar, setLiveBar] = useState<Bar | null>(null);
   /** The payload `liveBar` continues; a new selection must never show the previous market's live bar (F-018). */
   const livePayload = useRef<BarsResponse | null>(null);
@@ -572,10 +574,11 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const base = payload?.bars;
     if (!live || !payload || !base?.length) return;
     const last = base[base.length - 1]!;
-    let timer: number | null = null;
+    let frame: number | null = null, timer: number | null = null, dirty = true, drawnAt = 0, textAt = 0;
+    const glide = new CandleGlide();
+    let forming: Bar | null = null;
     let lastIndicators = 0, candlesTo = last.time, indicatorsTo = last.time;
     const run = () => {
-      timer = null;
       const h = handles.current;
       if (!h || !live.seeded) return;
       const bars: Bar[] = continuing(live.bars, last.time, live.step).map((b) => ({
@@ -588,11 +591,20 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         barsByTime.current.set(b.time, b);
         indexByTime.current.set(b.time, kept + i);
         // The bar that just finished is drawn once more with its final values.
-        if (b.time >= candlesTo) safeUpdate(h.candles, displayOne(b, live.step));
+        if (b.time >= candlesTo && b !== newest) safeUpdate(h.candles, displayOne(b, live.step));
       });
+      // Seen for the first time, or hidden: no gliding.
+      glide.to(newest, !forming || document.hidden || calm());
+      const added = forming !== null && newest.time > candlesTo;
+      forming = newest;
+      const first = { ...newest, ...glide.step(0)! };
+      if (added) slideIn(h.chart, () => safeUpdate(h.candles, displayOne(first, live.step)));
+      else safeUpdate(h.candles, displayOne(first, live.step));
       candlesTo = newest.time;
-      setLiveBar(newest);
       const now = Date.now();
+      if (now - textAt >= 100) { textAt = now; setLiveBar(newest); }
+      // The last value of a burst must reach the readout too.
+      else timer ??= window.setTimeout(() => { timer = null; textAt = Date.now(); setLiveBar(forming); }, 100);
       if (now - lastIndicators < 1000) return;
       lastIndicators = now;
       const all = [...base.slice(0, kept), ...bars];
@@ -613,10 +625,31 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       indicatorsTo = newest.time;
       setLiveOutputs(outs);
     };
-    const schedule = () => { if (timer === null) timer = window.setTimeout(run, 100); };
+    const draw = (now: number) => {
+      frame = null;
+      const dt = drawnAt ? Math.min(100, now - drawnAt) : 16;
+      drawnAt = now;
+      if (dirty) { dirty = false; run(); }
+      const h = handles.current, shown = forming && glide.step(dt);
+      if (h && shown) safeUpdate(h.candles, displayOne({ ...forming!, ...shown }, live.step));
+      if (dirty || !glide.settled()) frame = requestAnimationFrame(draw); else drawnAt = 0;
+    };
+    const schedule = () => {
+      dirty = true;
+      // Nothing is painted while the page is hidden; the values still have to be right when it comes back.
+      if (frame === null && !document.hidden) frame = requestAnimationFrame(draw);
+    };
+    const back = () => { if (!document.hidden) schedule(); };
+    dirty = false;
     run();
     const off = live.subscribe(schedule);
-    return () => { off(); if (timer !== null) window.clearTimeout(timer); };
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      off();
+      document.removeEventListener("visibilitychange", back);
+      if (frame !== null) cancelAnimationFrame(frame);
+      if (timer !== null) window.clearTimeout(timer);
+    };
   }, [live, payload, indicators, structure, themeVersion, symbol?.always_open, digits]);
 
   // Theme changed (D-087): re-apply colours without moving the view.

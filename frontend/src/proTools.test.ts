@@ -110,7 +110,7 @@ describe("one price connection for several users (D-108)", () => {
     const board = new PriceBoard({ WebSocket: FakeWs as unknown as typeof WebSocket, fetch: (() => {}) as unknown as typeof fetch, now: () => 0 });
     board.watch(["BTCUSDT"], "strip");
     board.watch(["SOLUSDT"], "alarms");
-    expect(urls.at(-1)).toContain("btcusdt@miniTicker/solusdt@miniTicker");
+    expect(urls.at(-1)).toContain("btcusdt@miniTicker/btcusdt@aggTrade/solusdt@miniTicker");
     board.stop("alarms");
     expect(urls.at(-1)).not.toContain("solusdt");
   });

@@ -48,6 +48,12 @@ describe("live prices (D-107)", () => {
     FakeSocket.made[0]!.onmessage!({ data: JSON.stringify({ data: { e: "24hrMiniTicker", s: "ETHUSDT", c: "0", o: "1" } }) });
     expect(calls).toBe(1);
     expect(board.quotes.get("BTCUSDT")).toEqual({ price: 60600, open24h: 60000, time: 5 });
+    const trade = (p: string, T: number) => FakeSocket.made[0]!.onmessage!({ data: JSON.stringify({ data: { e: "aggTrade", s: "BTCUSDT", p, T } }) });
+    trade("60610", 9);
+    trade("60500", 7);   // late: an older trade never replaces a newer price
+    expect(board.quotes.get("BTCUSDT")!.price).toBe(60610);
+    FakeSocket.made[0]!.onmessage!({ data: JSON.stringify({ data: { e: "24hrMiniTicker", s: "BTCUSDT", c: "60600", o: "60100", E: 8 } }) });
+    expect(board.quotes.get("BTCUSDT")).toEqual({ price: 60610, open24h: 60100, time: 9 });
     expect(board.silent()).toBe(false);
     now += 20_000;
     expect(board.silent()).toBe(true);

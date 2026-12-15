@@ -19,7 +19,7 @@ export function PriceStrip({ charted, symbols, onPick, title }: { charted: strin
     const off = board.subscribe(() => {
       if (pending) return;
       pending = true;
-      window.setTimeout(() => { pending = false; redraw((n) => n + 1); }, 250);
+      window.setTimeout(() => { pending = false; redraw((n) => n + 1); }, 100);
     });
     const tick = window.setInterval(() => redraw((n) => n + 1), 5000);   // shows "not live" when messages stop
     return () => { off(); window.clearInterval(tick); window.clearTimeout(wait); };

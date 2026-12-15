@@ -11,14 +11,14 @@ import { liveFeed, type LiveFeed } from "../live/feed";
 import { niceRow } from "../live/heatStore";
 import { BAR_MODES, barMode, flow, ladder, rowIndex, TapeBars, type TapeBar, type Trade } from "../live/tape";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion } from "../theme";
+import { calm, CandleGlide, slideIn } from "../chart/glide";
 import { safeUpdate } from "../chart/safeUpdate";
 
 const SILENT_MS = 10_000;
 const ROW_PX = 18;
 const HEAD_PX = 22;
-/** Chart, and ladder with trade list and figures. */
-const DRAW_MS = 100;
-const LISTS_MS = 200;
+/** Ladder, trade list and figures; the chart is drawn on every screen frame while something moves (D-123). */
+const LISTS_MS = 120;
 const TAPE_ROWS = 80;
 const BIG_USD = 100_000;
 
@@ -102,9 +102,13 @@ export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings }:
     h.delta.setData([]);
     if (!feed) return;
     let bars = new TapeBars(barMode(settings.bars));
-    let version = -1, count = 0, placed = false;
-    const run = () => {
+    let version = -1, count = 0, placed = false, frame = 0, at = 0, newest: TapeBar | null = null;
+    const glide = new CandleGlide(), quotes = { bid: null as number | null, ask: null as number | null };
+    const run = (now: number) => {
       if (chart.current !== h) return;
+      frame = requestAnimationFrame(run);
+      const dt = at ? Math.min(100, now - at) : 16;
+      at = now;
       if (feed.tradesVersion !== version) {
         version = feed.tradesVersion;
         bars = new TapeBars(barMode(settings.bars));
@@ -118,9 +122,23 @@ export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings }:
         bars.reload = false;
         h.candles.setData(bars.bars.map(point));
         h.delta.setData(bars.bars.map(deltaPoint));
-      } else {
-        for (const b of changed) { safeUpdate(h.candles, point(b)); safeUpdate(h.delta, deltaPoint(b)); }
+        newest = bars.bars[bars.bars.length - 1] ?? null;
+        glide.reset();
+        if (newest) glide.to(newest, true);
+      } else if (changed.length) {
+        const latest = bars.bars[bars.bars.length - 1]!, added = newest !== null && latest.time > newest.time;
+        // A finished candle gets its final values, also when it was still gliding.
+        if (added) safeUpdate(h.candles, point(newest!));
+        for (const b of changed) { if (b !== latest) safeUpdate(h.candles, point(b)); }
+        glide.to(latest, calm());
+        newest = latest;
+        const add = () => {
+          safeUpdate(h.candles, { ...point(latest), ...glide.step(0)!, time: latest.time as UTCTimestamp });
+          for (const b of changed) safeUpdate(h.delta, deltaPoint(b));
+        };
+        if (added) slideIn(h.chart, add); else add();
       }
+      if (newest && !glide.settled()) safeUpdate(h.candles, { ...point(newest), ...glide.step(dt)!, time: newest.time as UTCTimestamp });
       if (!placed && bars.bars.length > 1) {
         placed = true;
         h.chart.timeScale().setVisibleLogicalRange({ from: bars.bars.length - 120, to: bars.bars.length + 4 });
@@ -128,15 +146,16 @@ export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings }:
       const live = feed.book.synced;
       for (const [key, price, color] of [["bid", live ? feed.book.bestBid() : null, palette.up], ["ask", live ? feed.book.bestAsk() : null, palette.down]] as const) {
         const line = h[key];
+        if (line && price === quotes[key]) continue;
+        quotes[key] = price;
         if (price === null) { if (line) { h.candles.removePriceLine(line); h[key] = null; } }
         else if (line) line.applyOptions({ price, color });
         else h[key] = h.candles.createPriceLine({ price, color, lineWidth: 1, lineStyle: 1, axisLabelVisible: false, title: "" });
       }
     };
-    run();
-    const timer = window.setInterval(run, DRAW_MS);
+    run(performance.now());
     return () => {
-      window.clearInterval(timer);
+      cancelAnimationFrame(frame);
       if (chart.current !== h) return;
       for (const key of ["bid", "ask"] as const) { const line = h[key]; if (line) { h.candles.removePriceLine(line); h[key] = null; } }
     };
