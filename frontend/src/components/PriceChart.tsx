@@ -12,6 +12,7 @@ import {
   type ISeriesApi,
   type IPriceLine,
   type ISeriesMarkersPluginApi,
+  type Logical,
   type SeriesType,
   type Time,
   type UTCTimestamp,
@@ -29,8 +30,10 @@ import { SessionShade } from "../chart/sessionShade";
 import { continuing, type CandleFeed } from "../live/candleFeed";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
 import { usePid } from "../ids";
-import { addDrawing, DrawingLayer, drawingsFor, logicalToTime, newId, ONE_CLICK, removeDrawing, subscribeDrawings, type Drawing,
-  type DrawKind, type Point, type Tool } from "../chart/drawings";
+import { addDrawing, DrawingLayer, drawingsFor, logicalToTime, timeToLogical, MAX_STROKE, newId, removeDrawing, replaceDrawing, selectDrawing, selectedDrawing,
+  subscribeDrawings, type Drawing, type Point } from "../chart/drawings";
+import { pointsOf, tidyPosition, withPoints, type Xy } from "../chart/drawShapes";
+import { TOOL, type DrawKind, type Tool } from "../chart/drawTools";
 import { addAlarm, removeAlarm, subscribeAlarms, waitingAlarms } from "../live/alarms";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
@@ -129,8 +132,10 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   symbolRef.current = symbol?.symbol;
   const doneRef = useRef(onToolDone);
   doneRef.current = onToolDone;
-  /** First point of a trend line or box being placed. */
-  const anchor = useRef<Point | null>(null);
+  /** Points clicked so far of a drawing that takes two or three clicks. */
+  const anchors = useRef<Point[]>([]);
+  /** True while a drawing is dragged or a brush stroke is drawn. */
+  const busy = useRef(false);
   const timesRef = useRef<number[]>([]);
   const pid = usePid();
   const lines = useRef<IPriceLine[]>([]);
@@ -218,27 +223,59 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const markers = createSeriesMarkers(candles, []);
     const draw = new DrawingLayer();
     candles.attachPrimitive(draw);
-    /** The chart point under the mouse: time placed between bars, price from the price axis. */
-    const pointAt = (x: number, y: number): Point | null => {
-      const logical = chart.timeScale().coordinateToLogical(x);
+    /** The chart point under the mouse: on a bar, or exactly there (`free`, for brush strokes); price from the price axis. */
+    const pointAt = (x: number, y: number, free = false): Point | null => {
+      const ts = chart.timeScale();
+      let logical: number | null = ts.coordinateToLogical(x);
+      if (logical !== null && free) {
+        const here = ts.logicalToCoordinate(logical as Logical), next = ts.logicalToCoordinate((logical + 1) as Logical);
+        if (here !== null && next !== null && next !== here) logical += (x - here) / (next - here);
+      }
       const time = logical === null ? null : logicalToTime(timesRef.current, logical);
       const price = candles.coordinateToPrice(y);
       return time === null || price === null ? null : { time, price };
     };
+    /** Selects a drawing; its options open beside it, inside this chart. */
+    let clicked: { id: string; x: number; y: number } | null = null;   // the click, from the chart's corner
+    const select = (sym: string, d: Drawing, e: { clientX: number; clientY: number }) => {
+      const r = el.getBoundingClientRect();
+      clicked = { id: d.id, x: e.clientX - r.left, y: e.clientY - r.top };
+      const right = r.left + chart.timeScale().width(), floor = r.top + (chart.panes()[0]?.getHeight() ?? r.height);
+      const inX = (v: number) => Math.max(r.left, Math.min(v, right)), inY = (v: number) => Math.max(r.top, Math.min(v, floor));
+      const at = pointsOf(d).map((q) => draw.xy(q)).filter((q): q is Xy => q !== null);
+      // Endless lines have one point, maybe far from the click: the click counts too.
+      const xs = [e.clientX, ...at.map((q) => inX(r.left + q[0]))], ys = [e.clientY, ...at.map((q) => inY(r.top + q[1]))];
+      selectDrawing({ symbol: sym, id: d.id,
+        around: { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) },
+        area: { left: r.left + 8, right: right - 8, top: r.top + 8, bottom: r.bottom - 8 } });
+    };
+    const place = (sym: string, d: Drawing, e: { clientX: number; clientY: number }) => {
+      anchors.current = [];
+      draw.setPreview(null);
+      addDrawing(sym, d);
+      doneRef.current?.();
+      // Texts are typed, and positions adjusted, right after placing them.
+      if (TOOL[d.kind].text || d.kind === "long" || d.kind === "short") select(sym, d, e);
+    };
     // Clicks are read from the page, not from the chart library: it drops a second click that follows the
     // first within about half a second, which breaks two-click drawings (F-075). A drag (panning) is not a click.
-    const onChartClick = (param: { point?: { x: number; y: number }; paneIndex?: number }) => {
+    const onChartClick = (x: number, y: number, e: PointerEvent) => {
       const t = toolRef.current, sym = symbolRef.current;
-      if (t === "none" || !sym || !param.point || (param.paneIndex ?? 0) !== 0) return;
+      if (!sym) return;
+      if (t === "none") {
+        const hit = draw.hit(x, y, false);
+        const d = hit && drawingsFor(sym).find((q) => q.id === hit.id);
+        if (d) select(sym, d, e); else selectDrawing(null);
+        return;
+      }
       if (t === "erase") {
-        const hit = draw.hit(param.point.x, param.point.y);
-        if (hit?.type === "drawing") removeDrawing(sym, hit.id);
+        const hit = draw.hit(x, y);
+        if (hit?.type === "drawing" && !drawingsFor(sym).find((d) => d.id === hit.id)?.locked) removeDrawing(sym, hit.id);
         if (hit?.type === "alarm") removeAlarm(hit.id);
         return;
       }
-      const p = pointAt(param.point.x, param.point.y);
+      const p = pointAt(x, y);
       if (!p) return;
-      if (ONE_CLICK.includes(t as DrawKind)) { addDrawing(sym, { id: newId(), kind: t as DrawKind, a: p }); doneRef.current?.(); return; }
       if (t === "alarm") {
         const times = timesRef.current;
         const last = barsByTime.current.get(times[times.length - 1] ?? -1);
@@ -247,30 +284,123 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         if (last && price > 0) { addAlarm(sym, Number(price.toFixed(12)), last.close); doneRef.current?.(); }
         return;
       }
-      if (!anchor.current) { anchor.current = p; return; }
-      addDrawing(sym, { id: newId(), kind: t, a: anchor.current, b: p });
-      anchor.current = null;
-      draw.setPreview(null);
-      doneRef.current?.();
+      if (t === "long" || t === "short") {
+        // A first size that is easy to grab: the reward twice the risk. Both are then dragged or typed.
+        const up = t === "long" ? -1 : 1;
+        const target = pointAt(x + 150, y + up * 80), stop = pointAt(x + 150, y - up * 40);
+        if (!target || !stop) return;
+        const entry = p.price, risk = Math.abs(entry - stop.price);
+        place(sym, { id: newId(), kind: t, a: p, b: { time: target.time, price: entry - up * 2 * risk }, more: [{ time: target.time, price: stop.price }] }, e);
+        return;
+      }
+      const pts = [...anchors.current, p], needed = TOOL[t].clicks ?? 1;
+      if (needed === 0) return;
+      if (pts.length < needed) { anchors.current = pts; return; }
+      place(sym, withPoints({ id: newId(), kind: t, a: p }, pts), e);
     };
+
+    /** Mouse position inside the price pane, or null elsewhere (other panes, axes). */
+    const inPane = (e: PointerEvent): Xy | null => {
+      const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      return x > chart.timeScale().width() || y > (chart.panes()[0]?.getHeight() ?? 0) ? null : [x, y];
+    };
+    /** While a drawing is moved or a stroke drawn, the chart itself must stay still. */
+    const hold = (on: boolean) => { busy.current = on; chart.applyOptions({ handleScroll: !on, handleScale: !on }); };
+    let release: (() => void) | null = null;
+    /** Follows the mouse until the button is let go. `finish` gets false when the gesture was cancelled. */
+    const follow = (onMove: (x: number, y: number) => void, finish: (ok: boolean, e: PointerEvent | null) => void) => {
+      const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(); onMove(e.clientX - r.left, e.clientY - r.top); };
+      const end = (ok: boolean, e: PointerEvent | null) => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", stop);
+        release = null;
+        hold(false);
+        finish(ok, e);
+      };
+      const up = (e: PointerEvent) => end(true, e), stop = () => end(false, null);
+      release = stop;
+      hold(true);
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", stop);
+    };
+
+    const startStroke = (sym: string, kind: DrawKind, x0: number, y0: number) => {
+      const first = pointAt(x0, y0, true);
+      if (!first) return;
+      let pts = [first], lx = x0, ly = y0;
+      const id = newId();
+      follow((x, y) => {
+        const p = Math.hypot(x - lx, y - ly) >= 3 ? pointAt(x, y, true) : null;
+        if (!p) return;
+        lx = x; ly = y;
+        pts.push(p);
+        // A very long stroke keeps every second point: the shape stays, the storage stays small.
+        if (pts.length >= MAX_STROKE) pts = pts.filter((_, i) => i % 2 === 0 || i === pts.length - 1);
+        draw.setPreview(withPoints({ id, kind, a: first }, pts));
+      }, (ok) => {
+        draw.setPreview(null);
+        // The brush stays in the hand for the next stroke; Esc puts it away.
+        if (ok && pts.length > 1) addDrawing(sym, withPoints({ id, kind, a: first }, pts));
+      });
+    };
+
+    const startDrag = (sym: string, d: Drawing, grip: number, x0: number, y0: number) => {
+      const from = pointsOf(d), at = from.map((p) => draw.xy(p)), log0 = chart.timeScale().coordinateToLogical(x0);
+      if (at.some((p) => !p) || log0 === null) return;
+      let next: Drawing | null = null;
+      follow((x, y) => {
+        if (!next && Math.hypot(x - x0, y - y0) <= 4) return;   // still a click
+        let pts: (Point | null)[];
+        if (grip >= 0) {
+          pts = from.map((p, i) => (i === grip ? pointAt(x, y) : p));
+        } else {
+          // Every point moves by the same number of bars and the same distance on screen.
+          const bars = (chart.timeScale().coordinateToLogical(x) ?? log0) - log0;
+          pts = from.map((p, i) => {
+            const logical = timeToLogical(timesRef.current, p.time), price = candles.coordinateToPrice(at[i]![1] + y - y0);
+            const time = logical === null ? null : logicalToTime(timesRef.current, logical + bars);
+            return time === null || price === null ? null : { time, price };
+          });
+        }
+        if (pts.some((p) => !p)) return;
+        next = tidyPosition(withPoints(d, pts as Point[]), grip);
+        draw.setPreview(next);
+      }, (ok, e) => {
+        if (!ok || !next || !e) { draw.setPreview(null); return; }
+        replaceDrawing(sym, next);
+        select(sym, next, e);
+      });
+    };
+
     let press: { x: number; y: number } | null = null;
-    const onPress = (e: PointerEvent) => { press = e.button === 0 ? { x: e.clientX, y: e.clientY } : null; };
+    const onPress = (e: PointerEvent) => {
+      press = e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
+      const at = press && inPane(e), sym = symbolRef.current, t = toolRef.current;
+      if (!at || !sym || release) return;
+      if (t === "brush" || t === "highlighter") { startStroke(sym, t, at[0], at[1]); return; }
+      if (t !== "none") return;
+      const hit = draw.hit(at[0], at[1], false);
+      if (!hit || hit.type === "alarm") return;
+      const d = drawingsFor(sym).find((x) => x.id === hit.id);
+      // Inside the see-through fill of a drawing that is not selected, dragging still moves the chart.
+      if (!d || d.locked || (hit.type === "drawing" && hit.on === "area" && selectedDrawing()?.id !== d.id)) return;
+      startDrag(sym, d, hit.type === "grip" ? hit.index : -1, at[0], at[1]);
+    };
     const onRelease = (e: PointerEvent) => {
       if (!press || e.button !== 0 || Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4) return;
       press = null;
-      const r = el.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      // Only the price pane, left of the price axis.
-      if (x > chart.timeScale().width() || y > (chart.panes()[0]?.getHeight() ?? 0)) return;
-      onChartClick({ point: { x, y }, paneIndex: 0 });
+      const at = inPane(e);
+      if (at) onChartClick(at[0], at[1], e);
     };
     el.addEventListener("pointerdown", onPress);
     el.addEventListener("pointerup", onRelease);
     chart.subscribeCrosshairMove((param) => {
       const t = toolRef.current;
-      if (anchor.current && param.point && t !== "none" && t !== "alarm" && t !== "erase" && !ONE_CLICK.includes(t)) {
+      if (anchors.current.length && param.point && t !== "none" && t !== "alarm" && t !== "erase") {
         const p = pointAt(param.point.x, param.point.y);
-        if (p) draw.setPreview({ id: "preview", kind: t, a: anchor.current, b: p });
+        if (p) draw.setPreview(withPoints({ id: "preview", kind: t, a: p }, [...anchors.current, p]));
       }
       const bar = param.time !== undefined ? barsByTime.current.get(param.time as number) : undefined;
       setHovered(bar ?? null);
@@ -297,14 +427,23 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     }, 0);
     const onDown = () => window.addEventListener("pointerup", onUp, { once: true });
     el.addEventListener("pointerdown", onDown);
-    const resize = new ResizeObserver(() => window.setTimeout(measure, 0));
+    /** The chart moved or changed size (a header that grows, a dragged divider): the open options move with it. */
+    const follows = () => {
+      const now = selectedDrawing(), r = el.getBoundingClientRect();
+      if (handles.current && now && clicked?.id === now.id && now.symbol === symbolRef.current && r.width > 0)
+        select(now.symbol, now.drawing, { clientX: r.left + clicked.x, clientY: r.top + clicked.y });
+    };
+    let later = 0;
+    const resize = new ResizeObserver(() => { window.setTimeout(measure, 0); window.clearTimeout(later); later = window.setTimeout(follows, 60); });
     resize.observe(el);
     return () => {
+      release?.();
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointerdown", onPress);
       el.removeEventListener("pointerup", onRelease);
       window.removeEventListener("pointerup", onUp);
       resize.disconnect();
+      window.clearTimeout(later);
       handles.current = null;
       drawn.current = [];
       chart.remove();
@@ -533,10 +672,19 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     timesRef.current = times;
     const sym = symbol?.symbol;
     const items: Drawing[] = sym ? drawingsFor(sym) : [];
-    h.draw.set(times, items, sym ? waitingAlarms(sym).map((a) => ({ id: a.id, price: a.price })) : []);
+    const chosen = selectedDrawing();
+    h.draw.set(times, items, sym ? waitingAlarms(sym).map((a) => ({ id: a.id, price: a.price })) : [], chosen && chosen.symbol === sym ? chosen.id : null);
+    // The moved copy shown while dragging gives way to the saved drawing.
+    if (!busy.current && !anchors.current.length) h.draw.setPreview(null);
   }, [payload, symbol?.symbol, drawVersion, themeVersion]);
   // Changing the tool or the market drops a half-placed drawing.
-  useEffect(() => { anchor.current = null; handles.current?.draw.setPreview(null); }, [tool, symbol?.symbol]);
+  useEffect(() => {
+    anchors.current = [];
+    const layer = handles.current?.draw;
+    if (!layer) return;
+    layer.clickable = tool === "none";
+    layer.setPreview(null);
+  }, [tool, symbol?.symbol]);
 
   // Roll markers plus any Academy annotations; re-applied on new data and theme changes.
   useEffect(() => {

@@ -1208,7 +1208,7 @@ try {
     let redrawn = false;
     for (let i = 0; i < 10 && !redrawn; i++) { redrawn = (await hash()) !== p0; if (!redrawn) await sleep(200); }
     check("drawing: one click places a horizontal line, saved for the market, tool back to cursor",
-      (await drawings()) === n0 + 1 && redrawn && (await js(`document.getElementById("tool-none").getAttribute("aria-pressed") === "true"`)), `${n0} -> ${await drawings()}`);
+      (await drawings()) === n0 + 1 && redrawn && (await js(`document.getElementById("tool-none").getAttribute("aria-pressed") === "true"`)), `${n0} -> ${await drawings()}, repainted ${redrawn}`);
     await key("t"); await at(0.3, 0.6); await at(0.6, 0.4);
     await key("b"); await at(0.65, 0.5); await at(0.75, 0.65);
     check("drawing: trend line and box take two clicks each", (await drawings()) === n0 + 3, `${await drawings()}`);
@@ -1321,11 +1321,11 @@ try {
       Math.abs(after[0] - before[0] - 300) < 3 && Math.abs(after[1] - before[1] - 100) < 3 && Math.abs(stored.x - after[0]) < 2, `${before} -> ${after}`);
     // Edit which tools it shows: hidden tools leave the bar but keep their key.
     await click("draw-edit");
-    await js(`document.querySelector('#draw-edit-panel input[data-tool="fib"]').click()`);
+    await js(`document.querySelector('#draw-edit-panel button[data-tool="fib"]').click()`);
     await sleep(200);
-    check("drawing bar: the pencil hides a tool from the bar", await js(`!document.getElementById("tool-fib") && !!document.getElementById("tool-trend")`)
+    check("drawing bar: the customise list takes a tool off the bar", await js(`!document.getElementById("tool-fib") && !!document.getElementById("tool-trend")`)
       && JSON.parse(JSON.stringify(await js(`JSON.parse(localStorage.getItem("chart.drawbar.v1")).shown`))).indexOf("fib") < 0);
-    check("drawing bar: the cursor cannot be hidden", await js(`document.querySelector('#draw-edit-panel input[data-tool="none"]').disabled`));
+    check("drawing bar: the cursor cannot be hidden", await js(`document.querySelector('#draw-edit-panel button[data-tool="none"]').disabled`));
     await snap("60-drawing-bar-edit");
     await click("draw-orient");
     await sleep(200);
@@ -1337,15 +1337,127 @@ try {
     await js(`window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
     await sleep(200);
     check("drawing bar: Esc stops drawing", await js(`!document.getElementById("c4-draw-hint")`));
+    check("drawing bar: Esc closes the catalogue", await js(`!document.getElementById("draw-edit-panel")`));
+    await click("draw-edit");
+    await sleep(200);
     await click("draw-reset");
     await sleep(200);
-    check("drawing bar: Reset brings back every tool, upright", await js(`!!document.getElementById("tool-fib") && !document.getElementById("draw-tools").classList.contains("horizontal")`));
+    check("drawing bar: Reset brings back the usual tools, upright", await js(`!!document.getElementById("tool-fib") && !document.getElementById("draw-tools").classList.contains("horizontal")`));
     // A chart without candles takes no drawings: with only live views the bar goes away.
     await click("chart-layout-1");
     await setValue("chart-type", "livescreen");
     await sleep(500);
     check("drawing bar: hidden when no chart shows candles", await js(`!document.getElementById("draw-tools")`));
     await setValue("chart-type", "candles");
+    await js(`localStorage.removeItem("chart.drawbar.v1"); localStorage.removeItem("chart.drawings.v1"); localStorage.setItem("chart.workspace.v1", ${JSON.stringify(savedWs)})`);
+    await js(`location.reload()`);
+    await sleep(2000);
+    await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 180000);
+  }
+  // ---- Phase 36: catalogue of tools, clickable drawings, text, undo (D-122) ------------------
+  {
+    await click("tab-chart");
+    const savedWs = await js(`localStorage.getItem("chart.workspace.v1")`);
+    await click("chart-layout-1");
+    await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 60000);
+    await sleep(800);
+    const list = () => js(`JSON.parse(localStorage.getItem("chart.drawings.v1") || "{}").BTC || []`);
+    // Read again before every gesture: the header grows when prices arrive, which moves the chart.
+    let pane;
+    const locate = async () => { pane = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); const p = document.querySelector("#chart table tr").getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: p.height }; })()`); };
+    const X = (fx) => pane.x + pane.w * fx, Y = (fy) => pane.y + pane.h * fy;
+    const tap = async (fx, fy) => {
+      await locate();
+      await mouse("mouseMoved", X(fx), Y(fy)); await sleep(120);
+      await mouse("mousePressed", X(fx), Y(fy), { button: "left", clickCount: 1 }); await mouse("mouseReleased", X(fx), Y(fy), { button: "left", clickCount: 1 });
+      await sleep(300);
+    };
+    const drag = async (from, to) => {
+      await locate();
+      await mouse("mouseMoved", X(from[0]), Y(from[1])); await sleep(120);
+      await mouse("mousePressed", X(from[0]), Y(from[1]), { button: "left", clickCount: 1 });
+      for (let i = 1; i <= 6; i++) { await mouse("mouseMoved", X(from[0] + (to[0] - from[0]) * i / 6), Y(from[1] + (to[1] - from[1]) * i / 6), { button: "left", buttons: 1 }); await sleep(40); }
+      await mouse("mouseReleased", X(to[0]), Y(to[1]), { button: "left", clickCount: 1 });
+      await sleep(350);
+    };
+    const key = (k, extra = {}) => js(`window.dispatchEvent(new KeyboardEvent("keydown", { key: ${JSON.stringify(k)}, bubbles: true, ...${JSON.stringify(extra)} }))`);
+    const options = () => js(`document.getElementById("draw-options")?.dataset.kind || null`);
+    const axis = () => js(`(document.getElementById("readout")?.textContent || "")`);
+    await click("draw-edit");
+    await sleep(250);
+    const cat = await js(`(() => { const p = document.getElementById("draw-edit-panel"), r = p.getBoundingClientRect();
+      return { tools: p.querySelectorAll("[data-pick]").length, groups: [...p.querySelectorAll("h4")].map((x) => x.textContent).join("|"),
+        inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, last: document.querySelector("#draw-tools > button:last-of-type").id }; })()`);
+    check("customise: the last button of the bar opens a catalogue of 31 tools in six groups, inside the window",
+      cat.tools === 31 && cat.groups.split("|").length === 6 && cat.inside && cat.last === "draw-edit", JSON.stringify(cat));
+    check("drawing bar: every button, also customise, is inside the window", await js(`[...document.querySelectorAll("#draw-tools .draw-btn")].every((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })`));
+    await snap("61-drawing-catalogue");
+    await js(`document.querySelector('#draw-edit-panel [data-pick="ellipse"]').click()`);
+    await sleep(200);
+    check("customise: clicking a name uses that tool and closes the catalogue",
+      await js(`!document.getElementById("draw-edit-panel") && document.getElementById("tool-ellipse")?.getAttribute("aria-pressed") === "true"`));
+    await tap(0.75, 0.15); await tap(0.85, 0.35);
+    // A trend line: click selects it, the body moves it, a grip reshapes it. The chart itself must not move.
+    await key("t"); await tap(0.3, 0.4); await tap(0.5, 0.6);
+    const t0 = (await list()).find((d) => d.kind === "trend");
+    await tap(0.4, 0.5);
+    check("drawings: clicking one with the cursor opens its options", (await options()) === "trend", await options());
+    await snap("62-drawing-selected");
+    const spot = async () => { await locate(); await mouse("mouseMoved", X(0.6), Y(0.8)); await sleep(250); return (await axis()).slice(0, 40); };
+    const view0 = await spot();
+    await drag([0.4, 0.5], [0.45, 0.3]);
+    const t1 = (await list()).find((d) => d.kind === "trend");
+    check("drawings: dragging moves the whole drawing and keeps its length",
+      t1.a.time > t0.a.time && t1.a.price > t0.a.price && t1.b.time - t1.a.time === t0.b.time - t0.a.time, JSON.stringify([t0, t1]));
+    check("drawings: the chart stays still while a drawing is dragged", (await spot()) === view0, `${view0} | ${await spot()}`);
+    await drag([0.55, 0.4], [0.62, 0.2]);
+    const t2 = (await list()).find((d) => d.kind === "trend");
+    check("drawings: dragging a grip moves only that end", t2.a.time === t1.a.time && t2.a.price === t1.a.price && t2.b.price > t1.b.price, JSON.stringify([t1, t2]));
+    await js(`document.querySelector('#draw-options [data-color="#4f8cff"]').click()`);
+    await setValue("draw-width", "3"); await setValue("draw-dash", "dashed");
+    await sleep(200);
+    const t3 = (await list()).find((d) => d.kind === "trend");
+    check("drawings: colour, thickness and line style can be changed", t3.color === "#4f8cff" && t3.width === 3 && t3.dash === "dashed", JSON.stringify(t3));
+    await click("draw-lock");
+    await drag([0.485, 0.3], [0.485, 0.6]);
+    check("drawings: a locked drawing cannot be dragged", JSON.stringify((await list()).find((d) => d.kind === "trend").a) === JSON.stringify(t3.a));
+    await tap(0.9, 0.9);
+    check("drawings: clicking empty chart lets go of it", (await options()) === null);
+    // Text: place, type, change size.
+    await key("x"); await tap(0.2, 0.75);
+    check("text: after placing it the cursor is in the text field", await js(`document.activeElement?.id === "draw-text"`));
+    await js(`(() => { const el = document.getElementById("draw-text"); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(el, "Support\\nwatch this"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    await setValue("draw-size", "24");
+    await sleep(200);
+    const words = (await list()).find((d) => d.kind === "text");
+    check("text: typed words and size are saved with the drawing", words?.text === "Support\nwatch this" && words.size === 24, JSON.stringify(words));
+    await key("Escape");
+    // Brush: press and draw; the tool stays in the hand until Esc.
+    await key("p"); await drag([0.1, 0.2], [0.25, 0.3]);
+    const stroke = (await list()).find((d) => d.kind === "brush");
+    check("brush: pressing and drawing makes a stroke, the brush stays active",
+      !!stroke && 2 + (stroke.more || []).length >= 5 && await js(`document.getElementById("tool-brush").getAttribute("aria-pressed") === "true"`), JSON.stringify(stroke)?.slice(0, 120));
+    await key("Escape");
+    // Long position: risk to reward typed as 1 : 4.
+    await key("l"); await tap(0.6, 0.6);
+    await setValue("draw-ratio", "4");
+    await sleep(200);
+    const pos = (await list()).find((d) => d.kind === "long");
+    const rr = pos ? (pos.b.price - pos.a.price) / (pos.a.price - pos.more[0].price) : 0;
+    check("long position: a typed 1 : 4 moves the target to four times the risk", Math.abs(rr - 4) < 1e-6, String(rr));
+    await snap("63-drawings-text-position");
+    const n = (await list()).length;
+    await js(`document.activeElement?.blur()`);
+    await key("Delete");
+    check("drawings: Del removes the selected drawing", (await list()).length === n - 1 && !(await list()).some((d) => d.kind === "long") && (await options()) === null);
+    await key("z", { ctrlKey: true });
+    check("drawings: Ctrl+Z brings it back", (await list()).length === n);
+    await tap(0.8, 0.15);
+    const kind = await options();
+    await click("draw-copy"); await sleep(200);
+    const copies = (await list()).filter((d) => d.kind === "ellipse").length;
+    await click("draw-delete"); await sleep(200);
+    check("drawings: copy and delete work from the options", kind === "ellipse" && copies === 2 && (await list()).filter((d) => d.kind === "ellipse").length === 1, `${kind} ${copies}`);
     await js(`localStorage.removeItem("chart.drawbar.v1"); localStorage.removeItem("chart.drawings.v1"); localStorage.setItem("chart.workspace.v1", ${JSON.stringify(savedWs)})`);
     await js(`location.reload()`);
     await sleep(2000);

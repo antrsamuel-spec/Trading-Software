@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: chart-layouts
 path: required
-minutes: 7
+minutes: 9
 source: frontend/src/academy/lessons/p2-5-chart-layouts.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 |---|---|
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
-| Time | about 7 minutes |
+| Time | about 9 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 2.5 · about the Chart tab |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
@@ -29,7 +29,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 3. Indicators
 4. Style and scale
 5. Drawings, alarms and setups
-6. Check yourself (4 questions)
+6. Check yourself (5 questions)
 
 ## Step 1: Why more than one chart
 
@@ -99,9 +99,23 @@ The live prices at the top come from Binance about once a second, with the chang
 One floating **drawing bar** serves every chart on the screen. Pick a tool on it, then click in whichever candle chart you want to draw on. After one drawing the bar goes back to the cursor.
 
 - Drag the bar by its dotted handle to anywhere on the screen. Double-click the handle to fold it away or unfold it.
-- The pencil at the bottom chooses which tools the bar shows. Hide the ones you never use to keep it small; their keys still work. There you can also lay the bar flat or stand it upright, and **Reset** it.
-- The bin removes every drawing on the market of the chart you clicked last.
+- The last button, set apart from the others, opens **All drawing tools**: 31 tools in six groups. Click a name to use that tool now. Click its star to keep it on the bar or take it off. There you can also lay the bar flat or stand it upright, and **Reset** it.
+- The arrow undoes the last change (Ctrl+Z; Ctrl+Y repeats it). The bin removes every drawing on the market of the chart you clicked last.
 - The app remembers where the bar is and which tools it shows, in this browser.
+
+### Changing a drawing
+
+With the cursor, click a drawing. Round grips appear on it and a small box with its options opens:
+
+- **Move it:** drag the drawing. Drag a grip to move only that point.
+- **Change it:** colour, thickness, solid or dashed or dotted; for texts the words and the size. **A** in the colours is the theme's own colour.
+- **Copy**, **Lock** (it then cannot be moved or erased by accident) and **Delete** (also the Del key).
+
+Click an empty part of the chart, or press Esc, to let go of it.
+
+### The tools
+
+These are the ones used most. The rest are in the catalogue; hover a name to read how it works.
 
 | Tool | Key | How |
 |---|---|---|
@@ -109,11 +123,19 @@ One floating **drawing bar** serves every chart on the screen. Pick a tool on it
 | **Horizontal ray** | R | One click: the line starts there and runs to the right |
 | **Vertical line** | V | One click at a moment, for example a news release |
 | **Trend line** | T | Click the start, then the end |
+| **Arrow** | W | Click the start, then the tip |
+| **Parallel channel** | C | Click the start and end of one side, then the other side |
+| **Text** | X | Click a place, then type |
+| **Note with pointer** | N | Click what it points at, then where the text goes, then type |
+| **Brush** | P | Press and draw freely. It stays active until Esc |
 | **Box** | B | Click one corner, then the opposite one: marks a zone |
 | **Fibonacci retracement** | G | Click the start of a move, then its end: lines at 0, 23.6, 38.2, 50, 61.8, 78.6 and 100 % of the move, measured back from its end |
 | **Measure** | M | Click two points: the price change, the percent change and the number of bars between them |
+| **Long or short position** | L, S | Click the entry. Drag the target and the stop, or type the risk to reward, for example 1 : 4. It shows prices and percentages |
 | **Alarm** | A | Click a price. When the live price reaches it, a sound plays and a notice appears. The bell at the top lists your alarms |
 | **Erase** | E | Click a drawing or an alarm to remove it |
+
+A position drawing is a sketch on the chart. It places no order, ignores costs, and says nothing about how likely the target is.
 
 Fibonacci levels are a drawing habit many traders share, not a law of markets. Treat a level as a price to watch, and test any idea built on it before trusting it ([[AC 6.6 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
 
@@ -126,7 +148,7 @@ Press **?** for the keyboard shortcuts: 1 to 9 for the timeframe, / to search a 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab (Chart: Candles) and outlines the part described here.
 >
-> The drawing bar. Pick a tool, then click in any candle chart. Drag the dotted handle to move it; the pencil chooses its tools.
+> The drawing bar. Pick a tool, then click in any candle chart. Drag the dotted handle to move it; the last button shows every tool.
 
 ## Check yourself
 
@@ -165,6 +187,15 @@ Press **?** for the keyboard shortcuts: 1 to 9 for the timeframe, / to search a 
 
 > [!success]- Answer
 > **B. Pick the trend line on the floating drawing bar, then click twice in chart 3** There is one drawing bar for every chart: the tool you pick works in whichever candle chart you click.
+
+**5. A trend line is in the wrong place. How do you move it?**
+
+- A. Delete it and draw it again; drawings cannot be changed
+- B. Click it with the cursor and drag it, or drag one of its grips
+- C. Drag the chart until the line fits
+
+> [!success]- Answer
+> **B. Click it with the cursor and drag it, or drag one of its grips** With the cursor active, a clicked drawing can be moved, reshaped, recoloured, copied, locked or deleted.
 
 ---
 

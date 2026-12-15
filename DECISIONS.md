@@ -125,3 +125,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-119 Quant 6 machine learning\|D-119]] | Quant 6: machine learning, deeper format, discipline over model variety; app has no ML model | Owner request | Active |
 | [[D-120 Quant 7 research craft and microstructure\|D-120]] | Quant 7: research craft and microstructure; completes the quant track | Owner request | Active |
 | [[D-121 Chart names and one floating drawing bar\|D-121]] | Distinct chart-type names, a title on every chart, one floating editable drawing bar, four new tools | Owner request | Active |
+| [[D-122 Clickable drawings and a tool catalogue\|D-122]] | Catalogue of 31 tools behind a customise button; drawings can be clicked, moved, styled, copied, locked, deleted and undone | Owner request | Active |

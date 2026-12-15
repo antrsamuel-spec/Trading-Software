@@ -35,6 +35,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 33 - Quant Machine Learning]] | Merged into main 2026-12-11 (branch `phase-33-quant-ml`) |
 | [[Phase 34 - Quant Research Craft]] | Merged into main 2026-12-11 (branch `phase-34-quant-research`); quant track complete |
 | [[Phase 35 - Chart Names and Drawing Bar]] | Merged into main (pull request 44) |
+| [[Phase 36 - Clickable Drawings]] | Built; awaiting review (branch `phase-36-drawing-objects`, on top of main) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -92,6 +93,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-11 S36 | [[2026-12-11 S36 Quant machine learning]] | [[PE-50 Machine learning without fooling yourself]] |
 | 2026-12-11 S37 | [[2026-12-11 S37 Quant research craft]] | [[PE-51 Turning knowledge into a research practice]] |
 | 2026-12-14 S38 | [[2026-12-14 S38 Chart names and drawing bar]] | [[PE-52 Clear chart names and one drawing bar]] |
+| 2026-12-15 S39 | [[2026-12-15 S39 Clickable drawings]] | [[PE-53 Drawings you can click and change]] |
 
 ## The app runs in the browser
 

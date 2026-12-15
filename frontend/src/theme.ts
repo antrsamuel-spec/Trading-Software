@@ -71,6 +71,9 @@ const STORAGE_KEY = "appearance.v1";
 /** The colours currently in use (mutated by applyAppearance). */
 export const palette: Palette = { ...binance };
 
+/** Colours offered for drawings (D-122). Fixed, not theme colours: a drawing keeps the colour that was picked for it. */
+export const DRAW_COLORS = ["#f6465d", "#f7931a", "#f0b90b", "#0ecb81", "#22d3ee", "#4f8cff", "#9b7cf6", "#e879c6", "#8a8d94", "#ffffff", "#1d1c19"];
+
 export const fonts = {
   ui: '"Space Grotesk Variable", "Segoe UI", system-ui, sans-serif',
   mono: '"JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace',
