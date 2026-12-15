@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { addDrawing, cleanDrawings, clearDrawings, drawingsFor, logicalToTime, removeDrawing, resetDrawingStore, segmentDistance,
-  timeToLogical } from "./chart/drawings";
+import { addDrawing, cleanDrawings, clearDrawings, drawingsFor, logicalToTime, removeDrawing, resetDrawingStore, timeToLogical } from "./chart/drawings";
+import { segmentDistance } from "./chart/drawShapes";
 import { BUILT_IN_SETUPS, cleanSetups, loadSetups, saveSetups } from "./chart/setups";
 import { addAlarm, alarmState, checkAlarms, cleanAlarms, clearFired, removeAlarm, resetAlarmStore } from "./live/alarms";
 import { PriceBoard } from "./live/prices";

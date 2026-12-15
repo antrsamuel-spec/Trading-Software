@@ -24,7 +24,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `academy.guideSide` | Whether the lesson guide sits on the left or right | To keep your choice |
 | `research.trials` | How many signals you tested in the Research tab | Needed for the statistical correction the Research tab applies |
 | `news.v1` | Whether news and price alerts pop up | To keep your choice |
-| `chart.drawings.v1` | Lines, rays, trend lines, boxes, Fibonacci retracements and measurements you drew, per market | To show your drawings again on every timeframe |
+| `chart.drawings.v1` | Everything you drew on the charts, per market: its position, colour and style, and any text you typed into it | To show your drawings again on every timeframe |
 | `chart.drawbar.v1` | Where the drawing bar sits, whether it is folded or lies flat, and which tools it shows | To keep the bar as you arranged it |
 | `chart.setups.v1` | Chart setups you saved (timeframe, style, indicators) | To apply them in one click |
 | `alarms.v1` | Your price alarms and whether they play a sound | To check them against live prices while the page is open |

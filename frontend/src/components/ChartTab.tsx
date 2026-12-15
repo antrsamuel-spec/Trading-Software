@@ -5,7 +5,8 @@ import type { DemoRequest } from "../academy/guide";
 import { LearnLink } from "../academy/LearnLink";
 import { CHART_VIEW_HINTS, CHART_VIEWS, type ChartView } from "../academy/parse";
 import { DataCredit } from "../legal/Notices";
-import { clearDrawings, drawingsFor, subscribeDrawings, TOOLS, type Tool } from "../chart/drawings";
+import { clearDrawings, drawingsFor, redoDrawing, removeDrawing, selectDrawing, selectedDrawing, subscribeDrawings, undoDrawing } from "../chart/drawings";
+import { TOOL, TOOLS, toolTitle, type Tool } from "../chart/drawTools";
 import { allSetups, saveSetups, loadSetups, type Setup } from "../chart/setups";
 import { CANDLE_STYLES, SCALES, type CandleStyle, type ChartStyle, type PriceScaleKind } from "../chart/style";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
@@ -28,6 +29,7 @@ import { useThemeVersion } from "../theme";
 import { PriceChart } from "./PriceChart";
 import { Guard } from "./Guard";
 import { DrawingBar } from "./DrawingBar";
+import { DrawingOptions } from "./DrawingOptions";
 
 const FRESHNESS_POLL_MS = 30_000;
 const BARS_POLL_MS = 60_000;
@@ -78,14 +80,29 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
   /** One drawing tool for every chart (D-121): picked on the floating bar, used in whichever candle chart is clicked. */
   const [tool, setTool] = useState<Tool>("none");
   const shownCells = ws.maximized !== null && ws.maximized < preset.cells ? [ws.maximized] : Array.from({ length: preset.cells }, (_, i) => i);
-  const anyCandles = shownCells.some((i) => ws.cells[i]!.chartType === "candles");
+  const candleMarkets = shownCells.map((i) => ws.cells[i]!).filter((c) => c.chartType === "candles").map((c) => c.selection.symbol);
+  const anyCandles = candleMarkets.length > 0;
   const anyCandlesRef = useRef(anyCandles);
   anyCandlesRef.current = anyCandles;
   useEffect(() => {
     if (!visible) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "?" && !typing(e)) { e.preventDefault(); setHelp((h) => !h); return; }
-      if (e.key === "Escape") { setHelp(false); setTool("none"); return; }
+      if (e.key === "Escape") { setHelp(false); setTool("none"); selectDrawing(null); return; }
+      if (!typing(e) && anyCandlesRef.current) {
+        const k = e.key.toLowerCase(), chosen = selectedDrawing();
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === "z" || k === "y")) {
+          e.preventDefault();
+          if (k === "y" || e.shiftKey) redoDrawing(); else undoDrawing();
+          return;
+        }
+        if ((e.key === "Delete" || e.key === "Backspace") && chosen && !chosen.drawing.locked) {
+          e.preventDefault();
+          removeDrawing(chosen.symbol, chosen.id);
+          selectDrawing(null);
+          return;
+        }
+      }
       if (typing(e) || e.ctrlKey || e.metaKey || e.altKey || !anyCandlesRef.current) return;
       // Tool keys work for every tool, also those hidden from the bar.
       const t = TOOLS.find((x) => x.key.toLowerCase() === e.key.toLowerCase() && x.id !== "none");
@@ -97,6 +114,8 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
     return () => window.removeEventListener("keydown", onKey);
   }, [visible]);
   useEffect(() => { if (!anyCandles) setTool("none"); }, [anyCandles]);
+  // Picking up a tool, or leaving the tab, lets go of the selected drawing.
+  useEffect(() => { if (tool !== "none" || !visible) selectDrawing(null); }, [tool, visible]);
 
   // "Remove drawings" on the bar acts on the market of the chart clicked last, if it shows candles.
   const activeSettings = ws.cells[activeCell]!;
@@ -210,6 +229,7 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
         <DrawingBar tool={tool} onTool={setTool} market={drawMarket} drawCount={drawCount} home={barHome}
           onClear={() => { if (drawMarket) clearDrawings(drawMarket); }} />
       )}
+      {visible && anyCandles && <DrawingOptions markets={candleMarkets} />}
       <div className="chart-grid" id="chart-grid" data-layout={ws.layout}>
         {ws.maximized !== null && ws.maximized < preset.cells
           ? renderCell(ws.maximized)
@@ -562,7 +582,7 @@ function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = n
       />
       </Guard>
       {chartType === "candles" && tool !== "none" && (
-        <div className="draw-hint muted" id={pid("draw-hint")}>{TOOLS.find((t) => t.id === tool)?.title}. Click in any candle chart. Esc to stop.</div>
+        <div className="draw-hint muted" id={pid("draw-hint")}>{toolTitle(TOOL[tool])}. Works in any candle chart. Esc to stop.</div>
       )}
       <HeatmapStatus mode={heatMode} state={heat} zone={zone} />
       {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
@@ -603,7 +623,9 @@ function ShortcutHelp({ intervals, onClose }: { intervals: string[]; onClose: ()
   const rows: [string, string][] = [
     [`1 – ${Math.min(9, intervals.length)}`, `Timeframe (${intervals.slice(0, 9).join(", ")})`],
     ["/", "Search a market"],
-    ...TOOLS.map((t): [string, string] => [t.key, t.id === "none" ? "Stop drawing" : t.title]),
+    ...TOOLS.filter((t) => t.key).map((t): [string, string] => [t.key, t.id === "none" ? "Stop drawing; let go of the selected drawing" : t.name]),
+    ["Del", "Delete the selected drawing"],
+    ["Ctrl+Z / Ctrl+Y", "Undo or redo a change to the drawings"],
     ["F", "Fit: show every loaded candle"],
     ["?", "Show or hide this list"],
   ];
