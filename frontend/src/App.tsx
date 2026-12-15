@@ -31,11 +31,16 @@ import { BrandMark, ICONS } from "./components/Icons";
 import { RobustnessTab } from "./components/RobustnessTab";
 import { ZONES, type Zone } from "./format";
 import type { RobustnessSeed, Setup } from "./setup";
+import { CommandLine } from "./terminal/CommandLine";
+import { parseCommand } from "./terminal/command";
+import { pickMenu, remember, runIn, terminal } from "./terminal/store";
+import { TerminalTab } from "./terminal/TerminalTab";
 import { applyAppearance, loadAppearance, ThemeVersionContext, themeVersion, type Appearance } from "./theme";
 
-type Tab = "chart" | "news" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "legal" | "academy" | "appearance";
+type Tab = "terminal" | "chart" | "news" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "legal" | "academy" | "appearance";
 
 const TABS: { id: Tab; label: string; hint: string }[] = [
+  { id: "terminal", label: "Terminal", hint: "Type a market and a function" },
   { id: "chart", label: "Chart", hint: "Candles, footprints and gamma levels" },
   { id: "news", label: "News", hint: "Latest headlines and the event calendar" },
   { id: "research", label: "Research", hint: "Does a signal predict anything?" },
@@ -139,6 +144,31 @@ export function App() {
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : String(e)));
   }, [consented]);
 
+  // The command line (D-123). Some functions open a tab; the others run in the terminal's active panel.
+  const symbols = meta?.symbols;
+  const runCommand = useCallback((text: string): string | null => {
+    if (!symbols) return "The list of markets is still loading.";
+    const p = parseCommand(text, symbols), { active } = terminal();
+    if (!p.ok) return p.message;
+    if ("pick" in p) return pickMenu(active, p.pick) ? null : `The active panel has no line ${p.pick}.`;
+    const { symbol, fn } = p.command;
+    remember(text);
+    setGuide(null);
+    // On the Chart tab a market alone changes the chart in front of you.
+    if (fn?.tab || (!fn && tab === "chart")) {
+      if (symbol) setPick((was) => ({ symbol, key: (was?.key ?? 0) + 1 }));
+      setTab((fn?.tab ?? "chart") as Tab);
+    } else {
+      runIn(active, p.command);
+      setTab("terminal");
+    }
+    return null;
+  }, [symbols, tab]);
+  const runHere = useCallback((text: string) => { runCommand(text); }, [runCommand]);
+  // The terminal starts when it is first opened; its panels then stay as they are.
+  const [terminalUsed, setTerminalUsed] = useState(false);
+  useEffect(() => { if (tab === "terminal") setTerminalUsed(true); }, [tab]);
+
   const current = TABS.find((x) => x.id === tab)!;
   const nav = (
     <nav className="tabs" role="tablist" aria-orientation={appearance.layout === "tabs" ? "horizontal" : "vertical"}>
@@ -198,6 +228,8 @@ export function App() {
         </label>
       </header>
 
+      {consented && meta && <CommandLine symbols={meta.symbols} inTerminal={tab === "terminal"} onRun={runCommand} />}
+
       <EngineBanner status={engine} waitingForConsent={engine.state === "ready" && !consented} />
       {error && (
         <div id="banner" className="banner" role="alert">
@@ -207,6 +239,10 @@ export function App() {
 
       {meta && strategies && (
         <>
+          <section className="tab-panel" hidden={tab !== "terminal"}>
+        <Guard label="The Terminal tab">
+            {terminalUsed && <TerminalTab meta={meta} zone={zone} visible={tab === "terminal"} onRun={runHere} />}</Guard>
+      </section>
           <section className="tab-panel" hidden={tab !== "chart"}>
         <Guard label="The Chart tab">
             <ChartTab meta={meta} zone={zone} visible={tab === "chart"} demo={demo} tourView={tourView}

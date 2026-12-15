@@ -1463,6 +1463,121 @@ try {
     await sleep(2000);
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 180000);
   }
+  // ---- Phase 37: terminal, command line, gliding candles (D-123) -----------------------------
+  {
+    const press = (k, extra = {}) => js(`(document.activeElement || document.body).dispatchEvent(new KeyboardEvent("keydown", { key: ${JSON.stringify(k)}, code: ${JSON.stringify(extra.code ?? "")}, bubbles: true, cancelable: true, ...${JSON.stringify(extra)} }))`);
+    const type = async (t) => { await js(`document.getElementById("command").focus()`); await setValue("command", t); await sleep(150); };
+    const go = async (t) => { await type(t); await press("Enter"); await sleep(500); };
+    const panel = (n) => js(`(() => { const p = document.getElementById("term-panel-${n}"); return p ? p.dataset.symbol + " " + p.dataset.fn : null; })()`);
+    const inPanel = (n, sel) => js(`document.querySelector('#term-panel-${n} ${sel}')?.textContent ?? ""`);
+    const ready = (n, expr, ms = 30000) => until(`(() => { const p = document.getElementById("term-panel-${n}"); return !!p && !!(${expr}); })()`, ms);
+    // The live candle: between two trades the drawing keeps moving, and ends at the real price.
+    await click("tab-chart");
+    await js(`(() => { const t = [...document.querySelectorAll("#timeframes button")].find((b) => b.textContent === "1m"); t.click(); })()`);
+    await until(`/LIVE/.test(document.getElementById("readout")?.textContent || "")`, 60000);
+    const frames = await js(`new Promise((done) => {
+      const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+      const seen = []; const until = performance.now() + 12000;
+      const look = (now) => { const x = Math.floor(c.width * 0.5), d = c.getContext("2d").getImageData(x, 0, c.width - x, c.height).data; let h = 0;
+        for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 3) % 1000003;
+        if (!seen.length || seen.at(-1)[1] !== h) seen.push([now, h]);
+        now < until ? requestAnimationFrame(look) : done(seen.map((x) => x[0])); };
+      requestAnimationFrame(look); })`);
+    const steps = frames.slice(1).map((t, i) => t - frames[i]);
+    check("live candle: it glides, with several drawings in a row less than 50 ms apart", steps.filter((x) => x < 50).length >= 10, `${frames.length} pictures in 12 s, ${steps.filter((x) => x < 50).length} right after another`);
+
+    check("command line: on every tab", await js(`!!document.getElementById("command")`));
+    await type("fund");
+    check("command line: suggests functions while typing", /^FUND/.test(await js(`document.querySelector("#command-list li")?.textContent ?? ""`)), await js(`document.getElementById("command-list")?.textContent.slice(0, 120)`));
+    await press("Escape");
+    await go("xyzzy");
+    check("command line: says what it does not know", /No market or function/.test(await text("command-message")), await text("command-message"));
+    await go("HELP");
+    check("terminal: HELP from the Chart tab opens the list of functions in the active panel", (await panel(2))?.endsWith("HELP") && (await js(`document.querySelectorAll("#term-panel-2 [data-fn]").length`)) >= 25, await panel(2));
+    await snap("64-terminal-help");
+    await press("Backspace");
+    await sleep(400);
+    check("terminal: Backspace goes back to the chart", (await panel(2)) === "BTC GP", await panel(2));
+    check("terminal: the watchlist fills with live prices", await ready(1, `p.querySelectorAll("tbody tr").length >= 8 && [...p.querySelectorAll("tbody tr td:nth-child(2)")].every((x) => /\\d/.test(x.textContent))`), (await inPanel(1, "tbody")).slice(0, 100));
+    check("terminal: the watchlist says it is live", await ready(1, `p.querySelector(".live-status").dataset.state === "live"`));
+    const quotes = () => js(`[...document.querySelectorAll("#term-panel-1 tbody tr td:nth-child(2)")].map((x) => x.textContent).join()`);
+    let moved = 0, was = await quotes();
+    for (let i = 0; i < 20; i++) { await sleep(250); const now = await quotes(); if (now !== was) moved++; was = now; }
+    check("terminal: prices move several times a second", moved >= 8, `${moved} of 20 looks, a quarter of a second apart`);
+    await ready(2, `/LIVE/.test(p.textContent)`);
+    check("terminal: the chart in a panel is live", /LIVE/.test(await js(`document.getElementById("term-panel-2").textContent`)));
+    await ready(3, `p.querySelectorAll(".des-facts dd").length >= 14 && ![...p.querySelectorAll(".des-facts dd")].some((x) => x.textContent === "…")`);
+    const facts = await js(`Object.fromEntries([...document.querySelectorAll("#term-panel-3 .des-facts div")].map((d) => [d.children[0].textContent, d.children[1].textContent]))`);
+    const n = (t) => Number(String(t).replace(/,/g, "").match(/[\d.]+/)?.[0]);
+    check("terminal: the description is complete and consistent", !Object.values(facts).includes("…") && n(facts.Bid) < n(facts.Ask) && n(facts["Lowest, 24 h"]) <= n(facts.Bid) && n(facts.Ask) <= n(facts["Highest, 24 h"]) * 1.001, JSON.stringify(facts));
+    await snap("65-terminal");
+    const spill = await js(`[...document.querySelectorAll(".term-panel")].filter((p) => { const r = p.getBoundingClientRect(); return r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.height < 120; }).map((p) => p.id).join()`);
+    check("terminal: four panels fit the window", spill === "", spill);
+    const credit = await text("term-credit");
+    check("terminal: the data source is credited", /Binance/.test(credit), credit);
+
+    await js(`document.querySelector('#term-panel-1 tr[data-market="ETH"]').click()`);
+    await sleep(600);
+    check("terminal: a click in the watchlist moves every panel of its colour", (await panel(2)) === "ETH GP" && (await panel(3)) === "ETH DES" && (await panel(4)) === "ETH N", [await panel(2), await panel(3), await panel(4)].join(" | "));
+    await press("1", { code: "Digit1", altKey: true });
+    await go("SOL GP 1H");
+    check("terminal: a market and a function run in the active panel", (await panel(1)) === "SOL GP" && (await ready(1, `[...p.querySelectorAll(".timeframes button")].some((b) => b.textContent === "1h" && b.getAttribute("aria-pressed") === "true")`)), await panel(1));
+    await press("Backspace");
+    await sleep(300);
+    check("terminal: one step back undoes the whole command", (await panel(1)) === "ETH W", await panel(1));
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
+    await go("BTC DES"); await go("6");
+    check("terminal: a number opens that line of the menu", (await panel(3)) === "BTC HP", await panel(3));
+    check("terminal: the price table has finished days, newest first", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`), (await inPanel(3, "tbody tr")).slice(0, 80));
+    await go("FUND");
+    check("terminal: funding history with a yearly rate", await ready(3, `p.querySelectorAll("tbody tr").length >= 50 && /As a yearly rate/.test(p.textContent) && p.querySelector("canvas")`), (await inPanel(3, ".term-sum")).slice(0, 120));
+    await snap("66-terminal-funding");
+    await go("OI");
+    check("terminal: open interest and long accounts as charts", await ready(3, `p.querySelectorAll(".series-chart").length === 2`));
+    await go("QR 1000");
+    check("terminal: the trade list fills and leaves out smaller trades", await ready(3, `p.querySelectorAll("tbody tr").length >= 5`, 40000)
+      && await js(`[...document.querySelectorAll("#term-panel-3 tbody tr td:last-child")].every((x) => /[KMB]$/.test(x.textContent))`), (await inPanel(3, "tbody tr")).slice(0, 80));
+    await go("MOST DOWN");
+    check("terminal: MOST ranks all markets", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`) && await js(`(() => { const v = [...document.querySelectorAll("#term-panel-3 tbody tr td:nth-child(4)")].map((x) => parseFloat(x.textContent)); return v.every((x, i) => i === 0 || x >= v[i - 1] - 0.3); })()`), (await inPanel(3, "tbody")).slice(0, 80));
+    await go("ECO");
+    check("terminal: the calendar counts down", await ready(3, `p.querySelectorAll("tbody tr").length >= 3`), (await inPanel(3, "tbody tr")).slice(0, 100));
+    await go("BTC ALRT 1000");
+    await ready(3, `!p.querySelector("button[type=submit]").disabled`);
+    await js(`document.querySelector("#term-panel-3 button[type=submit]").click()`);
+    await sleep(300);
+    check("terminal: ALRT sets an alarm", /falls to/.test(await inPanel(3, "tbody")), await inPanel(3, "tbody"));
+    await js(`document.querySelector("#term-panel-3 tbody .term-x").click()`);
+    await snap("67-terminal-alarm");
+    for (const [command, sel] of [["MDM", ".ladder-row[data-price]"], ["HEAT", "canvas"], ["FPC", "canvas"]]) {
+      await go(`BTC ${command}`);
+      check(`terminal: ${command} opens in a panel`, await ready(3, `p.querySelector(${JSON.stringify(sel)})`, 60000), await panel(3));
+    }
+    await press("F1");
+    await sleep(300);
+    check("terminal: F1 explains the active panel", /Footprint chart/.test(await js(`document.getElementById("term-panel-3").textContent`)) && (await panel(3)).endsWith("HELP"));
+    await js(`document.querySelector('#term-panel-2 [aria-label="Enlarge"]').dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); document.querySelector('#term-panel-2 [aria-label="Enlarge"]').click()`);
+    await sleep(500);
+    check("terminal: a panel can be shown alone", (await js(`document.querySelectorAll(".term-panel").length`)) === 1);
+    await snap("68-terminal-one-panel");
+    await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`);
+    await js(`document.getElementById("command").blur()`);
+    await press("b", {});
+    check("terminal: a letter goes to the command line", await js(`document.activeElement?.id === "command"`));
+    await press("Escape"); await press("Escape");
+    await go("BTST");
+    check("command line: a research function opens its tab", (await js(`document.querySelector('[role="tab"][aria-selected="true"]')?.id`)) === "tab-backtest");
+    await press("k", { ctrlKey: true });
+    check("command line: Ctrl+K works on every tab", await js(`document.activeElement?.id === "command"`));
+    await press("Escape"); await press("Escape");
+    await click("tab-chart");
+    await go("BTC");
+    check("command line: on the Chart tab a market alone changes the chart", (await js(`document.querySelector('[role="tab"][aria-selected="true"]')?.id`)) === "tab-chart" && (await symbolValue("symbol")) === "BTC");
+    await js(`localStorage.removeItem("terminal.v1")`);
+    await js(`location.reload()`);
+    await sleep(2000);
+    await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 180000);
+    await js(`localStorage.removeItem("terminal.v1")`);
+  }
   // ---- Academy (D-090) ----------------------------------------------------------------------
   const accentPixels = () => js(`(() => {
     const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];

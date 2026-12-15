@@ -1,0 +1,205 @@
+/** The terminal's charts, news, calendar, alarms and help (D-123). */
+import { useEffect, useMemo, useState } from "react";
+
+import { LearnLink } from "../academy/LearnLink";
+import { countdown, KIND_LABELS, officialEvents, visible as matching } from "../calendar/events";
+import { calendarFeed } from "../calendar/live";
+import { cleanCell, defaultCell, type CellSettings, type ChartType } from "../chart/layouts";
+import { useAlarms } from "../components/AlarmCenter";
+import { ChartPanel } from "../components/ChartTab";
+import { normalizeDays, sourceFor } from "../components/DataSelector";
+import { formatFull } from "../format";
+import { IdPrefix } from "../ids";
+import { addAlarm, clearFired, removeAlarm } from "../live/alarms";
+import { priceBoard } from "../live/prices";
+import { newsFeed } from "../news/feed";
+import { coinName } from "../tickers";
+import { timeframe } from "./command";
+import { FN, FN_GROUPS, FUNCTIONS, type Fn } from "./functions";
+import { LiveState, priceText, useFeed, usePrices, useTerminal, type ScreenProps } from "./parts";
+import { loadSymbol, patchTerminal, pickSymbol, setChart, setMenu, setPage } from "./store";
+
+const TYPE_OF: Record<string, ChartType> = { GP: "candles", GIP: "candles", FPC: "footprint", HEAT: "liveheat", MDM: "livescreen" };
+const CODE_OF: Record<ChartType, string> = { candles: "GP", footprint: "FPC", liveheat: "HEAT", livescreen: "MDM" };
+
+/** GP, GIP, FPC, HEAT, MDM: the same charts as in the Chart tab. */
+export function ChartScreen({ i, page, meta, zone, visible }: ScreenProps) {
+  const { panels, full, active } = useTerminal();
+  const saved = panels[i]!.chart, type = TYPE_OF[page.fn] ?? "candles";
+  const settings = useMemo((): CellSettings => {
+    const at = (interval: string, source: string) => ({ symbol: page.symbol, interval, source: sourceFor(meta, page.symbol, source),
+      days: normalizeDays(meta, interval, meta.default_lookback_days[interval] ?? 20) });
+    const c = cleanCell(saved, defaultCell(at("5m", meta.default_source)));
+    let interval = timeframe(page.arg, meta.intervals) ?? (page.fn === "GIP" ? "1m" : c.selection.interval);
+    if (type === "footprint" && interval === "1d") interval = "4h";
+    const days = c.selection.interval === interval ? c.selection.days : meta.default_lookback_days[interval] ?? 20;
+    return { ...c, chartType: type, selection: { ...at(interval, c.selection.source), days: normalizeDays(meta, interval, days) } };
+  }, [saved, type, page.fn, page.arg, page.symbol, meta]);
+  const change = (patch: Partial<CellSettings>) => {
+    const next = { ...settings, ...patch }, s = next.selection;
+    setChart(i, next);
+    if (s.symbol !== page.symbol) loadSymbol(i, s.symbol);
+    const fn = next.chartType !== type ? CODE_OF[next.chartType] : page.fn;
+    const arg = s.interval !== settings.selection.interval ? s.interval.toUpperCase() : page.arg;
+    if (fn !== page.fn || arg !== page.arg) setPage(i, { fn, arg });
+  };
+  return (
+    <IdPrefix.Provider value={`t${i + 1}-`}>
+      {/* Single-key shortcuts are off here: every key goes to the command line. */}
+      <ChartPanel active={false} onActivate={() => { /* the panel does it */ }} meta={meta} zone={zone} visible={visible} index={i + 10} settings={settings} onSettings={change}
+        demo={null} multi maximized={false} tool="none" onToolDone={() => { /* no drawing here */ }} onMaximize={() => patchTerminal({ full: !(full && active === i), active: i })} />
+    </IdPrefix.Provider>
+  );
+}
+
+const ago = (ms: number) => (ms < 3_600_000 ? `${Math.max(0, Math.floor(ms / 60_000))} min` : ms < 86_400_000 ? `${Math.floor(ms / 3_600_000)} h` : `${Math.floor(ms / 86_400_000)} d`);
+
+/** N and TOP: headlines, newest first. */
+export function Headlines({ i, page, zone, visible, symbol }: ScreenProps) {
+  const feed = newsFeed(), top = page.fn === "TOP", words = page.arg.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  useFeed(visible ? (fn) => feed.subscribe(fn) : null, `news${visible}`, 300);
+  const coin = symbol?.base_asset ?? page.symbol;
+  const list = feed.items.filter((n) => (top ? n.level === 2 : words.length ? words.every((w) => `${n.title} ${n.summary} ${n.source}`.toLowerCase().includes(w))
+    : n.level >= 1 && (n.affects.includes(coin) || n.affects.includes("market")))).slice(0, 60);
+  return (
+    <div className="term-screen">
+      <div className="term-tools">
+        {!top && <label>Search <input value={page.arg} size={14} placeholder="a word" aria-label="Search the headlines" onChange={(e) => setPage(i, { arg: e.target.value.slice(0, 80) })} /></label>}
+        <LiveState live={feed.live()} what="headlines from the newsrooms" />
+      </div>
+      <div className="term-scroll term-news">
+        {list.map((n) => (
+          <article key={n.id} className={n.level === 2 ? "major" : ""}>
+            <time title={formatFull(n.time / 1000, zone)}>{ago(Date.now() - n.time)}</time>
+            <a href={n.url} target="_blank" rel="noopener noreferrer">{n.title}</a>
+            <span className="muted">{n.source}{n.affects.length > 0 && ` · ${n.affects.map((a) => (a === "market" ? "whole market" : a)).join(", ")}`}</span>
+          </article>
+        ))}
+        {list.length === 0 && <p className="muted term-note">{!feed.checked ? "Loading…" : top ? "No major headline among the latest." : words.length ? `No loaded headline contains "${page.arg}".` : `Nothing about ${coin} or the whole market among the latest headlines.`}</p>}
+        <p className="muted term-note">Headlines belong to the newsrooms and can be wrong. Not trading advice. The News tab has every headline and the alerts.</p>
+      </div>
+    </div>
+  );
+}
+
+/** ECO: what is coming up. */
+export function EconomicCalendar({ zone, visible }: ScreenProps) {
+  const feed = calendarFeed(), official = useMemo(officialEvents, []);
+  const [importance, setImportance] = useState<1 | 2 | 3>(2);
+  useFeed(visible ? (fn) => feed.subscribe(fn) : null, `eco${visible}`, 1000);
+  const now = Date.now();
+  const list = matching([...official, ...feed.events()], now, { minImportance: importance, kinds: null, coin: "", days: 45 }).filter((e) => e.t > now).slice(0, 80);
+  return (
+    <div className="term-screen">
+      <div className="term-tools">
+        <label>Importance <select value={importance} onChange={(e) => setImportance(Number(e.target.value) as 1 | 2 | 3)}><option value={3}>Only the biggest</option><option value={2}>Big and medium</option><option value={1}>All</option></select></label>
+        <span className="muted">Next 45 days</span>
+      </div>
+      <div className="term-scroll">
+        <table className="term-table">
+          <thead><tr><th>In</th><th>When</th><th>Event</th><th>Kind</th><th>Coins</th></tr></thead>
+          <tbody>{list.map((e) => (
+            <tr key={e.id} className={e.importance === 3 ? "big" : ""} title={`${e.why} Source: ${e.source}.`}>
+              <td className="mono">{countdown(e.t - now)}</td><td className="muted">{formatFull(e.t / 1000, zone)}{e.tentative ? " (may change)" : ""}</td><td className="wide">{e.title}</td>
+              <td className="muted">{KIND_LABELS[e.kind]}</td><td className="muted">{e.coins === "market" ? "Whole market" : e.coins.slice(0, 3).join(", ")}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** ALRT: all price alarms, and a new one for the loaded market. */
+export function Alarms({ i, page, meta, symbol, visible }: ScreenProps) {
+  const { alarms } = useAlarms(), binance = symbol?.binance_symbol ?? null;
+  usePrices(`terminal-alrt${i}`, binance ? [binance] : [], visible);
+  const [price, setPrice] = useState(page.arg), [done, setDone] = useState<string | null>(null);
+  useEffect(() => { setPrice(page.arg); setDone(null); }, [page.arg, page.symbol]);
+  const now = binance ? priceBoard().quotes.get(binance)?.price ?? null : null, level = Number(price.replace(/,/g, ""));
+  const info = (s: string) => meta.symbols.find((x) => x.symbol === s);
+  return (
+    <div className="term-screen">
+      <form className="term-tools" onSubmit={(e) => {
+        e.preventDefault();
+        if (!(level > 0) || now === null) return;
+        addAlarm(page.symbol, level, now);
+        setDone(`Alarm set: ${page.symbol} at ${priceText(level, symbol)}.`);
+        setPrice("");
+      }}>
+        <label>{page.symbol} reaches <input id={`alrt-price-${i}`} value={price} size={10} inputMode="decimal" placeholder="a price" onChange={(e) => setPrice(e.target.value)} /></label>
+        <button type="submit" className="btn ghost" id={`alrt-set-${i}`} disabled={!(level > 0) || now === null}>Set alarm</button>
+        <span className="muted" role="status">{done ?? (now !== null ? `Now ${priceText(now, symbol)}` : "Waiting for the live price…")}</span>
+      </form>
+      <div className="term-scroll">
+        <table className="term-table">
+          <thead><tr><th>Market</th><th>Level</th><th>State</th><th /></tr></thead>
+          <tbody>{alarms.map((a) => (
+            <tr key={a.id} onClick={() => pickSymbol(i, a.symbol)}><th scope="row">{a.symbol}</th><td>{a.above ? "rises to" : "falls to"} {priceText(a.price, info(a.symbol))}</td>
+              <td className={a.fired ? "up" : "muted"}>{a.fired ? `reached ${new Date(a.fired).toLocaleTimeString()}` : "waiting"}</td>
+              <td><button type="button" className="term-x" aria-label="Remove this alarm" onClick={(e) => { e.stopPropagation(); removeAlarm(a.id); }}>×</button></td></tr>
+          ))}</tbody>
+        </table>
+        {alarms.length === 0 && <p className="muted term-note">No alarms yet.</p>}
+        {alarms.some((a) => a.fired) && <button type="button" className="btn ghost" onClick={clearFired}>Remove reached alarms</button>}
+        <p className="muted term-note">Alarms sound only while this page is open. Not a trading signal.</p>
+      </div>
+    </div>
+  );
+}
+
+/** HELP: every function, or the page of one. */
+export function Help({ i, page, onRun }: ScreenProps & { onRun: (command: string) => void }) {
+  const one = page.arg ? FN(page.arg.toUpperCase()) : undefined;
+  const numbered = useMemo(() => FN_GROUPS.flatMap((g) => FUNCTIONS.filter((f) => f.group === g)), []);
+  useEffect(() => {
+    if (one) return;
+    setMenu(i, (n) => { const f = numbered[n - 1]; if (f) onRun(f.code); return !!f; });
+    return () => setMenu(i, null);
+  }, [i, one, numbered, onRun]);
+  if (one) return <OneFunction f={one} symbol={page.symbol} onRun={onRun} onList={() => setPage(i, { arg: "" })} />;
+  return (
+    <div className="term-screen term-scroll term-help">
+      <p>Type a market and a function, then press Enter: <code>BTC GP</code>. Or type only one of them. <LearnLink lesson="terminal-commands" /></p>
+      <div className="help-groups">
+        {FN_GROUPS.map((g) => (
+          <section key={g}><h4>{g}</h4>
+            <ol className="term-menu">{numbered.map((f, n) => f.group === g && (
+              <li key={f.code}><button type="button" data-fn={f.code} title={f.about} onClick={() => onRun(f.code)}><b>{n + 1}</b> {f.name} <kbd>{f.code}</kbd></button></li>
+            ))}</ol>
+          </section>
+        ))}
+      </div>
+      <h4>Keys</h4>
+      <table className="term-table keys"><tbody>
+        {[["Any letter", "Starts typing on the command line (in the Terminal tab)"], ["Ctrl+K", "Goes to the command line from any tab"], ["Enter", "Runs the command"], ["↑ ↓", "Moves through the suggestions, or through earlier commands"],
+          ["Esc", "Clears the command line"], ["Alt+1 to Alt+4", "Chooses a panel"], ["Backspace", "Goes back one page in the active panel"], ["F1", "Explains the active panel"]].map(([k, v]) => <tr key={k}><th scope="row"><kbd>{k}</kbd></th><td className="wide">{v}</td></tr>)}
+      </tbody></table>
+    </div>
+  );
+}
+
+function OneFunction({ f, symbol, onRun, onList }: { f: Fn; symbol: string; onRun: (c: string) => void; onList: () => void }) {
+  const example = `${f.market ? `${symbol} ` : ""}${f.code}`;
+  return (
+    <div className="term-screen term-scroll term-help">
+      <h3><kbd>{f.code}</kbd> {f.name}</h3>
+      <p>{f.about}</p>
+      {f.how.length > 0 && <ul>{f.how.map((h) => <li key={h}>{h}</li>)}</ul>}
+      <dl className="des-facts">
+        <div><dt>Type</dt><dd><code>{example}</code></dd></div>
+        {f.arg && <div><dt>Can be followed by</dt><dd>{f.arg}</dd></div>}
+        {f.also.length > 0 && <div><dt>Also works</dt><dd>{f.also.join(", ")}</dd></div>}
+        {f.tab && <div><dt>Opens</dt><dd>its own tab</dd></div>}
+      </dl>
+      <p className="term-tools">
+        <button type="button" className="primary" onClick={() => onRun(example)}>Open {example}</button>
+        <button type="button" className="btn ghost" onClick={onList}>All functions</button>
+        {f.lesson && <span>Lesson <LearnLink lesson={f.lesson} /></span>}
+      </p>
+    </div>
+  );
+}
+
+/** The long name in a panel's title. */
+export const marketName = (p: ScreenProps): string => (p.symbol ? coinName(p.symbol) : p.page.symbol);

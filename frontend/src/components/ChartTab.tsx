@@ -266,7 +266,7 @@ interface PanelProps {
 }
 
 /** One chart of the layout: its own market, timeframe, chart type, gamma, heatmap and indicators. */
-function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize, active, onActivate,
+export function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize, active, onActivate,
   tool, onToolDone }: PanelProps) {
   const pid = usePid();
   const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes, live, ticking, screen, style } = settings;

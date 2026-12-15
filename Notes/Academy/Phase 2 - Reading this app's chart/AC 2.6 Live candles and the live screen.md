@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-6-live-charts.lesson
 
 > **In plain words:** Watch the newest candle move with every trade, and read the order ladder and the trade list.
 
-Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 2.7 The terminal and its command line|The terminal and its command line]]
 
 | | |
 |---|---|
@@ -117,4 +117,4 @@ The live heatmap ([[AC 3.6 The heatmaps - every button and colour|The heatmaps: 
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 2.7 The terminal and its command line|The terminal and its command line]]

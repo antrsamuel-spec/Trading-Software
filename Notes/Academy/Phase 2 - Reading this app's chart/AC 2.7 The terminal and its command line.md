@@ -1,0 +1,135 @@
+---
+tags: [academy, lesson]
+lesson: terminal-commands
+path: required
+minutes: 7
+source: frontend/src/academy/lessons/p2-7-terminal-commands.lesson
+---
+
+# 2.7 The terminal and its command line
+
+> **In plain words:** Reach every market and every tool by typing a few letters, arrange four panels, link them by colour and save the result.
+
+Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]] · Next: [[AC 2.8 The terminal's functions|The terminal's functions]]
+
+| | |
+|---|---|
+| Path | Phase 2 · Reading this app's chart · required, in order |
+| Kind | A tool of this app |
+| Time | about 7 minutes |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.7 · about the Terminal tab |
+| Demonstrations | 0 on the chart, 2 guided tour stop(s) |
+
+*Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
+
+**Learn these first:** [[AC 2.1 The chart screen, piece by piece|The chart screen, piece by piece]]
+
+## What you will learn
+
+1. Why type instead of click
+2. Keys
+3. Four panels
+4. Moving candles
+5. Check yourself (3 questions)
+
+## Step 1: Why type instead of click
+
+Professional market terminals are driven from the keyboard. You type **what** you want to look at and **how** you want to see it, and press Enter. Once you know ten short codes, this is faster than any menu.
+
+The command line sits under the top bar on every tab.
+
+> [!example] In the app: Terminal tab
+> The *Show me* button opens the Terminal tab and outlines the part described here.
+>
+> Type here. The small text on the left says which panel the command goes to and what that panel shows now.
+
+A command has two parts, a market and a function:
+
+| You type | What happens |
+|---|---|
+| `BTC GP` | Bitcoin's price chart |
+| `ETH DES` | Ether's description: price, range, funding, open interest |
+| `GP ETH` | The order does not matter |
+| `GP 5M` | The chart of the market that is loaded, on 5-minute candles |
+| `SOL` | Loads Solana and keeps the function, if it shows a single market |
+| `N ETF` | Searches the loaded headlines for "etf" |
+| `GP HELP` | Explains the function GP |
+| `HELP` | The list of all functions |
+
+Capital letters do not matter. Coin names work too: `bitcoin gp`. While you type, matching markets and functions appear below. Choose one with the arrow keys and Enter, or click it.
+
+> [!tip] Tip
+> Some coins have the same name as a function: **W** is the watchlist and also the ticker of a coin. Alone, the word means the function. In front of a function it means the coin: `W GP`.
+
+## Step 2: Keys
+
+| Key | What it does |
+|---|---|
+| Any letter | Starts typing on the command line (in the Terminal tab) |
+| **Ctrl+K** | Goes to the command line from any tab |
+| **Enter** | Runs the command |
+| **↑ ↓** | Moves through the suggestions; with an empty line, through your earlier commands |
+| **Tab** | Completes the suggestion |
+| **Esc** | Clears the line |
+| **Alt+1** to **Alt+4** | Chooses a panel |
+| **Backspace** | One page back in the active panel |
+| **F1** | Explains the active panel |
+
+Some pages end with a numbered list, such as the description. Type the number and press Enter to open that line.
+
+## Step 3: Four panels
+
+> [!example] In the app: Terminal tab
+> The *Show me* button opens the Terminal tab and outlines the part described here.
+>
+> Each panel shows one function. The outlined one is active: commands run there. Click a panel to make it active, and drag the lines between panels to resize them.
+
+The terminal starts with a watchlist, a chart, a description and the news. Choose one to four panels with the buttons at the top. The square in a panel's title bar shows that panel alone.
+
+### Linked by colour
+
+Panels of the same colour always show the same market. Click Ether in the watchlist, and the chart, the description and the news change with it. The coloured square in the title bar sets the group. Choose **On its own** for a panel that should stay on its market, for example a Bitcoin chart that stays while you look through other coins.
+
+### Saved views
+
+**View → Save this view** keeps the arrangement under a name: layout, markets, functions, colours and chart settings. You could save one view for the morning overview and one for watching a single market. Views stay in this browser.
+
+> [!warning] Careful
+> The terminal shows data; it does not tell you what to do, and it cannot send orders.
+
+## Step 4: Moving candles
+
+The newest candle in the charts glides to each new price instead of jumping. That is only drawing: it takes about a quarter of a second to arrive, and the numbers in the line above the chart are always the exact, newest ones. If your system is set to reduce motion, the candle moves at once.
+
+## Check yourself
+
+**1. You want Ether's price chart on 1-hour candles. What do you type?**
+
+- A. ETH GP 1H
+- B. CHART ETHEREUM HOUR
+- C. 1H
+
+> [!success]- Answer
+> **A. ETH GP 1H** Market, function, and what the function needs. GP ETH 1H works as well.
+
+**2. You click Solana in the watchlist, but the chart next to it stays on Bitcoin. Why?**
+
+- A. Solana has no chart
+- B. The two panels are not in the same colour group
+- C. The watchlist is not live
+
+> [!success]- Answer
+> **B. The two panels are not in the same colour group** Only panels of the same colour share their market. Give both the same colour to link them.
+
+**3. You forgot what FUND does. What is the quickest way to find out?**
+
+- A. Search the Academy
+- B. Type FUND HELP
+- C. Open every panel
+
+> [!success]- Answer
+> **B. Type FUND HELP** A function followed by HELP opens its page, with a link to the lesson. F1 does the same for the active panel.
+
+---
+
+Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]] · Next: [[AC 2.8 The terminal's functions|The terminal's functions]]

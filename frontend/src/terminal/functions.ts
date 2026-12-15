@@ -1,0 +1,90 @@
+/**
+ * Every function of the terminal (D-123): one list for the command line, the panels, the help pages and the
+ * Academy. A function is typed after a market ("BTC GP") and opens in the active panel; some open a tab instead.
+ */
+export type FnGroup = "Markets" | "One market" | "Charts" | "Live trading activity" | "News and events" | "Research tools" | "Terminal";
+export const FN_GROUPS: FnGroup[] = ["Markets", "One market", "Charts", "Live trading activity", "News and events", "Research tools", "Terminal"];
+
+export interface Fn {
+  code: string;
+  name: string;
+  group: FnGroup;
+  /** Other words that mean the same function. */
+  also: string[];
+  /** It shows one market and follows the loaded one. */
+  market: boolean;
+  /** Opens this tab of the app instead of a panel. */
+  tab?: string;
+  /** What it shows, in plain words (help page). */
+  about: string;
+  /** How to use it, one line each. */
+  how: string[];
+  /** What may follow the code. */
+  arg?: string;
+  /** Academy lesson that teaches it. */
+  lesson?: string;
+}
+
+export const FUNCTIONS: Fn[] = [
+  { code: "W", name: "Watchlist", group: "Markets", also: ["WATCH", "WATCHLIST", "MON", "MONITOR"], market: false, lesson: "terminal-functions",
+    about: "Your own list of markets with live prices, the change over 24 hours, the day's range, volume and funding.",
+    how: ["Click a market to load it into every panel with the same colour.", "Type a coin in the box to add it; the × removes it.",
+      "Click a column's title to sort by it; click again to turn the order around."] },
+  { code: "MOST", name: "Biggest moves and most traded", group: "Markets", also: ["MOVERS", "GAINERS", "LOSERS"], market: false, lesson: "terminal-functions", arg: "UP, DOWN, VOL or FUND",
+    about: "Every perpetual on the exchange, ranked: biggest gains, biggest losses, most traded, highest and lowest funding.",
+    how: ["Choose the ranking with the buttons, or type it: MOST DOWN.", "Very small markets jump easily. Set a smallest volume to leave them out."] },
+  { code: "DES", name: "Description", group: "One market", also: ["DESCRIPTION", "INFO"], market: true, lesson: "terminal-functions",
+    about: "One market on one page: live price, bid and ask, the day's range, mark and index price, funding, open interest and the contract's terms.",
+    how: ["The numbered list at the bottom opens other functions for the same market: click a line or type its number."] },
+  { code: "HP", name: "Price history table", group: "One market", also: ["HISTORY", "PRICES"], market: true, arg: "a timeframe: 1D, 4H, 1H ...", lesson: "terminal-functions",
+    about: "Finished candles as a table: open, high, low, close, change and volume. It can be saved as a file.",
+    how: ["HP alone shows days; HP 1H shows hours.", "Save as CSV writes exactly the rows you see. Times are in UTC."] },
+  { code: "FUND", name: "Funding history", group: "One market", also: ["FUNDING", "FRATE"], market: true, lesson: "terminal-functions",
+    about: "What holders of long and short positions paid each other, payment by payment, and what that would add up to over a year.",
+    how: ["Above zero: longs paid shorts. Below zero: shorts paid longs.", "The yearly figure assumes that the average of the shown payments continues. It is not a forecast."] },
+  { code: "OI", name: "Open interest", group: "One market", also: ["OPENINTEREST"], market: true, arg: "5M, 1H, 4H or 1D", lesson: "terminal-functions",
+    about: "How many contracts are open, over time, and the share of accounts that are long.",
+    how: ["Rising open interest means new positions; falling means positions are being closed.", "The exchange keeps only about the last 30 days."] },
+  { code: "GP", name: "Price chart", group: "Charts", also: ["CHART", "GRAPH", "G"], market: true, arg: "a timeframe: 1M, 5M, 1H, 1D ...", lesson: "chart-tour",
+    about: "Candles with indicators and your drawings. The newest candle moves with every trade.",
+    how: ["GP 5M sets the timeframe.", "More settings opens styles, scales and chart types.", "To draw on it, open the Chart tab with CHARTS."] },
+  { code: "GIP", name: "Intraday chart", group: "Charts", also: ["INTRADAY"], market: true, lesson: "chart-tour",
+    about: "The price chart on one-minute candles.", how: ["The same chart as GP, started at one minute."] },
+  { code: "FPC", name: "Footprint chart", group: "Charts", also: ["FOOTPRINT"], market: true, arg: "a timeframe: 1M, 5M, 15M ...", lesson: "footprint-reading",
+    about: "Candles split into price rows of bought and sold volume.", how: ["Zoom in to read the numbers; drag to go back in time."] },
+  { code: "HEAT", name: "Live order-book heatmap", group: "Charts", also: ["HEATMAP"], market: true, lesson: "heatmap-reading",
+    about: "The order book over time as a heatmap, live.", how: ["It records while it is open; nothing is stored."] },
+  { code: "MDM", name: "Market depth and trades", group: "Live trading activity", also: ["DOM", "LADDER", "DEPTH", "BOOK"], market: true, lesson: "dom-reading",
+    about: "The order ladder, candles of a few seconds and the list of trades, live.", how: ["View only: no orders can be sent from this app."] },
+  { code: "QR", name: "Trade list", group: "Live trading activity", also: ["TAPE", "TRADES", "TS"], market: true, arg: "the smallest size in dollars", lesson: "tape-mastery",
+    about: "Every trade as it happens: time, price and size, and how much was bought and sold in the last minute.",
+    how: ["QR 100000 lists only trades from 100,000 dollars."] },
+  { code: "N", name: "Market news", group: "News and events", also: ["NEWS", "CN"], market: true, arg: "words to search for", lesson: "news",
+    about: "Headlines from the newsrooms, live: those that concern the loaded market or the whole market.",
+    how: ["N ETF searches the loaded headlines for a word.", "Click a headline to read it at the newsroom."] },
+  { code: "TOP", name: "Top news", group: "News and events", also: ["TOPNEWS"], market: false, lesson: "news",
+    about: "Only major headlines: marked as breaking, or reported by two newsrooms.", how: ["The rule is simple and misses some news."] },
+  { code: "ECO", name: "Economic calendar", group: "News and events", also: ["CALENDAR", "CAL"], market: false, lesson: "calendar",
+    about: "Dates that can move prices: interest-rate decisions, inflation, jobs, growth, option expiries and market openings, with a countdown.",
+    how: ["Importance is this app's own rough judgement.", "The News tab has filters and how prices reacted."] },
+  { code: "ALRT", name: "Price alarms", group: "News and events", also: ["ALERT", "ALARM", "ALARMS"], market: true, arg: "a price", lesson: "terminal-functions",
+    about: "All price alarms. Each sounds once when the live price reaches its level, while this page is open.",
+    how: ["BTC ALRT 50000 fills in the price; press Set alarm to confirm."] },
+  { code: "CHARTS", name: "Chart tab", group: "Research tools", also: ["GRAPHS"], market: true, tab: "chart", about: "The full Chart tab with up to four charts, the drawing bar and gamma levels.", how: [] },
+  { code: "SIG", name: "Signal research", group: "Research tools", also: ["RESEARCH"], market: false, tab: "research", about: "Tests whether a signal predicts anything.", how: [] },
+  { code: "BLD", name: "Strategy builder", group: "Research tools", also: ["BUILDER", "BUILD"], market: false, tab: "builder", about: "Build your own strategy without code.", how: [] },
+  { code: "BTST", name: "Backtest", group: "Research tools", also: ["BACKTEST", "BT"], market: false, tab: "backtest", about: "Test a strategy on past data.", how: [] },
+  { code: "OPT", name: "Optimize", group: "Research tools", also: ["OPTIMIZE"], market: false, tab: "optimize", about: "Compare settings, in-sample and unseen.", how: [] },
+  { code: "ROB", name: "Robustness", group: "Research tools", also: ["ROBUSTNESS"], market: false, tab: "robustness", about: "Was a result skill, luck or fragile?", how: [] },
+  { code: "PORT", name: "Portfolio", group: "Research tools", also: ["PORTFOLIO"], market: false, tab: "portfolio", about: "Several strategies together.", how: [] },
+  { code: "HELP", name: "Help", group: "Terminal", also: ["FUNCTIONS", "?"], market: false, arg: "a function", lesson: "terminal-commands",
+    about: "The list of every function, or the page of one function.", how: ["GP HELP explains GP. F1 explains what the active panel shows."] },
+  { code: "ACAD", name: "Academy", group: "Terminal", also: ["ACADEMY", "LEARN"], market: false, tab: "academy", about: "Lessons on trading and every tool.", how: [] },
+  { code: "PDF", name: "Appearance", group: "Terminal", also: ["APPEARANCE", "SETTINGS", "COLORS"], market: false, tab: "appearance", about: "Layout and colours of the app.", how: [] },
+  { code: "LAW", name: "Legal", group: "Terminal", also: ["LEGAL"], market: false, tab: "legal", about: "Imprint, terms, privacy and data sources.", how: [] },
+];
+
+const BY_WORD = new Map<string, Fn>();
+for (const f of FUNCTIONS) for (const w of [f.code, ...f.also]) BY_WORD.set(w, f);
+export const findFn = (word: string): Fn | undefined => BY_WORD.get(word.toUpperCase());
+export const FN = (code: string): Fn => BY_WORD.get(code)!;
