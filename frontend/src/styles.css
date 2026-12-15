@@ -88,6 +88,8 @@ a:hover { color: var(--accent-hover); }
 .crumb { color: var(--faint); }
 .page { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: 0.02em; }
 .page-hint { color: var(--faint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* One line of header leaves more room for the charts. */
+@media (max-width: 1600px) { .page-hint { display: none; } }
 
 /* ---- controls ---------------------------------------------------------------------------- */
 .toolbar {
@@ -714,7 +716,7 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .term-table th, .term-table td { padding: 3px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
 .term-table th:first-child, .term-table td:first-child, .term-table th[scope="row"], .term-table .wide { text-align: left; }
 .term-table .wide { white-space: normal; font-family: var(--font-ui); }
-.term-table thead th { position: sticky; top: 0; z-index: 1; font: 500 11px var(--font-ui); color: var(--muted); background: var(--surface); }
+.term-table thead th { position: sticky; top: 0; z-index: 1; font: 500 11px var(--font-ui); color: var(--muted); background: var(--surface); text-transform: none; letter-spacing: 0; }
 .term-table tbody th { font-weight: 600; color: var(--text); }
 .term-table tbody tr[data-market] { cursor: pointer; }
 .term-table tbody tr:hover { background: var(--raised); }
@@ -764,7 +766,7 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .flow-bar { height: 4px; background: var(--down); }
 .flow-bar i { display: block; height: 100%; background: var(--up); transition: width 0.3s; }
 /* A chart inside a panel: the panel's title replaces the chart's own. */
-.term-body .chart-cell { border: 0; }
+.term-body .chart-cell { flex: 1; min-height: 0; border: 0; }
 .term-body .cell-title, .term-body [id$="-maximize"], .term-body .toolbar > label:has(.tk), .term-body .footer .legend, .term-body [id$="-continuity"],
 .term-body [id$="-quality-info"], .term-body [id$="-cache-info"] { display: none; }
 .term-body .toolbar { padding: 4px 8px; gap: 4px 10px; }

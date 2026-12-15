@@ -34,5 +34,5 @@ rate_limit_per_5_minutes = 300
 [versions]
 # Raise a version when you change that text; the first-visit notice reappears when "terms" changes.
 terms = "2.1"
-privacy = "2.6"
-updated = "2026-12-15"
+privacy = "2.7"
+updated = "2026-12-16"

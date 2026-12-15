@@ -1474,18 +1474,25 @@ try {
     // The live candle: between two trades the drawing keeps moving, and ends at the real price.
     await click("tab-chart");
     await js(`(() => { const t = [...document.querySelectorAll("#timeframes button")].find((b) => b.textContent === "1m"); t.click(); })()`);
-    await until(`/LIVE/.test(document.getElementById("readout")?.textContent || "")`, 60000);
-    const frames = await js(`new Promise((done) => {
-      const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
-      const seen = []; const until = performance.now() + 12000;
-      const look = (now) => { const x = Math.floor(c.width * 0.5), d = c.getContext("2d").getImageData(x, 0, c.width - x, c.height).data; let h = 0;
-        for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 3) % 1000003;
-        if (!seen.length || seen.at(-1)[1] !== h) seen.push([now, h]);
-        now < until ? requestAnimationFrame(look) : done(seen.map((x) => x[0])); };
+    const wasLive = await js(`document.getElementById("live-candles").checked`);
+    if (!wasLive) await click("live-candles");
+    await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 1m") && document.getElementById("live-badge")?.dataset.state === "live"`, 90000);
+    await sleep(3000);
+    // A quiet market moves by less than a pixel, so wait for a real move and watch the candles and the price label.
+    const glide = await js(`new Promise((done) => {
+      const all = [...document.querySelectorAll("#chart canvas")], started = performance.now(); let last = null, at = 0, run = 0, best = 0, pictures = 0;
+      const look = (now) => { let h = 0;
+        for (const c of [all[0], all[2]]) { const x = c.width > 400 ? Math.floor(c.width * 0.7) : 0, d = c.getContext("2d").getImageData(x, 0, c.width - x, c.height).data;
+          for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 3]) % 1000003; }
+        if (last !== null && h !== last) { pictures++; run = now - at < 50 ? run + 1 : 1; best = Math.max(best, run); at = now; }
+        last = h;
+        best >= 6 || now - started > 120000 ? done({ best, pictures, seconds: Math.round((now - started) / 1000) }) : requestAnimationFrame(look); };
       requestAnimationFrame(look); })`);
-    const steps = frames.slice(1).map((t, i) => t - frames[i]);
-    check("live candle: it glides, with several drawings in a row less than 50 ms apart", steps.filter((x) => x < 50).length >= 10, `${frames.length} pictures in 12 s, ${steps.filter((x) => x < 50).length} right after another`);
-
+    check("live candle: it glides to a new price in a run of small steps", glide.best >= 6, JSON.stringify(glide));
+    const gaps = [];
+    for (let i = 0; i < 5; i++) { await sleep(400); gaps.push(await js(`(() => { const r = document.getElementById("readout").textContent.match(/C ?([\\d,.]+)\\s*V/)?.[1], t = document.querySelector("#price-strip")?.textContent.match(/BTC ?([\\d,.]+)/)?.[1]; return Math.abs(Number(String(r).replace(/,/g, "")) - Number(String(t).replace(/,/g, ""))); })()`)); }
+    check("live candle: the readout and the top bar show the same price", gaps.filter((g) => g < 15).length >= 4, gaps.map((g) => g?.toFixed?.(1)).join(" "));
+    if (!wasLive) await click("live-candles");
     check("command line: on every tab", await js(`!!document.getElementById("command")`));
     await type("fund");
     check("command line: suggests functions while typing", /^FUND/.test(await js(`document.querySelector("#command-list li")?.textContent ?? ""`)), await js(`document.getElementById("command-list")?.textContent.slice(0, 120)`));
@@ -1513,6 +1520,9 @@ try {
     await snap("65-terminal");
     const spill = await js(`[...document.querySelectorAll(".term-panel")].filter((p) => { const r = p.getBoundingClientRect(); return r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.height < 120; }).map((p) => p.id).join()`);
     check("terminal: four panels fit the window", spill === "", spill);
+    const fill = () => js(`(() => { const p = document.getElementById("term-panel-2").getBoundingClientRect(), c = document.getElementById("t2-chart").getBoundingClientRect(); return [Math.round(p.bottom - c.bottom), Math.round(c.height)]; })()`);
+    const small = await fill();
+    check("terminal: the chart fills its panel", small[0] < 45 && small[1] >= 120, small.join(" px below, height "));
     const credit = await text("term-credit");
     check("terminal: the data source is credited", /Binance/.test(credit), credit);
 
@@ -1558,6 +1568,8 @@ try {
     await js(`document.querySelector('#term-panel-2 [aria-label="Enlarge"]').dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); document.querySelector('#term-panel-2 [aria-label="Enlarge"]').click()`);
     await sleep(500);
     check("terminal: a panel can be shown alone", (await js(`document.querySelectorAll(".term-panel").length`)) === 1);
+    const large = await fill();
+    check("terminal: the enlarged chart fills the window", large[0] < 45 && large[1] > small[1] + 150, large.join(" px below, height "));
     await snap("68-terminal-one-panel");
     await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`);
     await js(`document.getElementById("command").blur()`);

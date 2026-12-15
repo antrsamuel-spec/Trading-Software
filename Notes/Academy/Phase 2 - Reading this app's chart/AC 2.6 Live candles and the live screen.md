@@ -34,6 +34,8 @@ Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resiz
 
 With **Live** switched on, the newest candle moves with every trade on Binance. The badge shows **LIVE** and how long until the candle closes.
 
+The candle glides to each new price instead of jumping. That is only drawing: the numbers above the chart are always the exact, newest ones. The prices in the top bar follow every trade too.
+
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >

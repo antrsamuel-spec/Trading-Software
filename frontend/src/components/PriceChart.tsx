@@ -788,7 +788,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       </div>
       <div id={pid("chart")} className={`chart${tool === "erase" ? " erasing" : tool !== "none" ? " drawing" : ""}`} ref={container} />
       {panes.map((c, i) => paneTops[i + 1] !== undefined && (
-        <div key={c.id} className="pane-label" data-indicator={c.id} style={{ top: paneTops[i + 1]! + 2 }}>
+        <div key={c.id} className="pane-label" data-indicator={c.id} style={{ top: paneTops[i + 1]! + 2, ...(i === panes.length - 1 && { left: 52 }) /* beside the library's logo */ }}>
           {indicatorTitle(c)} <span>{valueText(c)}</span>
         </div>
       ))}
