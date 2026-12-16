@@ -158,7 +158,7 @@ class BinanceTradeAdapter(TradeAdapter):
         url = f"{DATA_ARCHIVE}/data/futures/um/daily/trades/{symbol}/{name}"
         archive = self._bytes(url)
         if archive is None:
-            return None  # not published yet (usually appears the next morning, UTC)
+            return None  # not published yet (usually appears one or two mornings later, UTC)
         checksum = self._bytes(url + ".CHECKSUM")
         if checksum is None:
             raise ProviderError(f"Binance published {name} without its checksum file; refusing to use it unverified.")
@@ -442,6 +442,10 @@ class TradeService:
         if all(p is not None and p.exact for p in cached):
             return True
         return adapter.day_published(symbol, day)
+
+    def latest_exact_day(self, spec: ContractSpec, day: date, back: int = 4) -> date | None:
+        """``day``, or the newest earlier day whose exact file is available (F-079); None if none of them is."""
+        return next((d for k in range(back + 1) if self.exact_day_available(spec, d := day - timedelta(days=k))), None)
 
     def load_slice(self, job: _SliceJob) -> bool:
         """A few requests of one complete past hour; True once the hour is stored."""

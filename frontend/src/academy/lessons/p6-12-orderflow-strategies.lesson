@@ -42,7 +42,7 @@ So you can write your own rules, such as "Delta as % of volume is above 30 AND C
 
 # Why whole past days only
 
-The tests use Binance's **complete daily files** of every trade, the same exact source as past-day footprints. Today's file is published the next morning (UTC), so **today is never included**. Live data is approximate and could mix trades into neighbouring bars, which would make a test look slightly different from what was really knowable.
+The tests use Binance's **complete daily files** of every trade, the same exact source as past-day footprints. A day's file is published one or two mornings later (UTC), so **today is never included**. Live data is approximate and could mix trades into neighbouring bars, which would make a test look slightly different from what was really knowable.
 
 A test can cover **up to 14 days**, because every individual trade is loaded and turned into bars. The first time a day is used it downloads (about a minute); after that it is saved.
 

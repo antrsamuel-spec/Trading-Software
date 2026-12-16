@@ -135,15 +135,18 @@ def _load_orderflow(app_state, request: BacktestRequest):
         today = svc.clock().date()
         days = orderflow_days(today, request.days or ORDERFLOW_DEFAULT_DAYS)
         shifted = None
-        if not trades.exact_day_available(spec, days[-1]):
-            # Binance publishes each day's file the next morning (UTC): use the window one day earlier (F-036).
-            shifted = days[-1]
-            days = [d - timedelta(days=1) for d in days]
+        latest = trades.latest_exact_day(spec, days[-1])
+        if latest is None:
+            raise InvalidRequest(f"Binance has not published its trade files for the days up to {days[-1]} yet. Try again later.")
+        if latest != days[-1]:
+            # Binance publishes a day's file one or two mornings later (UTC): end the window there (F-036, F-079).
+            shifted, back = days[-1], days[-1] - latest
+            days = [d - back for d in days]
     bars, warnings = load_orderflow_bars(trades, spec, request.interval, days)
     warnings.insert(0, f"Order-flow data: exact Binance trade files for {days[0]} to {days[-1]} (whole UTC days; "
-                       "today is not included because its file is published tomorrow).")
+                       "today is not included because its file is published later).")
     if shifted is not None:
-        warnings.insert(1, f"Binance has not published {shifted} yet, so the window ends one day earlier.")
+        warnings.insert(1, f"Binance has not published {shifted} yet, so the window ends on {days[-1]}.")
     data = SimpleNamespace(warnings=warnings, observed_rolls=[], back_adjusted=True)
     return spec, data, bars
 

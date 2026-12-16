@@ -39,8 +39,9 @@ interface Props {
   onDemo?: (key: string, result: DemoResult | "loading") => void;
 }
 
-function twoDaysAgoUtc(): string {
-  return new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
+/** The newest day whose exact file is out: Binance publishes it two mornings later, at about 08:30 UTC (F-079). */
+function newestExactDay(): string {
+  return new Date(Date.now() - 57 * 3_600_000).toISOString().slice(0, 10);
 }
 
 /** Window controls plus the footprint chart; replaces the candle chart when "Footprint" is chosen. */
@@ -49,7 +50,7 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
   const spec = meta.symbols.find((s) => s.symbol === symbol);
   const [mode, setMode] = useState<"live" | "day">("day");
   const [minutes, setMinutes] = useState(30);
-  const [day, setDay] = useState(twoDaysAgoUtc());
+  const [day, setDay] = useState(newestExactDay);
   const [startHour, setStartHour] = useState(13);
   const [hours, setHours] = useState(3);
   const [rowSize, setRowSize] = useState(String(spec?.footprint_row_size ?? spec?.tick_size ?? 1));
@@ -174,7 +175,7 @@ export function FootprintPanel({ meta, symbol, interval, zone, visible, demo = n
           </label>
         ) : (
           <>
-            <label title="UTC day; Binance publishes each day's file the next morning (UTC)">
+            <label title="UTC day; Binance publishes each day's file one or two mornings later (UTC)">
               Day (UTC)
               <input id={pid("fp-date")} type="date" value={day} onChange={(e) => setDay(e.target.value)} />
             </label>

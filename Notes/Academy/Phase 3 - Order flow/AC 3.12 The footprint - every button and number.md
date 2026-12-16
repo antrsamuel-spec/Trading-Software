@@ -70,7 +70,7 @@ Never mix the two when you measure something. Strategy tests always use the exac
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab (Chart: Footprint) and outlines the part described here.
 >
-> Pick the day, in UTC. The file of a day appears the next morning (UTC).
+> Pick the day, in UTC. The file of a day appears one or two mornings later (UTC).
 
 - **Day (UTC)**: a UTC day starts at midnight in London in winter.
 - **From hour** (0 to 23): where the window starts.

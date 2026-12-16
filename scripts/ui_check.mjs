@@ -966,7 +966,7 @@ try {
   await until(`/^Volume$/.test(document.querySelector('#chart-cell .pane-label[data-indicator="volume1"]')?.textContent || "")`, 30000);
   const paneLabel = (id, prefix = "") => js(`(() => { const el = document.querySelector('#${prefix}chart-cell .pane-label[data-indicator="${id}"]');
     return el ? { top: el.offsetTop, text: el.textContent } : null; })()`);
-  check("indicators: volume pane by default, labelled", /^Volume [\d,.]+/.test((await paneLabel("volume1"))?.text ?? ""), JSON.stringify(await paneLabel("volume1")));
+  check("indicators: volume pane by default, labelled; its figure stands above the chart only", /^Volume$/.test((await paneLabel("volume1"))?.text ?? ""), JSON.stringify(await paneLabel("volume1")));
   await click("indicators-button");
   check("indicators: menu opens with every indicator", (await js(`[...document.querySelectorAll("#indicators-menu [data-add]")].map(b => b.dataset.add).join(",")`))
     === "sma,ema,bb,vwap,volume,rsi,macd,atr,stoch");
@@ -1140,14 +1140,14 @@ try {
     check("chart style: Fit shows every loaded candle", await js(`(() => { const r = document.getElementById("readout"); return !!r; })()`));
     await setValue("candle-style", "candles"); await setValue("price-scale", "normal"); await click("magnet"); await click("grid");
     const live = await until(`document.querySelectorAll("#price-strip .price-chip .up, #price-strip .price-chip .down").length >= 3`, 30000);
-    const strip = await text("price-strip");
-    check("live prices: the top bar shows live prices with the 24-hour change", live && /ETH[\d,.]+[+-]\d+\.\d\d%/.test(strip.replace(/\s/g, "")), strip);
-    check("live prices: a charted market is not shown a second time in the top bar", !(await js(`!!document.querySelector('#price-strip [data-symbol="BTC"]')`)), strip);
+    const strip = await text("price-strip"), onChart = (await text("readout")).match(/^(\S+) /)?.[1] ?? "?", other = await js(`document.querySelector("#price-strip .price-chip").dataset.symbol`);
+    check("live prices: the top bar shows live prices with the 24-hour change", live && /[A-Z][\d,.]+[+-]\d+\.\d\d%/.test(strip.replace(/\s/g, "")), strip);
+    check("live prices: a charted market is not shown a second time in the top bar", !(await js(`!!document.querySelector('#price-strip [data-symbol="${onChart}"]')`)), `${onChart} | ${strip}`);
     const t1 = await js(`document.title`);
     await sleep(4000);
     check("live prices: the browser tab shows the first chart's price", /^[A-Z0-9]+ [\d.]+ · Trading Research$/.test(t1), t1);
-    await js(`document.querySelector('#price-strip [data-symbol="ETH"]').click()`);
-    check("live prices: clicking a price charts that market", await until(`(document.getElementById("readout")?.textContent || "").startsWith("ETH")`, 60000), await text("readout"));
+    await js(`document.querySelector('#price-strip [data-symbol="${other}"]').click()`);
+    check("live prices: clicking a price charts that market", await until(`(document.getElementById("readout")?.textContent || "").startsWith("${other}")`, 60000), await text("readout"));
     await pickTicker("symbol", "btc");
   }
   // ---- Black screen when adding indicators with live candles on (F-076) -------------------------
