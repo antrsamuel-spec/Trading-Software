@@ -19,7 +19,10 @@ function market(symbols: readonly SymbolInfo[], word: string): SymbolInfo | unde
 }
 
 export function parseCommand(text: string, symbols: readonly SymbolInfo[]): Parsed {
-  const words = text.trim().split(/\s+/).filter((w) => w && !FILLER.has(w.toUpperCase()));
+  const raw = text.trim().split(/\s+/).filter((w) => w && w.toUpperCase() !== "<GO>");
+  // After N and NOTE come words to search for: there "crypto" is a word like any other.
+  const search = raw.findIndex((w, k) => k < 3 && ["N", "NOTE"].includes(findFn(w)?.code ?? "") && raw.slice(0, k).every((x) => !findFn(x)));
+  const words = raw.filter((w, k) => (search >= 0 && k > search) || !FILLER.has(w.toUpperCase()));
   if (!words.length) return { ok: false, message: "Type a market and a function, for example BTC GP." };
   const first = words[0]!, second = words[1];
   if (words.length === 1 && /^\d{1,2}$/.test(first)) return { ok: true, pick: Number(first) };
@@ -36,7 +39,8 @@ export function parseCommand(text: string, symbols: readonly SymbolInfo[]): Pars
   // Some tickers are also functions (W, HP): in front of a function the word is the market.
   if (m1 && f2) return go(m1.symbol, f2, words.slice(2));
   if (f1) {
-    const m2 = second && f1.group !== "Economy" && !["N", "W", "MOST", "MAP", "CORR", "RISK"].includes(f1.code) ? market(symbols, second) : undefined;
+    // "NOTE ALL" means every note, although a coin has the ticker ALL; "ALL NOTE" is that coin.
+    const m2 = second && !(f1.code === "NOTE" && /^all$/i.test(second)) && f1.group !== "Economy" && !["N", "W", "MOST", "MAP", "CORR", "RISK", "EQS", "SAVE"].includes(f1.code) ? market(symbols, second) : undefined;
     return m2 ? go(m2.symbol, f1, words.slice(2)) : go(null, f1, words.slice(1));
   }
   if (m1) return words.length === 1 ? go(m1.symbol, null, []) : { ok: false, message: `"${second}" is not a function. Type HELP for the list.` };

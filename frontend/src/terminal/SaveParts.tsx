@@ -1,0 +1,96 @@
+/** Taking things with you (D-128): the save menu in every panel's title, and SAVE, everything you made as one file. */
+import { useEffect, useRef, useState } from "react";
+
+import { CREDITS } from "../legal/Notices";
+import { BACKUP_KEYS, collect, readBackup, restore, writeBackup, type Backup } from "./backup";
+import { download, fileName, panelPicture, tablesOf, toCsv, toTabs } from "./export";
+import { FN } from "./functions";
+import type { ScreenProps } from "./parts";
+import type { Page } from "./store";
+
+const sourceOf = (fn: string): string => {
+  const g = FN(fn).group;
+  return g === "Options and risk" ? `${CREDITS.binance} ${CREDITS.deribit ?? ""}`.trim() : g === "Economy" ? "Official figures (BIS, ECB, Frankfurter, BLS, US Treasury); see Legal, data sources" : CREDITS.binance ?? "";
+};
+
+/** "⤓" in the title bar. What cannot be saved as a table is offered as a picture only. */
+export function SaveMenu({ i, page }: { i: number; page: Page }) {
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null), [tables, setTables] = useState(0), [said, setSaid] = useState<string | null>(null), button = useRef<HTMLButtonElement>(null), menu = useRef<HTMLDivElement>(null);
+  const panel = () => document.getElementById(`term-panel-${i + 1}`)!, body = () => panel().querySelector(".term-body")!, f = FN(page.fn);
+  useEffect(() => {
+    if (!at) return;
+    const away = (e: Event) => { if (!(e.target instanceof Node && (menu.current?.contains(e.target) || button.current?.contains(e.target)))) setAt(null); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setAt(null); button.current?.focus(); } };
+    document.addEventListener("pointerdown", away); document.addEventListener("keydown", key);
+    menu.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", key); };
+  }, [at]);
+  useEffect(() => { if (!said) return; const t = window.setTimeout(() => setSaid(null), 4000); return () => window.clearTimeout(t); }, [said]);
+  const names = () => [f.market ? page.symbol : "", page.fn, page.arg.slice(0, 40)], title = () => `${f.market ? `${page.symbol} ` : ""}${f.name}${page.arg ? ` (${page.arg})` : ""}`;
+  const run = async (job: () => Promise<string> | string) => { setAt(null); try { setSaid(await job()); } catch (e) { setSaid(e instanceof Error ? e.message : String(e)); } };
+  const stamp = (now: Date) => `${now.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  const csv = () => run(() => {
+    const now = new Date(), t = tablesOf(i, body());
+    download(fileName(names(), now, "csv"), new Blob(["\ufeff", toCsv(t, [title(), `Saved ${stamp(now)}`, sourceOf(page.fn)])], { type: "text/csv;charset=utf-8" }));
+    return `Saved ${t.reduce((a, x) => a + x.rows.length, 0)} lines.`;
+  });
+  const copy = () => run(async () => { const t = tablesOf(i, body()); await navigator.clipboard.writeText(toTabs(t)); return `Copied ${t.reduce((a, x) => a + x.rows.length, 0)} lines.`; });
+  const picture = () => run(async () => { const now = new Date(); download(fileName(names(), now, "png"), await panelPicture(panel(), `${title()}, ${stamp(now)}. ${sourceOf(page.fn)}`)); return "Picture saved."; });
+  return (
+    <span className="term-save">
+      <button type="button" ref={button} className="term-key" id={`term-save-${i + 1}`} aria-label="Save" aria-haspopup="menu" aria-expanded={!!at} title="Save what this panel shows" onClick={() => {
+        const r = button.current!.getBoundingClientRect();
+        setTables(tablesOf(i, body()).length);
+        setAt(at ? null : { x: r.right, y: r.bottom + 3 });
+      }}>⤓</button>
+      {said && <span className="term-said" role="status">{said}</span>}
+      {at && <div className="term-menu-pop" role="menu" ref={menu} style={{ right: window.innerWidth - at.x, top: at.y }}>
+        <button type="button" role="menuitem" data-save="csv" disabled={!tables} onClick={() => void csv()}>Table as CSV file</button>
+        <button type="button" role="menuitem" data-save="copy" disabled={!tables} onClick={() => void copy()}>Copy for a spreadsheet</button>
+        <button type="button" role="menuitem" data-save="png" onClick={() => void picture()}>Picture (PNG)</button>
+        {!tables && <p className="muted">This panel shows no table.</p>}
+      </div>}
+    </span>
+  );
+}
+
+const NAMES: Record<string, string> = { "appearance.v1": "Appearance", "chart.workspace.v1": "Chart layout", "academy.v1": "Progress in the Academy", "academy.guideSide": "Side of the lesson guide", "research.trials": "Number of signals tested",
+  "news.v1": "News alerts", "chart.drawings.v1": "Drawings", "chart.drawbar.v1": "Drawing bar", "chart.setups.v1": "Chart setups", "alarms.v1": "Price alarms", "terminal.v1": "Terminal: panels, lists, views and screens", "risk.v1": "Positions in RISK",
+  "notes.v1": "Notes", "news.searches.v1": "News searches" };
+
+/** SAVE: a copy of everything you made, and putting it back. */
+export function SaveAll(_: ScreenProps) {
+  const [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null), [problem, setProblem] = useState<string | null>(null), [found, setFound] = useState<Backup | null>(null), file = useRef<HTMLInputElement>(null);
+  const run = async (job: () => Promise<void>) => { setBusy(true); setProblem(null); setSaid(null); try { await job(); } catch (e) { setProblem(e instanceof Error ? e.message : String(e)); } setBusy(false); };
+  const save = () => run(async () => {
+    const now = new Date(), b = await collect(now);
+    download(fileName(["trading-backup"], now, "json"), new Blob([writeBackup(b)], { type: "application/json" }));
+    setSaid(`Saved: ${Object.keys(b.settings).length} settings, ${b.strategies.length} strategies and ${b.portfolios.length} portfolios.`);
+  });
+  const read = (f: File | undefined) => run(async () => { setFound(null); if (f) setFound(readBackup(await f.text())); if (file.current) file.current.value = ""; });
+  const put = () => run(async () => {
+    const refused = await restore(found!);
+    if (refused.length) window.alert(`Put back, except for: ${refused.join(", ")}. The engine did not accept them.`);
+    location.reload();
+  });
+  return (
+    <div className="term-screen term-scroll term-help" id="save-all">
+      <h3>Keep what you made</h3>
+      <p>Your notes, lists, screens, alarms, drawings, positions, progress in the Academy, strategies and portfolios exist only in this browser. If its data is deleted, they are gone. This file is your copy, and it moves everything to another computer.</p>
+      <p><button type="button" className="primary" id="save-file" disabled={busy} onClick={() => void save()}>Save everything to a file</button></p>
+      {said && <p role="status">{said}</p>}
+      <p className="muted">The file is readable text and not encrypted: whoever has it can read your notes and positions. Downloaded market data is not in it. Nothing is sent anywhere.</p>
+      <h3>Put it back</h3>
+      <p><label className="btn ghost file-button">Choose a file…<input type="file" id="load-file" accept=".json,application/json" onChange={(e) => void read(e.target.files?.[0])} /></label></p>
+      {problem && <div className="banner" role="alert">{problem}</div>}
+      {found && (
+        <div id="load-found">
+          <p>Saved {found.saved ? new Date(found.saved).toLocaleString() : "at an unknown time"}. It holds:</p>
+          <ul>{BACKUP_KEYS.filter((k) => found.settings[k] !== undefined).map((k) => <li key={k}>{NAMES[k] ?? k}</li>)}<li>{found.strategies.length} strategies, {found.portfolios.length} portfolios</li></ul>
+          <p><b>This replaces your settings, notes, lists, alarms, drawings and positions of now.</b> Strategies and portfolios with the same name are replaced; others stay. Save the present state first if you want to keep it.</p>
+          <p><button type="button" className="primary" id="load-go" disabled={busy} onClick={() => void put()}>Replace and reload</button> <button type="button" className="btn ghost" onClick={() => setFound(null)}>Cancel</button></p>
+        </div>
+      )}
+    </div>
+  );
+}

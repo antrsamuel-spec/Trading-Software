@@ -22,6 +22,8 @@ export interface Panel extends Page {
 export interface View { name: string; layout: string; sizes: Record<string, number[]>; panels: Panel[] }
 /** A named list of markets. */
 export interface WatchList { name: string; coins: string[] }
+/** A saved question to the screener (EQS). */
+export interface SavedScreen { name: string; arg: string }
 export interface TerminalState {
   layout: string;
   sizes: Record<string, number[]>;
@@ -32,11 +34,12 @@ export interface TerminalState {
   views: View[];
   recent: string[];
   lists: WatchList[];
+  screens: SavedScreen[];
 }
 
-const KEEP = 20, MAX_WATCH = 60, MAX_VIEWS = 12, MAX_LISTS = 12;
+const KEEP = 20, MAX_WATCH = 60, MAX_VIEWS = 12, MAX_LISTS = 12, MAX_SCREENS = 20;
 const panel = (fn: string, symbol: string, group: Group, arg = ""): Panel => ({ fn, arg, symbol, group, back: [], forward: [] });
-export const defaultTerminal = (): TerminalState => ({ layout: "4", sizes: {}, active: 1, full: false, views: [], recent: [],
+export const defaultTerminal = (): TerminalState => ({ layout: "4", sizes: {}, active: 1, full: false, views: [], recent: [], screens: [],
   panels: [panel("W", "BTC", "a"), panel("GP", "BTC", "a", "5M"), panel("DES", "BTC", "a"), panel("N", "BTC", "a")],
   lists: [{ name: "My list", coins: ["BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "SUI"] }] });
 
@@ -81,6 +84,7 @@ export function cleanTerminal(raw: unknown): TerminalState {
     views: (Array.isArray(r.views) ? r.views : []).filter((v): v is View => !!v && !!text(v.name, 40) && typeof v.layout === "string").slice(0, MAX_VIEWS)
       .map((v) => ({ name: v.name, layout: presetById(v.layout).id, sizes: cleanSizes(v.sizes), panels: cleanPanels(v.panels) })),
     recent: (Array.isArray(r.recent) ? r.recent : []).filter((x): x is string => !!text(x, 80)).slice(0, KEEP),
+    screens: (Array.isArray(r.screens) ? r.screens : []).filter((x): x is SavedScreen => !!x && !!text(x.name, 40) && !!text(x.arg, 240)).slice(0, MAX_SCREENS).map((x) => ({ name: x.name, arg: x.arg })),
     lists: cleanLists(r.lists, (r as { watch?: unknown }).watch),
   };
 }
@@ -178,6 +182,12 @@ export function openView(name: string): void {
   if (v) patchTerminal({ layout: v.layout, sizes: v.sizes, panels: v.panels, active: 0, full: false });
 }
 export const deleteView = (name: string): void => patchTerminal({ views: terminal().views.filter((v) => v.name !== name) });
+/** A screen with the same name is replaced. */
+export function saveScreen(name: string, arg: string): void {
+  const n = name.trim().slice(0, 40), { screens } = terminal();
+  if (n && arg) patchTerminal({ screens: [{ name: n, arg }, ...screens.filter((x) => x.name !== n)].slice(0, MAX_SCREENS) });
+}
+export const deleteScreen = (name: string): void => patchTerminal({ screens: terminal().screens.filter((x) => x.name !== name) });
 /** The list with this name, or the first one. */
 export const listNamed = (name: string, lists = terminal().lists): WatchList => lists.find((l) => l.name.toUpperCase() === name.trim().toUpperCase()) ?? lists[0]!;
 /** Adds a market to a list or takes it off; a market is never in a list twice. */

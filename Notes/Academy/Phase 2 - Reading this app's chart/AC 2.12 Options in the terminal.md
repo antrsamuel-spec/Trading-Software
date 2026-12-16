@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-12-options-terminal.lesson
 
 > **In plain words:** Read an option chain, build a position in the calculator, understand the volatility surface, and compare expected with past movement.
 
-Up: [[Academy Index]] · Previous: [[AC 2.11 The world economy on one screen|The world economy on one screen]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.11 The world economy on one screen|The world economy on one screen]] · Next: [[AC 2.13 Finding markets with a screener|Finding markets with a screener]]
 
 | | |
 |---|---|
@@ -182,4 +182,4 @@ Look at the sentence below the table. On most days options expect more than come
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.11 The world economy on one screen|The world economy on one screen]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.11 The world economy on one screen|The world economy on one screen]] · Next: [[AC 2.13 Finding markets with a screener|Finding markets with a screener]]

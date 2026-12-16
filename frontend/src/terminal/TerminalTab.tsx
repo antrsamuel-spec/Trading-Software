@@ -20,7 +20,10 @@ import { MarketMap, Sectors } from "./MonitorScreens";
 import { OptionChain, VolHistory, VolSurface } from "./OptionScreens";
 import { Alarms, ChartScreen, EconomicCalendar, Headlines, Help } from "./OtherScreens";
 import { useTerminal, type ScreenProps } from "./parts";
+import { Notes } from "./NotesScreen";
 import { Risk } from "./RiskScreen";
+import { SaveAll, SaveMenu } from "./SaveParts";
+import { Screener } from "./ScreenerScreen";
 import { deleteView, goBack, GROUP_NAMES, GROUPS, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
 
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
@@ -30,6 +33,7 @@ const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   OMON: OptionChain, OVME: Calculator, OVDV: VolSurface, GV: VolHistory, RISK: Risk,
   GP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen,
   N: Headlines, TOP: Headlines, ECO: EconomicCalendar, ALRT: Alarms,
+  EQS: Screener, NOTE: Notes, SAVE: SaveAll,
 };
 
 interface Props { meta: Meta; zone: Zone; visible: boolean; onRun: (command: string) => void }
@@ -89,6 +93,7 @@ function PanelBox({ i, meta, zone, visible, onRun }: Props & { i: number }) {
         {fn.market && <span className="term-market"><b>{p.symbol}</b> {symbol && coinName(symbol) !== p.symbol && <span className="muted">{coinName(symbol)}</span>}</span>}
         <span className="term-title"><kbd>{p.fn}</kbd> {fn.name}</span>
         <span className="grow" />
+        <SaveMenu i={i} page={p} />
         <button type="button" className="term-key" aria-label="Back" title="Back (Backspace)" disabled={!p.back.length} onClick={() => goBack(i)}>‹</button>
         <button type="button" className="term-key" aria-label="Forward" title="Forward" disabled={!p.forward.length} onClick={() => goBack(i, true)}>›</button>
         <button type="button" className="term-key" aria-label="Help" title="What is this? (F1)" onClick={() => runIn(i, { symbol: null, fn: FN("HELP"), arg: p.fn === "HELP" ? "" : p.fn })}>?</button>

@@ -13,7 +13,7 @@ import { treemap } from "./terminal/treemap";
 import { addList, cleanTerminal, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setPage, terminal, toggleWatch } from "./terminal/store";
 
 const sym = (symbol: string): SymbolInfo => ({ symbol, name: `${symbol} perpetual`, base_asset: symbol, tags: [], binance_symbol: `${symbol}USDT` }) as unknown as SymbolInfo;
-const SYMBOLS = ["BTC", "ETH", "SOL", "W", "HP", "1000PEPE"].map(sym);
+const SYMBOLS = ["BTC", "ETH", "SOL", "W", "HP", "1000PEPE", "ALL"].map(sym);
 const read = (t: string): Command => { const p = parseCommand(t, SYMBOLS); if (!p.ok || !("command" in p)) throw new Error(JSON.stringify(p)); return p.command; };
 const short = (t: string) => { const c = read(t); return [c.symbol, c.fn?.code ?? null, c.arg]; };
 
@@ -46,6 +46,13 @@ describe("the command line", () => {
     expect(short("MOST UP AI")).toEqual([null, "MOST", "UP AI"]);
     expect(short("BTC COMP ETH SOL 90D")).toEqual(["BTC", "COMP", "ETH SOL 90D"]);
     expect(short("CORR BTC 1Y")).toEqual([null, "CORR", "BTC 1Y"]);
+    expect(short("EQS RSI<30 VOL>10M")).toEqual([null, "EQS", "RSI<30 VOL>10M"]);
+    expect(short("N bitcoin OR crypto -perp")).toEqual([null, "N", "bitcoin OR crypto -perp"]);
+    expect(short("btc crypto N go live <GO>")).toEqual(["BTC", "N", "go live"]);
+    expect(short("GP crypto btc go")).toEqual(["BTC", "GP", ""]);
+    expect(short("btc note")).toEqual(["BTC", "NOTE", ""]);
+    expect(short("NOTE ALL fees")).toEqual([null, "NOTE", "ALL fees"]);
+    expect(short("ALL NOTE")).toEqual(["ALL", "NOTE", ""]);
     expect(short("JAPAN COUN")).toEqual([null, "COUN", "JAPAN"]);
     expect(short("coun jp 25y")).toEqual([null, "COUN", "jp 25y"]);
     expect(short("EUR FX JPY 5Y")).toEqual([null, "FX", "EUR JPY 5Y"]);

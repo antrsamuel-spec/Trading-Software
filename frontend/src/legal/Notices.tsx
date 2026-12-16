@@ -57,7 +57,7 @@ export function HypotheticalNotice() {
   );
 }
 
-const CREDITS: Record<string, string> = {
+export const CREDITS: Record<string, string> = {
   binance: "Market data: Binance Vision / Binance, CC BY-NC-SA 4.0, loaded by your browser for your own use",
   deribit: "Options data: Deribit, loaded by your browser for your own use",
 };

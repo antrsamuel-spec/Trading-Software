@@ -114,7 +114,7 @@ export function Sectors({ i, meta, visible }: ScreenProps) {
           <tbody>{[...(whole ? [whole] : []), ...rows].map((x) => (
             <tr key={x.id} data-sector={x.id} className={x.id === "ALL" ? "whole" : ""} onClick={() => setPage(i, { fn: "MOST", arg: x.id === "ALL" ? "VOL" : `VOL ${x.id}` })}>
               <th scope="row">{x.name}</th><td className={side(x.weighted)}>{pct(x.weighted)}</td><td className={side(x.median)}>{pct(x.median)}</td>
-              <td>{x.up}/{x.count} <Breadth up={x.up} count={x.count} /></td><td>{compactUsd(x.volume)}</td><td>{coin(x.best)}</td><td>{coin(x.worst)}</td>
+              <td>{x.up}/{x.count} <Breadth up={x.up} count={x.count} /></td><td data-v={x.volume}>{compactUsd(x.volume)}</td><td>{coin(x.best)}</td><td>{coin(x.worst)}</td>
             </tr>
           ))}</tbody>
         </table>

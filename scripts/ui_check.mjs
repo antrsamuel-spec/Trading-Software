@@ -5,7 +5,7 @@
 // Use a new output folder each time: the checks expect a first visit (empty browser profile).
 // Set BROWSER to another Chromium-based browser executable if Edge is elsewhere.
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const [APP, OUT] = [process.argv[2], process.argv[3]];
@@ -1710,6 +1710,129 @@ try {
     await js(`[...document.querySelectorAll("${p3} tr[data-position] .term-x")].forEach((b) => b.click())`); await sleep(200);
     for (let k = 0; k < 3; k++) { await js(`document.querySelector("${p3} tr[data-position] .term-x")?.click()`); await sleep(150); }
     check("risk: positions can be removed", await ready(3, `/No positions yet/.test(p.textContent)`));
+    }
+    {
+    // Phase 43: screener, news search, notes, saving (D-128)
+    const p3 = "#term-panel-3", cells = (sel) => js(`[...document.querySelectorAll("${p3} ${sel}")].map((r) => [...r.children].map((c) => c.dataset.v ?? c.textContent))`);
+    const big3 = async (name) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(1400); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
+    const fill = (sel, value) => js(`(() => { const e = document.querySelector('${p3} ${sel}'), set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), "value").set; set.call(e, ${JSON.stringify(value)}); e.dispatchEvent(new Event(e.tagName === "SELECT" ? "change" : "input", { bubbles: true })); if (e.tagName === "INPUT") e.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); })()`);
+    const tap = (sel) => js(`document.querySelector('${p3} ${sel}').click()`);
+    const saved = async (what, ms = 20000) => {
+      const dir = resolve(`${OUT}/downloads`), list = () => (existsSync(dir) ? readdirSync(dir).filter((f) => !f.endsWith(".crdownload")) : []), before = list();
+      await what();
+      for (let t = 0; t < ms; t += 250) { await sleep(250); const f = list().find((x) => !before.includes(x)); if (f) return { name: f, bytes: readFileSync(`${dir}/${f}`) }; }
+      return { name: "", bytes: Buffer.alloc(0) };
+    };
+    await go("EQS");
+    check("screener: without conditions it offers examples", await ready(3, `p.querySelectorAll("[data-screen]").length >= 5`));
+    await big3("91-terminal-screener-start");
+    await tap('[data-screen^="RSI"]');
+    check("screener: an example becomes conditions that can be changed", await ready(3, `p.querySelectorAll("[data-condition]").length === 2`));
+    check("screener: the daily candles of all candidates load", await ready(3, `p.querySelector(".eqs-count")?.dataset.open === "0"`, 150000), await inPanel(3, ".eqs-count"));
+    await go("EQS VOL>20M RSI<45 CHG7D<50 SORT=RSI"); await sleep(800);
+    check("screener: every market in the list fits", await ready(3, `p.querySelector(".eqs-count")?.dataset.open === "0" && p.querySelectorAll("table.eqs tbody tr").length > 0`, 150000) && (await cells("table.eqs tbody tr")).every((r) => Number(r[3]) >= 20e6 * 0.99 && Number(r[4]) <= 45 && parseFloat(r[5]) <= 50), JSON.stringify((await cells("table.eqs tbody tr")).slice(0, 2)));
+    {
+      // The same numbers, worked out here from the exchange's own candles.
+      const [coin, , , , rsiShown, weekShown] = (await cells("table.eqs tbody tr"))[0], binance = await js(`document.querySelector("${p3} table.eqs tbody tr").dataset.market`);
+      const k = await (await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${binance}USDT&interval=1d&limit=366`)).json();
+      if (Array.isArray(k)) {
+        const c = k.slice(0, -1).map((x) => Number(x[4])); let g = 0, l = 0;
+        for (let t = 1; t < c.length; t++) { const d = c[t] - c[t - 1], a = t <= 14 ? null : 1; if (a === null) { g += Math.max(d, 0) / 14; l += Math.max(-d, 0) / 14; } else { g = (g * 13 + Math.max(d, 0)) / 14; l = (l * 13 + Math.max(-d, 0)) / 14; } }
+        const rsi = 100 - 100 / (1 + g / l), week = (Number(k.at(-1)[4]) / Number(k.at(-8)[1]) - 1) * 100;
+        check("screener: RSI and 7-day change agree with the exchange's candles", Math.abs(rsi - Number(rsiShown)) < 0.01 && Math.abs(week - parseFloat(weekShown)) < 1.5, `${coin}: RSI ${rsiShown} / ${rsi.toFixed(3)}, 7 days ${weekShown} / ${week.toFixed(2)}`);
+      } else console.log(`NOTE  screener numbers not compared: ${binance} is written differently at the exchange`);
+    }
+    const many = Number(await js(`document.querySelector("${p3} .eqs-count").dataset.found`));
+    await fill('[data-condition="RSI"] input', "35"); await sleep(900);
+    const fewer = Number(await js(`document.querySelector("${p3} .eqs-count").dataset.found`));
+    check("screener: a stricter number gives fewer markets", fewer < many, `${many} -> ${fewer}`);
+    await fill('select[data-do="add"]', "CORR"); await sleep(600);
+    check("screener: a condition is added from the menu", await ready(3, `!!p.querySelector('[data-condition="CORR"]') && !!p.querySelector('th button[data-sort="CORR"]')`));
+    await go("EQS VOL>20M RSI<60 HIGH<-10 CORR>0.2 SORT=-CORR"); await ready(3, `p.querySelector(".eqs-count")?.dataset.open === "0"`, 60000);
+    await big3("92-terminal-screener");
+    await js(`window.prompt = () => "Check screen"`);
+    await tap('button[data-do="save"]'); await sleep(300);
+    check("screener: a screen can be kept", (await js(`JSON.parse(localStorage.getItem("terminal.v1")).screens[0].name`)) === "Check screen" && await ready(3, `!!p.querySelector('button[data-do="forget"]')`));
+    await tap('button[data-do="list"]'); await sleep(300);
+    check("screener: the answer becomes a watchlist", (await js(`JSON.parse(localStorage.getItem("terminal.v1")).lists.find((l) => l.name === "Check screen")?.coins.length ?? 0`)) > 0, await js(`[...document.querySelectorAll("${p3} [role=status]")].map((e) => e.textContent).join(" | ")`));
+    await go("EQS BANANA RSI<30");
+    check("screener: says which word it does not understand", await ready(3, `/Not understood: BANANA/.test(p.textContent)`));
+
+    await go("N");
+    await ready(3, `p.querySelectorAll(".term-news article").length > 0`, 40000);
+    const was = await js(`parseInt(document.querySelector("${p3} .news-back").textContent.replace(/\\D*([\\d,]+) headlines.*/, "$1").replace(",", ""))`);
+    await tap('button[data-do="older"]');
+    check("news: looking further back loads many more headlines", await ready(3, `parseInt(p.querySelector(".news-back").textContent.replace(/\\D*([\\d,]+) headlines.*/, "$1").replace(",", "")) > ${was} + 500`, 40000), `${was} -> ${await inPanel(3, ".news-back")}`);
+    await go("N BITCOIN OR CRYPTO -TRUMP"); await sleep(700);
+    const heads = await js(`[...document.querySelectorAll("${p3} .term-news article a")].map((a) => a.textContent)`);
+    check("news: the search combines words", heads.length > 0 && !heads.some((h) => /trump/i.test(h)) && heads.some((h) => /bitcoin/i.test(h)) && (await js(`document.querySelector("${p3} .term-tools input").value`)) === "BITCOIN OR CRYPTO -TRUMP", `${heads.length}: ${heads[0]}`);
+    await big3("93-terminal-news-search");
+    await go("N ZEBRAFISH"); await sleep(300);
+    await tap('button[data-do="alert"]'); await sleep(200);
+    await js(`window.__news.news(${JSON.stringify(JSON.stringify({ payload: { did: "did:plc:wmho6q2uiyktkam3jsvrms3s", rkey: "check43", operation: "create", collection: "app.bsky.feed.post", record: { text: "A zebrafish won a prize (test headline)" } } }))})`);
+    check("news: a kept search shows a notice for a new headline", await until(`/zebrafish won a prize/.test(document.getElementById("news-panel")?.textContent ?? "") && /fits your search: ZEBRAFISH/i.test(document.getElementById("news-panel").textContent)`, 8000), await text("news-panel"));
+    await snap("94-terminal-news-notice");
+    await click("news-panel-close"); await tap('button[data-do="alert"]'); await sleep(200);
+    check("news: the kept search can be ended", (await js(`localStorage.getItem("news.searches.v1")`)) === "[]");
+
+    await go("BTC NOTE");
+    await ready(3, `/Live: prices/.test(p.textContent)`, 30000);
+    await js(`(() => { const e = document.querySelector("${p3} textarea"); e.focus(); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(e, "Funding is high.\\nI expect a calmer week; wrong if it closes above the high."); e.dispatchEvent(new Event("input", { bubbles: true })); })()`); await sleep(150);
+    await js(`document.querySelector("${p3} textarea").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, bubbles: true, cancelable: true }))`);
+    check("notes: a note keeps the price of its moment", await ready(3, `/Funding is high/.test(p.querySelector("[data-note]")?.textContent ?? "") && /at [\\d,.]+, since then [+-]/.test(p.querySelector("[data-note]").textContent)`, 8000), await inPanel(3, "[data-note] header"));
+    await js(`(() => { const e = document.querySelector("${p3} textarea"); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(e, "half a thought"); e.dispatchEvent(new Event("input", { bubbles: true })); })()`); await sleep(100);
+    const draft = () => js(`document.querySelector("${p3} textarea").value`);
+    await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(500);
+    const large = await draft(); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(400);
+    await go("ETH NOTE");
+    const other = await draft(); await go("BTC NOTE"); await sleep(200);
+    check("notes: unsaved text stays with its coin when the panel changes", large === "half a thought" && other === "" && (await draft()) === "half a thought", `${large} / ${other}`);
+    await go("ETH NOTE");
+    check("notes: another coin has its own notes", await ready(3, `p.querySelectorAll("[data-note]").length === 0`));
+    await go("NOTE ALL calmer");
+    check("notes: the search finds it among all notes", await ready(3, `p.querySelectorAll("[data-note]").length === 1`));
+    await tap('[data-note] button[data-do="edit"]'); await sleep(150);
+    await js(`(() => { const e = document.querySelector("${p3} [data-note] textarea"); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(e, "Funding fell. Much calmer."); e.dispatchEvent(new Event("input", { bubbles: true })); })()`); await sleep(100);
+    await tap('[data-note] form button[type="submit"]');
+    check("notes: a note can be changed and says so", await ready(3, `/Funding fell/.test(p.textContent) && /changed/.test(p.querySelector("[data-note] header").textContent)`));
+    await big3("95-terminal-notes");
+
+    const menu = async (kind) => { await click("term-save-3"); await sleep(200); await js(`document.querySelector('.term-menu-pop [data-save="${kind}"]').click()`); };
+    await go("BTC HP 1H"); await ready(3, `p.querySelectorAll("tbody tr").length > 50`, 40000);
+    const csv = await saved(() => menu("csv")), lines = csv.bytes.toString("utf8").replace(/^\ufeff/, "").split("\r\n");
+    check("saving: the price history becomes a file with exact UTC times and its source", /^BTC_HP_1H_.*\.csv$/.test(csv.name) && lines[0] === "time_utc,open,high,low,close,volume" && /^\d{4}-\d\d-\d\dT\d\d:00:00.000Z,[\d.]+,/.test(lines[1]) && /Binance/.test(lines.at(-2)), `${csv.name} ${lines[1]} ${lines.at(-2)}`);
+    await go("MOST VOL"); await ready(3, `p.querySelectorAll("tbody tr").length >= 10`);
+    const most = await saved(() => menu("csv")), top = most.bytes.toString("utf8").split("\r\n");
+    check("saving: any table can be saved, with full numbers", top.length > 12 && /^\ufeff?#,Market,Last,24 h,Volume,Funding/.test(top[0]) && Number(top[1].split(",")[4]) > 1e8, top.slice(0, 2).join(" / "));
+    await send("Browser.grantPermissions", { permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] });
+    await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await menu("copy"); await sleep(500);
+    const clip = await js(`navigator.clipboard.readText().catch((e) => "refused: " + e.message)`);
+    check("saving: a table can be copied for a spreadsheet", /^#\tMarket\tLast/.test(clip), String(clip).slice(0, 80));
+    await go("BTC GP 1H"); await ready(3, `p.querySelectorAll("canvas").length > 2`, 40000); await sleep(2500);
+    const png = await saved(() => menu("png")), said = await inPanel(3, ".term-said");
+    check("saving: a panel with a chart becomes a picture", png.name.endsWith(".png") && png.bytes.length > 20000 && png.bytes.subarray(1, 4).toString() === "PNG", `${png.name} ${png.bytes.length} bytes ${said}`);
+    await go("BTC DES"); await sleep(2500); await saved(() => menu("png"));
+
+    await go("SAVE"); await ready(3, `!!p.querySelector("#save-file")`);
+    const copy = await saved(() => click("save-file"), 60000), all = (() => { try { return JSON.parse(copy.bytes.toString("utf8")); } catch { return {}; } })();
+    check("saving: one file holds settings, notes, strategies and portfolios", /Funding fell/.test(all.settings?.["notes.v1"] ?? "") && !!all.settings["terminal.v1"] && !("legal.ack" in all.settings) && all.strategies.length > 0 && Array.isArray(all.portfolios), `${copy.name}: ${Object.keys(all.settings ?? {}).length} settings, ${all.strategies?.length} strategies, ${all.portfolios?.length} portfolios`);
+    await js(`localStorage.setItem("notes.v1", "[]")`);
+    const load = (t) => js(`(() => { const e = document.getElementById("load-file"), d = new DataTransfer(); d.items.add(new File([${JSON.stringify(t)}], "b.json")); e.files = d.files; e.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+    await load("something else");
+    check("saving: a wrong file is refused in plain words", await ready(3, `/not a backup of this app/.test(p.textContent)`));
+    await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(600);
+    await load(copy.bytes.toString("utf8"));
+    check("saving: the file says what it holds before anything is replaced", await ready(3, `/Notes/.test(p.querySelector("#load-found")?.textContent ?? "")`) && (await js(`localStorage.getItem("notes.v1")`)) === "[]");
+    await snap("96-terminal-save-all");
+    await js(`document.getElementById("load-go").click(); window.__old = true`);
+    const back = await until(`!window.__old && !!document.getElementById("command")`, 180000);
+    check("saving: putting the file back brings the notes back", back && /Funding fell/.test(await js(`localStorage.getItem("notes.v1")`)));
+    await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000); await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
+    await js(`window.confirm = () => true`);
+    await go("NOTE ALL"); await ready(3, `p.querySelectorAll("[data-note]").length === 1`);
+    await tap("[data-note] .term-x");
+    check("notes: a note can be deleted", await ready(3, `p.querySelectorAll("[data-note]").length === 0`));
     }
     // Phase 39: coin pages (D-125)
     const enlarge = (n) => js(`document.querySelector('#term-panel-${n} [aria-label="Enlarge"]').click()`), all4 = () => js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`);

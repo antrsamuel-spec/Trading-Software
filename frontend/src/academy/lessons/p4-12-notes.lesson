@@ -1,0 +1,89 @@
+---
+id: notes-and-files
+track: p4
+order: 12
+title: Notes, files and a copy of everything
+minutes: 7
+scope: app
+tools: terminal
+summary: Write down what you expect before you know the result, take tables and pictures with you, and keep a copy of your work.
+needs: terminal-functions
+---
+
+# Why write anything down
+
+Afterwards, everything looks obvious. People honestly remember having expected what happened (*hindsight bias*). The only protection is a text with a date on it, written **before**.
+
+`NOTE` keeps such texts per market. Each one remembers the price of that moment and shows what the price has done since.
+
+:::tour terminal #command-line
+Type BTC NOTE and press Enter. Write two sentences and press Ctrl+Enter.
+:::
+
+`NOTE ALL` lists every note, and words after it search: `NOTE ALL FUNDING`.
+
+# A note that is worth something
+
+The daily routine in [[trader-routine]] has a place for it.
+
+Four short answers are enough:
+
+1. **What do I see?** Facts only: "Open interest up 20 % in two days, price flat."
+2. **What do I expect**, and until when?
+3. **What would prove me wrong?** A price or an event, not a feeling.
+4. **How sure am I?** In percent.
+
+> Ten notes say "70 % sure". If seven came true, your 70 % means something. If four did, you are too sure of yourself, and now you know it.
+
+:::warn
+"Since then +8 %" is not a result. It leaves out fees, funding, and how far the price went against you on the way. Use it to find old thoughts, not to count wins.
+:::
+
+# Taking a panel with you
+
+Every panel has a **⤓** in its title bar:
+
+- **Table as CSV file**: for a spreadsheet. HP writes unrounded prices and times in UTC.
+- **Copy for a spreadsheet**: the same, to paste at once.
+- **Picture (PNG)**: the whole panel, charts included, with source and time underneath.
+
+Some numbers on screen are shortened. The file holds the longer number where there is one: 1.2B on screen can be 1234567890 in the file.
+
+:::tip
+The market data belongs to the exchange, and its licence allows your own, non-commercial use. Ask yourself before you publish a table. The source is written into every file.
+:::
+
+# A copy of everything
+
+All you make here lives in this browser: notes, lists, screens, alarms, drawings, positions, strategies, portfolios and your progress in the Academy. If you clear the browser's data, it is gone. Nobody can bring it back, because nobody else has it.
+
+`SAVE` writes all of it into one file and can put it back, on this computer or another one.
+
+- Putting it back **replaces** your settings and notes of now.
+- The file is readable text. Keep it where you would keep a diary.
+
+# Quiz
+
+? When does a note about an expectation help you most?
+* When it is written before the result is known
+- When it is long
+- When it is written after a good trade
+> Afterwards, memory adapts to what happened.
+
+? Which sentence belongs under "what would prove me wrong"?
+- "If I have a bad feeling"
+* "A daily close below 92,000"
+- "If others sell too"
+> It must be something two people would judge the same way.
+
+? Eight of ten notes marked "90 % sure" came true. What does that say?
+* You were a little too sure, though ten notes are few
+- You were right
+- You should double your positions
+> 90 % would mean nine of ten. With ten notes, one more or less can be chance.
+
+? You clear the browser's data without a file from SAVE. What happens to your notes?
+- They come back at the next visit
+- The operator can restore them
+* They are gone
+> They were only ever stored on your device.

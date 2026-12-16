@@ -27,7 +27,8 @@ export const SOURCES: { did: string; name: string }[] = [
 const NAMES = new Map(SOURCES.map((s) => [s.did, s.name]));
 export const STREAM_URLS = ["us-east", "us-west"].map((r) =>
   `wss://jetstream.${r}.bsky.network/xrpc/network.bsky.jetstream.subscribeEvents?kinds=commit&collections=app.bsky.feed.post&${SOURCES.map((s) => `dids=${s.did}`).join("&")}`);
-export const AUTHOR_URL = (did: string) => `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${did}&limit=15&filter=posts_no_replies`;
+export const AUTHOR_URL = (did: string, limit = 15, cursor?: string) =>
+  `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${did}&limit=${limit}&filter=posts_no_replies${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
 
 /** Older than this when it arrives: listed, but no alert. */
 export const FRESH_MS = 5 * 60_000;
@@ -35,6 +36,8 @@ const CONFIRM_MS = 15 * 60_000;
 const REPEAT_MS = 2 * 3_600_000;
 const POLL_MS = 10_000;
 const MAX_ITEMS = 300;
+/** After looking further back. */
+const MOST_ITEMS = 5000, PAGE = 100;
 /** The check found a post this old that the stream had not brought: the stream is not working. */
 const MISSED_MS = 30_000;
 
@@ -63,6 +66,13 @@ export function toItem(did: string, rkey: string, r: PostRecord, time: number): 
   };
 }
 
+interface WirePost { reason?: unknown; post?: { uri?: string; indexedAt?: string; record?: PostRecord } }
+/** A newsroom's own post; null for something it passed on. */
+function readPost({ reason, post }: WirePost): { rkey: string; time: number; record: PostRecord } | null {
+  const rkey = post?.uri?.split("/").pop(), time = Date.parse(post?.indexedAt ?? "");
+  return reason || !post?.record || !rkey || !Number.isFinite(time) ? null : { rkey, time, record: post.record };
+}
+
 export class NewsFeed {
   /** Newest first. */
   items: NewsItem[] = [];
@@ -72,9 +82,15 @@ export class NewsFeed {
   error: string | null = null;
   private seen = new Set<string>();
   private loaded = new Set<string>();
+  private room = MAX_ITEMS;
+  /** Where the next older page of each newsroom begins; null: there is none. */
+  private older = new Map<string, string | null>();
+  /** Older headlines are loading. */
+  digging = false;
   private alerted: { title: string; time: number }[] = [];
   private listeners = new Set<() => void>();
   private alertListeners = new Set<(i: NewsItem) => void>();
+  private freshListeners = new Set<(i: NewsItem) => void>();
   private ws: WebSocket | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -95,6 +111,35 @@ export class NewsFeed {
     this.alertListeners.add(fn);
     return () => { this.alertListeners.delete(fn); };
   }
+
+  /** Every new headline as it is published, whatever its importance. */
+  onFresh(fn: (i: NewsItem) => void): () => void {
+    this.freshListeners.add(fn);
+    return () => { this.freshListeners.delete(fn); };
+  }
+
+  /** Loads the next 100 older posts of every newsroom (or of those named). A newsroom that fails is asked again next time. */
+  async digOlder(): Promise<void> {
+    if (this.digging) return;
+    this.digging = true;
+    this.room = MOST_ITEMS;
+    this.emit();
+    await Promise.all(SOURCES.map(async ({ did }) => {
+      const at = this.older.get(did);
+      if (at === null) return;
+      try {
+        const res = await this.d.fetch(AUTHOR_URL(did, PAGE, at));
+        if (!res.ok) throw new Error(`answer ${res.status}`);
+        const body = (await res.json()) as { cursor?: string; feed?: WirePost[] };
+        for (const f of body.feed ?? []) { const p = readPost(f); if (p) this.add(`${did}/${p.rkey}`, toItem(did, p.rkey, p.record, p.time), false); }
+        this.older.set(did, body.cursor ?? null);
+      } catch (e) { this.error = e instanceof Error ? e.message : String(e); }
+    }));
+    this.digging = false;
+    this.emit();
+  }
+  /** Nothing older is left to load. */
+  get dugOut(): boolean { return SOURCES.every((s) => this.older.get(s.did) === null); }
 
   /** Connection open, and a newsroom checked within the last minute. */
   live(): boolean { return this.state === "live" && this.d.now() - this.checked < 60_000; }
@@ -156,16 +201,16 @@ export class NewsFeed {
     try {
       const res = await this.d.fetch(AUTHOR_URL(did));
       if (!res.ok) throw new Error(`answer ${res.status}`);
-      const body = (await res.json()) as { feed?: { reason?: unknown; post?: { uri?: string; indexedAt?: string; record?: PostRecord } }[] };
+      const body = (await res.json()) as { feed?: WirePost[] };
       if (this.state === "stopped") return;
       const now = this.d.now();
       let missed = false;
       for (const f of body.feed ?? []) {
-        const post = f.post, rkey = post?.uri?.split("/").pop(), time = Date.parse(post?.indexedAt ?? "");
-        if (f.reason || !post?.record || !rkey || !Number.isFinite(time)) continue;
-        const id = `${did}/${rkey}`;
+        const p = readPost(f);
+        if (!p) continue;
+        const { rkey, time, record } = p, id = `${did}/${rkey}`;
         if (this.loaded.has(did) && this.state === "live" && !this.seen.has(id) && time > this.liveSince && now - time > MISSED_MS) missed = true;
-        this.add(id, toItem(did, rkey, post.record, time));
+        this.add(id, toItem(did, rkey, record, time));
       }
       this.loaded.add(did);
       this.checked = now;
@@ -177,7 +222,7 @@ export class NewsFeed {
     this.emit();
   }
 
-  private add(id: string, item: NewsItem | null): void {
+  private add(id: string, item: NewsItem | null, tell = true): void {
     if (this.seen.has(id)) return;
     this.seen.add(id);
     if (!item) return;
@@ -189,7 +234,8 @@ export class NewsFeed {
     }
     this.items.push(item);
     this.items.sort((a, b) => b.time - a.time);
-    if (this.items.length > MAX_ITEMS) this.items.length = MAX_ITEMS;
+    if (this.items.length > this.room) this.items.length = this.room;
+    if (now - item.time < FRESH_MS) for (const fn of this.freshListeners) fn(item);
     if (item.level === 2 && now - item.time < FRESH_MS) {
       this.alerted = this.alerted.filter((a) => now - a.time < REPEAT_MS);
       if (!this.alerted.some((a) => sameStory(a.title, item.title))) {
@@ -197,7 +243,7 @@ export class NewsFeed {
         for (const fn of this.alertListeners) fn(item);
       }
     }
-    this.emit();
+    if (tell) this.emit();
   }
 
   private emit(): void { for (const fn of this.listeners) fn(); }

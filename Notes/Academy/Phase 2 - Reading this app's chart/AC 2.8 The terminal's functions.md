@@ -65,7 +65,7 @@ The numbered list at the bottom opens the other functions for the same market. T
 
 ## Step 3: History: HP, FUND and OI
 
-**HP** lists finished candles as a table. `BTC HP 1H` shows hours. Unfinished candles are left out, so no row changes later. **Save as CSV** writes the rows into a file for a spreadsheet, with times in UTC.
+**HP** lists finished candles as a table. `BTC HP 1H` shows hours. Unfinished candles are left out, so no row changes later. The **⤓** in the title bar writes the rows into a file for a spreadsheet, with unrounded prices and times in UTC. Every panel has it ([[AC 4.12 Notes, files and a copy of everything|Notes, files and a copy of everything]]).
 
 **FUND** shows past funding payments and the premium they come from. The line "As a yearly rate" is the average payment multiplied by the number of payments in a year:
 

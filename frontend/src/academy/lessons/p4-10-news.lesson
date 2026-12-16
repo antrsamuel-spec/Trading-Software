@@ -46,6 +46,21 @@ A real example: on 23 November 2026 Nvidia brought back its chief executive. All
 
 The headline came about seven minutes after the jump began. The price alarm is built to notice the first minute.
 
+# Searching
+
+`N` in the Terminal tab shows the headlines about the loaded market. Type words to search instead:
+
+| You type | You get |
+|---|---|
+| `N ETF` | Headlines with "etf" in them |
+| `N ETF OR SEC` | Either word |
+| `N "RATE CUT" -JAPAN` | Exactly this phrase, but nothing about Japan |
+| `N TARIFF FROM:REUTERS` | One newsroom only |
+
+The app starts with the latest few posts of each newsroom. **Look further back** loads 100 older ones from each; press it again for more. How far that reaches depends on how much a newsroom posts: hours for some, weeks for others.
+
+**Alert me** keeps the search. As long as the page is open, a notice appears when a new headline fits.
+
 # Before you react
 
 - **Has it moved already?** The alert shows the change over the last ten minutes for watched prices.

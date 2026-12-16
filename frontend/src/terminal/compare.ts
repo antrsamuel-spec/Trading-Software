@@ -6,7 +6,7 @@
 import type { SymbolInfo } from "../api";
 import { exactTicker } from "../tickers";
 
-export interface Candle { time: number; open: number; high: number; low: number; close: number }
+export interface Candle { time: number; open: number; high: number; low: number; close: number; /** In dollars, where it was asked for. */ volume?: number }
 
 const YEAR = 365 * 86_400;
 
