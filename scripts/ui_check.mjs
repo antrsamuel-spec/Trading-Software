@@ -1078,6 +1078,11 @@ try {
     return [d[0], d[1], d[2]];
   })()`);
   check("charts follow the theme (light chart background)", chartBg[0] > 200 && chartBg[1] > 200 && chartBg[2] > 200, JSON.stringify(chartBg));
+  await click("tab-terminal");
+  await sleep(4000);
+  await snap("25b-terminal-light");
+  await click("tab-chart");
+  await sleep(500);
   await snap("25-theme-paper-chart");
   await click("tab-appearance");
   await setValue("color-accent", "#ff00ff");
