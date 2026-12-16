@@ -74,6 +74,9 @@ export const palette: Palette = { ...binance };
 /** Colours offered for drawings (D-122). Fixed, not theme colours: a drawing keeps the colour that was picked for it. */
 export const DRAW_COLORS = ["#f6465d", "#f7931a", "#f0b90b", "#0ecb81", "#22d3ee", "#4f8cff", "#9b7cf6", "#e879c6", "#8a8d94", "#ffffff", "#1d1c19"];
 
+/** Colours of linked terminal panels (D-123). Fixed: a group keeps its colour in every theme. */
+export const GROUP_COLORS = { a: "#f0b90b", b: "#4f8cff", c: "#0ecb81", d: "#9b7cf6" } as const;
+
 export const fonts = {
   ui: '"Space Grotesk Variable", "Segoe UI", system-ui, sans-serif',
   mono: '"JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace',

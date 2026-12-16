@@ -1,0 +1,100 @@
+---
+id: terminal-commands
+track: p2
+order: 7
+title: The terminal and its command line
+minutes: 7
+scope: app
+tools: terminal
+summary: Reach every market and every tool by typing a few letters, arrange four panels, link them by colour and save the result.
+needs: chart-tour
+---
+
+# Why type instead of click
+
+Professional market terminals are driven from the keyboard. You type **what** you want to look at and **how** you want to see it, and press Enter. Once you know ten short codes, this is faster than any menu.
+
+The command line sits under the top bar on every tab.
+
+:::tour terminal #command-line
+Type here. The small text on the left says which panel the command goes to and what that panel shows now.
+:::
+
+A command has two parts, a market and a function:
+
+| You type | What happens |
+|---|---|
+| `BTC GP` | Bitcoin's price chart |
+| `ETH DES` | Ether's description: price, range, funding, open interest |
+| `GP ETH` | The order does not matter |
+| `GP 5M` | The chart of the market that is loaded, on 5-minute candles |
+| `SOL` | Loads Solana and keeps the function, if it shows a single market |
+| `N ETF` | Searches the loaded headlines for "etf" |
+| `GP HELP` | Explains the function GP |
+| `HELP` | The list of all functions |
+
+Capital letters do not matter. Coin names work too: `bitcoin gp`. While you type, matching markets and functions appear below. Choose one with the arrow keys and Enter, or click it.
+
+:::tip
+Some coins have the same name as a function: **W** is the watchlist and also the ticker of a coin. Alone, the word means the function. In front of a function it means the coin: `W GP`.
+:::
+
+# Keys
+
+| Key | What it does |
+|---|---|
+| Any letter | Starts typing on the command line (in the Terminal tab) |
+| **Ctrl+K** | Goes to the command line from any tab |
+| **Enter** | Runs the command |
+| **↑ ↓** | Moves through the suggestions; with an empty line, through your earlier commands |
+| **Tab** | Completes the suggestion |
+| **Esc** | Clears the line |
+| **Alt+1** to **Alt+4** | Chooses a panel |
+| **Backspace** | One page back in the active panel |
+| **F1** | Explains the active panel |
+
+Some pages end with a numbered list, such as the description. Type the number and press Enter to open that line.
+
+# Four panels
+
+:::tour terminal #term-grid
+Each panel shows one function. The outlined one is active: commands run there. Click a panel to make it active, and drag the lines between panels to resize them.
+:::
+
+The terminal starts with a watchlist, a chart, a description and the news. Choose one to four panels with the buttons at the top. The square in a panel's title bar shows that panel alone.
+
+## Linked by colour
+
+Panels of the same colour always show the same market. Click Ether in the watchlist, and the chart, the description and the news change with it. The coloured square in the title bar sets the group. Choose **On its own** for a panel that should stay on its market, for example a Bitcoin chart that stays while you look through other coins.
+
+## Saved views
+
+**View → Save this view** keeps the arrangement under a name: layout, markets, functions, colours and chart settings. You could save one view for the morning overview and one for watching a single market. Views stay in this browser.
+
+:::warn
+The terminal shows data; it does not tell you what to do, and it cannot send orders.
+:::
+
+# Moving candles
+
+The newest candle in the charts glides to each new price instead of jumping. That is only drawing: it takes about a quarter of a second to arrive, and the numbers in the line above the chart are always the exact, newest ones. If your system is set to reduce motion, the candle moves at once.
+
+# Quiz
+
+? You want Ether's price chart on 1-hour candles. What do you type?
+* ETH GP 1H
+- CHART ETHEREUM HOUR
+- 1H
+> Market, function, and what the function needs. GP ETH 1H works as well.
+
+? You click Solana in the watchlist, but the chart next to it stays on Bitcoin. Why?
+- Solana has no chart
+* The two panels are not in the same colour group
+- The watchlist is not live
+> Only panels of the same colour share their market. Give both the same colour to link them.
+
+? You forgot what FUND does. What is the quickest way to find out?
+- Search the Academy
+* Type FUND HELP
+- Open every panel
+> A function followed by HELP opens its page, with a link to the lesson. F1 does the same for the active panel.

@@ -13,6 +13,8 @@ summary: Watch the newest candle move with every trade, and read the order ladde
 
 With **Live** switched on, the newest candle moves with every trade on Binance. The badge shows **LIVE** and how long until the candle closes.
 
+The candle glides to each new price instead of jumping. That is only drawing: the numbers above the chart are always the exact, newest ones. The prices in the top bar follow every trade too.
+
 :::tour chart #live-candles
 Switch live candles on or off here. The setting is remembered for each chart.
 :::

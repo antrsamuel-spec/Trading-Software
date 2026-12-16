@@ -10,7 +10,7 @@ import { exportFigure, FIGURES } from "./academy/figures";
 import { EXAMS, LESSON_BY_ID, LESSONS } from "./academy/lessons";
 import { inline, lessonLinks, lessonStops, LessonFormatError, mdBlocks, parseLesson } from "./academy/parse";
 
-const components = import.meta.glob("./components/*.tsx", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const components = import.meta.glob(["./components/*.tsx", "./terminal/*.tsx"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 const allSource = Object.values(components).join("\n");
 
 describe("academy lessons", () => {

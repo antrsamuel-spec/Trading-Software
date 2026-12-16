@@ -12,10 +12,11 @@ interface Props {
   color: string;
   zone: Zone;
   invert?: boolean; // drawdown: area hangs down from zero
+  precision?: number; // decimals on the price scale
 }
 
 /** Small time-series chart for equity and drawdown curves. */
-export function SeriesChart({ id, title, points, color, zone, invert = false }: Props) {
+export function SeriesChart({ id, title, points, color, zone, invert = false, precision = 2 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<"Area"> | null>(null);
@@ -41,8 +42,9 @@ export function SeriesChart({ id, title, points, color, zone, invert = false }: 
       topColor: invert ? "rgba(0,0,0,0)" : rgba(color, 0.22),
       bottomColor: invert ? rgba(color, 0.22) : "rgba(0,0,0,0)",
       invertFilledArea: invert,
+      priceFormat: { type: "price", precision, minMove: 10 ** -precision },
     });
-  }, [color, invert, themeVersion]);
+  }, [color, invert, precision, themeVersion]);
 
   useEffect(() => {
     chartRef.current?.applyOptions({
