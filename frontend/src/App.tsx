@@ -211,7 +211,7 @@ export function App() {
           <span className="page-hint">{current.hint}</span>
         </div>
         {appearance.layout === "tabs" && nav}
-        {consented && meta && <PriceStrip charted={charted} symbols={meta.symbols} title="Trading Research"
+        {consented && meta && <PriceStrip charted={charted} place={tab === "chart" || tab === "terminal" ? tab : "other"} symbols={meta.symbols} title="Trading Research"
           onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}
         {consented && meta && <AlarmCenter symbols={meta.symbols}
           onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}

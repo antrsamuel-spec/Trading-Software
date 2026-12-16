@@ -1,4 +1,4 @@
-import {
+import { type AutoscaleInfo,
   CandlestickSeries,
   createChart,
   createSeriesMarkers,
@@ -34,7 +34,7 @@ import { addDrawing, DrawingLayer, drawingsFor, logicalToTime, timeToLogical, MA
   subscribeDrawings, type Drawing, type Point } from "../chart/drawings";
 import { pointsOf, tidyPosition, withPoints, type Xy } from "../chart/drawShapes";
 import { TOOL, type DrawKind, type Tool } from "../chart/drawTools";
-import { calm, CandleGlide, slideIn } from "../chart/glide";
+import { calm, CandleGlide, handsOn, PointGlide, ScaleGlide, slideIn } from "../chart/glide";
 import { addAlarm, removeAlarm, subscribeAlarms, waitingAlarms } from "../live/alarms";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
@@ -561,8 +561,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   }, [outputs, payload, indicators, themeVersion, structure]);
 
   // The forming bar (D-099): only the newest points are updated, so panning and hovering are not disturbed.
-  // The candle glides on every screen frame (D-123); the readout, with the exact values, follows ten times a
-  // second and indicators, which need the whole history, once a second.
+  // Candle, volume, indicator ends and price scale flow on every screen frame (D-123, D-124); the readout, with the
+  // exact values, follows ten times a second. Indicators need the whole history: new goals for them once a second.
   const [liveBar, setLiveBar] = useState<Bar | null>(null);
   /** The payload `liveBar` continues; a new selection must never show the previous market's live bar (F-018). */
   const livePayload = useRef<BarsResponse | null>(null);
@@ -575,7 +575,17 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     if (!live || !payload || !base?.length) return;
     const last = base[base.length - 1]!;
     let frame: number | null = null, timer: number | null = null, dirty = true, drawnAt = 0, textAt = 0;
-    const glide = new CandleGlide();
+    const glide = new CandleGlide(), tips = new PointGlide(), scale = new ScaleGlide();
+    const atOnce = () => document.hidden || calm();
+    const candles = handles.current?.candles;
+    candles?.applyOptions({ autoscaleInfoProvider: (original: () => AutoscaleInfo | null) => {
+      const info = original(), r = info?.priceRange;
+      if (!info || !r) return info;
+      const { min, max } = scale.range(r.minValue, r.maxValue, performance.now(), handsOn() || atOnce());
+      return { ...info, priceRange: { minValue: min, maxValue: max } };
+    } });
+    /** The last volume bar follows every trade, not once a second like the other indicators. */
+    const volume = drawn.current.find((d) => indicators.find((x) => x.id === d.id)?.kind === "volume");
     let forming: Bar | null = null;
     let lastIndicators = 0, candlesTo = last.time, indicatorsTo = last.time;
     const run = () => {
@@ -594,13 +604,20 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         if (b.time >= candlesTo && b !== newest) safeUpdate(h.candles, displayOne(b, live.step));
       });
       // Seen for the first time, or hidden: no gliding.
-      glide.to(newest, !forming || document.hidden || calm());
+      glide.to(newest, !forming || atOnce());
       const added = forming !== null && newest.time > candlesTo;
       forming = newest;
       const first = { ...newest, ...glide.step(0)! };
       if (added) slideIn(h.chart, () => safeUpdate(h.candles, displayOne(first, live.step)));
       else safeUpdate(h.candles, displayOne(first, live.step));
       candlesTo = newest.time;
+      if (volume) {
+        const s = volume.series[volume.series.length - 1] as ISeriesApi<"Histogram">, time = newest.time as UTCTimestamp;
+        const done = bars[bars.length - 2];
+        if (added && done) safeUpdate(s, { time: done.time as UTCTimestamp, value: done.volume, color: rgba(done.close >= done.open ? palette.up : palette.down, 0.45) });
+        const color = rgba(newest.close >= newest.open ? palette.up : palette.down, 0.45);
+        tips.to("volume", newest.time, newest.volume, (value) => safeUpdate(s, { time, value, color }), 0, atOnce());
+      }
       const now = Date.now();
       if (now - textAt >= 100) { textAt = now; setLiveBar(newest); }
       // The last value of a burst must reach the readout too.
@@ -616,10 +633,14 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         outs.set(c.id, out);
         for (let k = kept; k < all.length; k++) {
           if (all[k]!.time < indicatorsTo) continue;
-          const time = all[k]!.time as UTCTimestamp;
-          out.lines.forEach((line, i) => { if (line.values[k] != null) safeUpdate(d.series[i] as ISeriesApi<"Line">, { time, value: line.values[k]! }); });
-          const v = out.histogram?.values[k];
-          if (v != null) safeUpdate(d.series[out.lines.length] as ISeriesApi<"Histogram">, { time, value: v, color: rgba(out.histogram!.up[k] ? palette.up : palette.down, 0.45) });
+          const time = all[k]!.time as UTCTimestamp, tip = k === all.length - 1;
+          out.lines.forEach((line, i) => {
+            const value = line.values[k], put = (v: number) => safeUpdate(d.series[i] as ISeriesApi<"Line">, { time, value: v });
+            if (value != null) { if (tip) tips.to(`${d.id}${i}`, time, value, put, undefined, atOnce()); else put(value); }
+          });
+          const v = d === volume ? null : out.histogram?.values[k], color = rgba(out.histogram?.up[k] ? palette.up : palette.down, 0.45);
+          const put = (value: number) => safeUpdate(d.series[out.lines.length] as ISeriesApi<"Histogram">, { time, value, color });
+          if (v != null) { if (tip) tips.to(`${d.id}h`, time, v, put, undefined, atOnce()); else put(v); }
         }
       }
       indicatorsTo = newest.time;
@@ -632,7 +653,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       if (dirty) { dirty = false; run(); }
       const h = handles.current, shown = forming && glide.step(dt);
       if (h && shown) safeUpdate(h.candles, displayOne({ ...forming!, ...shown }, live.step));
-      if (dirty || !glide.settled()) frame = requestAnimationFrame(draw); else drawnAt = 0;
+      tips.step(dt);
+      if (dirty || !glide.settled() || !tips.settled() || scale.moving(performance.now())) frame = requestAnimationFrame(draw); else drawnAt = 0;
     };
     const schedule = () => {
       dirty = true;
@@ -647,6 +669,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     return () => {
       off();
       document.removeEventListener("visibilitychange", back);
+      if (handles.current?.candles === candles) candles?.applyOptions({ autoscaleInfoProvider: (original: () => AutoscaleInfo | null) => original() });
       if (frame !== null) cancelAnimationFrame(frame);
       if (timer !== null) window.clearTimeout(timer);
     };
@@ -754,8 +777,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const valueText = (c: IndicatorConfig) => {
     const out = (live && payload === livePayload.current && liveOutputs?.get(c.id)) || outputs.get(c.id);
     if (!out || barIndex < 0) return "";
-    const parts = out.lines.map((l) => l.values[barIndex]).concat(out.histogram && c.kind !== "volume" ? [out.histogram.values[barIndex]] : []);
-    if (c.kind === "volume") return (out.histogram?.values[barIndex] ?? 0).toLocaleString("en-US");
+    const parts = out.lines.map((l) => l.values[barIndex]).concat(out.histogram ? [out.histogram.values[barIndex]] : []);
     return parts.map((v) => (v == null ? "–" : v.toFixed(out.precision))).join(" / ");
   };
 
@@ -774,7 +796,6 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
             <b className={direction}>C {bar.close.toFixed(digits)}</b>
             <b className={direction}>V {bar.volume.toLocaleString("en-US")}</b>
             <b>{SESSION_NAMES[bar.session] ?? ""}</b>
-            {live && bar === liveBar && <b className="live-tag">LIVE: still forming</b>}
             {bar.provisional && <b>PROVISIONAL: still forming, built from completed 5m bars</b>}
             {overlays.map((c) => <b key={c.id} className="ind-value">{indicatorTitle(c)} {valueText(c)}</b>)}
             {hoverCell && hovered?.time === bar.time && (
@@ -789,7 +810,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       <div id={pid("chart")} className={`chart${tool === "erase" ? " erasing" : tool !== "none" ? " drawing" : ""}`} ref={container} />
       {panes.map((c, i) => paneTops[i + 1] !== undefined && (
         <div key={c.id} className="pane-label" data-indicator={c.id} style={{ top: paneTops[i + 1]! + 2, ...(i === panes.length - 1 && { left: 52 }) /* beside the library's logo */ }}>
-          {indicatorTitle(c)} <span>{valueText(c)}</span>
+          {indicatorTitle(c)}{c.kind !== "volume" && <> <span>{valueText(c)}</span></>}
         </div>
       ))}
     </div>

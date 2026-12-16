@@ -11,7 +11,7 @@ import { liveFeed, type LiveFeed } from "../live/feed";
 import { niceRow } from "../live/heatStore";
 import { BAR_MODES, barMode, flow, ladder, rowIndex, TapeBars, type TapeBar, type Trade } from "../live/tape";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion } from "../theme";
-import { calm, CandleGlide, slideIn } from "../chart/glide";
+import { calm, CandleGlide, PointGlide, slideIn } from "../chart/glide";
 import { safeUpdate } from "../chart/safeUpdate";
 
 const SILENT_MS = 10_000;
@@ -103,7 +103,7 @@ export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings }:
     if (!feed) return;
     let bars = new TapeBars(barMode(settings.bars));
     let version = -1, count = 0, placed = false, frame = 0, at = 0, newest: TapeBar | null = null;
-    const glide = new CandleGlide(), quotes = { bid: null as number | null, ask: null as number | null };
+    const glide = new CandleGlide(), tips = new PointGlide(), quotes = { bid: null as number | null, ask: null as number | null };
     const run = (now: number) => {
       if (chart.current !== h) return;
       frame = requestAnimationFrame(run);
@@ -134,11 +134,14 @@ export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings }:
         newest = latest;
         const add = () => {
           safeUpdate(h.candles, { ...point(latest), ...glide.step(0)!, time: latest.time as UTCTimestamp });
-          for (const b of changed) safeUpdate(h.delta, deltaPoint(b));
+          for (const b of changed) if (b !== latest) safeUpdate(h.delta, deltaPoint(b));
+          const d = deltaPoint(latest);
+          tips.to("delta", latest.time, d.value, (value) => safeUpdate(h.delta, { ...d, value }), 0, calm());
         };
         if (added) slideIn(h.chart, add); else add();
       }
       if (newest && !glide.settled()) safeUpdate(h.candles, { ...point(newest), ...glide.step(dt)!, time: newest.time as UTCTimestamp });
+      tips.step(dt);
       if (!placed && bars.bars.length > 1) {
         placed = true;
         h.chart.timeScale().setVisibleLogicalRange({ from: bars.bars.length - 120, to: bars.bars.length + 4 });
@@ -149,8 +152,11 @@ export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings }:
         if (line && price === quotes[key]) continue;
         quotes[key] = price;
         if (price === null) { if (line) { h.candles.removePriceLine(line); h[key] = null; } }
-        else if (line) line.applyOptions({ price, color });
-        else h[key] = h.candles.createPriceLine({ price, color, lineWidth: 1, lineStyle: 1, axisLabelVisible: false, title: "" });
+        else if (line) { line.applyOptions({ color }); tips.to(key, 0, price, (v) => line.applyOptions({ price: v }), undefined, calm()); }
+        else {
+          tips.to(key, 0, price, () => { /* starts here */ }, undefined, true);
+          h[key] = h.candles.createPriceLine({ price, color, lineWidth: 1, lineStyle: 1, axisLabelVisible: false, title: "" });
+        }
       }
     };
     run(performance.now());

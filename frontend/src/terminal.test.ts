@@ -4,7 +4,11 @@ import { LESSON_BY_ID } from "./academy/lessons";
 import { AllMarkets } from "./live/allMarkets";
 import { parseCommand, suggestCommands, timeframe, type Command } from "./terminal/command";
 import { FN, FN_GROUPS, FUNCTIONS } from "./terminal/functions";
-import { cleanTerminal, defaultTerminal, goBack, loadSymbol, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setPage, terminal } from "./terminal/store";
+import { alarmLevel } from "./live/alarms";
+import { foldStories } from "./news/classify";
+import { bySector, sectorOf, summary, type Market } from "./terminal/sectors";
+import { treemap } from "./terminal/treemap";
+import { addList, cleanTerminal, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setPage, terminal, toggleWatch } from "./terminal/store";
 
 const sym = (symbol: string): SymbolInfo => ({ symbol, name: `${symbol} perpetual`, base_asset: symbol, tags: [], binance_symbol: `${symbol}USDT` }) as unknown as SymbolInfo;
 const SYMBOLS = ["BTC", "ETH", "SOL", "W", "HP", "1000PEPE"].map(sym);
@@ -35,6 +39,9 @@ describe("the command line", () => {
     expect(short("eth chart")).toEqual(["ETH", "GP", ""]);
     expect(short("N spot etf")).toEqual([null, "N", "spot etf"]);
     expect(short("BTC ALRT 50000")).toEqual(["BTC", "ALRT", "50000"]);
+    expect(short("BTC GIP")).toEqual(["BTC", "GP", "1M"]);
+    expect(short("W BTC")).toEqual([null, "W", "BTC"]);
+    expect(short("MOST UP AI")).toEqual([null, "MOST", "UP AI"]);
     expect(timeframe("5M", ["1m", "5m"])).toBe("5m");
     expect(timeframe("7M", ["1m", "5m"])).toBe(null);
   });
@@ -111,8 +118,66 @@ describe("panels", () => {
     expect(s.active).toBe(0);
     expect(s.panels.map((p) => p.fn)).toEqual(["W", "GP", "DES", "HP"]);
     expect(s.panels[3]).toMatchObject({ symbol: "ETH", group: "none" });
-    expect(s.watch).toEqual(["BTC"]);
+    // The single list from before D-124 is kept.
+    expect(s.lists).toEqual([{ name: "My list", coins: ["BTC"] }]);
     expect(s.views).toEqual([]);
+  });
+});
+
+describe("watchlists (D-124)", () => {
+  beforeEach(() => { bag.clear(); resetTerminalStore(); });
+  it("keeps several lists apart, without doubles", () => {
+    expect(addList(" Majors ", ["BTC"])).toBe("Majors");
+    expect(addList("MAJORS")).toBe("Majors");
+    expect(addList("  ")).toBe(null);
+    toggleWatch("majors", "ETH");
+    toggleWatch("Majors", "BTC");
+    expect(listNamed("majors").coins).toEqual(["ETH"]);
+    expect(listNamed("unknown").name).toBe("My list");
+    resetTerminalStore();
+    expect(terminal().lists.map((l) => l.name)).toEqual(["My list", "Majors"]);
+    deleteList("My list"); deleteList("Majors");
+    expect(terminal().lists).toHaveLength(1);
+  });
+});
+
+describe("the market monitor (D-124)", () => {
+  const market = (symbol: string, tags: string[], change: number, volume: number): Market => ({ s: { ...sym(symbol), tags }, r: { price: 1, change, high: 1, low: 1, volume, trades: 1, mark: null, index: null, funding: null, nextFunding: null, time: 1 } });
+  it("counts every coin in exactly one sector", () => {
+    const list = [market("BTC", ["PoW"], 0.01, 900), market("DOGE", ["Meme", "PoW"], 0.1, 100), market("ETH", ["Layer-1", "DeFi"], -0.02, 500), market("X", ["Alpha"], 0, 10)];
+    expect(list.map((m) => sectorOf(m.s))).toEqual(["POW", "MEME", "DEFI", "REST"]);
+    const rows = bySector(list);
+    expect(rows.reduce((a, r) => a + r.count, 0)).toBe(list.length);
+    expect(rows.reduce((a, r) => a + r.volume, 0)).toBe(1510);
+  });
+  it("weights the change by volume and finds the middle coin", () => {
+    const s = summary("A", "A", [market("A", [], 0.1, 900), market("B", [], -0.02, 50), market("C", [], -0.04, 50)])!;
+    expect(s.weighted).toBeCloseTo(0.087);
+    expect(s.median).toBe(-0.02);
+    expect([s.up, s.best.s.symbol, s.worst.s.symbol]).toEqual([1, "A", "C"]);
+    expect(summary("A", "A", [])).toBe(null);
+  });
+  it("draws tiles whose areas match the values, inside the frame and without overlap", () => {
+    const values = [500, 300, 120, 60, 10, 0, 7, 3], boxes = treemap(values, { x: 10, y: 20, w: 400, h: 250 });
+    boxes.forEach((b, i) => {
+      expect(b.w * b.h).toBeCloseTo(values[i]! * 100, 5);
+      expect(b.x).toBeGreaterThanOrEqual(10 - 1e-6); expect(b.x + b.w).toBeLessThanOrEqual(410 + 1e-6);
+      expect(b.y).toBeGreaterThanOrEqual(20 - 1e-6); expect(b.y + b.h).toBeLessThanOrEqual(270 + 1e-6);
+      for (const o of boxes.slice(i + 1)) expect(Math.max(0, Math.min(b.x + b.w, o.x + o.w) - Math.max(b.x, o.x)) * Math.max(0, Math.min(b.y + b.h, o.y + o.h) - Math.max(b.y, o.y))).toBeLessThan(1e-6);
+    });
+    expect(treemap([], { x: 0, y: 0, w: 10, h: 10 })).toEqual([]);
+  });
+  it("reads alarm levels as prices or as distances", () => {
+    expect(alarmLevel("50,000", 45000, 0.1)).toBe(50000);
+    expect(alarmLevel("+5%", 45000, 0.1)).toBe(47250);
+    expect(alarmLevel("-3 %", 0.04483, 0.00001)).toBe(0.04349);
+    expect(alarmLevel("5%", null, 0.1)).toBeNaN();
+    expect(alarmLevel("", 1, 0.1)).toBeNaN();
+  });
+  it("lists a story once and names the other newsrooms", () => {
+    const n = (id: string, source: string, title: string, level: 0 | 1 | 2 = 1) => ({ id, source, title, level, time: 1000, summary: "", url: "", event: true, affects: [], reason: "" });
+    const out = foldStories([n("1", "CNBC", "Federal Reserve cuts interest rates by a quarter point"), n("2", "Reuters", "Fed: Federal Reserve cuts rates a quarter point", 2), n("3", "CNBC", "Oil prices jump after OPEC meeting in Vienna")]);
+    expect(out.map((x) => [x.item.id, x.also])).toEqual([["2", ["CNBC"]], ["3", []]]);
   });
 });
 

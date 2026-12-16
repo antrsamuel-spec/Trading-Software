@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { LearnLink } from "../academy/LearnLink";
 import { formatFull, type Zone } from "../format";
 import type { NewsItem } from "../news/classify";
+import { foldStories } from "../news/classify";
 import { newsFeed, SOURCES } from "../news/feed";
 import { moveWatch, WATCHED, type Move } from "../news/moves";
 import { CalendarTab } from "./CalendarTab";
@@ -52,7 +53,7 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
   const feed = newsFeed();
   const live = feed.live();
   const min = { major: 2, market: 1, all: 0 }[show];
-  const list = feed.items.filter((i) => i.level >= min).slice(0, 80);
+  const list = foldStories(feed.items.filter((i) => i.level >= min)).slice(0, 80);
   return (
     <div className="panel" id="news">
       <h2>Latest news <LearnLink lesson="news" /></h2>
@@ -71,9 +72,9 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
       </div>
       <div id="news-list">
         {list.length === 0 && <p className="muted">{feed.checked ? "Nothing matches." : "Loading…"}</p>}
-        {list.map((i) => (
+        {list.map(({ item: i, also }) => (
           <article key={i.id} className={`news-row level-${i.level}`} data-level={i.level}>
-            <div className="muted">{i.source} · <span title={formatFull(i.time / 1000, zone)}>{ago(now - i.time)}</span>{i.level === 2 && <b className="news-major">Major</b>}</div>
+            <div className="muted">{i.source}{also.length > 0 && `, also ${also.join(", ")}`} · <span title={formatFull(i.time / 1000, zone)}>{ago(now - i.time)}</span>{i.level === 2 && <b className="news-major">Major</b>}</div>
             <a href={i.url} target="_blank" rel="noopener noreferrer">{i.title}</a>
             {i.summary && <p>{i.summary}</p>}
             {i.affects.length > 0 && <div className="muted">May affect: {affectsText(i.affects)}</div>}

@@ -77,7 +77,7 @@ The terminal shows data; it does not tell you what to do, and it cannot send ord
 
 # Moving candles
 
-The newest candle in the charts glides to each new price instead of jumping. That is only drawing: it takes about a quarter of a second to arrive, and the numbers in the line above the chart are always the exact, newest ones. If your system is set to reduce motion, the candle moves at once.
+The newest candle flows to each new price instead of jumping, and so do the volume bar, the ends of indicator lines and the price scale. That is only drawing: it arrives within about half a second, and the numbers in the line above the chart are always the exact, newest ones. If your system is set to reduce motion, everything moves at once.
 
 # Quiz
 

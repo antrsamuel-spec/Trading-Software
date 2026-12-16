@@ -88,6 +88,21 @@ a:hover { color: var(--accent-hover); }
 .crumb { color: var(--faint); }
 .page { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: 0.02em; }
 .page-hint { color: var(--faint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Each terminal panel: what the tab or the LIVE badge already says is not repeated (D-124). */
+.term-body [id$="-data-credit"], .term-body [id$="-fp-credit"], .term-body .live-badge.live ~ .badge.fresh { display: none; }
+.market-map { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.market-map button { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; overflow: hidden; line-height: 1.15;
+  border: 0; border-radius: 2px; color: var(--text); font-family: var(--font-mono); white-space: nowrap;
+  transition: left 0.6s ease, top 0.6s ease, width 0.6s ease, height 0.6s ease, background-color 0.6s linear; }
+.market-map button span { font-size: 0.78em; }
+.market-map button:hover, .market-map button.on { outline: 1px solid var(--accent); outline-offset: -1px; }
+.market-map .map-sector { align-items: flex-start; padding: 0 4px; font: 500 10.5px var(--font-ui); color: var(--muted); background: var(--surface); }
+.map-key i { display: inline-block; width: 12px; height: 9px; margin-left: 6px; border-radius: 2px; }
+.breadth { display: inline-block; width: 54px; height: 5px; margin-left: 6px; vertical-align: middle; overflow: hidden; background: var(--down); border-radius: 2px; }
+.breadth i { display: block; height: 100%; background: var(--up); }
+.term-table tr[data-sector] { cursor: pointer; }
+.term-table tr.whole > * { font-weight: 600; background: var(--raised); }
+@media (prefers-reduced-motion: reduce) { .market-map button { transition: none; } }
 /* One line of header leaves more room for the charts. */
 @media (max-width: 1600px) { .page-hint { display: none; } }
 
@@ -496,7 +511,6 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .live-badge { font: 500 11.5px var(--font-mono); padding: 3px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius); color: var(--muted); white-space: nowrap; }
 .live-badge.live { color: var(--up); border-color: var(--up-line); background: var(--up-soft); }
 .live-badge.down { color: var(--down); border-color: var(--down-line); background: var(--down-soft); }
-.live-tag { color: var(--up); }
 .screen-price { font: 600 17px var(--font-mono); }
 .screen-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px) minmax(170px, 210px); }
 .screen-chart { min-width: 0; min-height: 0; position: relative; }

@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-8-terminal-functions.lesson
 
 > **In plain words:** What each function shows, how to read its numbers, and what they cannot tell you.
 
-Up: [[Academy Index]] · Previous: [[AC 2.7 The terminal and its command line|The terminal and its command line]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.7 The terminal and its command line|The terminal and its command line]] · Next: [[AC 2.9 The whole market at a glance|The whole market at a glance]]
 
 | | |
 |---|---|
@@ -36,7 +36,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.7 The terminal and its command line|Th
 
 ## Step 1: Markets: W and MOST
 
-**W** is your watchlist. The last price moves with every trade and lights up green when it rises and red when it falls. Type a coin to add it; click a column title to sort.
+**W** is your watchlist; you can keep several ([[AC 2.9 The whole market at a glance|The whole market at a glance]]). The last price moves with every trade and lights up green when it rises and red when it falls. Type a coin to add it; click a column title to sort.
 
 | Column | What it means |
 |---|---|
@@ -46,7 +46,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.7 The terminal and its command line|Th
 | **Volume** | Value traded in 24 hours, in dollars |
 | **Funding** | The next payment between longs and shorts. Above zero, longs pay |
 
-**MOST** ranks every perpetual on the exchange by gain, loss, volume or funding: `MOST DOWN`, `MOST VOL`, `MOST FUND`.
+**MOST** ranks every perpetual on the exchange by gain, loss, volume or funding: `MOST DOWN`, `MOST VOL`, `MOST FUND`. Add a sector to rank only that part: `MOST UP AI`. The order is refreshed every 3 seconds, the prices at once.
 
 > [!warning] Careful
 > The biggest movers are often tiny markets, where a little money moves the price a lot and getting out is expensive. That is why MOST starts with a smallest volume of 10 million dollars. A coin at the top of the list has **already** moved; the list says nothing about what comes next.
@@ -92,9 +92,9 @@ A long position held for a year would have paid that on its full size, not on yo
 
 ## Step 5: News, dates and alarms
 
-- **N** shows headlines that concern the loaded market or the whole market, **TOP** only the major ones.
+- **N** shows headlines that concern the loaded market or the whole market, **TOP** only the major ones. A story that several newsrooms report appears once, with their names.
 - **ECO** shows upcoming events with a countdown. Hold the mouse over a line to read why it matters.
-- **ALRT** lists your price alarms. `BTC ALRT 50000` fills in the price; press **Set alarm** to confirm. Alarms sound only while the page is open.
+- **ALRT** lists your price alarms. `BTC ALRT 50000` fills in the price, `BTC ALRT +5%` a distance from the price of now; press **Set alarm** to confirm. Alarms sound only while the page is open.
 
 ## Step 6: Is it live?
 
@@ -140,4 +140,4 @@ Every live panel says **Live** or **Not live**. If the connection drops, the pan
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.7 The terminal and its command line|The terminal and its command line]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.7 The terminal and its command line|The terminal and its command line]] · Next: [[AC 2.9 The whole market at a glance|The whole market at a glance]]

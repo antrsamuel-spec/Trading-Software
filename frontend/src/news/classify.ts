@@ -48,3 +48,18 @@ export function sameStory(a: string, b: string): boolean {
   for (const w of x) if (y.has(w)) n++;
   return n >= 4 && n / Math.min(x.size, y.size) >= 0.5;
 }
+
+const FOLD_MS = 12 * 3_600_000;
+/** Every story once (D-124): its newest headline (a major one first), and the other newsrooms that have it too. */
+export function foldStories(items: readonly NewsItem[]): { item: NewsItem; also: string[] }[] {
+  const out: { item: NewsItem; also: string[] }[] = [];
+  for (const n of items) {
+    const have = out.find((x) => Math.abs(x.item.time - n.time) < FOLD_MS && sameStory(x.item.title, n.title));
+    if (!have) { out.push({ item: n, also: [] }); continue; }
+    const sources = new Set([have.item.source, ...have.also, n.source]);
+    if (n.level > have.item.level) have.item = n;
+    sources.delete(have.item.source);
+    have.also = [...sources];
+  }
+  return out;
+}
