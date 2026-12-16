@@ -129,3 +129,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-123 Terminal with a command line\|D-123]] | Terminal tab with a command line on every tab, linked panels and saved views; live candles glide; crypto perpetuals only | Owner request | Active |
 | [[D-124 Market monitor and fluid charts\|D-124]] | Market map and sectors; one sector per coin; named watchlists; live charts on a spring; nothing shown twice | Owner request | Active |
 | [[D-125 Coin pages and comparisons\|D-125]] | Supply from CoinLore, matched by ticker and price; COMP and CORR; DES, FUND and OI extended | Owner request | Active |
+| [[D-126 World economy from official sources\|D-126]] | Rates, inflation, yields and currencies from BIS, ECB, Frankfurter, BLS and the US Treasury; results in the calendar | Owner request | Active |
