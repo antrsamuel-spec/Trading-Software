@@ -30,6 +30,9 @@ export function formatFull(seconds: number, zone: Zone): string {
   return `${date} ${clock} ${name}`.trim();
 }
 
+/** "2026-12-10", for values that belong to a day. */
+export const formatDay = (seconds: number): string => new Date(seconds * 1000).toISOString().slice(0, 10);
+
 export function formatIso(iso: string, zone: Zone): string {
   return formatFull(Date.parse(iso) / 1000, zone);
 }

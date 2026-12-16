@@ -1,7 +1,7 @@
 import { createChart, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type Time, type UTCTimestamp } from "lightweight-charts";
 import { useEffect, useRef } from "react";
 
-import { formatFull, formatTick, type Zone } from "../format";
+import { formatDay, formatFull, formatTick, type Zone } from "../format";
 import { chartLayout, crosshairColors, palette, useThemeVersion } from "../theme";
 
 export interface Line { name: string; color: string; points: { time: number; value: number }[] }
@@ -13,10 +13,12 @@ interface Props {
   precision?: number;
   /** Draws a dashed line at this value. */
   level?: number;
+  /** One value per day, month or quarter (stamped noon UTC): shows dates without a time of day, the same in every zone. */
+  dates?: boolean;
 }
 
 /** Several lines on one scale, with their names in the title. Moves of the newest value do not change the zoom. */
-export function LinesChart({ id, title, lines, zone, precision = 2, level }: Props) {
+export function LinesChart({ id, title, lines, zone, precision = 2, level, dates = false }: Props) {
   const container = useRef<HTMLDivElement>(null), chart = useRef<IChartApi | null>(null);
   const series = useRef<{ api: ISeriesApi<"Line">; name: string; first: number; length: number }[]>([]);
   const themeVersion = useThemeVersion();
@@ -33,10 +35,10 @@ export function LinesChart({ id, title, lines, zone, precision = 2, level }: Pro
 
   useEffect(() => {
     chart.current?.applyOptions({
-      localization: { timeFormatter: (time: Time) => formatFull(time as number, zone) },
-      timeScale: { tickMarkFormatter: (time: Time, type: number) => formatTick(time as number, type, zone) },
+      localization: { timeFormatter: (time: Time) => (dates ? formatDay(time as number) : formatFull(time as number, zone)) },
+      timeScale: { tickMarkFormatter: (time: Time, type: number) => formatTick(time as number, dates ? Math.min(type, 2) : type, dates ? "UTC" : zone) },
     });
-  }, [zone]);
+  }, [zone, dates]);
 
   useEffect(() => {
     const c = chart.current;

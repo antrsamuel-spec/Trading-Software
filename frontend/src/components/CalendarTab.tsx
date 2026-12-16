@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { LearnLink } from "../academy/LearnLink";
 import { countdown, KIND_LABELS, officialEvents, rateText, SCHEDULE_CHECKED, SCHEDULE_MAX_AGE_MS, visible, type CalEvent, type EventKind } from "../calendar/events";
 import { calendarFeed, WATCH, type CalendarFeed, type Reaction } from "../calendar/live";
+import { noResult, resultOf } from "../economy/figures";
+import { useResults } from "../economy/useResults";
 import { formatFull, type Zone } from "../format";
 
 const GROUPS: { id: string; label: string; kinds: EventKind[] | null }[] = [
@@ -51,6 +53,7 @@ export function CalendarTab({ zone, active }: { zone: Zone; active: boolean }) {
   const [importance, setImportance] = useState<1 | 2 | 3>(2);
   const [coin, setCoin] = useState("");
   const [days, setDays] = useState(30);
+  const { known, errors: missing } = useResults(active);
 
   useEffect(() => {
     if (!active) return;
@@ -61,7 +64,7 @@ export function CalendarTab({ zone, active }: { zone: Zone; active: boolean }) {
 
   const all = useMemo(() => [...official, ...(feed?.events() ?? [])], [official, feed, now]);
   const kinds = GROUPS.find((g) => g.id === group)!.kinds;
-  const filter = { minImportance: group === "funding" ? 1 as const : importance, kinds: kinds ? new Set(kinds) : null, coin: coin.trim().toUpperCase(), days };
+  const filter = { minImportance: group === "funding" ? 1 as const : importance, kinds: kinds ? new Set(kinds) : null, coin: coin.trim().toUpperCase(), days, past: 14 };
   const list = visible(all, now, filter);
   const upcoming = list.filter((e) => e.t > now);
   const past = list.filter((e) => e.t <= now).reverse();
@@ -134,21 +137,22 @@ export function CalendarTab({ zone, active }: { zone: Zone; active: boolean }) {
         {upcoming.map((e) => <Row key={e.id} e={e} now={now} zone={zone} feed={feed} />)}
       </div>
       {past.length > 0 && <>
-        <h4>Last 24 hours</h4>
-        <div id="cal-past" className="cal-list">{past.map((e) => <Row key={e.id} e={e} now={now} zone={zone} feed={feed} />)}</div>
+        <h4>What came out <span className="muted">(economy: 14 days, the rest: 24 hours)</span></h4>
+        {missing.length > 0 && <p className="muted" id="cal-missing">{missing.join(" ")}</p>}
+        <div id="cal-past" className="cal-list">{past.map((e) => <Row key={e.id} e={e} now={now} zone={zone} feed={feed} result={resultOf(e, known, now) ?? noResult(e.id)} />)}</div>
       </>}
 
       <p className="muted" id="cal-notes">
-        Official dates from the US Federal Reserve, Bureau of Labor Statistics and Bureau of Economic Analysis, checked on {new Date(SCHEDULE_CHECKED).toISOString().slice(0, 10)}; they can be moved.
+        Official dates from the US Federal Reserve, Bureau of Labor Statistics and Bureau of Economic Analysis, the European Central Bank, the Bank of England and the Bank of Japan, checked on {new Date(SCHEDULE_CHECKED).toISOString().slice(0, 10)}; they can be moved.
         Live data from Binance (prices, funding, markets) and Deribit (options). "1.3×" next to a coin is an ESTIMATE: over the last three weeks it moved 1.3 % on average when
-        Bitcoin moved 1 %, so it tends to react more strongly. Past behaviour can change. Published results (the "actual" numbers) are not included, because no free source we found allows it.
+        Bitcoin moved 1 %, so it tends to react more strongly. Past behaviour can change. Published results come from the US Bureau of Labor Statistics and, for key rates, the BIS, where they arrive some days after a decision. Results of US growth and spending, and what experts expected, are not included.
         Importance is this app's own rough judgement. None of this is trading advice.
       </p>
     </div>
   );
 }
 
-function Row({ e, now, zone, feed }: { e: CalEvent; now: number; zone: Zone; feed: CalendarFeed | null }) {
+function Row({ e, now, zone, feed, result }: { e: CalEvent; now: number; zone: Zone; feed: CalendarFeed | null; result?: string }) {
   const [reaction, setReaction] = useState<Reaction[] | string | null>(null);
   const market = e.coins === "market";
   // Whole-market events: the coins that moved most per 1 % of Bitcoin come first.
@@ -166,6 +170,7 @@ function Row({ e, now, zone, feed }: { e: CalEvent; now: number; zone: Zone; fee
       </div>
       <div className="cal-what">
         <div><span className="cal-kind">{KIND_LABELS[e.kind]}</span> <b>{e.title}</b> <span className="cal-imp" title="Rough judgement of this app">{STARS[e.importance]}</span></div>
+        {result && <p className="cal-result">Result: {result}</p>}
         <p className="muted">{e.why} <span className="cal-source">Source: {e.source}.</span></p>
         <div className="cal-coins">
           <span className="muted">{market ? "Whole market, strongest movers first:" : "Likely affects:"}</span>

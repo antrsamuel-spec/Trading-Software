@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p3-01-aggressor.lesson
 
 > **In plain words:** Every trade has a patient side and an impatient side. Knowing which side was in a hurry is the foundation of order flow.
 
-Up: [[Academy Index]] · Previous: [[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]] · Next: [[AC 3.2 What happens inside the order book|What happens inside the order book]]
+Up: [[Academy Index]] · Previous: [[AC 2.11 The world economy on one screen|The world economy on one screen]] · Next: [[AC 3.2 What happens inside the order book|What happens inside the order book]]
 
 | | |
 |---|---|
@@ -127,4 +127,4 @@ For classic exchange futures the same information exists, but in paid data feeds
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]] · Next: [[AC 3.2 What happens inside the order book|What happens inside the order book]]
+Up: [[Academy Index]] · Previous: [[AC 2.11 The world economy on one screen|The world economy on one screen]] · Next: [[AC 3.2 What happens inside the order book|What happens inside the order book]]
