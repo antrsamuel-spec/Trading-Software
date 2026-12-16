@@ -12,10 +12,10 @@ import { coinName, exactTicker } from "../tickers";
 import { palette, rgba } from "../theme";
 import { FN } from "./functions";
 import { Choice, digits, Foot, money, num, signed, strikeText } from "./optionParts";
-import { pct, side, useFeed, useLoad, usePrices, type ScreenProps } from "./parts";
+import { side, useFeed, useLoad, usePrices, type ScreenProps } from "./parts";
 import { runIn, setPage } from "./store";
 
-const VIEWS: [string, string][] = [["", "Shocks"], ["PAST", "Past crashes"], ["DAYS", "Ordinary days"]];
+const VIEWS: [string, string][] = [["", "Shocks"], ["PAST", "Past moves"], ["DAYS", "Ordinary days"]];
 const PRICES = [-0.5, -0.3, -0.2, -0.1, -0.05, 0, 0.05, 0.1, 0.2, 0.3], VOLS = [0.4, 0.2, 0, -0.2];
 const dayText = (t: number): string => new Date(t * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -68,7 +68,7 @@ export function Risk({ i, page, meta, visible }: ScreenProps) {
                 return (
                   <tr key={p.id} data-position={`${p.coin} ${legName(p)}`}>
                     <th scope="row"><button type="button" className="link" title={p.kind === "perp" ? "Open its chart" : "Open in the calculator"} onClick={() => runIn(i, p.kind === "perp" ? { symbol: p.coin, fn: FN("GP"), arg: "" } : { symbol: p.coin, fn: FN("OVME"), arg: writeLegs([p]) })}>{p.coin} {p.kind === "perp" ? "perpetual" : `${legName(p).split(" ")[0]} ${strikeText(p.strike)} ${p.kind}`}</button></th>
-                    <td>{num(p.qty, Math.min(6, (String(p.qty).split(".")[1] ?? "").length))}</td><td>{num(p.entry, d)}</td><td>{price === null ? (ended ? "ended" : "…") : num(price, d)}</td><td className={h ? side(Math.round(profitOf(h) * 100)) : ""}>{h ? money(profitOf(h), "+") : "–"}</td>
+                    <td>{num(p.qty, Math.min(6, (String(p.qty).split(".")[1] ?? "").length))}</td><td>{num(p.entry, d)}</td><td title={ended ? "This option has ended and is no longer counted. Remove it with the cross." : undefined}>{price === null ? (ended ? "ended" : "…") : num(price, d)}</td><td className={h ? side(Math.round(profitOf(h) * 100)) : ""}>{h ? money(profitOf(h), "+") : "–"}</td>
                     <td>{x ? money(x.delta, "+") : "–"}</td><td>{x && x.gamma ? money(x.gamma, "+") : "–"}</td><td>{x && x.vega ? money(x.vega, "+") : "–"}</td><td>{x && x.theta ? money(x.theta, "+") : "–"}</td>
                     <td><button type="button" className="term-x" aria-label={`Remove ${p.coin} ${legName(p)}`} onClick={() => removePosition(p.id)}>×</button></td>
                   </tr>
@@ -92,7 +92,7 @@ export function Risk({ i, page, meta, visible }: ScreenProps) {
                   <div className="wide-scroll"><table className="term-table shocks" id={`risk-grid-${i}`}>
                     <thead><tr><th>{several && !together ? "Bitcoin" : "Price"}</th>{PRICES.map((m) => <th key={m}>{signed(m * 100)} %</th>)}</tr></thead>
                     <tbody>{(onlyPerps ? [0] : VOLS).map((v) => <tr key={v}><th scope="row">{onlyPerps ? "Gain" : v ? `Volatility ${signed(v * 100)}` : "Volatility as now"}</th>
-                      {grid[VOLS.indexOf(v)]!.map((g, k) => <td key={k} style={tone(g)} data-shock={`${PRICES[k]}:${v}`}>{money(g, "+")}</td>)}</tr>)}</tbody>
+                      {grid[VOLS.indexOf(v)]!.map((g, k) => <td key={k} style={tone(g)} data-shock={`${PRICES[k]}:${v}`}>{most >= 100 ? `${signed(g)} $` : money(g, "+")}</td>)}</tr>)}</tbody>
                   </table></div>
                 )}
                 <p className="muted term-note">What your positions would gain or lose from now on.{several && !together && story ? ` When Bitcoin moved 1 %, over the past year on average ${coins.filter((c) => c !== "BTC").map((c) => `${c} moved ${story.betas.get(c)?.toFixed(2) ?? "1.00 (assumed)"} %`).join(", ")}.` : ""}
@@ -104,7 +104,7 @@ export function Risk({ i, page, meta, visible }: ScreenProps) {
                 <table className="term-table" id={`risk-past-${i}`}>
                   <thead><tr><th>Episode</th><th>From close to close</th><th>Bitcoin</th><th title="Change of the 30-day volatility that Bitcoin options expected, in points">Volatility</th><th>Your positions</th></tr></thead>
                   <tbody>{story.replays.map((r) => (
-                    <tr key={r.episode.id} data-episode={r.episode.id}><th scope="row">{r.episode.name}</th><td className="muted">{dayText(Date.parse(r.episode.from) / 1000)} – {dayText(Date.parse(r.episode.to) / 1000)}</td><td className={side(r.btc)}>{r.btc === null ? "–" : pct(r.btc, 1)}</td><td>{r.vol === null ? "not known" : signed(r.vol * 100, 0)}</td>
+                    <tr key={r.episode.id} data-episode={r.episode.id}><th scope="row">{r.episode.name}</th><td className="muted">{dayText(Date.parse(r.episode.from) / 1000)} – {dayText(Date.parse(r.episode.to) / 1000)}</td><td className={side(r.btc)}>{r.btc === null ? "–" : `${signed(r.btc * 100, 1)} %`}</td><td>{r.vol === null ? "not known" : signed(r.vol * 100, 0)}</td>
                       <td className={side(r.gain)}>{r.missing ? "–" : <>{r.guessed && <span title="A coin had no price then; its move is estimated from Bitcoin's">≈ </span>}<b>{money(r.gain, "+")}</b></>}</td></tr>
                   ))}</tbody>
                 </table>
@@ -116,15 +116,15 @@ export function Risk({ i, page, meta, visible }: ScreenProps) {
               return (
                 <>
                   <dl className="des-facts coun-facts" id={`risk-days-facts-${i}`}>
-                    <div><dt title="Value at risk, 95 %">On 19 of 20 days, no worse than</dt><dd className={side(-v95.loss)}>{money(-v95.loss, "+")}</dd></div>
+                    <div><dt title="Value at risk, 95 %">19 of 20 days, no worse than</dt><dd className={side(-v95.loss)}>{money(-v95.loss, "+")}</dd></div>
                     <div><dt title="Expected shortfall, 95 %">The other days, on average</dt><dd className={side(-v95.beyond)}>{money(-v95.beyond, "+")}</dd></div>
-                    <div><dt title="Value at risk, 99 %">On 99 of 100 days, no worse than</dt><dd className={side(-v99.loss)}>{money(-v99.loss, "+")}</dd></div>
+                    <div><dt title="Value at risk, 99 %">99 of 100 days, no worse than</dt><dd className={side(-v99.loss)}>{money(-v99.loss, "+")}</dd></div>
                     <div><dt>Worst day</dt><dd className={side(worst.gain)}>{money(worst.gain, "+")} <small>{dayText(worst.time)}</small></dd></div>
                     <div><dt>Best day</dt><dd className={side(best.gain)}>{money(best.gain, "+")} <small>{dayText(best.time)}</small></dd></div>
                     <div><dt>Days with a loss</dt><dd>{(y.results.filter((r) => r.gain < 0).length / y.days * 100).toFixed(0)} %</dd></div>
                   </dl>
                   <Histogram values={y.results.map((r) => r.gain)} mark={-v95.loss} />
-                  <p className="muted term-note">Today's positions through each of the last {y.days} days (since {dayText(y.since)}), prices and volatility as they moved from close to close. A calm year makes these numbers small: they say nothing about a day worse than any in it. Look at the past crashes too.</p>
+                  <p className="muted term-note">Today's positions through each of the last {y.days} days (since {dayText(y.since)}), prices and volatility as they moved from close to close. A calm year makes these numbers small: they say nothing about a day worse than any in it. Look at the past moves too.</p>
                 </>
               );
             })())}

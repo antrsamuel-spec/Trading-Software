@@ -109,7 +109,7 @@ export function Calculator({ i, page, symbol, visible }: ScreenProps) {
               <div><dt title={mixed ? "At the first expiry, over a wide range of prices" : "At expiry"}>Largest gain</dt><dd className="up">{money(out.most)}</dd></div>
               <div><dt title={mixed ? "At the first expiry, over a wide range of prices" : "At expiry"}>Largest loss</dt><dd className="down">{money(Math.abs(Math.min(0, out.least)))}</dd></div>
               <div><dt title="Prices at which the result is zero in the end">Break-even</dt><dd>{out.even.length ? out.even.map(priceText).join(" · ") : "–"}</dd></div>
-              <div><dt title="Read from the option prices of all strikes. It contains what buyers pay for safety, so it is no forecast.">Chance of a gain, by option prices</dt><dd>{out.chance === null ? "–" : `${(out.chance * 100).toFixed(0)} %`}</dd></div>
+              <div><dt title="Read from the option prices of all strikes. It contains what buyers pay for safety, so it is no forecast.">Chance of a gain</dt><dd>{out.chance === null ? "–" : `${(out.chance * 100).toFixed(0)} %`}</dd></div>
               <div><dt title="The position moves like this many coins">Delta</dt><dd>{signed(g.delta, 3)} {coin}</dd></div>
               <div><dt title="How much delta changes when the coin rises by 1 %">Gamma, per 1 %</dt><dd>{signed(g.gamma * spot / 100, 4)} {coin}</dd></div>
               <div><dt title="Gain when volatility rises by one percentage point">Vega, per point</dt><dd>{money(g.vega, "+")}</dd></div>

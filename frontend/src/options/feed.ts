@@ -135,7 +135,11 @@ export class OptionFeed {
     this.lastMessage = this.d.now();
     this.retries = 0;
     if (p.channel.startsWith("markprice.")) {
-      for (const m of p.data as { instrument_name: string; iv: number }[]) if (m.iv > 0) this.iv.set(m.instrument_name, m.iv);
+      for (const m of p.data as { instrument_name: string; iv: number }[]) if (m.iv > 0) {
+        // Call and put of one strike have one volatility; the message may name only one of them.
+        this.iv.set(m.instrument_name, m.iv);
+        this.iv.set(m.instrument_name.slice(0, -1) + (m.instrument_name.endsWith("C") ? "P" : "C"), m.iv);
+      }
     } else if (p.channel.startsWith("deribit_price_index.")) {
       const v = (p.data as { price: number }).price;
       if (v > 0) this.index = v;

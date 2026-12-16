@@ -138,6 +138,12 @@ describe("positions of several options", () => {
     expect(out.chance! + outcome(other, quotes, c)!.chance!).toBeCloseTo(1, 6);
     expect(out.chance!).toBeGreaterThan(0.4);
   });
+  it("the chance of a straddle counts both sides", () => {
+    const flat = buildChain("BTC", ROWS.map((r) => ({ ...r, mark_iv: 70, underlying_price: 42_800, estimated_delivery_price: 42_800, instrument_name: r.instrument_name.replace(/-(\d+)-([CP])$/, (_, k: string, s: string) => `-${Number(k) * 428}-${s}`) })), NOW)!;
+    const legs = build("STRADDLE", flat), q = legs.map((l) => quoteOf(l, flat, 42_800, NOW)!), o = outcome(legs, q, flat)!, root = 0.7 * Math.sqrt(q[0]!.years), above = (k: number) => ncdf(Math.log(q[0]!.forward / k) / root - root / 2);
+    expect(o.chance!).toBeCloseTo(1 - above(o.even[0]!) + above(o.even[1]!), 3);
+    expect(o.chance!).toBeGreaterThan(0.35);
+  });
   it("costs nothing without a change, and time passes against the buyer", () => {
     const { legs, quotes } = made("STRADDLE");
     expect(profit(legs, quotes, { price: 0, vol: 0, days: 0 })).toBe(0);

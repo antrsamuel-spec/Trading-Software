@@ -11,7 +11,7 @@ interface Props {
   values: (number | null)[][];
   text: (v: number) => string;
 }
-const HEIGHT = 340;
+const HEIGHT = 360;
 interface View { turn: number; tilt: number }
 const START: View = { turn: -0.62, tilt: 0.5 };
 type Spot = { x: number; y: number; far: number };
@@ -44,7 +44,7 @@ export function SurfaceChart({ id, title, columns, rows, depth, values, text }: 
     if (flat.length < 4) return;
     const low = Math.min(...flat), high = Math.max(...flat), d0 = Math.min(...depth), d1 = Math.max(...depth), sx = Math.min(width * 0.6, 620), sy = HEIGHT * 0.6;
     const place = (c: number, r: number, v: number): Spot => {
-      const p = project(c / (columns.length - 1) - 0.5, (depth[r]! - d0) / (d1 - d0 || 1) - 0.5, ((v - low) / (high - low || 1) - 0.5) * 0.75, view);
+      const p = project(c / (columns.length - 1) - 0.5, (depth[r]! - d0) / (d1 - d0 || 1) - 0.5, ((v - low) / (high - low || 1) - 0.5) * 0.95, view);
       return { x: width / 2 + p.x * sx, y: HEIGHT * 0.5 + p.y * sy, far: p.far };
     };
     // The floor, with the names of rows and columns along its two near edges.

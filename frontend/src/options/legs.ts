@@ -108,7 +108,7 @@ export function outcome(legs: readonly Leg[], quotes: readonly Quote[], chain: C
   const e = single && chain && options.length ? chain.expiries.find((x) => x.time === options[0]!.l.expiry) : undefined;
   let chance: number | null = null;
   if (e) {
-    const cuts = [1e-9, ...even, Infinity];
+    const cuts = [0, ...even, Infinity];
     chance = 0;
     for (let k = 1; k < cuts.length; k++) {
       const a = cuts[k - 1]!, b = cuts[k]!, middle = b === Infinity ? Math.max(a, high) * 1.5 : (a + b) / 2;

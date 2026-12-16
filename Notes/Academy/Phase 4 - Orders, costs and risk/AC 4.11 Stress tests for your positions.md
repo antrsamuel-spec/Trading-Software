@@ -38,7 +38,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.10 News and sudden moves|News and sudd
 1. One question before any other
 2. Reading the table
 3. Shocks
-4. Past crashes
+4. Past moves
 5. Ordinary days
 6. What is missing
 7. Check yourself (4 questions)
@@ -75,9 +75,9 @@ The grid shows the result for moves of the price (columns) and, if you hold opti
 > [!tip] Tip
 > Look for the worst field, not for the average one. Then ask whether you could pay that loss without being forced to close anything.
 
-## Step 4: Past crashes
+## Step 4: Past moves
 
-Shocks are made up. These days were real: the panic of March 2020, when Bitcoin closed 40 % lower in one day, the collapses of Terra and FTX, and others. **RISK PAST** sends today's positions through them.
+Shocks are made up. These days were real: the panic of March 2020, when Bitcoin closed 40 % lower in one day, the collapses of Terra and FTX, and others. Three strong rallies are in the list too, for short positions. **RISK PAST** sends today's positions through them.
 
 A sign **≈** means that a coin did not exist yet; its move is estimated from Bitcoin's. And a warning: these are moves from close to close. During the day it often went much further, and a position with leverage does not come back when the price does.
 
@@ -85,7 +85,7 @@ A sign **≈** means that a coin did not exist yet; its move is estimated from B
 
 **RISK DAYS** takes each of the past 365 days and applies it to today's positions.
 
-- **On 19 of 20 days, no worse than**: professionals call this *value at risk, 95 %*. One day in twenty was worse. That is more than once a month.
+- **19 of 20 days, no worse than**: professionals call this *value at risk, 95 %*. One day in twenty was worse. That is more than once a month.
 - **The other days, on average**: how bad it was on those days (*expected shortfall*). This number is the more honest one.
 
 > The result reads 800 dollars, and 1,300 for the other days. So on about 18 days of the year the loss was above 800, and on average 1,300 on those days.
@@ -112,7 +112,7 @@ Treat every number here as the friendly version.
 > [!success]- Answer
 > **B. Closer to one: on bad days they fall together** Correlation rises in a crash, when you would need the difference most.
 
-**2. "On 19 of 20 days, no worse than −500 $". What is true?**
+**2. "19 of 20 days, no worse than −500 $". What is true?**
 
 - A. You can never lose more than 500 $ in a day
 - B. About one day in twenty was worse than that

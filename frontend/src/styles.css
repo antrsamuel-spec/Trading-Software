@@ -825,7 +825,8 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .term-table tr.on th[scope="row"] { background: none; }
 .coun-facts ~ .des-more { margin: 4px 12px; }
 /* Options and risk (D-127) */
-.term-table .mid { text-align: center; }
+.term-table th.mid, .term-table th.mid[scope="row"], .term-table td.mid { text-align: center; }
+.coun-facts dd { white-space: nowrap; }
 .term-table.chain td, .term-table.chain th { padding: 2px 7px; }
 .term-table.chain tbody .mid { background: var(--raised); }
 .term-table.chain tr.price-line > * { border-top: 2px solid var(--accent); }
@@ -834,6 +835,7 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .term-table input, .term-table select { padding: 2px 5px; font: 400 12px var(--font-mono); text-align: right; }
 .term-table input[type="checkbox"] { margin-right: 6px; vertical-align: middle; }
 .term-table.legs td { padding: 3px 6px; text-align: right; }
+.term-table.legs td:first-child, .term-table.legs td:first-child input { text-align: left; }
 .term-table.legs td.own input { color: var(--accent); border-color: var(--accent); }
 .term-tools.plain { border-bottom: 0; }
 .coin-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -850,11 +852,12 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .what-if p { display: flex; align-items: center; gap: 10px; margin: 0; }
 .what-if .up { color: var(--up); }
 .what-if .down { color: var(--down); }
+.term-screen input[type="range"] { accent-color: var(--accent); }
 .wide-scroll { overflow-x: auto; }
 .term-table.shocks td, .term-table.shocks th { padding: 4px 8px; }
-.day-bars { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 130px; border-bottom: 1px solid var(--border-strong); }
+.day-bars { position: relative; display: flex; margin-top: 22px; align-items: flex-end; gap: 2px; height: 130px; border-bottom: 1px solid var(--border-strong); }
 .day-bars span { flex: 1; border-radius: 2px 2px 0 0; background: var(--up); }
 .day-bars span.loss { background: var(--down); }
-.day-bars i { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--text); }
+.day-bars i { position: absolute; top: -18px; bottom: 0; border-left: 1px dashed var(--text); }
 .day-bars i small { position: absolute; top: 0; left: 6px; font-style: normal; white-space: nowrap; color: var(--muted); }
 .day-axis { display: flex; justify-content: space-between; margin-top: 4px; font: 400 11px var(--font-mono); color: var(--muted); }

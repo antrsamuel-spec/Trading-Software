@@ -132,7 +132,8 @@ export function atmFor(c: Chain, years: number): number | null {
  * It contains what buyers pay for safety, so it is no forecast.
  */
 export function chanceAbove(e: Expiry, strike: number): number {
-  if (strike <= 0) return 1;
+  // Far below every listed strike the two call prices differ by less than the computer's precision.
+  if (strike <= e.strikes[0]! * 0.01) return 1;
   const h = strike * 0.005, at = (k: number) => price("call", e.forward, k, volAt(e, k), e.years);
   // Next to a kink of the interpolated line the slope can leave the range slightly.
   return Math.min(1, Math.max(0, (at(strike - h) - at(strike + h)) / (2 * h)));

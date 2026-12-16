@@ -66,7 +66,7 @@ export function OptionChain({ i, page, visible }: ScreenProps) {
             <p className="term-note">Future for {e.label}: <b>{num(e.forward, d)}</b>. Options expect a move of about <b>± {(expectedMove(e) * 100).toFixed(1)} %</b> in {daysLeft(e)}.</p>
             <table className="term-table chain">
               <thead>
-                <tr><th colSpan={6} className="mid">Calls: gain when the price rises</th><th colSpan={2} /><th colSpan={6} className="mid">Puts: gain when it falls</th></tr>
+                <tr><th colSpan={6} className="mid calls">Calls: gain when the price rises</th><th colSpan={2} /><th colSpan={6} className="mid">Puts: gain when it falls</th></tr>
                 <tr><th title="Coins behind all open options">Open</th><th title="Coins traded in 24 hours">Traded</th><th title="Dollars gained when the coin rises by 1 $">Delta</th><th>Bid</th><th>Ask</th><th title="Fair price at the exchange's volatility. Click one to open the calculator.">Mark</th>
                   <th className="mid">Strike</th><th className="mid" title="Implied volatility, the same for call and put">Volatility</th><th>Mark</th><th>Bid</th><th>Ask</th><th>Delta</th><th>Traded</th><th>Open</th></tr>
               </thead>
@@ -88,7 +88,7 @@ export function OptionChain({ i, page, visible }: ScreenProps) {
                 return (
                   <tr key={x.label} data-expiry={x.label} onClick={() => setPage(i, { arg: x.label })}>
                     <th scope="row"><button type="button" className="link">{x.label}</button></th><td>{daysLeft(x)}</td><td>{num(x.forward, d)}</td><td>{vol(atmVol(x))}</td><td>± {(expectedMove(x) * 100).toFixed(1)} %</td>
-                    <td>{compact(t.calls * chain.index)}</td><td>{compact(t.puts * chain.index)}</td><td>{t.calls ? (t.puts / t.calls).toFixed(2) : "–"}</td><td>{compact((t.callVolume + t.putVolume) * chain.index)}</td>
+                    <td>{t.calls ? compact(t.calls * chain.index) : "–"}</td><td>{t.puts ? compact(t.puts * chain.index) : "–"}</td><td>{t.calls ? (t.puts / t.calls).toFixed(2) : "–"}</td><td>{compact((t.callVolume + t.putVolume) * chain.index)}</td>
                   </tr>
                 );
               })}</tbody>
@@ -124,7 +124,7 @@ export function VolSurface({ i, page, visible }: ScreenProps) {
   const data = useMemo(() => {
     if (!chain) return null;
     const list = chain.expiries.filter((e) => e.years * 365 > 0.9 && e.strikes.length > 4);
-    return { list, index: chain.index, skews: list.map(skewOf), grid: list.map((e) => DELTAS.map((v) => volAtDelta(e, v))), names: list.map((e) => e.label), depth: list.map((e) => Math.sqrt(e.years)) };
+    return { list, index: chain.index, skews: list.map(skewOf), grid: list.map((e) => DELTAS.map((v) => volAtDelta(e, v))), names: list.map((e) => e.label), depth: list.map((e) => -Math.sqrt(e.years)) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick, !chain, coin, chain?.expiries.length]);
   if (!ok) return <NoOptions i={i} coin={coin} />;
@@ -168,7 +168,7 @@ export function VolSurface({ i, page, visible }: ScreenProps) {
             );
           })}</tbody>
         </table>
-        <Foot i={i}>Implied volatility: the size of moves, per year, that the price of an option pays for. "25Δ" is the strike whose option moves a quarter as much as the coin. Between listed strikes the values are read off a straight line. Drawn again every 5 seconds.</Foot>
+        <Foot i={i}>Implied volatility: the size of moves, per year, that the price of an option pays for. "25Δ" is the strike whose option moves a quarter as much as the coin. Between listed strikes the values are read off a straight line; a gap means that no strike is listed there. Drawn again every 5 seconds.</Foot>
       </div>
     </div>
   );
@@ -177,7 +177,7 @@ export function VolSurface({ i, page, visible }: ScreenProps) {
 // ---- GV --------------------------------------------------------------------------------------------
 
 const PERIODS: [string, string][] = [["1Y", "1 year"], ["3Y", "3 years"], ["ALL", "All"]];
-const LENGTHS = [7, 14, 30, 60, 90, 180];
+const LENGTHS = [10, 20, 30, 60, 90, 180];
 
 /** GV: how much the coin really moved, against what options expected. */
 export function VolHistory({ i, page, zone, symbol, visible }: ScreenProps) {
@@ -190,7 +190,7 @@ export function VolHistory({ i, page, zone, symbol, visible }: ScreenProps) {
     const noon = (p: readonly { time: number; value: number }[]) => p.filter((x) => x.time >= from).map((x) => ({ time: x.time + DAY / 2, value: x.value }));
     return {
       table: bands(daily.data, LENGTHS, from), gap: index.data ? expectedAndCame(index.data, daily.data, from) : null,
-      lines: [{ name: "Came, past 30 days", color: COMPARE_COLORS[0]!, points: noon(realised(daily.data, 30)) }, ...(index.data ? [{ name: "Expected by options, next 30 days", color: COMPARE_COLORS[1]!, points: noon(index.data) }] : [])].filter((l) => l.points.length > 1),
+      lines: [{ name: "Moved in the past 30 days", color: COMPARE_COLORS[0]!, points: noon(realised(daily.data, 30)) }, ...(index.data ? [{ name: "Expected by options for the next 30", color: COMPARE_COLORS[1]!, points: noon(index.data) }] : [])].filter((l) => l.points.length > 1),
     };
   }, [daily.data, index.data, span]);
   const go = (length: boolean, s: string) => setPage(i, { arg: `${length ? "LENGTH " : ""}${s}` }), table = data?.table ?? [], gap = data?.gap;

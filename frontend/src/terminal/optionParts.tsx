@@ -15,7 +15,7 @@ export const digits = (index: number): number => (index > 10_000 ? 1 : index > 5
 export const strikeText = (v: number): string => v.toLocaleString("en-US", { maximumFractionDigits: 6 });
 export const vol = (v: number | null | undefined): string => (v == null ? "–" : `${(v * 100).toFixed(1)} %`);
 export const points = (v: number | null): string => (v === null ? "–" : signed(v * 100, 1));
-export const money = (v: number, plus = ""): string => { const a = Math.abs(v); return a === Infinity ? "no limit" : `${signed(v, a >= 1000 ? 0 : a >= 1 || a === 0 ? 2 : 4, plus)} $`; };
+export const money = (v: number, plus = ""): string => { const a = Math.abs(v); return a === Infinity ? "no limit" : `${signed(v, a >= 1000 ? 0 : a >= 0.1 || a === 0 ? 2 : 4, plus)} $`; };
 export const daysLeft = (e: Expiry): string => { const d = e.years * 365; return d < 1 ? `${Math.max(0, Math.round(d * 24))} h` : d < 10 ? `${d.toFixed(1)} days` : `${Math.round(d)} days`; };
 export const compact = (v: number): string => (v >= 1e9 ? `${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e4 ? `${(v / 1e3).toFixed(0)}K` : v >= 100 ? num(v) : num(v, v >= 10 ? 1 : 2));
 /** A number for an input box, without grouping. */
