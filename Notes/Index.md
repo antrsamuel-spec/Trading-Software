@@ -39,7 +39,8 @@ Start here. Every note is reachable from this page.
 | [[Phase 37 - Terminal and Command Line]] | Merged into main (pull request 46) |
 | [[Phase 38 - Market Monitor]] | Merged into main (pull request 47) |
 | [[Phase 39 - Coin Pages]] | Merged into main (pull request 48) |
-| [[Phase 40 - World Economy]] | Built; awaiting review (branch `phase-40-world-economy`, on top of main) |
+| [[Phase 40 - World Economy]] | Merged into main (pull request 49) |
+| [[Phase 42 - Options and Risk]] | Built; awaiting review (branch `phase-42-options-risk`, on top of main). Phase 41 (stocks) was dropped |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -102,6 +103,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-16 S41 | [[2026-12-16 S41 Market monitor]] | [[PE-55 The whole market at a glance]] |
 | 2026-12-16 S42 | [[2026-12-16 S42 Coin pages]] | [[PE-56 Know the coin and compare it]] |
 | 2026-12-16 S43 | [[2026-12-16 S43 World economy]] | [[PE-57 The world economy on one screen]] |
+| 2026-12-16 S44 | [[2026-12-16 S44 Options and risk]] | [[PE-58 Options and what could go wrong]] |
 
 ## The app runs in the browser
 

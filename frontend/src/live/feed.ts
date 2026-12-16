@@ -185,8 +185,10 @@ export class LiveFeed {
     try {
       const res = await this.deps.fetch(RECENT_TRADES_URL(this.symbol));
       if (!res.ok) return false;
+      const recent = (await res.json()) as TradeEvent[];
+      // Only now, after the last wait: trades keep arriving while the answer is read (F-083).
       const have = new Set(this.trades.map((t) => t.id));
-      const missing = ((await res.json()) as TradeEvent[]).map(toTrade).filter((t) => t.id > after && !have.has(t.id));
+      const missing = recent.map(toTrade).filter((t) => t.id > after && !have.has(t.id));
       if (!missing.length) return true;
       for (const t of missing) this.countVolume(t);
       this.trades.push(...missing);

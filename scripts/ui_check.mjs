@@ -1563,6 +1563,8 @@ try {
     const big3 = async (name) => { await js(`document.querySelector('#term-panel-3 [aria-label="Enlarge"]').click()`); await sleep(1200); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
     await go("ECON");
     check("economy: ECON lists the twelve largest economies with rate and inflation", await ready(3, `p.querySelectorAll("tr[data-country]").length === 12 && [...p.querySelectorAll("tr[data-country]")].every((r) => /%/.test(r.children[1].textContent) && /%/.test(r.children[3].textContent) || r.dataset.country === "AR")`, 60000), JSON.stringify((await cells("tr[data-country]")).slice(0, 3)));
+    // The exchange rates come from another source and can arrive later than the rates and inflation.
+    await ready(3, `/%/.test(p.querySelector('tr[data-country="JP"]')?.children[5].textContent)`, 30000);
     const world = await cells("tr[data-country]"), n = (t) => parseFloat(t.replace("−", "-"));
     check("economy: rate minus inflation adds up", world.filter((r) => r[4] !== "–").length >= 10 && world.filter((r) => r[4] !== "–").every((r) => Math.abs(n(r[1]) - n(r[3]) - n(r[4])) < 0.11), JSON.stringify(world.map((r) => [r[1], r[3], r[4]]).slice(0, 4)));
     check("economy: the next decision is shown for the four banks in the calendar", world.filter((r) => /^in /.test(r[6])).length === 4);

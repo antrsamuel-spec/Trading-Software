@@ -89,6 +89,7 @@ Up: [[Index]] · Decisions: [[D-091 Legal framework and public access|D-091]], [
 - [[LG-41 News - legal check]] (added 2026-12-02)
 - [[LG-42 CoinLore - legal check]] (added 2026-12-16)
 - [[LG-43 Economic data - legal check]] (added 2026-12-16)
+- [[LG-44 Live options from Deribit - legal check]] (added 2026-12-16)
 
 ### Finish
 

@@ -133,6 +133,17 @@ describe("live screen (D-099)", () => {
     expect(f.trades.map((t) => t.id)).toEqual([1, 2, 3, 4, 5]);
     expect(f.traded.get(8)).toEqual({ buy: 2, sell: 0 });
   });
+
+  it("stores a trade once when it arrives while the recent trades are still being read (F-083)", async () => {
+    const live = (a: number) => f.onTrade(JSON.stringify({ data: { a, E: a * 10, T: a * 10, p: "7", q: "1", m: false } }));
+    const body = [1, 2, 3].map((a) => ({ a, T: a * 10, p: "7", q: "1", m: false }));
+    const f: LiveFeed = new LiveFeed("BTCUSDT", 0.1, { WebSocket: FakeWS as never, now: () => 1000,
+      fetch: (async () => ({ ok: true, json: async () => { live(3); return body; } })) as never });
+    live(2);
+    await f.seedTrades();
+    expect(f.trades.map((t) => t.id)).toEqual([1, 2, 3]);
+    expect([f.tradeCount, f.traded.get(7)!.buy]).toEqual([3, 3]);
+  });
 });
 
 describe("calendar (D-100)", () => {
