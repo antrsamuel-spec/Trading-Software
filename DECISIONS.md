@@ -131,3 +131,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-125 Coin pages and comparisons\|D-125]] | Supply from CoinLore, matched by ticker and price; COMP and CORR; DES, FUND and OI extended | Owner request | Active |
 | [[D-126 World economy from official sources\|D-126]] | Rates, inflation, yields and currencies from BIS, ECB, Frankfurter, BLS and the US Treasury; results in the calendar | Owner request | Active |
 | [[D-127 Options and stress tests in the browser\|D-127]] | Live options, calculator, volatility surface and stress tests of typed positions, all in the browser, from Deribit and Binance | Owner request | Active |
+| [[D-128 Screener, news search, notes and files\|D-128]] | Market screener, news search with older headlines and alerts, notes, files from every panel, one backup file | Owner request | Active |

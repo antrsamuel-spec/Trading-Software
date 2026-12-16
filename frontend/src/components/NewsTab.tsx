@@ -6,6 +6,7 @@ import type { NewsItem } from "../news/classify";
 import { foldStories } from "../news/classify";
 import { newsFeed, SOURCES } from "../news/feed";
 import { moveWatch, WATCHED, type Move } from "../news/moves";
+import { searchFor } from "../news/search";
 import { CalendarTab } from "./CalendarTab";
 
 export const NEWS_KEY = "news.v1";
@@ -53,7 +54,7 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
   const feed = newsFeed();
   const live = feed.live();
   const min = { major: 2, market: 1, all: 0 }[show];
-  const list = foldStories(feed.items.filter((i) => i.level >= min)).slice(0, 80);
+  const list = foldStories(feed.items.filter((i) => i.level >= min).slice(0, 300)).slice(0, 80);
   return (
     <div className="panel" id="news">
       <h2>Latest news <LearnLink lesson="news" /></h2>
@@ -90,25 +91,30 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
   );
 }
 
-type Alert = { id: string; time: number } & ({ kind: "news"; item: NewsItem } | { kind: "move"; move: Move });
+type Alert = { id: string; time: number } & ({ kind: "news"; item: NewsItem; search?: string } | { kind: "move"; move: Move });
 const KEEP_MS = 30 * 60_000;
 
 /** The panel on the right of every tab. Keeps the news and price connections open for the whole visit. */
 export function NewsAlerts({ settings, zone, onOpen }: { settings: NewsSettings; zone: Zone; onOpen: () => void }) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const now = useTick(alerts.length > 0);
-  const push = (a: Alert) => setAlerts((l) => [a, ...l].slice(0, 12));
+  const push = (a: Alert) => setAlerts((l) => (l.some((x) => x.id === a.id) ? l : [a, ...l].slice(0, 12)));
   useEffect(() => newsFeed().subscribe(() => { /* the second clock redraws */ }), []);
   useEffect(() => {
     if (!settings.alerts) return;
     return newsFeed().onAlert((item) => push({ id: item.id, time: Date.now(), kind: "news", item }));
   }, [settings.alerts]);
+  // Searches kept in N alert on their own: whoever asks for them wants them, even with major news switched off.
+  useEffect(() => newsFeed().onFresh((item) => {
+    const search = searchFor(item);
+    if (search) push({ id: item.id, time: Date.now(), kind: "news", item, search });
+  }), []);
   // Prices are watched for news alerts too: they show how far the price has moved already.
   useEffect(() => {
     if (!settings.alerts && !settings.moves) return;
     return moveWatch().onMove((move) => { if (settings.moves) push({ id: `${move.coin}${move.time}`, time: move.time, kind: "move", move }); });
   }, [settings.alerts, settings.moves]);
-  const shown = alerts.filter((a) => now - a.time < KEEP_MS && (a.kind === "news" ? settings.alerts : settings.moves));
+  const shown = alerts.filter((a) => now - a.time < KEEP_MS && (a.kind === "news" ? settings.alerts || a.search !== undefined : settings.moves));
   if (!shown.length) return null;
   return (
     <aside id="news-panel" className="news-panel" role="alert" aria-label="Market alerts">
@@ -128,7 +134,7 @@ export function NewsAlerts({ settings, zone, onOpen }: { settings: NewsSettings;
               <h3>{a.item.title}</h3>
               {a.item.summary && <p>{a.item.summary}</p>}
               <a href={a.item.url} target="_blank" rel="noopener noreferrer">Read the article</a>
-              <p className="muted">{formatFull(a.item.time / 1000, zone)}. May affect: {affectsText(a.item.affects)}. Shown because {a.item.reason}.</p>
+              <p className="muted">{formatFull(a.item.time / 1000, zone)}. {a.item.affects.length > 0 && `May affect: ${affectsText(a.item.affects)}. `}Shown because {a.search !== undefined ? `it fits your search: ${a.search}` : a.item.reason}.</p>
               <AlreadyMoved affects={a.item.affects} />
             </> : <>
               <h3>{a.move.coin} <span className={a.move.change >= 0 ? "up" : "down"}>{percent(a.move.change)}</span> in {a.move.seconds} s</h3>

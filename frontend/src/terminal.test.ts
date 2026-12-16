@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SymbolInfo } from "./api";
+import { pricePrecision } from "./format";
+import { priceText } from "./terminal/parts";
 import { LESSON_BY_ID } from "./academy/lessons";
 import { AllMarkets } from "./live/allMarkets";
 import { parseCommand, suggestCommands, timeframe, type Command } from "./terminal/command";
@@ -13,7 +15,7 @@ import { treemap } from "./terminal/treemap";
 import { addList, cleanTerminal, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setPage, terminal, toggleWatch } from "./terminal/store";
 
 const sym = (symbol: string): SymbolInfo => ({ symbol, name: `${symbol} perpetual`, base_asset: symbol, tags: [], binance_symbol: `${symbol}USDT` }) as unknown as SymbolInfo;
-const SYMBOLS = ["BTC", "ETH", "SOL", "W", "HP", "1000PEPE"].map(sym);
+const SYMBOLS = ["BTC", "ETH", "SOL", "W", "HP", "1000PEPE", "ALL"].map(sym);
 const read = (t: string): Command => { const p = parseCommand(t, SYMBOLS); if (!p.ok || !("command" in p)) throw new Error(JSON.stringify(p)); return p.command; };
 const short = (t: string) => { const c = read(t); return [c.symbol, c.fn?.code ?? null, c.arg]; };
 
@@ -32,6 +34,14 @@ describe("the list of functions (D-123)", () => {
   });
 });
 
+describe("very small prices (F-085)", () => {
+  it("shows every decimal a market has, also below a millionth", () => {
+    expect([0.1, 5, 0.25, 0.000001, 0.0000001, 0.00000025].map(pricePrecision)).toEqual([1, 0, 2, 6, 7, 8]);
+    expect(priceText(0.0034567, { ...sym("1000PEPE"), tick_size: 0.0000001 })).toBe("0.0034567");
+    expect(alarmLevel("-10%", 0.0034567, 0.0000001)).toBe(0.003111);
+  });
+});
+
 describe("the command line", () => {
   it("reads market and function in either order, in any case", () => {
     expect(short("BTC GP")).toEqual(["BTC", "GP", ""]);
@@ -46,6 +56,13 @@ describe("the command line", () => {
     expect(short("MOST UP AI")).toEqual([null, "MOST", "UP AI"]);
     expect(short("BTC COMP ETH SOL 90D")).toEqual(["BTC", "COMP", "ETH SOL 90D"]);
     expect(short("CORR BTC 1Y")).toEqual([null, "CORR", "BTC 1Y"]);
+    expect(short("EQS RSI<30 VOL>10M")).toEqual([null, "EQS", "RSI<30 VOL>10M"]);
+    expect(short("N bitcoin OR crypto -perp")).toEqual([null, "N", "bitcoin OR crypto -perp"]);
+    expect(short("btc crypto N go live <GO>")).toEqual(["BTC", "N", "go live"]);
+    expect(short("GP crypto btc go")).toEqual(["BTC", "GP", ""]);
+    expect(short("btc note")).toEqual(["BTC", "NOTE", ""]);
+    expect(short("NOTE ALL fees")).toEqual([null, "NOTE", "ALL fees"]);
+    expect(short("ALL NOTE")).toEqual(["ALL", "NOTE", ""]);
     expect(short("JAPAN COUN")).toEqual([null, "COUN", "JAPAN"]);
     expect(short("coun jp 25y")).toEqual([null, "COUN", "jp 25y"]);
     expect(short("EUR FX JPY 5Y")).toEqual([null, "FX", "EUR JPY 5Y"]);

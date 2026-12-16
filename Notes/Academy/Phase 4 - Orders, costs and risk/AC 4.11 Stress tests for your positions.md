@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p4-11-stress-tests.lesson
 
 > **In plain words:** See what your positions would lose in a shock, in the crashes of the past and on an ordinary day, and what such numbers leave out.
 
-Up: [[Academy Index]] · Previous: [[AC 4.10 News and sudden moves|News and sudden moves]] · Next: [[AC 5.1 Trends, ranges and swing points|Trends, ranges and swing points]]
+Up: [[Academy Index]] · Previous: [[AC 4.10 News and sudden moves|News and sudden moves]] · Next: [[AC 4.12 Notes, files and a copy of everything|Notes, files and a copy of everything]]
 
 | | |
 |---|---|
@@ -141,4 +141,4 @@ Treat every number here as the friendly version.
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 4.10 News and sudden moves|News and sudden moves]] · Next: [[AC 5.1 Trends, ranges and swing points|Trends, ranges and swing points]]
+Up: [[Academy Index]] · Previous: [[AC 4.10 News and sudden moves|News and sudden moves]] · Next: [[AC 4.12 Notes, files and a copy of everything|Notes, files and a copy of everything]]

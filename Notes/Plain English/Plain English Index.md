@@ -79,6 +79,7 @@ Read them in order the first time; each one is short.
 - [[PE-S42 Session 42 story]]: know the coin and compare it (16 Dec 2026)
 - [[PE-S43 Session 43 story]]: the world economy on one screen (16 Dec 2026)
 - [[PE-S44 Session 44 story]]: options and what could go wrong (16 Dec 2026)
+- [[PE-S45 Session 45 story]]: find, note and keep (16 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
@@ -111,6 +112,7 @@ Read them in order the first time; each one is short.
 - [[PE-56 Know the coin and compare it]]
 - [[PE-57 The world economy on one screen]]
 - [[PE-58 Options and what could go wrong]]
+- [[PE-59 Find, note and keep]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

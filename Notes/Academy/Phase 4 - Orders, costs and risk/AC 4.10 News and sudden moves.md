@@ -31,9 +31,10 @@ Up: [[Academy Index]] · Previous: [[AC 4.9 The event calendar|The event calenda
 
 1. Two kinds of alert
 2. The price is usually first
-3. Before you react
-4. Limits
-5. Check yourself (3 questions)
+3. Searching
+4. Before you react
+5. Limits
+6. Check yourself (3 questions)
 
 ## Step 1: Two kinds of alert
 
@@ -73,7 +74,22 @@ A real example: on 23 November 2026 Nvidia brought back its chief executive. All
 
 The headline came about seven minutes after the jump began. The price alarm is built to notice the first minute.
 
-## Step 3: Before you react
+## Step 3: Searching
+
+`N` in the Terminal tab shows the headlines about the loaded market. Type words to search instead:
+
+| You type | You get |
+|---|---|
+| `N ETF` | Headlines with "etf" in them |
+| `N ETF OR SEC` | Either word |
+| `N "RATE CUT" -JAPAN` | Exactly this phrase, but nothing about Japan |
+| `N TARIFF FROM:REUTERS` | One newsroom only |
+
+The app starts with the latest few posts of each newsroom. **Look further back** loads 100 older ones from each; press it again for more. How far that reaches depends on how much a newsroom posts: hours for some, weeks for others.
+
+**Alert me** keeps the search. As long as the page is open, a notice appears when a new headline fits.
+
+## Step 4: Before you react
 
 - **Has it moved already?** The alert shows the change over the last ten minutes for watched prices.
 - **Is it true?** First reports are sometimes wrong, and accounts can be hacked.
@@ -83,7 +99,7 @@ The headline came about seven minutes after the jump began. The price alarm is b
 > [!warning] Careful
 > Looking back, the right trade always seems obvious. You remember the one big move and forget the many headlines that moved nothing or reversed.
 
-## Step 4: Limits
+## Step 5: Limits
 
 - Only the listed newsrooms and watched prices are covered. Some stories are missed, and some alerts do not matter.
 - The app must be open and connected. The panel cannot be seen while the window is minimised.

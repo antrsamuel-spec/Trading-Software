@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p3-01-aggressor.lesson
 
 > **In plain words:** Every trade has a patient side and an impatient side. Knowing which side was in a hurry is the foundation of order flow.
 
-Up: [[Academy Index]] · Previous: [[AC 2.12 Options in the terminal|Options in the terminal]] · Next: [[AC 3.2 What happens inside the order book|What happens inside the order book]]
+Up: [[Academy Index]] · Previous: [[AC 2.13 Finding markets with a screener|Finding markets with a screener]] · Next: [[AC 3.2 What happens inside the order book|What happens inside the order book]]
 
 | | |
 |---|---|
@@ -127,4 +127,4 @@ For classic exchange futures the same information exists, but in paid data feeds
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.12 Options in the terminal|Options in the terminal]] · Next: [[AC 3.2 What happens inside the order book|What happens inside the order book]]
+Up: [[Academy Index]] · Previous: [[AC 2.13 Finding markets with a screener|Finding markets with a screener]] · Next: [[AC 3.2 What happens inside the order book|What happens inside the order book]]

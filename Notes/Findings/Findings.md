@@ -91,3 +91,5 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-081 October 2025 US prices were never published\|F-081]] | data | One month is missing in the US price index; comparisons name the month they use; resolved |
 | [[F-082 Chance of a gain missed the falling side\|F-082]] | options | Rounding hid half of the range in the option calculator; found by looking at the screen; resolved |
 | [[F-083 A live trade could be stored twice\|F-083]] | live screen | A trade arriving while the newest trades were loading counted twice; found by a browser check; resolved |
+| [[F-084 The command line dropped words of a search\|F-084]] | terminal | "crypto" was thrown away in a news search; found by looking at the screen; resolved |
+| [[F-085 Coins with tiny prices showed zero\|F-085]] | prices | About 30 coins with a price step of 0.0000001 showed 0; found by an independent calculation; resolved |

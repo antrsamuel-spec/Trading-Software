@@ -52,8 +52,9 @@ export function formatClock(seconds: number, zone: Zone, withSeconds = true): st
 }
 
 export function pricePrecision(tick: number): number {
-  const text = String(tick);
-  return text.includes(".") ? (text.split(".")[1]?.length ?? 0) : 0;
+  // Very small steps are written "1e-7" or "2.5e-7": the power counts too (F-085).
+  const [digits, power] = String(tick).split("e") as [string, string?];
+  return Math.max(0, (digits.split(".")[1]?.length ?? 0) - Number(power ?? 0));
 }
 
 export function money(value: number | null | undefined): string {

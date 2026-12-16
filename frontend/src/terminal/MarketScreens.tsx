@@ -18,6 +18,7 @@ import { coinName, exactTicker } from "../tickers";
 import { COMPARE_COLORS, palette } from "../theme";
 import { timeframe } from "./command";
 import { changes, performance, volatility, yearRange } from "./compare";
+import { setTable, type Table } from "./export";
 import { FN } from "./functions";
 import { allLive, marketsOf } from "./MonitorScreens";
 import { LiveState, pct, priceText, side, Tick, useFeed, useLoad, usePrices, useTerminal, type ScreenProps } from "./parts";
@@ -99,7 +100,7 @@ export function Watchlist({ i, page, meta, visible }: ScreenProps) {
               <td><Tick value={price}>{priceText(price, s)}</Tick></td>
               <td className={side(change)}>{pct(change)}</td>
               <td>{r && price !== null && <RangeBar r={r} price={price} />}</td>
-              <td>{r ? compactUsd(r.volume) : "…"}</td>
+              <td data-v={r?.volume}>{r ? compactUsd(r.volume) : "…"}</td>
               <td className={side(r?.funding)}>{r?.funding != null ? rateText(r.funding) : "…"}</td>
               <td><button type="button" className="term-x" aria-label={`Take ${s.symbol} off the list`} onClick={(e) => { e.stopPropagation(); toggleWatch(list.name, s.symbol); }}>×</button></td>
             </tr>
@@ -150,7 +151,7 @@ export function Movers({ i, page, meta, visible }: ScreenProps) {
             <tr key={s.symbol} data-market={s.symbol} className={page.symbol === s.symbol ? "on" : ""} onClick={() => pickSymbol(i, s.symbol)}>
               <td className="muted">{n + 1}</td><th scope="row" title={coinName(s)}>{s.symbol}</th>
               <td><Tick value={r.price}>{priceText(r.price, s)}</Tick></td><td className={side(r.change)}>{pct(r.change)}</td>
-              <td><RangeBar r={r} price={r.price} /></td><td>{compactUsd(r.volume)}</td><td className={side(r.funding)}>{r.funding !== null ? rateText(r.funding) : "none"}</td>
+              <td><RangeBar r={r} price={r.price} /></td><td data-v={r.volume}>{compactUsd(r.volume)}</td><td className={side(r.funding)}>{r.funding !== null ? rateText(r.funding) : "none"}</td>
             </tr>
           ))}</tbody>
         </table>
@@ -161,7 +162,7 @@ export function Movers({ i, page, meta, visible }: ScreenProps) {
 }
 
 /** The numbered menu under a description: click a line, or type its number on the command line. */
-const DES_MENU = ["GP", "MDM", "QR", "FPC", "HEAT", "HP", "FUND", "OI", "COMP", "N", "ALRT"];
+const DES_MENU = ["GP", "MDM", "QR", "FPC", "HEAT", "HP", "FUND", "OI", "COMP", "N", "ALRT", "NOTE"];
 const SPANS = [7, 30, 90, 365];
 type Facts = [string, React.ReactNode, string?][];
 const FactList = ({ facts }: { facts: Facts }) => <dl className="des-facts">{facts.map(([k, v, why]) => <div key={k} title={why}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
@@ -273,8 +274,7 @@ export function Description({ i, page, zone, symbol, visible }: ScreenProps) {
   );
 }
 
-const csvOf = (symbol: string, bars: readonly Bar[]): string =>
-  ["time_utc,open,high,low,close,volume", ...bars.map((b) => [new Date(b.time * 1000).toISOString(), b.open, b.high, b.low, b.close, b.volume].join(","))].join("\r\n") + `\r\n# ${symbol}\r\n`;
+const exact = (bars: readonly Bar[]): Table => ({ head: ["time_utc", "open", "high", "low", "close", "volume"], rows: bars.map((b) => [new Date(b.time * 1000).toISOString(), b.open, b.high, b.low, b.close, b.volume].map(String)) });
 
 /** HP: finished candles as a table. */
 export function PriceHistory({ i, page, meta, zone, symbol }: ScreenProps) {
@@ -285,18 +285,15 @@ export function PriceHistory({ i, page, meta, zone, symbol }: ScreenProps) {
   const step = { "1m": 60, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "1d": 86400 }[interval] ?? 60;
   const bars = useMemo(() => (data?.bars ?? []).filter((b) => !b.provisional && b.time + step <= Date.now() / 1000), [data, step]);
   const shown = bars.slice(-400);
-  const save = () => {
-    const url = URL.createObjectURL(new Blob([csvOf(page.symbol, shown)], { type: "text/csv" }));
-    const a = document.createElement("a");
-    a.href = url; a.download = `${page.symbol}_${interval}.csv`; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  // Saved files hold unrounded prices and times in UTC.
+  const rows = useRef<readonly Bar[]>(shown);
+  rows.current = shown;
+  useEffect(() => { setTable(i, () => (rows.current.length ? exact(rows.current) : null)); return () => setTable(i, null); }, [i]);
   const volume = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 0 });
   return (
     <div className="term-screen">
       <div className="term-tools">
         <div className="timeframes" role="group" aria-label="Timeframe">{meta.intervals.map((x) => <button key={x} type="button" aria-pressed={x === interval} onClick={() => setPage(i, { arg: x.toUpperCase() })}>{x}</button>)}</div>
-        <button type="button" className="btn ghost" id={`hp-csv-${i}`} disabled={!shown.length} onClick={save}>Save as CSV</button>
         <span className="muted">{data ? `${shown.length} finished candles` : error ? "" : "Loading…"}</span>
       </div>
       {(error || data?.freshness.status === "stale") && <div className="banner" role="alert">{error ?? data!.freshness.message}</div>}

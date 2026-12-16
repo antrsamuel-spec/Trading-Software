@@ -1,5 +1,5 @@
 /** The terminal's charts, news, calendar, alarms and help (D-123). */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { LearnLink } from "../academy/LearnLink";
 import { countdown, ECONOMY, KIND_LABELS, officialEvents, visible as matching } from "../calendar/events";
@@ -16,6 +16,7 @@ import { addAlarm, alarmLevel, clearFired, removeAlarm } from "../live/alarms";
 import { priceBoard } from "../live/prices";
 import { foldStories } from "../news/classify";
 import { newsFeed } from "../news/feed";
+import { emptyQuery, matchesNews, parseNews, searches, subscribeSearches, toggleSearch } from "../news/search";
 import { coinName } from "../tickers";
 import { timeframe } from "./command";
 import { FN, FN_GROUPS, FUNCTIONS, type Fn } from "./functions";
@@ -59,16 +60,18 @@ const ago = (ms: number) => (ms < 3_600_000 ? `${Math.max(0, Math.floor(ms / 60_
 
 /** N and TOP: headlines, newest first. */
 export function Headlines({ i, page, zone, visible, symbol }: ScreenProps) {
-  const feed = newsFeed(), top = page.fn === "TOP", words = page.arg.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const feed = newsFeed(), top = page.fn === "TOP", query = parseNews(page.arg), searching = !top && !emptyQuery(query), saved = useSyncExternalStore(subscribeSearches, searches);
   useFeed(visible ? (fn) => feed.subscribe(fn) : null, `news${visible}`, 300);
   const coin = symbol?.base_asset ?? page.symbol;
-  const list = feed.items.filter((n) => (top ? n.level === 2 : words.length ? words.every((w) => `${n.title} ${n.summary} ${n.source}`.toLowerCase().includes(w))
+  const list = feed.items.filter((n) => (top ? n.level === 2 : searching ? matchesNews(query, n)
     : n.level >= 1 && (n.affects.includes(coin) || n.affects.includes("market"))));
-  const stories = foldStories(list).slice(0, 60);
+  const stories = foldStories(list.slice(0, 250)).slice(0, 100), oldest = feed.items[feed.items.length - 1]?.time;
   return (
     <div className="term-screen">
       <div className="term-tools">
-        {!top && <label>Search <input value={page.arg} size={14} placeholder="a word" aria-label="Search the headlines" onChange={(e) => setPage(i, { arg: e.target.value.slice(0, 80) })} /></label>}
+        {!top && <label>Search <input value={page.arg} size={22} placeholder={'etf OR "rate cut" -japan'} title={'Words, "a phrase", OR, -without, from:reuters'} aria-label="Search the headlines" onChange={(e) => setPage(i, { arg: e.target.value.slice(0, 80) })} /></label>}
+        {searching && <button type="button" className="btn ghost" data-do="alert" aria-pressed={saved.includes(page.arg.trim())} title="Keep this search, and show a notice when a new headline fits" onClick={() => toggleSearch(page.arg)}>{saved.includes(page.arg.trim()) ? "Alert is on" : "Alert me"}</button>}
+        {!top && saved.filter((x) => x !== page.arg.trim()).map((x) => <span key={x} className="chip"><button type="button" className="link" onClick={() => setPage(i, { arg: x })}>{x}</button><button type="button" className="term-x" aria-label={`Forget the search ${x}`} onClick={() => toggleSearch(x)}>×</button></span>)}
         <LiveState live={feed.live()} what="headlines from the newsrooms" />
       </div>
       <div className="term-scroll term-news">
@@ -79,7 +82,9 @@ export function Headlines({ i, page, zone, visible, symbol }: ScreenProps) {
             <span className="muted">{n.source}{also.length > 0 && `, also ${also.join(", ")}`}{n.affects.length > 0 && ` · ${n.affects.map((a) => (a === "market" ? "whole market" : a)).join(", ")}`}</span>
           </article>
         ))}
-        {list.length === 0 && <p className="muted term-note">{!feed.checked ? "Loading…" : top ? "No major headline among the latest." : words.length ? `No loaded headline contains "${page.arg}".` : `Nothing about ${coin} or the whole market among the latest headlines.`}</p>}
+        {list.length === 0 && <p className="muted term-note">{!feed.checked ? "Loading…" : top ? "No major headline among the latest." : searching ? `No loaded headline fits "${page.arg}".` : `Nothing about ${coin} or the whole market among the latest headlines.`}</p>}
+        {feed.checked > 0 && <p className="term-note news-back"><button type="button" className="btn ghost" data-do="older" disabled={feed.digging || feed.dugOut} onClick={() => void feed.digOlder()}>{feed.digging ? "Loading…" : "Look further back"}</button>
+          {oldest && <span className="muted"> {feed.items.length.toLocaleString("en-US")} headlines loaded, the oldest from {formatFull(oldest / 1000, zone)}.</span>}</p>}
         <p className="muted term-note">Headlines belong to the newsrooms and can be wrong. Not trading advice. The News tab has every headline and the alerts.</p>
       </div>
     </div>
