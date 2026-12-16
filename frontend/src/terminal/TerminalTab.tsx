@@ -1,12 +1,12 @@
-/** The Terminal tab (D-123): up to four panels, each showing one function for one market. */
+/** The Terminal tab (D-123): panels that can be moved and resized freely (D-130), each showing one function for one market. */
 import { type ComponentType } from "react";
 
 import { LearnLink } from "../academy/LearnLink";
 import type { Meta } from "../api";
-import { LAYOUT_PRESETS, presetById } from "../chart/layouts";
+import { CUSTOM, LAYOUT_PRESETS, MAX_PANELS } from "../chart/layouts";
 import { Guard } from "../components/Guard";
 import { LayoutIcon } from "../components/LayoutIcon";
-import { SplitView } from "../components/SplitView";
+import { Grip, Tiles } from "../components/Tiles";
 import type { Zone } from "../format";
 import { DataCredit } from "../legal/Notices";
 import { coinName } from "../tickers";
@@ -24,7 +24,7 @@ import { Notes } from "./NotesScreen";
 import { Risk } from "./RiskScreen";
 import { SaveAll, SaveMenu } from "./SaveParts";
 import { Screener } from "./ScreenerScreen";
-import { deleteView, goBack, GROUP_NAMES, GROUPS, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
+import { addPanel, closePanel, deleteView, evenPanels, goBack, GROUP_NAMES, GROUPS, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
 
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   W: Watchlist, MOST: Movers, DES: Description, HP: PriceHistory, FUND: Funding, OI: OpenInterest, QR: TradeList,
@@ -39,7 +39,7 @@ const SCREENS: Record<string, ComponentType<ScreenProps>> = {
 interface Props { meta: Meta; zone: Zone; visible: boolean; onRun: (command: string) => void }
 
 export function TerminalTab({ meta, zone, visible, onRun }: Props) {
-  const s = useTerminal(), preset = presetById(s.layout);
+  const s = useTerminal(), most = s.tiles.length >= MAX_PANELS;
   const cell = (i: number) => <PanelBox key={i} i={i} meta={meta} zone={zone} visible={visible} onRun={onRun} />;
   return (
     <div className="chart-tab terminal" id="terminal">
@@ -51,6 +51,9 @@ export function TerminalTab({ meta, zone, visible, onRun }: Props) {
               title={p.label.replace("chart", "panel")} onClick={() => setLayout(p.id)}><LayoutIcon node={p.tree} /></button>
           ))}
         </div>
+        <button type="button" id="term-add" className="btn ghost" disabled={most} title={most ? `${MAX_PANELS} panels are the most` : "Open another panel next to the active one"}
+          onClick={() => { const r = document.getElementById("term-grid")?.getBoundingClientRect(); addPanel(r ? r.width / Math.max(1, r.height) : 2); }}>+ Add panel</button>
+        {s.tiles.length > 1 && <button type="button" id="term-even" className="btn ghost" title="Share the space equally again" onClick={evenPanels}>Equal sizes</button>}
         <label title="An arrangement of panels, markets and functions saved under a name">View
           <select id="term-view" value="" onChange={(e) => {
             const v = e.target.value;
@@ -64,13 +67,12 @@ export function TerminalTab({ meta, zone, visible, onRun }: Props) {
             {s.views.map((v) => <option key={`d${v.name}`} value={`del:${v.name}`}>Delete "{v.name}"</option>)}
           </select>
         </label>
-        <span className="muted layout-hint">Panels of one colour show the same market.</span>
+        <span className="muted layout-hint">Drag a line to resize, a title bar to move a panel.</span>
         <button type="button" className="btn ghost" id="term-help" onClick={() => onRun("HELP")}>All functions</button>
         <LearnLink lesson="terminal-commands" />
       </div>
       <div className="chart-grid" id="term-grid">
-        {s.full ? cell(s.active) : <SplitView node={preset.tree} sizes={s.sizes} renderCell={cell}
-          onSizes={(path, shares) => { const sizes = { ...s.sizes }; if (shares) sizes[path] = shares; else delete sizes[path]; patchTerminal({ sizes }); }} />}
+        <Tiles tiles={s.tiles} alone={s.full ? s.active : null} renderCell={cell} onTiles={(tiles, moved) => patchTerminal({ tiles, ...(moved ? { layout: CUSTOM } : {}) })} />
       </div>
       <div className="footer"><DataCredit source="binance" id="term-credit" /><span className="muted">For looking only: no orders can be sent.</span></div>
     </div>
@@ -84,7 +86,8 @@ function PanelBox({ i, meta, zone, visible, onRun }: Props & { i: number }) {
   return (
     <section className={`term-panel${on ? " active" : ""}`} id={`term-panel-${i + 1}`} data-fn={p.fn} data-symbol={p.symbol} aria-label={`Panel ${i + 1}: ${fn.name}`}
       onPointerDownCapture={() => setActive(i)}>
-      <header>
+      <header data-grip="">
+        {s.tiles.length > 1 && !s.full && <Grip name={`panel ${i + 1}`} />}
         <b className="term-no">{i + 1}</b>
         <select className="term-group" aria-label="Colour group" title="Panels of one colour show the same market" value={p.group} onChange={(e) => setGroup(i, e.target.value as Group)}
           style={p.group === "none" ? undefined : { background: GROUP_COLORS[p.group], borderColor: GROUP_COLORS[p.group] }}>
@@ -99,6 +102,7 @@ function PanelBox({ i, meta, zone, visible, onRun }: Props & { i: number }) {
         <button type="button" className="term-key" aria-label="Help" title="What is this? (F1)" onClick={() => runIn(i, { symbol: null, fn: FN("HELP"), arg: p.fn === "HELP" ? "" : p.fn })}>?</button>
         <button type="button" className="term-key" aria-label={s.full ? "Show all panels" : "Enlarge"} title={s.full ? "Show all panels" : "Show this panel alone"} aria-pressed={s.full}
           onClick={() => patchTerminal({ full: !s.full, active: i })}>{s.full ? "▣" : "□"}</button>
+        {s.tiles.length > 1 && !s.full && <button type="button" className="term-key" aria-label="Close this panel" title="Close this panel; the others fill its space" onClick={() => closePanel(i)}>×</button>}
       </header>
       <div className="term-body">
         <Guard label={`The panel "${fn.name}"`} resetKey={`${p.fn}:${p.symbol}`}>

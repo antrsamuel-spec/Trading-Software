@@ -8,7 +8,7 @@ source: frontend/src/academy/lessons/p2-5-chart-layouts.lesson
 
 # 2.5 Several charts, indicators and resizing
 
-> **In plain words:** Show up to four charts at once, tell them apart, add indicators, resize by dragging, and draw on any chart from one floating bar.
+> **In plain words:** Show up to eight charts at once, move and resize them freely, tell them apart, add indicators, and draw on any chart from one floating bar.
 
 Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]] · Next: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]]
 
@@ -25,7 +25,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 ## What you will learn
 
 1. Why more than one chart
-2. Resizing
+2. Moving and resizing
 3. Indicators
 4. Style and scale
 5. Drawings, alarms and setups
@@ -33,12 +33,12 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 
 ## Step 1: Why more than one chart
 
-Traders often watch the same market on several timeframes at once: a 1-hour chart for the bigger picture and a 5-minute chart for detail. Others compare two markets, such as Bitcoin and Ether, side by side. The Chart tab can show up to four charts.
+Traders often watch the same market on several timeframes at once: a 1-hour chart for the bigger picture and a 5-minute chart for detail. Others compare two markets, such as Bitcoin and Ether, side by side. The Chart tab can show up to eight charts.
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
-> Pick a layout here: one chart, two side by side, two stacked, one large with two small, three side by side, or two by two.
+> Pick a layout here: one chart, two side by side, two stacked, one large with two small, three side by side, two by two, or three by two. It is only a start: you can change everything afterwards.
 
 Each chart has its own market, timeframe, chart type, gamma levels and indicators. With more than one chart, each starts with a title: its number and its chart type, such as **2 Live order-book heatmap**. The number of the chart you clicked last is highlighted; keyboard shortcuts act on that chart. Click a title to open that chart's settings.
 
@@ -54,9 +54,24 @@ The five chart types have distinct names, the same in the menu, in the titles an
 
  Tick **Same market in all charts** to change the market everywhere at once while each chart keeps its timeframe. **Enlarge** shows one chart alone; **Back to layout** returns to the others.
 
-## Step 2: Resizing
+## Step 2: Moving and resizing
 
-Drag the line between two charts to make one bigger. Double-click the line, or press **Equal sizes**, to share the space evenly again. The app remembers your layout and sizes in this browser.
+The charts always fill the whole area. Change one, and its neighbours adjust by themselves.
+
+| You want to | Do this |
+|---|---|
+| Resize one chart | Drag the line beside or below it. Where four corners meet, only the two charts at that piece of line change |
+| Change width and height together | Drag the corner where the lines meet, at the bottom right of a chart |
+| Move a whole line across all charts | Hold **Shift** while you drag |
+| Move a chart | Drag the dotted handle at the start of its bar. Drop it in the **middle** of another chart to change places, near a **side** to put it there, or at the outer **edge** to give it the whole side. The yellow area shows where it will go; **Esc** cancels |
+| Open another chart | **+ Add chart**. It appears next to the chart in use, on the next longer timeframe |
+| Close a chart | **×** in its bar. The others fill its space |
+| Start again | Double-click a line, press **Equal sizes**, or choose a layout |
+
+With the keyboard: move to a line or a handle with Tab, then press an arrow key. The app remembers your arrangement in this browser.
+
+> [!warning] Careful
+> Every chart loads and updates its own data. If the page becomes slow with many charts, close some: live order-book charts need the most.
 
 ## Step 3: Indicators
 

@@ -8,7 +8,7 @@ source: frontend/src/academy/lessons/p2-7-terminal-commands.lesson
 
 # 2.7 The terminal and its command line
 
-> **In plain words:** Reach every market and every tool by typing a few letters, arrange four panels, link them by colour and save the result.
+> **In plain words:** Reach every market and every tool by typing a few letters, arrange the panels freely, link them by colour and save the result.
 
 Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]] · Next: [[AC 2.8 The terminal's functions|The terminal's functions]]
 
@@ -28,7 +28,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the live screen|Liv
 
 1. Why type instead of click
 2. Keys
-3. Four panels
+3. The panels
 4. Moving candles
 5. Check yourself (3 questions)
 
@@ -77,14 +77,22 @@ Capital letters do not matter. Coin names work too: `bitcoin gp`. While you type
 
 Some pages end with a numbered list, such as the description. Type the number and press Enter to open that line.
 
-## Step 3: Four panels
+## Step 3: The panels
 
 > [!example] In the app: Terminal tab
 > The *Show me* button opens the Terminal tab and outlines the part described here.
 >
-> Each panel shows one function. The outlined one is active: commands run there. Click a panel to make it active, and drag the lines between panels to resize them.
+> Each panel shows one function. The outlined one is active: commands run there. Click a panel to make it active, drag a line to resize, and drag a title bar to move a panel.
 
-The terminal starts with a watchlist, a chart, a description and the news. Choose one to four panels with the buttons at the top. The square in a panel's title bar shows that panel alone.
+The terminal starts with a watchlist, a chart, a description and the news. The buttons at the top choose a starting arrangement of one to six panels. The square in a panel's title bar shows that panel alone.
+
+### Your own arrangement
+
+- **+ Add panel** opens another panel next to the active one, up to twelve. It starts with the list of functions: click one, or type a command.
+- **Drag a title bar** to move a panel: into the middle of another panel to change places, near a side to put it there, or to the outer edge to give it the whole side.
+- **Drag a line** to resize. Only the panels at that line change; with **Shift** the whole line moves. The corner at the bottom right of a panel changes width and height together.
+- **×** closes a panel. The others fill its space. **Equal sizes** shares the space evenly.
+- **Alt + 1 to 9** makes a panel active by its number.
 
 ### Linked by colour
 
@@ -92,7 +100,7 @@ Panels of the same colour always show the same market. Click Ether in the watchl
 
 ### Saved views
 
-**View → Save this view** keeps the arrangement under a name: layout, markets, functions, colours and chart settings. You could save one view for the morning overview and one for watching a single market. Views stay in this browser.
+**View → Save this view** keeps the arrangement under a name: places and sizes, markets, functions, colours and chart settings. You could save one view for the morning overview and one for watching a single market. Views stay in this browser.
 
 > [!warning] Careful
 > The terminal shows data; it does not tell you what to do, and it cannot send orders.

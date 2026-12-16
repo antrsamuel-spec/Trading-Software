@@ -1007,6 +1007,22 @@ try {
   const savedWs = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1") || "{}")`);
   check("panes: dragging the divider resizes the RSI pane", after && after.top < before.top - 40, `${before?.top} -> ${after?.top}`);
   check("panes: the new pane sizes are remembered", !!savedWs.cells?.[0]?.paneSizes?.rsi1, JSON.stringify(savedWs.cells?.[0]?.paneSizes));
+  // Free arrangement of charts and panels (Phase 44, D-130): where each one is, in hundredths of the area.
+  const boxes = (grid) => js(`(() => { const g = document.querySelector("#${grid} .tiles").getBoundingClientRect();
+    return Object.fromEntries([...document.querySelectorAll("#${grid} .tile")].map((t) => { const r = t.getBoundingClientRect();
+      return [Number(t.dataset.tile) + 1, [(r.left - g.left) / g.width, (r.top - g.top) / g.height, r.width / g.width, r.height / g.height].map((v) => Math.round(v * 100))]; })); })()`);
+  const filled = (b) => Math.abs(Object.values(b).reduce((s, r) => s + r[2] * r[3], 0) - 10000) < 300;
+  const spot = (grid, fx, fy) => js(`(() => { const r = document.querySelector("#${grid} .tiles").getBoundingClientRect(); return { x: r.left + r.width * ${fx}, y: r.top + r.height * ${fy} }; })()`);
+  /** Drags from the middle of an element to a point of the area; `before` runs just before the button is released. */
+  const dragTo = async (grid, sel, fx, fy, before, modifiers = 0) => {
+    const from = await js(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`), to = await spot(grid, fx, fy);
+    await mouse("mouseMoved", from.x, from.y);
+    await mouse("mousePressed", from.x, from.y, { button: "left", clickCount: 1, modifiers });
+    for (let k = 1; k <= 8; k++) { await mouse("mouseMoved", from.x + (to.x - from.x) * k / 8, from.y + (to.y - from.y) * k / 8, { button: "left", buttons: 1, modifiers }); await sleep(30); }
+    if (before) await before();
+    await mouse("mouseReleased", to.x, to.y, { button: "left", clickCount: 1, modifiers });
+    await sleep(300);
+  };
   // Layouts: two charts side by side, each with its own timeframe; drag the divider; link the market.
   await click("chart-layout-2v");
   const second = await until(`(document.getElementById("c2-readout")?.textContent || "").startsWith("BTC 1h")`, 120000);
@@ -1014,7 +1030,7 @@ try {
   check("layouts: each chart keeps its own indicators", (await paneLabel("rsi1")) !== null && (await paneLabel("rsi1", "c2-")) === null);
   const widths = () => js(`[document.getElementById("chart-cell"), document.getElementById("c2-chart-cell")].map(e => Math.round(e.getBoundingClientRect().width))`);
   const w0 = await widths();
-  const handle = await js(`(() => { const r = document.querySelector('[data-split="root:0"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  const handle = await js(`(() => { const r = document.querySelector('#chart-grid [data-line="1|2"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   await mouse("mouseMoved", handle.x, handle.y);
   await mouse("mousePressed", handle.x, handle.y, { button: "left", clickCount: 1 });
   for (let dx = 20; dx <= 200; dx += 20) { await mouse("mouseMoved", handle.x + dx, handle.y, { button: "left", buttons: 1 }); await sleep(25); }
@@ -1046,8 +1062,42 @@ try {
   await click("c3-maximize");
   await sleep(500);
   check("layouts: Back to layout restores all four", (await js(`document.querySelectorAll("#chart-grid .chart-cell").length`)) === 4);
+  {
+    const at = () => boxes("chart-grid"), mark = () => js(`document.querySelector("#c2-chart canvas").__kept = 1`), kept = () => js(`document.querySelector("#c2-chart canvas")?.__kept === 1`);
+    await mark();
+    await dragTo("chart-grid", '#chart-grid [data-line="1|3"]', 0.2, 0.7);
+    const one = await at();
+    check("arrange: one chart is resized, only its neighbour gives way", one[1][3] === 70 && one[3][3] === 30 && one[2][3] === 50 && one[4][3] === 50 && filled(one), JSON.stringify(one));
+    await click("chart-add");
+    const readable = await until(`(document.getElementById("c5-readout")?.textContent || "").length > 10`, 120000), five = await at();
+    check("arrange: a fifth chart opens beside the one in use, with data", readable && Object.keys(five).length === 5 && filled(five), JSON.stringify(five));
+    await dragTo("chart-grid", "#c2-grip", 0.2, 0.85, () => snap("12f-move-chart"));
+    const moved = await at();
+    check("arrange: a chart dropped on another changes places with it", String(moved[2]) === String(five[3]) && String(moved[3]) === String(five[2]) && filled(moved), JSON.stringify(moved));
+    check("arrange: moving a chart does not restart it", await kept());
+    for (const n of [6, 7, 8]) { await click("chart-add"); await sleep(400); }
+    const eight = await until(`[5, 6, 7, 8].every((n) => (document.getElementById("c" + n + "-readout")?.textContent || "").length > 10)`, 180000);
+    check("arrange: eight charts have data and fill the area", eight && Object.keys(await at()).length === 8 && filled(await at()) && await js(`document.getElementById("chart-add").disabled`), JSON.stringify(await at()));
+    await sleep(1500);
+    await snap("12g-eight-charts");
+    const spilled = await js(`[...document.querySelectorAll("#chart-grid .tile")].map((t) => { const r = t.getBoundingClientRect(), bar = t.querySelector(".toolbar").getBoundingClientRect(), c = t.querySelector(".chart-wrap").getBoundingClientRect();
+      const wide = [...t.querySelectorAll(".toolbar button")].some((b) => b.offsetWidth && b.getBoundingClientRect().right > r.right + 1); return { n: Number(t.dataset.tile) + 1, bar: Math.round(bar.height), chart: Math.round(c.height), ok: c.bottom <= r.bottom + 1 && bar.height < 45 && c.height > 90 && !wide }; })`);
+    check("arrange: small charts have a one-line bar and stay inside their frame", spilled.every((x) => x.ok), JSON.stringify(spilled));
+    const market2 = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[1].selection.interval`);
+    await click("close"); await sleep(800);
+    const seven = await at();
+    check("arrange: closing chart 1 makes the next one chart 1 and fills the space", Object.keys(seven).length === 7 && !!seven[1] && !seven[2] && filled(seven)
+      && (await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0].selection.interval`)) === market2, JSON.stringify(seven));
+    for (const n of [3, 4, 5, 6, 7, 8]) { await click(`c${n}-close`); await sleep(150); }
+    check("arrange: the last chart fills everything and has no close button", JSON.stringify(await at()) === '{"1":[0,0,100,100]}' && await js(`!document.getElementById("close")`), JSON.stringify(await at()));
+    // Put the first two charts back on their usual timeframes for the checks that follow.
+    const back = await js(`(() => { const w = JSON.parse(localStorage.getItem("chart.workspace.v1")); return w.cells.slice(0, 2).map((c) => c.selection.interval).join(); })()`);
+    if (back === "1h,5m") { await click("chart-layout-2v"); await until(`!!document.getElementById("c2-close")`, 10000); await js(`(() => { const g = document.getElementById("grip"); g.focus(); g.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true })); })()`); await sleep(300);
+      check("arrange: an arrow key on the handle changes places", (await at())[1][0] === 50, JSON.stringify(await at())); await click("close"); await sleep(300); }
+  }
   await click("chart-layout-2v");   // kept through the reload below to check that the layout is remembered
   await until(`(document.getElementById("c2-readout")?.textContent || "").length > 10`, 60000);
+  await dragTo("chart-grid", '#chart-grid [data-line="1|2"]', 0.65, 0.5);
   // ---- Appearance: layout templates and colours (D-087) -------------------------------------
   const cssVar = (name) => js(`getComputedStyle(document.documentElement).getPropertyValue("${name}").trim()`);
   await click("tab-appearance");
@@ -1528,6 +1578,47 @@ try {
     await snap("65-terminal");
     const spill = await js(`[...document.querySelectorAll(".term-panel")].filter((p) => { const r = p.getBoundingClientRect(); return r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.height < 120; }).map((p) => p.id).join()`);
     check("terminal: four panels fit the window", spill === "", spill);
+    {
+      const at = () => boxes("term-grid");
+      await dragTo("term-grid", '#term-grid [data-line="1|2"]', 0.35, 0.25);
+      let b = await at();
+      check("arrange: one panel is resized alone", b[1][2] === 35 && b[2][2] === 65 && b[3][2] === 50 && filled(b), JSON.stringify(b));
+      await js(`document.querySelector("#term-panel-2 canvas").__kept = 1`);
+      await dragTo("term-grid", "#term-panel-2 .term-title", 0.04, 0.75, () => snap("65b-move-panel"));
+      b = await at();
+      check("arrange: a title bar dropped beside another panel puts it there", b[2][0] === 0 && b[2][1] === 50 && b[2][2] === 25 && b[3][0] === 25 && b[1][2] === 100 && filled(b), JSON.stringify(b));
+      check("arrange: the moved chart kept running", await js(`document.querySelector("#term-panel-2 canvas").__kept === 1`));
+      await dragTo("term-grid", "#term-panel-4 .tile-grip", 0.998, 0.4);
+      b = await at();
+      check("arrange: dropped at the outer edge a panel gets the whole side", String(b[4]) === "70,0,30,100" && filled(b), JSON.stringify(b));
+      const corner = b[1][3];
+      await dragTo("term-grid", '#term-grid [data-corner="1"]', 0.6, 0.3);
+      b = await at();
+      check("arrange: the corner changes width and height", b[1][2] === 60 && b[1][3] === 30 && corner === 50 && filled(b), JSON.stringify(b));
+      const was = JSON.stringify(b), hold = await js(`(() => { const r = document.querySelector("#term-panel-1 .term-title").getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 }; })()`);
+      await mouse("mousePressed", hold.x, hold.y, { button: "left", clickCount: 1 }); await mouse("mouseMoved", hold.x + 200, hold.y + 250, { button: "left", buttons: 1 }); await sleep(100);
+      await press("Escape"); await mouse("mouseReleased", hold.x + 200, hold.y + 250, { button: "left", clickCount: 1 }); await sleep(200);
+      check("arrange: Esc cancels a move", JSON.stringify(await at()) === was);
+      await click("term-add"); await sleep(600);
+      check("arrange: a new panel opens with the list of functions and is active", (await panel(5)) === `${(await panel(1)).split(" ")[0]} HELP` && await js(`document.getElementById("term-panel-5").classList.contains("active")`) && filled(await at()), await panel(5));
+      await go("ETH MOST");
+      check("arrange: commands run in the new panel", (await panel(5)) === "ETH MOST", await panel(5));
+      for (let k = 6; k <= 12; k++) { await click("term-add"); await sleep(150); }
+      check("arrange: up to twelve panels, none too small", await js(`document.getElementById("term-add").disabled`) && filled(await at()) && Object.values(await at()).every((r) => r[2] >= 10 && r[3] >= 12), JSON.stringify(await at()));
+      await click("term-even"); await sleep(1200); await snap("65c-twelve-panels");
+      const even = Object.values(await at());
+      check("arrange: equal sizes", even.length === 12 && even.every((r) => Math.abs(r[2] - 25) <= 1 && Math.abs(r[3] - 33) <= 1), JSON.stringify(even));
+      for (let k = 12; k >= 5; k--) { await js(`document.querySelector('#term-panel-${k} [aria-label="Close this panel"]').click()`); await sleep(120); }
+      check("arrange: closed panels give their space back", Object.keys(await at()).join() === "1,2,3,4" && filled(await at()), JSON.stringify(await at()));
+      await send("Emulation.setDeviceMetricsOverride", { width: 600, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(700);
+      const tops = await js(`[...document.querySelectorAll("#term-grid .tile")].map((t) => { const r = t.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; })`);
+      check("arrange: on a narrow screen panels stand below each other", tops.every((r) => r[0] === tops[0][0] && r[1] === tops[0][1] && r[2] >= 300), JSON.stringify(tops));
+      await snap("65d-narrow");
+      await send("Emulation.clearDeviceMetricsOverride"); await sleep(500);
+      await js(`localStorage.removeItem("terminal.v1")`); await js(`location.reload()`); await sleep(2000);
+      await until(`(document.getElementById("readout")?.textContent || "").length > 10`, 180000);
+      await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
+    }
     const fill = () => js(`(() => { const p = document.getElementById("term-panel-2").getBoundingClientRect(), c = document.getElementById("t2-chart").getBoundingClientRect(); return [Math.round(p.bottom - c.bottom), Math.round(c.height)]; })()`);
     const small = await fill();
     check("terminal: the chart fills its panel", small[0] < 45 && small[1] >= 120, small.join(" px below, height "));

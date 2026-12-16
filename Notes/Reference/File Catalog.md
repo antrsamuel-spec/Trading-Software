@@ -92,7 +92,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/footprintGrid.ts` | Footprint cell colours |
 | `src/components/ChartTab.tsx`, `PriceChart.tsx`, `FootprintPanel.tsx`, `FootprintChart.tsx`, `GammaPanel.tsx` | Chart tab: candles, footprint candles, gamma levels |
 | `src/components/HeatmapPanel.tsx`, `src/chart/heatmapLayer.ts` | Liquidity heatmap: loading and status line; drawing behind the candles (D-096) |
-| `src/chart/layouts.ts`, `src/components/SplitView.tsx`, `LayoutIcon.tsx`, `src/ids.ts` | Multi-chart layouts: presets, resizable dividers, saved workspace, per-chart element ids (D-097) |
+| `src/chart/layouts.ts`, `LayoutIcon.tsx`, `src/ids.ts` | Multi-chart layouts: presets, resizable dividers, saved workspace, per-chart element ids (D-097) |
 | `src/chart/indicators.ts`, `src/components/IndicatorMenu.tsx` | Chart indicators (overlays and resizable panes) and their menu (D-097) |
 | `src/live/orderBook.ts`, `src/live/heatStore.ts`, `src/live/feed.ts` | Live order book from Binance's stream, half-second recording, shared connection per market (D-098) |
 | `src/chart/liveHeatmap.ts`, `src/components/LiveHeatmapPanel.tsx` | Drawing and controls of the live order-book heatmap (D-098) |
@@ -358,7 +358,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/RiskScreen.tsx` | RISK ([[D-127 Options and stress tests in the browser\|D-127]]): your own positions, typed in, and what they would gain or lose in a changed market |
 | `frontend/src/terminal/SaveParts.tsx` | Taking things with you ([[D-128 Screener, news search, notes and files\|D-128]]): the save menu in every panel's title, and SAVE, everything you made as one file |
 | `frontend/src/terminal/ScreenerScreen.tsx` | EQS ([[D-128 Screener, news search, notes and files\|D-128]]): every market that fits your conditions, live |
-| `frontend/src/terminal/TerminalTab.tsx` | The Terminal tab ([[D-123 Terminal with a command line\|D-123]]): up to four panels, each showing one function for one market |
+| `frontend/src/terminal/TerminalTab.tsx` | The Terminal tab ([[D-123 Terminal with a command line\|D-123]]): panels that can be moved and resized freely ([[D-130 Panels and charts in a free arrangement\|D-130]]), each showing one function for one market |
 | `frontend/src/terminal/backup.ts` | Everything you made in this app as one file, and back ([[D-128 Screener, news search, notes and files\|D-128]]): settings, lists, notes, alarms, drawings, positions, progress in the Academy, strategies and portfolios |
 | `frontend/src/terminal/command.ts` | Reads what was typed on the command line ([[D-123 Terminal with a command line\|D-123]]): a market, a function, or both, in either order, and what the function needs |
 | `frontend/src/terminal/compare.ts` | The maths behind COMP, CORR and the performance lines of DES ([[D-125 Coin pages and comparisons\|D-125]]) |
@@ -368,7 +368,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/parts.tsx` | Small parts shared by the terminal's screens ([[D-123 Terminal with a command line\|D-123]]) |
 | `frontend/src/terminal/screen.ts` | The maths behind EQS, the market screener ([[D-128 Screener, news search, notes and files\|D-128]]): what can be asked, how a condition is written, and which markets fit |
 | `frontend/src/terminal/sectors.ts` | Sectors of the crypto market ([[D-124 Market monitor and fluid charts\|D-124]]), from the exchange's own categories |
-| `frontend/src/terminal/store.ts` | The terminal's state ([[D-123 Terminal with a command line\|D-123]]): up to four panels, each with a market, a function and a colour |
+| `frontend/src/terminal/store.ts` | The terminal's state ([[D-123 Terminal with a command line\|D-123]]): up to twelve panels in a free arrangement ([[D-130 Panels and charts in a free arrangement\|D-130]]), each with a market, a function and a colour |
 | `frontend/src/terminal/treemap.ts` | Rectangles whose areas match their values, as close to squares as possible ([[D-124 Market monitor and fluid charts\|D-124]]; "squarified" treemap) |
 
 ### Options and risk
@@ -427,6 +427,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/safeUpdate.ts` | Adds a live value to a chart; a value older than the last one is skipped instead of raising an error ([[F-076 Black screen when adding indicators\|F-076]]) |
 | `frontend/src/chart/setups.ts` | Chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]): a timeframe, a chart style and a set of indicators saved under a name and applied to a chart in one click |
 | `frontend/src/chart/style.ts` | How a candle chart looks ([[D-107 Chart style and live prices\|D-107]]): candle style, price scale, crosshair and grid, per chart |
+| `frontend/src/chart/tiles.ts` | Free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]): rectangles that always fill the whole area, without gaps or overlaps |
 
 ### Components
 
@@ -444,6 +445,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/NewsTab.tsx` | News tab: headlines, and the notices on every tab ([[D-101 News tab and alerts\|D-101]], [[D-128 Screener, news search, notes and files\|D-128]]) |
 | `frontend/src/components/PriceStrip.tsx` | Live prices in the top bar ([[D-107 Chart style and live prices\|D-107]]) |
 | `frontend/src/components/SurfaceChart.tsx` | Volatility surface that can be turned ([[D-127 Options and stress tests in the browser\|D-127]]) |
+| `frontend/src/components/Tiles.tsx` | Panels that can be moved and resized freely ([[D-130 Panels and charts in a free arrangement\|D-130]]), used by the Chart tab and the Terminal |
 | `frontend/src/components/XYChart.tsx` | Lines over any scale: profit by price, volatility by strike ([[D-127 Options and stress tests in the browser\|D-127]]) |
 
 ### Legal texts
@@ -494,6 +496,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/styles.css` | All styles; colours come from theme.ts ([[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]], [[D-087 Layout templates and colour customisation\|D-087]]) |
 | `frontend/src/terminal.test.ts` | Tests: the list of functions ([[D-123 Terminal with a command line\|D-123]]); very small prices ([[F-085 Coins with tiny prices showed zero\|F-085]]); the command line; panels; watchlists ([[D-124 Market monitor and fluid charts\|D-124]]); the market monitor ([[D-124 Market monitor and fluid charts\|D-124]]) and more |
 | `frontend/src/tickers.test.ts` | Tests: ticker search |
+| `frontend/src/tiles.test.ts` | Tests: free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]) |
 | `frontend/src/timeframes.test.ts` | Tests: timeframes and live windows |
 | `frontend/src/vite-env.d.ts` | Types of the build tool |
 

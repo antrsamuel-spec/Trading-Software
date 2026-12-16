@@ -44,6 +44,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 40 - World Economy]] | Merged into main (pull request 49) |
 | [[Phase 42 - Options and Risk]] | Merged into main (pull request 50). Phase 41 (stocks) was dropped |
 | [[Phase 43 - Screener, Notes and Files]] | Built; merged into `main` (pull request 51). The last planned phase of the terminal |
+| [[Phase 44 - Free Arrangement]] | Built; awaiting review (branch `phase-44-free-panels`) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -109,6 +110,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-16 S44 | [[2026-12-16 S44 Options and risk]] | [[PE-58 Options and what could go wrong]] |
 | 2026-12-16 S45 | [[2026-12-16 S45 Screener, notes and files]] | [[PE-59 Find, note and keep]] |
 | 2026-12-16 S46 | [[2026-12-16 S46 Documentation check]] | [[PE-60 The terminal at a glance]] |
+| 2026-12-16 S47 | [[2026-12-16 S47 Free arrangement]] | [[PE-61 Arrange your screen]] |
 
 ## The app runs in the browser
 

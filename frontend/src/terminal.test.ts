@@ -12,7 +12,8 @@ import { alarmLevel } from "./live/alarms";
 import { foldStories } from "./news/classify";
 import { bySector, sectorOf, summary, type Market } from "./terminal/sectors";
 import { treemap } from "./terminal/treemap";
-import { addList, cleanTerminal, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setPage, terminal, toggleWatch } from "./terminal/store";
+import { addList, addPanel, cleanTerminal, closePanel, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setLayout, setPage, terminal, toggleWatch } from "./terminal/store";
+import { fills } from "./chart/tiles";
 
 const sym = (symbol: string): SymbolInfo => ({ symbol, name: `${symbol} perpetual`, base_asset: symbol, tags: [], binance_symbol: `${symbol}USDT` }) as unknown as SymbolInfo;
 const SYMBOLS = ["BTC", "ETH", "SOL", "W", "HP", "1000PEPE", "ALL"].map(sym);
@@ -102,7 +103,7 @@ describe("panels", () => {
   it("panels of one colour share their market; others keep theirs", () => {
     setGroup(3, "none");
     loadSymbol(0, "ETH");
-    expect(terminal().panels.map((p) => p.symbol)).toEqual(["ETH", "ETH", "ETH", "BTC"]);
+    expect(terminal().panels.slice(0, 4).map((p) => p.symbol)).toEqual(["ETH", "ETH", "ETH", "BTC"]);
     setGroup(3, "a");
     expect(terminal().panels[3]!.symbol).toBe("ETH");
   });
@@ -120,6 +121,23 @@ describe("panels", () => {
     expect(terminal().panels[1]).toMatchObject({ symbol: "SOL", fn: "GP", arg: "5M" });
     runIn(0, { symbol: "SOL", fn: null, arg: "" });
     expect(terminal().panels[0]!.fn).toBe("DES");
+  });
+  it("panels can be added and closed; a panel keeps its number (D-130)", () => {
+    addPanel(2);
+    expect(terminal()).toMatchObject({ active: 4, layout: "custom" });
+    expect(terminal().panels[4]).toMatchObject({ fn: "HELP", group: terminal().panels[0]!.group });
+    closePanel(2);
+    expect(terminal().tiles.map((t) => t.cell).sort()).toEqual([0, 1, 3, 4]);
+    expect(fills(terminal().tiles)).toBe(true);
+    saveView("five"); setLayout("1"); openView("five");
+    expect(terminal().tiles).toHaveLength(4);
+    addPanel(2);
+    expect(terminal().active).toBe(2);   // the free number is used again
+    for (let i = 0; i < 20; i++) addPanel(2);
+    expect(terminal().tiles).toHaveLength(12);
+    for (let i = 0; i < 12; i++) closePanel(i);
+    expect(terminal().tiles).toHaveLength(1);
+    expect(terminal().tiles[0]!.cell).toBe(terminal().active);
   });
   it("a click in a list moves the linked panels, or opens the chart if there are none", () => {
     pickSymbol(0, "SOL");
@@ -143,7 +161,7 @@ describe("panels", () => {
     const s = cleanTerminal({ layout: "99", active: 7, panels: [{ fn: "NOPE" }, { fn: "BTST", symbol: "BTC" }, { fn: "DES", symbol: "<b>" }, { fn: "hp", symbol: "ETH", group: "z" }],
       watch: ["BTC", "BTC", 3], views: [null, { name: 4 }] });
     expect(s.active).toBe(0);
-    expect(s.panels.map((p) => p.fn)).toEqual(["W", "GP", "DES", "HP"]);
+    expect(s.panels.slice(0, 4).map((p) => p.fn)).toEqual(["W", "GP", "DES", "HP"]);
     expect(s.panels[3]).toMatchObject({ symbol: "ETH", group: "none" });
     // The single list from before D-124 is kept.
     expect(s.lists).toEqual([{ name: "My list", coins: ["BTC"] }]);

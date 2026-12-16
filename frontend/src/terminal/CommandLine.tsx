@@ -6,7 +6,6 @@ import { suggestCommands } from "./command";
 import { FN } from "./functions";
 import { useTerminal } from "./parts";
 import { goBack, runIn, setActive, terminal } from "./store";
-import { presetById } from "../chart/layouts";
 
 interface Props {
   symbols: SymbolInfo[];
@@ -46,14 +45,14 @@ export function CommandLine({ symbols, inTerminal, onRun }: Props) {
         return;
       }
       if (!inTerminal) return;
-      const { active, layout, panels } = terminal();
+      const { active, tiles, panels } = terminal();
       if (e.key === "F1") {
         e.preventDefault();
         const now = panels[active]!.fn;
         runIn(active, { symbol: null, fn: FN("HELP"), arg: now === "HELP" ? "" : now });
-      } else if (e.altKey && !e.ctrlKey && /^Digit[1-4]$/.test(e.code)) {
+      } else if (e.altKey && !e.ctrlKey && /^Digit[1-9]$/.test(e.code)) {
         const n = Number(e.code.slice(5)) - 1;
-        if (n < presetById(layout).cells) { e.preventDefault(); setActive(n); }
+        if (tiles.some((t) => t.cell === n)) { e.preventDefault(); setActive(n); }
       } else if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
       else if (e.key === "Backspace") { e.preventDefault(); goBack(active); }
       // The key itself arrives in the field, because the field has the focus before it is typed.

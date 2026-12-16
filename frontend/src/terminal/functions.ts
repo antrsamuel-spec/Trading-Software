@@ -117,7 +117,7 @@ export const FUNCTIONS: Fn[] = [
   { code: "NOTE", name: "Notes", group: "Research tools", also: ["NOTES", "MEMO"], market: true, arg: "ALL for every note, and words to search for", lesson: "notes-and-files",
     about: "Your own notes about a market, each with the price of that moment and what the price has done since.",
     how: ["Ctrl+Enter saves the note.", "NOTE ALL lists every note; words after it search."] },
-  { code: "CHARTS", name: "Chart tab", group: "Research tools", also: ["GRAPHS"], market: true, tab: "chart", about: "The full Chart tab with up to four charts, the drawing bar and gamma levels.", how: [] },
+  { code: "CHARTS", name: "Chart tab", group: "Research tools", also: ["GRAPHS"], market: true, tab: "chart", about: "The full Chart tab with up to eight charts, the drawing bar and gamma levels.", how: [] },
   { code: "SIG", name: "Signal research", group: "Research tools", also: ["RESEARCH"], market: false, tab: "research", about: "Tests whether a signal predicts anything.", how: [] },
   { code: "BLD", name: "Strategy builder", group: "Research tools", also: ["BUILDER", "BUILD"], market: false, tab: "builder", about: "Build your own strategy without code.", how: [] },
   { code: "BTST", name: "Backtest", group: "Research tools", also: ["BACKTEST", "BT"], market: false, tab: "backtest", about: "Test a strategy on past data.", how: [] },

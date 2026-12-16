@@ -133,3 +133,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-127 Options and stress tests in the browser\|D-127]] | Live options, calculator, volatility surface and stress tests of typed positions, all in the browser, from Deribit and Binance | Owner request | Active |
 | [[D-128 Screener, news search, notes and files\|D-128]] | Market screener, news search with older headlines and alerts, notes, files from every panel, one backup file | Owner request | Active |
 | [[D-129 Every file in the catalogue, checked by the tests\|D-129]] | A script completes the file catalogue from each file's first comment; the tests fail if a file is missing | Owner question | Active |
+| [[D-130 Panels and charts in a free arrangement\|D-130]] | Panels and charts are moved, added, closed and resized one by one; neighbours fill the space | Owner request | Active |
