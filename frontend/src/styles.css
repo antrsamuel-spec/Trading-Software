@@ -889,6 +889,7 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .term-menu-pop button { padding: 6px 10px; text-align: left; font-size: 12.5px; border: 0; background: none; }
 .term-menu-pop button:hover:not(:disabled), .term-menu-pop button:focus-visible { background: var(--raised); }
 .term-menu-pop p { margin: 4px 10px; font-size: 11.5px; white-space: normal; }
-.file-button { display: inline-block; cursor: pointer; }
+.file-button { display: inline-block; padding: 6px 14px; color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius); cursor: pointer; }
+.file-button:hover { border-color: var(--accent); }
 .file-button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .file-button:focus-within { outline: 2px solid var(--accent); }

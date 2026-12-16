@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SymbolInfo } from "./api";
+import { pricePrecision } from "./format";
+import { priceText } from "./terminal/parts";
 import { LESSON_BY_ID } from "./academy/lessons";
 import { AllMarkets } from "./live/allMarkets";
 import { parseCommand, suggestCommands, timeframe, type Command } from "./terminal/command";
@@ -29,6 +31,14 @@ describe("the list of functions (D-123)", () => {
       expect(f.about.length).toBeGreaterThan(10);
       if (f.lesson) expect(LESSON_BY_ID.has(f.lesson), `${f.code}: ${f.lesson}`).toBe(true);
     }
+  });
+});
+
+describe("very small prices (F-085)", () => {
+  it("shows every decimal a market has, also below a millionth", () => {
+    expect([0.1, 5, 0.25, 0.000001, 0.0000001, 0.00000025].map(pricePrecision)).toEqual([1, 0, 2, 6, 7, 8]);
+    expect(priceText(0.0034567, { ...sym("1000PEPE"), tick_size: 0.0000001 })).toBe("0.0034567");
+    expect(alarmLevel("-10%", 0.0034567, 0.0000001)).toBe(0.003111);
   });
 });
 

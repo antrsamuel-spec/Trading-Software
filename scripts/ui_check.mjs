@@ -1750,6 +1750,12 @@ try {
     check("screener: a condition is added from the menu", await ready(3, `!!p.querySelector('[data-condition="CORR"]') && !!p.querySelector('th button[data-sort="CORR"]')`));
     await go("EQS VOL>20M RSI<60 HIGH<-10 CORR>0.2 SORT=-CORR"); await ready(3, `p.querySelector(".eqs-count")?.dataset.open === "0"`, 60000);
     await big3("92-terminal-screener");
+    // Coins with tiny prices showed 0 (F-085).
+    await go("1000PEPE DES");
+    check("terminal: a very small price shows its decimals", await ready(3, `/^0\\.0\\d{4,}/.test(p.querySelector(".des-last")?.textContent ?? "")`), await inPanel(3, ".des-last"));
+    await go("1000PEPE GP 1H"); await ready(3, `p.querySelectorAll("canvas").length > 2`, 40000); await sleep(2500);
+    await big3("97-terminal-small-price");
+    await go("EQS VOL>20M RSI<60 HIGH<-10 CORR>0.2 SORT=-CORR"); await ready(3, `p.querySelector(".eqs-count")?.dataset.open === "0"`, 60000);
     await js(`window.prompt = () => "Check screen"`);
     await tap('button[data-do="save"]'); await sleep(300);
     check("screener: a screen can be kept", (await js(`JSON.parse(localStorage.getItem("terminal.v1")).screens[0].name`)) === "Check screen" && await ready(3, `!!p.querySelector('button[data-do="forget"]')`));
