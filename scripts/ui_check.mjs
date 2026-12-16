@@ -1576,6 +1576,7 @@ try {
     await sleep(1200);
     await snap("70-terminal-map");
     await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`);
+    await ready(3, `p.querySelector('.market-map [data-market="SOL"]')`);
     await js(`document.querySelector('#term-panel-3 .market-map [data-market="SOL"]').click()`);
     await sleep(400);
     check("monitor: a click on a tile loads the linked panels", (await panel(2)) === "SOL GP", await panel(2));
@@ -1590,6 +1591,7 @@ try {
     await js(`document.getElementById("term-panel-1").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
     await go("W MY LIST");
     check("monitor: several watchlists, opened by name", majors === "BTC" && (await js(`document.querySelectorAll("#term-panel-1 tbody tr").length`)) === 10, majors);
+    await ready(2, `p.querySelector(".live-badge.live")`, 60000);
     check("nothing twice: one data credit, no price strip, no second LIVE label in the terminal", await js(`(() => {
       const seen = [...document.querySelectorAll("#terminal *")].filter((e) => e.children.length === 0 || /credit/.test(e.id)).filter((e) => e.getBoundingClientRect().height > 0);
       const credits = [...document.querySelectorAll('#terminal [id$="credit"]')].filter((e) => e.getBoundingClientRect().height > 0).length;

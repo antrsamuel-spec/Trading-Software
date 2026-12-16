@@ -67,7 +67,7 @@ export function MarketMap({ i, page, meta, visible }: ScreenProps) {
       <div className="market-map" ref={box}>
         {p?.tiles.map(({ m: { s }, box: b }) => {
           const r = rows.get(s.binance_symbol!), v = r?.[by] ?? null, strength = v === null ? 0 : Math.min(1, Math.abs(v) / FULL[by]);
-          const font = Math.min(22, b.w / (s.symbol.length * 0.72 + 1), b.h / 2.4);
+          const font = Math.min(22, b.w / (Math.max(s.symbol.length, 5) * 0.66 + 1), b.h / 2.4);
           return (
             <button type="button" key={s.symbol} data-market={s.symbol} className={page.symbol === s.symbol ? "on" : ""} onClick={() => pickSymbol(i, s.symbol)}
               title={r ? `${coinName(s)} (${s.symbol})\n${priceText(r.price, s)}, ${pct(r.change)} in 24 hours\nTraded ${compactUsd(r.volume)}\nFunding ${r.funding !== null ? rateText(r.funding) : "none"}` : s.symbol}
@@ -108,7 +108,7 @@ export function Sectors({ i, meta, visible }: ScreenProps) {
     <div className="term-screen">
       <div className="term-tools"><LiveState live={!allMarkets().silent()} what="all markets" /><span className="muted">Changes over 24 hours. Click a sector for its markets.</span></div>
       <div className="term-scroll">
-        <table className="term-table">
+        <table className="term-table sect">
           <thead><tr><th>Sector</th>{head("weighted", "Change", "Average, weighted by traded volume: large markets count more")}{head("median", "Middle coin", "Half of the coins did better, half worse")}
             {head("share", "Rising", "How many markets are higher than 24 hours ago")}{head("volume", "Volume", "Traded in 24 hours, in dollars")}<th>Best</th><th>Worst</th></tr></thead>
           <tbody>{[...(whole ? [whole] : []), ...rows].map((x) => (

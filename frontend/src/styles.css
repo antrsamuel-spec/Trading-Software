@@ -98,9 +98,14 @@ a:hover { color: var(--accent-hover); }
 .market-map button:hover, .market-map button.on { outline: 1px solid var(--accent); outline-offset: -1px; }
 .market-map .map-sector { align-items: flex-start; padding: 0 4px; font: 500 10.5px var(--font-ui); color: var(--muted); background: var(--surface); }
 .map-key i { display: inline-block; width: 12px; height: 9px; margin-left: 6px; border-radius: 2px; }
-.breadth { display: inline-block; width: 54px; height: 5px; margin-left: 6px; vertical-align: middle; overflow: hidden; background: var(--down); border-radius: 2px; }
+.breadth { display: inline-block; width: 32px; height: 5px; margin-left: 6px; vertical-align: middle; overflow: hidden; background: var(--down); border-radius: 2px; }
 .breadth i { display: block; height: 100%; background: var(--up); }
 .term-table tr[data-sector] { cursor: pointer; }
+.term-table tbody th { text-transform: none; letter-spacing: 0; }
+.term-table button.link { padding: 0; border: 0; background: none; font: inherit; color: var(--text); }
+.term-table button.link:hover { color: var(--accent); }
+.topbar .title + .alarm-center { margin-left: auto; }
+.term-table.sect th, .term-table.sect td { padding: 3px 6px; }
 .term-table tr.whole > * { font-weight: 600; background: var(--raised); }
 @media (prefers-reduced-motion: reduce) { .market-map button { transition: none; } }
 /* One line of header leaves more room for the charts. */
