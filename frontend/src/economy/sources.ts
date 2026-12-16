@@ -71,8 +71,8 @@ const since = (years: number) => `${new Date().getUTCFullYear() - years}-${Strin
 export const allRates = () => bis(`WS_CBPOL/D?startPeriod=${since(3)}-01`, "REF_AREA");
 /** Newest yearly inflation of every country. */
 export const allInflation = () => bis("WS_LONG_CPI/M..771?lastNObservations=3", "REF_AREA");
-/** Each currency against those of its trading partners, for a year and a bit. */
-export const allStrength = () => bis(`WS_EER/M.N.B?startPeriod=${since(2)}`, "REF_AREA");
+/** Each currency against those of its trading partners, day by day for a year and a bit (the same values as on the country's page). */
+export const allStrength = () => bis(`WS_EER/D.N.B?startPeriod=${new Date(Date.now() - 400 * DAY * 1000).toISOString().slice(0, 10)}`, "REF_AREA");
 
 const one = (m: Map<string, Point[]>, key: string) => m.get(key) ?? [];
 export const rateOf = async (area: string, years: number) => one(await bis(`WS_CBPOL/D.${area}?startPeriod=${since(years)}-01`, "REF_AREA"), area);

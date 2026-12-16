@@ -30,8 +30,8 @@ export function LinesChart({ id, title, lines, zone, precision = 2, level, dates
   }, []);
 
   useEffect(() => {
-    chart.current?.applyOptions({ ...chartLayout(), crosshair: crosshairColors(), timeScale: { borderColor: palette.border } });
-  }, [themeVersion]);
+    chart.current?.applyOptions({ ...chartLayout(), crosshair: crosshairColors(), timeScale: { borderColor: palette.border, ...(dates ? { timeVisible: false, minBarSpacing: 0.02 } : {}) } });
+  }, [themeVersion, dates]);
 
   useEffect(() => {
     chart.current?.applyOptions({

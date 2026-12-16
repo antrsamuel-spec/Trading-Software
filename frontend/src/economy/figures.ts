@@ -1,6 +1,6 @@
 /** US economic figures as they are reported, and the result of a past calendar event (D-126). */
 import type { CalEvent } from "../calendar/events";
-import { DAY, derive, steps, valueAt, type How, type Point } from "./measures";
+import { DAY, derive, monthText, steps, valueAt, type How, type Point } from "./measures";
 import type { Release } from "./sources";
 
 export interface Figure { id: string; name: string; release: Release; series: string; how: How; unit: "%" | "jobs"; digits: number; about: string }
@@ -14,6 +14,12 @@ export const FIGURES: Figure[] = [
   { id: "WAGES", name: "Hourly pay, over a year", release: "jobs", series: "CES0500000003", how: "year", unit: "%", digits: 1, about: "How fast pay rises. Fast rises can keep inflation up." },
 ];
 export const figureValues = (f: Figure, got: Record<string, Point[]>): Point[] => derive(got[f.series] ?? [], f.how);
+
+/** The figure before this one, and its month if that is not simply the month before (some were never published). */
+export function earlier(s: readonly Point[], i: number): { value: number; month: string | null } | null {
+  const p = s[i], q = s[i - 1];
+  return p && q ? { value: q.value, month: p.time - q.time > 32 * DAY ? monthText(q.time) : null } : null;
+}
 
 /** "2.7 %", "+64,000". Job figures come in thousands. */
 export function figureText(f: Figure, v: number | null | undefined): string {
@@ -43,8 +49,8 @@ export function resultOf(e: CalEvent, known: Known, now: number): string | null 
     if (!got) return null;
     const time = Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), 0, 12) / 1000;
     const parts = FIGURES.filter((f) => f.release === kind && f.id !== "WAGES").flatMap((f) => {
-      const s = figureValues(f, got), i = s.findIndex((p) => p.time === time);
-      return i < 0 ? [] : [`${f.name.toLowerCase()}: ${figureText(f, s[i]!.value)}${i ? ` (before: ${figureText(f, s[i - 1]!.value)})` : ""}`];
+      const s = figureValues(f, got), i = s.findIndex((p) => p.time === time), old = earlier(s, i);
+      return i < 0 ? [] : [`${f.name.toLowerCase()}: ${figureText(f, s[i]!.value)}${old ? ` (${old.month ?? "before"}: ${figureText(f, old.value)})` : ""}`];
     });
     return parts.length ? parts.join(" · ") : null;
   }

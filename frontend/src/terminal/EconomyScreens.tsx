@@ -5,18 +5,20 @@ import { countdown, officialEvents } from "../calendar/events";
 import { CurveChart } from "../components/CurveChart";
 import { LinesChart } from "../components/LinesChart";
 import { COUNTRIES, findCountry, MAJOR, type Country } from "../economy/countries";
-import { FIGURES, figureText, figureValues, rateText, type Figure } from "../economy/figures";
+import { earlier, FIGURES, figureText, figureValues, rateText, type Figure } from "../economy/figures";
 import { cross, crossChange, curveAt, DAY, dayText, monthText, quarterText, ratesAt, spread, steps, valueAt, yieldOf, type Curve, type Point } from "../economy/measures";
 import { allInflation, allRates, allStrength, currencies, debtOf, euroCurve, figures, housesOf, inflationOf, loadedAt, rateOf, strengthOf, usCurve, type Release } from "../economy/sources";
 import { COMPARE_COLORS } from "../theme";
 import { FN } from "./functions";
-import { pct, side, useLoad, type ScreenProps } from "./parts";
+import { side, useLoad, type ScreenProps } from "./parts";
 import { runIn, setPage } from "./store";
 
 const HOUR = 3_600_000;
 const last = (s: readonly Point[] | null | undefined): Point | null => (s?.length ? s[s.length - 1]! : null);
-const num = (v: number | null | undefined, digits = 1, unit = " %"): string => (v == null ? "–" : `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(digits)}${unit}`);
-const signed = (v: number, digits = 2): string => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(digits)}`;
+/** The sign belongs to the rounded number: no "−0.0". */
+const signed = (v: number, digits = 2, plus = "+"): string => { const t = Math.abs(v).toFixed(digits); return `${Number(t) === 0 ? "" : v > 0 ? plus : "−"}${t}`; };
+const num = (v: number | null | undefined, digits = 1): string => (v == null ? "–" : `${signed(v, digits, "")} %`);
+const share = (v: number | null, digits = 2): string => (v === null ? "–" : `${signed(v * 100, digits)} %`);
 const yearChange = (s: readonly Point[] | null | undefined): number | null => {
   const now = last(s), then = s && now ? valueAt(s, now.time - 365 * DAY) : null;
   return now && then && now.time - then.time < 400 * DAY ? now.value / then.value - 1 : null;
@@ -78,7 +80,7 @@ export function World({ i, page, visible }: ScreenProps) {
                 <th scope="row"><button type="button" className="link" title={r.c.bank}>{r.c.name}</button></th>
                 <td className={r.old ? "muted" : ""} title={r.rate ? `${r.c.bank}, ${dayText(r.rate.time)}` : undefined}>{r.rate ? rateText(r.rate.value) : "–"}{r.rate && r.old && <small> ({monthText(r.rate.time)})</small>}</td>
                 <td>{r.change ? <><span className={side(r.change.to - r.change.from)}>{signed(r.change.to - r.change.from)}</span> <small>{dayText(r.change.time)}</small></> : r.rate ? <small>none for 3 years</small> : "–"}</td>
-                <td>{r.price ? <>{num(r.price.value)} <small>{monthText(r.price.time)}</small></> : "–"}</td><td>{num(r.real)}</td><td className={side(r.strong)}>{r.strong === null ? "–" : pct(r.strong, 1)}</td>
+                <td>{r.price ? <>{num(r.price.value)} <small>{monthText(r.price.time)}</small></> : "–"}</td><td>{num(r.real)}</td><td className={side(r.strong)}>{r.strong === null ? "–" : share(r.strong, 1)}</td>
                 <td className="muted">{next ? `in ${daysTo(next.t, now)}` : ""}</td>
               </tr>
             );
@@ -122,10 +124,10 @@ export function CountryPage({ i, page, zone, visible }: ScreenProps) {
           <div><dt>Last change</dt><dd>{changes[0] ? <>{signed(changes[0].to - changes[0].from)} <small>{dayText(changes[0].time)}</small></> : r ? "none in this period" : none(rate)}</dd></div>
           <div><dt>Inflation</dt><dd>{p ? num(p.value) : none(price)} <small>{p && monthText(p.time)}</small></dd></div>
           <div><dt title="Below zero, savings lose value">Key rate minus inflation</dt><dd>{r && p && !old ? num(r.value - p.value) : "–"}</dd></div>
-          <div><dt title="As a share of a year's economic output">Government debt</dt><dd>{g ? num(g.value, 0, " % of output") : none(debt)} <small>{g && quarterText(g.time)}</small></dd></div>
-          <div><dt title="As a share of a year's economic output">Household debt</dt><dd>{h ? num(h.value, 0, " % of output") : none(debt)} <small>{h && quarterText(h.time)}</small></dd></div>
-          <div><dt title="Compared with a year before, with inflation taken out">House prices after inflation</dt><dd className={side(home?.value)}>{home ? `${signed(home.value, 1)} %` : none(houses)} <small>{home && quarterText(home.time)}</small></dd></div>
-          <div><dt title="Against the currencies of its trading partners">{c.currency}, over a year</dt><dd className={side(year)}>{year === null ? none(strength) : pct(year, 1)}</dd></div>
+          <div><dt title="As a share of what the country produces in a year">Government debt / output</dt><dd>{g ? num(g.value, 0) : none(debt)} <small>{g && quarterText(g.time)}</small></dd></div>
+          <div><dt title="As a share of what the country produces in a year">Household debt / output</dt><dd>{h ? num(h.value, 0) : none(debt)} <small>{h && quarterText(h.time)}</small></dd></div>
+          <div><dt title="Compared with a year before, with inflation taken out">House prices, real</dt><dd className={side(home?.value)}>{home ? `${signed(home.value, 1)} %` : none(houses)} <small>{home && quarterText(home.time)}</small></dd></div>
+          <div><dt title="Against the currencies of its trading partners">{c.currency}, over a year</dt><dd className={side(year)}>{year === null ? none(strength) : share(year, 1)}</dd></div>
           {next && <div><dt>Next decision</dt><dd>{dayText(next.t / 1000)} <small>in {daysTo(next.t, now)}</small></dd></div>}
         </dl>
         {lines.length > 0 && <LinesChart id={`coun-rates-${i}`} title="Key rate and inflation, percent" lines={lines} zone={zone} level={0} dates />}
@@ -159,17 +161,17 @@ export function UsFigures({ i, page, zone, visible }: ScreenProps) {
         <table className="term-table">
           <thead><tr><th>United States</th><th>Month</th><th>Newest</th><th>Before</th><th>A year ago</th><th>Next</th></tr></thead>
           <tbody>{FIGURES.map((f) => {
-            const s = values(f), p = last(s), n = next(f.release), ago = p && valueAt(s, p.time - 360 * DAY);
+            const s = values(f), p = last(s), old = earlier(s, s.length - 1), n = next(f.release), ago = p && valueAt(s, p.time - 360 * DAY);
             return (
               <tr key={f.id} data-figure={f.id} className={f.id === chosen.id ? "on" : ""} title={f.about} onClick={() => setPage(i, { arg: f.id })}>
                 <th scope="row"><button type="button" className="link">{f.name}</button></th><td className="muted">{p ? monthText(p.time) : none(load[f.release].ready)}</td><td><b>{figureText(f, p?.value)}</b></td>
-                <td>{figureText(f, s[s.length - 2]?.value)}</td><td>{figureText(f, ago && p && p.time - ago.time < 375 * DAY ? ago.value : null)}</td><td className="muted">{n ? `in ${daysTo(n.t, now)}` : ""}</td>
+                <td>{figureText(f, old?.value)}{old?.month && <small> {old.month}</small>}</td><td>{figureText(f, ago && p && p.time - ago.time < 375 * DAY ? ago.value : null)}</td><td className="muted">{n ? `in ${daysTo(n.t, now)}` : ""}</td>
               </tr>
             );
           })}</tbody>
         </table>
         {lines[0]!.points.length > 1 && <LinesChart id={`ecst-chart-${i}`} title={`${chosen.name}${chosen.unit === "jobs" ? ", thousands" : ", percent"}`} lines={lines} zone={zone} precision={chosen.digits} level={chosen.unit === "jobs" || chosen.id === "CPIM" ? 0 : undefined} dates />}
-        <p className="muted term-note">{chosen.about} Months that were never published are left out.
+        <p className="muted term-note">{chosen.about} Where a month or its comparison was never published (October 2025), it is left out.
           Source: <Source href="https://www.bls.gov">US Bureau of Labor Statistics</Source>{got ? `, retrieved ${dayText(got / 1000)}` : ""}; changes calculated here. BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.
           What experts expected is not included: such forecasts are sold, not given away.</p>
       </div>
@@ -215,7 +217,9 @@ export function YieldCurves({ i, page, zone, visible }: ScreenProps) {
     const c = a ?? b;
     return c ? [...curveLine(c, newest(c).time, FIRST), ...curveLine(c, newest(c).time - 30 * DAY, SECOND), ...curveLine(c, newest(c).time - 365 * DAY, THIRD)] : [];
   }, [area, a, b]);
-  const gaps = useMemo(() => [...(a ? [{ name: "United States", color: FIRST, points: spread(a, 10, 2) }] : []), ...(b ? [{ name: "Euro area", color: a || area === "BOTH" ? SECOND : FIRST, points: spread(b, 10, 2) }] : [])].filter((g) => g.points.length > 1), [area, a, b]);
+  const gaps = useMemo(() => [...(a ? [{ name: "United States", color: FIRST, points: spread(a, 10, 2) }] : []), ...(b ? [{ name: "Euro area", color: a || area === "BOTH" ? SECOND : FIRST, points: spread(b, 10, 2) }] : [])]
+    // Side by side, both lines cover the same time.
+    .map((g) => (area === "BOTH" && b ? { ...g, points: g.points.filter((p) => p.time >= b.days[0]!.time) } : g)).filter((g) => g.points.length > 1), [area, a, b]);
   const waiting = (area !== "EU" && !us.ready) || (area !== "US" && !eu.ready);
   return (
     <div className="term-screen">
@@ -279,7 +283,7 @@ export function Currencies({ i, page, zone, visible }: ScreenProps) {
             <table className="term-table corr fx">
               <thead><tr><th>1 of … buys</th>{MAIN.map((q) => <th key={q}>{q}</th>)}</tr></thead>
               <tbody>{MAIN.map((b) => <tr key={b}><th scope="row">{b}</th>{MAIN.map((q) => (b === q ? <td key={q} className="same" /> : (
-                <td key={q}><button type="button" data-pair={`${b}-${q}`} aria-pressed={b === base && q === quote} title={`Show ${b}/${q}; ${pct(change(b, q, "day"))} in a day`} onClick={() => go(b, q)}>{rate(cross(now, b, q))}</button></td>)))}</tr>)}</tbody>
+                <td key={q}><button type="button" data-pair={`${b}-${q}`} aria-pressed={b === base && q === quote} title={`Show ${b}/${q}; ${share(change(b, q, "day"))} in a day`} onClick={() => go(b, q)}>{rate(cross(now, b, q))}</button></td>)))}</tr>)}</tbody>
             </table>
           ) : (
             <table className="term-table">
@@ -287,7 +291,7 @@ export function Currencies({ i, page, zone, visible }: ScreenProps) {
               <tbody>{sorted.map((x) => (
                 <tr key={x} data-currency={x} className={x === quote ? "on" : ""} onClick={() => go(base, x)}>
                   <th scope="row"><button type="button" className="link">{x}</button> <small>{names.of(x)}</small></th><td>{rate(cross(now, base, x))}</td><td>{rate(cross(now, x, base))}</td>
-                  {(["day", "month", "year"] as const).map((k) => { const v = change(x, base, k); return <td key={k} className={side(v)}>{v === null ? "–" : pct(v)}</td>; })}
+                  {(["day", "month", "year"] as const).map((k) => { const v = change(x, base, k); return <td key={k} className={side(v)}>{v === null ? "–" : share(v)}</td>; })}
                 </tr>
               ))}</tbody>
             </table>

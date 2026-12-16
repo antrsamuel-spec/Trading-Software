@@ -113,6 +113,9 @@ describe("results of past events", () => {
     const text = resultOf(event("cpi-2026-12-10"), { figures: { cpi: got }, rates: null }, Date.UTC(2026, 11, 11))!;
     expect(text).toContain("consumer prices, over a year: 2.4 % (before: 2.4 %)");
     expect(text).toContain("consumer prices, over a month: 0.2 % (before: 0.2 %)");
+    // A missing month is named, not passed over.
+    const gap = { CUUR0000SA0: index.filter((_, k) => k !== 9), CUSR0000SA0: [], CUUR0000SA0L1E: [] };
+    expect(resultOf(event("cpi-2026-12-10"), { figures: { cpi: gap }, rates: null }, Date.UTC(2026, 11, 11))).toBe("consumer prices, over a year: 2.4 % (Sept 2026: 2.4 %)");
     // October's event is answered with October's figure, not with the newest one; a future event not at all.
     expect(resultOf(event("cpi-2026-12-10"), { figures: { cpi: { ...got, CUUR0000SA0: index.slice(0, -1), CUSR0000SA0: [], CUUR0000SA0L1E: [] } }, rates: null }, Date.UTC(2026, 11, 11))).toBeNull();
     expect(resultOf(event("cpi-2027-01-13"), { figures: { cpi: got }, rates: null }, Date.UTC(2026, 11, 11))).toBeNull();

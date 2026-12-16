@@ -822,3 +822,5 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .term-table.fx td button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
 .coun-facts { padding: 8px 12px; }
 .cal-result { margin: 2px 0; font-weight: 600; }
+.term-table tr.on th[scope="row"] { background: none; }
+.coun-facts ~ .des-more { margin: 4px 12px; }

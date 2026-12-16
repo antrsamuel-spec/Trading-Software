@@ -1557,6 +1557,7 @@ try {
       && await js(`[...document.querySelectorAll("#term-panel-3 tbody tr td:last-child")].every((x) => /[KMB]$/.test(x.textContent))`), (await inPanel(3, "tbody tr")).slice(0, 80));
     await go("MOST DOWN");
     check("terminal: MOST ranks all markets", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`) && await js(`(() => { const v = [...document.querySelectorAll("#term-panel-3 tbody tr td:nth-child(4)")].map((x) => parseFloat(x.textContent)); return v.every((x, i) => i === 0 || x >= v[i - 1] - 0.3); })()`), (await inPanel(3, "tbody")).slice(0, 80));
+    {
     // Phase 40: the world economy (D-126)
     const cells = (sel) => js(`[...document.querySelectorAll("#term-panel-3 ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`);
     const big3 = async (name) => { await js(`document.querySelector('#term-panel-3 [aria-label="Enlarge"]').click()`); await sleep(1200); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
@@ -1572,7 +1573,8 @@ try {
     check("economy: ECON ALL lists every country once", await ready(3, `(() => { const c = [...p.querySelectorAll("tr[data-country]")].map((r) => r.dataset.country); return c.length > 35 && new Set(c).size === c.length; })()`));
     await big3("74-terminal-economy");
     await js(`document.querySelector('#term-panel-3 tr[data-country="JP"]').click()`);
-    check("economy: a click on a country opens its page with two charts", (await js(`document.querySelector("#term-panel-3").dataset.fn`)) === "COUN" && await ready(3, `p.querySelectorAll(".series-chart canvas").length > 0 && p.querySelectorAll(".series-chart").length === 2 && /output/.test(p.textContent)`, 60000), (await inPanel(3, ".des-facts")).slice(0, 300));
+    check("economy: a click on a country opens its page with two charts", (await js(`document.querySelector("#term-panel-3").dataset.fn`)) === "COUN" && await ready(3, `p.querySelectorAll(".series-chart canvas").length > 0 && p.querySelectorAll(".series-chart").length === 2 && /debt \\/ output/.test(p.textContent)`, 60000), (await inPanel(3, ".des-facts")).slice(0, 300));
+    check("economy: the country page agrees with the table", await js(`(() => { const f = Object.fromEntries([...document.querySelectorAll("#term-panel-3 .des-facts div")].map((d) => [d.children[0].textContent, d.children[1].textContent])), w = ${JSON.stringify(world.find((r) => r[0] === "Japan"))}; return f["JPY, over a year"] === w[5] && f["Key rate minus inflation"] === w[4] && f["Inflation"] === w[3]; })()`), JSON.stringify(world.find((r) => r[0] === "Japan")));
     await big3("75-terminal-country");
     await go("GERMANY COUN 25Y");
     check("economy: a euro country shows the euro's key rate and its own inflation", await ready(3, `/Germany uses the euro/.test(p.textContent) && [...p.querySelectorAll(".des-facts dd")].slice(0, 3).every((d) => /%|[+−]/.test(d.textContent))`, 60000), (await inPanel(3, ".des-facts")).slice(0, 160));
@@ -1602,6 +1604,7 @@ try {
     await go("ECO RESULTS");
     check("economy: ECO lists what came out, not guessing what is missing", await ready(3, `/unemployment: \\d/.test(p.textContent) && /consumer prices, over a year: \\d/.test(p.textContent)`, 60000), (await inPanel(3, "tbody")).slice(0, 400));
     await big3("79-terminal-results");
+    }
     // Phase 39: coin pages (D-125)
     const enlarge = (n) => js(`document.querySelector('#term-panel-${n} [aria-label="Enlarge"]').click()`), all4 = () => js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`);
     const factsOf = () => js(`Object.fromEntries([...document.querySelectorAll("#term-panel-3 .des-facts div")].map((d) => [d.children[0].textContent, d.children[1].textContent]))`);
