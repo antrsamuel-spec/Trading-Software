@@ -29,10 +29,14 @@ export function parseCommand(text: string, symbols: readonly SymbolInfo[]): Pars
   const f1 = findFn(first), f2 = second ? findFn(second) : undefined, m1 = market(symbols, first);
   if (f1 && f2?.code === "HELP") return go(null, f2, [f1.code]);
   if (f1?.code === "HELP") return go(null, f1, f2 ? [f2.code] : []);
+  // A country or a currency may come first: "JAPAN COUN", "EUR FX 5Y".
+  const f3 = words[2] ? findFn(words[2]) : undefined;
+  if (f2?.group === "Economy" && !f1) return go(null, f2, [first, ...words.slice(2)]);
+  if (f3?.group === "Economy" && !f1 && !f2) return go(null, f3, [first, second!, ...words.slice(3)]);
   // Some tickers are also functions (W, HP): in front of a function the word is the market.
   if (m1 && f2) return go(m1.symbol, f2, words.slice(2));
   if (f1) {
-    const m2 = second && !["N", "W", "MOST", "MAP", "CORR"].includes(f1.code) ? market(symbols, second) : undefined;
+    const m2 = second && f1.group !== "Economy" && !["N", "W", "MOST", "MAP", "CORR"].includes(f1.code) ? market(symbols, second) : undefined;
     return m2 ? go(m2.symbol, f1, words.slice(2)) : go(null, f1, words.slice(1));
   }
   if (m1) return words.length === 1 ? go(m1.symbol, null, []) : { ok: false, message: `"${second}" is not a function. Type HELP for the list.` };

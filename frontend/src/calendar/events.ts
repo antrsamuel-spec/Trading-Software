@@ -27,15 +27,18 @@ export interface CalEvent {
   tentative?: boolean;
 }
 
-/** The official pages were read on this day (Notes/Verification, S19). */
-export const SCHEDULE_CHECKED = Date.UTC(2026, 11, 2);
+/** The official pages were read on this day (Notes/Verification, S19; again in S43). */
+export const SCHEDULE_CHECKED = Date.UTC(2026, 11, 16);
 /** After this long the app asks the reader to check the official pages. */
 export const SCHEDULE_MAX_AGE_MS = 45 * 86_400_000;
 
 /** New York wall-clock time -> UTC ms (handles daylight saving). */
-export function newYork(date: string, time: string): number {
+export const newYork = (date: string, time: string): number => wallClock("America/New_York", date, time);
+
+/** Wall-clock time in any zone -> UTC ms. */
+export function wallClock(timeZone: string, date: string, time: string): number {
   const guess = Date.parse(`${date}T${time}:00Z`);
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(guess));
   const get = (type: string) => parts.find((p) => p.type === type)!.value;
   const shown = Date.parse(`${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}:00Z`);
@@ -44,14 +47,20 @@ export function newYork(date: string, time: string): number {
 
 // federalreserve.gov, "Meeting calendars and information" (2027 as revised on 12 November 2026): second day of each meeting.
 const FOMC = ["2026-12-09", "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17"];
+// ecb.europa.eu, calendar of the Governing Council: second day of each monetary policy meeting; published at 14:15 in Frankfurt.
+const ECB = ["2026-12-17", "2027-02-04", "2027-03-18", "2027-04-29", "2027-06-10", "2027-07-22", "2027-09-09", "2027-10-28", "2027-12-16"];
+// bankofengland.co.uk, upcoming MPC dates; published at 12 noon in London.
+const BOE = ["2026-12-17", "2027-02-04", "2027-03-18", "2027-04-29", "2027-06-17", "2027-07-29", "2027-09-16", "2027-11-04", "2027-12-16"];
+// boj.or.jp, schedule of monetary policy meetings: second day. The bank names no time of day.
+const BOJ = ["2026-12-18", "2027-01-22", "2027-03-18", "2027-04-28", "2027-06-11", "2027-07-22", "2027-09-22", "2027-10-29", "2027-12-17"];
 // bls.gov release schedules, all at 08:30 New York time: [month covered, date].
-const CPI: [string, string][] = [["November", "2026-12-10"], ["December", "2027-01-13"], ["January", "2027-02-11"], ["February", "2027-03-10"],
+const CPI: [string, string][] = [["October", "2026-11-10"], ["November", "2026-12-10"], ["December", "2027-01-13"], ["January", "2027-02-11"], ["February", "2027-03-10"],
   ["March", "2027-04-13"], ["April", "2027-05-12"], ["May", "2027-06-10"], ["June", "2027-07-14"], ["July", "2027-08-11"],
   ["August", "2027-09-14"], ["September", "2027-10-14"], ["October", "2027-11-10"], ["November", "2027-12-10"]];
-const JOBS: [string, string][] = [["November", "2026-12-04"], ["December", "2027-01-08"], ["January", "2027-02-05"], ["February", "2027-03-05"],
+const JOBS: [string, string][] = [["October", "2026-11-06"], ["November", "2026-12-04"], ["December", "2027-01-08"], ["January", "2027-02-05"], ["February", "2027-03-05"],
   ["March", "2027-04-02"], ["April", "2027-05-07"], ["May", "2027-06-04"], ["June", "2027-07-02"], ["July", "2027-08-06"],
   ["August", "2027-09-03"], ["September", "2027-10-08"], ["October", "2027-11-05"], ["November", "2027-12-03"]];
-const PPI: [string, string][] = [["November", "2026-12-15"], ["December", "2027-01-14"], ["January", "2027-02-12"], ["February", "2027-03-12"],
+const PPI: [string, string][] = [["October", "2026-11-13"], ["November", "2026-12-15"], ["December", "2027-01-14"], ["January", "2027-02-12"], ["February", "2027-03-12"],
   ["March", "2027-04-14"], ["April", "2027-05-13"], ["May", "2027-06-11"], ["June", "2027-07-15"], ["July", "2027-08-10"],
   ["August", "2027-09-10"], ["September", "2027-10-15"], ["October", "2027-11-12"], ["November", "2027-12-15"]];
 // bea.gov release calendar (UTC times as published).
@@ -80,6 +89,12 @@ export function officialEvents(): CalEvent[] {
   }
   add({ id: "fomc-strategy-2027-10-27", t: newYork("2027-10-27", "14:00"), title: "Fed strategy meeting ends (no rate decision)", kind: "fed", importance: 1, source: "Federal Reserve", tentative: true,
     why: "The Fed discusses its long-term approach. No interest rate decision is planned." });
+  for (const d of ECB) add({ id: `ecb-${d}`, t: wallClock("Europe/Berlin", d, "14:15"), title: "Euro area interest rate decision (ECB)", kind: "fed", importance: 2, source: "European Central Bank",
+    why: "The central bank of the countries with the euro announces its interest rates; its president answers questions half an hour later. It moves the euro, and through the dollar also crypto." });
+  for (const d of BOE) add({ id: `boe-${d}`, t: wallClock("Europe/London", d, "12:00"), title: "UK interest rate decision (Bank of England)", kind: "fed", importance: 2, source: "Bank of England",
+    why: "The British central bank announces its interest rate, with how its members voted. It moves the pound most." });
+  for (const d of BOJ) add({ id: `boj-${d}`, t: wallClock("Asia/Tokyo", d, "12:00"), title: "Japanese interest rate decision (Bank of Japan)", kind: "fed", importance: 2, source: "Bank of Japan", tentative: true,
+    why: "The bank names no time; it usually comes around midday in Tokyo, so the countdown ends at 12:00 there. Many investors borrow cheaply in yen to buy other things. When Japan raises rates, they may sell those, crypto included." });
   for (const [m, d] of CPI) add({ id: `cpi-${d}`, t: newYork(d, "08:30"), title: `US consumer prices (CPI) for ${m}`, kind: "inflation", importance: 3, source: "US Bureau of Labor Statistics",
     why: "How fast prices in shops rise. It is the number the Fed is asked about most, so a surprise often moves every coin within seconds." });
   for (const [m, d] of JOBS) add({ id: `jobs-${d}`, t: newYork(d, "08:30"), title: `US jobs report for ${m}`, kind: "jobs", importance: 3, source: "US Bureau of Labor Statistics",
@@ -208,11 +223,15 @@ export function countdown(ms: number): string {
   return `${d ? `${d}d ` : ""}${p(Math.floor((s % 86_400) / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
 }
 
-export interface Filter { minImportance: 1 | 2 | 3; kinds: ReadonlySet<EventKind> | null; coin: string; days: number }
+/** Kinds whose results are worth reading for longer than a day. */
+export const ECONOMY: ReadonlySet<EventKind> = new Set(["fed", "inflation", "jobs", "growth"]);
+export interface Filter { minImportance: 1 | 2 | 3; kinds: ReadonlySet<EventKind> | null; coin: string; days: number;
+  /** How many days back economic events are listed (others: one day). */
+  past?: number }
 
-/** Events to list: from a day ago to `days` ahead, earliest first. */
+/** Events to list: from a day ago (economic ones: `past` days) to `days` ahead, earliest first. */
 export function visible(events: readonly CalEvent[], now: number, f: Filter): CalEvent[] {
-  return events.filter((e) => e.t > now - 86_400_000 && e.t < now + f.days * 86_400_000 && e.importance >= f.minImportance
+  return events.filter((e) => e.t > now - (ECONOMY.has(e.kind) ? f.past ?? 1 : 1) * 86_400_000 && e.t < now + f.days * 86_400_000 && e.importance >= f.minImportance
     && (!f.kinds || f.kinds.has(e.kind)) && (!f.coin || e.coins === "market" || e.coins.includes(f.coin)))
     .sort((a, b) => a.t - b.t || b.importance - a.importance);
 }

@@ -145,12 +145,13 @@ describe("calendar (D-100)", () => {
   it("ships unique official events on weekdays, at plausible times", () => {
     const all = officialEvents();
     expect(new Set(all.map((e) => e.id)).size).toBe(all.length);
-    expect(all.length).toBe(8 * 2 + 1 + 13 * 5);
+    expect(all.length).toBe(8 * 2 + 1 + 13 * 5 + 3 + 9 * 3);
     for (const e of all) {
       const d = new Date(e.t);
       expect([1, 2, 3, 4, 5], e.id).toContain(d.getUTCDay());
-      // 08:30 or 14:00 in New York, in UTC with or without daylight saving
-      expect(["12:30", "13:30", "18:00", "19:00"], e.id).toContain(d.toISOString().slice(11, 16));
+      // 08:30 or 14:00 in New York, 14:15 in Frankfurt, 12:00 in London, in UTC with or without daylight saving; 12:00 in Tokyo
+      const times: Record<string, string[]> = { ecb: ["12:15", "13:15"], boe: ["11:00", "12:00"], boj: ["03:00"] };
+      expect(times[e.id.split("-")[0]!] ?? ["12:30", "13:30", "18:00", "19:00"], e.id).toContain(d.toISOString().slice(11, 16));
     }
     for (let i = 1; i < all.length; i++) expect(all[i]!.t).toBeGreaterThanOrEqual(all[i - 1]!.t);
   });
@@ -192,6 +193,9 @@ describe("calendar (D-100)", () => {
     const now = Date.UTC(2026, 11, 2);
     const week = visible(officialEvents(), now, { minImportance: 3, kinds: null, coin: "", days: 9 });
     expect(week.map((e) => e.id)).toEqual(["jobs-2026-12-04", "fomc-2026-12-09", "cpi-2026-12-10"]);
+    // Economic events can be listed for longer after they happened.
+    const back = visible(officialEvents(), Date.UTC(2026, 11, 16), { minImportance: 2, kinds: null, coin: "", days: 1, past: 14 });
+    expect(back.map((e) => e.id)).toEqual(["jobs-2026-12-04", "fomc-2026-12-09", "cpi-2026-12-10", "ppi-2026-12-15"]);
   });
 
   it("reads live prices and reports a failing part without losing the others", async () => {

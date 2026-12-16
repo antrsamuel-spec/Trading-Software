@@ -2,8 +2,8 @@
  * Every function of the terminal (D-123): one list for the command line, the panels, the help pages and the
  * Academy. A function is typed after a market ("BTC GP") and opens in the active panel; some open a tab instead.
  */
-export type FnGroup = "Markets" | "One market" | "Charts" | "Live trading activity" | "News and events" | "Research tools" | "Terminal";
-export const FN_GROUPS: FnGroup[] = ["Markets", "One market", "Charts", "Live trading activity", "News and events", "Research tools", "Terminal"];
+export type FnGroup = "Markets" | "One market" | "Charts" | "Live trading activity" | "Economy" | "News and events" | "Research tools" | "Terminal";
+export const FN_GROUPS: FnGroup[] = ["Markets", "One market", "Charts", "Live trading activity", "Economy", "News and events", "Research tools", "Terminal"];
 
 export interface Fn {
   code: string;
@@ -70,14 +70,29 @@ export const FUNCTIONS: Fn[] = [
   { code: "QR", name: "Trade list", group: "Live trading activity", also: ["TAPE", "TRADES", "TS"], market: true, arg: "the smallest size in dollars", lesson: "tape-mastery",
     about: "Every trade as it happens: time, price and size, and how much was bought and sold in the last minute.",
     how: ["QR 100000 lists only trades from 100,000 dollars."] },
+  { code: "ECON", name: "World economy", group: "Economy", also: ["WORLD", "WECO", "RATES", "CBRT"], market: false, arg: "ALL for every country", lesson: "world-economy",
+    about: "Every large economy in one line: key interest rate and its last change, inflation, currency, and the next decision of the central bank.",
+    how: ["Click a column's title to sort by it, a line to open the country.", "Rate − inflation shows what savings earn after inflation."] },
+  { code: "COUN", name: "One country", group: "Economy", also: ["COUNTRY"], market: false, arg: "a country such as JAPAN, UK or EU, and 3Y, 10Y or 25Y", lesson: "world-economy",
+    about: "One economy on one page: key rate and inflation over time, every rate change, debt, house prices and the strength of its currency.",
+    how: ["JAPAN COUN and COUN JP both work."] },
+  { code: "ECST", name: "US economic figures", group: "Economy", also: ["FIGURES", "CPI"], market: false, arg: "CPI, CPIM, CORE, PPI, JOBS, UNEMP or WAGES", lesson: "world-economy",
+    about: "US inflation, jobs and pay: the newest figure, the one before, a year ago, the history, and when the next one comes.",
+    how: ["Click a line to see its history.", "The calendar (ECO RESULTS) shows these results next to their dates."] },
+  { code: "GC", name: "Yield curves", group: "Economy", also: ["CURVE", "YIELDS", "BONDS"], market: false, arg: "US, EU or BOTH", lesson: "world-economy",
+    about: "What governments pay for loans of one month to thirty years: now, a month ago and a year ago.",
+    how: ["A curve that slopes down often means that markets expect lower rates later.", "The second chart follows the gap between 10 and 2 years."] },
+  { code: "FX", name: "Currencies", group: "Economy", also: ["FXC", "CURRENCIES", "FOREX"], market: false, arg: "one or two currencies such as EUR JPY, 5Y, or MATRIX", lesson: "world-economy",
+    about: "Reference exchange rates of about 30 currencies, how they changed, and one pair over time.",
+    how: ["FX EUR JPY shows how many yen a euro buys.", "FX MATRIX compares eight large currencies with each other."] },
   { code: "N", name: "Market news", group: "News and events", also: ["NEWS", "CN"], market: true, arg: "words to search for", lesson: "news",
     about: "Headlines from the newsrooms, live: those that concern the loaded market or the whole market.",
     how: ["N ETF searches the loaded headlines for a word.", "Click a headline to read it at the newsroom."] },
   { code: "TOP", name: "Top news", group: "News and events", also: ["TOPNEWS"], market: false, lesson: "news",
     about: "Only major headlines: marked as breaking, or reported by two newsrooms.", how: ["The rule is simple and misses some news."] },
   { code: "ECO", name: "Economic calendar", group: "News and events", also: ["CALENDAR", "CAL"], market: false, lesson: "calendar",
-    about: "Dates that can move prices: interest-rate decisions, inflation, jobs, growth, option expiries and market openings, with a countdown.",
-    how: ["Importance is this app's own rough judgement.", "The News tab has filters and how prices reacted."] },
+    about: "Dates that can move prices: interest-rate decisions, inflation, jobs, growth, option expiries and market openings, with a countdown, and what came out.",
+    arg: "RESULTS for what came out", how: ["ECO RESULTS lists the past 45 days with their results.", "Importance is this app's own rough judgement.", "The News tab has filters and how prices reacted."] },
   { code: "ALRT", name: "Price alarms", group: "News and events", also: ["ALERT", "ALARM", "ALARMS"], market: true, arg: "a price, or a distance such as +5% or -3%", lesson: "terminal-functions",
     about: "All price alarms. Each sounds once when the live price reaches its level, while this page is open.",
     how: ["BTC ALRT 50000 fills in the price; press Set alarm to confirm.", "BTC ALRT -3% means: when it is 3 percent below the price of now."] },

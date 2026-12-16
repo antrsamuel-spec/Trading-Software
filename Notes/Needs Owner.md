@@ -33,7 +33,9 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [x] **Review and merge `phase-36-drawing-objects`** ([[Phase 36 - Clickable Drawings]]). Try it: draw something, click it, change its colour, drag it; then open the last button of the bar.
 - [x] **Review and merge `phase-37-terminal`** ([[Phase 37 - Terminal and Command Line]]). Try it: open Terminal, type `ETH GP`, then `HELP`; click a coin in the watchlist. Then say whether phase 38 (market monitor) should start.
 - [x] **Review and merge `phase-38-market-monitor`** ([[Phase 38 - Market Monitor]]). Try it: open Terminal, type `MAP`, click a tile, then type `SECT`. Then say whether phase 39 (coin pages) should start.
-- [ ] **Review and merge `phase-39-coin-pages`** ([[Phase 39 - Coin Pages]]). Try it: open Terminal, type `ETH DES`, then `BTC COMP ETH SOL 1Y`, then `CORR`. Then say whether phase 40 (world economy) should start.
+- [x] **Review and merge `phase-39-coin-pages`** ([[Phase 39 - Coin Pages]]). Try it: open Terminal, type `ETH DES`, then `BTC COMP ETH SOL 1Y`, then `CORR`. Then say whether phase 40 (world economy) should start.
+- [ ] **Review and merge `phase-40-world-economy`** ([[Phase 40 - World Economy]]). Try it: open Terminal, type `ECON`, then `GC`, then `ECO RESULTS`. Then say whether phase 42 (options and risk) should start; 41 (stocks) was dropped.
+- [ ] **After the website is deployed, open `GC` there once.** US yields on the website need the new rule in `vercel.json`, which could not be tested before.
 - [x] Decided: Quant 1-4 get the deeper format (D-115); all four done (D-115 to D-118).
 - [ ] **Have a qualified quant review the Quant track's maths** (D-110). Lessons in `Notes/Academy/Quant 1 - Mathematical foundations` `Quant 2 - Statistics and inference` (D-111) `Quant 3 - Time series` (D-112) `Quant 4 - Stochastic calculus and derivatives` (D-113) `Quant 5 - Portfolios and risk` (D-114) `Quant 6 - Machine learning` (D-119) and `Quant 7 - Research craft and microstructure` (D-120).
 - [x] **Merge `fix-black-screen`** first: it fixes the black screen on main. Merged into main on 2026-12-11 with Phases 22-34.

@@ -46,6 +46,12 @@ describe("the command line", () => {
     expect(short("MOST UP AI")).toEqual([null, "MOST", "UP AI"]);
     expect(short("BTC COMP ETH SOL 90D")).toEqual(["BTC", "COMP", "ETH SOL 90D"]);
     expect(short("CORR BTC 1Y")).toEqual([null, "CORR", "BTC 1Y"]);
+    expect(short("JAPAN COUN")).toEqual([null, "COUN", "JAPAN"]);
+    expect(short("coun jp 25y")).toEqual([null, "COUN", "jp 25y"]);
+    expect(short("EUR FX JPY 5Y")).toEqual([null, "FX", "EUR JPY 5Y"]);
+    expect(short("EUR JPY FX")).toEqual([null, "FX", "EUR JPY"]);
+    expect(short("GC BOTH")).toEqual([null, "GC", "BOTH"]);
+    expect(short("ECO RESULTS")).toEqual([null, "ECO", "RESULTS"]);
     expect(timeframe("5M", ["1m", "5m"])).toBe("5m");
     expect(timeframe("7M", ["1m", "5m"])).toBe(null);
   });

@@ -12,6 +12,7 @@ import { DataCredit } from "../legal/Notices";
 import { coinName } from "../tickers";
 import { GROUP_COLORS } from "../theme";
 import { Compare, Correlations } from "./CompareScreens";
+import { CountryPage, Currencies, UsFigures, World, YieldCurves } from "./EconomyScreens";
 import { FN } from "./functions";
 import { Description, Funding, Movers, OpenInterest, PriceHistory, TradeList, Watchlist } from "./MarketScreens";
 import { MarketMap, Sectors } from "./MonitorScreens";
@@ -22,6 +23,7 @@ import { deleteView, goBack, GROUP_NAMES, GROUPS, openView, patchTerminal, runIn
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   W: Watchlist, MOST: Movers, DES: Description, HP: PriceHistory, FUND: Funding, OI: OpenInterest, QR: TradeList,
   MAP: MarketMap, SECT: Sectors, COMP: Compare, CORR: Correlations,
+  ECON: World, COUN: CountryPage, ECST: UsFigures, GC: YieldCurves, FX: Currencies,
   GP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen,
   N: Headlines, TOP: Headlines, ECO: EconomicCalendar, ALRT: Alarms,
 };

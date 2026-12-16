@@ -16,7 +16,7 @@ Version «versions.privacy», last updated «versions.updated».
 
 ## In short
 
-This site has **no accounts, no cookies, no analytics, no advertising and no tracking**, and the site's operator receives **no data about you at all**. The program runs entirely in your browser. These connections carry your IP address, as every website visit does: to the host that delivers the site's files, and, when you load market data, directly from your browser to Binance, Deribit, (for coin supply) CoinLore and (for headlines) Bluesky.
+This site has **no accounts, no cookies, no analytics, no advertising and no tracking**, and the site's operator receives **no data about you at all**. The program runs entirely in your browser. These connections carry your IP address, as every website visit does: to the host that delivers the site's files, and, when you load market data, directly from your browser to Binance, Deribit, (for coin supply) CoinLore, (for economic figures) the Bank for International Settlements, the European Central Bank, Frankfurter and the US Bureau of Labor Statistics, and (for headlines) Bluesky.
 
 ## 1. Who is responsible (controller)
 
@@ -38,6 +38,11 @@ This site has **no accounts, no cookies, no analytics, no advertising and no tra
 - Legal basis: as for market data above.
 - CoinLore, LLC is an independent controller: coinlore.com/privacy-policy. Its policy names no storage period; it is probably based outside the EU.
 
+**Economic figures.** When you open the calendar on the News tab, or the economy functions of the Terminal tab (ECON, COUN, ECST, GC, FX and the results in ECO), your browser asks public offices directly: the Bank for International Settlements (stats.bis.org) for key rates, inflation, debt and currency strength, the European Central Bank (data-api.ecb.europa.eu) for euro yields, Frankfurter (api.frankfurter.dev) for exchange rates and the US Bureau of Labor Statistics (api.bls.gov) for US figures. Each receives your IP address, browser details and which country or figure you look at. US Treasury yields are delivered through this site's own host, which fetches the public file; the US Treasury does not receive your IP address. Nothing is asked before you confirm the first-visit notice.
+- Purpose: to show economic figures and the results of calendar events.
+- Legal basis: as for market data above.
+- They are independent controllers: bis.org (Switzerland), ecb.europa.eu (Germany), frankfurter.dev and bls.gov (USA). Frankfurter states that it does not log IP addresses or requests.
+
 **News headlines from Bluesky.** After you confirm the first-visit notice, your browser keeps a connection open to the Bluesky network (jetstream.us-east.bsky.network or jetstream.us-west.bsky.network) and regularly asks public.api.bsky.app for public posts of a fixed list of newsrooms. Bluesky receives your IP address and browser details. No account is used, and nothing loads from the newsrooms unless you open a link. A second connection to Binance watches prices for sudden moves; it closes if you switch off both pop-ups on the News tab.
 - Purpose: to show current headlines and alerts on every tab.
 - Legal basis: as for market data above.
@@ -56,12 +61,12 @@ Vercel acts on the basis of its terms and data processing agreement; privacy pol
 ## 4. How long data is kept
 
 - The site's operator keeps no data about visitors.
-- Vercel keeps technical logs for the periods stated in its privacy policy; Binance, Deribit, CoinLore and Bluesky under theirs.
+- Vercel keeps technical logs for the periods stated in its privacy policy; Binance, Deribit, CoinLore, Bluesky and the offices named above under theirs.
 - Data in your browser stays until you delete it ([[LT 07 Browser storage|Browser storage]]).
 
 ## 5. Your rights
 
-You have the right to access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to **object** to processing based on legitimate interests (Art. 21). Write to «email from config/legal.toml»; for data held by Vercel, Binance, Deribit, CoinLore or Bluesky you can also contact them directly. You also have the right to lodge a complaint with a data protection supervisory authority, in particular in the EU country where you live or work, or where the alleged infringement took place.
+You have the right to access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to **object** to processing based on legitimate interests (Art. 21). Write to «email from config/legal.toml»; for data held by Vercel, Binance, Deribit, CoinLore, Bluesky or the offices named above you can also contact them directly. You also have the right to lodge a complaint with a data protection supervisory authority, in particular in the EU country where you live or work, or where the alleged infringement took place.
 
 ## 6. Other information
 

@@ -2,12 +2,14 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { LearnLink } from "../academy/LearnLink";
-import { countdown, KIND_LABELS, officialEvents, visible as matching } from "../calendar/events";
+import { countdown, ECONOMY, KIND_LABELS, officialEvents, visible as matching } from "../calendar/events";
 import { calendarFeed } from "../calendar/live";
 import { cleanCell, defaultCell, type CellSettings, type ChartType } from "../chart/layouts";
 import { useAlarms } from "../components/AlarmCenter";
 import { ChartPanel } from "../components/ChartTab";
 import { normalizeDays, sourceFor } from "../components/DataSelector";
+import { noResult, resultOf } from "../economy/figures";
+import { useResults } from "../economy/useResults";
 import { formatFull } from "../format";
 import { IdPrefix } from "../ids";
 import { addAlarm, alarmLevel, clearFired, removeAlarm } from "../live/alarms";
@@ -84,29 +86,35 @@ export function Headlines({ i, page, zone, visible, symbol }: ScreenProps) {
   );
 }
 
-/** ECO: what is coming up. */
-export function EconomicCalendar({ zone, visible }: ScreenProps) {
+/** ECO: what is coming up, and what came out. */
+export function EconomicCalendar({ i, page, zone, visible }: ScreenProps) {
+  const past = /^RESULTS?$/i.test(page.arg.trim()), { known, errors } = useResults(visible && past);
   const feed = calendarFeed(), official = useMemo(officialEvents, []);
   const [importance, setImportance] = useState<1 | 2 | 3>(2);
   useFeed(visible ? (fn) => feed.subscribe(fn) : null, `eco${visible}`, 1000);
   const now = Date.now();
-  const list = matching([...official, ...feed.events()], now, { minImportance: importance, kinds: null, coin: "", days: 45 }).filter((e) => e.t > now).slice(0, 80);
+  const list = matching([...official, ...feed.events()], now, { minImportance: importance, kinds: null, coin: "", days: 45, past: 45 }).filter((e) => (past ? e.t <= now && ECONOMY.has(e.kind) : e.t > now)).slice(0, 80);
+  if (past) list.reverse();
   return (
     <div className="term-screen">
       <div className="term-tools">
         <label>Importance <select value={importance} onChange={(e) => setImportance(Number(e.target.value) as 1 | 2 | 3)}><option value={3}>Only the biggest</option><option value={2}>Big and medium</option><option value={1}>All</option></select></label>
-        <span className="muted">Next 45 days</span>
+        <div className="timeframes" role="group" aria-label="Which events">{[["", "Coming up"], ["RESULTS", "Results"]].map(([arg, label]) => <button key={label} type="button" aria-pressed={past === !!arg} onClick={() => setPage(i, { arg: arg! })}>{label}</button>)}</div>
+        <span className="muted">{past ? "Last" : "Next"} 45 days</span>
       </div>
+      {past && errors.length > 0 && <div className="banner" role="alert">{errors.join(" ")}</div>}
       <div className="term-scroll">
         <table className="term-table">
-          <thead><tr><th>In</th><th>When</th><th>Event</th><th>Kind</th><th>Coins</th></tr></thead>
+          <thead><tr><th>{past ? "Ago" : "In"}</th><th>When</th><th className="wide">Event</th>{past ? <th className="wide">Result</th> : <><th>Kind</th><th>Coins</th></>}</tr></thead>
           <tbody>{list.map((e) => (
             <tr key={e.id} className={e.importance === 3 ? "big" : ""} title={`${e.why} Source: ${e.source}.`}>
               <td className="mono">{countdown(e.t - now)}</td><td className="muted">{formatFull(e.t / 1000, zone)}{e.tentative ? " (may change)" : ""}</td><td className="wide">{e.title}</td>
-              <td className="muted">{KIND_LABELS[e.kind]}</td><td className="muted">{e.coins === "market" ? "Whole market" : e.coins.slice(0, 3).join(", ")}</td>
+              {past ? <td className="wide">{resultOf(e, known, now) ?? <span className="muted">{noResult(e.id)}</span>}</td>
+                : <><td className="muted">{KIND_LABELS[e.kind]}</td><td className="muted">{e.coins === "market" ? "Whole market" : e.coins.slice(0, 3).join(", ")}</td></>}
             </tr>
           ))}</tbody>
         </table>
+        {past && <p className="muted term-note">Figures from the US Bureau of Labor Statistics (history: ECST), key rates from the BIS, where they arrive some days later. What experts expected is not included.</p>}
       </div>
     </div>
   );

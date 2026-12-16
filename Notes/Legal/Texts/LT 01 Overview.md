@@ -17,7 +17,7 @@ Up: [[Legal Texts Index]] · Next: [[LT 02 Imprint|Imprint]]
 - **No advice.** Nothing here is investment advice or a recommendation to buy or sell anything. See [[LT 04 Risk and no advice|Risk and no advice]].
 - **High risk.** Crypto and leveraged perpetual futures can lose more than you put in. Most traders lose money.
 - **Simulated results.** Backtests and similar results are hypothetical, made with hindsight. See [[LT 05 Hypothetical performance|Hypothetical performance]].
-- **Runs in your browser.** The whole program runs on your device. Your browser downloads market data directly from Binance, Deribit and CoinLore for your own use; nothing passes through the site's operator. See [[LT 08 Data sources|Data sources]].
+- **Runs in your browser.** The whole program runs on your device. Your browser downloads market data directly from Binance, Deribit, CoinLore and public offices such as the Bank for International Settlements for your own use; nothing passes through the site's operator. See [[LT 08 Data sources|Data sources]].
 - **Your privacy.** No accounts, no cookies, no tracking. See [[LT 06 Privacy policy|Privacy policy]] and [[LT 07 Browser storage|Browser storage]].
 
 ## All texts

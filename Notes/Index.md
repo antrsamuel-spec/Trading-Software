@@ -38,7 +38,8 @@ Start here. Every note is reachable from this page.
 | [[Phase 36 - Clickable Drawings]] | Merged into main (pull request 45) |
 | [[Phase 37 - Terminal and Command Line]] | Merged into main (pull request 46) |
 | [[Phase 38 - Market Monitor]] | Merged into main (pull request 47) |
-| [[Phase 39 - Coin Pages]] | Built; awaiting review (branch `phase-39-coin-pages`, on top of main) |
+| [[Phase 39 - Coin Pages]] | Merged into main (pull request 48) |
+| [[Phase 40 - World Economy]] | Built; awaiting review (branch `phase-40-world-economy`, on top of main) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -100,6 +101,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-15 S40 | [[2026-12-15 S40 Terminal]] | [[PE-54 The terminal]] |
 | 2026-12-16 S41 | [[2026-12-16 S41 Market monitor]] | [[PE-55 The whole market at a glance]] |
 | 2026-12-16 S42 | [[2026-12-16 S42 Coin pages]] | [[PE-56 Know the coin and compare it]] |
+| 2026-12-16 S43 | [[2026-12-16 S43 World economy]] | [[PE-57 The world economy on one screen]] |
 
 ## The app runs in the browser
 

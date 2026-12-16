@@ -29,6 +29,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `chart.setups.v1` | Chart setups you saved (timeframe, style, indicators) | To apply them in one click |
 | `alarms.v1` | Your price alarms and whether they play a sound | To check them against live prices while the page is open |
 | `terminal.v1` | The Terminal tab: its panels with their markets, functions and chart settings, your watchlists and their names, views you saved, and your last 20 commands | To show the terminal as you left it |
+| `economy.v1` | The last US inflation and jobs figures and euro yields you loaded, with the time | These offices allow few requests or answer slowly, so the same figures are not loaded again each time |
 | `legal.ack` | That you confirmed the first-visit notice, and its version | So the notice is not shown again, and market data may load |
 
 ## The engine's files (IndexedDB)

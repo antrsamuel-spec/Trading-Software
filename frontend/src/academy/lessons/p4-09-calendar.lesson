@@ -32,7 +32,7 @@ Choose how important an event must be to be listed.
 
 | Kind | What happens |
 |---|---|
-| Central bank | The US central bank (the Fed) decides on interest rates |
+| Central bank | The central banks of the USA (the Fed), the euro area, Britain and Japan decide on interest rates |
 | Inflation, jobs, growth | Official US numbers are published |
 | Options and futures expiry | Contracts end |
 | New or closing markets | Binance starts or ends trading a coin |
@@ -46,7 +46,7 @@ Events about one coin name that coin. Economic news touches the whole market, so
 
 That number is measured: over the last three weeks, the coin moved 1.4 % on average when Bitcoin moved 1 %. A higher number means the coin tends to swing more. It is an estimate from the past and can change.
 
-After an event, **How did prices react?** shows each coin's change after 5 minutes and after one hour.
+Under **What came out**, past economic events show their result next to the value before ([[world-economy]] explains the numbers). **How did prices react?** shows each coin's change after 5 minutes and after one hour.
 
 :::warn
 The calendar says when, not which way. Nobody knows the result beforehand, and even a known result can move prices in either direction.
@@ -54,9 +54,10 @@ The calendar says when, not which way. Nobody knows the result beforehand, and e
 
 # Where the dates come from
 
-- **Official dates** come from the US Federal Reserve, the Bureau of Labor Statistics and the Bureau of Economic Analysis. They are stored in the app with the day they were checked. After 45 days the app asks you to check the official pages.
+- **Official dates** come from the US Federal Reserve, the Bureau of Labor Statistics, the Bureau of Economic Analysis, the European Central Bank, the Bank of England and the Bank of Japan. They are stored in the app with the day they were checked. After 45 days the app asks you to check the official pages.
 - **Live data** comes from Binance and Deribit: prices every second, funding every minute, options every five minutes, markets every hour.
-- **Not included**: the published numbers themselves. Headlines are next to the calendar ([[news]]).
+- **Results** of inflation and jobs come from the Bureau of Labor Statistics. Key rates come from the Bank for International Settlements, some days after the decision.
+- **Not included**: what experts expected, and the results of US growth and spending. Headlines are next to the calendar ([[news]]).
 
 # Quiz
 
@@ -72,8 +73,8 @@ The calendar says when, not which way. Nobody knows the result beforehand, and e
 - ETH costs 1.4 times as much as Bitcoin
 > It describes how strongly ETH swung together with Bitcoin in the past. It says nothing about direction.
 
-? What does the calendar tell you about an event?
+? What does the calendar tell you before an event?
 * When it happens and which coins tend to react
 - Which way prices will go
-- The published result
-> Direction is never known in advance, and published results are not included.
+- What experts expect
+> Direction is never known in advance, and forecasts are not included. The result of inflation and jobs figures appears after the event.

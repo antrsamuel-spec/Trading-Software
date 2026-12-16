@@ -31,6 +31,7 @@ from .gamma_routes import build_gamma_router
 from .heatmap_routes import build_heatmap_router
 from ..orderflow.heatmap import BookRecorder, DepthBands
 from .builder_routes import build_builder_router
+from .economy_routes import TreasuryYields, build_economy_router
 from .portfolio_routes import build_portfolio_router
 from .research_routes import build_research_router
 from ..options.deribit import DeribitOptions
@@ -176,6 +177,9 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
     app.state.depth_bands = depth_bands or DepthBands(cache_root() / "depth_bands", clock=app.state.service.clock)
     app.include_router(build_heatmap_router())
     app.include_router(build_builder_router())
+    # US Treasury yields for the terminal (D-126).
+    app.state.treasury = TreasuryYields()
+    app.include_router(build_economy_router())
     app.include_router(build_portfolio_router(DEFAULT_LOOKBACK_DAYS))
     app.include_router(build_research_router(DEFAULT_LOOKBACK_DAYS))
 

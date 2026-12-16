@@ -805,3 +805,22 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .term-body .toolbar .timeframes button { padding: 2px 7px; }
 .term-body .footer { padding: 2px 8px; }
 [data-layout="focus"] .command-line { padding: 3px 14px; }
+
+/* World economy (D-126) */
+.curve-box { position: relative; }
+.curve-box svg { display: block; }
+.curve-box text { fill: var(--muted); font: 400 11px var(--font-mono); }
+.curve-grid { stroke: var(--border); }
+.curve-cross { stroke: var(--border-strong); stroke-dasharray: 3 3; }
+.curve-line { fill: none; stroke: currentColor; stroke-width: 2; }
+.curve-box circle { fill: currentColor; stroke: var(--surface); stroke-width: 1.5; }
+.curve-tip { position: absolute; top: 14px; display: grid; gap: 2px; padding: 6px 9px; font-size: 12px; white-space: nowrap; pointer-events: none; background: var(--raised); border: 1px solid var(--border-strong); border-radius: 4px; }
+.term-table tr[data-country], .term-table tr[data-figure], .term-table tr[data-currency] { cursor: pointer; }
+.term-table small { color: var(--faint); }
+.term-table thead button.link { color: inherit; white-space: nowrap; }
+.term-table.fx td button { text-align: right; }
+.term-table.fx td button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+.coun-facts { padding: 8px 12px; }
+.cal-result { margin: 2px 0; font-weight: 600; }
+.term-table tr.on th[scope="row"] { background: none; }
+.coun-facts ~ .des-more { margin: 4px 12px; }

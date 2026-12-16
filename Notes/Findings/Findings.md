@@ -88,3 +88,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-078 Chart types hard to tell apart\|F-078]] | chart | Two chart types both said "order book" and layouts hid the type; resolved with distinct names, chart titles and one drawing bar (D-121) |
 | [[F-079 Binance publishes exact trade files later than before\|F-079]] | orderflow | Exact trade files now appear two mornings later, so the footprint's default day and the order-flow backtest failed until about 08:30 UTC; resolved: both use the newest published day |
 | [[F-080 Month labels were one month off in American time zones\|F-080]] | chart | Charts named the old month at a month's start in Chicago and New York time; resolved |
+| [[F-081 October 2025 US prices were never published\|F-081]] | data | One month is missing in the US price index; comparisons name the month they use; resolved |

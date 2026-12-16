@@ -94,7 +94,8 @@ A long position held for a year would have paid that on its full size, not on yo
 ## Step 5: News, dates and alarms
 
 - **N** shows headlines that concern the loaded market or the whole market, **TOP** only the major ones. A story that several newsrooms report appears once, with their names.
-- **ECO** shows upcoming events with a countdown. Hold the mouse over a line to read why it matters.
+- **ECO** shows upcoming events with a countdown, and `ECO RESULTS` what came out. Hold the mouse over a line to read why it matters.
+- **ECON**, **COUN**, **ECST**, **GC** and **FX** show the economy behind the dates: key rates, inflation, yield curves and currencies. [[AC 2.11 The world economy on one screen|The world economy on one screen]] explains them.
 - **ALRT** lists your price alarms. `BTC ALRT 50000` fills in the price, `BTC ALRT +5%` a distance from the price of now; press **Set alarm** to confirm. Alarms sound only while the page is open.
 
 ## Step 6: Is it live?

@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-10-coin-pages.lesson
 
 > **In plain words:** Read supply and market value, judge funding and positions in depth, and compare coins fairly.
 
-Up: [[Academy Index]] · Previous: [[AC 2.9 The whole market at a glance|The whole market at a glance]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.9 The whole market at a glance|The whole market at a glance]] · Next: [[AC 2.11 The world economy on one screen|The world economy on one screen]]
 
 | | |
 |---|---|
@@ -157,4 +157,4 @@ Holding five coins that all have 0.9 with each other is nearly the same as holdi
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.9 The whole market at a glance|The whole market at a glance]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.9 The whole market at a glance|The whole market at a glance]] · Next: [[AC 2.11 The world economy on one screen|The world economy on one screen]]
