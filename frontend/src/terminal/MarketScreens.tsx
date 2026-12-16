@@ -16,10 +16,11 @@ import { coinName, exactTicker } from "../tickers";
 import { palette } from "../theme";
 import { timeframe } from "./command";
 import { FN } from "./functions";
+import { allLive, marketsOf } from "./MonitorScreens";
 import { LiveState, pct, priceText, side, Tick, useFeed, useLoad, usePrices, useTerminal, type ScreenProps } from "./parts";
-import { patchTerminal, pickSymbol, runIn, setMenu, setPage, toggleWatch } from "./store";
+import { sectorOf, SECTORS, type Market } from "./sectors";
+import { addList, deleteList, listNamed, pickSymbol, runIn, setMenu, setPage, toggleWatch } from "./store";
 
-const allLive = (fn: () => void) => allMarkets().subscribe(fn);
 type Sort = { by: string; down: boolean };
 
 /** A column title that sorts. */
@@ -38,9 +39,9 @@ function RangeBar({ r, price }: { r: MarketRow; price: number }) {
   return <span className="range-bar" title="Where the price is between the lowest and highest price of the last 24 hours"><i style={{ left: `${share * 100}%` }} /></span>;
 }
 
-/** W: your own list, live. */
+/** W: your own lists, live. */
 export function Watchlist({ i, page, meta, visible }: ScreenProps) {
-  const { watch } = useTerminal();
+  const { lists } = useTerminal(), list = listNamed(page.arg, lists), watch = list.coins;
   const [sort, setSort] = useState<Sort>({ by: "", down: true });
   const [add, setAdd] = useState("");
   const infos = useMemo(() => watch.map((w) => meta.symbols.find((s) => s.symbol === w)).filter((s) => !!s?.binance_symbol) as ScreenProps["symbol"][] as NonNullable<ScreenProps["symbol"]>[], [watch, meta.symbols]);
@@ -59,12 +60,22 @@ export function Watchlist({ i, page, meta, visible }: ScreenProps) {
   }
   const submit = () => {
     const found = exactTicker(meta.symbols, add) ?? meta.symbols.find((s) => coinName(s).toLowerCase() === add.trim().toLowerCase());
-    if (found && !watch.includes(found.symbol)) toggleWatch(found.symbol);
+    if (found && !watch.includes(found.symbol)) toggleWatch(list.name, found.symbol);
     if (found) setAdd("");
   };
   return (
     <div className="term-screen">
       <div className="term-tools">
+        <select id={`watch-list-${i}`} value={list.name} aria-label="Your lists" onChange={(e) => {
+          const v = e.target.value;
+          if (v === "+new") { const made = addList(window.prompt("Name for the new list:", "") ?? ""); if (made) setPage(i, { arg: made }); }
+          else if (v === "+delete") { if (window.confirm(`Delete the list "${list.name}"?`)) { deleteList(list.name); setPage(i, { arg: "" }); } }
+          else setPage(i, { arg: v });
+        }}>
+          {lists.map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}
+          <option value="+new">New list…</option>
+          {lists.length > 1 && <option value="+delete">Delete this list…</option>}
+        </select>
         <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
           <input id={`watch-add-${i}`} value={add} placeholder="Add a coin" size={11} aria-label="Add a coin to the watchlist" onChange={(e) => setAdd(e.target.value)} />
           <button type="submit" className="btn ghost">Add</button>
@@ -87,11 +98,11 @@ export function Watchlist({ i, page, meta, visible }: ScreenProps) {
               <td>{r && price !== null && <RangeBar r={r} price={price} />}</td>
               <td>{r ? compactUsd(r.volume) : "…"}</td>
               <td className={side(r?.funding)}>{r?.funding != null ? rateText(r.funding) : "…"}</td>
-              <td><button type="button" className="term-x" aria-label={`Take ${s.symbol} off the list`} onClick={(e) => { e.stopPropagation(); toggleWatch(s.symbol); }}>×</button></td>
+              <td><button type="button" className="term-x" aria-label={`Take ${s.symbol} off the list`} onClick={(e) => { e.stopPropagation(); toggleWatch(list.name, s.symbol); }}>×</button></td>
             </tr>
           ))}</tbody>
         </table>
-        {rows.length === 0 && <p className="muted term-note">Your list is empty. Type a coin above, or <button type="button" className="link" onClick={() => patchTerminal({ watch: ["BTC", "ETH", "SOL", "XRP", "BNB"] })}>start with five large ones</button>.</p>}
+        {rows.length === 0 && <p className="muted term-note">Your list is empty. Type a coin above, or <button type="button" className="link" onClick={() => { for (const c of ["BTC", "ETH", "SOL", "XRP", "BNB"]) toggleWatch(list.name, c); }}>start with five large ones</button>.</p>}
       </div>
     </div>
   );
@@ -105,30 +116,34 @@ const MIN_VOLUME = [0, 10e6, 50e6, 250e6];
 
 /** MOST: every perpetual, ranked. */
 export function Movers({ i, page, meta, visible }: ScreenProps) {
-  const rank = RANKS.find((r) => r.id === page.arg.toUpperCase())?.id ?? "UP";
+  const words = page.arg.toUpperCase().split(/\s+/), rank = RANKS.find((r) => words.includes(r.id))?.id ?? "UP", sector = SECTORS.find((x) => words.includes(x.id))?.id ?? "";
+  const order = useRef<{ key: string; at: number; list: string[] }>({ key: "", at: 0, list: [] });
   const [min, setMin] = useState(10e6);
   useFeed(visible ? allLive : null, `most${visible}`, 400);
   const all = allMarkets();
-  const rows = meta.symbols.flatMap((s) => { const r = s.binance_symbol ? all.rows.get(s.binance_symbol) : undefined; return r && r.volume >= min && (!rank.endsWith("FUND") || r.funding !== null) ? [{ s, r }] : []; });
+  const markets = marketsOf(meta).filter(({ s, r }) => (!sector || sectorOf(s) === sector) && r.volume >= min && (!rank.endsWith("FUND") || r.funding !== null));
   const key = (r: MarketRow) => rank === "UP" ? -r.change : rank === "DOWN" ? r.change : rank === "VOL" ? -r.volume : rank === "FUND" ? -r.funding! : r.funding!;
-  rows.sort((a, b) => key(a.r) - key(b.r));
-  const rising = rows.filter((x) => x.r.change > 0).length;
+  // Numbers are live; places change every few seconds, so that a row can be read and clicked.
+  const what = `${rank}:${sector}:${min}:${markets.length}`, now = Date.now();
+  if (order.current.key !== what || now - order.current.at > 3000) order.current = { key: what, at: now, list: [...markets].sort((a, b) => key(a.r) - key(b.r)).slice(0, 60).map((x) => x.s.symbol) };
+  const bySymbol = new Map(markets.map((m) => [m.s.symbol, m])), rows = order.current.list.map((x) => bySymbol.get(x)).filter((x): x is Market => !!x);
+  const open = (r: string, x: string) => setPage(i, { arg: `${r} ${x}`.trim() });
   return (
     <div className="term-screen">
       <div className="term-tools">
         <div className="timeframes" role="group" aria-label="Ranking">
-          {RANKS.map((r) => <button key={r.id} type="button" data-rank={r.id} aria-pressed={rank === r.id} onClick={() => setPage(i, { arg: r.id })}>{r.label}</button>)}
+          {RANKS.map((r) => <button key={r.id} type="button" data-rank={r.id} aria-pressed={rank === r.id} onClick={() => open(r.id, sector)}>{r.label}</button>)}
         </div>
+        <label>Sector <select value={sector} aria-label="Sector" onChange={(e) => open(rank, e.target.value)}><option value="">All</option>{SECTORS.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
         <label>Volume from
           <select value={min} aria-label="Smallest volume" onChange={(e) => setMin(Number(e.target.value))}>{MIN_VOLUME.map((v) => <option key={v} value={v}>{v ? compactUsd(v) : "Any"}</option>)}</select>
         </label>
         <LiveState live={!all.silent()} what="all markets" />
-        <span className="muted">{rising} of {rows.length} up over 24 hours</span>
       </div>
       <div className="term-scroll">
         <table className="term-table">
           <thead><tr><th>#</th><th>Market</th><th>Last</th><th>24 h</th><th>Range</th><th>Volume</th><th>Funding</th></tr></thead>
-          <tbody>{rows.slice(0, 60).map(({ s, r }, n) => (
+          <tbody>{rows.map(({ s, r }, n) => (
             <tr key={s.symbol} data-market={s.symbol} className={page.symbol === s.symbol ? "on" : ""} onClick={() => pickSymbol(i, s.symbol)}>
               <td className="muted">{n + 1}</td><th scope="row" title={coinName(s)}>{s.symbol}</th>
               <td><Tick value={r.price}>{priceText(r.price, s)}</Tick></td><td className={side(r.change)}>{pct(r.change)}</td>
@@ -136,7 +151,7 @@ export function Movers({ i, page, meta, visible }: ScreenProps) {
             </tr>
           ))}</tbody>
         </table>
-        {rows.length === 0 && <p className="muted term-note">Loading the markets…</p>}
+        {rows.length === 0 && <p className="muted term-note">{all.rows.size ? "No market fits. Lower the smallest volume or choose another sector." : "Loading the markets…"}</p>}
       </div>
     </div>
   );
@@ -184,7 +199,7 @@ export function Description({ i, page, symbol, visible }: ScreenProps) {
   return (
     <div className="term-screen term-scroll des">
       <div className="des-head">
-        <div><b className="des-name">{coinName(symbol)}</b> <span className="muted">{binance}</span><div className="tk-tags">{symbol.tags.slice(0, 4).map((t) => <i key={t}>{t}</i>)}</div></div>
+        <div><b className="des-name">{binance}</b><div className="tk-tags">{symbol.tags.slice(0, 4).map((t) => <i key={t}>{t}</i>)}</div></div>
         <div className="des-price"><Tick value={price} className="des-last">{priceText(price, symbol)}</Tick><b className={side(change)}>{pct(change)}</b></div>
       </div>
       {r && price !== null && <RangeBar r={r} price={price} />}

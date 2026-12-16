@@ -85,7 +85,7 @@ export function CommandLine({ symbols, inTerminal, onRun }: Props) {
 
   return (
     <div className="command-line" id="command-line">
-      <span className="command-now" title={`Commands run in panel ${s.active + 1} of the terminal`}><b>{s.active + 1}</b>{FN(panel.fn).market ? `${panel.symbol} ` : ""}{panel.fn}</span>
+      <span className="command-now" title={`Commands run in panel ${s.active + 1} of the terminal`}><b>{s.active + 1}</b>{/* In the Terminal tab the panel itself says what it shows. */}{!inTerminal && `${FN(panel.fn).market ? `${panel.symbol} ` : ""}${panel.fn}`}</span>
       <div className="command-box">
         <input ref={input} id="command" value={text} autoComplete="off" spellCheck={false} role="combobox" aria-expanded={open && list.length > 0} aria-controls="command-list"
           aria-label="Command line" placeholder="Market and function, for example BTC GP. HELP lists all functions."

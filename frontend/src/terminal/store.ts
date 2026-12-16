@@ -20,6 +20,8 @@ export interface Panel extends Page {
   chart?: unknown;
 }
 export interface View { name: string; layout: string; sizes: Record<string, number[]>; panels: Panel[] }
+/** A named list of markets. */
+export interface WatchList { name: string; coins: string[] }
 export interface TerminalState {
   layout: string;
   sizes: Record<string, number[]>;
@@ -29,14 +31,14 @@ export interface TerminalState {
   full: boolean;
   views: View[];
   recent: string[];
-  watch: string[];
+  lists: WatchList[];
 }
 
-const KEEP = 20, MAX_WATCH = 60, MAX_VIEWS = 12;
+const KEEP = 20, MAX_WATCH = 60, MAX_VIEWS = 12, MAX_LISTS = 12;
 const panel = (fn: string, symbol: string, group: Group, arg = ""): Panel => ({ fn, arg, symbol, group, back: [], forward: [] });
 export const defaultTerminal = (): TerminalState => ({ layout: "4", sizes: {}, active: 1, full: false, views: [], recent: [],
   panels: [panel("W", "BTC", "a"), panel("GP", "BTC", "a", "5M"), panel("DES", "BTC", "a"), panel("N", "BTC", "a")],
-  watch: ["BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "SUI"] });
+  lists: [{ name: "My list", coins: ["BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "SUI"] }] });
 
 const text = (v: unknown, max: number): string | null => (typeof v === "string" && v.length > 0 && v.length <= max ? v : null);
 const symbolOf = (v: unknown): string | null => (typeof v === "string" && /^[\p{L}\p{N}_]{1,24}$/u.test(v) ? v : null);
@@ -57,6 +59,18 @@ function cleanPanels(raw: unknown): Panel[] {
   });
 }
 
+const coinsOf = (raw: unknown): string[] | null => (Array.isArray(raw) ? [...new Set(raw.map(symbolOf).filter((x): x is string => !!x))].slice(0, MAX_WATCH) : null);
+/** Lists with different names. Before D-124 there was one list, stored as `watch`. */
+function cleanLists(raw: unknown, single: unknown): WatchList[] {
+  const out: WatchList[] = [];
+  for (const x of Array.isArray(raw) ? raw as Partial<WatchList>[] : []) {
+    const name = text(x?.name, 24)?.trim(), coins = coinsOf(x?.coins);
+    if (name && coins && !out.some((l) => l.name.toUpperCase() === name.toUpperCase())) out.push({ name, coins });
+  }
+  const first = defaultTerminal().lists[0]!;
+  return out.length ? out.slice(0, MAX_LISTS) : [{ name: first.name, coins: coinsOf(single) ?? first.coins }];
+}
+
 /** Accepts only known values: an old or edited entry cannot break the page. */
 export function cleanTerminal(raw: unknown): TerminalState {
   const r = (raw && typeof raw === "object" ? raw : {}) as Partial<TerminalState>, d = defaultTerminal();
@@ -67,7 +81,7 @@ export function cleanTerminal(raw: unknown): TerminalState {
     views: (Array.isArray(r.views) ? r.views : []).filter((v): v is View => !!v && !!text(v.name, 40) && typeof v.layout === "string").slice(0, MAX_VIEWS)
       .map((v) => ({ name: v.name, layout: presetById(v.layout).id, sizes: cleanSizes(v.sizes), panels: cleanPanels(v.panels) })),
     recent: (Array.isArray(r.recent) ? r.recent : []).filter((x): x is string => !!text(x, 80)).slice(0, KEEP),
-    watch: Array.isArray(r.watch) ? [...new Set(r.watch.map(symbolOf).filter((x): x is string => !!x))].slice(0, MAX_WATCH) : d.watch,
+    lists: cleanLists(r.lists, (r as { watch?: unknown }).watch),
   };
 }
 
@@ -161,7 +175,22 @@ export function openView(name: string): void {
   if (v) patchTerminal({ layout: v.layout, sizes: v.sizes, panels: v.panels, active: 0, full: false });
 }
 export const deleteView = (name: string): void => patchTerminal({ views: terminal().views.filter((v) => v.name !== name) });
-export function toggleWatch(symbol: string): void {
-  const w = terminal().watch;
-  patchTerminal({ watch: w.includes(symbol) ? w.filter((x) => x !== symbol) : [...w, symbol].slice(0, MAX_WATCH) });
+/** The list with this name, or the first one. */
+export const listNamed = (name: string, lists = terminal().lists): WatchList => lists.find((l) => l.name.toUpperCase() === name.trim().toUpperCase()) ?? lists[0]!;
+/** Adds a market to a list or takes it off; a market is never in a list twice. */
+export function toggleWatch(name: string, symbol: string): void {
+  const at = listNamed(name);
+  patchTerminal({ lists: terminal().lists.map((l) => (l !== at ? l : { ...l, coins: l.coins.includes(symbol) ? l.coins.filter((x) => x !== symbol) : [...l.coins, symbol].slice(0, MAX_WATCH) })) });
+}
+/** Returns the name of the new list, or of the one that has this name already; null if there is no room or no name. */
+export function addList(name: string, coins: string[] = []): string | null {
+  const n = name.trim().slice(0, 24).trim(), { lists } = terminal(), have = lists.find((l) => l.name.toUpperCase() === n.toUpperCase());
+  if (have) return have.name;
+  if (!n || lists.length >= MAX_LISTS) return null;
+  patchTerminal({ lists: [...lists, { name: n, coins }] });
+  return n;
+}
+export function deleteList(name: string): void {
+  const { lists } = terminal();
+  if (lists.length > 1) patchTerminal({ lists: lists.filter((l) => l.name !== name) });
 }

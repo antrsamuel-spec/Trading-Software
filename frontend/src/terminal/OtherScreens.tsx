@@ -10,8 +10,9 @@ import { ChartPanel } from "../components/ChartTab";
 import { normalizeDays, sourceFor } from "../components/DataSelector";
 import { formatFull } from "../format";
 import { IdPrefix } from "../ids";
-import { addAlarm, clearFired, removeAlarm } from "../live/alarms";
+import { addAlarm, alarmLevel, clearFired, removeAlarm } from "../live/alarms";
 import { priceBoard } from "../live/prices";
+import { foldStories } from "../news/classify";
 import { newsFeed } from "../news/feed";
 import { coinName } from "../tickers";
 import { timeframe } from "./command";
@@ -19,10 +20,10 @@ import { FN, FN_GROUPS, FUNCTIONS, type Fn } from "./functions";
 import { LiveState, priceText, useFeed, usePrices, useTerminal, type ScreenProps } from "./parts";
 import { loadSymbol, patchTerminal, pickSymbol, setChart, setMenu, setPage } from "./store";
 
-const TYPE_OF: Record<string, ChartType> = { GP: "candles", GIP: "candles", FPC: "footprint", HEAT: "liveheat", MDM: "livescreen" };
+const TYPE_OF: Record<string, ChartType> = { GP: "candles", FPC: "footprint", HEAT: "liveheat", MDM: "livescreen" };
 const CODE_OF: Record<ChartType, string> = { candles: "GP", footprint: "FPC", liveheat: "HEAT", livescreen: "MDM" };
 
-/** GP, GIP, FPC, HEAT, MDM: the same charts as in the Chart tab. */
+/** GP, FPC, HEAT, MDM: the same charts as in the Chart tab. */
 export function ChartScreen({ i, page, meta, zone, visible }: ScreenProps) {
   const { panels, full, active } = useTerminal();
   const saved = panels[i]!.chart, type = TYPE_OF[page.fn] ?? "candles";
@@ -30,7 +31,7 @@ export function ChartScreen({ i, page, meta, zone, visible }: ScreenProps) {
     const at = (interval: string, source: string) => ({ symbol: page.symbol, interval, source: sourceFor(meta, page.symbol, source),
       days: normalizeDays(meta, interval, meta.default_lookback_days[interval] ?? 20) });
     const c = cleanCell(saved, defaultCell(at("5m", meta.default_source)));
-    let interval = timeframe(page.arg, meta.intervals) ?? (page.fn === "GIP" ? "1m" : c.selection.interval);
+    let interval = timeframe(page.arg, meta.intervals) ?? c.selection.interval;
     if (type === "footprint" && interval === "1d") interval = "4h";
     const days = c.selection.interval === interval ? c.selection.days : meta.default_lookback_days[interval] ?? 20;
     return { ...c, chartType: type, selection: { ...at(interval, c.selection.source), days: normalizeDays(meta, interval, days) } };
@@ -60,7 +61,8 @@ export function Headlines({ i, page, zone, visible, symbol }: ScreenProps) {
   useFeed(visible ? (fn) => feed.subscribe(fn) : null, `news${visible}`, 300);
   const coin = symbol?.base_asset ?? page.symbol;
   const list = feed.items.filter((n) => (top ? n.level === 2 : words.length ? words.every((w) => `${n.title} ${n.summary} ${n.source}`.toLowerCase().includes(w))
-    : n.level >= 1 && (n.affects.includes(coin) || n.affects.includes("market")))).slice(0, 60);
+    : n.level >= 1 && (n.affects.includes(coin) || n.affects.includes("market"))));
+  const stories = foldStories(list).slice(0, 60);
   return (
     <div className="term-screen">
       <div className="term-tools">
@@ -68,11 +70,11 @@ export function Headlines({ i, page, zone, visible, symbol }: ScreenProps) {
         <LiveState live={feed.live()} what="headlines from the newsrooms" />
       </div>
       <div className="term-scroll term-news">
-        {list.map((n) => (
+        {stories.map(({ item: n, also }) => (
           <article key={n.id} className={n.level === 2 ? "major" : ""}>
             <time title={formatFull(n.time / 1000, zone)}>{ago(Date.now() - n.time)}</time>
             <a href={n.url} target="_blank" rel="noopener noreferrer">{n.title}</a>
-            <span className="muted">{n.source}{n.affects.length > 0 && ` · ${n.affects.map((a) => (a === "market" ? "whole market" : a)).join(", ")}`}</span>
+            <span className="muted">{n.source}{also.length > 0 && `, also ${also.join(", ")}`}{n.affects.length > 0 && ` · ${n.affects.map((a) => (a === "market" ? "whole market" : a)).join(", ")}`}</span>
           </article>
         ))}
         {list.length === 0 && <p className="muted term-note">{!feed.checked ? "Loading…" : top ? "No major headline among the latest." : words.length ? `No loaded headline contains "${page.arg}".` : `Nothing about ${coin} or the whole market among the latest headlines.`}</p>}
@@ -116,7 +118,7 @@ export function Alarms({ i, page, meta, symbol, visible }: ScreenProps) {
   usePrices(`terminal-alrt${i}`, binance ? [binance] : [], visible);
   const [price, setPrice] = useState(page.arg), [done, setDone] = useState<string | null>(null);
   useEffect(() => { setPrice(page.arg); setDone(null); }, [page.arg, page.symbol]);
-  const now = binance ? priceBoard().quotes.get(binance)?.price ?? null : null, level = Number(price.replace(/,/g, ""));
+  const now = binance ? priceBoard().quotes.get(binance)?.price ?? null : null, level = alarmLevel(price, now, symbol?.tick_size ?? 0.01);
   const info = (s: string) => meta.symbols.find((x) => x.symbol === s);
   return (
     <div className="term-screen">
@@ -127,9 +129,9 @@ export function Alarms({ i, page, meta, symbol, visible }: ScreenProps) {
         setDone(`Alarm set: ${page.symbol} at ${priceText(level, symbol)}.`);
         setPrice("");
       }}>
-        <label>{page.symbol} reaches <input id={`alrt-price-${i}`} value={price} size={10} inputMode="decimal" placeholder="a price" onChange={(e) => setPrice(e.target.value)} /></label>
+        <label>{page.symbol} reaches <input id={`alrt-price-${i}`} value={price} size={10} inputMode="decimal" placeholder="price or +5%" onChange={(e) => setPrice(e.target.value)} /></label>
         <button type="submit" className="btn ghost" id={`alrt-set-${i}`} disabled={!(level > 0) || now === null}>Set alarm</button>
-        <span className="muted" role="status">{done ?? (now !== null ? `Now ${priceText(now, symbol)}` : "Waiting for the live price…")}</span>
+        <span className="muted" role="status">{done ?? (now === null ? "Waiting for the live price…" : `Now ${priceText(now, symbol)}${price.includes("%") && level > 0 ? `, alarm at ${priceText(level, symbol)}` : ""}`)}</span>
       </form>
       <div className="term-scroll">
         <table className="term-table">

@@ -13,13 +13,15 @@ import { coinName } from "../tickers";
 import { GROUP_COLORS } from "../theme";
 import { FN } from "./functions";
 import { Description, Funding, Movers, OpenInterest, PriceHistory, TradeList, Watchlist } from "./MarketScreens";
+import { MarketMap, Sectors } from "./MonitorScreens";
 import { Alarms, ChartScreen, EconomicCalendar, Headlines, Help } from "./OtherScreens";
 import { useTerminal, type ScreenProps } from "./parts";
 import { deleteView, goBack, GROUP_NAMES, GROUPS, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
 
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   W: Watchlist, MOST: Movers, DES: Description, HP: PriceHistory, FUND: Funding, OI: OpenInterest, QR: TradeList,
-  GP: ChartScreen, GIP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen,
+  MAP: MarketMap, SECT: Sectors,
+  GP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen,
   N: Headlines, TOP: Headlines, ECO: EconomicCalendar, ALRT: Alarms,
 };
 

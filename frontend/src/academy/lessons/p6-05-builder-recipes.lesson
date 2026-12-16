@@ -90,7 +90,7 @@ Most of the time the honest answer is "no edge after costs". That is a useful re
 - Binance only keeps 14 days
 * Every individual trade must be loaded, which is heavy, and only whole past days are exact
 - The builder does not allow more
-> Order-flow columns are built from every trade in Binance's daily files. The limit keeps tests practical; today is excluded because its file is published tomorrow.
+> Order-flow columns are built from every trade in Binance's daily files. The limit keeps tests practical; today is excluded because its file is published later.
 
 ? You tried 25 variants of a recipe. What should you enter in the robustness lab's trials field?
 - 1, the final version

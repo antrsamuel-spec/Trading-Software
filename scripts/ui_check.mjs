@@ -742,7 +742,7 @@ try {
   await mouse("mouseMoved", 5, 5);
   const closes = [], vols = [];
   for (let i = 0; i < 24; i++) { closes.push(await readoutClose()); vols.push((await text("readout")).match(/V ([\d,.]+)/)?.[1]); await sleep(500); }
-  check("live candles: price and volume change within 12 seconds", new Set(closes).size >= 4 && new Set(vols).size >= 6 && (await text("readout")).includes("LIVE: still forming"),
+  check("live candles: price and volume change within 12 seconds", new Set(closes).size >= 4 && new Set(vols).size >= 6 && !(await text("readout")).includes("LIVE"),
     `${new Set(closes).size} prices, ${new Set(vols).size} volumes`);
   // The candle that closes next must equal Binance's own.
   const lastMinute = await js(`Math.floor(Date.now() / 60000) * 60`);
@@ -963,10 +963,10 @@ try {
   // ---- Phase 14: indicators in resizable panes, multi-chart layouts (D-097) ------------------------
   // The engine may still be finishing the heatmap's archive downloads: wait for the 5m bars before reading values.
   check("indicators: chart back on BTC 5m", await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 5m")`, 180000), await text("readout"));
-  await until(`/^Volume [\\d,.]+/.test(document.querySelector('#chart-cell .pane-label[data-indicator="volume1"]')?.textContent || "")`, 30000);
+  await until(`/^Volume$/.test(document.querySelector('#chart-cell .pane-label[data-indicator="volume1"]')?.textContent || "")`, 30000);
   const paneLabel = (id, prefix = "") => js(`(() => { const el = document.querySelector('#${prefix}chart-cell .pane-label[data-indicator="${id}"]');
     return el ? { top: el.offsetTop, text: el.textContent } : null; })()`);
-  check("indicators: volume pane by default, labelled", /^Volume [\d,.]+/.test((await paneLabel("volume1"))?.text ?? ""), JSON.stringify(await paneLabel("volume1")));
+  check("indicators: volume pane by default, labelled; its figure stands above the chart only", /^Volume$/.test((await paneLabel("volume1"))?.text ?? ""), JSON.stringify(await paneLabel("volume1")));
   await click("indicators-button");
   check("indicators: menu opens with every indicator", (await js(`[...document.querySelectorAll("#indicators-menu [data-add]")].map(b => b.dataset.add).join(",")`))
     === "sma,ema,bb,vwap,volume,rsi,macd,atr,stoch");
@@ -1140,13 +1140,14 @@ try {
     check("chart style: Fit shows every loaded candle", await js(`(() => { const r = document.getElementById("readout"); return !!r; })()`));
     await setValue("candle-style", "candles"); await setValue("price-scale", "normal"); await click("magnet"); await click("grid");
     const live = await until(`document.querySelectorAll("#price-strip .price-chip .up, #price-strip .price-chip .down").length >= 3`, 30000);
-    const strip = await text("price-strip");
-    check("live prices: the top bar shows live prices with the 24-hour change", live && /BTC[\d,.]+[+-]\d+\.\d\d%/.test(strip.replace(/\s/g, "")), strip);
+    const strip = await text("price-strip"), onChart = (await text("readout")).match(/^(\S+) /)?.[1] ?? "?", other = await js(`document.querySelector("#price-strip .price-chip").dataset.symbol`);
+    check("live prices: the top bar shows live prices with the 24-hour change", live && /[A-Z][\d,.]+[+-]\d+\.\d\d%/.test(strip.replace(/\s/g, "")), strip);
+    check("live prices: a charted market is not shown a second time in the top bar", !(await js(`!!document.querySelector('#price-strip [data-symbol="${onChart}"]')`)), `${onChart} | ${strip}`);
     const t1 = await js(`document.title`);
     await sleep(4000);
     check("live prices: the browser tab shows the first chart's price", /^[A-Z0-9]+ [\d.]+ · Trading Research$/.test(t1), t1);
-    await js(`document.querySelector('#price-strip [data-symbol="ETH"]').click()`);
-    check("live prices: clicking a price charts that market", await until(`(document.getElementById("readout")?.textContent || "").startsWith("ETH")`, 60000), await text("readout"));
+    await js(`document.querySelector('#price-strip [data-symbol="${other}"]').click()`);
+    check("live prices: clicking a price charts that market", await until(`(document.getElementById("readout")?.textContent || "").startsWith("${other}")`, 60000), await text("readout"));
     await pickTicker("symbol", "btc");
   }
   // ---- Black screen when adding indicators with live candles on (F-076) -------------------------
@@ -1495,8 +1496,8 @@ try {
       requestAnimationFrame(look); })`);
     check("live candle: it glides to a new price in a run of small steps", glide.best >= 6, JSON.stringify(glide));
     const gaps = [];
-    for (let i = 0; i < 5; i++) { await sleep(400); gaps.push(await js(`(() => { const r = document.getElementById("readout").textContent.match(/C ?([\\d,.]+)\\s*V/)?.[1], t = document.querySelector("#price-strip")?.textContent.match(/BTC ?([\\d,.]+)/)?.[1]; return Math.abs(Number(String(r).replace(/,/g, "")) - Number(String(t).replace(/,/g, ""))); })()`)); }
-    check("live candle: the readout and the top bar show the same price", gaps.filter((g) => g < 15).length >= 4, gaps.map((g) => g?.toFixed?.(1)).join(" "));
+    for (let i = 0; i < 5; i++) { await sleep(400); gaps.push(await js(`(() => { const r = document.getElementById("readout").textContent.match(/C ?([\\d,.]+)\\s*V/)?.[1], t = document.title.match(/BTC ([\\d,.]+)/)?.[1]; return Math.abs(Number(String(r).replace(/,/g, "")) - Number(String(t).replace(/,/g, ""))); })()`)); }
+    check("live candle: the readout and the browser tab show the same price", gaps.filter((g) => g < 15).length >= 4, gaps.map((g) => g?.toFixed?.(1)).join(" "));
     if (!wasLive) await click("live-candles");
     check("command line: on every tab", await js(`!!document.getElementById("command")`));
     await type("fund");
@@ -1554,6 +1555,51 @@ try {
       && await js(`[...document.querySelectorAll("#term-panel-3 tbody tr td:last-child")].every((x) => /[KMB]$/.test(x.textContent))`), (await inPanel(3, "tbody tr")).slice(0, 80));
     await go("MOST DOWN");
     check("terminal: MOST ranks all markets", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`) && await js(`(() => { const v = [...document.querySelectorAll("#term-panel-3 tbody tr td:nth-child(4)")].map((x) => parseFloat(x.textContent)); return v.every((x, i) => i === 0 || x >= v[i - 1] - 0.3); })()`), (await inPanel(3, "tbody")).slice(0, 80));
+    // Phase 38: market monitor (D-124)
+    await go("MOST VOL MEME");
+    check("monitor: MOST ranks one sector", await ready(3, `p.querySelectorAll("tbody tr").length >= 2 && [...p.querySelectorAll("tbody th")].some((x) => x.textContent === "DOGE") && ![...p.querySelectorAll("tbody th")].some((x) => x.textContent === "BTC")`), (await inPanel(3, "tbody")).slice(0, 80));
+    await go("SECT");
+    check("monitor: every market is in exactly one sector", await ready(3, `p.querySelectorAll("tbody tr").length >= 8`)
+      && await js(`(() => { const n = [...document.querySelectorAll("#term-panel-3 tbody tr")].map((r) => Number(r.children[3].textContent.match(/\\/(\\d+)/)[1])); return n[0] > 300 && n.slice(1).reduce((a, b) => a + b, 0) === n[0]; })()`), (await inPanel(3, "tbody")).slice(0, 160));
+    await snap("69-terminal-sectors");
+    await js(`document.querySelector('#term-panel-3 tr[data-sector="L1"]').click()`);
+    await sleep(300);
+    check("monitor: a click on a sector lists its markets", (await js(`document.querySelector('#term-panel-3 [aria-label="Sector"]')?.value`)) === "L1");
+    await go("MAP");
+    check("monitor: the map shows the 80 most traded markets", await ready(3, `p.querySelectorAll(".market-map [data-market]").length === 80`), await js(`document.querySelectorAll("#term-panel-3 .market-map [data-market]").length`));
+    await sleep(900);
+    const map = await js(`(() => { const box = document.querySelector("#term-panel-3 .market-map").getBoundingClientRect(), t = [...document.querySelectorAll("#term-panel-3 .market-map [data-market]")].map((e) => [e.dataset.market, e.getBoundingClientRect()]);
+      const out = t.filter(([, r]) => r.left < box.left - 1 || r.top < box.top - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1).length, area = (s) => { const r = t.find((x) => x[0] === s)?.[1]; return r ? r.width * r.height : 0; };
+      return { out, names: new Set(t.map((x) => x[0])).size, btc: area("BTC"), sol: area("SOL") }; })()`);
+    check("monitor: tiles fill the map, once per market, larger for more volume", map.out === 0 && map.names === 80 && map.btc > map.sol, JSON.stringify(map));
+    await js(`document.querySelector('#term-panel-3 [aria-label="Enlarge"]').click()`);
+    await sleep(1200);
+    await snap("70-terminal-map");
+    await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`);
+    await ready(3, `p.querySelector('.market-map [data-market="SOL"]')`);
+    await js(`document.querySelector('#term-panel-3 .market-map [data-market="SOL"]').click()`);
+    await sleep(400);
+    check("monitor: a click on a tile loads the linked panels", (await panel(2)) === "SOL GP", await panel(2));
+    await js(`window.__prompt = window.prompt; window.prompt = () => "Majors"; undefined`);
+    await setValue("watch-list-0", "+new");
+    await sleep(300);
+    await js(`window.prompt = window.__prompt; undefined`);
+    await setValue("watch-add-0", "btc");
+    await js(`document.querySelector("#term-panel-1 .term-tools form button").click()`);
+    await sleep(300);
+    const majors = await js(`[...document.querySelectorAll("#term-panel-1 tbody th")].map((x) => x.textContent).join()`);
+    await js(`document.getElementById("term-panel-1").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
+    await go("W MY LIST");
+    check("monitor: several watchlists, opened by name", majors === "BTC" && (await js(`document.querySelectorAll("#term-panel-1 tbody tr").length`)) === 10, majors);
+    await ready(2, `p.querySelector(".live-badge.live")`, 60000);
+    check("nothing twice: one data credit, no price strip, no second LIVE label in the terminal", await js(`(() => {
+      const seen = [...document.querySelectorAll("#terminal *")].filter((e) => e.children.length === 0 || /credit/.test(e.id)).filter((e) => e.getBoundingClientRect().height > 0);
+      const credits = [...document.querySelectorAll('#terminal [id$="credit"]')].filter((e) => e.getBoundingClientRect().height > 0).length;
+      const p = document.getElementById("term-panel-2"), shown = (s) => [...p.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().height > 0).length;
+      return credits === 1 && !document.getElementById("price-strip") && shown(".live-badge") === 1 && shown(".badge.fresh") === 0 && seen.length > 0; })()`));
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
+    await go("BTC ALRT -3%");
+    check("monitor: an alarm at a distance shows its level first", await ready(3, `/alarm at [\\d,.]+/.test(p.textContent)`), await inPanel(3, '[role="status"]'));
     await go("ECO");
     check("terminal: the calendar counts down", await ready(3, `p.querySelectorAll("tbody tr").length >= 3`), (await inPanel(3, "tbody tr")).slice(0, 100));
     await go("BTC ALRT 1000");

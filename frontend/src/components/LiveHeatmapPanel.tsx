@@ -4,6 +4,7 @@ import type { SymbolInfo } from "../api";
 import { LIVE_GROUPS, type LiveSettings } from "../chart/layouts";
 import { clampView, compactUsd, initialView, LiveHeatmapRenderer, PROFILE_W, type DrawOptions, type Hit, type View } from "../chart/liveHeatmap";
 import { formatClock, pricePrecision, type Zone } from "../format";
+import { calm, Spring } from "../chart/glide";
 import { usePid } from "../ids";
 import { liveFeed, type LiveFeed } from "../live/feed";
 import { COLUMN_MS } from "../live/heatStore";
@@ -60,6 +61,7 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings }
   const autoPrice = useRef(true);
   const cross = useRef<{ x: number; y: number } | null>(null);
   const frame = useRef(0);
+  const centre = useRef<{ spring: Spring; at: number } | null>(null);
   const [follow, setFollow] = useState(true);
   const [feed, setFeed] = useState<LiveFeed | null>(null);
   const [, setTick] = useState(0);
@@ -75,6 +77,7 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings }
     const f = liveFeed(binance, symbol.tick_size);
     setFeed(f);
     view.current = null;
+    centre.current = null;
     autoPrice.current = true;
     setFollow(true);
     let last = 0;
@@ -108,9 +111,18 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings }
     const v = view.current;
     if (v && f.store) {
       if (v.follow) v.tRight = f.now();
+      if (!autoPrice.current) centre.current = null;
       if (autoPrice.current && mid !== null) {
         const off = (mid - v.pCenter) / v.pPerPx;
-        if (Math.abs(off) > plot.h * 0.3) v.pCenter = mid;
+        // The picture moves over to the new price instead of jumping there (D-124).
+        if (Math.abs(off) > plot.h * 0.3 && !centre.current) centre.current = { spring: new Spring(v.pCenter, 350), at: performance.now() };
+        if (centre.current) {
+          const c = centre.current, now = performance.now();
+          c.spring.goal = mid;
+          v.pCenter = calm() ? mid : c.spring.step(Math.min(100, now - c.at));
+          c.at = now;
+          if (Math.abs(v.pCenter - mid) < v.pPerPx) centre.current = null; else schedule();
+        }
       }
       Object.assign(v, clampView(v, f.store.rowSize, mid ?? v.pCenter, plot.h));
     }

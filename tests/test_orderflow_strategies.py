@@ -304,9 +304,12 @@ def test_unpublished_latest_day_shifts_the_window_back(tmp_path):
 
     fake = Unpublished(data, published_days={date(2026, 11, 9), date(2026, 11, 10)})
     clock = FakeClock(utc(2026, 11, 12, 5))
-    svc = MarketDataService(CONTRACTS, {}, BarCache(tmp_path, clock=clock), clock=clock)
-    trade_service = TradeService({"binance": fake}, tmp_path / "trades", clock=clock)
-    c = TestClient(create_app(svc, web_dir=tmp_path / "none", trade_service=trade_service))
+
+    def client_of(folder, trades, clock):
+        svc = MarketDataService(CONTRACTS, {}, BarCache(folder, clock=clock), clock=clock)
+        return TestClient(create_app(svc, web_dir=folder / "none", trade_service=TradeService({"binance": trades}, folder / "trades", clock=clock)))
+
+    c = client_of(tmp_path, fake, clock)
     data = c.post("/api/backtest", json={"symbol": "BTC", "interval": "15m", "source": "binance", "days": 2,
                                          "strategy": "delta_momentum"}).json()
     assert data["data_window"]["start"].startswith("2026-11-09") and data["data_window"]["end"].startswith("2026-11-11T00")
@@ -314,3 +317,15 @@ def test_unpublished_latest_day_shifts_the_window_back(tmp_path):
     pinned = c.post("/api/backtest", json={"symbol": "BTC", "interval": "15m", "source": "binance", "strategy": "delta_momentum",
                                            "start": "2026-11-11T00:00:00Z", "end": "2026-11-12T00:00:00Z"})
     assert pinned.status_code == 400 and "not published" in pinned.json()["message"]
+    # Two days missing, as in December 2026 (F-079): the window ends on the newest published day.
+    fake.published = {date(2026, 11, 9)}
+    late = client_of(tmp_path / "late", fake, clock)
+    one = late.post("/api/backtest", json={"symbol": "BTC", "interval": "15m", "source": "binance", "days": 1, "strategy": "delta_momentum"}).json()
+    assert one["data_window"]["start"].startswith("2026-11-09") and "ends on 2026-11-09" in one["warnings"][1]
+    # A past-day footprint names the newest complete day instead of talking about the live feed.
+    chart = late.get("/api/footprint", params={"symbol": "BTC", "interval": "15m", "date": "2026-11-11", "start_hour": 13, "hours": 3})
+    assert chart.status_code == 400 and "The newest complete day is 2026-11-09" in chart.json()["message"]
+    fake.published = set()
+    none = client_of(tmp_path / "none2", fake, clock).post("/api/backtest", json={"symbol": "BTC", "interval": "15m", "source": "binance", "days": 1, "strategy": "delta_momentum"})
+    assert none.status_code == 400 and "not published" in none.json()["message"]
+    assert not fake.live_calls

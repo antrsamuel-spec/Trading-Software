@@ -3,6 +3,8 @@
  * was set; it goes off once when the live price touches or crosses the level, plays a short sound and stays in the
  * list as "reached" until removed. Checked only while this page is open. Stored in this browser only.
  */
+import { pricePrecision } from "../format";
+
 export const ALARMS_KEY = "alarms.v1";
 
 export interface Alarm {
@@ -53,6 +55,12 @@ export function addAlarm(symbol: string, price: number, current: number, now = D
   const s = alarmState();
   save({ ...s, alarms: [...s.alarms, a] });
   return a;
+}
+/** "50,000" is a price; "+5%" and "-3%" are distances from the price of now. NaN if it is neither. */
+export function alarmLevel(typed: string, now: number | null, tick: number): number {
+  const t = typed.trim().replace(/,/g, ""), m = /^([+-]?\d+(?:\.\d+)?)\s*%$/.exec(t);
+  if (!m) return t ? Number(t) : NaN;
+  return now === null ? NaN : Number((Math.round((now * (1 + Number(m[1]) / 100)) / tick) * tick).toFixed(pricePrecision(tick)));
 }
 export function removeAlarm(id: string): void { const s = alarmState(); save({ ...s, alarms: s.alarms.filter((a) => a.id !== id) }); }
 export function clearFired(): void { const s = alarmState(); save({ ...s, alarms: s.alarms.filter((a) => a.fired === null) }); }

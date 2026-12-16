@@ -23,14 +23,16 @@ export function parseCommand(text: string, symbols: readonly SymbolInfo[]): Pars
   if (!words.length) return { ok: false, message: "Type a market and a function, for example BTC GP." };
   const first = words[0]!, second = words[1];
   if (words.length === 1 && /^\d{1,2}$/.test(first)) return { ok: true, pick: Number(first) };
-  const go = (symbol: string | null, fn: Fn | null, arg: string[]): Parsed => ({ ok: true, command: { symbol, fn, arg: arg.join(" ") } });
+  // Habit from other terminals: the intraday chart is the price chart on one-minute candles.
+  const intraday = words.slice(0, 2).some((w) => /^(GIP|INTRADAY)$/i.test(w));
+  const go = (symbol: string | null, fn: Fn | null, arg: string[]): Parsed => ({ ok: true, command: { symbol, fn, arg: arg.join(" ") || (intraday && fn?.code === "GP" ? "1M" : "") } });
   const f1 = findFn(first), f2 = second ? findFn(second) : undefined, m1 = market(symbols, first);
   if (f1 && f2?.code === "HELP") return go(null, f2, [f1.code]);
   if (f1?.code === "HELP") return go(null, f1, f2 ? [f2.code] : []);
   // Some tickers are also functions (W, HP): in front of a function the word is the market.
   if (m1 && f2) return go(m1.symbol, f2, words.slice(2));
   if (f1) {
-    const m2 = second && f1.code !== "N" ? market(symbols, second) : undefined;
+    const m2 = second && !["N", "W", "MOST", "MAP"].includes(f1.code) ? market(symbols, second) : undefined;
     return m2 ? go(m2.symbol, f1, words.slice(2)) : go(null, f1, words.slice(1));
   }
   if (m1) return words.length === 1 ? go(m1.symbol, null, []) : { ok: false, message: `"${second}" is not a function. Type HELP for the list.` };

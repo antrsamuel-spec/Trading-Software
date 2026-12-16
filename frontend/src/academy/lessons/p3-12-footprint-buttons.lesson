@@ -34,7 +34,7 @@ Never mix the two when you measure something. Strategy tests always use the exac
 # Controls for a past day
 
 :::tour chart #fp-date view=footprint
-Pick the day, in UTC. The file of a day appears the next morning (UTC).
+Pick the day, in UTC. The file of a day appears one or two mornings later (UTC).
 :::
 
 - **Day (UTC)**: a UTC day starts at midnight in London in winter.

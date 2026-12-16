@@ -127,3 +127,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-121 Chart names and one floating drawing bar\|D-121]] | Distinct chart-type names, a title on every chart, one floating editable drawing bar, four new tools | Owner request | Active |
 | [[D-122 Clickable drawings and a tool catalogue\|D-122]] | Catalogue of 31 tools behind a customise button; drawings can be clicked, moved, styled, copied, locked, deleted and undone | Owner request | Active |
 | [[D-123 Terminal with a command line\|D-123]] | Terminal tab with a command line on every tab, linked panels and saved views; live candles glide; crypto perpetuals only | Owner request | Active |
+| [[D-124 Market monitor and fluid charts\|D-124]] | Market map and sectors; one sector per coin; named watchlists; live charts on a spring; nothing shown twice | Owner request | Active |

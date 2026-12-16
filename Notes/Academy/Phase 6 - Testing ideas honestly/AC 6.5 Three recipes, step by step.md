@@ -129,7 +129,7 @@ Most of the time the honest answer is "no edge after costs". That is a useful re
 - C. The builder does not allow more
 
 > [!success]- Answer
-> **B. Every individual trade must be loaded, which is heavy, and only whole past days are exact** Order-flow columns are built from every trade in Binance's daily files. The limit keeps tests practical; today is excluded because its file is published tomorrow.
+> **B. Every individual trade must be loaded, which is heavy, and only whole past days are exact** Order-flow columns are built from every trade in Binance's daily files. The limit keeps tests practical; today is excluded because its file is published later.
 
 **3. You tried 25 variants of a recipe. What should you enter in the robustness lab's trials field?**
 

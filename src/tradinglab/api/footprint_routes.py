@@ -6,7 +6,7 @@ in speed (F-024):
             Up to 30 new minutes load while you wait; older hours load in the background,
             newest first, and the chart fills in on each refresh (D-086)
   past day  `date` + `start_hour` + `hours` (up to 24) from the daily files, which
-            Binance publishes the next morning (UTC) and which load in seconds
+            Binance publishes one or two mornings later (UTC) and which load in seconds
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import pandas as pd
 from fastapi import APIRouter, Query, Request
 
 from ..contracts import get_contract
-from ..data.errors import InvalidRequest
+from ..data.errors import DataLimitExceeded, InvalidRequest
 from ..data.schema import interval_delta
 from ..freshness import assess
 from ..orderflow.footprint import build_footprint, row_ticks
@@ -59,7 +59,15 @@ def build_footprint_router() -> APIRouter:
             if start >= now:
                 raise InvalidRequest("That day is in the future.")
 
-        result = trades_service.get_trades(spec, start, end, defer=(mode == "live"))
+        try:
+            result = trades_service.get_trades(spec, start, end, defer=(mode == "live"))
+        except DataLimitExceeded as exc:
+            if day is None or trades_service.exact_day_available(spec, day):
+                raise
+            latest = trades_service.latest_exact_day(spec, day)
+            hint = f"The newest complete day is {latest}." if latest else "Choose an earlier day."
+            raise InvalidRequest(f"Binance has not published the trade file for {day} yet; files usually appear one or "
+                                 f"two mornings later (UTC). {hint}") from exc
         if result.missing_hours:
             trades_service.history.schedule(spec, result.missing_hours)
         approx = pd.Timestamp(result.approximate_from) if result.approximate_from else None
