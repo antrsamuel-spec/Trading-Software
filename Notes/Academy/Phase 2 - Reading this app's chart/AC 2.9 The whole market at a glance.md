@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-9-market-monitor.lesson
 
 > **In plain words:** Read the market map and the sector table, and find out whether one coin moves or everything does.
 
-Up: [[Academy Index]] · Previous: [[AC 2.8 The terminal's functions|The terminal's functions]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.8 The terminal's functions|The terminal's functions]] · Next: [[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]]
 
 | | |
 |---|---|
@@ -123,4 +123,4 @@ You can keep several watchlists. In the watchlist's first menu, choose **New lis
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.8 The terminal's functions|The terminal's functions]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.8 The terminal's functions|The terminal's functions]] · Next: [[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]]

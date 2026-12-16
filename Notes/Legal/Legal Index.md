@@ -87,6 +87,7 @@ Up: [[Index]] · Decisions: [[D-091 Legal framework and public access|D-091]], [
 - [[LG-39 The live order-book heatmap - legal check]] (added 2026-11-30)
 - [[LG-40 Live charts and calendar - legal check]] (added 2026-12-02)
 - [[LG-41 News - legal check]] (added 2026-12-02)
+- [[LG-42 CoinLore - legal check]] (added 2026-12-16)
 
 ### Finish
 

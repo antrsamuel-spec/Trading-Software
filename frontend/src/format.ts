@@ -36,8 +36,9 @@ export function formatIso(iso: string, zone: Zone): string {
 
 /** Tick label for the time axis. tickType follows lightweight-charts' TickMarkType (0 year .. 4 seconds). */
 export function formatTick(seconds: number, tickType: number, zone: Zone): string {
-  if (tickType === 0) return part(seconds, zone, { year: "numeric" });
-  if (tickType === 1) return part(seconds, zone, { month: "short" });
+  // The chart marks a new month or year at midnight UTC; in America that is still the evening before (F-080).
+  if (tickType === 0) return part(seconds, "UTC", { year: "numeric" });
+  if (tickType === 1) return part(seconds, "UTC", { month: "short" });
   if (tickType === 2) return part(seconds, zone, { month: "short", day: "numeric" });
   return part(seconds, zone, { hour: "2-digit", minute: "2-digit" });
 }

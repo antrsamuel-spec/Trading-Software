@@ -8,7 +8,7 @@ import { ACK_KEY, useLegal } from "./access";
 
 /**
  * Shown once per terms version: the essentials, including that this browser will contact Binance,
- * Deribit and Bluesky directly (D-094, D-101). Market data loads only after "I understand".
+ * Deribit, Bluesky and CoinLore directly (D-094, D-101, D-125). Market data loads only after "I understand".
  */
 export function FirstVisitNotice({ onAccepted }: { onAccepted: () => void }) {
   const { legal, openLegal } = useLegal();
@@ -31,7 +31,7 @@ export function FirstVisitNotice({ onAccepted }: { onAccepted: () => void }) {
           <li><b>High risk.</b> Crypto and leveraged perpetual futures can lose more money than you put in; most traders lose money.</li>
           <li><b>Simulated results.</b> Backtests and similar results are hypothetical and made with hindsight. They do not predict anything.</li>
           <li><b>Runs in your browser.</b> All calculations happen on your device. To get prices, your browser connects directly to
-            Binance and Deribit, and for headlines to the Bluesky network. They receive your IP address. Nothing is sent to the site's operator.</li>
+            Binance and Deribit, for the number of coins in circulation to CoinLore, and for headlines to the Bluesky network. They receive your IP address. Nothing is sent to the site's operator.</li>
         </ul>
         <p className="muted small">
           No accounts, no cookies, no tracking. By continuing you accept the{" "}

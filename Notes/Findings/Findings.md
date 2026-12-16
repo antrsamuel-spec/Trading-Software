@@ -87,3 +87,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-077 Quant lessons too thin for mastery\|F-077]] | academy | Quant lessons of about 22 minutes are summaries, not mastery; Quant 5 deeper, resolved: Quant 1-5 all in the deeper format (D-114 to D-118) |
 | [[F-078 Chart types hard to tell apart\|F-078]] | chart | Two chart types both said "order book" and layouts hid the type; resolved with distinct names, chart titles and one drawing bar (D-121) |
 | [[F-079 Binance publishes exact trade files later than before\|F-079]] | orderflow | Exact trade files now appear two mornings later, so the footprint's default day and the order-flow backtest failed until about 08:30 UTC; resolved: both use the newest published day |
+| [[F-080 Month labels were one month off in American time zones\|F-080]] | chart | Charts named the old month at a month's start in Chicago and New York time; resolved |

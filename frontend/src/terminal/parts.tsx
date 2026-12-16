@@ -60,7 +60,7 @@ export function LiveState({ live, what }: { live: boolean; what: string }) {
 }
 
 /** Loads something for a page, again every `every` ms. Values of an earlier page are never shown for the new one. */
-export function useLoad<T>(load: (() => Promise<T>) | null, key: string, every = 0): { data: T | null; error: string | null } {
+export function useLoad<T>(load: (() => Promise<T>) | null, key: string, every = 0): { data: T | null; error: string | null; ready: boolean } {
   const [got, setGot] = useState<{ key: string; data: T | null; error: string | null }>({ key: "", data: null, error: null });
   useEffect(() => {
     if (!load) return;
@@ -72,5 +72,6 @@ export function useLoad<T>(load: (() => Promise<T>) | null, key: string, every =
     return () => { live = false; if (timer !== null) window.clearInterval(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, every, load === null]);
-  return got.key === key ? got : { data: null, error: null };
+  // `ready`: an answer is there, even if the answer is "none" (null).
+  return got.key === key ? { ...got, ready: true } : { data: null, error: null, ready: false };
 }

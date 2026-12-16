@@ -50,11 +50,11 @@ WRITE_ROUTES = (("PUT", "/api/builder/strategies"), ("DELETE", "/api/builder/str
 
 # Vite inlines small font files as data: URIs, hence font-src data: (found by the browser check).
 # The engine runs in the browser (D-092): WebAssembly needs 'wasm-unsafe-eval', the worker needs worker-src,
-# and the visitor's browser fetches market data from Binance and Deribit only (D-094).
+# and the visitor's browser fetches market data from Binance and Deribit (D-094) and coin supply from CoinLore (D-125).
 SECURITY_HEADERS = {
     "content-security-policy": ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
                                 "img-src 'self' data:; font-src 'self' data:; "
-                                "connect-src 'self' https://fapi.binance.com wss://fstream.binance.com https://data.binance.vision https://www.deribit.com"
+                                "connect-src 'self' https://fapi.binance.com wss://fstream.binance.com https://data.binance.vision https://www.deribit.com https://api.coinlore.net"
                                 " https://public.api.bsky.app wss://jetstream.us-east.bsky.network wss://jetstream.us-west.bsky.network; "
                                 "worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"),
     "x-content-type-options": "nosniff",

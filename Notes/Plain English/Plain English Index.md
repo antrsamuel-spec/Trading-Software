@@ -76,6 +76,7 @@ Read them in order the first time; each one is short.
 - [[PE-S39 Session 39 story]]: drawings you can click and change (15 Dec 2026)
 - [[PE-S40 Session 40 story]]: the terminal and smoother live charts (15 Dec 2026)
 - [[PE-S41 Session 41 story]]: the whole market at a glance (16 Dec 2026)
+- [[PE-S42 Session 42 story]]: know the coin and compare it (16 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
@@ -105,6 +106,7 @@ Read them in order the first time; each one is short.
 - [[PE-53 Drawings you can click and change]]
 - [[PE-54 The terminal]]
 - [[PE-55 The whole market at a glance]]
+- [[PE-56 Know the coin and compare it]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

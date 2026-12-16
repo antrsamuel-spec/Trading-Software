@@ -3,6 +3,8 @@ import type { SymbolInfo } from "./api";
 import { LESSON_BY_ID } from "./academy/lessons";
 import { AllMarkets } from "./live/allMarkets";
 import { parseCommand, suggestCommands, timeframe, type Command } from "./terminal/command";
+import { align, beta, compareAll, compareArgs, correlation, correlations, drawdown, performance, volatility, yearRange, type Candle } from "./terminal/compare";
+import { coinOf, pickCoin, supplyOf } from "./live/coinFacts";
 import { FN, FN_GROUPS, FUNCTIONS } from "./terminal/functions";
 import { alarmLevel } from "./live/alarms";
 import { foldStories } from "./news/classify";
@@ -42,6 +44,8 @@ describe("the command line", () => {
     expect(short("BTC GIP")).toEqual(["BTC", "GP", "1M"]);
     expect(short("W BTC")).toEqual([null, "W", "BTC"]);
     expect(short("MOST UP AI")).toEqual([null, "MOST", "UP AI"]);
+    expect(short("BTC COMP ETH SOL 90D")).toEqual(["BTC", "COMP", "ETH SOL 90D"]);
+    expect(short("CORR BTC 1Y")).toEqual([null, "CORR", "BTC 1Y"]);
     expect(timeframe("5M", ["1m", "5m"])).toBe("5m");
     expect(timeframe("7M", ["1m", "5m"])).toBe(null);
   });
@@ -178,6 +182,81 @@ describe("the market monitor (D-124)", () => {
     const n = (id: string, source: string, title: string, level: 0 | 1 | 2 = 1) => ({ id, source, title, level, time: 1000, summary: "", url: "", event: true, affects: [], reason: "" });
     const out = foldStories([n("1", "CNBC", "Federal Reserve cuts interest rates by a quarter point"), n("2", "Reuters", "Fed: Federal Reserve cuts rates a quarter point", 2), n("3", "CNBC", "Oil prices jump after OPEC meeting in Vienna")]);
     expect(out.map((x) => [x.item.id, x.also])).toEqual([["2", ["CNBC"]], ["3", []]]);
+  });
+});
+
+describe("comparing coins (D-125)", () => {
+  const DAY = 86_400;
+  const row = (close: number[], from = 0, step = DAY): Candle[] => close.map((c, i) => ({ time: (from + i) * step, open: i ? close[i - 1]! : c, high: c * 1.1, low: c * 0.9, close: c }));
+  // Changes of a repeatable zigzag; b moves twice as far as a in logarithms, c the opposite way.
+  const zig = Array.from({ length: 40 }, (_, i) => Math.sin(i * 1.7) * 0.02), walk = (k: number) => { let p = 100; return zig.map((z) => (p *= Math.exp(z * k))); };
+  it("measures correlation, beta, volatility and the deepest fall", () => {
+    const a = row(walk(1)), b = row(walk(2)), c = row(walk(-1)), out = compareAll([a, b, c], DAY)!;
+    expect(out.rows[0]).toMatchObject({ correlation: null, beta: null });
+    expect(out.rows[1]!.correlation).toBeCloseTo(1); expect(out.rows[1]!.beta).toBeCloseTo(2);
+    expect(out.rows[2]!.correlation).toBeCloseTo(-1); expect(out.rows[2]!.beta).toBeCloseTo(-1);
+    expect(out.rows[1]!.volatility! / out.rows[0]!.volatility!).toBeCloseTo(2);
+    expect(drawdown([100, 120, 60, 130])).toBeCloseTo(-0.5);
+    expect(volatility([0.01, -0.01, 0.01, -0.01, 0.01, -0.01, 0.01, -0.01, 0.01, -0.01], DAY)).toBeCloseTo(0.01 * Math.sqrt(10 / 9) * Math.sqrt(365));
+    expect(correlation([1, 2, 3], [1, 2, 3])).toBe(null);
+    expect(correlation(Array(12).fill(0), Array(12).fill(1))).toBe(null);
+    expect(beta([1], [1, 2])).toBe(null);
+  });
+  it("starts all at the same moment and ends at the live price, not in the future", () => {
+    const old = row(walk(1)), young = row(walk(1).slice(0, 15), 25);
+    expect(align([old, young]).map((s) => s.length)).toEqual([15, 15]);
+    const out = compareAll([old, young], DAY, [null, 200])!;
+    expect(out.start).toBe(25 * DAY);
+    for (const r of out.rows) { expect(r.line[0]!.value).toBe(0); expect(r.line[r.line.length - 1]!.time).toBe(39 * DAY); }
+    expect(out.rows[1]!.change).toBeCloseTo(200 / young[0]!.open - 1);
+    expect(out.rows[1]!.line[14]!.value).toBeCloseTo(out.rows[1]!.change * 100);
+    expect(compareAll([old, row([1, 2], 500)], DAY)).toBe(null);
+  });
+  it("leaves the forming candle out of correlation", () => {
+    const a = row(walk(1)), b = row(walk(2)), shock = [...b.slice(0, -1), { ...b[39]!, close: 1 }];
+    expect(correlations([a, shock])[0]![1]).toBeCloseTo(1);
+    expect(compareAll([a, shock], DAY)!.rows[1]!.correlation).toBeCloseTo(1);
+  });
+  it("compares the price now with midnight N days ago, and leaves out what did not exist", () => {
+    const d = row(Array.from({ length: 31 }, (_, i) => 100 + i));
+    expect(performance(d, 260, [7, 30, 90])).toEqual([{ days: 7, since: 23 * DAY, change: 260 / 122 - 1 }, { days: 30, since: 0, change: 1.6 }]);
+    expect(yearRange(d)).toMatchObject({ days: 31, low: 90 });
+    expect(yearRange([])).toBe(null);
+  });
+  it("reads coins and period in any order, without the coin itself and without doubles", () => {
+    const read = (arg: string, self = "BTC") => { const c = compareArgs(arg, SYMBOLS, self); return [c.others.map((o) => o.symbol).join(), c.span.id]; };
+    expect(read("1y eth, BTC sol ETH")).toEqual(["ETH,SOL", "1Y"]);
+    expect(read("")).toEqual(["ETH,SOL", "30D"]);
+    expect(read("nonsense 7D", "SOL")).toEqual(["BTC", "7D"]);
+  });
+});
+
+describe("supply of a coin (D-125)", () => {
+  const wire = (id: string, price: string, supply: string | null) => ({ id, name: id, price_usd: price, circulating_supply: supply, total_supply: supply, max_supply: null });
+  it("knows contracts on 1000 coins", () => {
+    expect(coinOf("1000PEPE")).toEqual({ ticker: "PEPE", per: 1000 });
+    expect(coinOf("1MBABYDOGE")).toEqual({ ticker: "BABYDOGE", per: 1e6 });
+    expect(coinOf("1INCH")).toEqual({ ticker: "1INCH", per: 1 });
+    expect(coinOf("BEAMX")).toEqual({ ticker: "BEAM", per: 1 });
+  });
+  it("accepts a coin only if its price agrees", () => {
+    expect(pickCoin([wire("other", "0.0002", "5"), wire("right", "0.1830", "7")], 0.1822)?.id).toBe("right");
+    expect(pickCoin([wire("other", "0.0002", "5")], 0.1822)).toBe(null);
+    expect(pickCoin([wire("bare", "100", "0"), wire("listed", "101", "7")], 100)?.id).toBe("listed");
+  });
+  it("looks up by ticker, then checks the price, and never invents a number", async () => {
+    const asked: string[] = [], real = globalThis.fetch;
+    globalThis.fetch = (async (url: string) => {
+      asked.push(url);
+      const body = url.includes("/search/") ? { data: [{ id: "1", symbol: "TST" }, { id: "2", symbol: "TSTX" }] }
+        : { data: [{ ...wire("1", "2.00", "100000000"), max_supply: "1.0E+9" }], meta: { synced_at: "2026-12-16T06:00:00Z" } };
+      return { ok: true, status: 200, json: async () => body };
+    }) as never;
+    try {
+      expect(await supplyOf("1000TST", 2010)).toEqual({ name: "1", circulating: 1e8, total: 1e8, max: 1e9, time: Date.parse("2026-12-16T06:00:00Z") / 1000 });
+      expect(await supplyOf("1000TST", 3000)).toBe(null);
+      expect(asked.map((u) => u.split("/v2")[1])).toEqual(["/search/?q=TST", "/ticker/?id=1", "/ticker/?id=1"]);
+    } finally { globalThis.fetch = real; }
   });
 });
 

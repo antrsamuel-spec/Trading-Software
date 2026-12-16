@@ -59,6 +59,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.7 The terminal and its command line|Th
 - **Mark price**: the fair price the exchange uses to decide about liquidations. **Index price**: the average of several spot markets. The **premium** is the difference between the two.
 - **Next funding** and the time until it is paid.
 - **Open interest**: the value of all open contracts.
+- **Performance** and **The coin**: changes over up to a year, and how many coins exist. [[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]] explains them, and the functions COMP and CORR, which compare coins.
 
 The numbered list at the bottom opens the other functions for the same market. Type `1` and press Enter for the chart.
 
@@ -66,13 +67,13 @@ The numbered list at the bottom opens the other functions for the same market. T
 
 **HP** lists finished candles as a table. `BTC HP 1H` shows hours. Unfinished candles are left out, so no row changes later. **Save as CSV** writes the rows into a file for a spreadsheet, with times in UTC.
 
-**FUND** shows every past funding payment. The line "As a yearly rate" is the average payment multiplied by the number of payments in a year:
+**FUND** shows past funding payments and the premium they come from. The line "As a yearly rate" is the average payment multiplied by the number of payments in a year:
 
 > An average of +0.0100 % with three payments a day gives 0.01 % × 3 × 365 = about 11 % a year.
 
 A long position held for a year would have paid that on its full size, not on your deposit. Funding changes all the time, so this describes the past and does not forecast.
 
-**OI** shows how open interest developed, and what share of accounts is long.
+**OI** shows how open interest developed, who is long, and whether buyers or sellers were in a hurry ([[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]]).
 
 | Price | Open interest | Often read as |
 |---|---|---|
