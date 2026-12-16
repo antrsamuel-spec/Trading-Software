@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p5-01-structure.lesson
 
 > **In plain words:** The vocabulary of market structure: swing highs and lows, higher highs and lower lows, trends and ranges, made precise enough to test.
 
-Up: [[Academy Index]] · Previous: [[AC 4.10 News and sudden moves|News and sudden moves]] · Next: [[AC 5.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]]
+Up: [[Academy Index]] · Previous: [[AC 4.11 Stress tests for your positions|Stress tests for your positions]] · Next: [[AC 5.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]]
 
 | | |
 |---|---|
@@ -125,4 +125,4 @@ So a common improvement is a **regime filter**: a rule that decides which kind o
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 4.10 News and sudden moves|News and sudden moves]] · Next: [[AC 5.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]]
+Up: [[Academy Index]] · Previous: [[AC 4.11 Stress tests for your positions|Stress tests for your positions]] · Next: [[AC 5.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]]

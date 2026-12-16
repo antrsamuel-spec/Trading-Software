@@ -1,0 +1,88 @@
+import { useEffect, useRef, useState } from "react";
+
+export interface XYLine { name: string; color: string; points: { x: number; y: number }[]; dashed?: boolean }
+interface Props {
+  id: string; title: string; lines: XYLine[];
+  xText: (x: number) => string; yText: (y: number) => string;
+  /** Vertical marks with a short name. */
+  marks?: { x: number; name: string }[];
+  /** Draws the zero line and fills the first line green above it, red below. */
+  profit?: boolean;
+}
+const HEIGHT = 270, PAD = { left: 10, right: 74, top: 22, bottom: 24 };
+
+/** Round steps: 1, 2, 2.5 or 5 times a power of ten. */
+export function ticksOf(low: number, high: number, most: number): number[] {
+  const raw = (high - low) / Math.max(1, most);
+  if (!(raw > 0)) return [low];
+  const ten = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((s) => s * ten).find((s) => s >= raw * (1 - 1e-9))!;
+  const out: number[] = [];
+  for (let k = Math.ceil(low / step - 1e-9); k * step <= high + step * 1e-9; k++) out.push(k * step + 0);
+  return out;
+}
+/** Value of a line between its points; null outside of it. */
+export function along(points: readonly { x: number; y: number }[], x: number): number | null {
+  const k = points.findIndex((p) => p.x >= x);
+  if (k < 0) return null;
+  const b = points[k]!, a = points[k - 1];
+  if (b.x === x) return b.y;
+  return a ? a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x) : null;
+}
+
+/** Lines over any number, such as a price or a strike, with the values under the pointer. */
+export function XYChart({ id, title, lines, xText, yText, marks = [], profit = false }: Props) {
+  const box = useRef<HTMLDivElement>(null), [width, setWidth] = useState(600), [hover, setHover] = useState<number | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const o = new ResizeObserver(() => setWidth(Math.max(200, el.clientWidth)));
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  const all = lines.flatMap((l) => l.points);
+  const x0 = Math.min(...all.map((p) => p.x)), x1 = Math.max(...all.map((p) => p.x));
+  let y0 = Math.min(...all.map((p) => p.y), ...(profit ? [0] : [])), y1 = Math.max(...all.map((p) => p.y), ...(profit ? [0] : []));
+  const room = (y1 - y0 || Math.abs(y1) || 1) * 0.06;
+  y0 -= room; y1 += room;
+  const x = (v: number) => PAD.left + ((v - x0) / (x1 - x0 || 1)) * (width - PAD.left - PAD.right), y = (v: number) => PAD.top + ((y1 - v) / (y1 - y0)) * (HEIGHT - PAD.top - PAD.bottom);
+  const move = (e: React.PointerEvent<SVGSVGElement>) => {
+    const at = x0 + ((e.clientX - e.currentTarget.getBoundingClientRect().left - PAD.left) / (width - PAD.left - PAD.right)) * (x1 - x0);
+    setHover(at >= x0 && at <= x1 ? at : null);
+  };
+  const path = (points: XYLine["points"]) => points.map((p) => `${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join(" ");
+  const main = lines[0], tip = hover === null ? [] : lines.flatMap((l) => { const v = along(l.points, hover); return v === null ? [] : [{ name: l.name, color: l.color, v }]; });
+  // A name that would cover the one before is left out; its line stays.
+  let last = -999;
+  const shown = marks.filter((m) => m.x >= x0 && m.x <= x1).sort((a, b) => a.x - b.x)
+    .map((m) => { const free = x(m.x) - last > m.name.length * 6.8 + 6; if (free) last = x(m.x); return { ...m, free }; });
+  return (
+    <figure className="series-chart">
+      <figcaption>{title}{lines.length > 1 && <span className="line-names">{lines.map((l) => <span key={l.name}><i style={{ background: l.color }} />{l.name}</span>)}</span>}</figcaption>
+      <div id={id} ref={box} className="curve-box">
+        {all.length > 1 && (
+          <svg width={width} height={HEIGHT} role="img" aria-label={title} onPointerMove={move} onPointerLeave={() => setHover(null)}>
+            {ticksOf(y0, y1, 5).map((v) => <g key={v}><line className="curve-grid" x1={PAD.left} x2={width - PAD.right} y1={y(v)} y2={y(v)} /><text x={width - PAD.right + 6} y={y(v) + 4}>{yText(v)}</text></g>)}
+            {ticksOf(x0, x1, width / 110).filter((v) => x(v) > 24 && x(v) < width - PAD.right - 4).map((v) => <text key={v} x={x(v)} y={HEIGHT - 6} textAnchor="middle">{xText(v)}</text>)}
+            {profit && main && (
+              <>
+                <clipPath id={`${id}-above`}><rect x={0} y={0} width={width} height={Math.max(0, y(0))} /></clipPath>
+                <clipPath id={`${id}-below`}><rect x={0} y={y(0)} width={width} height={Math.max(0, HEIGHT - y(0))} /></clipPath>
+                {(["above", "below"] as const).map((s) => <polygon key={s} className={`xy-${s}`} clipPath={`url(#${id}-${s})`} points={`${x(main.points[0]!.x)},${y(0)} ${path(main.points)} ${x(main.points[main.points.length - 1]!.x)},${y(0)}`} />)}
+                <line className="xy-zero" x1={PAD.left} x2={width - PAD.right} y1={y(0)} y2={y(0)} />
+              </>
+            )}
+            {shown.map((m) => <g key={`${m.name}${m.x}`}><line className="curve-cross" x1={x(m.x)} x2={x(m.x)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />{m.free && <text x={x(m.x)} y={14} textAnchor="middle">{m.name}</text>}</g>)}
+            {[...lines].reverse().map((l) => <polyline key={l.name} style={{ color: l.color }} className={`curve-line${l.dashed ? " dashed" : ""}`} points={path(l.points)} />)}
+            {hover !== null && <><line className="curve-cross" x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />{tip.map((t) => <circle key={t.name} style={{ color: t.color }} cx={x(hover)} cy={y(t.v)} r={4} />)}</>}
+          </svg>
+        )}
+        {hover !== null && tip.length > 0 && (
+          <div className="curve-tip" style={x(hover) > width / 2 ? { right: width - x(hover) + 10 } : { left: x(hover) + 10 }}>
+            <b>{xText(hover)}</b>
+            {tip.map((t) => <span key={t.name}><i className="line-key" style={{ background: t.color }} />{t.name} <b>{yText(t.v)}</b></span>)}
+          </div>
+        )}
+      </div>
+    </figure>
+  );
+}

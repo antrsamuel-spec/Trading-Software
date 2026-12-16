@@ -44,7 +44,7 @@ const text = (v: unknown, max: number): string | null => (typeof v === "string" 
 const symbolOf = (v: unknown): string | null => (typeof v === "string" && /^[\p{L}\p{N}_]{1,24}$/u.test(v) ? v : null);
 const page = (raw: unknown): Page | null => {
   const r = (raw ?? {}) as Partial<Page>, f = typeof r.fn === "string" ? findFn(r.fn) : undefined, symbol = symbolOf(r.symbol);
-  return f && !f.tab && symbol ? { fn: f.code, arg: text(r.arg, 80) ?? "", symbol } : null;
+  return f && !f.tab && symbol ? { fn: f.code, arg: text(r.arg, 240) ?? "", symbol } : null;
 };
 const cleanSizes = (raw: unknown): Record<string, number[]> => Object.fromEntries(Object.entries(raw && typeof raw === "object" ? raw : {})
   .filter((e): e is [string, number[]] => Array.isArray(e[1]) && e[1].every((x) => typeof x === "number" && Number.isFinite(x))));
@@ -108,11 +108,11 @@ const same = (a: Page, b: Page) => a.fn === b.fn && a.arg === b.arg && a.symbol 
 const turn = (p: Panel, to: Page): Panel => (same(p, to) ? p : { ...p, ...to, back: [...p.back, here(p)].slice(-KEEP), forward: [] });
 const change = (i: number, fn: (p: Panel) => Panel): void => patchTerminal({ panels: terminal().panels.map((p, k) => (k === i ? fn(p) : p)) });
 
-/** The panels with a market loaded into panel `i` and every panel of the same colour. A search in the news ends. */
+/** The panels with a market loaded into panel `i` and every panel of the same colour. A search in the news ends, and strikes of another coin mean nothing. */
 function withSymbol(panels: Panel[], i: number, symbol: string): Panel[] {
   const g = panels[i]!.group;
   return panels.map((p, k) => (k === i || (g !== "none" && p.group === g)
-    ? turn(p, { fn: p.fn, symbol, arg: p.symbol !== symbol && (p.fn === "N" || p.fn === "ALRT") ? "" : p.arg }) : p));
+    ? turn(p, { fn: p.fn, symbol, arg: p.symbol !== symbol && ["N", "ALRT", "OVME"].includes(p.fn) ? "" : p.arg }) : p));
 }
 export const loadSymbol = (i: number, symbol: string): void => patchTerminal({ panels: withSymbol(terminal().panels, i, symbol) });
 
@@ -126,6 +126,9 @@ export function pickSymbol(i: number, symbol: string): void {
 
 export const setChart = (i: number, chart: unknown): void => change(i, (p) => ({ ...p, chart }));
 export const setPage = (i: number, to: Partial<Page>): void => change(i, (p) => turn(p, { ...here(p), ...to }));
+
+/** Writes out what the page shows, without a step back: "STRADDLE" becomes its strikes. */
+export const replaceArg = (i: number, arg: string): void => change(i, (p) => ({ ...p, arg }));
 
 /** Runs a command in panel `i`. A market alone keeps the function if it shows one market, else opens the description. */
 export function runIn(i: number, c: Command): void {

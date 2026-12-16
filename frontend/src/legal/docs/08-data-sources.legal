@@ -9,7 +9,7 @@ The site does not create or store market data, and passes on only one public fil
 | Provider | Data | Terms |
 |---|---|---|
 | **Binance** (Binance Vision datasets and public market data, USD-M perpetual futures) | Prices, individual trades (footprints), live prices and trades, the order book, its live stream and its daily depth archive (liquidity heatmaps), funding, open interest, long/short ratios, the list of markets with opening and closing dates | Binance Vision Dataset Terms: Creative Commons BY-NC-SA 4.0, non-commercial use only (academic research, non-monetised education, personal backtesting); Binance Terms of Use for live data |
-| **Deribit** | Bitcoin and Ether options (gamma levels, expiry calendar), DVOL volatility index | Deribit's terms limit market data and data derived from it to personal use |
+| **Deribit** | Options of BTC, ETH, SOL, XRP, HYPE, AVAX and TRX (chain, calculator, volatility surface, stress tests, gamma levels, expiry calendar), DVOL volatility index | Deribit's terms limit market data and data derived from it to personal use |
 | **CoinLore** (public API) | How many coins exist: circulating, total and maximum supply, and the coin's name | CoinLore offers the API free for websites and asks for a visible link; its general terms otherwise reserve copying of its content. Offered as is, without a guarantee of accuracy |
 | **Bank for International Settlements (BIS)** | Key rates of central banks, inflation, debt, house prices, currency strength | Use is unrestricted if the BIS is named as the source and nobody pays extra for it; no endorsement |
 | **European Central Bank** | Yields of euro area government bonds; reference exchange rates (loaded through Frankfurter) | Free use if the ECB is named as the source and changes are stated |
@@ -24,7 +24,7 @@ The site does not create or store market data, and passes on only one public fil
 ## Attribution
 
 - Market data: Binance Vision / Binance. Licensed under CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0). Charts and indicators derived from it are shown under the same licence, for non-commercial use, with no endorsement by Binance.
-- Options data and DVOL: Deribit.
+- Options data and DVOL: Deribit. Fair prices, Greeks, volatility by delta, chances and stress results are calculated by this program.
 - Coin supply: Data provided by CoinLore (coinlore.com).
 - Economic figures: BIS (data.bis.org), European Central Bank (data.ecb.europa.eu), Frankfurter (frankfurter.dev), US Bureau of Labor Statistics (bls.gov), US Department of the Treasury (home.treasury.gov). Yearly and monthly changes, differences and cross rates are calculated by this program.
 

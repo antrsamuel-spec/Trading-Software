@@ -2,8 +2,8 @@
  * Every function of the terminal (D-123): one list for the command line, the panels, the help pages and the
  * Academy. A function is typed after a market ("BTC GP") and opens in the active panel; some open a tab instead.
  */
-export type FnGroup = "Markets" | "One market" | "Charts" | "Live trading activity" | "Economy" | "News and events" | "Research tools" | "Terminal";
-export const FN_GROUPS: FnGroup[] = ["Markets", "One market", "Charts", "Live trading activity", "Economy", "News and events", "Research tools", "Terminal"];
+export type FnGroup = "Markets" | "One market" | "Charts" | "Live trading activity" | "Options and risk" | "Economy" | "News and events" | "Research tools" | "Terminal";
+export const FN_GROUPS: FnGroup[] = ["Markets", "One market", "Charts", "Live trading activity", "Options and risk", "Economy", "News and events", "Research tools", "Terminal"];
 
 export interface Fn {
   code: string;
@@ -70,6 +70,21 @@ export const FUNCTIONS: Fn[] = [
   { code: "QR", name: "Trade list", group: "Live trading activity", also: ["TAPE", "TRADES", "TS"], market: true, arg: "the smallest size in dollars", lesson: "tape-mastery",
     about: "Every trade as it happens: time, price and size, and how much was bought and sold in the last minute.",
     how: ["QR 100000 lists only trades from 100,000 dollars."] },
+  { code: "OMON", name: "Option chain", group: "Options and risk", also: ["OPTIONS", "CHAIN"], market: true, arg: "an expiry such as 29JAN27, and ALL for every strike", lesson: "options-terminal",
+    about: "Every option of a coin, live: bid, ask, fair price, volatility and delta, calls left and puts right. Without an expiry: all expiries with the move that options expect, and the most traded options.",
+    how: ["Click an expiry for its options, and a mark price to open the calculator.", "BTC, ETH, SOL, XRP, HYPE, AVAX and TRX have options."] },
+  { code: "OVME", name: "Option calculator", group: "Options and risk", also: ["PRICER", "CALC"], market: true, arg: "a structure such as STRADDLE, or legs: 29JAN27 +45000C -50000C", lesson: "options-terminal",
+    about: "Price, Greeks, largest gain and loss and break-even of one option or of up to eight legs together, with a chart of gain and loss by price.",
+    how: ["BTC OVME COLLAR builds a ready-made structure with listed strikes.", "Type legs yourself: an expiry, then strikes with C or P. -2x50000C sells two.", "What if: move price, volatility and time and watch the result.", "Add to RISK keeps the position for stress tests."] },
+  { code: "OVDV", name: "Volatility surface", group: "Options and risk", also: ["SURFACE", "SKEW", "SMILE"], market: true, arg: "SMILE or TERM, and expiries", lesson: "options-terminal",
+    about: "How much movement options pay for, at every strike and expiry: as a surface to turn, by strike, or by expiry.",
+    how: ["Drag the surface to turn it, double-click to reset.", "Call − put below zero: protection against a fall costs more than the chance of a rise."] },
+  { code: "GV", name: "Volatility, past and expected", group: "Options and risk", also: ["HVT", "HVG", "VOLATILITY"], market: true, arg: "LENGTH, and 1Y, 3Y or ALL", lesson: "options-terminal",
+    about: "How much a coin really moved against what options expected, over time and for lengths of 10 to 180 days.",
+    how: ["Calmer days says how unusual today is: 90 % means it was calmer on nine of ten days.", "Works for every coin; what options expected needs a coin with options."] },
+  { code: "RISK", name: "Positions and stress tests", group: "Options and risk", also: ["MARS", "STRESS", "POSITIONS"], market: false, arg: "PAST or DAYS", lesson: "stress-tests",
+    about: "Positions you type in, and what they would gain or lose: after a shock, in the crashes and rallies of the past, and on each day of the last year.",
+    how: ["Add perpetuals at the top and options from OVME. Below zero is short.", "It stays in this browser. Nothing is read from an exchange."] },
   { code: "ECON", name: "World economy", group: "Economy", also: ["WORLD", "WECO", "RATES", "CBRT"], market: false, arg: "ALL for every country", lesson: "world-economy",
     about: "Every large economy in one line: key interest rate and its last change, inflation, currency, and the next decision of the central bank.",
     how: ["Click a column's title to sort by it, a line to open the country.", "Rate − inflation shows what savings earn after inflation."] },

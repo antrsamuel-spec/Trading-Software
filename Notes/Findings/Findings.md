@@ -89,3 +89,5 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-079 Binance publishes exact trade files later than before\|F-079]] | orderflow | Exact trade files now appear two mornings later, so the footprint's default day and the order-flow backtest failed until about 08:30 UTC; resolved: both use the newest published day |
 | [[F-080 Month labels were one month off in American time zones\|F-080]] | chart | Charts named the old month at a month's start in Chicago and New York time; resolved |
 | [[F-081 October 2025 US prices were never published\|F-081]] | data | One month is missing in the US price index; comparisons name the month they use; resolved |
+| [[F-082 Chance of a gain missed the falling side\|F-082]] | options | Rounding hid half of the range in the option calculator; found by looking at the screen; resolved |
+| [[F-083 A live trade could be stored twice\|F-083]] | live screen | A trade arriving while the newest trades were loading counted twice; found by a browser check; resolved |

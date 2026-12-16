@@ -1563,6 +1563,8 @@ try {
     const big3 = async (name) => { await js(`document.querySelector('#term-panel-3 [aria-label="Enlarge"]').click()`); await sleep(1200); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
     await go("ECON");
     check("economy: ECON lists the twelve largest economies with rate and inflation", await ready(3, `p.querySelectorAll("tr[data-country]").length === 12 && [...p.querySelectorAll("tr[data-country]")].every((r) => /%/.test(r.children[1].textContent) && /%/.test(r.children[3].textContent) || r.dataset.country === "AR")`, 60000), JSON.stringify((await cells("tr[data-country]")).slice(0, 3)));
+    // The exchange rates come from another source and can arrive later than the rates and inflation.
+    await ready(3, `/%/.test(p.querySelector('tr[data-country="JP"]')?.children[5].textContent)`, 30000);
     const world = await cells("tr[data-country]"), n = (t) => parseFloat(t.replace("−", "-"));
     check("economy: rate minus inflation adds up", world.filter((r) => r[4] !== "–").length >= 10 && world.filter((r) => r[4] !== "–").every((r) => Math.abs(n(r[1]) - n(r[3]) - n(r[4])) < 0.11), JSON.stringify(world.map((r) => [r[1], r[3], r[4]]).slice(0, 4)));
     check("economy: the next decision is shown for the four banks in the calendar", world.filter((r) => /^in /.test(r[6])).length === 4);
@@ -1612,6 +1614,102 @@ try {
     check("economy: ECO lists what came out, not guessing what is missing", await ready(3, `/unemployment: \\d/.test(p.textContent) && /consumer prices, over a year: \\d/.test(p.textContent)`, 60000), (await inPanel(3, "tbody")).slice(0, 400));
     } else check("economy: ECO RESULTS says that the US figures are missing", await ready(3, `/25 questions a day/.test(p.textContent) && /not in yet/.test(p.textContent)`, 60000));
     await big3("79-terminal-results");
+    }
+    {
+    // Phase 42: options and risk (D-127)
+    const p3 = "#term-panel-3", grab = (sel) => js(`[...document.querySelectorAll("${p3} ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`), n = (t) => parseFloat(String(t).replace(/,/g, "").replace("−", "-").replace(/^[+±] ?/, ""));
+    const big3 = async (name) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(1400); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
+    const facts = () => js(`Object.fromEntries([...document.querySelectorAll("${p3} .des-facts div")].map((d) => [d.children[0].textContent, d.children[1].textContent]))`);
+    const pickIn = (sel, value) => js(`(() => { const e = document.querySelector('${p3} ${sel}'), set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), "value").set; set.call(e, ${JSON.stringify(value)}); e.dispatchEvent(new Event(e.tagName === "SELECT" ? "change" : "input", { bubbles: true })); e.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); })()`);
+    const tool = (t) => js(`[...document.querySelectorAll("${p3} .term-tools button")].find((b) => b.textContent === ${JSON.stringify(t)}).click()`);
+    await go("BTC OMON");
+    check("options: OMON lists every expiry with an expected move", await ready(3, `p.querySelectorAll("tr[data-expiry]").length >= 6 && [...p.querySelectorAll("tr[data-expiry]")].every((r) => /%/.test(r.children[3].textContent) && /± /.test(r.children[4].textContent))`, 60000), JSON.stringify((await grab("tr[data-expiry]")).slice(0, 2)));
+    check("options: the expiries say that they are live", await ready(3, `p.querySelector(".live-status").dataset.state === "live"`, 30000));
+    const exps = await grab("tr[data-expiry]");
+    check("options: the expected move grows with the time left", exps.every((r, k) => !k || n(r[4]) > n(exps[k - 1][4])), exps.map((r) => r[4]).join(" "));
+    await big3("80-terminal-option-expiries");
+    const month = exps.reduce((b, r) => (Math.abs(n(r[1]) - 30) < Math.abs(n(b[1]) - 30) && /days/.test(r[1]) ? r : b), exps[exps.length - 1])[0];
+    await js(`document.querySelector('${p3} tr[data-expiry="${month}"]').click()`);
+    check("options: a click opens calls and puts of one expiry", await ready(3, `p.querySelectorAll("tr[data-strike]").length >= 10 && p.querySelectorAll("tr.price-line").length === 1`), month);
+    const rows = await grab("tr[data-strike]"), full = rows.filter((r) => [3, 4, 5, 8, 9, 10].every((k) => Number.isFinite(n(r[k]))));
+    check("options: fair prices lie between bid and ask, with few exceptions", full.length >= 8 && full.filter((r) => n(r[3]) <= n(r[5]) * 1.02 + 5 && n(r[4]) >= n(r[5]) * 0.98 - 5).length >= full.length * 0.85, `${full.length} ${JSON.stringify(full[0])}`);
+    check("options: call minus put is the same for every strike plus the strike", (() => { const f = rows.map((r) => n(r[5]) - n(r[8]) + n(r[6])); return Math.max(...f) - Math.min(...f) < 1; })(), rows.slice(0, 3).map((r) => (n(r[5]) - n(r[8]) + n(r[6])).toFixed(1)).join(" "));
+    const marks = () => js(`[...document.querySelectorAll("${p3} button[data-option]")].map((b) => b.textContent).join()`);
+    const wasMarks = await marks(); let moving = false;
+    for (let k = 0; k < 40 && !moving; k++) { await sleep(500); moving = (await marks()) !== wasMarks; }
+    check("options: the prices move by themselves", moving);
+    // The exchange's own answer for one option, asked at the same time.
+    const one = await js(`(() => { const b = [...document.querySelectorAll('${p3} tr.price-line button[data-option]')][0]; return [b.dataset.option, b.textContent]; })()`), theirs = (await (await fetch(`https://www.deribit.com/api/v2/public/ticker?instrument_name=${one[0]}`)).json()).result;
+    check("options: the price agrees with the exchange", Math.abs(n(one[1]) / (theirs.mark_price * theirs.underlying_price) - 1) < 0.03, `${one.join(" ")} ${(theirs.mark_price * theirs.underlying_price).toFixed(1)}`);
+    await big3("81-terminal-option-chain");
+    await js(`document.querySelector('${p3} tr.price-line button[data-option]').click()`);
+    check("options: a price opens the calculator with this option", (await js(`document.querySelector("${p3}").dataset.fn`)) === "OVME" && await ready(3, `p.querySelectorAll("tr[data-leg]").length === 1 && p.querySelector("svg .curve-line")`));
+    const call = await facts();
+    check("options: a bought call loses at most its price and gains without limit", call["Largest gain"] === "no limit" && Math.abs(n(call["You pay"]) - n(call["Largest loss"])) < 2, JSON.stringify(call));
+    await go(`BTC OVME STRADDLE ${month}`);
+    check("options: a structure becomes two legs at one strike", await ready(3, `p.querySelectorAll("tr[data-leg]").length === 2 && p.querySelectorAll(".curve-line").length === 2`));
+    const legs = await js(`[...document.querySelectorAll("${p3} tr[data-leg]")].map((r) => r.dataset.leg)`), st = await facts(), strike = n(legs[0].split(" ")[1]), even = st["Break-even"].split(" · ").map(n);
+    check("options: the break-evens are the strike plus and minus the price", legs[0].replace("call", "put") === legs[1] && Math.abs(even[1] - strike - n(st["You pay"])) < 25 && Math.abs(strike - even[0] - n(st["You pay"])) < 25, JSON.stringify([legs, st["You pay"], even]));
+    await pickIn(`#ovme-price-2`, "20"); await sleep(300);
+    const upped = n(await js(`document.querySelector("${p3} #ovme-then-2 b").textContent`));
+    await pickIn(`#ovme-price-2`, "0"); await pickIn(`#ovme-days-2`, "10"); await sleep(300);
+    const waited = n(await js(`document.querySelector("${p3} #ovme-then-2 b").textContent`));
+    check("options: what if: a straddle gains from a move and loses by waiting", upped > 0 && waited < 0, `${upped} ${waited}`);
+    await js(`(() => { const s = document.querySelector("${p3} .curve-box svg"), r = s.getBoundingClientRect(); s.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: r.left + r.width * 0.3, clientY: r.top + 60 })); })()`); await sleep(200);
+    check("options: pointing at the chart shows gain and loss", (await js(`document.querySelectorAll("${p3} .curve-tip span").length`)) === 2);
+    await big3("82-terminal-calculator");
+    await go(`BTC OVME ${month} +${strike}C -${strike * 2}C`);
+    check("options: typed legs are read", await ready(3, `p.querySelectorAll("tr[data-leg]").length === 2 && /Largest gain/.test(p.textContent)`) && (await facts())["Largest gain"] !== "no limit", JSON.stringify(await facts()));
+    await go("BTC OVME hello");
+    check("options: what is not understood is named", await ready(3, `/Not understood: HELLO/.test(p.textContent)`));
+    await go("DOGE OMON");
+    check("options: a coin without options says so and offers others", await ready(3, `/No options are listed for DOGE/.test(p.textContent) && p.querySelectorAll("button[data-coin]").length === 7`));
+    await go("SOL OMON");
+    check("options: SOL's options, paid in dollars, load too", await ready(3, `p.querySelectorAll("tr[data-expiry]").length >= 4 && /SOL index/.test(p.textContent)`, 60000), JSON.stringify((await grab("tr[data-expiry]"))[0]));
+    await go("BTC OVDV");
+    check("options: the volatility surface is drawn", await ready(3, `p.querySelectorAll("tr[data-expiry]").length >= 5 && (() => { const c = p.querySelector(".surface-box canvas"); if (!c) return false; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) k++; return k > d.length / 4 * 0.12; })()`, 60000));
+    const picture = () => js(`(() => { const c = document.querySelector("${p3} .surface-box canvas"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 3]) % 1000003; return h; })()`), flat = await picture();
+    await js(`document.querySelector("${p3} .surface-box canvas").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }))`); await sleep(300);
+    check("options: the surface turns", (await picture()) !== flat);
+    await big3("83-terminal-vol-surface");
+    await tool("By strike");
+    check("options: volatility by strike draws several expiries", await ready(3, `p.querySelectorAll(".curve-line").length >= 3`)); await big3("84-terminal-vol-smile");
+    await tool("By expiry");
+    check("options: volatility by expiry has three lines", await ready(3, `p.querySelectorAll(".curve-line").length === 3`));
+    await big3("85-terminal-vol-term");
+    await go("BTC GV");
+    check("options: GV compares past with expected volatility", await ready(3, `p.querySelectorAll("tr[data-days]").length === 6 && [...p.querySelectorAll("tr[data-days]")].every((r) => /%/.test(r.children[1].textContent)) && p.querySelector(".series-chart canvas") && !!p.querySelector("[id^=gv-gap]")`, 90000), await inPanel(3, "[id^=gv-gap]"));
+    check("options: now lies between the lowest and the highest", (await grab("tr[data-days]")).every((r) => n(r[2]) <= n(r[1]) && n(r[1]) <= n(r[4]) && n(r[3]) <= n(r[4])));
+    await big3("86-terminal-vol-history");
+    await go("BTC GV LENGTH 3Y");
+    check("options: GV by length draws the range", await ready(3, `p.querySelectorAll(".curve-line").length === 5`, 40000)); await big3("87-terminal-vol-length");
+    // Stress tests: positions typed in, checked by hand calculation.
+    await js(`localStorage.getItem("risk.v1")`);
+    await go("RISK");
+    check("risk: an empty page explains itself", await ready(3, `/No positions yet/.test(p.textContent)`));
+    await setValue("risk-coin-2", "BTC"); await setValue("risk-qty-2", "0.5"); await setValue("risk-entry-2", "40000"); await tool("Add");
+    await ready(3, `p.querySelectorAll("tr[data-position]").length === 1 && p.querySelector('td[data-shock="-0.2:0"]')`);
+    const held = (await grab("tr[data-position]"))[0], cell = async (k) => n(await js(`document.querySelector('${p3} td[data-shock="${k}"]').textContent`));
+    check("risk: gain and shock of a perpetual add up", Math.abs((n(held[3]) - 40000) * 0.5 - n(held[4])) < 2 && Math.abs((await cell("-0.2:0")) + n(held[3]) * 0.1) < 25, `${held.join(" | ")} ${await cell("-0.2:0")}`);
+    await setValue("risk-coin-2", "SOL"); await setValue("risk-qty-2", "-100"); await setValue("risk-entry-2", ""); await tool("Add");
+    check("risk: a second coin, short, moves as usual with Bitcoin", await ready(3, `p.querySelectorAll("tr[data-position]").length === 2 && /SOL moved [\\d.]+ %/.test(p.textContent)`, 60000), (await inPanel(3, ".shocks + p, .wide-scroll + p")).slice(0, 160));
+    await go(`BTC OVME PUT ${month}`); await ready(3, `p.querySelectorAll("tr[data-leg]").length === 1 && !document.getElementById("ovme-add-2").disabled`); await tool("Add to RISK"); await sleep(300);
+    await go("RISK");
+    check("risk: an option from the calculator joins, and volatility gets its rows", await ready(3, `p.querySelectorAll("tr[data-position]").length === 3 && p.querySelectorAll(".shocks tbody tr").length === 4 && /Together/.test(p.textContent)`, 60000), JSON.stringify((await grab("tr[data-position]"))[2]));
+    check("risk: a bought put gains when volatility rises", (await cell("0:0.4")) > 0 && (await cell("0:0")) === 0, `${await cell("0:0.4")} ${await cell("0:0")}`);
+    await big3("88-terminal-risk");
+    await go("RISK PAST");
+    check("risk: the past crashes are replayed", await ready(3, `p.querySelectorAll("tr[data-episode]").length === 12 && /−40\\.0 %/.test(p.querySelector('tr[data-episode="covid"]').textContent)`, 90000), (await inPanel(3, 'tr[data-episode="covid"]')) + " / " + (await inPanel(3, 'tr[data-episode="ftx"]')));
+    await big3("89-terminal-risk-past");
+    await go("RISK DAYS");
+    check("risk: ordinary days have a range of results", await ready(3, `p.querySelectorAll(".day-bars span").length === 31 && /Worst day/.test(p.textContent)`, 60000));
+    const days = await facts(), v = Object.values(days).map(n);
+    check("risk: the numbers are in order", v[3] <= v[2] && v[2] <= v[0] && v[1] <= v[0] && v[4] > 0, JSON.stringify(days));
+    await big3("90-terminal-risk-days");
+    check("risk: positions are kept in this browser", (await js(`JSON.parse(localStorage.getItem("risk.v1")).length`)) === 3);
+    await js(`[...document.querySelectorAll("${p3} tr[data-position] .term-x")].forEach((b) => b.click())`); await sleep(200);
+    for (let k = 0; k < 3; k++) { await js(`document.querySelector("${p3} tr[data-position] .term-x")?.click()`); await sleep(150); }
+    check("risk: positions can be removed", await ready(3, `/No positions yet/.test(p.textContent)`));
     }
     // Phase 39: coin pages (D-125)
     const enlarge = (n) => js(`document.querySelector('#term-panel-${n} [aria-label="Enlarge"]').click()`), all4 = () => js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`);

@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**149 lessons**, about 68.2 hours in all. Open it in the app with the cap icon above the settings gear.
+**151 lessons**, about 68.6 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -48,6 +48,7 @@ Freshness, provisional bars, contract rolls and data checks. The chart tells you
 | 2.9 | [[AC 2.9 The whole market at a glance\|The whole market at a glance]] | This app | 7 |
 | 2.10 | [[AC 2.10 Know the coin, and compare it\|Know the coin, and compare it]] | This app | 9 |
 | 2.11 | [[AC 2.11 The world economy on one screen\|The world economy on one screen]] | This app | 11 |
+| 2.12 | [[AC 2.12 Options in the terminal\|Options in the terminal]] | This app | 15 |
 
 ### Phase 3 · Order flow
 
@@ -87,6 +88,7 @@ How orders fill, what trading costs, position size, leverage, expectancy, losing
 | 4.8 | [[AC 4.8 Survival - streaks, ruin and your own limits\|Survival: streaks, ruin and your own limits]] | General | 11 |
 | 4.9 | [[AC 4.9 The event calendar\|The event calendar]] | This app | 7 |
 | 4.10 | [[AC 4.10 News and sudden moves\|News and sudden moves]] | This app | 6 |
+| 4.11 | [[AC 4.11 Stress tests for your positions\|Stress tests for your positions]] | This app | 10 |
 
 ### Phase 5 · Reading markets and trade setups
 
