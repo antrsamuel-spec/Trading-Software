@@ -45,9 +45,9 @@ export function bookTicker(binance: string, onQuote: (q: Quote | null) => void):
 export const openInterest = async (binance: string): Promise<number> =>
   Number((await get<{ openInterest: string }>(`/fapi/v1/openInterest?symbol=${binance}`)).openInterest);
 
-/** Candles, oldest first; the last one is still forming. */
-export async function candles(binance: string, interval: string, limit: number): Promise<Candle[]> {
-  const rows = await get<(string | number)[][]>(`/fapi/v1/klines?symbol=${binance}&interval=${interval}&limit=${limit}`);
+/** Candles, oldest first; the last one is still forming. With `from` (ms): the first ones from that time on. */
+export async function candles(binance: string, interval: string, limit: number, from?: number): Promise<Candle[]> {
+  const rows = await get<(string | number)[][]>(`/fapi/v1/klines?symbol=${binance}&interval=${interval}&limit=${limit}${from === undefined ? "" : `&startTime=${from}`}`);
   return rows.map((r) => ({ time: Number(r[0]) / 1000, open: Number(r[1]), high: Number(r[2]), low: Number(r[3]), close: Number(r[4]) }));
 }
 

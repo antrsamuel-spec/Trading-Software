@@ -13,17 +13,21 @@ import { coinName } from "../tickers";
 import { GROUP_COLORS } from "../theme";
 import { Compare, Correlations } from "./CompareScreens";
 import { CountryPage, Currencies, UsFigures, World, YieldCurves } from "./EconomyScreens";
+import { Calculator } from "./Calculator";
 import { FN } from "./functions";
 import { Description, Funding, Movers, OpenInterest, PriceHistory, TradeList, Watchlist } from "./MarketScreens";
 import { MarketMap, Sectors } from "./MonitorScreens";
+import { OptionChain, VolHistory, VolSurface } from "./OptionScreens";
 import { Alarms, ChartScreen, EconomicCalendar, Headlines, Help } from "./OtherScreens";
 import { useTerminal, type ScreenProps } from "./parts";
+import { Risk } from "./RiskScreen";
 import { deleteView, goBack, GROUP_NAMES, GROUPS, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
 
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   W: Watchlist, MOST: Movers, DES: Description, HP: PriceHistory, FUND: Funding, OI: OpenInterest, QR: TradeList,
   MAP: MarketMap, SECT: Sectors, COMP: Compare, CORR: Correlations,
   ECON: World, COUN: CountryPage, ECST: UsFigures, GC: YieldCurves, FX: Currencies,
+  OMON: OptionChain, OVME: Calculator, OVDV: VolSurface, GV: VolHistory, RISK: Risk,
   GP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen,
   N: Headlines, TOP: Headlines, ECO: EconomicCalendar, ALRT: Alarms,
 };

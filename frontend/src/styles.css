@@ -824,3 +824,37 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .cal-result { margin: 2px 0; font-weight: 600; }
 .term-table tr.on th[scope="row"] { background: none; }
 .coun-facts ~ .des-more { margin: 4px 12px; }
+/* Options and risk (D-127) */
+.term-table .mid { text-align: center; }
+.term-table.chain td, .term-table.chain th { padding: 2px 7px; }
+.term-table.chain tbody .mid { background: var(--raised); }
+.term-table.chain tr.price-line > * { border-top: 2px solid var(--accent); }
+.term-table tr[data-expiry] { cursor: pointer; }
+.term-table.busiest { margin-top: 14px; }
+.term-table input, .term-table select { padding: 2px 5px; font: 400 12px var(--font-mono); text-align: right; }
+.term-table input[type="checkbox"] { margin-right: 6px; vertical-align: middle; }
+.term-table.legs td { padding: 3px 6px; text-align: right; }
+.term-table.legs td.own input { color: var(--accent); border-color: var(--accent); }
+.term-tools.plain { border-bottom: 0; }
+.coin-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.curve-line.dashed { stroke-dasharray: 6 4; }
+.xy-zero { stroke: var(--border-strong); }
+.xy-above { fill: var(--up); opacity: 0.14; }
+.xy-below { fill: var(--down); opacity: 0.14; }
+.surface-box canvas { display: block; touch-action: pan-y; cursor: grab; }
+.surface-box canvas:active { cursor: grabbing; }
+.surface-box canvas:focus-visible { outline: 1px solid var(--accent); }
+.what-if { display: grid; gap: 6px; margin: 8px 12px; padding: 8px 12px; font-size: 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+.what-if label { display: grid; grid-template-columns: 76px minmax(80px, 320px) 1fr; align-items: center; gap: 10px; }
+.what-if output, .what-if p b { font-family: var(--font-mono); }
+.what-if p { display: flex; align-items: center; gap: 10px; margin: 0; }
+.what-if .up { color: var(--up); }
+.what-if .down { color: var(--down); }
+.wide-scroll { overflow-x: auto; }
+.term-table.shocks td, .term-table.shocks th { padding: 4px 8px; }
+.day-bars { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 130px; border-bottom: 1px solid var(--border-strong); }
+.day-bars span { flex: 1; border-radius: 2px 2px 0 0; background: var(--up); }
+.day-bars span.loss { background: var(--down); }
+.day-bars i { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--text); }
+.day-bars i small { position: absolute; top: 0; left: 6px; font-style: normal; white-space: nowrap; color: var(--muted); }
+.day-axis { display: flex; justify-content: space-between; margin-top: 4px; font: 400 11px var(--font-mono); color: var(--muted); }

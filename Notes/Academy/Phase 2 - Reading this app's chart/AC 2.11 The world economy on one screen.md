@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-11-world-economy.lesson
 
 > **In plain words:** Read key rates, inflation, US figures, yield curves and currencies, and understand why they reach crypto.
 
-Up: [[Academy Index]] · Previous: [[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]] · Next: [[AC 2.12 Options in the terminal|Options in the terminal]]
 
 | | |
 |---|---|
@@ -170,4 +170,4 @@ The calendar shows the result of past dates next to the event, with the value be
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]] · Next: [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]
+Up: [[Academy Index]] · Previous: [[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]] · Next: [[AC 2.12 Options in the terminal|Options in the terminal]]

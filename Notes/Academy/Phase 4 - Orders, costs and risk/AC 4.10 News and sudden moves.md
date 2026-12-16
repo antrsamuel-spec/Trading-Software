@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p4-10-news.lesson
 
 > **In plain words:** What the news alerts can do, why the price is usually faster, and what to check before reacting.
 
-Up: [[Academy Index]] · Previous: [[AC 4.9 The event calendar|The event calendar]] · Next: [[AC 5.1 Trends, ranges and swing points|Trends, ranges and swing points]]
+Up: [[Academy Index]] · Previous: [[AC 4.9 The event calendar|The event calendar]] · Next: [[AC 4.11 Stress tests for your positions|Stress tests for your positions]]
 
 | | |
 |---|---|
@@ -120,4 +120,4 @@ The headline came about seven minutes after the jump began. The price alarm is b
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 4.9 The event calendar|The event calendar]] · Next: [[AC 5.1 Trends, ranges and swing points|Trends, ranges and swing points]]
+Up: [[Academy Index]] · Previous: [[AC 4.9 The event calendar|The event calendar]] · Next: [[AC 4.11 Stress tests for your positions|Stress tests for your positions]]
