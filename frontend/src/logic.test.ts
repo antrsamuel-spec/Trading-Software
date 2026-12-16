@@ -28,6 +28,8 @@ describe("time formatting", () => {
   it("formats axis ticks by type", () => {
     const t = Date.UTC(2026, 0, 14, 15, 0) / 1000;
     expect(formatTick(t, 0, "UTC")).toBe("2026");
+    expect(formatTick(Date.UTC(2026, 11, 1) / 1000, 1, "America/Chicago")).toBe("Dec");
+    expect(formatTick(Date.UTC(2027, 0, 1) / 1000, 0, "America/Chicago")).toBe("2027");
     expect(formatTick(t, 3, "America/Chicago")).toBe("09:00");
   });
 });

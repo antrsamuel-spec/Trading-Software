@@ -1549,12 +1549,54 @@ try {
     check("terminal: funding history with a yearly rate", await ready(3, `p.querySelectorAll("tbody tr").length >= 50 && /As a yearly rate/.test(p.textContent) && p.querySelector("canvas")`), (await inPanel(3, ".term-sum")).slice(0, 120));
     await snap("66-terminal-funding");
     await go("OI");
-    check("terminal: open interest and long accounts as charts", await ready(3, `p.querySelectorAll(".series-chart").length === 2`));
+    check("terminal: open interest and long accounts as charts", await ready(3, `p.querySelectorAll(".series-chart").length === 3 && /Largest accounts/.test(p.textContent) && /buyer was in a hurry/.test(p.textContent)`));
     await go("QR 1000");
     check("terminal: the trade list fills and leaves out smaller trades", await ready(3, `p.querySelectorAll("tbody tr").length >= 5`, 40000)
       && await js(`[...document.querySelectorAll("#term-panel-3 tbody tr td:last-child")].every((x) => /[KMB]$/.test(x.textContent))`), (await inPanel(3, "tbody tr")).slice(0, 80));
     await go("MOST DOWN");
     check("terminal: MOST ranks all markets", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`) && await js(`(() => { const v = [...document.querySelectorAll("#term-panel-3 tbody tr td:nth-child(4)")].map((x) => parseFloat(x.textContent)); return v.every((x, i) => i === 0 || x >= v[i - 1] - 0.3); })()`), (await inPanel(3, "tbody")).slice(0, 80));
+    // Phase 39: coin pages (D-125)
+    const enlarge = (n) => js(`document.querySelector('#term-panel-${n} [aria-label="Enlarge"]').click()`), all4 = () => js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`);
+    const factsOf = () => js(`Object.fromEntries([...document.querySelectorAll("#term-panel-3 .des-facts div")].map((d) => [d.children[0].textContent, d.children[1].textContent]))`);
+    await go("BTC DES");
+    check("coins: performance over a year and the supply", await ready(3, `/Market value/.test(p.textContent) && /1 year/.test(p.textContent)`, 40000), (await inPanel(3, ".des-source")));
+    const btc = await factsOf(), mul = { T: 1e12, B: 1e9, M: 1e6, K: 1e3 }, big = (t) => { const m = /([\d.]+)([TBMK])?/.exec(t.replace(/,/g, "")); return Number(m[1]) * (mul[m[2]] ?? 1); };
+    const worth = big(btc["Market value"]) / (big(btc.Circulating) * big(btc["Index price"]));
+    check("coins: market value = coins x price", Math.abs(worth - 1) < 0.01 && btc.Maximum.startsWith("21M"), JSON.stringify([btc["Market value"], btc.Circulating, btc["Index price"], btc.Maximum]));
+    check("coins: the supply's source is credited with a link", (await js(`document.querySelector('#term-panel-3 .des-source a')?.href`)) === "https://www.coinlore.com/");
+    await js(`document.querySelector("#term-panel-3 .des-more summary").click()`);
+    check("coins: the index price's exchanges add up to 100 %", await ready(3, `p.querySelectorAll(".des-more tbody tr").length >= 3`)
+      && Math.abs(await js(`[...document.querySelectorAll("#term-panel-3 .des-more tbody tr")].reduce((a, r) => a + parseFloat(r.children[2].textContent), 0)`) - 100) < 0.6, (await inPanel(3, ".des-more tbody")).slice(0, 120));
+    await enlarge(3); await sleep(900);
+    await snap("71-terminal-coin");
+    await all4(); await sleep(300);
+    await go("1000PEPE DES");
+    check("coins: a contract on 1000 coins finds its coin", await ready(3, `/Pepe/.test(p.querySelector(".des-source").textContent)`, 40000), await inPanel(3, ".des-source"));
+    await go("BTCDOM DES");
+    check("coins: no supply is shown where no coin fits", await ready(3, `/lists no coin/.test(p.querySelector(".des-source").textContent)`, 40000) && !("Market value" in await factsOf()), await inPanel(3, ".des-source"));
+    await go("BTC COMP ETH SOL 90D");
+    check("coins: COMP compares three coins from one start", await ready(3, `p.querySelectorAll("tbody tr[data-coin]").length === 3 && p.querySelector(".series-chart canvas")`, 40000), (await inPanel(3, "tbody")).slice(0, 160));
+    const comp = await js(`[...document.querySelectorAll("#term-panel-3 tbody tr[data-coin]")].map((r) => [...r.children].map((c) => c.textContent))`);
+    check("coins: correlation and beta are plausible", comp.slice(1).every((r) => { const c = Number(r[4]), b = parseFloat(r[5]); return c > -1 && c <= 1 && Number.isFinite(b) && Math.sign(b) === Math.sign(c); }) && comp[0][4] === "", JSON.stringify(comp));
+    const change = () => js(`document.querySelector('#term-panel-3 tr[data-coin="BTC"]').children[1].textContent`);
+    const before = await change(); let changed = false;
+    for (let i = 0; i < 120 && !changed; i++) { await sleep(500); changed = (await change()) !== before; }
+    check("coins: the comparison moves with the live price", changed, before);
+    await setValue("comp-add-2", "xrp");
+    await js(`document.querySelector("#term-panel-3 .term-tools form button").click()`);
+    check("coins: a coin can be added", await ready(3, `p.querySelectorAll("tbody tr[data-coin]").length === 4`, 40000));
+    await enlarge(3); await sleep(1500);
+    await snap("72-terminal-compare");
+    await all4(); await sleep(300);
+    await go("CORR");
+    check("coins: CORR shows every pair of the list, the same from both sides", await ready(3, `p.querySelectorAll("button[data-pair]").length >= 56`, 60000)
+      && await js(`[...document.querySelectorAll("#term-panel-3 button[data-pair]")].every((b) => { const [x, y] = b.dataset.pair.split("-"); return document.querySelector('#term-panel-3 button[data-pair="' + y + "-" + x + '"]').textContent === b.textContent; })`), (await inPanel(3, "tbody tr")));
+    await enlarge(3); await sleep(700);
+    await snap("73-terminal-correlations");
+    await all4(); await sleep(300);
+    await ready(3, `p.querySelector('button[data-pair="SOL-ETH"]')`);
+    await js(`document.querySelector('#term-panel-3 button[data-pair="SOL-ETH"]').click()`);
+    check("coins: a click on a pair compares the two", (await panel(3)) === "SOL COMP" && await ready(3, `p.querySelectorAll("tbody tr[data-coin]").length === 2`, 40000), await panel(3));
     // Phase 38: market monitor (D-124)
     await go("MOST VOL MEME");
     check("monitor: MOST ranks one sector", await ready(3, `p.querySelectorAll("tbody tr").length >= 2 && [...p.querySelectorAll("tbody th")].some((x) => x.textContent === "DOGE") && ![...p.querySelectorAll("tbody th")].some((x) => x.textContent === "BTC")`), (await inPanel(3, "tbody")).slice(0, 80));
@@ -2139,9 +2181,9 @@ try {
   const pageHeaders = await js(`fetch("/").then(r => [r.headers.get("content-security-policy"), r.headers.get("x-frame-options"), r.headers.get("referrer-policy")])`);
   check("security headers on the page", pageHeaders[0]?.includes("frame-ancestors 'none'") && pageHeaders[1] === "DENY" && pageHeaders[2] === "no-referrer",
     JSON.stringify(pageHeaders));
-  const allowed = new Set([new URL(APP).host, "fapi.binance.com", "fstream.binance.com", "data.binance.vision", "www.deribit.com", "public.api.bsky.app", "jetstream.us-east.bsky.network", "jetstream.us-west.bsky.network"]);
+  const allowed = new Set([new URL(APP).host, "fapi.binance.com", "fstream.binance.com", "data.binance.vision", "www.deribit.com", "api.coinlore.net", "public.api.bsky.app", "jetstream.us-east.bsky.network", "jetstream.us-west.bsky.network"]);
   const contacted = [...new Set(hosts.map((h) => h.host))];
-  check("the page and engine contact only the site, Binance, Deribit and Bluesky (privacy policy, CSP)", contacted.every((h) => allowed.has(h)), contacted.join(", "));
+  check("the page and engine contact only the site, Binance, Deribit, CoinLore and Bluesky (privacy policy, CSP)", contacted.every((h) => allowed.has(h)), contacted.join(", "));
   await click("lg-doc-storage");
   await sleep(150);
   await click("lg-clear-storage");

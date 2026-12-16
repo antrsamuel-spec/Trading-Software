@@ -5,16 +5,19 @@ import { api, type Bar } from "../api";
 import { countdown, rateText } from "../calendar/events";
 import { compactUsd } from "../chart/liveHeatmap";
 import { normalizeDays } from "../components/DataSelector";
+import { LinesChart } from "../components/LinesChart";
 import { SeriesChart } from "../components/SeriesChart";
 import { formatClock, formatFull, pricePrecision } from "../format";
 import { allMarkets, type MarketRow } from "../live/allMarkets";
+import { coinOf, supplyOf } from "../live/coinFacts";
 import { liveFeed, type LiveFeed } from "../live/feed";
-import { bookTicker, fundingHistory, longShare, OI_PERIODS, openInterest, openInterestHistory, yearly, type Quote } from "../live/oneMarket";
+import { bookTicker, candles, fundingHistory, fundingLimit, indexMembers, longShare, OI_PERIODS, openInterest, openInterestHistory, premiumHistory, takerBuyShare, topLongShare, yearly, type Quote } from "../live/oneMarket";
 import { priceBoard } from "../live/prices";
 import { flow } from "../live/tape";
 import { coinName, exactTicker } from "../tickers";
-import { palette } from "../theme";
+import { COMPARE_COLORS, palette } from "../theme";
 import { timeframe } from "./command";
+import { changes, performance, volatility, yearRange } from "./compare";
 import { FN } from "./functions";
 import { allLive, marketsOf } from "./MonitorScreens";
 import { LiveState, pct, priceText, side, Tick, useFeed, useLoad, usePrices, useTerminal, type ScreenProps } from "./parts";
@@ -158,11 +161,35 @@ export function Movers({ i, page, meta, visible }: ScreenProps) {
 }
 
 /** The numbered menu under a description: click a line, or type its number on the command line. */
-const DES_MENU = ["GP", "MDM", "QR", "FPC", "HEAT", "HP", "FUND", "OI", "N", "ALRT"];
+const DES_MENU = ["GP", "MDM", "QR", "FPC", "HEAT", "HP", "FUND", "OI", "COMP", "N", "ALRT"];
+const SPANS = [7, 30, 90, 365];
+type Facts = [string, React.ReactNode, string?][];
+const FactList = ({ facts }: { facts: Facts }) => <dl className="des-facts">{facts.map(([k, v, why]) => <div key={k} title={why}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
+const amount = (v: number): string => v.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 2 });
 
-/** DES: one market on one page. */
-export function Description({ i, page, symbol, visible }: ScreenProps) {
-  const binance = symbol?.binance_symbol ?? null;
+/** The spot markets behind the index price; loaded when opened. */
+function IndexMembers({ binance, symbol }: { binance: string; symbol: ScreenProps["symbol"] }) {
+  const [open, setOpen] = useState(false);
+  const { data, error } = useLoad(open ? () => indexMembers(binance) : null, `idx:${binance}`, 10_000);
+  const index = data?.reduce((a, m) => a + m.price * m.weight, 0) ?? 0;
+  return (
+    <details className="des-more" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>Where the index price comes from</summary>
+      {error && <p className="muted term-note">{error}</p>}
+      {open && !data && !error && <p className="muted term-note">Loading…</p>}
+      {data && (data.length ? (
+        <table className="term-table">
+          <thead><tr><th>Exchange</th><th>Market</th><th>Weight</th><th>Price</th><th title="Against the weighted average of all">Difference</th></tr></thead>
+          <tbody>{data.map((m) => <tr key={`${m.exchange}${m.market}`}><th scope="row">{m.exchange}</th><td>{m.market}</td><td>{(m.weight * 100).toFixed(1)}%</td><td>{m.price > 0 ? priceText(m.price, symbol) : "none"}</td><td className={side(m.price / index - 1)}>{m.price > 0 ? pct(m.price / index - 1, 3) : ""}</td></tr>)}</tbody>
+        </table>
+      ) : <p className="muted term-note">The exchange publishes no list for this market.</p>)}
+    </details>
+  );
+}
+
+/** DES: one market and its coin on one page. */
+export function Description({ i, page, zone, symbol, visible }: ScreenProps) {
+  const binance = symbol?.binance_symbol ?? null, coinBase = symbol?.base_asset ?? symbol?.symbol ?? "";
   useFeed(visible ? allLive : null, `des${visible}`);
   usePrices(`terminal-des${i}`, binance ? [binance] : [], visible);
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -174,6 +201,10 @@ export function Description({ i, page, symbol, visible }: ScreenProps) {
     return () => { off(); if (timer !== null) window.clearTimeout(timer); };
   }, [binance, visible]);
   const oi = useLoad(binance && visible ? () => openInterest(binance) : null, `oi:${binance}`, 10_000);
+  const daily = useLoad(binance && visible ? () => candles(binance, "1d", 366) : null, `day:${binance}`, 300_000);
+  // The supply is looked up once a price is known: the price tells which of several coins with this ticker it is.
+  const rough = binance ? allMarkets().rows.get(binance)?.index ?? allMarkets().rows.get(binance)?.price ?? null : null;
+  const supply = useLoad(binance && visible && rough ? () => supplyOf(coinBase, allMarkets().rows.get(binance)?.index ?? rough) : null, `sup:${binance}`, 600_000);
   useEffect(() => {
     setMenu(i, (n) => { const code = DES_MENU[n - 1]; if (code) runIn(i, { symbol: null, fn: FN(code), arg: "" }); return !!code; });
     return () => setMenu(i, null);
@@ -183,7 +214,27 @@ export function Description({ i, page, symbol, visible }: ScreenProps) {
   const price = q?.price ?? r?.price ?? null, change = q ? q.price / q.open24h - 1 : r?.change ?? null;
   const left = r?.nextFunding ? r.nextFunding - Date.now() : null;
   const size = (v: number) => v.toLocaleString("en-US", { maximumSignificantDigits: 5 });
-  const facts: [string, React.ReactNode, string?][] = [
+  const days = daily.data ?? [], range = yearRange(days), moves = changes(days.slice(-31, -1).map((c) => c.close)), vol = volatility(moves, 86_400);
+  const past: Facts = price === null || !days.length ? [] : [
+    ...performance(days, price, SPANS).map((p): Facts[number] => [p.days === 365 ? "1 year" : `${p.days} days`, <span className={side(p.change)}>{pct(p.change)}</span>, `Against the price at midnight UTC on ${new Date(p.since * 1000).toISOString().slice(0, 10)}`]),
+    ...(range ? [
+      [range.days >= 365 ? "Highest, 1 year" : "Highest since listing", <>{priceText(range.high, symbol)} <small>{pct(price / range.high - 1, 1)}</small></>, "And how far the price is from it now"],
+      [range.days >= 365 ? "Lowest, 1 year" : "Lowest since listing", <>{priceText(range.low, symbol)} <small>{pct(price / range.low - 1, 1)}</small></>, "And how far the price is from it now"],
+    ] as Facts : []),
+    ...(vol !== null ? [["Volatility, yearly", `${(vol * 100).toFixed(0)}%`, "Typical size of the daily moves of the last 30 days, scaled to a year"]] as Facts : []),
+  ];
+  const per = coinOf(coinBase).per, coin = price === null ? null : price / per, sup = supply.data, worth = sup?.circulating && coin ? sup.circulating * coin : null;
+  const oiUsd = oi.data !== null ? oi.data * (r?.mark ?? price ?? 0) : null;
+  const coins: Facts = !sup ? [] : [
+    ["Market value", worth ? compactUsd(worth) : "not known", "Circulating coins times the price now"],
+    ["Circulating", sup.circulating ? `${amount(sup.circulating)} coins` : "not known", "Coins that exist and can be traded"],
+    ["Maximum", sup.max ? `${amount(sup.max)} coins` : "no limit known", "The most coins there can ever be"],
+    ...(sup.circulating && sup.max ? [["Already issued", `${(sup.circulating / sup.max * 100).toFixed(1)}%`, "Circulating coins as a share of the maximum. The rest can still come to the market"]] as Facts : []),
+    ...(sup.max && coin ? [["Value at maximum", compactUsd(sup.max * coin), "Market value if every coin existed at the price of now"]] as Facts : []),
+    ...(worth && r ? [["Traded a day", `${(r.volume / worth * 100).toFixed(1)}%`, "Contracts traded here in 24 hours, as a share of the market value"]] as Facts : []),
+    ...(worth && oiUsd ? [["Open contracts", `${(oiUsd / worth * 100).toFixed(2)}%`, "Open interest on this exchange as a share of the market value"]] as Facts : []),
+  ];
+  const facts: Facts = [
     ["Bid", quote ? <><Tick value={quote.bid} className="up">{priceText(quote.bid, symbol)}</Tick> <small>{size(quote.bidSize)}</small></> : "…", "Highest price someone offers to buy at, and the amount"],
     ["Ask", quote ? <><Tick value={quote.ask} className="down">{priceText(quote.ask, symbol)}</Tick> <small>{size(quote.askSize)}</small></> : "…", "Lowest price someone offers to sell at, and the amount"],
     ["Highest, 24 h", priceText(r?.high, symbol)], ["Lowest, 24 h", priceText(r?.low, symbol)],
@@ -203,7 +254,16 @@ export function Description({ i, page, symbol, visible }: ScreenProps) {
         <div className="des-price"><Tick value={price} className="des-last">{priceText(price, symbol)}</Tick><b className={side(change)}>{pct(change)}</b></div>
       </div>
       {r && price !== null && <RangeBar r={r} price={price} />}
-      <dl className="des-facts">{facts.map(([k, v, why]) => <div key={k} title={why}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <FactList facts={facts} />
+      {past.length > 0 && <><h4>Performance</h4><FactList facts={past} /></>}
+      {daily.error && <p className="muted term-note">Performance: {daily.error}</p>}
+      <h4>The coin</h4>
+      {coins.length > 0 && <FactList facts={coins} />}
+      <p className="muted term-note des-source">
+        {supply.error ? `Supply: ${supply.error}` : sup ? <>{sup.name}{sup.time ? `, ${formatFull(sup.time, zone)}` : ""}. <a href="https://www.coinlore.com/" target="_blank" rel="noopener noreferrer">Data provided by CoinLore</a>; the price is Binance's.</>
+          : supply.ready ? "The source lists no coin with this ticker and this price, so no supply is shown." : "Loading…"}
+      </p>
+      <IndexMembers key={binance} binance={binance} symbol={symbol} />
       {oi.error && <p className="muted term-note">Open interest: {oi.error}</p>}
       <ol className="term-menu" aria-label={`More about ${page.symbol}`}>
         {DES_MENU.map((code, n) => <li key={code}><button type="button" onClick={() => runIn(i, { symbol: null, fn: FN(code), arg: "" })}><b>{n + 1}</b> {FN(code).name} <kbd>{code}</kbd></button></li>)}
@@ -263,6 +323,8 @@ export function PriceHistory({ i, page, meta, zone, symbol }: ScreenProps) {
 export function Funding({ page, zone, symbol }: ScreenProps) {
   const binance = symbol?.binance_symbol ?? null;
   const { data, error } = useLoad(binance ? () => fundingHistory(binance) : null, `fund:${binance}`, 300_000);
+  const premium = useLoad(binance ? () => premiumHistory(binance) : null, `prem:${binance}`, 300_000).data;
+  const limit = useLoad(binance ? () => fundingLimit(binance) : null, `cap:${binance}`).data;
   const points = useMemo(() => (data ?? []).map((p) => ({ time: p.time, value: p.rate * 100 })), [data]);
   const y = data ? yearly(data) : null;
   return (
@@ -273,11 +335,13 @@ export function Funding({ page, zone, symbol }: ScreenProps) {
           <span>Average payment <b className={side(y.average)}>{rateText(y.average)}</b></span>
           <span>Payments a day <b>{(y.perYear / 365).toFixed(0)}</b></span>
           <span title="Average of the payments shown, times the payments in a year. Not a forecast.">As a yearly rate <b className={side(y.yearly)}>{pct(y.yearly)}</b></span>
+          {limit && <span title="The exchange does not let a payment go beyond this">Largest allowed <b>{limit.cap === -limit.floor ? `±${(limit.cap * 100).toFixed(2)}%` : `${pct(limit.floor)} to ${pct(limit.cap)}`}</b></span>}
           <span className="muted">{y.average >= 0 ? "On average, longs paid shorts." : "On average, shorts paid longs."}</span>
         </div>
       )}
       <div className="term-scroll">
         {points.length > 1 && <SeriesChart id={`fund-chart-${page.symbol}`} title={`Funding of ${page.symbol}, percent per payment`} points={points} color={palette.accent} zone={zone} precision={4} />}
+        {premium && premium.length > 1 && <SeriesChart id={`prem-chart-${page.symbol}`} title="Premium: contract above or below the index price, percent" points={premium} color={palette.orange} zone={zone} precision={4} />}
         <table className="term-table">
           <thead><tr><th>Paid at</th><th>Rate</th><th>Who paid</th><th>Mark price</th></tr></thead>
           <tbody>{[...(data ?? [])].reverse().slice(0, 100).map((p) => (
@@ -295,8 +359,12 @@ export function OpenInterest({ i, page, zone, symbol }: ScreenProps) {
   const binance = symbol?.binance_symbol ?? null, period = timeframe(page.arg, OI_PERIODS) ?? "1h";
   const oi = useLoad(binance ? () => openInterestHistory(binance, period) : null, `oih:${binance}:${period}`, 120_000);
   const ls = useLoad(binance ? () => longShare(binance, period) : null, `ls:${binance}:${period}`, 120_000);
+  const top = useLoad(binance ? () => topLongShare(binance, period) : null, `top:${binance}:${period}`, 120_000);
+  const taker = useLoad(binance ? () => takerBuyShare(binance, period) : null, `taker:${binance}:${period}`, 120_000).data;
   const contracts = useMemo(() => (oi.data ?? []).map((p) => ({ time: p.time, value: p.usd / 1e6 })), [oi.data]);
-  const long = useMemo(() => (ls.data ?? []).map((p) => ({ time: p.time, value: p.long * 100 })), [ls.data]);
+  const long = useMemo(() => [{ name: "All accounts", color: COMPARE_COLORS[0]!, data: ls.data }, { name: "Largest accounts, by position size", color: COMPARE_COLORS[1]!, data: top.data }]
+    .flatMap((l) => (l.data && l.data.length > 1 ? [{ name: l.name, color: l.color, points: l.data.map((p) => ({ time: p.time, value: p.long * 100 })) }] : [])), [ls.data, top.data]);
+  const taken = useMemo(() => (taker && taker.length > 1 ? [{ name: "Bought", color: COMPARE_COLORS[3]!, points: taker }] : []), [taker]);
   const first = oi.data?.[0], last = oi.data?.[oi.data.length - 1];
   return (
     <div className="term-screen">
@@ -307,7 +375,8 @@ export function OpenInterest({ i, page, zone, symbol }: ScreenProps) {
       {(oi.error || ls.error) && <div className="banner" role="alert">{oi.error ?? ls.error}</div>}
       <div className="term-scroll">
         {contracts.length > 1 && <SeriesChart id={`oi-chart-${page.symbol}`} title="Open interest, millions of dollars" points={contracts} color={palette.accent} zone={zone} />}
-        {long.length > 1 && <SeriesChart id={`ls-chart-${page.symbol}`} title="Accounts that are long, percent (accounts, not money)" points={long} color={palette.orange} zone={zone} />}
+        {long.length > 0 && <LinesChart id={`ls-chart-${page.symbol}`} title={long.length > 1 ? "Long, percent" : `Long, percent: ${long[0]!.name.toLowerCase()}`} lines={long} zone={zone} level={50} />}
+        {taken.length > 0 && <LinesChart id={`taker-chart-${page.symbol}`} title="Volume where the buyer was in a hurry, percent" lines={taken} zone={zone} level={50} />}
         {!oi.data && !oi.error && <p className="muted term-note">Loading…</p>}
         {oi.data?.length === 0 && <p className="muted term-note">Binance publishes no open-interest history for this market.</p>}
       </div>

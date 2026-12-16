@@ -74,6 +74,9 @@ export const palette: Palette = { ...binance };
 /** Colours offered for drawings (D-122). Fixed, not theme colours: a drawing keeps the colour that was picked for it. */
 export const DRAW_COLORS = ["#f6465d", "#f7931a", "#f0b90b", "#0ecb81", "#22d3ee", "#4f8cff", "#9b7cf6", "#e879c6", "#8a8d94", "#ffffff", "#1d1c19"];
 
+/** Lines of compared markets, in this order (D-125). Fixed, and checked to stay apart for colour-blind readers on dark and light. */
+export const COMPARE_COLORS = ["#c98a00", "#338ced", "#e76624", "#00a888", "#9887ef", "#e24d8b"];
+
 /** Colours of linked terminal panels (D-123). Fixed: a group keeps its colour in every theme. */
 export const GROUP_COLORS = { a: "#f0b90b", b: "#4f8cff", c: "#0ecb81", d: "#9b7cf6" } as const;
 

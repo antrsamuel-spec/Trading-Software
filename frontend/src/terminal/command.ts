@@ -32,7 +32,7 @@ export function parseCommand(text: string, symbols: readonly SymbolInfo[]): Pars
   // Some tickers are also functions (W, HP): in front of a function the word is the market.
   if (m1 && f2) return go(m1.symbol, f2, words.slice(2));
   if (f1) {
-    const m2 = second && !["N", "W", "MOST", "MAP"].includes(f1.code) ? market(symbols, second) : undefined;
+    const m2 = second && !["N", "W", "MOST", "MAP", "CORR"].includes(f1.code) ? market(symbols, second) : undefined;
     return m2 ? go(m2.symbol, f1, words.slice(2)) : go(null, f1, words.slice(1));
   }
   if (m1) return words.length === 1 ? go(m1.symbol, null, []) : { ok: false, message: `"${second}" is not a function. Type HELP for the list.` };

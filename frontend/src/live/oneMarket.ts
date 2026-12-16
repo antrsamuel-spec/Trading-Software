@@ -2,6 +2,7 @@
  * Facts about one market for the terminal's pages (D-123): best bid and ask as they change, open interest,
  * funding payments and the share of long accounts. Straight from the exchange's public data, nothing is stored.
  */
+import type { Candle } from "../terminal/compare";
 import { STREAM_HOST } from "./feed";
 
 const API = "https://fapi.binance.com";
@@ -44,6 +45,33 @@ export function bookTicker(binance: string, onQuote: (q: Quote | null) => void):
 export const openInterest = async (binance: string): Promise<number> =>
   Number((await get<{ openInterest: string }>(`/fapi/v1/openInterest?symbol=${binance}`)).openInterest);
 
+/** Candles, oldest first; the last one is still forming. */
+export async function candles(binance: string, interval: string, limit: number): Promise<Candle[]> {
+  const rows = await get<(string | number)[][]>(`/fapi/v1/klines?symbol=${binance}&interval=${interval}&limit=${limit}`);
+  return rows.map((r) => ({ time: Number(r[0]) / 1000, open: Number(r[1]), high: Number(r[2]), low: Number(r[3]), close: Number(r[4]) }));
+}
+
+export interface Member { exchange: string; market: string; price: number; weight: number }
+/** The spot markets whose prices make up the index price, largest weight first. */
+export async function indexMembers(binance: string): Promise<Member[]> {
+  const r = await get<{ constituents?: { exchange: string; symbol: string; price: string; weight: string }[] }>(`/fapi/v1/constituents?symbol=${binance}`);
+  return (r.constituents ?? []).map((c) => ({ exchange: c.exchange, market: c.symbol, price: Number(c.price), weight: Number(c.weight) })).sort((a, b) => b.weight - a.weight);
+}
+
+/** How far the contract's price was above or below the index price, at the end of each hour, in percent. */
+export async function premiumHistory(binance: string): Promise<{ time: number; value: number }[]> {
+  const rows = await get<(string | number)[][]>(`/fapi/v1/premiumIndexKlines?symbol=${binance}&interval=1h&limit=500`);
+  return rows.map((r) => ({ time: Number(r[0]) / 1000, value: Number(r[4]) * 100 })).filter((p) => Number.isFinite(p.value));
+}
+
+let limits: Promise<Map<string, { cap: number; floor: number }>> | null = null;
+/** The largest payment the exchange allows; null where it publishes none. One list for all markets, asked for once. */
+export async function fundingLimit(binance: string): Promise<{ cap: number; floor: number } | null> {
+  limits ??= get<{ symbol: string; adjustedFundingRateCap: string; adjustedFundingRateFloor: string }[]>("/fapi/v1/fundingInfo")
+    .then((rows) => new Map(rows.map((r) => [r.symbol, { cap: Number(r.adjustedFundingRateCap), floor: Number(r.adjustedFundingRateFloor) }])));
+  try { return (await limits).get(binance) ?? null; } catch (e) { limits = null; throw e; }
+}
+
 export interface Payment { time: number; rate: number; mark: number | null }
 /** Finished funding payments, oldest first. */
 export async function fundingHistory(binance: string, limit = 300): Promise<Payment[]> {
@@ -70,6 +98,17 @@ export async function openInterestHistory(binance: string, period: string): Prom
 }
 /** Share of accounts that are long (accounts, not money). */
 export async function longShare(binance: string, period: string): Promise<{ time: number; long: number }[]> {
-  const rows = await get<{ longAccount: string; timestamp: number }[]>(`/futures/data/globalLongShortAccountRatio?symbol=${binance}&period=${period}&limit=500`);
+  return shares("globalLongShortAccountRatio", binance, period);
+}
+/** Share of the open positions of the largest fifth of accounts that is long (money, not accounts). */
+export const topLongShare = (binance: string, period: string) => shares("topLongShortPositionRatio", binance, period);
+async function shares(list: string, binance: string, period: string): Promise<{ time: number; long: number }[]> {
+  const rows = await get<{ longAccount: string; timestamp: number }[]>(`/futures/data/${list}?symbol=${binance}&period=${period}&limit=500`);
   return rows.map((r) => ({ time: Math.round(r.timestamp / 1000), long: Number(r.longAccount) })).sort((a, b) => a.time - b.time);
+}
+/** Share of the traded volume in which the buyer was in a hurry (took the ask). */
+export async function takerBuyShare(binance: string, period: string): Promise<{ time: number; value: number }[]> {
+  const rows = await get<{ buyVol: string; sellVol: string; timestamp: number }[]>(`/futures/data/takerlongshortRatio?symbol=${binance}&period=${period}&limit=500`);
+  return rows.map((r) => { const b = Number(r.buyVol), s = Number(r.sellVol); return { time: Math.round(r.timestamp / 1000), value: b + s > 0 ? (b / (b + s)) * 100 : NaN }; })
+    .filter((p) => Number.isFinite(p.value)).sort((a, b) => a.time - b.time);
 }
