@@ -104,6 +104,24 @@ describe("US figures: asked rarely", () => {
   });
 });
 
+describe("US figures: the daily limit", () => {
+  it("stops asking for two hours after the limit, also after a reload", async () => {
+    bag.clear(); vi.resetModules(); vi.useFakeTimers(); vi.setSystemTime(Date.UTC(2026, 11, 16, 10));
+    const full = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ status: "REQUEST_NOT_PROCESSED", message: ["the daily threshold has been reached"], Results: {} }) }));
+    vi.stubGlobal("fetch", full);
+    await expect((await import("./economy/sources")).figures("ppi")).rejects.toThrow(/25 questions/);
+    vi.resetModules();
+    const again = await import("./economy/sources");
+    await expect(again.figures("ppi")).rejects.toThrow(/25 questions/);
+    await expect(again.figures("cpi")).rejects.toThrow(/25 questions/);
+    expect(full).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(Date.UTC(2026, 11, 16, 12, 1));
+    await expect(again.figures("ppi")).rejects.toThrow();
+    expect(full).toHaveBeenCalledTimes(2);
+    vi.useRealTimers(); vi.unstubAllGlobals();
+  });
+});
+
 describe("results of past events", () => {
   const event = (id: string) => officialEvents().find((e) => e.id === id)!;
   const month = (n: number) => `${2025 + Math.floor((n - 1) / 12)}-${String(((n - 1) % 12) + 1).padStart(2, "0")}`;

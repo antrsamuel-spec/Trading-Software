@@ -147,7 +147,7 @@ export function monthDue(release: Release, now: number): number | null {
 export function readBls(body: { status: string; message?: string[]; Results?: { series?: { data: { year: string; period: string; value: string }[] }[] } }): Point[] {
   const data = body.Results?.series?.[0]?.data;
   if (body.status !== "REQUEST_SUCCEEDED" || !data?.length)
-    throw new Error(/threshold|daily/i.test((body.message ?? []).join()) ? "The US Bureau of Labor Statistics allows 25 questions a day per connection; today's are used up." : "The US Bureau of Labor Statistics gave no figures.");
+    throw new Error(/threshold|daily/i.test((body.message ?? []).join()) ? USED_UP : "The US Bureau of Labor Statistics gave no figures.");
   return data.filter((d) => /^M(0[1-9]|1[0-2])$/.test(d.period) && d.value.trim() !== "" && Number.isFinite(Number(d.value)))
     .map((d) => ({ time: dayOf(`${d.year}-${d.period.slice(1)}`), value: Number(d.value) })).sort((a, b) => a.time - b.time);
 }
@@ -155,6 +155,9 @@ export function readBls(body: { status: string; message?: string[]; Results?: { 
 /** When a release's figures were loaded from the bureau; its terms ask to name the day. */
 export const loadedAt = (release: Release): number | null => store()[release]?.at ?? null;
 
+const USED_UP = "The US Bureau of Labor Statistics allows 25 questions a day per connection; today's are used up. The app asks again in a while.";
+/** After "used up" nothing is asked for two hours, also after a reload: asking on would break the bureau's rules. */
+const PAUSE = 2 * HOUR;
 const tried: Partial<Record<Release, number>> = {};
 type Figures = Record<string, Point[]>;
 /**
@@ -169,6 +172,8 @@ export async function figures(release: Release): Promise<Figures> {
     const last = officialEvents().filter((e) => e.id.startsWith(`${release}-`) && e.t <= now).pop(), wait = last && now - last.t < 3 * HOUR ? HOUR / 3 : 6 * HOUR;
     if (due === null || newest >= due || now - Math.max(have!.at, tried[release] ?? 0) < wait) return data;
   }
+  const pause = store().pause;
+  if (pause && now - pause.at < PAUSE) { if (complete) return data; throw new Error(USED_UP); }
   return kept(`bls:${release}`, HOUR / 3, async () => {
     tried[release] = now;
     try {
@@ -176,6 +181,7 @@ export async function figures(release: Release): Promise<Figures> {
       save(release, got);
       return got;
     } catch (e) {
+      if (e instanceof Error && e.message === USED_UP) save("pause", null);
       if (complete) return data; // older figures, shown with their month
       throw e;
     }

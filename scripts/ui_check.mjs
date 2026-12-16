@@ -1581,10 +1581,16 @@ try {
     await go("COUN NOWHERE");
     check("economy: an unknown country is explained", await ready(3, `/No economy here is called "NOWHERE"/i.test(p.textContent)`));
     await go("ECST");
+    // The labour bureau answers 25 questions a day per connection; several check runs in a row use them up.
+    await ready(3, `/25 questions a day/.test(p.textContent) || [...p.querySelectorAll("tr[data-figure]")].filter((r) => /\\d/.test(r.children[2].textContent)).length === 7`, 60000);
+    const limit = await js(`/25 questions a day/.test(document.getElementById("term-panel-3").textContent)`);
+    if (limit) { console.log("NOTE  US figures not checked: the bureau's 25 questions of today are used up"); check("economy: ECST explains the daily limit and shows no made-up figure", (await cells("tr[data-figure]")).every((r) => r[2] === "–")); }
+    else {
     check("economy: ECST shows seven US figures", await ready(3, `[...p.querySelectorAll("tr[data-figure]")].filter((r) => /\\d/.test(r.children[2].textContent)).length === 7`, 60000), JSON.stringify((await cells("tr[data-figure]")).map((r) => r.slice(1, 5))));
     await js(`document.querySelector('#term-panel-3 tr[data-figure="JOBS"]').click()`);
     check("economy: a click shows a figure's history", await ready(3, `/New jobs in the month, thousands/.test(p.querySelector(".series-chart")?.textContent ?? "")`));
     await big3("76-terminal-us-figures");
+    }
     await go("GC");
     check("economy: GC draws three curves of US yields", await ready(3, `p.querySelectorAll(".curve-line").length === 3 && p.querySelectorAll('table[data-curve="United States"] tbody tr').length >= 12`, 60000), (await inPanel(3, "table[data-curve] tbody")).slice(0, 160));
     const us = Object.fromEntries((await cells(`table[data-curve] tbody tr`)).map((r) => [r[0], n(r[1])])), gap = n(await js(`document.querySelector("#term-panel-3 [data-gap] b").textContent`));
@@ -1602,7 +1608,9 @@ try {
     check("economy: the matrix has every pair of eight currencies", await ready(3, `p.querySelectorAll("button[data-pair]").length === 56`));
     await big3("78-terminal-currencies");
     await go("ECO RESULTS");
+    if (!limit) {
     check("economy: ECO lists what came out, not guessing what is missing", await ready(3, `/unemployment: \\d/.test(p.textContent) && /consumer prices, over a year: \\d/.test(p.textContent)`, 60000), (await inPanel(3, "tbody")).slice(0, 400));
+    } else check("economy: ECO RESULTS says that the US figures are missing", await ready(3, `/25 questions a day/.test(p.textContent) && /not in yet/.test(p.textContent)`, 60000));
     await big3("79-terminal-results");
     }
     // Phase 39: coin pages (D-125)
@@ -2248,9 +2256,10 @@ try {
 } catch (error) {
   check("checker ran to the end", false, error.message);
 }
-// Expected errors: the simulated provider failure. Only the others are reported.
-const unexpected = problems.filter((p) => !/502|Simulated|Bad Gateway/.test(p));
-check("no JavaScript or browser errors", unexpected.length === 0, unexpected.map((p) => p.slice(0, 400)).join(" ; "));
+// Expected errors: the simulated provider failure, and Chrome's note that Binance's regular ping arrived just after
+// the page had closed that connection. Only the others are reported.
+const unexpected = problems.filter((p) => !/502|Simulated|Bad Gateway|Ping received after close/.test(p));
+check("no JavaScript or browser errors", unexpected.length === 0, unexpected.map((p) => (p.length > 600 ? `${p.slice(0, 300)} … ${p.slice(-300)}` : p)).join(" ; "));
 const report = results.join("\n");
 console.log(report);
 writeFileSync(`${OUT}/results.txt`, report + "\n");
