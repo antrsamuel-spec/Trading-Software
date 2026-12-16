@@ -7,6 +7,8 @@ date: 2026-11-09
 
 Up: [[Index]] · Next: [[2026-11-09 S2 Improvements]]
 
+> **In plain words:** the first day of work: prices, a chart, and tests for both.
+
 **Goal:** Phase 1 of the brief: data layer, cache, back-adjustment, FastAPI, chart.
 
 **Outcome:** Complete, then stopped for review. 128 tests, 19/19 browser checks, 1,911 bars matched a direct Yahoo download, 9/9 deliberate code breaks caught.

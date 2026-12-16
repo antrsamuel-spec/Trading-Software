@@ -8,6 +8,8 @@ phase: 3
 
 Up: [[Phase 3 - Footprint Design]] · Session: [[2026-11-10 S4 Phase 3 build]]
 
+> **In plain words:** the checks of the footprint chart, which shows buying and selling inside each candle.
+
 All runs used a separate `TRADING_HOME`.
 
 ## Results

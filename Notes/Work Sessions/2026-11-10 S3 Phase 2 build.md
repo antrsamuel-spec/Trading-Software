@@ -7,6 +7,8 @@ date: 2026-11-10
 
 Up: [[Index]] · Previous: [[2026-11-09 S2 Improvements]] · Plain version: [[PE-S3 Session 3 story]]
 
+> **In plain words:** the engine that tests strategies on past prices was built.
+
 **Owner's request:** start Phase 2; use React + TypeScript; use github.com/antrsamuel-spec/Trading-Software; ES point value $50 confirmed; plain-language files for everything.
 
 **Done**

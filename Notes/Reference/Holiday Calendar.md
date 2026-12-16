@@ -6,6 +6,8 @@ tags: [reference, sessions, holidays]
 
 Up: [[Sessions]] · Decision: [[D-020 Holiday calendar from secondary sources]] · Data: `config/holidays.toml`
 
+> **In plain words:** the days on which the US futures market is closed or closes early.
+
 **Not checked against CME** (its page timed out). Times are US/Central, for ES, NQ, YM and RTY. Coverage is 2026-01-01 to 2027-12-24; outside it, holidays are not modelled.
 
 | Date | Holiday | Trading | Trades booked to | Sources |

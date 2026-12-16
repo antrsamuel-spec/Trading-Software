@@ -6,6 +6,8 @@ tags: [findings, index]
 
 Important things discovered while building, one short note each. Up: [[Index]].
 
+> **In plain words:** surprises and mistakes we ran into, so that nobody runs into them twice.
+
 | ID | Area | Finding |
 |---|---|---|
 | [[F-001 Yahoo's newest row is provisional\|F-001]] | data | Yahoo's newest row is provisional |

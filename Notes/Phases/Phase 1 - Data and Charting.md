@@ -8,6 +8,8 @@ status: complete-improved-awaiting-review
 
 Up: [[Index]]. Evidence: [[2026-11-09 Phase 1 Verification]].
 
+> **In plain words:** the first part of the project: fetching prices, checking them and showing them as a chart.
+
 ## Acceptance
 
 | Requirement | Result | How it was checked |

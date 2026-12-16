@@ -15,14 +15,14 @@
   "sha256": "4a1b8202598747978724d57e399eed99d749b87c6ae518f6132e71bbc77ba273"
  },
  "CLAUDE.md": {
-  "bytes": 9220,
+  "bytes": 9424,
   "lines": 99,
-  "sha256": "27540984fb6e1407b095f44f28fda29ea3b74a549385d2d19aa7efb1d7bfc32d"
+  "sha256": "8518086e4ce90fc9b6d0b0666734d11126e031a7ca4c33a31731bfaba57c5fd0"
  },
  "DECISIONS.md": {
-  "bytes": 21230,
-  "lines": 134,
-  "sha256": "732873abf9144e68c720ac3d7573cb3b3127b5ed4ba952bb1d6a0199267439e7"
+  "bytes": 21435,
+  "lines": 135,
+  "sha256": "62ec3d22768e4dcfd1af74057a31fb5b804664e7f472599f59400ef3d08f860a"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 22264,
@@ -1375,9 +1375,9 @@
   "sha256": "b2d0b86c7bcc13f9c7891897246a79d9f03b0d3a1b9a428d44872223c307b951"
  },
  "Notes/Decisions/D-096 Liquidity heatmap from the order book and Binance's depth archive.md": {
-  "bytes": 4872,
+  "bytes": 4889,
   "lines": 33,
-  "sha256": "832f6d93a0ea5c30c0c5d9df845586e1482fa5bce3c615ba3ffd563478ba83de"
+  "sha256": "08f59e209e502dc5fdf9a14a7377cc720747ee6c1e9cfa094d979723a5f701a6"
  },
  "Notes/Decisions/D-097 Multi-chart layouts, indicator panes and resizing.md": {
   "bytes": 4416,
@@ -1538,6 +1538,11 @@
   "bytes": 2204,
   "lines": 30,
   "sha256": "b3462cb55cc3afa6f6174f29cd9cfa094ca7603965eb606281b6ec2651d2ff6c"
+ },
+ "Notes/Decisions/D-129 Every file in the catalogue, checked by the tests.md": {
+  "bytes": 1141,
+  "lines": 21,
+  "sha256": "cdb3eef22253a4748087be2a729819d8af0eda06b26ac04b4081842d2b652dc3"
  },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
@@ -1965,14 +1970,14 @@
   "sha256": "3a39ee8fec1de1f1ecaa2415477192bd8faabec9298a9c40b900e2a011016b23"
  },
  "Notes/Findings/Findings.md": {
-  "bytes": 11488,
-  "lines": 95,
-  "sha256": "f145340ee464520a0577f0387b945d832130fdabf25411ad3d3c65a98d0d52b7"
+  "bytes": 11584,
+  "lines": 97,
+  "sha256": "dfe3d8aeffd57c281d74d1ada48218f2d43f23a4d578cb61e398ab1be7478392"
  },
  "Notes/Index.md": {
-  "bytes": 10713,
-  "lines": 149,
-  "sha256": "1c09fa32b527c4d081767fe0a162e96e6bcd0847c860168821d3712303854f8e"
+  "bytes": 10660,
+  "lines": 152,
+  "sha256": "845298bfe3f81ec11a4f604954f6a30f7e9db2510b61416199dfdbce14cf8798"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -2270,14 +2275,14 @@
   "sha256": "33f9f61074664fd47b40fde92881c68f4f9bf5dd1629718138a078218983fcdf"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 10159,
+  "bytes": 10179,
   "lines": 105,
-  "sha256": "340bdc3c6424412ef79c6cfccfff94278c7e5ebd82548092a3b20e88a1624b56"
+  "sha256": "266ad4bc3b172b998897d0bd4cad7020d3bd823f220d9070943d49c24b89fea9"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
-  "bytes": 2714,
-  "lines": 57,
-  "sha256": "38ff971f1639103336fa9998d403a360fb6f60f190b8182f0a6c08e90db6af27"
+  "bytes": 2828,
+  "lines": 59,
+  "sha256": "f7a683ab31278e7bc31fe24188168726a575b5edbc84e7850fd3fb30581a5240"
  },
  "Notes/Phases/Phase 10 - Academy.md": {
   "bytes": 2202,
@@ -2779,6 +2784,11 @@
   "lines": 16,
   "sha256": "f12f6ef3e1cd029aa8d7afc304eed7cca848c59a41abc0353c6af93b7b39dbcd"
  },
+ "Notes/Plain English/PE-60 The terminal at a glance.md": {
+  "bytes": 8998,
+  "lines": 103,
+  "sha256": "64a9af8e8e7d6c50f2ae7301ab558316a0f34dc53747e6337e85bbcaf1f7ed63"
+ },
  "Notes/Plain English/PE-S1 Session 1 story.md": {
   "bytes": 1422,
   "lines": 25,
@@ -2969,6 +2979,11 @@
   "lines": 9,
   "sha256": "02ab22fc1ed7dfa0bd983c9a38ebac0c6655361534e674baada3c77070bed6e9"
  },
+ "Notes/Plain English/PE-S46 Session 46 story.md": {
+  "bytes": 531,
+  "lines": 11,
+  "sha256": "932d49892f5cf130aa63cfc6c92653b6d56dead0b675910e5f260a65b0ec8a93"
+ },
  "Notes/Plain English/PE-S5 Session 5 story.md": {
   "bytes": 983,
   "lines": 15,
@@ -2995,9 +3010,9 @@
   "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
  },
  "Notes/Plain English/Plain English Index.md": {
-  "bytes": 6029,
-  "lines": 127,
-  "sha256": "8f2ee46b1716cd2d407a929bb920571c911fbc3172fb8cf0ea2ad21fad730ed0"
+  "bytes": 6139,
+  "lines": 129,
+  "sha256": "9530033571f39cfca4783959fb322e09c531b134ff29774dc7343fdb87eb9e59"
  },
  "Notes/Reference/App Value.md": {
   "bytes": 3816,
@@ -3005,24 +3020,24 @@
   "sha256": "6448bcc82afa33275c5d61be099388dfa0c39e02d7ebf8721c9a6da52d912b9d"
  },
  "Notes/Reference/Data Sources.md": {
-  "bytes": 3586,
-  "lines": 63,
-  "sha256": "2b03e0dcd5dedcb71b240352ad914917c0dd5a9806f487b6024e0cd2a4b80237"
+  "bytes": 3685,
+  "lines": 65,
+  "sha256": "bd7c9078c1f09a48884cbd7b36dfb00225b829355b1ffd6b78e09ba14836de1c"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 12699,
-  "lines": 160,
-  "sha256": "caa255e646fcf87dabb409b215b284503f3524646a50d8c06c686ab692bdd1a3"
+  "bytes": 52884,
+  "lines": 543,
+  "sha256": "2b6a7178e9b308e1a4434caa1e84e48b710f98452e7c3fcfce8495cc99c25bd3"
  },
  "Notes/Reference/Fill Rules.md": {
-  "bytes": 1987,
-  "lines": 42,
-  "sha256": "f9856985334fe97dbc258c216624536e34e589222cc1488515ebb48ae2f51805"
+  "bytes": 2089,
+  "lines": 44,
+  "sha256": "9f8aa882e4d5c792f55c2657931bea7482775245beeea903be72304e89ef4882"
  },
  "Notes/Reference/Holiday Calendar.md": {
-  "bytes": 2137,
-  "lines": 43,
-  "sha256": "557f628fb939a099ba1c2caf7144a01f2016c32f47f29cf68b5bebed450d6f76"
+  "bytes": 2227,
+  "lines": 45,
+  "sha256": "b4d5d380f83e86fe5071bbc78105a7a92d122af93c783970ff2fc9c15d5f2c90"
  },
  "Notes/Reference/Indicator Catalogue.md": {
   "bytes": 11563,
@@ -3030,39 +3045,39 @@
   "sha256": "d875c7057c518b04a0d9a5e581e8e48d7c63e3d94a9ea6be7e27a7c680048f97"
  },
  "Notes/Reference/Research Sources.md": {
-  "bytes": 2946,
-  "lines": 47,
-  "sha256": "27e274b989b893b5c71e16712624d3a85c110444622b05baec81735f10e2af38"
+  "bytes": 3043,
+  "lines": 49,
+  "sha256": "ce4ff9dad2f549da1be675b157ed53a5b531c29cf63b07709d3c34018c9f2860"
  },
  "Notes/Reference/Roll Dates.md": {
-  "bytes": 1981,
-  "lines": 36,
-  "sha256": "bca6aa88b4244a02433711869e049fbb81ab3b5726e27771c9311a5634b4d2e4"
+  "bytes": 2096,
+  "lines": 40,
+  "sha256": "ab777d2259b211598eb74ce0f4dbba4f1738d92e16ee357391e9a15f395db153"
  },
  "Notes/Reference/Sessions.md": {
-  "bytes": 1433,
-  "lines": 41,
-  "sha256": "8a5133b0db84964d41906361527c0fdb0836acec428a9fba3b76838e7927be32"
+  "bytes": 1526,
+  "lines": 43,
+  "sha256": "9bf67ae5d6704aedfde91e33e8be7d7d7ed5b1661a56b08e512b6e59381dcb9c"
  },
  "Notes/Verification/2026-11-09 Phase 1 Verification.md": {
-  "bytes": 3409,
-  "lines": 94,
-  "sha256": "d6d41d42c8f309340d36a11261cfb4a0e8897497b687e811839e5ffa237b0d78"
+  "bytes": 3494,
+  "lines": 96,
+  "sha256": "53f9845e3001e1d7d920c173e464afcefc7387115adacea8b3420641dd01a842"
  },
  "Notes/Verification/2026-11-09 S2 Verification.md": {
-  "bytes": 1788,
-  "lines": 50,
-  "sha256": "8ab002b235797d5384571065fdcd5ca4183040271ff0dbe594bedcf499b3b021"
+  "bytes": 1861,
+  "lines": 52,
+  "sha256": "5ff996d019ea7fc9e53a7eaf1fae5fdf3f1ff7f1be40d3b5e0cc97e5fa698636"
  },
  "Notes/Verification/2026-11-10 S3 Verification.md": {
-  "bytes": 2276,
-  "lines": 58,
-  "sha256": "b89f2c9c08b7875831fa7286df2def99071af0da5fc60659e0c67c25607205f1"
+  "bytes": 2362,
+  "lines": 60,
+  "sha256": "1fb50d92778c5cb19d1f86cb7068b0417b454f8416d9d83f540d6021fa5498a2"
  },
  "Notes/Verification/2026-11-10 S4 Verification.md": {
-  "bytes": 1493,
-  "lines": 58,
-  "sha256": "aac542c17df9e3c6330aeefa228bea3e1cb31bc5b8a291c04e2c6945a851ed8d"
+  "bytes": 1602,
+  "lines": 60,
+  "sha256": "658e35c6c40a6de32d6a8cf1e1eeee36052866003a08def9511b9462749edb0f"
  },
  "Notes/Verification/2026-11-10 S5 Verification.md": {
   "bytes": 8701,
@@ -3510,24 +3525,24 @@
   "sha256": "174f64e86280d8826d42afa2732d8fca50d37a73622b20bdc148fa78d7435e03"
  },
  "Notes/Work Sessions/2026-11-09 S1 Phase 1 build.md": {
-  "bytes": 805,
-  "lines": 18,
-  "sha256": "0cce6c4d81b3ac216aa90d775db0dcc67812f3c5d9d408d287cbfb9ae31b952a"
+  "bytes": 888,
+  "lines": 20,
+  "sha256": "0268aac968903c693609c6b1a32bab003cd7e39bd85f7e465548430a99b36c85"
  },
  "Notes/Work Sessions/2026-11-09 S2 Improvements.md": {
-  "bytes": 1768,
-  "lines": 31,
-  "sha256": "51963e8560e43238dfd695918691dc182ccdc60f020aea96f8da57ee3b9085d4"
+  "bytes": 1851,
+  "lines": 33,
+  "sha256": "4ae728421b743199849da6be582cdd86514dad7dc6c09b7908cdaa0557eae18c"
  },
  "Notes/Work Sessions/2026-11-10 S3 Phase 2 build.md": {
-  "bytes": 1337,
-  "lines": 22,
-  "sha256": "feaebf1397847cce23c35c6db3264ee3373a382e6b0548716d0b7cd9fd1cd1b0"
+  "bytes": 1419,
+  "lines": 24,
+  "sha256": "5f9f7acd9d04ca61a5cbb1d8adfa390ee2af719f82264753be9f44597c1e4054"
  },
  "Notes/Work Sessions/2026-11-10 S4 Phase 3 build.md": {
-  "bytes": 1010,
-  "lines": 23,
-  "sha256": "ab088f86ddfc1c4f667d50f804eed6c9dfc6ef4c984ae2dd806164f7e541480e"
+  "bytes": 1087,
+  "lines": 25,
+  "sha256": "a38459d8229546e8e20dbbde4648813adde9fa849be60b5f0e9a49e63b77525b"
  },
  "Notes/Work Sessions/2026-11-10 S5 Phase 4 build.md": {
   "bytes": 1781,
@@ -3590,9 +3605,9 @@
   "sha256": "ad4364ee602125460112d35e9e4683d9222e59c1605673cf7913b4415620dd38"
  },
  "Notes/Work Sessions/2026-11-30 S18 Heatmap and chart layouts.md": {
-  "bytes": 3833,
+  "bytes": 3867,
   "lines": 29,
-  "sha256": "2b08b4927e355e55dbf83b06411c0a33fee024e3847e05346063537e9bea60b6"
+  "sha256": "fefce3909817e4411bd2219692febbb4464f259bfbff35e52817f2dcf99c9b07"
  },
  "Notes/Work Sessions/2026-12-02 S19 Live charts and calendar.md": {
   "bytes": 1131,
@@ -3728,6 +3743,11 @@
   "bytes": 831,
   "lines": 15,
   "sha256": "48f20e0ad6927c83635e98972792f57f1e3235521cb1d34eba4470dd5a9d6bf9"
+ },
+ "Notes/Work Sessions/2026-12-16 S46 Documentation check.md": {
+  "bytes": 1083,
+  "lines": 25,
+  "sha256": "3fc32d93a8609a625ac77256ef1b07865a829c2bfd6f4576d9ac727d256aa5c9"
  },
  "README.md": {
   "bytes": 10546,
@@ -5630,9 +5650,9 @@
   "sha256": "2e5139ecb3478fd945fa9e0117bd6188dfbcc9a95f4a8ac3d7e26804d328e663"
  },
  "run.py": {
-  "bytes": 10913,
-  "lines": 265,
-  "sha256": "bdec749957abe3425d3a16f235012e4b86c8e49bc96443796625296a7bb12b32"
+  "bytes": 11084,
+  "lines": 267,
+  "sha256": "7e2b4767598f88913aed33cc484d891edd888f808490086e05d9b1e01fdd28c5"
  },
  "scripts/academy_notes.ts": {
   "bytes": 13833,
@@ -5643,6 +5663,11 @@
   "bytes": 5311,
   "lines": 109,
   "sha256": "4cbc7908d29c60eeac08c86c31775e30cfef5979abc9c96471b66e248910bd9d"
+ },
+ "scripts/file_list.py": {
+  "bytes": 7347,
+  "lines": 121,
+  "sha256": "a877d9d03994ffbf19f84d8d7fbf462ea9dd2972b83485d645ebc533094e88c2"
  },
  "scripts/find_yahoo_rolls.py": {
   "bytes": 3819,
@@ -5660,9 +5685,9 @@
   "sha256": "d247e022e147d326a50a5657eda91d757ef9feb5971a99857f555bdc36259710"
  },
  "scripts/notelog.py": {
-  "bytes": 11088,
-  "lines": 253,
-  "sha256": "a9dbad6e475ea945d5f62f8d8fe3dca71fe8f4d9e9ea7b7e700459214245b0ae"
+  "bytes": 11601,
+  "lines": 263,
+  "sha256": "9bc29494f0e4795792c7c96997e7a6fcd343c36d6f67e0ac9ac7b0e62cd2bbd6"
  },
  "scripts/pyodide_tests.mjs": {
   "bytes": 2020,
@@ -5675,9 +5700,9 @@
   "sha256": "30616fe0dc889fb7bec7925794c644944ae68c0f4810a3cb288a9a9cb8924872"
  },
  "scripts/roll_dates.py": {
-  "bytes": 2206,
-  "lines": 50,
-  "sha256": "d957a1db713a9f0b81f17eb303bc77717cd304d972e6d42797f4e5fd4c7cc1f9"
+  "bytes": 2341,
+  "lines": 51,
+  "sha256": "bfbd7ea3c04d07599a87a46049a3a26bf8a3ae4e9d469384950557cef75e2b32"
  },
  "scripts/run_backtest.py": {
   "bytes": 6237,

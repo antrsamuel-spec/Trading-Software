@@ -6,6 +6,8 @@ tags: [reference, sessions]
 
 Up: [[Index]]. Code: `src/tradinglab/sessions.py`. Values: `config/contracts.toml`. Decision: [[D-009 Session definitions; holidays not modelled|D-009]].
 
+> **In plain words:** when the US futures market is open, and to which day a trade belongs.
+
 Applies to ES, NQ, YM and RTY. All times are US/Central (`America/Chicago`), so UTC equivalents shift with daylight saving.
 
 | Concept | Definition |

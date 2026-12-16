@@ -132,3 +132,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-126 World economy from official sources\|D-126]] | Rates, inflation, yields and currencies from BIS, ECB, Frankfurter, BLS and the US Treasury; results in the calendar | Owner request | Active |
 | [[D-127 Options and stress tests in the browser\|D-127]] | Live options, calculator, volatility surface and stress tests of typed positions, all in the browser, from Deribit and Binance | Owner request | Active |
 | [[D-128 Screener, news search, notes and files\|D-128]] | Market screener, news search with older headlines and alerts, notes, files from every panel, one backup file | Owner request | Active |
+| [[D-129 Every file in the catalogue, checked by the tests\|D-129]] | A script completes the file catalogue from each file's first comment; the tests fail if a file is missing | Owner question | Active |
