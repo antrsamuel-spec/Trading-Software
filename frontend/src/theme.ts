@@ -37,10 +37,13 @@ const binance: Palette = {
   up: "#0ecb81", down: "#f6465d", neutral: "#8a8d94",
 };
 
+/** The default since D-132. */
+const obsidian: Palette = { ...binance, bg: "#0b0a10", surface: "#111018", raised: "#191723", border: "#221f2e",
+  borderStrong: "#34304a", grid: "#16141f", text: "#e4e0f0", muted: "#8b86a0", faint: "#55506a", accent: "#9b7cf6", orange: "#d97cf6" };
+
 export const PRESETS: ThemePreset[] = [
+  { id: "obsidian", label: "Obsidian Purple", colors: obsidian },
   { id: "binance", label: "Gold Dark", colors: binance },
-  { id: "obsidian", label: "Obsidian Purple", colors: { ...binance, bg: "#0b0a10", surface: "#111018", raised: "#191723", border: "#221f2e",
-    borderStrong: "#34304a", grid: "#16141f", text: "#e4e0f0", muted: "#8b86a0", faint: "#55506a", accent: "#9b7cf6", orange: "#d97cf6" } },
   { id: "midnight", label: "Midnight Blue", colors: { ...binance, bg: "#060a12", surface: "#0a1020", raised: "#111a2e", border: "#18233a",
     borderStrong: "#263552", grid: "#0f1828", text: "#dfe7f5", muted: "#7c8aa5", faint: "#4a5770", accent: "#4f8cff", orange: "#22d3ee" } },
   { id: "terminal", label: "Terminal Green", colors: { ...binance, bg: "#030604", surface: "#070c08", raised: "#0d150f", border: "#142017",
@@ -65,11 +68,11 @@ export const LAYOUTS: LayoutTemplate[] = [
 
 export interface Appearance { layout: string; preset: string; overrides: Partial<Palette> }
 
-export const DEFAULT_APPEARANCE: Appearance = { layout: "ribbon", preset: "binance", overrides: {} };
+export const DEFAULT_APPEARANCE: Appearance = { layout: "ribbon", preset: "obsidian", overrides: {} };
 const STORAGE_KEY = "appearance.v1";
 
 /** The colours currently in use (mutated by applyAppearance). */
-export const palette: Palette = { ...binance };
+export const palette: Palette = { ...obsidian };
 
 /** Colours offered for drawings (D-122). Fixed, not theme colours: a drawing keeps the colour that was picked for it. */
 export const DRAW_COLORS = ["#f6465d", "#f7931a", "#f0b90b", "#0ecb81", "#22d3ee", "#4f8cff", "#9b7cf6", "#e879c6", "#8a8d94", "#ffffff", "#1d1c19"];
@@ -78,7 +81,7 @@ export const DRAW_COLORS = ["#f6465d", "#f7931a", "#f0b90b", "#0ecb81", "#22d3ee
 export const COMPARE_COLORS = ["#c98a00", "#338ced", "#e76624", "#00a888", "#9887ef", "#e24d8b"];
 
 /** Colours of linked terminal panels (D-123). Fixed: a group keeps its colour in every theme. */
-export const GROUP_COLORS = { a: "#f0b90b", b: "#4f8cff", c: "#0ecb81", d: "#9b7cf6" } as const;
+export const GROUP_COLORS = { a: "#9b7cf6", b: "#4f8cff", c: "#0ecb81", d: "#f0b90b" } as const;
 
 export const fonts = {
   ui: '"Space Grotesk Variable", "Segoe UI", system-ui, sans-serif',
@@ -164,7 +167,7 @@ export function applyAppearance(a: Appearance, persist = true): void {
   root.dataset.layout = LAYOUTS.some((l) => l.id === a.layout) ? a.layout : "ribbon";
   root.style.colorScheme = luminance(palette.bg) > 0.5 ? "light" : "dark";
   if (persist) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(a)); } catch { /* private window: not remembered */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...a, v: 2 })); } catch { /* private window: not remembered */ }
   }
   version += 1;
   listeners.forEach((fn) => fn(version));
@@ -177,7 +180,9 @@ export function loadAppearance(): Appearance {
     const parsed = JSON.parse(raw) as Partial<Appearance>;
     const overrides = Object.fromEntries(Object.entries(parsed.overrides ?? {})
       .filter(([k, v]) => TOKENS.some((t) => t.key === k) && typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)));
-    return { layout: parsed.layout ?? "ribbon", preset: parsed.preset ?? "binance", overrides };
+    // Before D-132 gold was the default and was stored as a choice; unchanged gold moves to the new default once.
+    const old = (parsed as { v?: number }).v !== 2 && (parsed.preset ?? "binance") === "binance" && !Object.keys(overrides).length;
+    return { layout: parsed.layout ?? "ribbon", preset: old ? "obsidian" : parsed.preset ?? "obsidian", overrides };
   } catch {
     return DEFAULT_APPEARANCE;
   }

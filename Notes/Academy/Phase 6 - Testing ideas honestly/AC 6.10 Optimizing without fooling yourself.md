@@ -60,7 +60,7 @@ The Optimize tab always splits history in two:
 Both are shown **side by side** for every setting tried. The table is sorted by the in-sample result, so you can see at a glance whether the in-sample winners are also good out-of-sample, or whether the ranking falls apart.
 
 ![[fig-split.svg]]
-*Figure: Choose on the yellow part, judge only on the green part.*
+*Figure: Choose on the purple part, judge only on the green part.*
 
 > [!example] In the app: Optimize tab
 > The *Show me* button opens the Optimize tab and outlines the part described here.

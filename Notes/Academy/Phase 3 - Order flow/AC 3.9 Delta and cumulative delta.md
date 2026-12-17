@@ -57,7 +57,7 @@ In the footprint chart, delta is the histogram in the first pane under the footp
 
 ## Step 2: Cumulative delta
 
-**Cumulative delta** adds each bar's delta to a running total. It is the orange line in the lowest pane. In this app it **restarts at midnight UTC** each day.
+**Cumulative delta** adds each bar's delta to a running total. It is the pink line in the lowest pane. In this app it **restarts at midnight UTC** each day.
 
 Cumulative delta shows the balance of aggression over a longer stretch:
 

@@ -135,3 +135,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-129 Every file in the catalogue, checked by the tests\|D-129]] | A script completes the file catalogue from each file's first comment; the tests fail if a file is missing | Owner question | Active |
 | [[D-130 Panels and charts in a free arrangement\|D-130]] | Panels and charts are moved, added, closed and resized one by one; neighbours fill the space | Owner request | Active |
 | [[D-131 One design, one chart\|D-131]] | One bar and one look for every chart; Candles, Footprint, Orderbook, Heatmap; live footprint on the candle chart; Orderbook profile as an indicator | Owner request | Active |
+| [[D-132 A quieter, professional design\|D-132]] | Obsidian Purple default; fewer words and colours; data's age in the chart bar; drawing bar docked; one status bar | Owner request | Active |

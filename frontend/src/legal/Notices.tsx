@@ -77,18 +77,19 @@ export function DataCredit({ source, id }: { source: string; id?: string }) {
   );
 }
 
-/** Footer links on every page. */
+/** The one status bar at the bottom of every page (D-132): notice, legal links, the data credit. */
 export function LegalFooter() {
   const { openLegal, legal } = useLegal();
   const name = legal?.operator.name;
   return (
     <footer className="disclaimer muted" id="legal-footer">
-      <span>Research and education only · Not trading advice</span>
+      <span className="lg-notice">Research and education only · Not trading advice · No orders can be sent</span>
       <span className="lg-links">
         {[["imprint", "Imprint"], ["terms", "Terms"], ["risk", "Risk"], ["privacy", "Privacy"], ["licences", "Licences"]].map(([id, label]) => (
           <button key={id} type="button" id={`footer-${id}`} onClick={() => openLegal(id!)}>{label}</button>
         ))}
       </span>
+      <DataCredit source="binance" id="data-credit" />
       <span>© {new Date().getFullYear()}{name ? ` ${name}` : ""}</span>
     </footer>
   );

@@ -28,7 +28,7 @@ One footprint bar. Each row is one price step; the outlined row is the point of 
 In this app:
 
 - A row is tinted **green** where aggressive buyers traded more than aggressive sellers, **red** where sellers did. Stronger colour means more volume.
-- The row with the **most total volume** in the bar is outlined in yellow: the **point of control** (POC), lesson [[poc]].
+- The row with the **most total volume** in the bar is outlined in purple (the accent colour): the **point of control** (POC), lesson [[poc]].
 - A thin candle on the left of each column shows the bar's open, high, low and close.
 - Under the footprints, one pane shows each bar's **delta** and another its **cumulative delta** (lesson [[delta]]).
 
@@ -68,7 +68,7 @@ When you look at one footprint bar, go through it in this order:
 - The bar's closing price
 * The price row with the most total volume in the bar
 - The highest price of the bar
-> The POC is the row where the most trading happened; this app outlines it in yellow.
+> The POC is the row where the most trading happened; this app outlines it in the accent colour.
 
 ? A candle closes near its high, but its point of control is near its low. What happened?
 * Most trading took place low in the candle, then the price left that area

@@ -44,7 +44,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.7 The Backtest tab - every setting and
 
 Before any number, look at what the result says about itself:
 
-- **Warnings** (yellow banner): missing data, a roll inside the window, skipped trades, a placeholder commission. Each one can change the meaning of the result.
+- **Warnings** (highlighted banner): missing data, a roll inside the window, skipped trades, a placeholder commission. Each one can change the meaning of the result.
 - **Look-ahead check passed**: the strategy never used future data (lesson [[AC 6.6 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
 - **Freshness**: how recent the data was.
 

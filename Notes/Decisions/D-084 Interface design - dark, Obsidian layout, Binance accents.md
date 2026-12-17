@@ -9,6 +9,8 @@ tags: [decision, ui]
 
 Index: [[DECISIONS]] · Decided 2026-11-15 · Session: [[2026-11-15 S12 Interface design]]
 
+Changed by [[D-132 A quieter, professional design|D-132]].
+
 > **In plain words:** the app now looks like a calm, very dark workspace (like Obsidian) with Binance-style yellow as the only highlight colour, and clean modern fonts.
 
 **Decision:**

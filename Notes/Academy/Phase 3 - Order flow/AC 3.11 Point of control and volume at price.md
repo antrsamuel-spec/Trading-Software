@@ -41,7 +41,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.10 Imbalances and stacked imbalances|I
 
 A footprint does more than split volume into buying and selling: it shows **how much traded at each price**. Adding bid and ask per row gives the bar's **volume profile**: a little histogram of where trading happened.
 
-The row with the most volume is the **point of control (POC)**. In this app it is outlined in yellow, and the readout shows it as POC.
+The row with the most volume is the **point of control (POC)**. In this app it is outlined in the accent colour, and the readout shows it as POC.
 
 ## Step 2: What the POC tells you
 
@@ -54,7 +54,7 @@ The POC is the price both sides were most willing to trade at during that bar: t
 > [!example] On the chart: Points of control
 > **In the app:** this step's *Show on the chart* button opens **BTC** on **5-minute footprint chart** and marks each bar's point of control, and the bars that closed far from where most of their volume traded. A card beside the chart reads out the actual numbers.
 >
-> Every bar's POC is marked with a yellow dot. Bars that closed far from their POC (more than 60% of the range away) are marked in orange.
+> Every bar's POC is marked with a purple dot. Bars that closed far from their POC (more than 60% of the range away) are marked in orange.
 >
 > **Without the Academy:** Chart tab → Chart: Footprint, then Load → Symbol BTC → timeframe 5m.
 

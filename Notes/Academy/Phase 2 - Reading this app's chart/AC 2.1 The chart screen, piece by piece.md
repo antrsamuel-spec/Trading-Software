@@ -8,7 +8,7 @@ source: frontend/src/academy/lessons/p2-1-chart-tour.lesson
 
 # 2.1 The chart screen, piece by piece
 
-> **In plain words:** A guided tour of the Chart tab: chart type, market, timeframe, range, data source, the readout, the badge and the footer.
+> **In plain words:** A guided tour of the Chart tab: chart type, market, timeframe, range, data source, the readout and the data's age.
 
 Up: [[Academy Index]] · Previous: [[AC 1.6 Volume|Volume]] · Next: [[AC 2.2 Fresh, stale and provisional data|Fresh, stale and provisional data]]
 
@@ -18,7 +18,7 @@ Up: [[Academy Index]] · Previous: [[AC 1.6 Volume|Volume]] · Next: [[AC 2.2 Fr
 | Kind | A tool of this app |
 | Time | about 6 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 2.1 · about the Chart tab |
-| Demonstrations | 0 on the chart, 7 guided tour stop(s) |
+| Demonstrations | 0 on the chart, 6 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -26,7 +26,7 @@ Up: [[Academy Index]] · Previous: [[AC 1.6 Volume|Volume]] · Next: [[AC 2.2 Fr
 
 1. The toolbar
 2. Moving around the chart
-3. The footer
+3. The data's age and its details
 4. The time zone
 5. Check yourself (3 questions)
 
@@ -40,7 +40,7 @@ The Chart tab is where you look at a market. Everything is set in the one bar ab
 4. **Indicators** and **Fit**: lines and panes on the chart, and every loaded candle in view (lesson [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]]).
 5. **Settings**: everything else, such as the **Range** (days of history), the **Source** of the prices and **Gamma levels** (lesson [[AC 5.9 Options gamma levels (estimates)|Options gamma levels (estimates)]]).
 
-On the right, **LIVE** counts down to the close of the newest candle. The line under the chart says how old the data is (lesson [[AC 2.2 Fresh, stale and provisional data|Fresh, stale and provisional data]]).
+On the right, **LIVE** counts down to the close of the newest candle. When the candle is not live, a green dot and a number of minutes say how old the data is (lesson [[AC 2.2 Fresh, stale and provisional data|Fresh, stale and provisional data]]).
 
 Each of these is shown in the app in the tour below. Use the **Next** button on the guide card to move through it; you can click the real controls at any time.
 
@@ -78,24 +78,20 @@ The chart refreshes on its own every minute and keeps your view while it does.
 >
 > **The readout.** Shows the candle under your mouse: market and timeframe, its time in your chosen time zone, open, high, low, close, volume and session. With no candle hovered, it shows the newest one.
 
-## Step 3: The footer
+## Step 3: The data's age and its details
 
-Under the chart, the footer explains what you are looking at:
+At the right of the chart's bar, the data's age is always there (LIVE, a number of minutes, or a red STALE). Point at it for the details:
 
 - the **freshness**: how old the newest price is;
 - the **continuity** line: for perpetuals, a single continuous contract (lesson [[AC 2.3 Perpetuals versus expiring futures|Perpetuals versus expiring futures]]);
 - the **data check**: how many of the expected bars are present, and the longest gap (lesson [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]]);
-- the **cache** line: how many days came from your computer's saved copy and how many downloads were needed.
+
+The bottom bar of the page names the data's source and its licence.
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
-> **Data check.** Missing bars are counted and shown here, never filled in with invented prices.
-
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
->
-> **Freshness.** FRESH with a green dot means the newest price is within 60 minutes of the market; red STALE adds a warning banner. The next lesson explains it in detail.
+> **Freshness.** A green dot and the minutes mean the newest price is within 60 minutes of the market; a red STALE adds a warning banner. Point at it for the data check. The next lesson explains it in detail.
 
 ## Step 4: The time zone
 
@@ -127,11 +123,11 @@ The menu at the top right sets the time zone for every time shown in the app: Ch
 **3. Where can you see whether bars are missing from the data?**
 
 - A. In the Range menu
-- B. In the data check line in the footer under the chart
+- B. In the details of the data's age, at the right of the chart's bar
 - C. Nowhere: missing bars are filled in automatically
 
 > [!success]- Answer
-> **B. In the data check line in the footer under the chart** The footer's data check counts expected and present bars and reports the longest gap. Missing bars are never invented.
+> **B. In the details of the data's age, at the right of the chart's bar** The data check counts expected and present bars and reports the longest gap. Missing bars are never invented.
 
 ---
 

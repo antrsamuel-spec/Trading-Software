@@ -171,7 +171,7 @@ export function RobustnessTab({ meta, strategies, zone, seed }: Props) {
                 <b>{percent(r.bootstrap.loss_probability_pct)}</b> of {r.bootstrap.runs} runs.
               </p>
               <Histogram bins={r.bootstrap.histogram} actual={r.actual.net_pnl} />
-              <p className="muted small">Yellow line: the actual result. Dashed line: zero.</p>
+              <p className="muted small">Solid line: the actual result. Dashed line: zero.</p>
             </div>
           ) : <p className="muted">Needs at least 2 trades.</p>}
 

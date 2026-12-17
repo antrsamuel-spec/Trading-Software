@@ -14,7 +14,7 @@ summary: Every number in the results, what it means, what a good or bad value lo
 
 Before any number, look at what the result says about itself:
 
-- **Warnings** (yellow banner): missing data, a roll inside the window, skipped trades, a placeholder commission. Each one can change the meaning of the result.
+- **Warnings** (highlighted banner): missing data, a roll inside the window, skipped trades, a placeholder commission. Each one can change the meaning of the result.
 - **Look-ahead check passed**: the strategy never used future data (lesson [[backtest-basics]]).
 - **Freshness**: how recent the data was.
 

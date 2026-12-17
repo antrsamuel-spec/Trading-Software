@@ -629,7 +629,7 @@ const maCross: CandleDemo = (input) => {
     markers: all.map((k) => ({ time: bars[k.i]!.time, position: k.up ? "below" as const : "above" as const,
       shape: k.up ? "arrowUp" as const : "arrowDown" as const, tone: (k.up ? "up" : "down") as Tone, text: k.up ? "Cross up" : "Cross down" })),
   }, [
-    `Yellow: the average close of the last 20 bars. Orange: of the last 50. Now: ${c.price(f)} versus ${c.price(s)}, so the short average is ${f > s ? "above" : "below"} the long one.`,
+    `Purple: the average close of the last 20 bars. Pink: of the last 50. Now: ${c.price(f)} versus ${c.price(s)}, so the short average is ${f > s ? "above" : "below"} the long one.`,
     `${all.length} crossovers are marked. In a trend they are few; in a sideways market they come often and many reverse quickly ("whipsaws").`,
     `Latest close ${c.price(last.close)} is ${last.close > s ? "above" : "below"} the 50-bar average.`,
   ]);
@@ -648,7 +648,7 @@ const maTypes: CandleDemo = (input) => {
       { title: "EMA 20", tone: "orange", points: line(times, e) },
     ],
   }, [
-    `Yellow is the simple average (every one of the last 20 closes counts equally); orange is the exponential average (recent closes count more).`,
+    `Purple is the simple average (every one of the last 20 closes counts equally); pink is the exponential average (recent closes count more).`,
     `Now: SMA ${c.price(s[s.length - 1]!)}, EMA ${c.price(e[e.length - 1]!)}. After a sharp move the orange line turns first: it reacts faster, and also gets fooled more often.`,
   ]);
 };
@@ -981,7 +981,7 @@ const fpPoc: FootprintDemo = (input) => {
         shape: b.close > b.poc ? "arrowDown" as const : "arrowUp" as const, tone: "orange" as Tone, text: "Closed far from POC" })),
     ],
   }, [
-    "Yellow dots: each bar's point of control, the row where the most volume traded: the price both sides agreed on most.",
+    "Purple dots: each bar's point of control, the row where the most volume traded: the price both sides agreed on most.",
     `${far.length} of ${bars.length} bars closed far from their POC (more than 60% of the bar's range away), marked in orange: the price left the area of agreement before the bar ended.`,
     bars.length ? `Latest POC: ${c.price(bars[bars.length - 1]!.poc)}.` : "",
   ].filter(Boolean));

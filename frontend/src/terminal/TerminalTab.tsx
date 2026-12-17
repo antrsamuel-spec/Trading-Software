@@ -8,7 +8,6 @@ import { Guard } from "../components/Guard";
 import { LayoutIcon } from "../components/LayoutIcon";
 import { Grip, Tiles } from "../components/Tiles";
 import type { Zone } from "../format";
-import { DataCredit } from "../legal/Notices";
 import { coinName } from "../tickers";
 import { GROUP_COLORS } from "../theme";
 import { Compare, Correlations } from "./CompareScreens";
@@ -67,7 +66,6 @@ export function TerminalTab({ meta, zone, visible, onRun }: Props) {
             {s.views.map((v) => <option key={`d${v.name}`} value={`del:${v.name}`}>Delete "{v.name}"</option>)}
           </select>
         </label>
-        <span className="muted layout-hint">Drag a line to resize, a title bar to move a panel.</span>
         <span className="grow" />
         <button type="button" className="btn ghost" id="term-help" onClick={() => onRun("HELP")}>All functions</button>
         <LearnLink lesson="terminal-commands" />
@@ -75,7 +73,6 @@ export function TerminalTab({ meta, zone, visible, onRun }: Props) {
       <div className="chart-grid" id="term-grid">
         <Tiles tiles={s.tiles} alone={s.full ? s.active : null} renderCell={cell} onTiles={(tiles, moved) => patchTerminal({ tiles, ...(moved ? { layout: CUSTOM } : {}) })} />
       </div>
-      <div className="footer"><DataCredit source="binance" id="term-credit" /><span className="muted">For looking only: no orders can be sent.</span></div>
     </div>
   );
 }

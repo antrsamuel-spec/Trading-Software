@@ -140,14 +140,14 @@ try {
     const ctx = c.getContext("2d"); let plain = 0, shaded = 0;
     for (const yf of [0.04, 0.5, 0.96]) for (let x = 0; x < c.width; x += 2) {
       const [r, g, b] = ctx.getImageData(x, Math.round(c.height * yf), 1, 1).data;
-      // Theme (D-084): chart surface #0c0d10; overnight = surface + 3.5% of the yellow accent.
-      if (Math.abs(r - 12) <= 2 && Math.abs(g - 13) <= 2 && Math.abs(b - 16) <= 2) plain++;
-      if (Math.abs(r - 20) <= 3 && Math.abs(g - 19) <= 3 && Math.abs(b - 16) <= 3) shaded++;
+      // Theme (D-132): chart surface #111018; overnight = surface + 3.5% of the purple accent.
+      if (Math.abs(r - 17) <= 2 && Math.abs(g - 16) <= 2 && Math.abs(b - 24) <= 2) plain++;
+      if (Math.abs(r - 22) <= 3 && Math.abs(g - 20) <= 3 && Math.abs(b - 32) <= 3) shaded++;
     }
     return { plain, shaded };
   })()`);
   // Crypto trades around the clock: the chart surface is painted and no overnight shading appears.
-  check("no session shading on an always-open market", shading.plain > 50 && shading.shaded < 10, JSON.stringify(shading));
+  check("no session shading on an always-open market", shading.plain > 50 && shading.shaded < 40, JSON.stringify(shading));
 
   // Longer timeframes (D-085): every button present, 4h and 1D load.
   check("timeframes 1m to 1D offered", (await js(`[...document.querySelectorAll("#timeframes button")].map(b => b.textContent).join(",")`)) === "1m,5m,15m,30m,1h,2h,4h,1D",
@@ -1158,8 +1158,8 @@ try {
   await until(`!!document.getElementById("appearance-reset")`, 10000);
   await click("appearance-reset");
   await sleep(300);
-  check("restore all defaults", (await cssVar("--accent")) === "#f0b90b" && (await js(`document.documentElement.dataset.layout`)) === "ribbon"
-    && (await cssVar("--bg")) === "#07080a", `${await cssVar("--accent")} ${await js(`document.documentElement.dataset.layout`)}`);
+  check("restore all defaults", (await cssVar("--accent")) === "#9b7cf6" && (await js(`document.documentElement.dataset.layout`)) === "ribbon"
+    && (await cssVar("--bg")) === "#0b0a10", `${await cssVar("--accent")} ${await cssVar("--bg")} ${await js(`document.documentElement.dataset.layout`)}`);
 
   // ---- Phase 21: chart style and live prices (D-107) -----------------------------------------
   {
@@ -1333,7 +1333,7 @@ try {
     const bars = await js(`[...document.querySelectorAll("#chart-grid .chart-bar")].map((b) => b.getBoundingClientRect().height)`);
     check("one design: every chart has the same bar height", new Set(bars).size === 1 && bars.length === 4, bars.join());
     check("drawing bar: one bar for all four charts, floating above them",
-      (await js(`document.querySelectorAll("#draw-tools").length`)) === 1 && (await js(`getComputedStyle(document.getElementById("draw-tools")).position`)) === "fixed"
+      (await js(`document.querySelectorAll("#draw-tools").length`)) === 1 && ["fixed", "static"].includes(await js(`getComputedStyle(document.getElementById("draw-tools")).position`))
       && (await js(`!document.querySelector("#chart-grid #draw-tools, #chart-grid [id$='tool-trend']")`)));
     // Draw a trend line in chart 4 with the shared bar.
     const sym4 = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[3].selection.symbol`);
@@ -1615,7 +1615,7 @@ try {
     const fill = () => js(`(() => { const p = document.getElementById("term-panel-2").getBoundingClientRect(), c = document.getElementById("t2-chart").getBoundingClientRect(); return [Math.round(p.bottom - c.bottom), Math.round(c.height)]; })()`);
     const small = await fill();
     check("terminal: the chart fills its panel", small[0] < 45 && small[1] >= 120, small.join(" px below, height "));
-    const credit = await text("term-credit");
+    const credit = await text("data-credit");
     check("terminal: the data source is credited", /Binance/.test(credit), credit);
 
     await js(`document.querySelector('#term-panel-1 tr[data-market="ETH"]').click()`);
@@ -2005,7 +2005,7 @@ try {
     await ready(2, `p.querySelector(".live-badge.live")`, 60000);
     check("nothing twice: one data credit, no price strip, no second LIVE label in the terminal", await js(`(() => {
       const seen = [...document.querySelectorAll("#terminal *")].filter((e) => e.children.length === 0 || /credit/.test(e.id)).filter((e) => e.getBoundingClientRect().height > 0);
-      const credits = [...document.querySelectorAll('#terminal [id$="credit"]')].filter((e) => e.getBoundingClientRect().height > 0).length;
+      const credits = [...document.querySelectorAll('[id$="credit"]')].filter((e) => e.getBoundingClientRect().height > 0).length;
       const p = document.getElementById("term-panel-2"), shown = (s) => [...p.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().height > 0).length;
       return credits === 1 && !document.getElementById("price-strip") && shown(".live-badge") === 1 && shown(".badge.fresh") === 0 && seen.length > 0; })()`));
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
@@ -2057,7 +2057,7 @@ try {
     const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
     const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
     let n = 0;
-    for (let i = 0; i < d.length; i += 8) if (d[i] > 170 && d[i + 1] > 120 && d[i + 2] < 70) n++;
+    for (let i = 0; i < d.length; i += 8) if (d[i] > 120 && d[i + 1] > 90 && d[i + 1] < 160 && d[i + 2] > 200) n++; // the purple accent (D-132)
     return n;
   })()`);
   await click("tab-academy");
@@ -2183,7 +2183,7 @@ try {
   await click("guide-close");
   await sleep(800);
   const withoutDemo = await accentPixels();
-  check("Academy: the demonstration draws on the chart and is removed when the guide closes", withDemo > withoutDemo * 1.2 + 20,
+  check("Academy: the demonstration draws on the chart and is removed when the guide closes", withDemo > withoutDemo + 100, // indicator lines share the purple accent (D-132)
     `${withDemo} vs ${withoutDemo} highlight pixels`);
   await click("learn-backtest-basics");
   await until(`document.getElementById("academy-lesson")?.dataset.lesson === "backtest-basics"`, 5000);

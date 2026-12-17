@@ -59,7 +59,7 @@ Options are listed for BTC, ETH, SOL, XRP, HYPE, AVAX and TRX. The expiry in an 
 >
 > Type BTC OMON and press Enter. Each line is an expiry. Click one to see its options.
 
-Calls stand on the left, puts on the right, the strikes in the middle. The yellow line marks where the price is now.
+Calls stand on the left, puts on the right, the strikes in the middle. The purple line marks where the price is now.
 
 - **Bid** and **ask**: what others pay and want at this moment. The gap between them is your first cost. Far from the price it is often large.
 - **Mark**: the fair price in the exchange's view. Click it to open the calculator.

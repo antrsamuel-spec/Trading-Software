@@ -14,7 +14,7 @@ summary: Where most volume traded is where buyers and sellers agreed most. Learn
 
 A footprint does more than split volume into buying and selling: it shows **how much traded at each price**. Adding bid and ask per row gives the bar's **volume profile**: a little histogram of where trading happened.
 
-The row with the most volume is the **point of control (POC)**. In this app it is outlined in yellow, and the readout shows it as POC.
+The row with the most volume is the **point of control (POC)**. In this app it is outlined in the accent colour, and the readout shows it as POC.
 
 # What the POC tells you
 
@@ -25,7 +25,7 @@ The POC is the price both sides were most willing to trade at during that bar: t
 - **Close far below the POC**: the mirror image.
 
 :::chart BTC 5m fp-poc type=footprint
-Every bar's POC is marked with a yellow dot. Bars that closed far from their POC (more than 60% of the range away) are marked in orange.
+Every bar's POC is marked with a purple dot. Bars that closed far from their POC (more than 60% of the range away) are marked in orange.
 :::
 
 :::drill poc
