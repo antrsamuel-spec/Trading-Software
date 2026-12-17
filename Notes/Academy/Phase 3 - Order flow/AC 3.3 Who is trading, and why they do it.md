@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p3-03-participants.lesson
 
 > **In plain words:** The main kinds of traders, what forces them to act, and the trail each one leaves.
 
-Up: [[Academy Index]] · Previous: [[AC 3.2 What happens inside the order book|What happens inside the order book]] · Next: [[AC 3.4 The order ladder (DOM) - every button and number|The order ladder (DOM): every button and number]]
+Up: [[Academy Index]] · Previous: [[AC 3.2 What happens inside the order book|What happens inside the order book]] · Next: [[AC 3.4 The orderbook (DOM) - every button and number|The orderbook (DOM): every button and number]]
 
 | | |
 |---|---|
@@ -124,7 +124,7 @@ What you would see:
 
 | Tool | During the cascade |
 |---|---|
-| Ladder | Bids thin out, Sold grows at price after price |
+| Orderbook | Bids thin out, Sold grows at price after price |
 | Trade list | Very fast, almost all red |
 | Footprint | Strongly negative delta, sell stacks |
 | Open interest | Drops, because positions are closed |
@@ -197,4 +197,4 @@ If you cannot answer them, you have a picture but no reason. A reason is the fir
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.2 What happens inside the order book|What happens inside the order book]] · Next: [[AC 3.4 The order ladder (DOM) - every button and number|The order ladder (DOM): every button and number]]
+Up: [[Academy Index]] · Previous: [[AC 3.2 What happens inside the order book|What happens inside the order book]] · Next: [[AC 3.4 The orderbook (DOM) - every button and number|The orderbook (DOM): every button and number]]

@@ -6,11 +6,11 @@ minutes: 12
 source: frontend/src/academy/lessons/p3-05-dom-reading.lesson
 ---
 
-# 3.5 Reading the ladder like a professional
+# 3.5 Reading the orderbook like a professional
 
-> **In plain words:** Seven situations on the ladder, every explanation for each, and how to tell them apart.
+> **In plain words:** Seven situations on the orderbook, every explanation for each, and how to tell them apart.
 
-Up: [[Academy Index]] · Previous: [[AC 3.4 The order ladder (DOM) - every button and number|The order ladder (DOM): every button and number]] · Next: [[AC 3.6 The heatmaps - every button and colour|The heatmaps: every button and colour]]
+Up: [[Academy Index]] · Previous: [[AC 3.4 The orderbook (DOM) - every button and number|The orderbook (DOM): every button and number]] · Next: [[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]]
 
 | | |
 |---|---|
@@ -22,7 +22,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.4 The order ladder (DOM) - every butto
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 3.4 The order ladder (DOM) - every button and number|The order ladder (DOM): every button and number]] and [[AC 3.3 Who is trading, and why they do it|Who is trading, and why they do it]]
+**Learn these first:** [[AC 3.4 The orderbook (DOM) - every button and number|The orderbook (DOM): every button and number]] and [[AC 3.3 Who is trading, and why they do it|Who is trading, and why they do it]]
 
 > [!abstract]- Words used here
 > - **Aggressive**: Trading right now at a price that is already waiting.
@@ -49,7 +49,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.4 The order ladder (DOM) - every butto
 
 ## Step 1: A fixed order for your eyes
 
-A ladder changes many times a second. Reading it in a fixed order keeps you calm:
+An orderbook changes many times a second. Reading it in a fixed order keeps you calm:
 
 1. **Is it live?** Check the status line.
 2. **Spread.** Is it normal or wide?
@@ -58,7 +58,7 @@ A ladder changes many times a second. Reading it in a fixed order keeps you calm
 5. **Large waiting orders.** Where are they, and do they stay?
 6. **Result.** Did the aggressive side actually move the price?
 
-Step 6 matters most. **Effort without result** is the most interesting thing a ladder can show.
+Step 6 matters most. **Effort without result** is the most interesting thing an orderbook can show.
 
 ## Step 2: Situation 1: absorption
 
@@ -141,7 +141,7 @@ Very close to the price, heavier bids have often gone together with a slightly h
 - How often did this situation fail in my notes?
 
 > [!warning] Careful
-> The ladder is the easiest tool to fool yourself with, because it always shows something. This app keeps no history of it, so it cannot be backtested here. Use your own written notes ([[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]]) and treat your reading as a guess until the numbers support it.
+> The orderbook is the easiest tool to fool yourself with, because it always shows something. This app keeps no history of it, so it cannot be backtested here. Use your own written notes ([[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]]) and treat your reading as a guess until the numbers support it.
 
 ## Check yourself
 
@@ -183,4 +183,4 @@ Very close to the price, heavier bids have often gone together with a slightly h
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.4 The order ladder (DOM) - every button and number|The order ladder (DOM): every button and number]] · Next: [[AC 3.6 The heatmaps - every button and colour|The heatmaps: every button and colour]]
+Up: [[Academy Index]] · Previous: [[AC 3.4 The orderbook (DOM) - every button and number|The orderbook (DOM): every button and number]] · Next: [[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]]

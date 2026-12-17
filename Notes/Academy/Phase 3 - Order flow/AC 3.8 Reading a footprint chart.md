@@ -65,12 +65,12 @@ In this app:
 > [!example] On the chart: One footprint bar
 > **In the app:** this step's *Show on the chart* button opens **BTC** on **5-minute footprint chart** and marks the newest complete footprint bar, with its point of control, delta, volume and the busiest row explained. A card beside the chart reads out the actual numbers.
 >
-> The newest complete bar of a past day is highlighted. The card reads its point of control, delta and busiest row. Scroll to zoom in until the bid × ask numbers appear in the cells; hover a row to see it in the readout.
+> The newest complete bar is highlighted. The card reads its point of control, delta and busiest row. Scroll to zoom in until the bid × ask numbers appear in the cells; hover a row to see it in the readout.
 >
 > **Without the Academy:** Chart tab → Chart: Footprint, then Load → Symbol BTC → timeframe 5m.
 
 > [!tip] Tip
-> Numbers only appear once the columns are wide enough. Zoom in with the mouse wheel, or reduce the hours loaded. The readout at the top shows the row under your mouse either way.
+> Numbers only appear once the columns are wide enough. Zoom in with the mouse wheel. The readout at the top shows the row under your mouse either way.
 
 ## Step 3: Reading a bar step by step
 
@@ -86,7 +86,7 @@ When you look at one footprint bar, go through it in this order:
 
 - It shows trades, not **waiting orders**. Large limit orders that were never touched do not appear (that would need order-book data).
 - It does not tell you **why** someone traded. A big aggressive sell can be a fund hedging, not someone betting on a fall.
-- It does not show which data it comes from at a glance: exact past days and approximate live data look alike except for small marks (lesson [[AC 3.12 The footprint - every button and number|The footprint: every button and number]]).
+- It is built from the live list of trades, where a few trades can land in the neighbouring candle (lesson [[AC 3.12 The footprint - every button and number|The footprint: every button and number]]).
 
 ## Check yourself
 

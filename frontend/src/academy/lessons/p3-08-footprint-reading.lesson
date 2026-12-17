@@ -33,11 +33,11 @@ In this app:
 - Under the footprints, one pane shows each bar's **delta** and another its **cumulative delta** (lesson [[delta]]).
 
 :::chart BTC 5m fp-anatomy type=footprint
-The newest complete bar of a past day is highlighted. The card reads its point of control, delta and busiest row. Scroll to zoom in until the bid × ask numbers appear in the cells; hover a row to see it in the readout.
+The newest complete bar is highlighted. The card reads its point of control, delta and busiest row. Scroll to zoom in until the bid × ask numbers appear in the cells; hover a row to see it in the readout.
 :::
 
 :::tip
-Numbers only appear once the columns are wide enough. Zoom in with the mouse wheel, or reduce the hours loaded. The readout at the top shows the row under your mouse either way.
+Numbers only appear once the columns are wide enough. Zoom in with the mouse wheel. The readout at the top shows the row under your mouse either way.
 :::
 
 # Reading a bar step by step
@@ -54,7 +54,7 @@ When you look at one footprint bar, go through it in this order:
 
 - It shows trades, not **waiting orders**. Large limit orders that were never touched do not appear (that would need order-book data).
 - It does not tell you **why** someone traded. A big aggressive sell can be a fund hedging, not someone betting on a fall.
-- It does not show which data it comes from at a glance: exact past days and approximate live data look alike except for small marks (lesson [[footprint-buttons]]).
+- It is built from the live list of trades, where a few trades can land in the neighbouring candle (lesson [[footprint-buttons]]).
 
 # Quiz
 

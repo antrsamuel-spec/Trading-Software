@@ -9,6 +9,8 @@ tags: [decision, orderflow]
 
 Index: [[DECISIONS]] · Plain English: [[PE-39 Live footprint]] · Phase: [[Phase 23 - Live Footprint]]
 
+Changed by [[D-131 One design, one chart|D-131]].
+
 > **In plain words:** in "Live" mode the footprint candles now fill in with every trade as it happens, instead of every 30 seconds.
 
 - The server's footprint stays the starting point. The browser opens Binance's aggregated-trade stream (`wss://fstream.binance.com/market`, already allowed) and adds each newer trade to the bars.

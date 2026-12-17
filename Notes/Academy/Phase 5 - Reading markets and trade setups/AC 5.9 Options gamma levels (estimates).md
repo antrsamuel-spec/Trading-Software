@@ -63,7 +63,7 @@ So the strikes where a lot of gamma sits are watched as possible magnets or wall
 - **Put wall**: the strike with the largest put gamma, often treated as support.
 - **Zero gamma**: the price at which the estimated total dealer gamma changes sign; above it hedging is thought to calm the market, below it to amplify moves.
 
-On the Chart tab, tick **Gamma levels (estimate)** (BTC and ETH only). Dashed lines appear on the chart, and a panel below shows the gamma per strike.
+On the Chart tab, open **Settings** in the chart's bar and tick **Gamma levels (estimate)** (BTC and ETH only). Dashed lines appear on the chart, and a panel below shows the gamma per strike.
 
 > [!example] On the chart: Gamma levels
 > **In the app:** this step's *Show on the chart* button opens **BTC** on **1-hour candles** (gamma levels switched on) and marks the estimated call wall, put wall and zero-gamma lines from Deribit's options, dashed, with the per-strike panel below the chart. A card beside the chart reads out the actual numbers.

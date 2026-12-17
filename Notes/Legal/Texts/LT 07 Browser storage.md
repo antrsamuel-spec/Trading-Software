@@ -42,7 +42,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | Downloaded prices, individual trades and positioning data | So the same day is not downloaded again |
 | Saved strategies and portfolios, including the two included examples | So your work is kept between visits |
 | Binance's list of markets (refreshed every six hours) | For the ticker search |
-| Order-book snapshots recorded while a chart shows the liquidity heatmap (averaged per minute), | To draw the heatmap. Recordings older than 7 days are deleted automatically |
+| Order-book snapshots recorded while a chart shows the Orderbook profile (averaged per minute), | To draw it. Recordings older than 7 days are deleted automatically |
 
 The browser also caches the program files (including the Python runtime) like any website, so later visits start quickly.
 

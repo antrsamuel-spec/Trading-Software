@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-5-chart-layouts.lesson
 
 > **In plain words:** Show up to eight charts at once, move and resize them freely, tell them apart, add indicators, and draw on any chart from one floating bar.
 
-Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]] · Next: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]]
+Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]] · Next: [[AC 2.6 Live candles and the orderbook|Live candles and the orderbook]]
 
 | | |
 |---|---|
@@ -40,19 +40,18 @@ Traders often watch the same market on several timeframes at once: a 1-hour char
 >
 > Pick a layout here: one chart, two side by side, two stacked, one large with two small, three side by side, two by two, or three by two. It is only a start: you can change everything afterwards.
 
-Each chart has its own market, timeframe, chart type, gamma levels and indicators. With more than one chart, each starts with a title: its number and its chart type, such as **2 Live order-book heatmap**. The number of the chart you clicked last is highlighted; keyboard shortcuts act on that chart. Click a title to open that chart's settings.
+Each chart has its own market, timeframe, chart type, gamma levels and indicators. Each chart has one bar. It starts with the chart type; with more than one chart, also with its number. The number of the chart you clicked last is highlighted; keyboard shortcuts act on that chart. Everything that is not in the bar is under **Settings**.
 
-The five chart types have distinct names, the same in the menu, in the titles and in these lessons:
+There are four chart types:
 
 | Chart type | What it shows |
 |---|---|
-| **Candles** | Candles from finished bars, with indicators and drawings |
-| **Candles + order-book history** | Candles with the order book behind them, recorded every 10 seconds while a chart shows it and kept 7 days |
-| **Footprint** | Candles split into price rows of bought and sold volume |
-| **Live ladder + trades** | The order ladder, candles of a few seconds and the list of trades, live |
-| **Live order-book heatmap** | The order book as it changes, live, kept only while the chart is open |
+| **Candles** | Live candles with indicators and drawings |
+| **Footprint** | The same chart, with each candle opened into price rows of bought and sold volume |
+| **Orderbook** | The orders waiting at each price, candles of a few seconds and the list of trades, live |
+| **Heatmap** | How the waiting orders change over time, live, kept only while the chart is open |
 
- Tick **Same market in all charts** to change the market everywhere at once while each chart keeps its timeframe. **Enlarge** shows one chart alone; **Back to layout** returns to the others.
+ Tick **Same market in all charts** to change the market everywhere at once while each chart keeps its timeframe. The square button in a bar shows one chart alone; press it again for the others.
 
 ## Step 2: Moving and resizing
 
@@ -83,6 +82,9 @@ With the keyboard: move to a line or a handle with Tab, then press an arrow key.
 - **On the price**: SMA, EMA, Bollinger bands and VWAP are drawn over the candles. Their values appear in the line at the top of the chart.
 - **In their own pane**: volume, RSI, MACD, ATR and the stochastic each get a pane below the price. Drag the line between two panes to make one taller. RSI and the stochastic show dotted guide lines (30/70 and 20/80).
 
+- **Orderbook profile**: the order book behind the candles, recorded every 10 seconds while a chart shows it and kept 7 days ([[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]]).
+- A footprint chart also has **Delta** and **Cumulative delta** ([[AC 3.9 Delta and cumulative delta|Delta and cumulative delta]]).
+
 The lessons [[AC 5.5 Moving averages and crossovers|Moving averages and crossovers]], [[AC 5.6 RSI, MACD and momentum|RSI, MACD and momentum]] and [[AC 5.3 ATR and Bollinger Bands|ATR and Bollinger Bands]] explain what these indicators measure.
 
 > [!warning] Careful
@@ -90,7 +92,7 @@ The lessons [[AC 5.5 Moving averages and crossovers|Moving averages and crossove
 
 ## Step 4: Style and scale
 
-Each chart keeps its own look:
+Each chart keeps its own look. All of it is under **Settings**, except **Fit**, which has its own button:
 
 | Control | Choices |
 |---|---|
@@ -105,13 +107,13 @@ Heikin-Ashi candles are averages that make trends easier to see. Their open and 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab (Chart: Candles) and outlines the part described here.
 >
-> Choose the candle style here. The scale, magnet, grid and Fit are next to it.
+> Choose the candle style here. The scale, magnet and grid are next to it.
 
 The live prices at the top come from Binance about once a second, with the change over 24 hours. Click one to show that market. The market search shows each coin's price and 24-hour change as well.
 
 ## Step 5: Drawings, alarms and setups
 
-One floating **drawing bar** serves every chart on the screen. Pick a tool on it, then click in whichever candle chart you want to draw on. After one drawing the bar goes back to the cursor.
+One floating **drawing bar** serves every chart on the screen. Pick a tool on it, then click in whichever candle or footprint chart you want to draw on. After one drawing the bar goes back to the cursor.
 
 - Drag the bar by its dotted handle to anywhere on the screen. Double-click the handle to fold it away or unfold it.
 - The last button, set apart from the others, opens **All drawing tools**: 31 tools in six groups. Click a name to use that tool now. Click its star to keep it on the bar or take it off. There you can also lay the bar flat or stand it upright, and **Reset** it.
@@ -214,4 +216,4 @@ Press **?** for the keyboard shortcuts: 1 to 9 for the timeframe, / to search a 
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]] · Next: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]]
+Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]] · Next: [[AC 2.6 Live candles and the orderbook|Live candles and the orderbook]]

@@ -104,10 +104,10 @@ Breakout trading lives from a few large wins. Miss two of them and the year is d
 | Volume | Higher than usual | Normal or low |
 | After the break | Stays outside | Back inside within a few candles |
 | Footprint | Buying moves the price | Buying, no progress |
-| Ladder | New bids appear behind | The old side refills |
+| Orderbook | New bids appear behind | The old side refills |
 | Open interest | Rises: new positions | Falls: only stops |
 
-All five are clues and no proof. Some can be tested here (volume, delta, open interest). The ladder cannot.
+All five are clues and no proof. Some can be tested here (volume, delta, open interest). The orderbook cannot.
 
 ## Step 6: Order choices
 

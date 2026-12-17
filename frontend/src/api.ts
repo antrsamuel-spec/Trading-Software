@@ -149,9 +149,7 @@ export interface FootprintResponse {
   live_join?: { covered_until_ms: number; last_trade_id: number | null } | null;
 }
 
-export type FootprintQuery =
-  | { symbol: string; interval: string; row_size: number; minutes: number }
-  | { symbol: string; interval: string; row_size: number; date: string; start_hour: number; hours: number };
+export interface FootprintQuery { symbol: string; interval: string; row_size: number; minutes: number }
 
 export interface SourceInfo {
   name: string;

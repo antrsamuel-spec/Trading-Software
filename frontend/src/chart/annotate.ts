@@ -29,8 +29,8 @@ export class AnnotationLayer {
   private lines: IPriceLine[] = [];
   private focusedKey: string | null = null;
 
-  constructor(private readonly chart: IChartApi, private readonly series: ISeriesApi<SeriesType>, order: "bottom" | "top" = "bottom") {
-    this.highlight = new Highlight(order);
+  constructor(private readonly chart: IChartApi, private readonly series: ISeriesApi<SeriesType>) {
+    this.highlight = new Highlight();
     series.attachPrimitive(this.highlight);
   }
 

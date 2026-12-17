@@ -6,11 +6,11 @@ minutes: 13
 source: frontend/src/academy/lessons/p3-04-dom-buttons.lesson
 ---
 
-# 3.4 The order ladder (DOM): every button and number
+# 3.4 The orderbook (DOM): every button and number
 
-> **In plain words:** Each control of the live screen, what its choices change, and what every number on it means.
+> **In plain words:** Each control of the Orderbook chart, what its choices change, and what every number on it means.
 
-Up: [[Academy Index]] · Previous: [[AC 3.3 Who is trading, and why they do it|Who is trading, and why they do it]] · Next: [[AC 3.5 Reading the ladder like a professional|Reading the ladder like a professional]]
+Up: [[Academy Index]] · Previous: [[AC 3.3 Who is trading, and why they do it|Who is trading, and why they do it]] · Next: [[AC 3.5 Reading the orderbook like a professional|Reading the orderbook like a professional]]
 
 | | |
 |---|---|
@@ -22,7 +22,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.3 Who is trading, and why they do it|W
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 3.2 What happens inside the order book|What happens inside the order book]] and [[AC 2.6 Live candles and the live screen|Live candles and the live screen]]
+**Learn these first:** [[AC 3.2 What happens inside the order book|What happens inside the order book]] and [[AC 2.6 Live candles and the orderbook|Live candles and the orderbook]]
 
 > [!abstract]- Words used here
 > - **Aggressive**: Trading right now at a price that is already waiting.
@@ -37,26 +37,26 @@ Up: [[Academy Index]] · Previous: [[AC 3.3 Who is trading, and why they do it|W
 
 1. What you are looking at
 2. The status line: look here first
-3. Button 1: Candles
-4. Button 2: Ladder rows
-5. Button 3: Trades from
-6. The five columns of the ladder
+3. Setting 1: Candles
+4. Setting 2: Price rows
+5. Setting 3: Trades from
+6. The five columns of the orderbook
 7. The trade list
 8. Check yourself (4 questions)
 
 ## Step 1: What you are looking at
 
-**DOM** means depth of market. Here it is called the **ladder**. It is part of the **live screen** (**Live ladder + trades** in the Chart menu), which has a chart, the ladder and a list of trades.
+The **orderbook** lists the orders waiting at each price. Traders also call it the DOM (depth of market) or the ladder. Choose **Orderbook** as the chart type: it shows candles of a few seconds, the orderbook and a list of trades.
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
 >
-> The guide has switched the first chart to the live screen. You can always change it back in this menu.
+> The guide has switched the first chart to the Orderbook chart. You can always change it back in this menu.
 
 ## Step 2: The status line: look here first
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
 >
 > If this is not "Live from Binance", do not trust anything else on the screen.
 
@@ -68,16 +68,18 @@ Up: [[Academy Index]] · Previous: [[AC 3.3 Who is trading, and why they do it|W
 | Connection to Binance lost | The app tries again by itself |
 | No update for … s | Nothing has arrived for more than 10 seconds, so the picture is old |
 
-Next to it you see:
+Above the orderbook you see:
 
 - **Price** in green if the last trade was a buy at the ask, in red if it was a sell at the bid.
 - **Spread**: lowest ask minus highest bid. A wide spread means trading costs more right now.
 - **Last minute**: dollars bought and sold by aggressive traders, and trades per second.
 
-## Step 3: Button 1: Candles
+The three settings below are under **Settings** in the chart's bar.
+
+## Step 3: Setting 1: Candles
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
 >
 > Choose how long each small candle lasts, in seconds or in trades.
 
@@ -94,12 +96,12 @@ Next to it you see:
 
 The bars below the candles are **delta**: bought minus sold in that candle.
 
-## Step 4: Button 2: Ladder rows
+## Step 4: Setting 2: Price rows
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
 >
-> Choose how many price steps one row of the ladder covers.
+> Choose how many price steps one row of the orderbook covers.
 
 A **tick** is the smallest price step. Bitcoin futures move in ticks of $0.10.
 
@@ -119,12 +121,12 @@ Bigger rows **add up** all orders inside them. A number like 80 may be one order
 > [!question] Practice: What does one row cover?
 > In the app this gives a new task with new numbers each time.
 
-## Step 5: Button 3: Trades from
+## Step 5: Setting 3: Trades from
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
 >
-> Hide small trades from the list. This changes only the list. Candles, ladder and totals still count everything.
+> Hide small trades from the list. This changes only the list. Candles, orderbook and totals still count everything.
 
 - **All sizes**: everything. Too fast to read on Bitcoin.
 - **$1K to $10K**: removes the smallest trades.
@@ -132,10 +134,10 @@ Bigger rows **add up** all orders inside them. A number like 80 may be one order
 
 A hidden small trade is not unimportant. A big trader can split one order into hundreds of small ones.
 
-## Step 6: The five columns of the ladder
+## Step 6: The five columns of the orderbook
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
 >
 > Read it from the middle: the price, waiting orders beside it, finished trades outside.
 
@@ -150,7 +152,7 @@ A hidden small trade is not unimportant. A big trader can split one order into h
 - Amounts are in **coins**, not dollars.
 - The coloured bars compare rows **on the screen right now**. A full bar is the largest visible value. Bars on Bids and Asks share one scale. Sold and Bought share another.
 - The **highlighted row** holds the last trade.
-- The ladder stays still until the price nears its edge, then moves to the centre again.
+- The orderbook stays still until the price nears its edge, then moves to the centre again.
 
 > [!warning] Careful
 > Sold and Bought start from the newest trades when you open the screen (up to 1,000) and grow from there. They are not the whole day. After one hour they mean something different than after one minute.
@@ -168,7 +170,7 @@ Each line is one trade entry: time, price and size in dollars. The newest is on 
 - C. They disappear
 
 > [!success]- Answer
-> **B. Nothing. The setting only filters the list** Candles, delta, ladder and totals always use every trade received.
+> **B. Nothing. The setting only filters the list** Candles, delta, orderbook and totals always use every trade received.
 
 **2. An ask row shows 80 coins with rows of 100 ticks. What do you know for sure?**
 
@@ -199,4 +201,4 @@ Each line is one trade entry: time, price and size in dollars. The newest is on 
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.3 Who is trading, and why they do it|Who is trading, and why they do it]] · Next: [[AC 3.5 Reading the ladder like a professional|Reading the ladder like a professional]]
+Up: [[Academy Index]] · Previous: [[AC 3.3 Who is trading, and why they do it|Who is trading, and why they do it]] · Next: [[AC 3.5 Reading the orderbook like a professional|Reading the orderbook like a professional]]

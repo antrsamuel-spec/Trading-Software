@@ -11,15 +11,15 @@ summary: A guided tour of the Chart tab: chart type, market, timeframe, range, d
 
 # The toolbar
 
-The Chart tab is where you look at a market. Everything is set in the toolbar along the top, from left to right:
+The Chart tab is where you look at a market. Everything is set in the one bar above the chart, from left to right:
 
-1. **Chart**: candles, or footprint candles (lesson [[footprint-app]]).
+1. **Chart type**: candles, footprint (lesson [[footprint-app]]), orderbook or heatmap.
 2. **Symbol**: the market. Type a ticker or name; the box suggests matches and related coins (more than 500 perpetuals).
 3. **Timeframe buttons**: 1m to 1D, the time each candle covers (lesson [[timeframes]]).
-4. **Range**: how many days of history to load.
-5. **Source**: where the prices come from.
-6. **Gamma levels (estimate)**: dashed option levels for BTC and ETH (lesson [[gamma]]).
-7. **Freshness badge**: how old the newest price is (lesson [[freshness]]).
+4. **Indicators** and **Fit**: lines and panes on the chart, and every loaded candle in view (lesson [[chart-layouts]]).
+5. **Settings**: everything else, such as the **Range** (days of history), the **Source** of the prices and **Gamma levels** (lesson [[gamma]]).
+
+On the right, **LIVE** counts down to the close of the newest candle. The line under the chart says how old the data is (lesson [[freshness]]).
 
 Each of these is shown in the app in the tour below. Use the **Next** button on the guide card to move through it; you can click the real controls at any time.
 
@@ -28,7 +28,7 @@ Each of these is shown in the app in the tour below. Use the **Next** button on 
 :::
 
 :::tour chart #timeframes
-**Timeframe.** Each button sets how much time one candle covers. The range menu next to it changes to what the data source offers for that timeframe.
+**Timeframe.** Each button sets how much time one candle covers. The range menu under Settings changes to what the data source offers for that timeframe.
 :::
 
 :::tour chart #range
@@ -56,7 +56,7 @@ The chart refreshes on its own every minute and keeps your view while it does.
 
 Under the chart, the footer explains what you are looking at:
 
-- the **legend**: plain background for regular hours, a faint tint for overnight, faded candles for provisional bars;
+- the **freshness**: how old the newest price is;
 - the **continuity** line: for perpetuals, a single continuous contract (lesson [[rolls]]);
 - the **data check**: how many of the expected bars are present, and the longest gap (lesson [[data-quality]]);
 - the **cache** line: how many days came from your computer's saved copy and how many downloads were needed.
@@ -66,15 +66,15 @@ Under the chart, the footer explains what you are looking at:
 :::
 
 :::tour chart #freshness
-**Freshness badge.** Green FRESH means the newest price is within 60 minutes of the market; red STALE adds a warning banner. The next lesson explains it in detail.
+**Freshness.** FRESH with a green dot means the newest price is within 60 minutes of the market; red STALE adds a warning banner. The next lesson explains it in detail.
 :::
 
 # The time zone
 
-The menu at the very top right sets the time zone for every time shown in the app: Chicago, New York, UTC (the crypto day's own time) or your browser's local time. Prices and results are stored in UTC and never change when you switch; only the labels do.
+The menu at the top right sets the time zone for every time shown in the app: Chicago, New York, UTC (the crypto day's own time) or your browser's local time. Prices and results are stored in UTC and never change when you switch; only the labels do.
 
 :::tip
-Every lesson in the Academy has a small cap button next to the matching tool, like the one next to the Chart menu. Click it any time to come back to the explanation.
+Every lesson in the Academy has a small cap button next to the matching tool, like the one in the bar of a chart. Click it any time to come back to the explanation.
 :::
 
 # Quiz

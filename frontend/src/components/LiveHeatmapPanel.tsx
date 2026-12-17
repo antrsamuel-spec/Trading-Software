@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import type { SymbolInfo } from "../api";
 import { LIVE_GROUPS, type LiveSettings } from "../chart/layouts";
@@ -20,11 +21,15 @@ interface Props {
   visible: boolean;
   settings: LiveSettings;
   onSettings: (next: LiveSettings) => void;
+  slots: Slots;
 }
 
+/** Places in the chart's own bar and settings panel where a live chart puts its controls (D-131). */
+export interface Slots { settings: HTMLElement | null; status: HTMLElement | null }
+
 /** Toolbar controls of the live heatmap (rendered inside the chart's toolbar). */
-export function LiveHeatmapControls({ settings, onSettings, follow, onFollow }: {
-  settings: LiveSettings; onSettings: (next: LiveSettings) => void; follow: boolean; onFollow: () => void;
+export function LiveHeatmapControls({ settings, onSettings }: {
+  settings: LiveSettings; onSettings: (next: LiveSettings) => void;
 }) {
   const pid = usePid();
   return (<>
@@ -43,15 +48,11 @@ export function LiveHeatmapControls({ settings, onSettings, follow, onFollow }: 
       <input id={pid("live-trades")} type="checkbox" checked={settings.trades} onChange={(e) => onSettings({ ...settings, trades: e.target.checked })} />
       Trades
     </label>
-    <button type="button" id={pid("live-follow")} className="btn ghost" aria-pressed={follow} onClick={onFollow}
-      title="Keep the newest data at the right edge and the price in view (double-click the chart does the same)">
-      {follow ? "Following live" : "Follow live"}
-    </button>
   </>);
 }
 
 /** The live order-book heatmap of one market (D-098). */
-export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings }: Props) {
+export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, slots }: Props) {
   const pid = usePid();
   const themeVersion = useThemeVersion();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -221,7 +222,7 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings }
   };
 
   if (!binance) {
-    return <div id={pid("live-status")} className="banner" role="status">The live order-book heatmap is available for crypto markets only.</div>;
+    return <div id={pid("live-status")} className="banner" role="status">The heatmap is available for crypto markets only.</div>;
   }
   const st = feed?.status;
   const silent = st?.state === "live" && st.lastMessage > 0 && Date.now() - st.lastMessage > SILENT_MS;
@@ -237,27 +238,30 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings }
 
   return (
     <>
-      <div className="live-controls toolbar" id={pid("live-toolbar")}>
-        <LiveHeatmapControls settings={settings} onSettings={onSettings} follow={follow} onFollow={followLive} />
+      {slots.settings && createPortal(<LiveHeatmapControls settings={settings} onSettings={onSettings} />, slots.settings)}
+      {slots.status && createPortal(
         <span id={pid("live-status")} className={`muted live-status${st?.state === "error" || st?.state === "reconnecting" || silent ? " warn" : ""}`}
           data-state={st?.state ?? "none"}>
           {silent ? `No update from Binance for ${Math.round((Date.now() - st!.lastMessage) / 1000)} s: the picture is not current.` : statusText}
-        </span>
-      </div>
+        </span>, slots.status)}
       <div className="chart-wrap live-wrap" ref={wrapRef}>
         <canvas id={pid("live-heatmap")} ref={canvasRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
           onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onPointerLeave={onLeave} onDoubleClick={followLive}
-          aria-label={`Live order-book heatmap of ${symbol?.symbol ?? ""}`} />
+          aria-label={`Heatmap of the waiting orders of ${symbol?.symbol ?? ""}`} />
+        <button type="button" id={pid("live-follow")} className="btn ghost follow" aria-pressed={follow} onClick={followLive}
+          title="Keep the newest data at the right edge and the price in view (double-click the chart does the same)">
+          {follow ? "Following live" : "Back to live"}
+        </button>
       </div>
       <div className="footer">
-        <span id={pid("live-readout")} className="live-readout">
+        <span id={pid("live-readout")} className="live-readout" title="Wheel: zoom time · Shift + wheel or drag the price axis: zoom price · drag: move · double-click: back to live">
           {hit ? readout(hit, zone, precision, symbol?.base_asset ?? symbol?.symbol ?? "")
-            : "Hover the heatmap to read the resting orders. Wheel: zoom time · Shift + wheel or drag the price axis: zoom price · drag: move · double-click: back to live"}
+            : "Point at the heatmap to read it"}
         </span>
         <span className="legend"><i className="swatch live-key" />Resting orders: dark = few, bright = many</span>
         <span className="legend"><i className="swatch up-dot" />Bought at the ask</span>
         <span className="legend"><i className="swatch down-dot" />Sold at the bid</span>
-        <span className="muted">Recorded only while this chart is open; kept in memory for this visit (up to 4 hours), never stored.</span>
+        <span className="muted">Recorded only while open, up to 4 hours, never stored</span>
       </div>
     </>
   );

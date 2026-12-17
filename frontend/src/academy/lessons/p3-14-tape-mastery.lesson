@@ -82,7 +82,7 @@ The line takes every trade of the last 60 seconds, adds the coins bought and sol
 
 # A 10-minute drill
 
-1. Open the live screen on Bitcoin with 5-second candles.
+1. Open the Orderbook chart on Bitcoin with 5-second candles.
 2. For five minutes, say aloud which side is more aggressive, and then check the Last minute line.
 3. For five minutes, hide trades below $50,000. After each large trade, note whether the price moved in its direction in the next 30 seconds.
 4. Count. If the result is near half and half, you learned that large trades alone do not predict the next 30 seconds.

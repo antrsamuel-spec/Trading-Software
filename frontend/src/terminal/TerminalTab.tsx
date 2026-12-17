@@ -68,6 +68,7 @@ export function TerminalTab({ meta, zone, visible, onRun }: Props) {
           </select>
         </label>
         <span className="muted layout-hint">Drag a line to resize, a title bar to move a panel.</span>
+        <span className="grow" />
         <button type="button" className="btn ghost" id="term-help" onClick={() => onRun("HELP")}>All functions</button>
         <LearnLink lesson="terminal-commands" />
       </div>

@@ -3,52 +3,49 @@ id: footprint-buttons
 track: p3
 order: 12
 title: The footprint: every button and number
-minutes: 13
+minutes: 12
 scope: app
 tools: chart
 needs: footprint-reading, imbalances, poc
 aliases: footprint-app
-summary: Each control of the footprint chart, what its choices change, and how every number is calculated.
+summary: How the live footprint chart works, what its settings change, and how every number is calculated.
 ---
 
 # Opening it
 
-Set **Chart** to **Footprint**. It works for every coin, on candles from 1 minute to 4 hours. It is built from **every single trade**. Nothing is estimated from candles.
+Set the chart type to **Footprint**. It is the normal candle chart: the same coins, timeframes, drawings, alarms and indicators, and the newest candle moves with every trade. The difference is that each candle opens into price rows of bought and sold volume. The rows come from **every single trade**. Nothing is estimated from candles.
 
-:::tour chart #fp-mode view=footprint
-The guide has switched the first chart to footprint.
+:::tour chart #chart view=footprint
+The guide has switched the first chart to footprint. Zoom in with the mouse wheel and candles open into rows; zoom out and they are ordinary candles again.
 :::
 
-# Control 1: Data
+| Width of a candle on screen | What you see |
+|---|---|
+| Narrow | An ordinary candle |
+| Medium | Coloured rows |
+| Wide | Rows with their numbers |
 
-| | Past day (exact, fast) | Live (approximate) |
-|---|---|---|
-| Source | Binance's full daily file | Binance's live list, which joins fills |
-| Exact? | Yes | Almost. A few trades can land in the neighbouring candle |
-| Newest data | Yesterday, once published | Now |
-| Looks like | Solid columns | Dashed outline, and the sign ≈ |
-| Use it for | Study, testing, measuring | Watching today |
+# Which candles have rows
 
-Never mix the two when you measure something. Strategy tests always use the exact files.
+Binance's free list of trades is slow to load. So the chart loads only what you look at:
 
-# Controls for a past day
+- The **newest trades** load first, up to 30 minutes of them at once. Older hours follow in the background, one hour at a time.
+- A candle opens when **all** its trades are there. Until then it stays an ordinary candle, so a half-counted one can never fool you.
+- **Scroll back** and the chart loads older trades, up to 24 hours. Candles before that stay ordinary.
+- Each hour is saved in your browser, so the next visit is fast.
 
-:::tour chart #fp-date view=footprint
-Pick the day, in UTC. The file of a day appears one or two mornings later (UTC).
+:::tour chart #fp-info view=footprint
+This line says how many trades are counted, since when, and whether new ones arrive live.
 :::
 
-- **Day (UTC)**: a UTC day starts at midnight in London in winter.
-- **From hour** (0 to 23): where the window starts.
-- **Hours** (1 to 24): how long it is. More hours means more columns and smaller text.
+If it says "not streaming", the newest rows refresh only every 30 seconds. On the daily timeframe only today's candle opens, because yesterday's would need more than 24 hours of trades. A busy Bitcoin day takes a while to load.
 
-# Control for live
+The live list joins some fills that happened at the same moment. A few trades can therefore land in the neighbouring candle. That does not matter for watching. Strategy tests use Binance's exact daily files instead ([[orderflow-strategies]]).
 
-**Last** goes from 5 minutes to 24 hours. The newest 30 minutes load at once. Older hours arrive in the background, one hour at a time, and a message shows the progress. The first full 24 hours take roughly 25 to 40 minutes, and longer on busy days. Each hour is saved, so the next visit is fast. While "Live" is shown, every trade from Binance is added to the newest candle as it happens; the green "● Live trades" badge says the stream is running. If it says "Not streaming", the picture only refreshes every 30 seconds. Live candles stay approximate: the live feed merges fills the same way.
-
-# Control 2: Row size
+# Row size
 
 :::tour chart #fp-row-size view=footprint
-The price range of one row. Type a number and press Load.
+The price range of one row. Leave it empty and the app picks one that fits the timeframe.
 :::
 
 This is the **most important setting**. It changes what you see without changing the trades.
@@ -62,19 +59,11 @@ This is the **most important setting**. It changes what you see without changing
 
 What **never** changes: volume, delta, open, high, low and close.
 
-The standard is $10 for Bitcoin and $1 for Ether. A useful check: try half and double the size. If your pattern disappears, it depended on the setting.
+Automatic aims at about five rows for a usual candle, so rows are larger on longer timeframes. A useful check: try half and double the size. If your pattern disappears, it depended on the setting.
 
-:::tour chart #fp-load view=footprint
-Changes take effect when you press Load. The first time, a past day downloads a file of about 15 to 30 MB for Bitcoin.
-:::
+# The panes below
 
-# Where the trades come from
-
-Binance publishes every trade for free, with the side that was in a hurry. That is why this works here without paying. Strategy tests use the same calculation, on **whole past days only**, at most 14 per test.
-
-# The timeframe
-
-Footprints work from 1 minute to 4 hours. Short candles show single fights. Long candles show where most business was done. The daily timeframe is not available.
+**Delta** and **Cumulative delta** have a pane each. Switch them off or on under **Indicators**, like any other indicator. The **Orderbook profile** is there too: it draws the waiting orders behind the rows ([[heatmap-buttons]]).
 
 # What each cell shows
 
@@ -87,24 +76,20 @@ How to read `12 × 40` is taught in [[footprint-reading]]. These are the exact r
 | Grey | The two sides differ by less than 5 % of the row's volume |
 | Stronger colour | More volume, compared with the biggest row of **everything loaded** |
 | Outlined | Point of control: the row with the most volume |
-| Faded column | The candle is still forming |
-
-The numbers appear once a column is wide enough. Zoom in if you see only colours.
 
 # The readout
 
-:::tour chart #chart view=footprint
-Press Load if the chart is empty. Then hover over a candle: its numbers appear at the top left. Hover over a row to add its own numbers.
+:::tour chart #readout view=footprint
+Hover over a candle: its numbers appear here. Hover over a row to add its own numbers.
 :::
 
 | Sign | Meaning | Calculation |
 |---|---|---|
 | V | Volume in coins | all trades |
 | Δ | Delta | bought − sold |
-| Cum Δ | Running delta | sum since midnight UTC |
 | POC | Point of control | lower edge of the busiest row |
-
-Below the footprints, the bars show delta and the line shows the running delta.
+| Row | The row under the mouse | sold × bought |
+| Cumulative delta | Running delta, beside its pane | sum since midnight UTC, or since the first loaded trade |
 
 :::chart BTC 5m fp-anatomy type=footprint
 A real candle, explained number by number.
@@ -138,8 +123,8 @@ If two rows have the same volume, the point of control is the one closer to the 
 - Open and close
 > Totals use all trades, so grouping does not matter. Anything that compares rows does.
 
-? What does a dashed outline tell you?
-* The data comes from the live list and is approximate
-- The candle has no volume
-- It is an unfinished candle
-> Unfinished candles are faded. A dashed outline marks approximate live data.
+? An older candle has no rows although you are zoomed in. What does that tell you?
+* Its trades are not completely loaded, or it is more than 24 hours old
+- Nobody traded in that candle
+- The rows are too small to see
+> A candle opens only when all its trades are there. The line under the chart says what is loaded.

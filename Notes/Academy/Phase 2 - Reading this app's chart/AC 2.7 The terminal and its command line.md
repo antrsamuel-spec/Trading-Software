@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-7-terminal-commands.lesson
 
 > **In plain words:** Reach every market and every tool by typing a few letters, arrange the panels freely, link them by colour and save the result.
 
-Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]] · Next: [[AC 2.8 The terminal's functions|The terminal's functions]]
+Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the orderbook|Live candles and the orderbook]] · Next: [[AC 2.8 The terminal's functions|The terminal's functions]]
 
 | | |
 |---|---|
@@ -36,7 +36,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the live screen|Liv
 
 Professional market terminals are driven from the keyboard. You type **what** you want to look at and **how** you want to see it, and press Enter. Once you know ten short codes, this is faster than any menu.
 
-The command line sits under the top bar on every tab.
+The command line sits in the top bar on every tab.
 
 > [!example] In the app: Terminal tab
 > The *Show me* button opens the Terminal tab and outlines the part described here.
@@ -140,4 +140,4 @@ The newest candle flows to each new price instead of jumping, and so do the volu
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the live screen|Live candles and the live screen]] · Next: [[AC 2.8 The terminal's functions|The terminal's functions]]
+Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the orderbook|Live candles and the orderbook]] · Next: [[AC 2.8 The terminal's functions|The terminal's functions]]

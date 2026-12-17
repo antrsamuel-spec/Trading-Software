@@ -1,4 +1,4 @@
-/** Trade list, seconds and trade-count bars, and the order ladder of the live screen (D-099). */
+/** Trade list, seconds and trade-count bars, and the order ladder of the Orderbook chart (D-099). */
 
 export interface Trade {
   id: number;

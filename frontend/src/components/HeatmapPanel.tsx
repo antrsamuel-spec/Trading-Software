@@ -104,9 +104,8 @@ export function HeatmapStatus({ mode, state, zone }: { mode: HeatmapMode; state:
   if (data?.source === "book") {
     const r = data.recorded;
     status = r.minutes
-      ? `Order-book history: ${r.minutes.toLocaleString("en-US")} minute(s) recorded in this window, from ${formatFull(r.first!, zone)} ` +
-        `to ${formatFull(r.last!, zone)}. Recording continues every 10 s while this chart is open; kept ${r.retention_days} days.`
-      : "Order-book history: recording has just started. Nothing is recorded while no chart shows this heatmap.";
+      ? `Orderbook profile: ${r.minutes.toLocaleString("en-US")} min recorded since ${formatFull(r.first!, zone)}, kept ${r.retention_days} days`
+      : "Orderbook profile: recording has just started, only while a chart shows it";
   } else if (data?.source === "bands") {
     status = `Depth bands: ${data.days_shown} day(s) of Binance's archive` + (data.pending_days ? `, ${data.pending_days} still loading.` : ".");
   } else if (state.loading) {
@@ -114,7 +113,7 @@ export function HeatmapStatus({ mode, state, zone }: { mode: HeatmapMode; state:
   }
   const top = cells.length ? Math.max(...cells.map((c) => c.usd)) : 0;
   return (
-    <div id={pid("heatmap-info")} className="heatmap-info">
+    <div id={pid("heatmap-info")} className="footer heatmap-info" title={data?.notes.join(" ")}>
       <span className="heat-key" title="Colour key: thin to thick resting liquidity">
         <span className="muted">Thin</span>
         {[0.1, 0.3, 0.5, 0.7, 0.85, 1].map((x) => <i key={x} style={{ background: heatColor(x) }} />)}
@@ -123,13 +122,12 @@ export function HeatmapStatus({ mode, state, zone }: { mode: HeatmapMode; state:
       <span id={pid("heatmap-status")}>{status}</span>
       {sample && (
         <span id={pid("heatmap-book")} className="muted">
-          Now: best bid {sample.best_bid ?? "–"} · best ask {sample.best_ask ?? "–"} ({sample.levels} levels, as of {formatFull(Date.parse(sample.as_of) / 1000, zone)})
+          Bid {sample.best_bid ?? "–"} · ask {sample.best_ask ?? "–"}, {sample.levels} levels at {formatFull(Date.parse(sample.as_of) / 1000, zone)}
         </span>
       )}
       {top > 0 && <span className="muted">Largest cell {formatGex(top)}</span>}
       {error && <span id={pid("heatmap-error")} className="heatmap-error" role="alert">{error}</span>}
       {data?.warnings.map((w) => <span key={w} className="muted heatmap-warning">{w}</span>)}
-      {data && <span className="muted heatmap-notes">{data.notes.join(" ")}</span>}
     </div>
   );
 }

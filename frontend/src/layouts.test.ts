@@ -39,6 +39,8 @@ describe("chart layouts (D-097)", () => {
     expect(w.cells[0]!.selection.symbol).toBe("SOL");
     expect(w.cells[0]!.chartType).toBe("footprint");
     expect(w.cells[0]!.indicators).toEqual([{ id: "rsi1", kind: "rsi", params: { length: 200 } }]);   // clamped; unknown dropped
+    expect(w.cells[0]!.heatmap).toBe("book");             // the Orderbook profile, saved before D-131 as a chart type
+    expect(w.cells[0]!.footprint).toEqual({ rowSize: 0, delta: true, cumdelta: true });
     expect(w.cells[0]!.paneSizes).toEqual({ price: 7 });
     expect(w.cells[1]).toEqual(DEFAULTS[1]);              // missing cells use the defaults
     expect(cleanWorkspace("garbage", DEFAULTS).layout).toBe("1");

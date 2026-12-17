@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**153 lessons**, about 68.9 hours in all. Open it in the app with the cap icon above the settings gear.
+**153 lessons**, about 68.8 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -42,7 +42,7 @@ Freshness, provisional bars, contract rolls and data checks. The chart tells you
 | 2.3 | [[AC 2.3 Perpetuals versus expiring futures\|Perpetuals versus expiring futures]] | General | 6 |
 | 2.4 | [[AC 2.4 Where the data comes from and how it is checked\|Where the data comes from and how it is checked]] | This app | 6 |
 | 2.5 | [[AC 2.5 Several charts, indicators and resizing\|Several charts, indicators and resizing]] | This app | 9 |
-| 2.6 | [[AC 2.6 Live candles and the live screen\|Live candles and the live screen]] | This app | 9 |
+| 2.6 | [[AC 2.6 Live candles and the orderbook\|Live candles and the orderbook]] | This app | 9 |
 | 2.7 | [[AC 2.7 The terminal and its command line\|The terminal and its command line]] | This app | 7 |
 | 2.8 | [[AC 2.8 The terminal's functions\|The terminal's functions]] | This app | 9 |
 | 2.9 | [[AC 2.9 The whole market at a glance\|The whole market at a glance]] | This app | 7 |
@@ -53,22 +53,22 @@ Freshness, provisional bars, contract rolls and data checks. The chart tells you
 
 ### Phase 3 · Order flow
 
-The order book, the ladder, heatmaps, footprints and the trade list: how each works, every button, and how to read them together. Order flow is the app's focus. It shows who trades, how urgently, and what a candle hides.
+The orderbook, heatmaps, footprints and the trade list: how each works, every button, and how to read them together. Order flow is the app's focus. It shows who trades, how urgently, and what a candle hides.
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
 | 3.1 | [[AC 3.1 Bid, ask and the aggressor\|Bid, ask and the aggressor]] | General | 7 |
 | 3.2 | [[AC 3.2 What happens inside the order book\|What happens inside the order book]] | General | 12 |
 | 3.3 | [[AC 3.3 Who is trading, and why they do it\|Who is trading, and why they do it]] | General | 11 |
-| 3.4 | [[AC 3.4 The order ladder (DOM) - every button and number\|The order ladder (DOM): every button and number]] | This app | 13 |
-| 3.5 | [[AC 3.5 Reading the ladder like a professional\|Reading the ladder like a professional]] | General | 12 |
-| 3.6 | [[AC 3.6 The heatmaps - every button and colour\|The heatmaps: every button and colour]] | This app | 13 |
+| 3.4 | [[AC 3.4 The orderbook (DOM) - every button and number\|The orderbook (DOM): every button and number]] | This app | 13 |
+| 3.5 | [[AC 3.5 Reading the orderbook like a professional\|Reading the orderbook like a professional]] | General | 12 |
+| 3.6 | [[AC 3.6 The heatmap and the Orderbook profile - every button and colour\|The heatmap and the Orderbook profile: every button and colour]] | This app | 13 |
 | 3.7 | [[AC 3.7 Reading the heatmap - what orders really did\|Reading the heatmap: what orders really did]] | General | 11 |
 | 3.8 | [[AC 3.8 Reading a footprint chart\|Reading a footprint chart]] | General | 8 |
 | 3.9 | [[AC 3.9 Delta and cumulative delta\|Delta and cumulative delta]] | General | 6 |
 | 3.10 | [[AC 3.10 Imbalances and stacked imbalances\|Imbalances and stacked imbalances]] | General | 7 |
 | 3.11 | [[AC 3.11 Point of control and volume at price\|Point of control and volume at price]] | General | 5 |
-| 3.12 | [[AC 3.12 The footprint - every button and number\|The footprint: every button and number]] | This app | 13 |
+| 3.12 | [[AC 3.12 The footprint - every button and number\|The footprint: every button and number]] | This app | 12 |
 | 3.13 | [[AC 3.13 Footprint patterns, and how to test each one\|Footprint patterns, and how to test each one]] | General | 13 |
 | 3.14 | [[AC 3.14 The trade list - speed, size and rhythm\|The trade list: speed, size and rhythm]] | This app | 9 |
 | 3.15 | [[AC 3.15 Putting it together - one move, read from start to finish\|Putting it together: one move, read from start to finish]] | General | 14 |

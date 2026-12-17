@@ -34,8 +34,7 @@ export function ChartScreen({ i, page, meta, zone, visible }: ScreenProps) {
     const at = (interval: string, source: string) => ({ symbol: page.symbol, interval, source: sourceFor(meta, page.symbol, source),
       days: normalizeDays(meta, interval, meta.default_lookback_days[interval] ?? 20) });
     const c = cleanCell(saved, defaultCell(at("5m", meta.default_source)));
-    let interval = timeframe(page.arg, meta.intervals) ?? c.selection.interval;
-    if (type === "footprint" && interval === "1d") interval = "4h";
+    const interval = timeframe(page.arg, meta.intervals) ?? c.selection.interval;
     const days = c.selection.interval === interval ? c.selection.days : meta.default_lookback_days[interval] ?? 20;
     return { ...c, chartType: type, selection: { ...at(interval, c.selection.source), days: normalizeDays(meta, interval, days) } };
   }, [saved, type, page.fn, page.arg, page.symbol, meta]);

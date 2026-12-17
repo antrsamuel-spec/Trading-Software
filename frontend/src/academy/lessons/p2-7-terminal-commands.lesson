@@ -14,7 +14,7 @@ needs: chart-tour
 
 Professional market terminals are driven from the keyboard. You type **what** you want to look at and **how** you want to see it, and press Enter. Once you know ten short codes, this is faster than any menu.
 
-The command line sits under the top bar on every tab.
+The command line sits in the top bar on every tab.
 
 :::tour terminal #command-line
 Type here. The small text on the left says which panel the command goes to and what that panel shows now.

@@ -208,17 +208,9 @@ describe("clicking drawings (D-122)", () => {
 });
 
 describe("chart names (D-121)", () => {
-  it("five chart types with distinct names and a description each", () => {
-    const names = Object.values(CHART_VIEWS);
-    expect(names).toEqual(["Candles", "Candles + order-book history", "Footprint", "Live ladder + trades", "Live order-book heatmap"]);
-    expect(new Set(names.map((n) => n.toLowerCase())).size).toBe(5);
+  it("four chart types with distinct names and a description each (D-131)", () => {
+    expect(Object.values(CHART_VIEWS)).toEqual(["Candles", "Footprint", "Orderbook", "Heatmap"]);
     for (const v of Object.keys(CHART_VIEWS) as (keyof typeof CHART_VIEWS)[]) expect(CHART_VIEW_HINTS[v].length).toBeGreaterThan(20);
-  });
-
-  it("only one name says heatmap and only one says history", () => {
-    const names = Object.values(CHART_VIEWS);
-    expect(names.filter((n) => /heatmap/i.test(n))).toHaveLength(1);
-    expect(names.filter((n) => /history/i.test(n))).toHaveLength(1);
   });
 });
 

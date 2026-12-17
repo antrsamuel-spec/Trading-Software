@@ -1,45 +1,36 @@
-// "Indicators" menu of a candle chart (Phase 14, D-097): add, set up and remove overlays and panes.
-import { useEffect, useRef, useState } from "react";
-
+// "Indicators" menu of a chart (D-097, D-131): add, set up and remove overlays, panes and the chart's extra layers.
 import { DEF, INDICATORS, indicatorTitle, newIndicator, type IndicatorConfig, type IndicatorKind } from "../chart/indicators";
 import { usePid } from "../ids";
+import { Pop } from "./Pop";
+
+/** Something this chart can draw that is either on or off: the Orderbook profile, a footprint's delta. */
+export interface Extra { id: string; label: string; where: string; description: string; on: boolean; set: (on: boolean) => void }
 
 interface Props {
   value: IndicatorConfig[];
   onChange: (next: IndicatorConfig[]) => void;
+  extras?: Extra[];
+  visible?: boolean;
 }
 
 export const MAX_INDICATORS = 8;
 
-export function IndicatorMenu({ value, onChange }: Props) {
-  const pid = usePid();
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", key);
-    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", key); };
-  }, [open]);
+export function IndicatorMenu({ value, onChange, extras = [], visible }: Props) {
+  const pid = usePid(), shown = extras.filter((x) => x.on);
 
   const add = (kind: IndicatorKind) => onChange([...value, newIndicator(kind, value)]);
   const remove = (id: string) => onChange(value.filter((c) => c.id !== id));
   const setParam = (id: string, key: string, v: number) =>
     onChange(value.map((c) => (c.id === id ? { ...c, params: { ...c.params, [key]: v } } : c)));
 
+  const count = value.length + shown.length;
+
   return (
-    <div className="ind-menu" ref={box}>
-      <button type="button" id={pid("indicators-button")} className="btn ghost" aria-expanded={open} onClick={() => setOpen(!open)}
-        title="Moving averages, RSI, MACD and more; drag the line between panes to resize them">
-        Indicators{value.length ? ` (${value.length})` : ""}
-      </button>
-      {open && (
-        <div id={pid("indicators-menu")} className="ind-pop" role="dialog" aria-label="Indicators">
+    <Pop id={pid("indicators-button")} panelId={pid("indicators-menu")} name="Indicators" visible={visible}
+      title="Moving averages, RSI, MACD and more; drag the line between panes to resize them"
+      label={<><span className="long">Indicators</span><span className="short" aria-hidden="true">ƒ</span>{count > 0 && <i className="count">{count}</i>}</>}>
           <div className="ind-section">On the chart</div>
-          {value.length === 0 && <div className="muted ind-empty">None. Add one below.</div>}
+          {count === 0 && <div className="muted ind-empty">None. Add one below.</div>}
           {value.map((c) => (
             <div key={c.id} className="ind-row" data-indicator={c.id}>
               <span className="ind-name" title={DEF[c.kind].description}>{DEF[c.kind].label}
@@ -58,8 +49,17 @@ export function IndicatorMenu({ value, onChange }: Props) {
                 onClick={() => remove(c.id)}>×</button>
             </div>
           ))}
+          {shown.map((x) => (
+            <div key={x.id} className="ind-row" data-indicator={x.id}>
+              <span className="ind-name" title={x.description}>{x.label}<small className="muted"> {x.where}</small></span>
+              <button type="button" className="ind-remove" aria-label={`Remove ${x.label}`} title="Remove" onClick={() => x.set(false)}>×</button>
+            </div>
+          ))}
           <div className="ind-section">Add</div>
           <div className="ind-add">
+            {extras.map((x) => (
+              <button key={x.id} type="button" className="btn ghost" data-add={x.id} title={x.description} disabled={x.on} onClick={() => x.set(true)}>{x.label}</button>
+            ))}
             {INDICATORS.map((d) => (
               <button key={d.kind} type="button" className="btn ghost" data-add={d.kind} title={d.description}
                 disabled={value.length >= MAX_INDICATORS || (d.kind === "volume" && value.some((c) => c.kind === "volume"))}
@@ -70,8 +70,6 @@ export function IndicatorMenu({ value, onChange }: Props) {
           </div>
           <div className="muted ind-hint">Indicators are drawn for reading the chart only; strategies use the Builder's indicators.
             Drag the line between two panes to resize them.</div>
-        </div>
-      )}
-    </div>
+    </Pop>
   );
 }

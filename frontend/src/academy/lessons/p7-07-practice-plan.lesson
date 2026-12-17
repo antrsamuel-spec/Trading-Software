@@ -62,7 +62,7 @@ Inside the range: no evidence. Outside: interesting, so check it on **new** exam
 # Week 6: test what can be tested
 
 - Footprint and positioning ideas: Research tab, then Backtest ([[signal-lab]], [[backtest-buttons]]).
-- Ladder and heatmap ideas: only your logbook. There is no free history.
+- Orderbook and heatmap ideas: only your logbook. There is no free history.
 - News reactions: log the time of the alert, the move so far and the move after it ([[news]]).
 
 # Add the costs

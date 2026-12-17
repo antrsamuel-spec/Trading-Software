@@ -1,12 +1,14 @@
 import { CandlestickSeries, createChart, CrosshairMode, HistogramSeries, type IChartApi, type IPriceLine, type ISeriesApi, type Time,
   type UTCTimestamp } from "lightweight-charts";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import type { SymbolInfo } from "../api";
 import { MIN_USD, ROW_TICKS, type ScreenSettings } from "../chart/layouts";
 import { compactUsd } from "../chart/liveHeatmap";
 import { formatClock, pricePrecision, type Zone } from "../format";
 import { usePid } from "../ids";
+import type { Slots } from "./LiveHeatmapPanel";
 import { liveFeed, type LiveFeed } from "../live/feed";
 import { niceRow } from "../live/heatStore";
 import { BAR_MODES, barMode, flow, ladder, rowIndex, TapeBars, type TapeBar, type Trade } from "../live/tape";
@@ -28,6 +30,7 @@ interface Props {
   visible: boolean;
   settings: ScreenSettings;
   onSettings: (next: ScreenSettings) => void;
+  slots: Slots;
 }
 
 interface Handles {
@@ -41,8 +44,8 @@ interface Handles {
 const point = (b: TapeBar) => ({ time: b.time as UTCTimestamp, open: b.open, high: b.high, low: b.low, close: b.close });
 const deltaPoint = (b: TapeBar) => ({ time: b.time as UTCTimestamp, value: b.buy - b.sell, color: rgba(b.buy >= b.sell ? palette.up : palette.down, 0.6) });
 
-/** Live screen (D-099): seconds or trade-count candles, order ladder and trade list. View only: no orders can be sent. */
-export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings }: Props) {
+/** Orderbook (D-099, D-131): seconds or trade-count candles, waiting orders price by price and trade list. View only: no orders can be sent. */
+export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings, slots }: Props) {
   const pid = usePid();
   const themeVersion = useThemeVersion();
   const [feed, setFeed] = useState<LiveFeed | null>(null);
@@ -173,7 +176,7 @@ export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings }:
     return () => window.clearInterval(t);
   }, []);
 
-  if (!binance) return <div id={pid("screen-status")} className="banner" role="status">The live screen is available for crypto markets only.</div>;
+  if (!binance) return <div id={pid("screen-status")} className="banner" role="status">The orderbook is available for crypto markets only.</div>;
 
   const st = feed?.status;
   const silent = st?.state === "live" && st.lastMessage > 0 && Date.now() - st.lastMessage > SILENT_MS;
@@ -205,15 +208,15 @@ export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings }:
 
   return (
     <>
-      <div className="live-controls toolbar" id={pid("screen-toolbar")}>
+      {slots.settings && createPortal(<>
         <label title="Candles of a few seconds, or of a fixed number of trades">
           Candles
           <select id={pid("screen-bars")} value={settings.bars} onChange={(e) => onSettings({ ...settings, bars: e.target.value })}>
             {BAR_MODES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
           </select>
         </label>
-        <label title="How many price steps one ladder row covers">
-          Ladder rows
+        <label title="How many price steps one row of the orderbook covers">
+          Price rows
           <select id={pid("screen-rows")} value={settings.rowTicks}
             onChange={(e) => { centre.current = null; onSettings({ ...settings, rowTicks: Number(e.target.value) }); }}>
             {ROW_TICKS.map((r) => <option key={r} value={r}>{r === 0 ? "Automatic" : `${r} tick${r > 1 ? "s" : ""}`}</option>)}
@@ -225,22 +228,25 @@ export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings }:
             {MIN_USD.map((v) => <option key={v} value={v}>{v === 0 ? "All sizes" : compactUsd(v)}</option>)}
           </select>
         </label>
+      </>, slots.settings)}
+      {slots.status && createPortal(
         <span id={pid("screen-status")} className={`muted live-status${warn ? " warn" : ""}`} data-state={silent ? "silent" : st?.state ?? "none"}>
           {silent ? `No update from Binance for ${Math.round((Date.now() - st!.lastMessage) / 1000)} s: the picture is not current.`
             : ok ? "Live from Binance" : st?.message ?? "Connecting to Binance…"}
-        </span>
-        {last && <span id={pid("screen-price")} className={`screen-price ${last.sell ? "down" : "up"}`}>{last.p.toFixed(precision)}</span>}
-        {bid !== null && ask !== null && <span className="muted">Spread {(ask - bid).toFixed(precision)}</span>}
-        {minute && last && (
-          <span id={pid("screen-flow")} className="muted">
-            Last minute: <span className="up">{compactUsd(minute.buy * last.p)} bought</span>{" · "}
-            <span className="down">{compactUsd(minute.sell * last.p)} sold</span>{" · "}{minute.perSecond.toFixed(1)} trades/s
-          </span>
-        )}
-      </div>
+        </span>, slots.status)}
       <div className="screen-body">
         <div id={pid("screen-chart")} className="screen-chart" ref={box} />
-        <div id={pid("screen-ladder")} className="screen-ladder" ref={ladderBox} aria-label="Order ladder">
+        <div className="screen-now">
+          {last && <span id={pid("screen-price")} className={`screen-price ${last.sell ? "down" : "up"}`}>{last.p.toFixed(precision)}</span>}
+          {bid !== null && ask !== null && <span className="muted">Spread {(ask - bid).toFixed(precision)}</span>}
+          {minute && last && (
+            <span id={pid("screen-flow")} className="muted">
+              Last minute: <span className="up">{compactUsd(minute.buy * last.p)} bought</span>{" · "}
+              <span className="down">{compactUsd(minute.sell * last.p)} sold</span>{" · "}{minute.perSecond.toFixed(1)} trades/s
+            </span>
+          )}
+        </div>
+        <div id={pid("screen-ladder")} className="screen-ladder" ref={ladderBox} aria-label="Orderbook">
           <div className="ladder-row head"><span>Sold</span><span>Bids</span><span>Price</span><span>Asks</span><span>Bought</span></div>
           {table.map((r) => (
             <div key={r.index} className={`ladder-row${r.index === lastRow ? " last" : ""}`} data-price={r.price}>
@@ -262,9 +268,10 @@ export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings }:
         </div>
       </div>
       <div className="footer">
-        <span className="muted">Green = bought at the ask, red = sold at the bid. The bars under the candles are bought minus sold.
-          The ladder's Sold and Bought columns count the trades received during this visit.</span>
-        <span className="muted">View only: this app cannot send orders. Kept in memory for this visit, never stored.</span>
+        <span>View only: no orders can be sent</span>
+        <span className="legend"><i className="swatch up-dot" />Bought at the ask</span>
+        <span className="legend"><i className="swatch down-dot" />Sold at the bid</span>
+        <span className="muted" title="Kept in memory for this visit, never stored.">Sold and Bought count the trades of this visit; the bars under the candles are bought minus sold</span>
       </div>
     </>
   );

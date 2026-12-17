@@ -88,9 +88,9 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/components/AppearanceTab.tsx` | Appearance page: layouts, themes, colour pickers |
 | `src/components/Icons.tsx` | Navigation icons and brand mark |
 | `src/setup.ts`, `src/builder.ts` | Shared setup/hand-over helpers; strategy-builder types and helpers |
-| `src/chart/footprintSeries.ts` | Footprint candles drawn inside the chart |
+| `src/chart/footprintLayer.ts`, `src/live/useFootprint.ts` | The trades drawn inside the candles, and their live loading (D-131) |
 | `src/footprintGrid.ts` | Footprint cell colours |
-| `src/components/ChartTab.tsx`, `PriceChart.tsx`, `FootprintPanel.tsx`, `FootprintChart.tsx`, `GammaPanel.tsx` | Chart tab: candles, footprint candles, gamma levels |
+| `src/components/ChartTab.tsx`, `PriceChart.tsx`, `Pop.tsx`, `GammaPanel.tsx` | Chart tab: candles with or without footprint, the Settings panel, gamma levels |
 | `src/components/HeatmapPanel.tsx`, `src/chart/heatmapLayer.ts` | Liquidity heatmap: loading and status line; drawing behind the candles (D-096) |
 | `src/chart/layouts.ts`, `LayoutIcon.tsx`, `src/ids.ts` | Multi-chart layouts: presets, resizable dividers, saved workspace, per-chart element ids (D-097) |
 | `src/chart/indicators.ts`, `src/components/IndicatorMenu.tsx` | Chart indicators (overlays and resizable panes) and their menu (D-097) |
@@ -204,16 +204,16 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/academy/lessons/p2-3-rolls.lesson` | [[AC 2.3 Perpetuals versus expiring futures]] |
 | `frontend/src/academy/lessons/p2-4-data-quality.lesson` | [[AC 2.4 Where the data comes from and how it is checked]] |
 | `frontend/src/academy/lessons/p2-5-chart-layouts.lesson` | [[AC 2.5 Several charts, indicators and resizing]] |
-| `frontend/src/academy/lessons/p2-6-live-charts.lesson` | [[AC 2.6 Live candles and the live screen]] |
+| `frontend/src/academy/lessons/p2-6-live-charts.lesson` | [[AC 2.6 Live candles and the orderbook]] |
 | `frontend/src/academy/lessons/p2-7-terminal-commands.lesson` | [[AC 2.7 The terminal and its command line]] |
 | `frontend/src/academy/lessons/p2-8-terminal-functions.lesson` | [[AC 2.8 The terminal's functions]] |
 | `frontend/src/academy/lessons/p2-9-market-monitor.lesson` | [[AC 2.9 The whole market at a glance]] |
 | `frontend/src/academy/lessons/p3-01-aggressor.lesson` | [[AC 3.1 Bid, ask and the aggressor]] |
 | `frontend/src/academy/lessons/p3-02-book-engine.lesson` | [[AC 3.2 What happens inside the order book]] |
 | `frontend/src/academy/lessons/p3-03-participants.lesson` | [[AC 3.3 Who is trading, and why they do it]] |
-| `frontend/src/academy/lessons/p3-04-dom-buttons.lesson` | [[AC 3.4 The order ladder (DOM) - every button and number]] |
-| `frontend/src/academy/lessons/p3-05-dom-reading.lesson` | [[AC 3.5 Reading the ladder like a professional]] |
-| `frontend/src/academy/lessons/p3-06-heatmap-buttons.lesson` | [[AC 3.6 The heatmaps - every button and colour]] |
+| `frontend/src/academy/lessons/p3-04-dom-buttons.lesson` | [[AC 3.4 The orderbook (DOM) - every button and number]] |
+| `frontend/src/academy/lessons/p3-05-dom-reading.lesson` | [[AC 3.5 Reading the orderbook like a professional]] |
+| `frontend/src/academy/lessons/p3-06-heatmap-buttons.lesson` | [[AC 3.6 The heatmap and the Orderbook profile - every button and colour]] |
 | `frontend/src/academy/lessons/p3-07-heatmap-reading.lesson` | [[AC 3.7 Reading the heatmap - what orders really did]] |
 | `frontend/src/academy/lessons/p3-08-footprint-reading.lesson` | [[AC 3.8 Reading a footprint chart]] |
 | `frontend/src/academy/lessons/p3-09-delta.lesson` | [[AC 3.9 Delta and cumulative delta]] |
@@ -401,7 +401,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/live/coinFacts.ts` | How many coins exist ([[D-125 Coin pages and comparisons\|D-125]]): circulating, total and maximum supply from CoinLore's free public data |
 | `frontend/src/live/dailyStore.ts` | Daily candles of many markets for the screener ([[D-128 Screener, news search, notes and files\|D-128]]) |
 | `frontend/src/live/footprintGolden.json` | Expected footprint numbers for the tests, made by the Python engine |
-| `frontend/src/live/footprintLive.ts` | Live footprint ([[D-109 Live footprint\|D-109]]): the server's footprint is the starting point, and every trade from Binance's aggregated-trade stream that came after it is added to the bars in the browser, so the newest candle fills in tick by tick instead of on each 30-second reload |
+| `frontend/src/live/footprintLive.ts` | Live footprint ([[D-109 Live footprint\|D-109]]): the server's footprint is the starting point, and every trade from Binance's aggregated-trade stream that came after it is added to the bars in the browser, so the newest candle fills in tick by tick instead of on each reload |
 | `frontend/src/live/oneMarket.ts` | Facts about one market for the terminal's pages ([[D-123 Terminal with a command line\|D-123]]): best bid and ask as they change, open interest, funding payments and the share of long accounts |
 | `frontend/src/live/prices.ts` | Live prices for the top bar and the browser tab ([[D-107 Chart style and live prices\|D-107]]): every trade as it happens, and Binance's mini-ticker (every 2 to 3 seconds) for the change over 24 hours ([[D-123 Terminal with a command line\|D-123]]) |
 | `frontend/src/live/tickers24h.ts` | Prices and 24-hour change for every market at once ([[D-108 Drawings alarms shortcuts setups\|D-108]]), for the market search |

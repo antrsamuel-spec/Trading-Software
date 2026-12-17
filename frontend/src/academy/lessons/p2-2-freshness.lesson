@@ -63,9 +63,9 @@ If the current hour is in progress (during trading hours), the faded candle at t
 Provisional bars are for looking only. A backtest never uses them, because their close is not known yet. Using a bar that has not finished is one of the classic ways a backtest cheats (lesson [[backtest-basics]]).
 :::
 
-# Footprints have their own badge
+# Footprints also count their trades
 
-The footprint panel shows its own freshness badge (next to the Load button), because its data comes from a different feed: Binance's individual trades. A past day is complete history and the badge says so; the live mode is measured like the candles.
+A footprint chart shows the freshness of its candles like every other chart. Its rows come from a second feed, Binance's individual trades. The line under the chart says how many trades are counted, since when, and whether they arrive live.
 
 # Quiz
 

@@ -30,6 +30,7 @@ export interface CellSettings {
   selection: DataSelection;
   chartType: ChartType;
   gamma: boolean;
+  /** "book": the Orderbook profile is on (D-131). */
   heatmap: HeatmapMode;
   indicators: IndicatorConfig[];
   /** Pane heights as stretch factors, by "price" and indicator id. */
@@ -38,10 +39,20 @@ export interface CellSettings {
   live: LiveSettings;
   /** The newest candle follows every trade (D-099) */
   ticking: boolean;
-  /** Live screen: bars, ladder, trade list (D-099) */
+  /** Orderbook chart: bars, ladder, trade list (D-099) */
   screen: ScreenSettings;
   /** Candle style, price scale, crosshair and grid (D-107) */
   style: ChartStyle;
+  /** Footprint: price step of one row (0 = automatic) and its two panes (D-131) */
+  footprint: FootprintSettings;
+}
+
+export interface FootprintSettings { rowSize: number; delta: boolean; cumdelta: boolean }
+export const DEFAULT_FOOTPRINT: FootprintSettings = { rowSize: 0, delta: true, cumdelta: true };
+
+export function cleanFootprint(raw: unknown): FootprintSettings {
+  const r = (raw ?? {}) as Partial<FootprintSettings>;
+  return { rowSize: typeof r.rowSize === "number" && r.rowSize > 0 && Number.isFinite(r.rowSize) ? r.rowSize : 0, delta: r.delta !== false, cumdelta: r.cumdelta !== false };
 }
 
 export interface ScreenSettings {
@@ -66,7 +77,7 @@ export function cleanScreen(raw: unknown): ScreenSettings {
   };
 }
 
-/** Candles, footprint candles, the live order-book heatmap (D-098) or the live screen (D-099). */
+/** Candles, footprint, heatmap (D-098) or orderbook (D-099). */
 export type ChartType = "candles" | "footprint" | "liveheat" | "livescreen";
 
 export interface LiveSettings {
@@ -132,12 +143,13 @@ export function cleanCell(raw: unknown, fallback: CellSettings): CellSettings {
     ticking: r.ticking !== false,
     screen: cleanScreen(r.screen),
     style: cleanStyle(r.style),
+    footprint: cleanFootprint(r.footprint),
   };
 }
 
 export function defaultCell(selection: DataSelection): CellSettings {
   return { selection, chartType: "candles", gamma: false, heatmap: "off", indicators: DEFAULT_INDICATORS.map((i) => ({ ...i })), paneSizes: {},
-    live: { ...DEFAULT_LIVE }, ticking: true, screen: { ...DEFAULT_SCREEN }, style: { ...DEFAULT_STYLE } };
+    live: { ...DEFAULT_LIVE }, ticking: true, screen: { ...DEFAULT_SCREEN }, style: { ...DEFAULT_STYLE }, footprint: { ...DEFAULT_FOOTPRINT } };
 }
 
 /** The saved arrangement; before D-130 a layout's name and the shares of its splits were stored. */

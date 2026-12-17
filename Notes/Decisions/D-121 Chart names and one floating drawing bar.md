@@ -9,6 +9,8 @@ tags: [decision, chart]
 
 Index: [[DECISIONS]] · Plain English: [[PE-52 Clear chart names and one drawing bar]] · Phase: [[Phase 35 - Chart Names and Drawing Bar]] · Finding: [[F-078 Chart types hard to tell apart|F-078]] · Previous: [[D-120 Quant 7 research craft and microstructure|D-120]] · Builds on: [[D-108 Drawings alarms shortcuts setups|D-108]]
 
+Changed by [[D-131 One design, one chart|D-131]].
+
 > **In plain words:** every chart now says what it is, the five chart types have names that can't be mixed up, and one floating drawing bar (like TradingView's) works on every chart. You choose which tools it shows.
 
 **Owner request (2026-12-14):** "Name all the labels correctly on the charts ... I don't get confused when there are multiple orderbook chart selections or multiple heatmap chart selections. Then make the drawing tools bar exactly like the one on trading view, which floats around ... only that floating part, which I can use to draw on multiple charts ... not one for each separate chart. And in the bar, I can edit the tools that are displayed."

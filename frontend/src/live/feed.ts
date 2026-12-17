@@ -20,7 +20,7 @@ export const TRADES_URL = (s: string) => `${STREAM_HOST}/market/stream?streams=$
 export const SNAPSHOT_URL = (s: string) => `https://fapi.binance.com/fapi/v1/depth?symbol=${s.toUpperCase()}&limit=1000`;
 
 export const RECENT_TRADES_URL = (s: string) => `https://fapi.binance.com/fapi/v1/aggTrades?symbol=${s.toUpperCase()}&limit=1000`;
-/** Trades kept in memory per market for the live screen (D-099). */
+/** Trades kept in memory per market for the Orderbook chart (D-099). */
 const MAX_TRADES = 50_000;
 
 /** Keep the connections this long after the last chart stops showing the market. */
@@ -174,7 +174,7 @@ export class LiveFeed {
     if (this.trades.length > MAX_TRADES) this.trades.splice(0, MAX_TRADES / 10);
   }
 
-  /** Load the newest 1,000 trades once, so the live screen does not start empty. */
+  /** Load the newest 1,000 trades once, so the Orderbook chart does not start empty. */
   async seedTrades(): Promise<void> {
     if (this.seededTrades) return;
     this.seededTrades = true;

@@ -20,14 +20,16 @@ import { type AutoscaleInfo,
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { Annotations } from "../academy/demos";
-import type { Bar, BarsResponse, BookSample, SymbolInfo } from "../api";
+import type { Bar, BarsResponse, BookSample, FootprintBar, FootprintResponse, SymbolInfo } from "../api";
 import { AnnotationLayer } from "../chart/annotate";
+import { FootprintLayer, OPEN_BAR_PX } from "../chart/footprintLayer";
 import { HeatmapLayer, type HeatCell } from "../chart/heatmapLayer";
 import { computeIndicator, DEF, DEFAULT_INDICATORS, indicatorTitle, overlayColour, type IndicatorConfig,
   type IndicatorOutput } from "../chart/indicators";
 import { rollMarkers } from "../chart/markers";
 import { SessionShade } from "../chart/sessionShade";
 import { continuing, type CandleFeed } from "../live/candleFeed";
+import { compact } from "../footprintGrid";
 import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
 import { usePid } from "../ids";
 import { addDrawing, DrawingLayer, drawingsFor, logicalToTime, timeToLogical, MAX_STROKE, newId, removeDrawing, replaceDrawing, selectDrawing, selectedDrawing,
@@ -46,6 +48,16 @@ const INITIAL_VISIBLE_BARS = 300;
 /** Default share of the height: the price pane 4, each indicator pane 1 (D-097). */
 export const PRICE_PANE_STRETCH = 4;
 
+/** The trades drawn into the candles of a footprint chart (D-131). */
+export interface FootprintView {
+  bars: readonly FootprintBar[];
+  /** The engine's last answer: when it changes, older bars may have changed too. */
+  base: FootprintResponse | null;
+  rowSize: number;
+  /** Called with the first bar on screen while cells are shown. */
+  need: (from: number) => void;
+}
+
 interface Props {
   payload: BarsResponse | null;
   symbol: SymbolInfo | undefined;
@@ -59,6 +71,8 @@ interface Props {
   heatmap?: { cells: HeatCell[]; sample: BookSample | null } | null;
   /** The forming bar, trade by trade (D-099) */
   live?: CandleFeed | null;
+  /** Set for a footprint chart: candles open into rows of bought and sold volume when zoomed in (D-131). */
+  footprint?: FootprintView | null;
   /** Overlays and indicator panes (D-097). Volume is one of them. */
   indicators?: IndicatorConfig[];
   /** Stored pane heights as stretch factors: "price" and each pane indicator's id. */
@@ -82,6 +96,7 @@ interface Handles {
   markers: ISeriesMarkersPluginApi<Time>;
   layer: AnnotationLayer;
   heat: HeatmapLayer;
+  foot: FootprintLayer;
   draw: DrawingLayer;
 }
 
@@ -114,6 +129,9 @@ export function paneIndicators(indicators: readonly IndicatorConfig[]): Indicato
   return indicators.filter((c) => DEF[c.kind]?.placement === "pane");
 }
 
+/** Delta and cumulative delta: values from the footprint's trades (D-131). */
+const isTradePane = (c: IndicatorConfig) => c.kind === "delta" || c.kind === "cumdelta";
+
 /** Pane heights -> stretch factors keyed by "price" and indicator id (rounded; they only matter relative to each other). */
 export function sizesFromHeights(heights: readonly number[], ids: readonly string[]): Record<string, number> {
   const total = heights.reduce((a, b) => a + b, 0) || 1;
@@ -123,7 +141,7 @@ export function sizesFromHeights(heights: readonly number[], ids: readonly strin
 }
 
 export function PriceChart({ payload, symbol, zone, keepView, levels, annotations = null, annotationKey = null, heatmap = null,
-  live = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes, chartStyle = DEFAULT_STYLE, fitKey = 0,
+  live = null, footprint = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes, chartStyle = DEFAULT_STYLE, fitKey = 0,
   tool = "none", onToolDone }: Props) {
   const toolRef = useRef<Tool>(tool);
   toolRef.current = tool;
@@ -163,6 +181,11 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     return { ...candle(bar), open: x.open, high: x.high, low: x.low, close: x.close };
   };
   const indexByTime = useRef(new Map<number, number>());
+  const cells = !!footprint;
+  const footRef = useRef(footprint);
+  footRef.current = footprint;
+  const footByTime = useMemo(() => new Map((footprint?.bars ?? []).map((b) => [b.time, b])), [footprint?.bars]);
+  const [hoverPrice, setHoverPrice] = useState<number | null>(null);
   const [hovered, setHovered] = useState<Bar | null>(null);
   const [hoverCell, setHoverCell] = useState<HeatCell | null>(null);
   const [paneTops, setPaneTops] = useState<number[]>([]);
@@ -186,6 +209,9 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     return out;
   }, [payload, indicators, symbol?.always_open, digits]);
 
+  /** The library gives new panes their height a frame or two later, so the labels are placed twice. */
+  const measureSoon = () => { window.setTimeout(measure, 0); window.setTimeout(measure, 150); };
+
   /** Where each pane starts (pixels from the top), for the pane labels. */
   const measure = () => {
     const h = handles.current;
@@ -194,7 +220,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const tops: number[] = [];
     let y = 0;
     for (const height of heights) { tops.push(y); y += height + 1; }
-    setPaneTops(tops);
+    setPaneTops((old) => (old.length === tops.length && old.every((v, i) => v === tops[i]) ? old : tops));
   };
 
   useEffect(() => {
@@ -221,6 +247,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     candles.attachPrimitive(shade);
     const heat = new HeatmapLayer();
     candles.attachPrimitive(heat);
+    const foot = new FootprintLayer((time) => indexByTime.current.get(time));
+    candles.attachPrimitive(foot);
     const markers = createSeriesMarkers(candles, []);
     const draw = new DrawingLayer();
     candles.attachPrimitive(draw);
@@ -407,9 +435,20 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       setHovered(bar ?? null);
       const price = param.point ? candles.coordinateToPrice(param.point.y) : null;
       setHoverCell(bar && price !== null ? heat.cellAt(bar.time, price) : null);
+      setHoverPrice(footRef.current && bar ? price : null);
+    });
+    // Scrolling back in a footprint chart asks for the older trades, once the chart rests.
+    let resting = 0;
+    chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+      window.clearTimeout(resting);
+      if (!range || !footRef.current) return;
+      resting = window.setTimeout(() => {
+        const at = chart.timeScale().getVisibleLogicalRange(), times = timesRef.current;
+        if (at && footRef.current && times.length && foot.opened()) footRef.current.need(times[Math.max(0, Math.min(times.length - 1, Math.ceil(at.from)))]!);
+      }, 500);
     });
     const layer = new AnnotationLayer(chart, candles);
-    handles.current = { chart, candles, shade, markers, layer, heat, draw };
+    handles.current = { chart, candles, shade, markers, layer, heat, foot, draw };
 
     // After dragging a pane divider, remember the new heights (and move the pane labels).
     const onUp = () => window.setTimeout(() => {
@@ -435,7 +474,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         select(now.symbol, now.drawing, { clientX: r.left + clicked.x, clientY: r.top + clicked.y });
     };
     let later = 0;
-    const resize = new ResizeObserver(() => { window.setTimeout(measure, 0); window.clearTimeout(later); later = window.setTimeout(follows, 60); });
+    const resize = new ResizeObserver(() => { measureSoon(); window.clearTimeout(later); later = window.setTimeout(follows, 60); });
     resize.observe(el);
     return () => {
       release?.();
@@ -445,6 +484,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       window.removeEventListener("pointerup", onUp);
       resize.disconnect();
       window.clearTimeout(later);
+      window.clearTimeout(resting);
       handles.current = null;
       drawn.current = [];
       chart.remove();
@@ -486,7 +526,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const all = h.chart.panes();
     all[0]?.setStretchFactor(paneSizes?.price ?? PRICE_PANE_STRETCH);
     drawn.current.filter((d) => d.pane > 0).forEach((d) => all[d.pane]?.setStretchFactor(paneSizes?.[d.id] ?? 1));
-    window.setTimeout(measure, 0);
+    measureSoon();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [structure]);
 
@@ -497,14 +537,17 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const all = h.chart.panes();
     all[0]?.setStretchFactor(paneSizes.price ?? PRICE_PANE_STRETCH);
     drawn.current.filter((d) => d.pane > 0).forEach((d) => all[d.pane]?.setStretchFactor(paneSizes[d.id] ?? 1));
-    window.setTimeout(measure, 0);
+    measureSoon();
   }, [paneSizes]);
 
+  /** Whether the view on screen was chosen for a footprint: changing to or from it opens a fitting view. */
+  const viewFor = useRef<boolean | null>(null);
   useEffect(() => {
     const h = handles.current;
     if (!h) return;
     const bars = payload?.bars ?? [];
-    const view = keepView ? h.chart.timeScale().getVisibleLogicalRange() : null;
+    const view = keepView && viewFor.current === cells ? h.chart.timeScale().getVisibleLogicalRange() : null;
+    if (bars.length) viewFor.current = cells;
     if (symbol) {
       h.candles.applyOptions({
         priceFormat: { type: "price", minMove: symbol.tick_size, precision: pricePrecision(symbol.tick_size) },
@@ -516,10 +559,19 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     indexByTime.current = new Map(bars.map((b, i) => [b.time, i]));
     if (bars.length) {
       if (view) h.chart.timeScale().setVisibleLogicalRange(view);
+      else if (cells) h.chart.timeScale().setVisibleLogicalRange({ from: bars.length - Math.max(3, (container.current?.clientWidth ?? 900) / OPEN_BAR_PX), to: bars.length });
       else h.chart.timeScale().setVisibleLogicalRange({ from: bars.length - INITIAL_VISIBLE_BARS, to: bars.length + 5 });
     }
     setHovered(null);
-  }, [payload, symbol, keepView]);
+  }, [payload, symbol, keepView, cells]);
+
+  // The footprint's cells, and the demonstration's marks above them.
+  useEffect(() => {
+    const h = handles.current;
+    if (!h) return;
+    h.layer.highlight.strong = cells;
+    h.foot.setData(footprint?.bars ?? [], footprint?.rowSize ?? 1);
+  }, [footprint?.bars, footprint?.rowSize, cells, payload, themeVersion]);
 
   // Indicator data and colours: on new data, new parameters and theme changes (colours are read now, D-087).
   useEffect(() => {
@@ -530,7 +582,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     for (const d of drawn.current) {
       const c = indicators.find((x) => x.id === d.id);
       const out = outputs.get(d.id);
-      if (!c || !out) continue;
+      if (!c || !out || isTradePane(c)) continue;
       const single = DEF[c.kind].placement === "overlay" && out.lines.length === 1;
       const colourOf = (token: TokenKey) => palette[single ? overlayColour(overlayIndex) : token];
       out.lines.forEach((line, i) => {
@@ -559,6 +611,26 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       if (DEF[c.kind].placement === "overlay") overlayIndex++;
     }
   }, [outputs, payload, indicators, themeVersion, structure]);
+
+  // Delta and cumulative delta come from the trades: all of them after a reload, then only the newest bars.
+  const flowFrom = useRef<{ base: unknown; structure: string; payload: unknown; theme: number } | null>(null);
+  useEffect(() => {
+    const was = flowFrom.current, base = footprint?.base ?? null;
+    const all = !was || was.base !== base || was.structure !== structure || was.payload !== payload || was.theme !== themeVersion;
+    flowFrom.current = { base, structure, payload, theme: themeVersion };
+    const bars = (footprint?.bars ?? []).filter((b) => barsByTime.current.has(b.time)), from = base?.bars[base.bars.length - 1]?.time ?? 0;
+    for (const d of drawn.current) {
+      const c = indicators.find((x) => x.id === d.id), s = d.series[0];
+      if (!c || !s || !isTradePane(c)) continue;
+      const point = (b: FootprintBar) => (c.kind === "delta"
+        ? { time: b.time as UTCTimestamp, value: b.delta, color: rgba(b.delta >= 0 ? palette.up : palette.down, 0.7) }
+        : { time: b.time as UTCTimestamp, value: b.cumulative_delta });
+      if (all) {
+        s.applyOptions(c.kind === "delta" ? { lastValueVisible: false } : { color: palette.orange, title: "" });
+        s.setData(bars.map(point));
+      } else for (const b of bars) if (b.time >= from) safeUpdate(s as ISeriesApi<"Line">, point(b));
+    }
+  }, [footprint?.bars, footprint?.base, indicators, structure, payload, themeVersion]);
 
   // The forming bar (D-099): only the newest points are updated, so panning and hovering are not disturbed.
   // Candle, volume, indicator ends and price scale flow on every screen frame (D-123, D-124); the readout, with the
@@ -608,6 +680,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       const added = forming !== null && newest.time > candlesTo;
       forming = newest;
       const first = { ...newest, ...glide.step(0)! };
+      h.foot.setTip(first);
       if (added) slideIn(h.chart, () => safeUpdate(h.candles, displayOne(first, live.step)));
       else safeUpdate(h.candles, displayOne(first, live.step));
       candlesTo = newest.time;
@@ -652,7 +725,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       drawnAt = now;
       if (dirty) { dirty = false; run(); }
       const h = handles.current, shown = forming && glide.step(dt);
-      if (h && shown) safeUpdate(h.candles, displayOne({ ...forming!, ...shown }, live.step));
+      if (h && shown) { h.foot.setTip({ ...forming!, ...shown }); safeUpdate(h.candles, displayOne({ ...forming!, ...shown }, live.step)); }
       tips.step(dt);
       if (dirty || !glide.settled() || !tips.settled() || scale.moving(performance.now())) frame = requestAnimationFrame(draw); else drawnAt = 0;
     };
@@ -668,6 +741,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     document.addEventListener("visibilitychange", back);
     return () => {
       off();
+      handles.current?.foot.setTip(null);
       document.removeEventListener("visibilitychange", back);
       if (handles.current?.candles === candles) candles?.applyOptions({ autoscaleInfoProvider: (original: () => AutoscaleInfo | null) => original() });
       if (frame !== null) cancelAnimationFrame(frame);
@@ -774,7 +848,12 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const bar = hovered && current && (current === hovered || (live && liveBar && payload === livePayload.current)) ? current : newest;
   const direction = bar && bar.close >= bar.open ? "up" : "down";
   const barIndex = bar ? indexByTime.current.get(bar.time) ?? (payload ? payload.bars.length - 1 : -1) : -1;
+  const foot = cells && bar ? footByTime.get(bar.time) : undefined;
+  const row = foot && hoverPrice !== null && hovered?.time === bar?.time
+    ? foot.levels.find((l) => hoverPrice >= l.price && hoverPrice < l.price + footprint!.rowSize) : undefined;
+  const signed = (v: number) => `${v > 0 ? "+" : ""}${compact(v)}`;
   const valueText = (c: IndicatorConfig) => {
+    if (isTradePane(c)) return foot ? signed(c.kind === "delta" ? foot.delta : foot.cumulative_delta) : "–";
     const out = (live && payload === livePayload.current && liveOutputs?.get(c.id)) || outputs.get(c.id);
     if (!out || barIndex < 0) return "";
     const parts = out.lines.map((l) => l.values[barIndex]).concat(out.histogram ? [out.histogram.values[barIndex]] : []);
@@ -789,14 +868,17 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
             <b>
               {payload.symbol} {payload.interval}
             </b>
-            <b>{bar.trade_date ? `Trade date ${bar.trade_date}` : formatFull(bar.time, zone)}</b>
+            <b className="wide-only">{bar.trade_date ? `Trade date ${bar.trade_date}` : formatFull(bar.time, zone)}</b>
             <b className={direction}>O {bar.open.toFixed(digits)}</b>
             <b className={direction}>H {bar.high.toFixed(digits)}</b>
             <b className={direction}>L {bar.low.toFixed(digits)}</b>
             <b className={direction}>C {bar.close.toFixed(digits)}</b>
             <b className={direction}>V {bar.volume.toLocaleString("en-US")}</b>
-            <b>{SESSION_NAMES[bar.session] ?? ""}</b>
+            <b className="wide-only">{SESSION_NAMES[bar.session] ?? ""}</b>
             {bar.provisional && <b>PROVISIONAL: still forming, built from completed 5m bars</b>}
+            {foot && <b id={pid("fp-readout")} className={foot.delta >= 0 ? "up" : "down"}>Δ {signed(foot.delta)}</b>}
+            {foot && <b>POC {foot.poc.toFixed(digits)}</b>}
+            {row && <b>Row {row.price.toFixed(digits)}: {compact(row.bid)} sold × {compact(row.ask)} bought</b>}
             {overlays.map((c) => <b key={c.id} className="ind-value">{indicatorTitle(c)} {valueText(c)}</b>)}
             {hoverCell && hovered?.time === bar.time && (
               <b id={pid("heat-readout")} className={hoverCell.side === "bid" ? "up" : "down"}>
