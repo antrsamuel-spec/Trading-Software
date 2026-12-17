@@ -1375,9 +1375,9 @@
   "sha256": "b2d0b86c7bcc13f9c7891897246a79d9f03b0d3a1b9a428d44872223c307b951"
  },
  "Notes/Decisions/D-096 Liquidity heatmap from the order book and Binance's depth archive.md": {
-  "bytes": 4889,
+  "bytes": 4914,
   "lines": 33,
-  "sha256": "08f59e209e502dc5fdf9a14a7377cc720747ee6c1e9cfa094d979723a5f701a6"
+  "sha256": "ec70f5933ad0b637ecc8d44e1380fbfc12f09114f226f3b2190fbb2fba19c069"
  },
  "Notes/Decisions/D-097 Multi-chart layouts, indicator panes and resizing.md": {
   "bytes": 4536,
@@ -2000,9 +2000,9 @@
   "sha256": "9c704e51d4444d746d58f4ffcd4711ae1e1836de7b38b6a9f70a9dcd24aa6343"
  },
  "Notes/Index.md": {
-  "bytes": 11013,
+  "bytes": 11048,
   "lines": 156,
-  "sha256": "f8c7d8e181b217dea5ca7930e1e77f079c19f410567de5942e2fc31271400dec"
+  "sha256": "bdd663beb8773eec85593dad89fb956c56ea2e4269962b51d746bd398d2627e0"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -2300,9 +2300,9 @@
   "sha256": "33f9f61074664fd47b40fde92881c68f4f9bf5dd1629718138a078218983fcdf"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 10646,
+  "bytes": 10686,
   "lines": 107,
-  "sha256": "7f073d4a3be17b174a3ee4c33731e695514e55f9cd9015e7cc6a74b5a036046f"
+  "sha256": "4172db0f3f3e00416418c5cd157c3c0213914e0666f8186f910cd4d90ee38ce9"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2828,
@@ -3660,9 +3660,9 @@
   "sha256": "ad4364ee602125460112d35e9e4683d9222e59c1605673cf7913b4415620dd38"
  },
  "Notes/Work Sessions/2026-11-30 S18 Heatmap and chart layouts.md": {
-  "bytes": 3867,
+  "bytes": 3917,
   "lines": 29,
-  "sha256": "fefce3909817e4411bd2219692febbb4464f259bfbff35e52817f2dcf99c9b07"
+  "sha256": "2edac2f70be3c65523dfa55b4624d86d9895324179edea3cda1a5c97e1ea4e6e"
  },
  "Notes/Work Sessions/2026-12-02 S19 Live charts and calendar.md": {
   "bytes": 1131,
