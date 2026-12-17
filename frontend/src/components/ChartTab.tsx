@@ -4,7 +4,6 @@ import { CANDLE_DEMOS, FOOTPRINT_DEMOS, type DemoResult } from "../academy/demos
 import type { DemoRequest } from "../academy/guide";
 import { LearnLink } from "../academy/LearnLink";
 import { BOOK_PROFILE, CHART_VIEW_HINTS, CHART_VIEWS, type ChartView, type TourView } from "../academy/parse";
-import { DataCredit } from "../legal/Notices";
 import { clearDrawings, drawingsFor, redoDrawing, removeDrawing, selectDrawing, selectedDrawing, subscribeDrawings, undoDrawing } from "../chart/drawings";
 import { TOOL, TOOLS, toolTitle, type Tool } from "../chart/drawTools";
 import { allSetups, saveSetups, loadSetups, type Setup } from "../chart/setups";
@@ -250,20 +249,22 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
           <button type="button" id="chart-layout-reset" className="btn ghost" title="Share the space equally again"
             onClick={() => setWs((w) => ({ ...w, tiles: w.layout === CUSTOM ? evenTiles(reading(w.tiles).map((t) => t.cell)) : tilesOf(presetById(w.layout).tree) }))}>Equal sizes</button>
         )}
-        <span className="muted layout-hint">Drag a line to resize, the dotted handle to move a chart.</span>
         <span className="grow" />
         <button type="button" id="shortcuts-help" className="btn ghost" aria-expanded={help} title="Keyboard shortcuts (?)"
           onClick={() => setHelp(!help)}>Shortcuts</button>
         <LearnLink lesson="chart-layouts" />
       </div>
       {help && <ShortcutHelp intervals={meta.intervals} onClose={() => setHelp(false)} />}
-      {visible && anyCandles && (
-        <DrawingBar tool={tool} onTool={setTool} market={drawMarket} drawCount={drawCount} home={barHome}
-          onClear={() => { if (drawMarket) clearDrawings(drawMarket); }} />
-      )}
       {visible && anyCandles && <DrawingOptions markets={candleMarkets} />}
-      <div className="chart-grid" id="chart-grid" data-layout={ws.layout}>
-        <Tiles tiles={ws.tiles} alone={ws.maximized} renderCell={renderCell} onTiles={(tiles, moved) => setWs((w) => ({ ...w, tiles, ...(moved ? { layout: CUSTOM } : {}) }))} />
+      {/* The drawing bar sits beside the charts until it is dragged out (D-132). */}
+      <div className="chart-main">
+        {visible && anyCandles && (
+          <DrawingBar tool={tool} onTool={setTool} market={drawMarket} drawCount={drawCount} home={barHome}
+            onClear={() => { if (drawMarket) clearDrawings(drawMarket); }} />
+        )}
+        <div className="chart-grid" id="chart-grid" data-layout={ws.layout}>
+          <Tiles tiles={ws.tiles} alone={ws.maximized} renderCell={renderCell} onTiles={(tiles, moved) => setWs((w) => ({ ...w, tiles, ...(moved ? { layout: CUSTOM } : {}) }))} />
+        </div>
       </div>
     </div>
   );
@@ -488,6 +489,9 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       selection: { ...selection, interval, days: normalizeDays(meta, interval, selection.days) } });
   };
 
+  const alwaysOpen = meta.symbols.find((x) => x.symbol === selection.symbol)?.always_open ?? true;
+  const provisional = !!shown?.bars[shown.bars.length - 1]?.provisional && !liveCandles;
+
   return (
     <div className={`chart-cell${multi ? " framed" : ""}${multi && active ? " active" : ""}`} id={pid("chart-cell")} data-cell={index}
       onPointerDownCapture={onActivate}>
@@ -560,6 +564,9 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         <LearnLink lesson={isFootprint ? "footprint-buttons" : chartType === "livescreen" ? "dom-buttons" : chartType === "liveheat" ? "heatmap-buttons" : "chart-tour"} />
         <span className="bar-status" ref={statusSlot}>
           {candles && liveCandles && <LiveBadge id={pid("live-badge")} feed={liveCandles} loaded={shown} />}
+          {candles && <FreshnessBadge id={pid("freshness")} freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone}
+            detail={[shown?.continuity, quality && `Data check: ${quality.present_pct}% of expected bars present`,
+              shown && `${shown.cache.days_from_cache} of ${shown.cache.days_total} days from this browser's saved copy`].filter(Boolean).join("\n")} />}
         </span>
         {multi && (
           <button type="button" id={pid("maximize")} className="bar-key" aria-pressed={maximized} aria-label={maximized ? "Back to layout" : "Enlarge"}
@@ -608,13 +615,13 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       )}
       <HeatmapStatus mode={heatMode} state={heat} zone={zone} />
       {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
-      <div className="footer" title={shown ? `${shown.continuity ?? ""} ${shown.cache.days_from_cache} of ${shown.cache.days_total} days came from this device.`.trim() : undefined}>
-        <FreshnessBadge id={pid("freshness")} freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone} />
-        {!meta.symbols.find((x) => x.symbol === selection.symbol)?.always_open && (<>
+      {/* A line under the chart only when there is something to say about this chart (D-132). */}
+      {(isFootprint || !alwaysOpen || provisional) && <div className="footer">
+        {!alwaysOpen && (<>
           <span className="legend"><i className="swatch rth" />RTH 08:30–15:00 CT</span>
           <span className="legend"><i className="swatch eth" />Overnight (ETH)</span>
         </>)}
-        {shown?.bars[shown.bars.length - 1]?.provisional && !liveCandles && <span className="legend"><i className="swatch provisional" />Provisional bar (from completed 5m bars)</span>}
+        {provisional && <span className="legend"><i className="swatch provisional" />Provisional bar (from completed 5m bars)</span>}
         {isFootprint && (
           <span id={pid("fp-info")} className="keep" data-state={foot.streaming ? "live" : "waiting"}
             title="Built from Binance's live trade feed, which merges fills: a few trades can land in the neighbouring candle. Trades load for at most the last 24 hours; older candles stay plain. Scroll back to load more.">
@@ -627,6 +634,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
             Older: {foot.data.history.ready_hours} of {foot.data.history.total_hours} hours ready{foot.data.history.eta_minutes > 0 && `, ${Math.max(1, Math.round(foot.data.history.eta_minutes))} min left`}
           </span>
         )}
+      </div>}
+      <div className="sr-only">
         <span id={pid("continuity")}>{shown?.continuity ?? ""}</span>
         <span id={pid("quality-info")} className="muted">
           {quality &&
@@ -637,7 +646,6 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
               ")" +
               (quality.calendar_covers_range ? "" : "; holidays before 2026 count as gaps")}
         </span>
-        {shown && <DataCredit source={shown.source} id={pid("data-credit")} />}
         <span id={pid("cache-info")} className="muted">
           {shown &&
             `Cache: ${shown.cache.days_from_cache}/${shown.cache.days_total} days local, ${shown.cache.provider_calls} provider call(s)`}

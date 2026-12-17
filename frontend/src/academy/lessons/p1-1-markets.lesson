@@ -58,7 +58,7 @@ You can profit from a rise or a fall:
 On a perpetual, shorting is as easy as buying. The backtester trades both directions, and the strategy builder has separate stages for long and short entries.
 
 :::chart BTC 1h last-price
-This is Bitcoin's perpetual on 1-hour candles. The yellow line marks the latest price; the dashed lines show the highest and lowest prices in the data on screen. The card works out what that range would have meant for one coin.
+This is Bitcoin's perpetual on 1-hour candles. The purple line marks the latest price; the dashed lines show the highest and lowest prices in the data on screen. The card works out what that range would have meant for one coin.
 :::
 
 # Choosing a market

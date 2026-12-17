@@ -40,7 +40,7 @@ A **moving average** is the average closing price of the last N bars, recalculat
 - When the price is **above** a rising average, the market has been going up; **below** a falling one, down.
 
 ![[fig-ma.svg]]
-*Figure: The fast average (yellow) follows the price closely; the slow one (orange) shows the broader direction.*
+*Figure: The fast average (purple) follows the price closely; the slow one (pink) shows the broader direction.*
 
 ## Step 2: Simple versus exponential
 
@@ -52,7 +52,7 @@ The EMA reacts faster to a new move, and is also fooled more often by moves that
 > [!example] On the chart: Simple versus exponential average
 > **In the app:** this step's *Show on the chart* button opens **BTC** on **1-hour candles** and marks a 20-bar simple and a 20-bar exponential moving average on the same candles. A card beside the chart reads out the actual numbers.
 >
-> A 20-bar SMA (yellow) and a 20-bar EMA (orange) on the same candles. After a sharp move, see which one turns first.
+> A 20-bar SMA (purple) and a 20-bar EMA (pink) on the same candles. After a sharp move, see which one turns first.
 >
 > **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 1h.
 

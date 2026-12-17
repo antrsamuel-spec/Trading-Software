@@ -3,12 +3,11 @@ import type { ReactNode } from "react";
 import type { Meta, RiskSettings } from "../api";
 import type { Costs } from "../setup";
 
-/** A numbered step, so the order of the workflow is obvious. */
+/** A numbered step, so the order of the workflow is obvious. Its hint shares the title's line (D-132). */
 export function Step({ n, title, hint, children, id }: { n: number; title: string; hint?: string; children: ReactNode; id?: string }) {
   return (
     <section className="step" id={id}>
-      <h3><span className="step-no">{n}</span>{title}</h3>
-      {hint && <p className="muted small step-hint">{hint}</p>}
+      <h3><span className="step-no">{n}</span>{title}{hint && <span className="step-hint" title={hint}>{hint}</span>}</h3>
       {children}
     </section>
   );

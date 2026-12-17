@@ -1,4 +1,4 @@
-/** A small cap button next to a tool: opens the lesson that explains it (D-090). */
+/** A small cap button next to a tool: opens the lesson that explains it (D-090). Icon only (D-132). */
 import { CapIcon } from "../components/Icons";
 import { usePid } from "../ids";
 import { useAcademyNav } from "./guide";
@@ -16,7 +16,7 @@ export function LearnLink({ lesson, label }: { lesson: string; label?: string })
     <button type="button" className={`learn-link${done ? " done" : ""}`} id={pid(`learn-${lesson}`)}
       title={`Academy: ${target.title}${done ? " (done)" : ""}`} onClick={() => nav.openLesson(lesson)}>
       <CapIcon size={13} />
-      {label && <span>{label}</span>}
+      {label && <span className="sr-only">{label}</span>}
     </button>
   );
 }

@@ -58,7 +58,7 @@ They are written as **bid × ask**, for example `12 × 40`: at that price, aggre
 In this app:
 
 - A row is tinted **green** where aggressive buyers traded more than aggressive sellers, **red** where sellers did. Stronger colour means more volume.
-- The row with the **most total volume** in the bar is outlined in yellow: the **point of control** (POC), lesson [[AC 3.11 Point of control and volume at price|Point of control and volume at price]].
+- The row with the **most total volume** in the bar is outlined in purple (the accent colour): the **point of control** (POC), lesson [[AC 3.11 Point of control and volume at price|Point of control and volume at price]].
 - A thin candle on the left of each column shows the bar's open, high, low and close.
 - Under the footprints, one pane shows each bar's **delta** and another its **cumulative delta** (lesson [[AC 3.9 Delta and cumulative delta|Delta and cumulative delta]]).
 
@@ -106,7 +106,7 @@ When you look at one footprint bar, go through it in this order:
 - C. The highest price of the bar
 
 > [!success]- Answer
-> **B. The price row with the most total volume in the bar** The POC is the row where the most trading happened; this app outlines it in yellow.
+> **B. The price row with the most total volume in the bar** The POC is the row where the most trading happened; this app outlines it in the accent colour.
 
 **3. A candle closes near its high, but its point of control is near its low. What happened?**
 

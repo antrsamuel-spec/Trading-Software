@@ -18,7 +18,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.3 Perpetuals versus expiring futures|P
 | Kind | A tool of this app |
 | Time | about 6 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 2.4 · about the Chart tab |
-| Demonstrations | 0 on the chart, 2 guided tour stop(s) |
+| Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -48,14 +48,9 @@ Every downloaded day is saved in your browser's own storage (IndexedDB), one fil
 
 Only finished bars are stored. Today's file keeps being refreshed (at most once every few minutes) until the day is over; a finished day is marked final and never downloaded again. **Legal → Browser storage** has a button that deletes everything this site stored, including these copies.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
->
-> The cache line under the chart: how many days came from your browser's saved copy, and how many requests to Binance were needed.
-
 ## Step 3: The data check
 
-Even good data can have holes, for example during an exchange outage. The app never fills them with invented prices. Instead, the footer reports:
+Even good data can have holes, for example during an exchange outage. The app never fills them with invented prices. Instead, pointing at the data's age at the right of the chart's bar shows:
 
 - the share of expected bars that are present;
 - how many are missing;
@@ -66,7 +61,7 @@ For crypto every minute is expected (the market never closes), so any gap is rea
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
-> The data check line. If it shows a large gap, results that depend on that period deserve suspicion.
+> Point here for the data check. If it shows a large gap, results that depend on that period deserve suspicion.
 
 > [!info] How the order-flow data is checked
 > Footprints are built from every individual trade in Binance's daily files. In this project's verification, the totals of a whole day of Bitcoin and Ether trades (volume, aggressive buying, number of trades, open, high, low, close) matched Binance's own 5-minute candles for **all 288 bars** exactly. Live data from the faster feed groups some trades, so live bars are marked ≈.
@@ -99,7 +94,7 @@ A backtest is only as good as its data. A missing hour can hide a large move. Be
 - C. Hides the whole day
 
 > [!success]- Answer
-> **B. Leaves it missing and reports the gap in the data check** Missing data is never invented. The footer shows how much is missing and where the longest gap is.
+> **B. Leaves it missing and reports the gap in the data check** Missing data is never invented. The data check shows how much is missing and where the longest gap is.
 
 **3. How do you remove all market data this site saved in your browser?**
 

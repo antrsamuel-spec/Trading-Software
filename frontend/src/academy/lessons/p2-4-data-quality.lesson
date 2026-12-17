@@ -28,13 +28,10 @@ Every downloaded day is saved in your browser's own storage (IndexedDB), one fil
 
 Only finished bars are stored. Today's file keeps being refreshed (at most once every few minutes) until the day is over; a finished day is marked final and never downloaded again. **Legal → Browser storage** has a button that deletes everything this site stored, including these copies.
 
-:::tour chart #cache-info
-The cache line under the chart: how many days came from your browser's saved copy, and how many requests to Binance were needed.
-:::
 
 # The data check
 
-Even good data can have holes, for example during an exchange outage. The app never fills them with invented prices. Instead, the footer reports:
+Even good data can have holes, for example during an exchange outage. The app never fills them with invented prices. Instead, pointing at the data's age at the right of the chart's bar shows:
 
 - the share of expected bars that are present;
 - how many are missing;
@@ -42,8 +39,8 @@ Even good data can have holes, for example during an exchange outage. The app ne
 
 For crypto every minute is expected (the market never closes), so any gap is real.
 
-:::tour chart #quality-info
-The data check line. If it shows a large gap, results that depend on that period deserve suspicion.
+:::tour chart #freshness
+Point here for the data check. If it shows a large gap, results that depend on that period deserve suspicion.
 :::
 
 :::deeper How the order-flow data is checked
@@ -72,7 +69,7 @@ A backtest is only as good as its data. A missing hour can hide a large move. Be
 - Fills it with the average of the neighbouring bars
 * Leaves it missing and reports the gap in the data check
 - Hides the whole day
-> Missing data is never invented. The footer shows how much is missing and where the longest gap is.
+> Missing data is never invented. The data check shows how much is missing and where the longest gap is.
 
 ? How do you remove all market data this site saved in your browser?
 * Legal → Browser storage → "Clear all data stored by this site"

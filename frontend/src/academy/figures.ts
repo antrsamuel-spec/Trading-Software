@@ -178,7 +178,7 @@ export const FIGURES: Record<string, Figure> = {
       const max = pts.map(([x, y]) => { peak = Math.min(peak, y); return [x, peak] as [number, number]; });
       const area = `<path d="M${pts.map(([x, y]) => `${x},${y}`).join(" L")} L${[...max].reverse().map(([x, y]) => `${x},${y}`).join(" L")} z" class="fd" fill-opacity="0.18"/>`;
       return area + path(max, "sn", 'stroke-dasharray="4 3"') + path(pts, "sa", 'stroke-width="2"') +
-        text(40, 24, "Yellow: account value. Dashed: its highest point so far.", "t") +
+        text(40, 24, "Purple: account value. Dashed: its highest point so far.", "t") +
         text(40, 228, "Red: the drawdown, how far below its best the account was", "tm");
     })()),
   },
@@ -219,7 +219,7 @@ export const FIGURES: Record<string, Figure> = {
       }
       out += path(wave(31, 40, 520, (t) => 170 - 90 * t - 8 * Math.sin(t * 20)), "sa", 'stroke-width="2.2"');
       out += lineEl(40, 170, 520, 170, "sg", 'stroke-dasharray="3 3"');
-      return out + text(40, 24, "Yellow: the backtest. Grey: the same trades in random draws.", "t") +
+      return out + text(40, 24, "Purple: the backtest. Grey: the same trades in random draws.", "t") +
         text(40, 228, "If many grey paths end below the dashed start line, luck mattered a lot", "tm");
     })()),
   },
@@ -248,8 +248,8 @@ export const FIGURES: Record<string, Figure> = {
         return [pts[i]![0], s.reduce((a, p) => a + p[1], 0) / s.length] as [number, number];
       });
       return path(pts, "sn", 'stroke-width="1"') + path(avg(8), "sa", 'stroke-width="2"') + path(avg(22), "so", 'stroke-width="2"') +
-        text(30, 22, "Grey: price. Yellow: fast average. Orange: slow average.", "t") +
-        text(30, 222, "A crossover is where the yellow line passes through the orange one", "tm");
+        text(30, 22, "Grey: price. Purple: fast average. Orange: slow average.", "t") +
+        text(30, 222, "A crossover is where the purple line passes through the orange one", "tm");
     })()),
   },
   bands: {
@@ -280,7 +280,7 @@ export const FIGURES: Record<string, Figure> = {
       const b = wave(60, 30, 530, (t) => 160 - 80 * t + 30 * Math.sin(t * 9 + 0.6));
       const c = a.map(([x, y], i) => [x, (y + b[i]![1]) / 2] as [number, number]);
       return path(a, "sn", 'stroke-width="1.3"') + path(b, "so", 'stroke-width="1.3"') + path(c, "sa", 'stroke-width="2.4"') +
-        text(30, 22, "Grey and orange: two legs that lose at different times. Yellow: half of each.", "t") +
+        text(30, 22, "Grey and orange: two legs that lose at different times. Purple: half of each.", "t") +
         text(30, 222, "Low correlation is what makes the combined line smoother", "tm");
     })()),
   },
@@ -308,7 +308,7 @@ export const FIGURES: Record<string, Figure> = {
         out += text(x + 28, 228, `bucket ${i + 1}`, "tm", "middle");
       });
       return out + text(40, 24, "Average return after each fifth of the signal's values (lowest → highest)", "t") +
-        text(40, 246, "yellow: in-sample · green: out-of-sample; same shape in both = a sign of something real", "tm");
+        text(40, 246, "purple: in-sample · green: out-of-sample; same shape in both = a sign of something real", "tm");
     })()),
   },
   stages: {
@@ -329,7 +329,7 @@ export const FIGURES: Record<string, Figure> = {
       lineEl(280, 120, 280, 90, "sd", 'stroke-width="2" stroke-dasharray="3 2"') + text(290, 110, "fake jump", "t") +
       path(wave(30, 40, 280, (t) => 120 - 30 * t - 8 * Math.sin(t * 12)), "sa", 'stroke-width="1.5" stroke-dasharray="5 3"') +
       text(40, 24, "Grey: old contract · orange: new contract (trades higher)", "t") +
-      text(40, 208, "Yellow dashed: old prices shifted by the difference (back-adjusted)", "tm") +
+      text(40, 208, "Purple dashed: old prices shifted by the difference (back-adjusted)", "tm") +
       text(40, 226, "Glued without adjusting, the chart shows a move nobody experienced", "tm")),
   },
 };
@@ -338,8 +338,8 @@ export const FIGURES: Record<string, Figure> = {
 export const FIGURE_STYLE = `<style>
 text{font-family:ui-monospace,Consolas,monospace}
 .t{fill:#9aa0a8}.tm{fill:#7c8089}
-.fu{fill:#0ecb81}.fd{fill:#f6465d}.fa{fill:#f0b90b}.fo{fill:#f7931a}.fn{fill:#8a8d94}.fs{fill:#2a2d35}
-.su{stroke:#0ecb81;fill:none}.sd{stroke:#f6465d;fill:none}.sa{stroke:#f0b90b;fill:none}.so{stroke:#f7931a;fill:none}
+.fu{fill:#0ecb81}.fd{fill:#f6465d}.fa{fill:#9b7cf6}.fo{fill:#f7931a}.fn{fill:#8a8d94}.fs{fill:#2a2d35}
+.su{stroke:#0ecb81;fill:none}.sd{stroke:#f6465d;fill:none}.sa{stroke:#9b7cf6;fill:none}.so{stroke:#f7931a;fill:none}
 .sn{stroke:#8a8d94;fill:none}.sg{stroke:#5a5e66;fill:none}.st{stroke:#9aa0a8;fill:none}
 </style>`;
 

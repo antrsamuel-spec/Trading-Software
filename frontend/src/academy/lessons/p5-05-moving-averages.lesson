@@ -18,7 +18,7 @@ A **moving average** is the average closing price of the last N bars, recalculat
 - When the price is **above** a rising average, the market has been going up; **below** a falling one, down.
 
 :::figure ma
-The fast average (yellow) follows the price closely; the slow one (orange) shows the broader direction.
+The fast average (purple) follows the price closely; the slow one (pink) shows the broader direction.
 :::
 
 # Simple versus exponential
@@ -29,7 +29,7 @@ The fast average (yellow) follows the price closely; the slow one (orange) shows
 The EMA reacts faster to a new move, and is also fooled more often by moves that reverse quickly. Neither is better; they trade speed against stability.
 
 :::chart BTC 1h ma-types
-A 20-bar SMA (yellow) and a 20-bar EMA (orange) on the same candles. After a sharp move, see which one turns first.
+A 20-bar SMA (purple) and a 20-bar EMA (pink) on the same candles. After a sharp move, see which one turns first.
 :::
 
 :::deeper All averages lag, by construction

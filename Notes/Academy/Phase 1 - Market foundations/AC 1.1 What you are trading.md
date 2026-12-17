@@ -80,7 +80,7 @@ On a perpetual, shorting is as easy as buying. The backtester trades both direct
 > [!example] On the chart: The latest price
 > **In the app:** this step's *Show on the chart* button opens **BTC** on **1-hour candles** and marks a line at the latest price, the highest and lowest price on screen, and how far the market moved over the visible data. A card beside the chart reads out the actual numbers.
 >
-> This is Bitcoin's perpetual on 1-hour candles. The yellow line marks the latest price; the dashed lines show the highest and lowest prices in the data on screen. The card works out what that range would have meant for one coin.
+> This is Bitcoin's perpetual on 1-hour candles. The purple line marks the latest price; the dashed lines show the highest and lowest prices in the data on screen. The card works out what that range would have meant for one coin.
 >
 > **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 1h.
 

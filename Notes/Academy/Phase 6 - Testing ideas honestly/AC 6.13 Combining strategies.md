@@ -44,7 +44,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.12 Order-flow strategies and their lim
 Every strategy has bad stretches. Two strategies that each lose money now and then can be much steadier **together**, if they do not lose at the same time. That is **diversification**.
 
 ![[fig-correlation.svg]]
-*Figure: Two legs that lose at different times. The combination (yellow) is smoother than either one.*
+*Figure: Two legs that lose at different times. The combination (purple) is smoother than either one.*
 
 The key number is **correlation**, which measures how two return streams move together:
 

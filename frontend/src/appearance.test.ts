@@ -12,7 +12,7 @@ describe("appearance", () => {
     expect(p.bg).toBe(PRESETS.find((x) => x.id === "midnight")!.colors.bg);
   });
   it("unknown themes fall back to the default", () => {
-    expect(resolvePalette({ layout: "ribbon", preset: "nope", overrides: {} }).accent).toBe("#f0b90b");
+    expect(resolvePalette({ layout: "ribbon", preset: "nope", overrides: {} }).accent).toBe("#9b7cf6");
   });
   it("text on the accent stays readable", () => {
     expect(cssVariables(resolvePalette({ layout: "ribbon", preset: "binance", overrides: {} }))["--on-accent"]).toBe("#0b0b0b");

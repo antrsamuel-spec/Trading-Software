@@ -34,7 +34,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.1 The chart screen, piece by piece|The
 
 Old prices shown as if they were current can mislead you badly. So the app follows one strict rule: **data more than 60 minutes behind the market must carry a visible warning.**
 
-The badge at the right of the chart's toolbar always shows:
+The badge at the right of the chart's bar always shows the data's age. Pointed at, it shows in full:
 
 - **FRESH** (green) or **STALE** (red);
 - **data as of**: the time of the newest price on screen;

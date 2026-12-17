@@ -98,3 +98,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-086 A half-loaded footprint candle looked complete\|F-086]] | orderflow | Candles with part of their trades were drawn as finished; now they stay plain until complete; resolved |
 | [[F-087 The footprint was empty late in the hour\|F-087]] | orderflow | After the half hour the newest candles loaded last; resolved |
 | [[F-088 Tables cut links in half\|F-088]] | interface | The Legal overview showed link code; resolved |
+| [[F-089 A live footprint candle once lacked a tenth of its volume\|F-089]] | orderflow | Once, a just-finished live footprint candle had ~10% less volume than Binance's; open |
