@@ -46,13 +46,13 @@ export class Highlight implements ISeriesPrimitive<Time> {
   private bands: DemoBand[] = [];
   private zones: DemoZone[] = [];
   private readonly view: IPrimitivePaneView;
-  private readonly strong: boolean;
 
-  constructor(order: "bottom" | "top" = "bottom") {
-    // Drawn on top (footprints): the zones must stand out against the coloured cells.
-    this.strong = order === "top";
+  /** Drawn on top (footprints): the zones must stand out against the coloured cells. */
+  strong = false;
+
+  constructor() {
     const renderer: IPrimitivePaneRenderer = { draw: (target) => this.draw(target) };
-    this.view = { zOrder: () => order, renderer: () => renderer };
+    this.view = { zOrder: () => (this.strong ? "top" : "bottom"), renderer: () => renderer };
   }
 
   attached(param: SeriesAttachedParameter<Time>): void {

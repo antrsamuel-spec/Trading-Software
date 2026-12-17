@@ -22,7 +22,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.14 The trade list - speed, size and rh
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 3.3 Who is trading, and why they do it|Who is trading, and why they do it]], [[AC 3.5 Reading the ladder like a professional|Reading the ladder like a professional]], [[AC 3.7 Reading the heatmap - what orders really did|Reading the heatmap: what orders really did]], [[AC 3.13 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]] and [[AC 3.14 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]]
+**Learn these first:** [[AC 3.3 Who is trading, and why they do it|Who is trading, and why they do it]], [[AC 3.5 Reading the orderbook like a professional|Reading the orderbook like a professional]], [[AC 3.7 Reading the heatmap - what orders really did|Reading the heatmap: what orders really did]], [[AC 3.13 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]] and [[AC 3.14 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]]
 
 > [!abstract]- Words used here
 > - **Absorption**: Waiting orders take in heavy aggressive trading, and the price does not move on.
@@ -52,7 +52,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.14 The trade list - speed, size and rh
 Each tool answers one question only:
 
 1. **Heatmap:** where are large orders, and do they stay?
-2. **Ladder:** what is waiting and trading right now?
+2. **Orderbook:** what is waiting and trading right now?
 3. **Trade list:** how fast, how big, which side?
 4. **Footprint:** what did the finished candle contain?
 5. **Positions:** who is trapped or crowded?
@@ -102,7 +102,7 @@ The 5-minute footprint: 900 coins sold, 500 bought.
 
 ## Step 4: 14:24, the price reaches the large bid
 
-Just before the touch, 100 coins wait at $59,700 (about $6 million). You watch the ladder for two minutes:
+Just before the touch, 100 coins wait at $59,700 (about $6 million). You watch the orderbook for two minutes:
 
 | | Coins |
 |---|---|
@@ -178,7 +178,7 @@ Use your logbook and do this ten times, on ten different days, without money:
 3. Write a prediction with a price, a time limit and a point where you are wrong.
 4. Wait. Write the result.
 
-Then test whatever the app can test: footprint columns and open interest are available in Research and Backtest. The ladder and heatmap parts are not ([[AC 3.7 Reading the heatmap - what orders really did|Reading the heatmap: what orders really did]]).
+Then test whatever the app can test: footprint columns and open interest are available in Research and Backtest. The orderbook and heatmap parts are not ([[AC 3.7 Reading the heatmap - what orders really did|Reading the heatmap: what orders really did]]).
 
 > [!info] Which part of this example can be tested here?
 > Delta, stacked imbalances, the close within the candle and open interest can be used in the Builder. Order-flow tests cover at most 14 past days.

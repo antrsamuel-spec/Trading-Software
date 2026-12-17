@@ -124,3 +124,13 @@ def test_over_the_limit_fails_at_once_with_an_explanation(in_browser):
     with pytest.raises(ProviderError, match="rate limit"):
         binance_http.get_json("https://x", {})
     assert binance_http.paused()
+
+
+def test_the_unfinished_hour_loads_in_slices_too(tmp_path):
+    svc, _ = service(tmp_path, Feed())
+    now_hour = utc(2026, 11, 12, 9)
+    pending(svc, now_hour)
+    while svc.history.slice_step() == "more":
+        pass
+    part = svc.store.read("binance", "BTCUSDT", now_hour)
+    assert part.covered_from is None and not part.final and part.fetched_at == NOW

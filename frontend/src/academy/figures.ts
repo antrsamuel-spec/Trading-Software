@@ -65,7 +65,7 @@ export const FIGURES: Record<string, Figure> = {
         return lineEl(150, y, 330, y, k === 0 || k === 4 ? "sa" : "sg", 'stroke-width="1.2"') +
           text(140, y + 4, (60000 + k * 0.25).toFixed(2), k === 0 || k === 4 ? "t" : "tm", "end");
       }).join("") +
-      `<path d="M345,190 h10 v-36 h-10" class="so" fill="none"/>` + text(362, 176, "a step on the ladder = $0.25 here", "t") +
+      `<path d="M345,190 h10 v-36 h-10" class="so" fill="none"/>` + text(362, 176, "a step in the orderbook = $0.25 here", "t") +
       `<path d="M345,190 h40 v-144 h-40" class="sa" fill="none" stroke-width="1.4"/>` + text(392, 122, "4 steps = $1 = 1 point", "t") +
       text(392, 138, "worth $1 per coin held", "tm") + text(150, 222, "BTC's real tick is $0.10: ten ticks to a point", "tm")),
   },

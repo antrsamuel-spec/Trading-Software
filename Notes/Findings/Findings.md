@@ -6,6 +6,8 @@ tags: [findings, index]
 
 Important things discovered while building, one short note each. Up: [[Index]].
 
+> **In plain words:** surprises and mistakes we ran into, so that nobody runs into them twice.
+
 | ID | Area | Finding |
 |---|---|---|
 | [[F-001 Yahoo's newest row is provisional\|F-001]] | data | Yahoo's newest row is provisional |
@@ -93,3 +95,6 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-083 A live trade could be stored twice\|F-083]] | live screen | A trade arriving while the newest trades were loading counted twice; found by a browser check; resolved |
 | [[F-084 The command line dropped words of a search\|F-084]] | terminal | "crypto" was thrown away in a news search; found by looking at the screen; resolved |
 | [[F-085 Coins with tiny prices showed zero\|F-085]] | prices | About 30 coins with a price step of 0.0000001 showed 0; found by an independent calculation; resolved |
+| [[F-086 A half-loaded footprint candle looked complete\|F-086]] | orderflow | Candles with part of their trades were drawn as finished; now they stay plain until complete; resolved |
+| [[F-087 The footprint was empty late in the hour\|F-087]] | orderflow | After the half hour the newest candles loaded last; resolved |
+| [[F-088 Tables cut links in half\|F-088]] | interface | The Legal overview showed link code; resolved |

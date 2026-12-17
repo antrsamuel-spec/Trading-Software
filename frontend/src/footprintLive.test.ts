@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { FootprintBar } from "./api";
-import { TradeStream, afterJoin, mergeTrades, parseAggTrade, type LiveTrade } from "./live/footprintLive";
+import { TradeStream, afterJoin, liveBars, mergeTrades, parseAggTrade, type LiveTrade } from "./live/footprintLive";
 import golden from "./live/footprintGolden.json";
 
 // footprintGolden.json: 400 trades across UTC midnight and the footprint that
@@ -34,6 +34,17 @@ describe("live footprint (D-109)", () => {
     const join = { covered_until_ms: trades[100]!.t, last_trade_id: 99 };
     expect(afterJoin(trades, join)[0]!.id).toBe(100);
     expect(afterJoin(trades, { ...join, last_trade_id: null })[0]!.id).toBe(101);
+  });
+
+  it("a bar whose older trades are still loading stays out instead of showing only the newest ones (D-131)", () => {
+    const start = (t: LiveTrade) => Math.floor(t.t / 300_000) * 300;
+    const cut = trades.findIndex((t, i) => i > 150 && start(t) === start(trades[i - 1]!) && t.t > start(t) * 1000);   // in the middle of a bar
+    const at = trades[cut]!, join = { covered_until_ms: at.t, last_trade_id: at.id - 1 }, bar = start(at);
+    const server = mergeTrades([], trades.slice(0, cut), spec);
+    expect(liveBars(server, cut, trades, join, spec).bars).toEqual(expected);
+    const without = liveBars(server.filter((b) => b.time !== bar), cut, trades, join, spec).bars;
+    expect(without.some((b) => b.time === bar)).toBe(false);
+    expect(without.filter((b) => b.time > bar).length).toBe(expected.filter((b) => b.time > bar).length);   // bars that began later are whole
   });
 
   it("reads Binance's aggregated trades", () => {

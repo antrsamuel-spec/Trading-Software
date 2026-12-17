@@ -67,7 +67,7 @@ Every contract has a buyer and a seller, so rising open interest never means "mo
 
 **QR** lists every trade as it happens. "Bought" means that the buyer was in a hurry and took the ask price. `BTC QR 100000` keeps only trades from 100,000 dollars. The bar at the top compares bought with sold volume over the last minute.
 
-**MDM** shows the order ladder with the trade list. [[dom-reading]] and [[tape-mastery]] teach how to read both.
+**MDM** shows the orderbook with the trade list. [[dom-reading]] and [[tape-mastery]] teach how to read both.
 
 # News, dates and alarms
 

@@ -113,7 +113,7 @@ export const DRILLS: Record<string, DrillInfo> = {
     title: "What does one row cover?",
     make: (rnd) => {
       const ticks = [10, 50, 100, 500][int(rnd, 0, 3)]!;
-      return { prompt: `Bitcoin's tick is $0.10. A ladder row covers ${ticks} ticks. How many dollars is that?`,
+      return { prompt: `Bitcoin's tick is $0.10. An orderbook row covers ${ticks} ticks. How many dollars is that?`,
         answer: ticks / 10, tolerance: 0.001, unit: "$", how: `${ticks} × $0.10 = $${ticks / 10}` };
     },
   },

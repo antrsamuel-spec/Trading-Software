@@ -6,7 +6,6 @@ import { suggestCommands } from "./command";
 import { FN } from "./functions";
 import { useTerminal } from "./parts";
 import { goBack, runIn, setActive, terminal } from "./store";
-import { presetById } from "../chart/layouts";
 
 interface Props {
   symbols: SymbolInfo[];
@@ -46,14 +45,14 @@ export function CommandLine({ symbols, inTerminal, onRun }: Props) {
         return;
       }
       if (!inTerminal) return;
-      const { active, layout, panels } = terminal();
+      const { active, tiles, panels } = terminal();
       if (e.key === "F1") {
         e.preventDefault();
         const now = panels[active]!.fn;
         runIn(active, { symbol: null, fn: FN("HELP"), arg: now === "HELP" ? "" : now });
-      } else if (e.altKey && !e.ctrlKey && /^Digit[1-4]$/.test(e.code)) {
+      } else if (e.altKey && !e.ctrlKey && /^Digit[1-9]$/.test(e.code)) {
         const n = Number(e.code.slice(5)) - 1;
-        if (n < presetById(layout).cells) { e.preventDefault(); setActive(n); }
+        if (tiles.some((t) => t.cell === n)) { e.preventDefault(); setActive(n); }
       } else if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
       else if (e.key === "Backspace") { e.preventDefault(); goBack(active); }
       // The key itself arrives in the field, because the field has the focus before it is typed.
@@ -85,7 +84,7 @@ export function CommandLine({ symbols, inTerminal, onRun }: Props) {
 
   return (
     <div className="command-line" id="command-line">
-      <span className="command-now" title={`Commands run in panel ${s.active + 1} of the terminal`}><b>{s.active + 1}</b>{/* In the Terminal tab the panel itself says what it shows. */}{!inTerminal && `${FN(panel.fn).market ? `${panel.symbol} ` : ""}${panel.fn}`}</span>
+      <span className="command-now" title={`Commands run in panel ${s.active + 1} of the terminal`}><b>{s.active + 1}</b>{/* In the Terminal tab the panel itself says what it shows. */}{!inTerminal && <span>{`${FN(panel.fn).market ? `${panel.symbol} ` : ""}${panel.fn}`}</span>}</span>
       <div className="command-box">
         <input ref={input} id="command" value={text} autoComplete="off" spellCheck={false} role="combobox" aria-expanded={open && list.length > 0} aria-controls="command-list"
           aria-label="Command line" placeholder="Market and function, for example BTC GP. HELP lists all functions."

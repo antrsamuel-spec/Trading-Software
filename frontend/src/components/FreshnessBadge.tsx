@@ -25,11 +25,11 @@ export function FreshnessBadge({ freshness, unreachable = false, zone, id = "fre
     );
   }
   const label = freshness.status === "fresh" ? "FRESH" : "STALE";
-  const market = freshness.market_open ? "market open" : "market closed";
+  const market = freshness.market_open ? "" : " · market closed";
   return (
     <div id={id} className={`badge ${freshness.status}`} role="status" title={freshness.message}>
-      {label} · data as of {formatIso(freshness.data_as_of, zone)} · staleness{" "}
-      {Math.round(freshness.staleness_minutes ?? 0)} min · {market}
+      {label} · data as of {formatIso(freshness.data_as_of, zone)}
+      <span className="more">{` · staleness ${Math.round(freshness.staleness_minutes ?? 0)} min${market}`}</span>
     </div>
   );
 }

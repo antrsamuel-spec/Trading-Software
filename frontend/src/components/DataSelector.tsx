@@ -42,15 +42,14 @@ interface Props {
   onChange: (next: DataSelection) => void;
   idPrefix: string;
   timeframeButtons?: boolean;
-  symbolAndIntervalOnly?: boolean; // footprint mode has its own window controls
+  part?: "all" | "market" | "history"; // a chart shows market and timeframe in its bar, range and source in its settings
   orderflow?: boolean;              // order-flow strategies: coins with trade files, whole past days
   positioning?: boolean;            // positioning data: coins with Binance positioning data (Phase 9)
-  exclude?: string[];               // intervals not offered here (footprints: no 1d)
   symbolOnly?: boolean;             // the live order-book heatmap has no timeframe (D-098)
 }
 
-export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false, symbolAndIntervalOnly = false, orderflow = false, positioning = false, exclude = [], symbolOnly = false }: Props) {
-  const intervals = meta.intervals.filter((i) => !exclude.includes(i));
+export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false, part = "all", orderflow = false, positioning = false, symbolOnly = false }: Props) {
+  const intervals = meta.intervals;
   const symbols = meta.symbols.filter((s) => (!orderflow || s.has_trade_data) && (!positioning || s.has_positioning_data));
   const dayOptions = orderflow ? ORDERFLOW_DAYS : (meta.lookback_options[value.interval] ?? []);
   const id = (name: string) => (idPrefix ? `${idPrefix}-${name}` : name);
@@ -60,12 +59,12 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
 
   return (
     <>
-      <label>
-        Symbol
+      {part !== "history" && <label>
+        <span className="label-text">Symbol</span>
         <TickerSearch id={id("symbol")} symbols={symbols} value={value.symbol}
           onChange={(symbol) => onChange({ ...value, symbol, source: sourceFor(meta, symbol, value.source) })} />
-      </label>
-      {symbolOnly ? null : timeframeButtons ? (
+      </label>}
+      {symbolOnly || part === "history" ? null : timeframeButtons ? (
         <div className="timeframes" id={id("timeframes")} role="group" aria-label="Timeframe">
           {intervals.map((interval) => (
             <button
@@ -90,7 +89,7 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
           </select>
         </label>
       )}
-      {!symbolAndIntervalOnly && !symbolOnly && (<>
+      {part !== "market" && !symbolOnly && (<>
       <label>
         {orderflow ? "Whole past days" : "Range"}
         <select

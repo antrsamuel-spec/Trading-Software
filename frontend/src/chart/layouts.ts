@@ -1,12 +1,10 @@
-// Multi-chart layouts for the Chart tab (Phase 14, D-097): presets, split sizes, saved workspace.
+// Multi-chart layouts for the Chart tab (Phase 14, D-097; free arrangement D-130): starting layouts and the saved workspace.
 import { cleanStyle, DEFAULT_STYLE, type ChartStyle } from "./style";
 import type { DataSelection } from "../api";
 import type { HeatmapMode } from "../components/HeatmapPanel";
 import { BAR_MODES } from "../live/tape";
 import { cleanParams, DEF, DEFAULT_INDICATORS, type IndicatorConfig } from "./indicators";
-
-/** A layout is a tree of splits; leaves are chart cells (0, 1, 2 ...). "row" = side by side, "col" = stacked. */
-export type SplitNode = { cell: number } | { dir: "row" | "col"; children: SplitNode[] };
+import { cleanTiles, tilesOf, type SplitNode, type Tile } from "./tiles";
 
 export interface LayoutPreset { id: string; label: string; cells: number; tree: SplitNode }
 
@@ -19,17 +17,20 @@ export const LAYOUT_PRESETS: LayoutPreset[] = [
   { id: "3l", label: "One large, two stacked", cells: 3, tree: { dir: "row", children: [c(0), { dir: "col", children: [c(1), c(2)] }] } },
   { id: "3v", label: "Three side by side", cells: 3, tree: { dir: "row", children: [c(0), c(1), c(2)] } },
   { id: "4", label: "Two by two", cells: 4, tree: { dir: "col", children: [{ dir: "row", children: [c(0), c(1)] }, { dir: "row", children: [c(2), c(3)] }] } },
+  { id: "6", label: "Three by two", cells: 6, tree: { dir: "col", children: [{ dir: "row", children: [c(0), c(1), c(2)] }, { dir: "row", children: [c(3), c(4), c(5)] }] } },
 ];
 
-export const MAX_CELLS = 4;
-/** Smallest share a chart can be dragged down to (of its split). */
-export const MIN_SHARE = 0.12;
+/** Most charts in the Chart tab and most panels in the Terminal. */
+export const MAX_CHARTS = 8, MAX_PANELS = 12;
+/** The layout's name after charts were added, closed or moved. */
+export const CUSTOM = "custom";
 
 /** Everything one chart remembers. */
 export interface CellSettings {
   selection: DataSelection;
   chartType: ChartType;
   gamma: boolean;
+  /** "book": the Orderbook profile is on (D-131). */
   heatmap: HeatmapMode;
   indicators: IndicatorConfig[];
   /** Pane heights as stretch factors, by "price" and indicator id. */
@@ -38,10 +39,20 @@ export interface CellSettings {
   live: LiveSettings;
   /** The newest candle follows every trade (D-099) */
   ticking: boolean;
-  /** Live screen: bars, ladder, trade list (D-099) */
+  /** Orderbook chart: bars, ladder, trade list (D-099) */
   screen: ScreenSettings;
   /** Candle style, price scale, crosshair and grid (D-107) */
   style: ChartStyle;
+  /** Footprint: price step of one row (0 = automatic) and its two panes (D-131) */
+  footprint: FootprintSettings;
+}
+
+export interface FootprintSettings { rowSize: number; delta: boolean; cumdelta: boolean }
+export const DEFAULT_FOOTPRINT: FootprintSettings = { rowSize: 0, delta: true, cumdelta: true };
+
+export function cleanFootprint(raw: unknown): FootprintSettings {
+  const r = (raw ?? {}) as Partial<FootprintSettings>;
+  return { rowSize: typeof r.rowSize === "number" && r.rowSize > 0 && Number.isFinite(r.rowSize) ? r.rowSize : 0, delta: r.delta !== false, cumdelta: r.cumdelta !== false };
 }
 
 export interface ScreenSettings {
@@ -66,7 +77,7 @@ export function cleanScreen(raw: unknown): ScreenSettings {
   };
 }
 
-/** Candles, footprint candles, the live order-book heatmap (D-098) or the live screen (D-099). */
+/** Candles, footprint, heatmap (D-098) or orderbook (D-099). */
 export type ChartType = "candles" | "footprint" | "liveheat" | "livescreen";
 
 export interface LiveSettings {
@@ -90,9 +101,10 @@ export function cleanLive(raw: unknown): LiveSettings {
 }
 
 export interface Workspace {
+  /** The starting layout chosen last, or "custom". */
   layout: string;
-  /** Split shares by path ("" = the root split, "1" = its second child ...); missing = equal shares. */
-  sizes: Record<string, number[]>;
+  /** Where each visible chart is (D-130). */
+  tiles: Tile[];
   cells: CellSettings[];
   /** Changing the market in one chart changes it in all of them. */
   link: boolean;
@@ -104,25 +116,6 @@ export const STORAGE_KEY = "chart.workspace.v1";
 
 export function presetById(id: string): LayoutPreset {
   return LAYOUT_PRESETS.find((p) => p.id === id) ?? LAYOUT_PRESETS[0]!;
-}
-
-/** Equal shares, or the stored ones if they fit (right count, every share at least MIN_SHARE, summing to 1). */
-export function sharesFor(stored: number[] | undefined, count: number): number[] {
-  if (stored && stored.length === count && stored.every((s) => Number.isFinite(s) && s >= MIN_SHARE - 1e-9)) {
-    const total = stored.reduce((a, b) => a + b, 0);
-    if (Math.abs(total - 1) < 0.01) return stored;
-  }
-  return Array.from({ length: count }, () => 1 / count);
-}
-
-/** Move the divider between child `i` and `i + 1` by `delta` (a share of the whole split), keeping both above MIN_SHARE. */
-export function dragShares(shares: readonly number[], i: number, delta: number): number[] {
-  const out = [...shares];
-  const pair = out[i]! + out[i + 1]!;
-  const left = Math.min(pair - MIN_SHARE, Math.max(MIN_SHARE, out[i]! + delta));
-  out[i] = left;
-  out[i + 1] = pair - left;
-  return out;
 }
 
 /** Cell settings from storage, with anything unknown or out of range replaced (old versions, hand edits). */
@@ -150,25 +143,33 @@ export function cleanCell(raw: unknown, fallback: CellSettings): CellSettings {
     ticking: r.ticking !== false,
     screen: cleanScreen(r.screen),
     style: cleanStyle(r.style),
+    footprint: cleanFootprint(r.footprint),
   };
 }
 
 export function defaultCell(selection: DataSelection): CellSettings {
   return { selection, chartType: "candles", gamma: false, heatmap: "off", indicators: DEFAULT_INDICATORS.map((i) => ({ ...i })), paneSizes: {},
-    live: { ...DEFAULT_LIVE }, ticking: true, screen: { ...DEFAULT_SCREEN }, style: { ...DEFAULT_STYLE } };
+    live: { ...DEFAULT_LIVE }, ticking: true, screen: { ...DEFAULT_SCREEN }, style: { ...DEFAULT_STYLE }, footprint: { ...DEFAULT_FOOTPRINT } };
+}
+
+/** The saved arrangement; before D-130 a layout's name and the shares of its splits were stored. */
+export function savedTiles(raw: unknown, fallback: string, max: number): { layout: string; tiles: Tile[] } {
+  const r = (raw && typeof raw === "object" ? raw : {}) as { layout?: unknown; tiles?: unknown; sizes?: unknown };
+  const preset = presetById(typeof r.layout === "string" && r.layout !== CUSTOM ? r.layout : fallback), own = cleanTiles(r.tiles, max);
+  if (own) return { layout: r.layout === CUSTOM ? CUSTOM : preset.id, tiles: own };
+  const sizes = Object.fromEntries(Object.entries(r.sizes && typeof r.sizes === "object" ? r.sizes : {})
+    .filter((e): e is [string, number[]] => Array.isArray(e[1]) && e[1].every((x) => typeof x === "number" && Number.isFinite(x))));
+  return { layout: preset.id, tiles: tilesOf(preset.tree, sizes) };
 }
 
 /** A saved workspace, or the default one (a single chart). */
 export function cleanWorkspace(raw: unknown, defaults: CellSettings[]): Workspace {
   const r = (raw ?? {}) as Partial<Workspace>;
   const cells = defaults.map((d, i) => cleanCell(Array.isArray(r.cells) ? r.cells[i] : undefined, d));
-  const layout = presetById(typeof r.layout === "string" ? r.layout : "1");
-  const sizes: Record<string, number[]> = {};
-  if (r.sizes && typeof r.sizes === "object") {
-    for (const [k, v] of Object.entries(r.sizes)) if (Array.isArray(v) && v.every((x) => typeof x === "number")) sizes[k] = v;
-  }
-  const maximized = typeof r.maximized === "number" && r.maximized >= 0 && r.maximized < layout.cells ? r.maximized : null;
-  return { layout: layout.id, sizes, cells, link: r.link === true, maximized };
+  const { layout, tiles } = savedTiles(r, "1", MAX_CHARTS);
+  // The first chart is always there: the Academy's demonstrations and tours play in it.
+  const first = tiles.some((t) => t.cell === 0), alone = typeof r.maximized === "number" && tiles.length > 1 && tiles.some((t) => t.cell === r.maximized) ? r.maximized : null;
+  return { layout: first ? layout : "1", tiles: first ? tiles : tilesOf({ cell: 0 }), cells, link: r.link === true, maximized: first ? alone : null };
 }
 
 export function loadWorkspace(defaults: CellSettings[]): Workspace {

@@ -1,35 +1,44 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { CANDLE_DEMOS, type DemoResult } from "../academy/demos";
+import { CANDLE_DEMOS, FOOTPRINT_DEMOS, type DemoResult } from "../academy/demos";
 import type { DemoRequest } from "../academy/guide";
 import { LearnLink } from "../academy/LearnLink";
-import { CHART_VIEW_HINTS, CHART_VIEWS, type ChartView } from "../academy/parse";
+import { BOOK_PROFILE, CHART_VIEW_HINTS, CHART_VIEWS, type ChartView, type TourView } from "../academy/parse";
 import { DataCredit } from "../legal/Notices";
 import { clearDrawings, drawingsFor, redoDrawing, removeDrawing, selectDrawing, selectedDrawing, subscribeDrawings, undoDrawing } from "../chart/drawings";
 import { TOOL, TOOLS, toolTitle, type Tool } from "../chart/drawTools";
 import { allSetups, saveSetups, loadSetups, type Setup } from "../chart/setups";
 import { CANDLE_STYLES, SCALES, type CandleStyle, type ChartStyle, type PriceScaleKind } from "../chart/style";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
-import { defaultCell, LAYOUT_PRESETS, loadWorkspace, presetById, saveWorkspace,
+import { CUSTOM, defaultCell, LAYOUT_PRESETS, MAX_CHARTS, loadWorkspace, presetById, saveWorkspace,
   type CellSettings, type ChartType, type Workspace } from "../chart/layouts";
 import { formatIso, type Zone } from "../format";
 import { IdPrefix, usePid } from "../ids";
 import { DataSelector, defaultSymbol, normalizeDays, sourceFor } from "./DataSelector";
-import { FootprintPanel } from "./FootprintPanel";
 import { GammaPanel, gammaLines } from "./GammaPanel";
 import { HeatmapStatus, useHeatmap } from "./HeatmapPanel";
 import { FreshnessBadge } from "./FreshnessBadge";
-import { IndicatorMenu } from "./IndicatorMenu";
+import { IndicatorMenu, type Extra } from "./IndicatorMenu";
+import { Pop } from "./Pop";
 import { LiveBadge, useCandleFeed } from "./LiveBadge";
-import { LiveHeatmapPanel } from "./LiveHeatmapPanel";
+import { LiveHeatmapPanel, type Slots } from "./LiveHeatmapPanel";
 import { LiveScreenPanel } from "./LiveScreenPanel";
 import { LayoutIcon } from "./LayoutIcon";
-import { SplitView } from "./SplitView";
+import { Grip, Tiles } from "./Tiles";
+import { addTile, evenTiles, reading, removeTile, tilesOf } from "../chart/tiles";
+import type { IndicatorConfig } from "../chart/indicators";
+import { useFootprint } from "../live/useFootprint";
 import { useThemeVersion } from "../theme";
 import { PriceChart } from "./PriceChart";
 import { Guard } from "./Guard";
 import { DrawingBar } from "./DrawingBar";
 import { DrawingOptions } from "./DrawingOptions";
+
+/** Candles and footprints are the same chart; only these take drawings, alarms and indicators. */
+const hasCandles = (c: CellSettings) => c.chartType === "candles" || c.chartType === "footprint";
+/** The footprint's own panes. */
+const DELTA: IndicatorConfig = { id: "fpdelta", kind: "delta", params: {} }, CUM_DELTA: IndicatorConfig = { id: "fpcum", kind: "cumdelta", params: {} };
+const NO_NOTES = { markers: [], lines: [], overlays: [], bands: [], zones: [], focus: null };
 
 const FRESHNESS_POLL_MS = 30_000;
 const BARS_POLL_MS = 60_000;
@@ -41,7 +50,7 @@ interface Props {
   /** Academy demonstration (D-090): sets market, timeframe and chart type, then annotates. */
   demo?: DemoRequest | null;
   /** Academy tour: chart type the first chart has to show (D-103). */
-  tourView?: { key: string; view: ChartView } | null;
+  tourView?: { key: string; view: TourView } | null;
   execution?: ExecutionSettings;
   onDemo?: (key: string, result: DemoResult | "loading") => void;
   /** First market shown (public visitors start on a market they may see, D-091). */
@@ -57,30 +66,30 @@ export function cellPrefix(i: number): string {
   return i === 0 ? "" : `c${i + 1}-`;
 }
 
-/** What each of the four charts shows the first time (the first one as before: the default market, 5m). */
+/** What each chart shows the first time (the first one as before: the default market, 5m). */
 export function defaultCells(meta: Meta, first: string): CellSettings[] {
   const other = meta.symbols.some((s) => s.symbol === "ETH") && first !== "ETH" ? "ETH" : first;
   const pick = (symbol: string, interval: string): DataSelection => ({
     symbol, interval, source: sourceFor(meta, symbol, meta.default_source),
     days: normalizeDays(meta, interval, meta.default_lookback_days[interval] ?? 20),
   });
-  return [pick(first, "5m"), pick(first, "1h"), pick(other, "5m"), pick(other, "1h")].map(defaultCell);
+  return [pick(first, "5m"), pick(first, "1h"), pick(other, "5m"), pick(other, "1h"),
+    pick(first, "15m"), pick(other, "15m"), pick(first, "4h"), pick(other, "4h")].map(defaultCell);
 }
 
-/** The Chart tab: one to four charts in a resizable layout (Phase 14, D-097). */
+/** The Chart tab: up to eight charts that can be moved and resized freely (D-097, D-130). */
 export function ChartTab({ meta, zone, visible, demo = null, tourView = null, execution, onDemo, initialSymbol, onCharted, pick = null }: Props) {
   const defaults = useMemo(() => defaultCells(meta, initialSymbol ?? defaultSymbol(meta)), [meta, initialSymbol]);
   const [ws, setWs] = useState<Workspace>(() => loadWorkspace(defaults));
-  const preset = presetById(ws.layout);
-  const multi = preset.cells > 1;
+  const open = ws.tiles.map((t) => t.cell).sort((a, b) => a - b), multi = open.length > 1;
   /** The chart that keyboard shortcuts act on: the last one clicked (D-108). */
   const [active, setActive] = useState(0);
   const [help, setHelp] = useState(false);
-  const activeCell = ws.maximized !== null && ws.maximized < preset.cells ? ws.maximized : Math.min(active, preset.cells - 1);
+  const activeCell = ws.maximized ?? (open.includes(active) ? active : open[0]!);
   /** One drawing tool for every chart (D-121): picked on the floating bar, used in whichever candle chart is clicked. */
   const [tool, setTool] = useState<Tool>("none");
-  const shownCells = ws.maximized !== null && ws.maximized < preset.cells ? [ws.maximized] : Array.from({ length: preset.cells }, (_, i) => i);
-  const candleMarkets = shownCells.map((i) => ws.cells[i]!).filter((c) => c.chartType === "candles").map((c) => c.selection.symbol);
+  const shownCells = ws.maximized !== null ? [ws.maximized] : open;
+  const candleMarkets = shownCells.map((i) => ws.cells[i]!).filter(hasCandles).map((c) => c.selection.symbol);
   const anyCandles = candleMarkets.length > 0;
   const anyCandlesRef = useRef(anyCandles);
   anyCandlesRef.current = anyCandles;
@@ -119,7 +128,7 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
 
   // "Remove drawings" on the bar acts on the market of the chart clicked last, if it shows candles.
   const activeSettings = ws.cells[activeCell]!;
-  const drawMarket = activeSettings.chartType === "candles" ? activeSettings.selection.symbol : null;
+  const drawMarket = hasCandles(activeSettings) ? activeSettings.selection.symbol : null;
   const [drawCount, setDrawCount] = useState(0);
   useEffect(() => {
     const count = () => setDrawCount(drawMarket ? drawingsFor(drawMarket).length : 0);
@@ -129,7 +138,7 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
   const barHome = useCallback(() => {
     // Just inside the first chart's price area, below its toolbar, like a chart's own tool column.
     const r = (document.getElementById("chart") ?? document.getElementById("chart-grid"))?.getBoundingClientRect();
-    return r ? { x: Math.round(r.left + 6), y: Math.round(r.top + 40) } : { x: 80, y: 200 };
+    return r?.width ? { x: Math.round(r.left + 6), y: Math.round(r.top + 30) } : { x: 82, y: 152 };
   }, []);
 
   useEffect(() => saveWorkspace(ws), [ws]);
@@ -152,12 +161,11 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
 
   useEffect(() => {
     if (!tourView) return;
-    const book = tourView.view === "candles-book";
-    const type: ChartType = tourView.view === "candles-book" ? "candles" : tourView.view;
+    const book = tourView.view === "orderbook-profile";
+    const type: ChartType = tourView.view === "orderbook-profile" ? "candles" : tourView.view;
     setWs((w) => ({
-      ...w, maximized: presetById(w.layout).cells > 1 ? 0 : w.maximized,
-      cells: w.cells.map((c, k) => k !== 0 ? c : { ...c, chartType: type, heatmap: book ? "book" : "off",
-        ...(type === "footprint" && c.selection.interval === "1d" ? { selection: { ...c.selection, interval: "4h" } } : {}) }),
+      ...w, maximized: w.tiles.length > 1 ? 0 : w.maximized,
+      cells: w.cells.map((c, k) => k !== 0 ? c : { ...c, chartType: type, ...(book ? { heatmap: "book" as const } : {}) }),
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tourView?.key]);
@@ -178,7 +186,7 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
     });
   }, [meta]);
 
-  const charted = ws.cells.slice(0, preset.cells).map((c) => c.selection.symbol).join();
+  const charted = open.map((i) => ws.cells[i]!.selection.symbol).join();
   useEffect(() => { onCharted?.(charted.split(",")); }, [charted, onCharted]);
   useEffect(() => {
     if (pick) updateCell(ws.maximized ?? 0, { selection: { ...ws.cells[ws.maximized ?? 0]!.selection, symbol: pick.symbol,
@@ -186,13 +194,34 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pick?.key]);
 
+  /** A new chart: the market of the chart in use on the next longer timeframe, with the same look. */
+  const add = () => {
+    const free = ws.cells.findIndex((_, i) => !open.includes(i)), from = ws.cells[activeCell]!, grid = document.getElementById("chart-grid")?.getBoundingClientRect();
+    if (free < 0) return;
+    const at = meta.intervals.indexOf(from.selection.interval), interval = meta.intervals[Math.min(at + 1, meta.intervals.length - 1)] ?? from.selection.interval;
+    const cell = { ...from, selection: { ...from.selection, interval, days: normalizeDays(meta, interval, meta.default_lookback_days[interval] ?? from.selection.days) } };
+    setWs((w) => ({ ...w, layout: CUSTOM, maximized: null, tiles: addTile(w.tiles, activeCell, free, grid ? grid.width / Math.max(1, grid.height) : 2),
+      cells: w.cells.map((c, k) => (k === free ? cell : c)) }));
+    setActive(free);
+  };
+  /** Closes a chart. Chart 1 always exists (the Academy plays in it): if it is closed, the next chart becomes chart 1. */
+  const close = (i: number) => setWs((w) => {
+    if (w.tiles.length < 2) return w;
+    let tiles = removeTile(w.tiles, i), cells = w.cells;
+    if (i === 0) {
+      const next = Math.min(...tiles.map((t) => t.cell));
+      tiles = tiles.map((t) => (t.cell === next ? { ...t, cell: 0 } : t));
+      cells = cells.map((c, k) => (k === 0 ? w.cells[next]! : k === next ? w.cells[0]! : c));
+    }
+    return { ...w, layout: CUSTOM, tiles, cells, maximized: null };
+  });
   const renderCell = (i: number) => (
     <IdPrefix.Provider key={i} value={cellPrefix(i)}>
       <ChartPanel active={i === activeCell} onActivate={() => setActive(i)} meta={meta} zone={zone} visible={visible} index={i} settings={ws.cells[i]!}
         onSettings={(patch) => updateCell(i, patch)}
         demo={i === 0 ? demo : null} execution={execution} onDemo={i === 0 ? onDemo : undefined}
         multi={multi} maximized={ws.maximized === i} tool={tool} onToolDone={() => setTool("none")}
-        onMaximize={() => setWs((w) => ({ ...w, maximized: w.maximized === i ? null : i }))} />
+        onMaximize={() => setWs((w) => ({ ...w, maximized: w.maximized === i ? null : i }))} onClose={() => close(i)} />
     </IdPrefix.Provider>
   );
 
@@ -204,11 +233,13 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
           {LAYOUT_PRESETS.map((p) => (
             <button key={p.id} type="button" id={`chart-layout-${p.id}`} role="radio" aria-checked={ws.layout === p.id}
               className={ws.layout === p.id ? "active" : ""} title={p.label}
-              onClick={() => setWs((w) => ({ ...w, layout: p.id, maximized: null }))}>
+              onClick={() => setWs((w) => ({ ...w, layout: p.id, tiles: tilesOf(p.tree), maximized: null }))}>
               <LayoutIcon node={p.tree} />
             </button>
           ))}
         </div>
+        <button type="button" id="chart-add" className="btn ghost" disabled={open.length >= MAX_CHARTS} onClick={add}
+          title={open.length >= MAX_CHARTS ? `${MAX_CHARTS} charts are the most` : "Open another chart next to the one in use"}>+ Add chart</button>
         {multi && (
           <label title="Changing the market in one chart changes it in all of them; each keeps its own timeframe">
             <input id="link-markets" type="checkbox" checked={ws.link} onChange={(e) => setWs((w) => ({ ...w, link: e.target.checked }))} />
@@ -217,9 +248,10 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
         )}
         {multi && (
           <button type="button" id="chart-layout-reset" className="btn ghost" title="Share the space equally again"
-            onClick={() => setWs((w) => ({ ...w, sizes: {} }))}>Equal sizes</button>
+            onClick={() => setWs((w) => ({ ...w, tiles: w.layout === CUSTOM ? evenTiles(reading(w.tiles).map((t) => t.cell)) : tilesOf(presetById(w.layout).tree) }))}>Equal sizes</button>
         )}
-        <span className="muted layout-hint">Drag the lines between charts or panes to resize them.</span>
+        <span className="muted layout-hint">Drag a line to resize, the dotted handle to move a chart.</span>
+        <span className="grow" />
         <button type="button" id="shortcuts-help" className="btn ghost" aria-expanded={help} title="Keyboard shortcuts (?)"
           onClick={() => setHelp(!help)}>Shortcuts</button>
         <LearnLink lesson="chart-layouts" />
@@ -231,14 +263,7 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
       )}
       {visible && anyCandles && <DrawingOptions markets={candleMarkets} />}
       <div className="chart-grid" id="chart-grid" data-layout={ws.layout}>
-        {ws.maximized !== null && ws.maximized < preset.cells
-          ? renderCell(ws.maximized)
-          : <SplitView node={preset.tree} sizes={ws.sizes} renderCell={renderCell}
-              onSizes={(path, shares) => setWs((w) => {
-                const sizes = { ...w.sizes };
-                if (shares) sizes[path] = shares; else delete sizes[path];
-                return { ...w, sizes };
-              })} />}
+        <Tiles tiles={ws.tiles} alone={ws.maximized} renderCell={renderCell} onTiles={(tiles, moved) => setWs((w) => ({ ...w, tiles, ...(moved ? { layout: CUSTOM } : {}) }))} />
       </div>
     </div>
   );
@@ -257,6 +282,7 @@ interface PanelProps {
   multi: boolean;
   maximized: boolean;
   onMaximize: () => void;
+  onClose?: () => void;
   /** Keyboard shortcuts act on this chart (D-108) */
   active: boolean;
   onActivate: () => void;
@@ -266,13 +292,17 @@ interface PanelProps {
 }
 
 /** One chart of the layout: its own market, timeframe, chart type, gamma, heatmap and indicators. */
-export function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize, active, onActivate,
+export function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize, onClose, active, onActivate,
   tool, onToolDone }: PanelProps) {
   const pid = usePid();
-  const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes, live, ticking, screen, style } = settings;
+  const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes, live, ticking, screen, style, footprint: fp } = settings;
+  const isFootprint = chartType === "footprint", candles = hasCandles(settings);
+  /** A footprint's thin candles are always the real ones. */
+  const plain = useMemo<ChartStyle>(() => ({ ...style, candle: "candles" }), [style]);
   const [fitKey, setFitKey] = useState(0);
   const setStyle = (patch: Partial<ChartStyle>) => onSettings({ style: { ...style, ...patch } });
-  const setSelection = (next: DataSelection) => onSettings({ selection: next });
+  // A row height belongs to one market.
+  const setSelection = (next: DataSelection) => onSettings({ selection: next, ...(next.symbol !== selection.symbol && fp.rowSize ? { footprint: { ...fp, rowSize: 0 } } : {}) });
   const [payload, setPayload] = useState<BarsResponse | null>(null);
   const [keepView, setKeepView] = useState(false);
   const [freshness, setFreshness] = useState<Freshness | null>(null);
@@ -322,11 +352,11 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
   );
 
   useEffect(() => {
-    if (chartType !== "candles") return;
+    if (!candles) return;
     void load(false);
     const timer = window.setInterval(() => void load(true), BARS_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [load, chartType]);
+  }, [load, candles]);
 
   // Re-ask the server how old the data on screen is, without refetching it.
   useEffect(() => {
@@ -364,36 +394,53 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo?.key]);
 
+  const symbolInfo = meta.symbols.find((s) => s.symbol === selection.symbol);
+  const foot = useFootprint({ on: isFootprint && visible, spec: symbolInfo, interval: selection.interval, rowSize: fp.rowSize,
+    candles: shown?.bars ?? null, stream: !demo });
+  const footView = useMemo(() => (isFootprint ? { bars: foot.bars, base: foot.data, rowSize: foot.rowSize ?? 1, need: foot.need } : null),
+    [isFootprint, foot.bars, foot.data, foot.rowSize, foot.need]);
+
   const demoResult = useMemo(() => {
+    if (demo?.stop.type === "footprint") {
+      const explain = FOOTPRINT_DEMOS[demo.stop.demo];
+      return explain && foot.data?.bars.length ? explain({ bars: foot.data.bars, rowSize: foot.data.row_size, symbol: symbolInfo, zone }) : null;
+    }
     const fn = demo && demo.stop.type === "candles" ? CANDLE_DEMOS[demo.stop.demo] : undefined;
     if (!fn || !payload || payload.symbol !== selection.symbol || payload.interval !== selection.interval) return null;
     return fn({ bars: payload.bars, symbol: meta.symbols.find((x) => x.symbol === payload.symbol), interval: payload.interval, zone,
       rolls: payload.rolls, observed: payload.observed_rolls, execution });
-  }, [demo, payload, selection.symbol, selection.interval, meta.symbols, zone, execution]);
+  }, [demo, payload, selection.symbol, selection.interval, meta.symbols, zone, execution, foot.data, symbolInfo]);
   useEffect(() => {
-    if (demo && demo.stop.type === "candles") onDemo?.(demo.key, demoResult ?? "loading");
-  }, [demo, demoResult, onDemo]);
+    if (demo) onDemo?.(demo.key, demoResult ?? (demo.stop.type === "footprint" && foot.error ? { annotations: NO_NOTES, notes: [foot.error], ok: false } : "loading"));
+  }, [demo, demoResult, onDemo, foot.error]);
 
   // The newest candle follows every trade (D-099); an Academy demonstration keeps the candles it explains.
-  const symbolInfo = meta.symbols.find((s) => s.symbol === selection.symbol);
-  const liveCandles = useCandleFeed(chartType === "candles" && ticking && visible && !demo && selection.source === "binance"
+  const liveCandles = useCandleFeed(candles && ticking && visible && !demo && selection.source === "binance"
     ? symbolInfo?.binance_symbol : null, selection.interval);
 
-  const heat = useHeatmap(selection.symbol, selection.interval, chartType === "candles" ? heatMode : "off",
+  const heat = useHeatmap(selection.symbol, selection.interval, candles ? heatMode : "off",
     shown?.bars ?? null, visible);
   const heatProps = useMemo(() => ({ cells: heat.cells, sample: heat.sample }), [heat.cells, heat.sample]);
 
   const stale = freshness?.status === "stale";
   const quality = shown?.quality;
   const prefix = pid("").replace(/-$/, "");
-  // In a layout of several charts the toolbar shows market, timeframe and indicators; the rest is one click away.
-  const [more, setMore] = useState(false);
-  const full = !multi || maximized || more;
-  /** The chart type as the menu names it: candles with the recorded order book count as their own type. */
-  const view: ChartView = chartType === "candles" && heatMode === "book" ? "candles-book" : chartType;
+  const [slots, setSlots] = useState<Slots>({ settings: null, status: null });
+  const settingsSlot = useCallback((el: HTMLElement | null) => setSlots((x) => ({ ...x, settings: el })), []);
+  const statusSlot = useCallback((el: HTMLElement | null) => setSlots((x) => ({ ...x, status: el })), []);
+  const drawnIndicators = useMemo(() => (isFootprint ? [...indicators, ...(fp.delta ? [DELTA] : []), ...(fp.cumdelta ? [CUM_DELTA] : [])] : indicators),
+    [isFootprint, indicators, fp.delta, fp.cumdelta]);
+  const extras: Extra[] = [
+    ...(symbolInfo?.binance_symbol ? [{ id: "book", label: BOOK_PROFILE, where: "behind the price", on: heatMode === "book", set: (on: boolean) => onSettings({ heatmap: on ? "book" : "off" }),
+      description: "The order book behind the candles: where orders waited, recorded every 10 s while a chart shows it (kept 7 days), and the waiting orders now at the right edge" }] : []),
+    ...(isFootprint ? [
+      { id: "delta", label: "Delta", where: "own pane", on: fp.delta, set: (on: boolean) => onSettings({ footprint: { ...fp, delta: on } }), description: "Bought minus sold volume of each candle" },
+      { id: "cumdelta", label: "Cumulative delta", where: "own pane", on: fp.cumdelta, set: (on: boolean) => onSettings({ footprint: { ...fp, cumdelta: on } }), description: "Running total of delta, restarting at midnight UTC" },
+    ] : []),
+  ];
 
   // Keyboard shortcuts for the active chart (D-108). Ignored while typing in a field.
-  const intervals = meta.intervals.filter((i) => chartType !== "footprint" || i !== "1d");
+  const intervals = meta.intervals;
   const keyState = useRef({ selection, intervals, chartType });
   keyState.current = { selection, intervals, chartType };
   useEffect(() => {
@@ -409,7 +456,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       } else if (e.key === "/") {
         e.preventDefault();
         (document.getElementById(pid("symbol")) as HTMLInputElement | null)?.focus();
-      } else if (type === "candles" && k === "f") setFitKey((x) => x + 1);
+      } else if ((type === "candles" || type === "footprint") && k === "f") setFitKey((x) => x + 1);
       else return;
       e.preventDefault();
     };
@@ -444,154 +491,142 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
   return (
     <div className={`chart-cell${multi ? " framed" : ""}${multi && active ? " active" : ""}`} id={pid("chart-cell")} data-cell={index}
       onPointerDownCapture={onActivate}>
-      <div className="toolbar">
-        {multi && (
-          <button type="button" id={pid("cell-title")} className={`cell-title${active ? " active" : ""}`} data-view={view}
-            title={`Chart ${index + 1}: ${CHART_VIEWS[view]} of ${selection.symbol}. ${CHART_VIEW_HINTS[view]}.${full ? "" : " Click for its settings."}`}
-            onClick={() => { if (!maximized) setMore(true); }}>
-            <b>{index + 1}</b>{CHART_VIEWS[view]}
-          </button>
-        )}
-        {full && <label title="Footprint candles need every individual trade; the live order-book heatmap shows Binance's order book as it changes (crypto)">
-          Chart
-          <select id={pid("chart-type")} value={view} onChange={(e) => {
-            // "Candles + order book" is the candle chart with the recorded order book behind it (D-096, D-102).
-            const book = e.target.value === "candles-book";
-            const next = (book ? "candles" : e.target.value) as ChartType;
-            // Footprints need intraday bars: a daily selection moves to 4h.
-            onSettings({ chartType: next, heatmap: book ? "book" : "off", ...(next === "footprint" && selection.interval === "1d" ? { selection: { ...selection, interval: "4h" } } : {}) });
-          }}>
-            {(Object.keys(CHART_VIEWS) as ChartView[]).map((v) => <option key={v} value={v} title={CHART_VIEW_HINTS[v]}>{CHART_VIEWS[v]}</option>)}
-          </select>
-        </label>}
-        {chartType === "livescreen" && full && <LearnLink lesson="dom-buttons" />}
-        {chartType === "liveheat" && full && <LearnLink lesson="heatmap-buttons" />}
-        {index === 0 && full && <LearnLink lesson="chart-tour" />}
-        <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} timeframeButtons
-          exclude={chartType === "footprint" ? ["1d"] : []}
-          symbolAndIntervalOnly={chartType === "footprint" || !full} symbolOnly={chartType === "liveheat" || chartType === "livescreen"} />
-        {chartType === "candles" && full && (
-          <label title="Estimated options gamma levels (BTC and ETH, from Deribit)">
-            <input id={pid("gamma-toggle")} type="checkbox" checked={showGamma} onChange={(e) => onSettings({ gamma: e.target.checked })} />
-            Gamma levels (estimate)
-          </label>
-        )}
-        {chartType === "candles" && showGamma && full && <LearnLink lesson="gamma" />}
-        {chartType === "candles" && heatMode !== "off" && full && <LearnLink lesson="heatmap-buttons" />}
-        {chartType === "candles" && full && (
-          <label title="How candles are drawn. Heikin-Ashi smooths them: their open and close are not real prices (the readout shows the real ones).">
-            Style
-            <select id={pid("candle-style")} value={style.candle} onChange={(e) => setStyle({ candle: e.target.value as CandleStyle })}>
-              {Object.entries(CANDLE_STYLES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </label>
-        )}
-        {chartType === "candles" && full && (
-          <label title="Logarithmic: equal percentage moves look equally tall. Percent: change from the first visible bar.">
-            Scale
-            <select id={pid("price-scale")} value={style.scale} onChange={(e) => setStyle({ scale: e.target.value as PriceScaleKind })}>
-              {Object.entries(SCALES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </label>
-        )}
-        {chartType === "candles" && full && (
-          <label title="The crosshair snaps to the close of each candle">
-            <input id={pid("magnet")} type="checkbox" checked={style.magnet} onChange={(e) => setStyle({ magnet: e.target.checked })} /> Magnet
-          </label>
-        )}
-        {chartType === "candles" && full && (
-          <label title="Grid lines behind the chart">
-            <input id={pid("grid")} type="checkbox" checked={style.grid} onChange={(e) => setStyle({ grid: e.target.checked })} /> Grid
-          </label>
-        )}
-        {chartType === "candles" && (
+      <div className="toolbar chart-bar" data-grip={onClose ? "self" : undefined}>
+        {onClose && multi && !maximized && <Grip id={pid("grip")} name={`chart ${index + 1}`} />}
+        {multi && <b id={pid("cell-title")} className={`cell-no${active ? " active" : ""}`} data-view={chartType}
+          title={`Chart ${index + 1}: ${CHART_VIEWS[chartType]} of ${selection.symbol}. ${CHART_VIEW_HINTS[chartType]}.`}>{index + 1}</b>}
+        <select id={pid("chart-type")} className="chart-type" aria-label="Chart type" title={CHART_VIEW_HINTS[chartType]} value={chartType}
+          onChange={(e) => onSettings({ chartType: e.target.value as ChartType })}>
+          {(Object.keys(CHART_VIEWS) as ChartView[]).map((v) => <option key={v} value={v} title={CHART_VIEW_HINTS[v]}>{CHART_VIEWS[v]}</option>)}
+        </select>
+        <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} timeframeButtons part="market" symbolOnly={!candles} />
+        {candles && <IndicatorMenu value={indicators} extras={extras} visible={visible} onChange={(next) => onSettings({ indicators: next })} />}
+        {candles && (
           <button type="button" id={pid("fit")} className="btn ghost" title="Show every loaded candle and reset the price scale (also: double-click the price axis)"
             onClick={() => setFitKey((k) => k + 1)}>Fit</button>
         )}
-        {chartType === "candles" && full && (
-          <label title="Timeframe, style and indicators saved under a name. The built-in ones are starting points, not advice.">
-            Setup
-            <select id={pid("setup")} value="" onChange={(e) => applySetup(e.target.value)}>
-              <option value="" disabled>Choose…</option>
-              {setups.map((x) => <option key={x.id} value={x.id}>{x.name}{x.interval ? ` · ${x.interval}` : ""}</option>)}
-              <option value="__save">Save this chart as a setup…</option>
-              {setups.filter((x) => !x.builtIn).map((x) => <option key={`d${x.id}`} value={`__del:${x.id}`}>Delete "{x.name}"</option>)}
-            </select>
-          </label>
-        )}
-        {chartType === "candles" && <IndicatorMenu value={indicators} onChange={(next) => onSettings({ indicators: next })} />}
-        {chartType === "candles" && symbolInfo?.binance_symbol && full && (
-          <label title="The newest candle moves with every trade on Binance. For looking only: backtests use finished bars.">
-            <input id={pid("live-candles")} type="checkbox" checked={ticking} onChange={(e) => onSettings({ ticking: e.target.checked })} />
-            Live
-          </label>
-        )}
-        {chartType === "candles" && liveCandles && <LiveBadge id={pid("live-badge")} feed={liveCandles} loaded={shown} />}
-        {chartType === "candles" && <FreshnessBadge id={pid("freshness")}
-          freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone} />}
-        {chartType === "candles" && index === 0 && <LearnLink lesson="freshness" />}
-        {multi && !maximized && (
-          <button type="button" id={pid("more")} className="btn ghost cell-max" aria-expanded={more}
-            title="Chart type, range, source and gamma levels" onClick={() => setMore(!more)}>
-            {more ? "Fewer settings" : "More settings"}
-          </button>
-        )}
+        <Pop id={pid("settings")} panelId={pid("chart-settings")} name={`Settings of chart ${index + 1}`} keep visible={visible} title="Everything else this chart can do"
+          label={<><span className="long">Settings</span><span className="short" aria-hidden="true">⋯</span></>}>
+          <div className="pop-grid" ref={settingsSlot}>
+            {candles && <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} part="history" />}
+            {isFootprint && (
+              <label title="Price step of one row. Empty: chosen to fit the timeframe.">
+                Row size
+                <input id={pid("fp-row-size")} type="number" min={0} step="any" value={fp.rowSize || ""} placeholder={`Automatic${foot.rowSize && !fp.rowSize ? ` (${foot.rowSize})` : ""}`}
+                  onChange={(e) => onSettings({ footprint: { ...fp, rowSize: Math.max(0, Number(e.target.value) || 0) } })} />
+              </label>
+            )}
+            {chartType === "candles" && (
+              <label title="How candles are drawn. Heikin-Ashi smooths them: their open and close are not real prices (the readout shows the real ones).">
+                Style
+                <select id={pid("candle-style")} value={style.candle} onChange={(e) => setStyle({ candle: e.target.value as CandleStyle })}>
+                  {Object.entries(CANDLE_STYLES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+              </label>
+            )}
+            {candles && (<>
+              <label title="Logarithmic: equal percentage moves look equally tall. Percent: change from the first visible bar.">
+                Scale
+                <select id={pid("price-scale")} value={style.scale} onChange={(e) => setStyle({ scale: e.target.value as PriceScaleKind })}>
+                  {Object.entries(SCALES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+              </label>
+              <label title="Timeframe, style and indicators saved under a name. The built-in ones are starting points, not advice.">
+                Setup
+                <select id={pid("setup")} value="" onChange={(e) => applySetup(e.target.value)}>
+                  <option value="" disabled>Choose…</option>
+                  {setups.map((x) => <option key={x.id} value={x.id}>{x.name}{x.interval ? ` · ${x.interval}` : ""}</option>)}
+                  <option value="__save">Save this chart as a setup…</option>
+                  {setups.filter((x) => !x.builtIn).map((x) => <option key={`d${x.id}`} value={`__del:${x.id}`}>Delete "{x.name}"</option>)}
+                </select>
+              </label>
+              {symbolInfo?.binance_symbol && (
+                <label className="check" title="The newest candle moves with every trade on Binance. For looking only: backtests use finished bars.">
+                  <input id={pid("live-candles")} type="checkbox" checked={ticking} onChange={(e) => onSettings({ ticking: e.target.checked })} /> Live candle
+                </label>
+              )}
+              <label className="check" title="Estimated options gamma levels (BTC and ETH, from Deribit)">
+                <input id={pid("gamma-toggle")} type="checkbox" checked={showGamma} onChange={(e) => onSettings({ gamma: e.target.checked })} /> Gamma levels (estimate)
+              </label>
+              <label className="check" title="The crosshair snaps to the close of each candle">
+                <input id={pid("magnet")} type="checkbox" checked={style.magnet} onChange={(e) => setStyle({ magnet: e.target.checked })} /> Magnet
+              </label>
+              <label className="check" title="Grid lines behind the chart">
+                <input id={pid("grid")} type="checkbox" checked={style.grid} onChange={(e) => setStyle({ grid: e.target.checked })} /> Grid
+              </label>
+            </>)}
+          </div>
+        </Pop>
+        <LearnLink lesson={isFootprint ? "footprint-buttons" : chartType === "livescreen" ? "dom-buttons" : chartType === "liveheat" ? "heatmap-buttons" : "chart-tour"} />
+        <span className="bar-status" ref={statusSlot}>
+          {candles && liveCandles && <LiveBadge id={pid("live-badge")} feed={liveCandles} loaded={shown} />}
+        </span>
         {multi && (
-          <button type="button" id={pid("maximize")} className="btn ghost cell-max" aria-pressed={maximized}
-            title={maximized ? "Back to the layout" : "Show this chart alone"} onClick={onMaximize}>
-            {maximized ? "Back to layout" : "Enlarge"}
-          </button>
+          <button type="button" id={pid("maximize")} className="bar-key" aria-pressed={maximized} aria-label={maximized ? "Back to layout" : "Enlarge"}
+            title={maximized ? "Back to the layout" : "Show this chart alone"} onClick={onMaximize}>{maximized ? "▣" : "□"}</button>
         )}
+        {onClose && multi && !maximized && <button type="button" id={pid("close")} className="bar-key" aria-label={`Close chart ${index + 1}`} title="Close this chart; the others fill its space" onClick={onClose}>×</button>}
       </div>
-      {chartType === "footprint" && (
-        <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}:${chartType}`}><FootprintPanel meta={meta} symbol={selection.symbol} interval={selection.interval} zone={zone} visible={visible}
-          demo={demo} onDemo={onDemo} /></Guard>
-      )}
       {chartType === "liveheat" && (
         <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}:${chartType}`}><LiveHeatmapPanel symbol={meta.symbols.find((s) => s.symbol === selection.symbol)} zone={zone} visible={visible}
-          settings={live} onSettings={(next) => onSettings({ live: next })} /></Guard>
+          settings={live} onSettings={(next) => onSettings({ live: next })} slots={slots} /></Guard>
       )}
       {chartType === "livescreen" && (
         <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}:${chartType}`}><LiveScreenPanel symbol={symbolInfo} zone={zone} visible={visible} settings={screen}
-          onSettings={(next) => onSettings({ screen: next })} /></Guard>
+          onSettings={(next) => onSettings({ screen: next })} slots={slots} /></Guard>
       )}
-      {chartType === "candles" && (<>
+      {candles && (<>
       {(error || stale) && (
         <div id={pid("banner")} className="banner" role="alert">
           {stale ? freshness?.message : error}
         </div>
       )}
-      <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}:${chartType}`}>
+      {isFootprint && foot.error && <div id={pid("fp-message")} className="banner" role="alert">{foot.error}</div>}
+      <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}`}>
       <PriceChart
         payload={shown}
         symbol={meta.symbols.find((s) => s.symbol === selection.symbol)}
         zone={zone}
         keepView={keepView}
         live={liveCandles}
+        footprint={footView}
         levels={levels}
         annotations={demoResult?.annotations ?? null}
         annotationKey={demo ? `${demo.key}:${selection.symbol}:${selection.interval}` : null}
         heatmap={heatProps}
-        indicators={indicators}
+        indicators={drawnIndicators}
         paneSizes={paneSizes}
         onPaneSizes={(sizes) => onSettings({ paneSizes: { ...paneSizes, ...sizes } })}
-        chartStyle={style}
+        chartStyle={isFootprint ? plain : style}
         fitKey={fitKey}
         tool={tool}
         onToolDone={onToolDone}
       />
       </Guard>
-      {chartType === "candles" && tool !== "none" && (
+      {tool !== "none" && (
         <div className="draw-hint muted" id={pid("draw-hint")}>{toolTitle(TOOL[tool])}. Works in any candle chart. Esc to stop.</div>
       )}
       <HeatmapStatus mode={heatMode} state={heat} zone={zone} />
       {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
-      <div className="footer">
+      <div className="footer" title={shown ? `${shown.continuity ?? ""} ${shown.cache.days_from_cache} of ${shown.cache.days_total} days came from this device.`.trim() : undefined}>
+        <FreshnessBadge id={pid("freshness")} freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone} />
         {!meta.symbols.find((x) => x.symbol === selection.symbol)?.always_open && (<>
           <span className="legend"><i className="swatch rth" />RTH 08:30–15:00 CT</span>
           <span className="legend"><i className="swatch eth" />Overnight (ETH)</span>
         </>)}
-        <span className="legend"><i className="swatch provisional" />Provisional bar (from completed 5m bars)</span>
+        {shown?.bars[shown.bars.length - 1]?.provisional && !liveCandles && <span className="legend"><i className="swatch provisional" />Provisional bar (from completed 5m bars)</span>}
+        {isFootprint && (
+          <span id={pid("fp-info")} className="keep" data-state={foot.streaming ? "live" : "waiting"}
+            title="Built from Binance's live trade feed, which merges fills: a few trades can land in the neighbouring candle. Trades load for at most the last 24 hours; older candles stay plain. Scroll back to load more.">
+            {!foot.data ? (foot.error ? "No trades loaded" : "Loading the trades…")
+              : <>{foot.trades.toLocaleString("en-US")} trades since {formatIso(foot.data.window.start, zone)}{foot.streaming ? ", live" : foot.reconnecting ? ", reconnecting" : demo ? "" : ", not streaming"}</>}
+          </span>
+        )}
+        {isFootprint && foot.data?.history?.loading && (
+          <span id={pid("fp-history")} className="keep" title={foot.data.history.error ?? "Binance's trade feed is slow; each hour is downloaded once, and its candles open when it is complete."}>
+            Older: {foot.data.history.ready_hours} of {foot.data.history.total_hours} hours ready{foot.data.history.eta_minutes > 0 && `, ${Math.max(1, Math.round(foot.data.history.eta_minutes))} min left`}
+          </span>
+        )}
         <span id={pid("continuity")}>{shown?.continuity ?? ""}</span>
         <span id={pid("quality-info")} className="muted">
           {quality &&

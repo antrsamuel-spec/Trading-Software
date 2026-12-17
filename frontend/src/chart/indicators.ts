@@ -4,7 +4,7 @@
 import { atr, ema, rsi, sma, stdev, tradingDays } from "../academy/demos";
 import { palette, type TokenKey } from "../theme";
 
-export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch";
+export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta";
 
 export interface ParamDef { key: string; label: string; value: number; min: number; max: number; step?: number }
 
@@ -37,7 +37,13 @@ export const INDICATORS: IndicatorDef[] = [
     params: [{ key: "length", label: "%K length", value: 14, min: 2, max: 200 }, { key: "smooth", label: "%D length", value: 3, min: 1, max: 50 }] },
 ];
 
-export const DEF: Record<IndicatorKind, IndicatorDef> = Object.fromEntries(INDICATORS.map((d) => [d.kind, d])) as Record<IndicatorKind, IndicatorDef>;
+/** Panes of the footprint chart (D-131): their values come from its trades, so only that chart has them. */
+export const TRADE_PANES: IndicatorDef[] = [
+  { kind: "delta", label: "Delta", placement: "pane", description: "Bought minus sold volume of each candle", params: [] },
+  { kind: "cumdelta", label: "Cumulative delta", placement: "pane", description: "Running total of delta, restarting at midnight UTC", params: [] },
+];
+
+export const DEF: Record<IndicatorKind, IndicatorDef> = Object.fromEntries([...INDICATORS, ...TRADE_PANES].map((d) => [d.kind, d])) as Record<IndicatorKind, IndicatorDef>;
 
 /** One indicator on one chart. `id` stays the same while it is on the chart (pane sizes are stored by it). */
 export interface IndicatorConfig { id: string; kind: IndicatorKind; params: Record<string, number> }
@@ -156,6 +162,11 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
     }
     case "atr":
       return { lines: [{ name: `ATR ${p.length}`, values: atr(bars, p.length!), color: "accent" }], precision: priceDigits };
+    // Drawn from the footprint's trades, not from the candles.
+    case "delta":
+      return { lines: [], histogram: { name: "Delta", values: bars.map(() => null), up: bars.map(() => true) }, precision: 2 };
+    case "cumdelta":
+      return { lines: [{ name: "Cum. delta", values: bars.map(() => null), color: "orange" }], precision: 2 };
     case "stoch": {
       const k = stochK(bars, p.length!);
       return { lines: [{ name: "%K", values: k, color: "accent" }, { name: "%D", values: smaOfNullable(k, p.smooth!), color: "orange" }],

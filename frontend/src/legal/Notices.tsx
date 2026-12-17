@@ -67,9 +67,11 @@ export function DataCredit({ source, id }: { source: string; id?: string }) {
   const { openLegal } = useLegal();
   const text = CREDITS[source];
   if (!text) return null;
+  // Small charts drop the words around the source's name and licence (styles.css); other places show the whole line.
+  const [, lead, name, tail] = /^(.*?: )(.*?)(, loaded.*)$/.exec(text) ?? ["", "", text, ""];
   return (
     <span className="lg-credit" id={id}>
-      {text} ·{" "}
+      <span className="lead">{lead}</span>{name}<span className="tail">{tail}</span> ·{" "}
       <button type="button" className="ac-link" onClick={() => openLegal("data-sources")}>sources</button>
     </span>
   );

@@ -140,6 +140,36 @@ def test_a_24_hour_live_footprint_fills_in_from_the_background(tmp_path):
     assert len(second["bars"]) >= 24 and len(second["bars"]) > len(first["bars"])
 
 
+def test_past_the_half_hour_the_newest_candles_are_there_at_once(tmp_path):
+    """F-087: the unfinished hour used to wait for the background once it was over 30 minutes old."""
+    now = utc(2026, 11, 12, 9, 50)
+    _, trades = history_client(tmp_path, now)
+    trades.history.schedule = lambda *a: None  # nothing arrives from the background in this test
+    out = trades.get_trades(BTC, now - timedelta(minutes=60), now, defer=True)
+    assert out.trades["ts"].iloc[-1] >= pd.Timestamp(now - timedelta(minutes=2))
+    assert (utc(2026, 11, 12, 9), now - timedelta(minutes=30)) in out.gaps
+    assert (utc(2026, 11, 12, 8), utc(2026, 11, 12, 9)) in out.gaps
+
+
+def test_a_candle_whose_older_trades_are_missing_stays_out(tmp_path):
+    """F-087: an hour cached from partway counted as complete, so its first candle showed too little volume."""
+    now = utc(2026, 11, 12, 9, 50)
+    client, trades = history_client(tmp_path, now)
+    trades.history.schedule = lambda *a: None
+    for minutes in (30, 60):  # first a short window, then a longer one over the same hour
+        body = client.get("/api/footprint", params={"symbol": "BTC", "interval": "15m", "minutes": minutes}).json()
+    assert body["history"]["loading"] is True
+    # Trades from 09:00 to 09:20 are missing: no candle at 09:00 or 09:15, the others are complete.
+    assert [pd.Timestamp(b["time"], unit="s", tz="UTC").strftime("%H:%M") for b in body["bars"]] == ["08:45", "09:30", "09:45"]
+
+
+def test_todays_candle_has_a_footprint(tmp_path):
+    """D-131: the daily timeframe covers today, from midnight UTC."""
+    client, _ = history_client(tmp_path, utc(2026, 11, 12, 0, 20))
+    body = client.get("/api/footprint", params={"symbol": "BTC", "interval": "1d"}).json()
+    assert [pd.Timestamp(b["time"], unit="s", tz="UTC") for b in body["bars"]] == [pd.Timestamp(utc(2026, 11, 12))]
+
+
 def test_live_window_is_capped_at_24_hours(tmp_path):
     client, _ = history_client(tmp_path, utc(2026, 11, 12, 9, 30))
     assert client.get("/api/footprint", params={"symbol": "BTC", "minutes": 24 * 60 + 1}).status_code == 422

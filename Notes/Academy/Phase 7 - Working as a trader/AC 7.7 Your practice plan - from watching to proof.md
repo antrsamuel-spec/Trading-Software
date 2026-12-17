@@ -63,7 +63,7 @@ Write the prediction **before** the result. Never delete a line.
 
 ## Step 2: Week 1: know the tools
 
-Go through [[AC 3.2 What happens inside the order book|What happens inside the order book]], [[AC 3.4 The order ladder (DOM) - every button and number|The order ladder (DOM): every button and number]], [[AC 3.6 The heatmaps - every button and colour|The heatmaps: every button and colour]] and [[AC 3.12 The footprint - every button and number|The footprint: every button and number]] with the app open. Change every setting once and say what changed.
+Go through [[AC 3.2 What happens inside the order book|What happens inside the order book]], [[AC 3.4 The orderbook (DOM) - every button and number|The orderbook (DOM): every button and number]], [[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]] and [[AC 3.12 The footprint - every button and number|The footprint: every button and number]] with the app open. Change every setting once and say what changed.
 
 **Goal:** you can explain each number without looking it up.
 
@@ -95,7 +95,7 @@ Inside the range: no evidence. Outside: interesting, so check it on **new** exam
 ## Step 6: Week 6: test what can be tested
 
 - Footprint and positioning ideas: Research tab, then Backtest ([[AC 6.2 Signal research - does this number predict anything|Signal research: does this number predict anything?]], [[AC 6.7 The Backtest tab - every setting and what it changes|The Backtest tab: every setting and what it changes]]).
-- Ladder and heatmap ideas: only your logbook. There is no free history.
+- Orderbook and heatmap ideas: only your logbook. There is no free history.
 - News reactions: log the time of the alert, the move so far and the move after it ([[AC 4.10 News and sudden moves|News and sudden moves]]).
 
 ## Step 7: Add the costs

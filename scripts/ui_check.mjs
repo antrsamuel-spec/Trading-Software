@@ -577,17 +577,16 @@ try {
     `${await text("bt-status")} | ${await text("bt-lookahead")}`);
   await engine("/api/builder/strategies/ui-check-signal", { method: "DELETE" });
 
-  // ---- footprint candles inside the Chart tab ------------------------------------------
+  // ---- footprint: the candle chart with the trades inside each candle, live (D-131) ---------
   await click("tab-chart");
   await setValue("chart-type", "footprint");
+  const tradesIn = `/trades since/.test(document.getElementById("fp-info")?.textContent || "")`;
+  check("footprint: no separate modes or loading buttons, the candle chart's own bar", await js(`!document.querySelector("#fp-mode, #fp-load, #fp-minutes, #fp-day") && !!document.querySelector("#timeframes, .timeframes") && !!document.getElementById("indicators-button") && !!document.getElementById("draw-tools")`));
   for (const sym of ["BTC", "ETH"]) {
     await pickTicker("symbol", sym.toLowerCase());
-    await sleep(300);
-    await setValue("fp-mode", "day");
-    await clickTimeframe("15m");
-    await click("fp-load");
-    const loaded = await until(`(document.getElementById("readout")?.textContent || "").includes("footprint") && !document.getElementById("fp-load").disabled`, 240000);
-    await sleep(800);
+    await clickTimeframe("5m");
+    const loaded = await until(`${tradesIn} && (document.getElementById("readout")?.textContent || "").startsWith("${sym} 5m") && /POC/.test(document.getElementById("readout").textContent)`, 240000);
+    await sleep(1500);
     const colours = await js(`(() => {
       const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
       const ctx = c.getContext("2d"); const d = ctx.getImageData(0, 0, c.width, c.height).data;
@@ -599,50 +598,50 @@ try {
       }
       return { green, red };
     })()`);
-    check(`${sym} footprint candles drawn in the chart (buyer and seller colours, readout with POC)`,
-      loaded && colours.green > 200 && colours.red > 200 && (await text("readout")).includes("POC"),
-      `${JSON.stringify(colours)} | ${(await text("readout")).slice(0, 90)}`);
+    check(`footprint: ${sym} trades drawn inside the candles (buyer and seller colours, delta and POC in the readout)`,
+      loaded && colours.green > 200 && colours.red > 200 && /Δ [+-]/.test(await text("fp-readout")), `${JSON.stringify(colours)} | ${(await text("readout")).slice(0, 160)}`);
     if (sym === "BTC") await snap("08-footprint-chart-btc");
   }
   await pickTicker("symbol", "btc");
-  await setValue("fp-mode", "live");
-  await setValue("fp-minutes", "5");
+  for (const tf of ["15m", "30m", "1h", "2h", "4h", "1D"]) {
+    await clickTimeframe(tf);
+    check(`footprint: ${tf} loads`, await until(`${tradesIn} && (document.getElementById("readout")?.textContent || "").toLowerCase().startsWith("btc ${tf.toLowerCase()}") && !document.getElementById("fp-message")`, 240000), `${await text("fp-info")} | ${await text("fp-history")} | ${await text("fp-message")}`);
+  }
+  await snap("09b-footprint-day");
   await clickTimeframe("1m");
-  await click("fp-load");
-  const live = await until(`(document.getElementById("readout")?.textContent || "").includes("footprint") && !document.getElementById("fp-load").disabled`, 240000);
-  await sleep(500);
-  check("live footprint loads, labelled approximate, fresh",
-    live && (await text("readout")).includes("approximate") && (await text("fp-freshness")).startsWith("FRESH"),
-    `${await text("fp-freshness")} | ${(await text("readout")).slice(0, 120)}`);
-  await snap("09-footprint-chart-live");
-  // Live footprint (D-109): the trade stream adds each trade to the newest candle between reloads.
+  const live = await until(`${tradesIn} && /^BTC 1m/.test(document.getElementById("readout")?.textContent || "") && document.getElementById("fp-info").dataset.state === "live"`, 240000);
+  check("footprint: live, with the data's age", live && (await text("freshness")).startsWith("FRESH"), `${await text("freshness")} | ${await text("fp-info")}`);
   {
-    const streaming = await until(`(document.getElementById("fp-stream")?.textContent || "").includes("Live trades")`, 30000);
     const count = async () => Number((await text("fp-info")).split(" trades")[0].replace(/,/g, ""));
     const before = await count();
     await sleep(8000);
     const after = await count();
-    check("live footprint: trades stream in between reloads (trade count grows, badge says live)",
-      streaming && after > before, `${await text("fp-stream")} | ${before} -> ${after}`);
+    check("footprint: trades stream in (the count grows)", after > before, `${before} -> ${after}`);
+    // The newest footprint candle and Binance's own candle agree once its minute is over.
+    await until(`new Date().getUTCSeconds() === 8`, 61000);
+    const minute = Math.floor(Date.now() / 60000) * 60000 - 60000;
+    const ref = (await (await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=${minute}&limit=1`)).json())[0];
+    const own = JSON.parse((await engine(`/api/footprint?symbol=BTC&interval=1m&minutes=30&row_size=10`)).body).bars.find((b) => b.time * 1000 === minute);
+    check("footprint: a finished candle's volume and delta match Binance's candle", !!own && Math.abs(own.volume - ref[5]) < 0.01 * ref[5] + 0.01 && Math.abs(own.delta - (2 * ref[9] - ref[5])) < 0.02 * ref[5] + 0.01,
+      JSON.stringify({ own: [own?.volume, own?.delta], binance: [Number(ref[5]), 2 * ref[9] - ref[5]] }));
+    await until(`new Date().getUTCSeconds() < 45`, 20000); // a new candle moves every candle to the left
     // Live updates must not reset the view: the bar under the mouse (not the newest) stays in the readout.
-    const chartBox = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); return { x: r.x + r.width * 0.3, y: r.y + r.height * 0.4 }; })()`);
-    const zoomed = await hover(chartBox.x, chartBox.y);
+    const box = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); return { x: r.x + r.width * 0.5, y: r.y + r.height * 0.3 }; })()`);
+    const zoomed = await hover(box.x, box.y);
     await sleep(3000);
-    check("live footprint: updates keep the view and the hovered bar",
-      zoomed.includes("footprint") && (await text("readout")).split("O ")[0] === zoomed.split("O ")[0],
-      `${zoomed.slice(0, 60)} | ${(await text("readout")).slice(0, 60)}`);
-    await snap("09c-footprint-live-stream");
+    check("footprint: updates keep the view and the hovered bar", (await text("readout")).split("O ")[0] === zoomed.split("O ")[0], `${zoomed.slice(0, 60)} | ${(await text("readout")).slice(0, 60)}`);
+    await snap("09-footprint-chart-live");
+    await mouse("mouseMoved", 5, 5);
+    const poc = async () => Number((await text("readout")).match(/POC ([\d.]+)/)?.[1]);
+    await setValue("fp-row-size", 50); await sleep(6000);
+    check("footprint: the row size in Settings changes the rows", (await poc()) % 50 === 0, `POC ${await poc()}`);
+    await setValue("fp-row-size", 0);
+    const panes = () => js(`[...document.querySelectorAll("#chart-cell .pane-label")].map((e) => e.dataset.indicator).join()`);
+    const both = await panes();
+    await click("indicators-button"); await js(`document.querySelector('#indicators-menu [data-indicator="cumdelta"] .ind-remove').click()`); await sleep(400);
+    check("footprint: delta and cumulative delta are indicators that can be removed and added", /fpdelta,fpcum/.test(both) && !/fpcum/.test(await panes()), `${both} -> ${await panes()}`);
+    await js(`document.querySelector('#indicators-menu [data-add="cumdelta"]').click()`); await sleep(300); await click("indicators-button");
   }
-  // 24-hour live window (D-086): shows what is ready at once, loads older hours in the background.
-  await setValue("fp-minutes", "1440");
-  await clickTimeframe("1h");
-  await click("fp-load");
-  const day = await until(`(document.getElementById("readout")?.textContent || "").includes("footprint") && !document.getElementById("fp-load").disabled`, 240000);
-  const historyText = await text("fp-history");
-  check("24-hour live footprint loads at once and reports background loading",
-    day && (historyText.includes("hours ready") || (await text("fp-info")).length > 0),
-    historyText.slice(0, 160) || (await text("fp-info")));
-  await snap("09b-footprint-24h");
   await setValue("chart-type", "candles");
 
   // ---- Phase 4: gamma levels (estimates) -----------------------------------------------
@@ -681,25 +680,26 @@ try {
   await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 1m")`, 60000);
   await sleep(600);
   const edgeOff = await edgeColours();
-  check("heatmap: no separate menu above the chart", !(await js(`!!document.getElementById("heatmap-mode")`)));
-  await setValue("chart-type", "candles-book");
-  const sampled = await until(`/best bid \\d/.test(document.getElementById("heatmap-book")?.textContent || "")`, 60000);
-  check("heatmap: the live order book is sampled (best bid and ask shown)", sampled, await text("heatmap-book"));
-  const recorded = await until(`/minute\\(s\\) recorded/.test(document.getElementById("heatmap-status")?.textContent || "")`, 60000);
-  check("heatmap: recorded minutes reported with the retention period", recorded && /kept 7 days/.test(await text("heatmap-status")),
+  check("orderbook profile: no separate menu above the chart", !(await js(`!!document.getElementById("heatmap-mode")`)));
+  const book = (on) => js(`(() => { if (!document.querySelector("#indicators-menu")) document.getElementById("indicators-button").click(); return new Promise((ok) => setTimeout(() => { document.querySelector('#indicators-menu ${on ? '[data-add="book"]' : '[data-indicator="book"] .ind-remove'}').click(); document.getElementById("indicators-button").click(); ok(true); }, 300)); })()`);
+  await book(true);
+  const sampled = await until(`/Bid \\d/.test(document.getElementById("heatmap-book")?.textContent || "")`, 60000);
+  check("orderbook profile: the live order book is sampled (best bid and ask shown)", sampled, await text("heatmap-book"));
+  const recorded = await until(`/min recorded/.test(document.getElementById("heatmap-status")?.textContent || "")`, 60000);
+  check("orderbook profile: recorded minutes reported with the retention period", recorded && /kept 7 days/.test(await text("heatmap-status")),
     await text("heatmap-status"));
   await sleep(800);
   const edgeOn = await edgeColours();
-  check("heatmap: current-book profile drawn at the right edge (bids and asks)", edgeOff.green < 5 && edgeOff.red < 5 && edgeOn.green > edgeOff.green + 10 && edgeOn.red > edgeOff.red + 10,
+  check("orderbook profile: current-book profile drawn at the right edge (bids and asks)", edgeOff.green < 5 && edgeOff.red < 5 && edgeOn.green > edgeOff.green + 10 && edgeOn.red > edgeOff.red + 10,
     `off ${JSON.stringify(edgeOff)} on ${JSON.stringify(edgeOn)}`);
   const bookApi = JSON.parse((await engine(`/api/heatmap?symbol=BTC&interval=1m&source=book&start=${new Date(Date.now() - 86400000).toISOString()}`)).body);
-  check("heatmap: engine returns book cells with bids below asks", bookApi.cells?.t.length > 0
+  check("orderbook profile: engine returns book cells with bids below asks", bookApi.cells?.t.length > 0
     && Math.max(...bookApi.cells.k.filter((_, i) => bookApi.cells.v[i] < 0)) <= Math.min(...bookApi.cells.k.filter((_, i) => bookApi.cells.v[i] > 0)) + 1,
     `${bookApi.cells?.t.length} cells`);
-  check("heatmap: explains the source; the chart credits Binance", /Binance/.test(await text("data-credit")) && /cancelled/.test(await text("heatmap-info")));
+  check("orderbook profile: explains the source; the chart credits Binance", /Binance/.test(await text("data-credit")) && /cancelled/.test(await js(`document.getElementById("heatmap-info").title`)));
   await snap("12b-heatmap-book");
   await pickTicker("symbol", "sol");
-  check("heatmap: works for other coins (SOL order book)", await until(`/best bid \\d/.test(document.getElementById("heatmap-book")?.textContent || "") && (document.getElementById("readout")?.textContent || "").startsWith("SOL")`, 60000),
+  check("orderbook profile: works for other coins (SOL order book)", await until(`/Bid \\d/.test(document.getElementById("heatmap-book")?.textContent || "") && (document.getElementById("readout")?.textContent || "").startsWith("SOL")`, 60000),
     await text("heatmap-book"));
   await pickTicker("symbol", "btc");
   await clickTimeframe("1m");
@@ -723,11 +723,11 @@ try {
     if (heatLine) break;
   }
   }
-  check("heatmap: hovering a cell shows the resting liquidity in the readout", /Heatmap: \$[\d.]+[kMB]? resting (bids|asks) [\d.]+–[\d.]+/.test(heatLine), heatLine);
+  check("orderbook profile: hovering a cell shows the resting liquidity in the readout", /Heatmap: \$[\d.]+[kMB]? resting (bids|asks) [\d.]+–[\d.]+/.test(heatLine), heatLine);
   await mouse("mouseMoved", 5, 5);
   await snap("12c-heatmap-candles");
-  await setValue("chart-type", "candles");
-  check("heatmap: turning it off removes the key and status", !(await js(`!!document.getElementById("heatmap-info")`)));
+  await book(false); await sleep(300);
+  check("orderbook profile: turning it off removes the key and status", !(await js(`!!document.getElementById("heatmap-info")`)));
   await clickTimeframe("5m");
 
   // ---- Phase 16: live candles, live screen, calendar (D-099, D-100) --------------------------
@@ -760,7 +760,7 @@ try {
   await snap("12g-live-candles");
   await setValue("chart-type", "livescreen");
   const screenUp = await until(`document.getElementById("screen-status")?.dataset.state === "live" && document.querySelectorAll("#screen-ladder .ladder-row").length > 8`, 60000);
-  check("live screen: connects and shows the ladder", screenUp, await text("screen-status"));
+  check("orderbook: connects and shows the prices", screenUp, await text("screen-status"));
   await sleep(6000);
   const screen = () => js(`(() => {
     const rows = [...document.querySelectorAll("#screen-ladder .ladder-row:not(.head)")];
@@ -776,29 +776,29 @@ try {
       tape: document.querySelectorAll("#screen-tape .tape-row").length, first: document.querySelector("#screen-tape .tape-row:not(.head)")?.textContent, up, down };
   })()`);
   const sc1 = await screen();
-  check("live screen: bids below asks, the last price is marked", sc1.bids > 3 && sc1.asks > 3 && sc1.maxBid <= sc1.minAsk && sc1.last === 1, JSON.stringify(sc1));
-  check("live screen: candles drawn in both colours", sc1.up > 50 && sc1.down > 50, `${sc1.up} / ${sc1.down}`);
-  check("live screen: trade list fills", sc1.tape > 40, `${sc1.tape}`);
+  check("orderbook: bids below asks, the last price is marked", sc1.bids > 3 && sc1.asks > 3 && sc1.maxBid <= sc1.minAsk && sc1.last === 1, JSON.stringify(sc1));
+  check("orderbook: candles drawn in both colours", sc1.up > 50 && sc1.down > 50, `${sc1.up} / ${sc1.down}`);
+  check("orderbook: trade list fills", sc1.tape > 40, `${sc1.tape}`);
   await snap("12h-live-screen");
   let changes = 0, before = sc1.first;
   for (let i = 0; i < 20; i++) { await sleep(500); const s = (await screen()).first; if (s !== before) changes++; before = s; }
-  check("live screen: the trade list keeps moving", changes >= 5, `${changes} of 20 looks`);
+  check("orderbook: the trade list keeps moving", changes >= 5, `${changes} of 20 looks`);
   await setValue("screen-bars", "50t");
   await sleep(1500);
   const sc2 = await screen();
-  check("live screen: trade-count candles are drawn", sc2.up > 50 && sc2.down > 50, `${sc2.up} / ${sc2.down}`);
+  check("orderbook: trade-count candles are drawn", sc2.up > 50 && sc2.down > 50, `${sc2.up} / ${sc2.down}`);
   await setValue("screen-min", "10000");
   await sleep(1200);
   const sizes = await js(`[...document.querySelectorAll("#screen-tape .tape-row:not(.head)")].map((r) => r.lastElementChild.textContent)`);
   const dollars = (s) => Number(s.replace(/[^\d.]/g, "")) * (/k$/i.test(s) ? 1e3 : /m$/i.test(s) ? 1e6 : 1);
-  check("live screen: small trades can be hidden", sizes.every((s) => dollars(s) >= 9900), sizes.slice(0, 6).join(" "));
-  check("live screen: says it cannot send orders", /cannot send orders/.test(await text("chart-cell")));
+  check("orderbook: small trades can be hidden", sizes.every((s) => dollars(s) >= 9900), sizes.slice(0, 6).join(" "));
+  check("orderbook: says it cannot send orders", /no orders can be sent/.test(await text("chart-cell")));
   await setValue("screen-min", "0");
   await click("chart-layout-2v");
   await until(`!!document.getElementById("c2-chart-cell")`, 10000);
   await sleep(1500);
   await snap("12i-live-screen-two-charts");
-  check("live screen: fits next to a second chart", await js(`(() => { const a = document.getElementById("screen-ladder").getBoundingClientRect(), b = document.getElementById("chart-cell").getBoundingClientRect();
+  check("orderbook: fits next to a second chart", await js(`(() => { const a = document.getElementById("screen-ladder").getBoundingClientRect(), b = document.getElementById("chart-cell").getBoundingClientRect();
     return a.width > 150 && a.right <= b.right + 1; })()`));
   await click("chart-layout-1");
   await until(`!document.getElementById("c2-chart-cell")`, 10000);
@@ -939,16 +939,14 @@ try {
   await mouse("mouseMoved", lx + 60, ly + 30, { button: "left" });
   await mouse("mouseReleased", lx + 60, ly + 30, { button: "left", clickCount: 1 });
   await sleep(300);
-  const panned = await js(`document.getElementById("live-follow").getAttribute("aria-pressed")`);
+  const hidden = `!document.getElementById("live-follow")?.offsetWidth`, panned = !(await js(hidden));
   await click("live-follow");
   await sleep(300);
-  check("live heatmap: dragging leaves live mode, 'Follow live' returns to it",
-    panned === "false" && (await js(`document.getElementById("live-follow").getAttribute("aria-pressed")`)) === "true", panned);
+  check("live heatmap: dragging leaves live mode, 'Back to live' returns to it and goes away",
+    panned && await js(hidden), String(panned));
   // A second chart of the same market shares the connection and the recording.
   await click("chart-layout-2v");
   await until(`!!document.getElementById("c2-chart-cell")`, 10000);
-  await click("c2-more");
-  await sleep(200);
   await pickTicker("c2-symbol", "btc", "BTC");
   await setValue("c2-chart-type", "liveheat");
   const shared = await until(`document.getElementById("c2-live-status")?.dataset.state === "live"`, 15000);
@@ -971,7 +969,7 @@ try {
   check("indicators: volume pane by default, labelled; its figure stands above the chart only", /^Volume$/.test((await paneLabel("volume1"))?.text ?? ""), JSON.stringify(await paneLabel("volume1")));
   await click("indicators-button");
   check("indicators: menu opens with every indicator", (await js(`[...document.querySelectorAll("#indicators-menu [data-add]")].map(b => b.dataset.add).join(",")`))
-    === "sma,ema,bb,vwap,volume,rsi,macd,atr,stoch");
+    === "book,sma,ema,bb,vwap,volume,rsi,macd,atr,stoch");
   await js(`document.querySelector('#indicators-menu [data-add="rsi"]').click()`);
   await js(`document.querySelector('#indicators-menu [data-add="sma"]').click()`);
   await js(`document.querySelector('#indicators-menu [data-add="macd"]').click()`);
@@ -1007,6 +1005,22 @@ try {
   const savedWs = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1") || "{}")`);
   check("panes: dragging the divider resizes the RSI pane", after && after.top < before.top - 40, `${before?.top} -> ${after?.top}`);
   check("panes: the new pane sizes are remembered", !!savedWs.cells?.[0]?.paneSizes?.rsi1, JSON.stringify(savedWs.cells?.[0]?.paneSizes));
+  // Free arrangement of charts and panels (Phase 44, D-130): where each one is, in hundredths of the area.
+  const boxes = (grid) => js(`(() => { const g = document.querySelector("#${grid} .tiles").getBoundingClientRect();
+    return Object.fromEntries([...document.querySelectorAll("#${grid} .tile")].map((t) => { const r = t.getBoundingClientRect();
+      return [Number(t.dataset.tile) + 1, [(r.left - g.left) / g.width, (r.top - g.top) / g.height, r.width / g.width, r.height / g.height].map((v) => Math.round(v * 100))]; })); })()`);
+  const filled = (b) => Math.abs(Object.values(b).reduce((s, r) => s + r[2] * r[3], 0) - 10000) < 300;
+  const spot = (grid, fx, fy) => js(`(() => { const r = document.querySelector("#${grid} .tiles").getBoundingClientRect(); return { x: r.left + r.width * ${fx}, y: r.top + r.height * ${fy} }; })()`);
+  /** Drags from the middle of an element to a point of the area; `before` runs just before the button is released. */
+  const dragTo = async (grid, sel, fx, fy, before, modifiers = 0) => {
+    const from = await js(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`), to = await spot(grid, fx, fy);
+    await mouse("mouseMoved", from.x, from.y);
+    await mouse("mousePressed", from.x, from.y, { button: "left", clickCount: 1, modifiers });
+    for (let k = 1; k <= 8; k++) { await mouse("mouseMoved", from.x + (to.x - from.x) * k / 8, from.y + (to.y - from.y) * k / 8, { button: "left", buttons: 1, modifiers }); await sleep(30); }
+    if (before) await before();
+    await mouse("mouseReleased", to.x, to.y, { button: "left", clickCount: 1, modifiers });
+    await sleep(300);
+  };
   // Layouts: two charts side by side, each with its own timeframe; drag the divider; link the market.
   await click("chart-layout-2v");
   const second = await until(`(document.getElementById("c2-readout")?.textContent || "").startsWith("BTC 1h")`, 120000);
@@ -1014,7 +1028,7 @@ try {
   check("layouts: each chart keeps its own indicators", (await paneLabel("rsi1")) !== null && (await paneLabel("rsi1", "c2-")) === null);
   const widths = () => js(`[document.getElementById("chart-cell"), document.getElementById("c2-chart-cell")].map(e => Math.round(e.getBoundingClientRect().width))`);
   const w0 = await widths();
-  const handle = await js(`(() => { const r = document.querySelector('[data-split="root:0"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  const handle = await js(`(() => { const r = document.querySelector('#chart-grid [data-line="1|2"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   await mouse("mouseMoved", handle.x, handle.y);
   await mouse("mousePressed", handle.x, handle.y, { button: "left", clickCount: 1 });
   for (let dx = 20; dx <= 200; dx += 20) { await mouse("mouseMoved", handle.x + dx, handle.y, { button: "left", buttons: 1 }); await sleep(25); }
@@ -1032,13 +1046,13 @@ try {
   check("layouts: two by two shows four charts with data", four, await js(`["readout", "c2-readout", "c3-readout", "c4-readout"].map((id) => (document.getElementById(id)?.textContent || "").slice(0, 12)).join(" | ")`));
   // The chart library adds its logo link ("tv-attr-logo", with an id inside its picture) once per chart; every id of ours must be unique.
   check("layouts: element ids are unique across charts", await js(`(() => { const ids = [...document.querySelectorAll("#chart-grid [id]")].filter(e => !e.closest("#tv-attr-logo")).map(e => e.id); return ids.length === new Set(ids).size; })()`));
-  // Small charts show market, timeframe and indicators; "More settings" reveals the rest.
-  const compactBefore = await js(`!document.getElementById("c2-gamma-toggle") && !document.getElementById("c2-range") && !!document.getElementById("c2-indicators-button")`);
-  await click("c2-more");
+  // Small charts keep one line; everything else is in the Settings panel.
+  await click("c2-settings");
   await sleep(300);
-  check("layouts: small charts keep a short toolbar; 'More settings' shows the rest",
-    compactBefore && await js(`!!document.getElementById("c2-gamma-toggle") && !!document.getElementById("c2-range")`));
-  await click("c2-more");
+  check("layouts: a small chart's Settings panel holds the rest and lies inside the window", await js(`(() => { const p = document.getElementById("c2-chart-settings"), r = p?.getBoundingClientRect();
+    return !!p && r.width > 200 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && ["c2-range", "c2-source", "c2-gamma-toggle", "c2-candle-style"].every((id) => p.contains(document.getElementById(id))); })()`));
+  await snap("12e-settings-small");
+  await click("c2-settings");
   await snap("12e-layout-four");
   await click("c3-maximize");
   await sleep(500);
@@ -1046,8 +1060,42 @@ try {
   await click("c3-maximize");
   await sleep(500);
   check("layouts: Back to layout restores all four", (await js(`document.querySelectorAll("#chart-grid .chart-cell").length`)) === 4);
+  {
+    const at = () => boxes("chart-grid"), mark = () => js(`document.querySelector("#c2-chart canvas").__kept = 1`), kept = () => js(`document.querySelector("#c2-chart canvas")?.__kept === 1`);
+    await mark();
+    await dragTo("chart-grid", '#chart-grid [data-line="1|3"]', 0.2, 0.7);
+    const one = await at();
+    check("arrange: one chart is resized, only its neighbour gives way", one[1][3] === 70 && one[3][3] === 30 && one[2][3] === 50 && one[4][3] === 50 && filled(one), JSON.stringify(one));
+    await click("chart-add");
+    const readable = await until(`(document.getElementById("c5-readout")?.textContent || "").length > 10`, 120000), five = await at();
+    check("arrange: a fifth chart opens beside the one in use, with data", readable && Object.keys(five).length === 5 && filled(five), JSON.stringify(five));
+    await dragTo("chart-grid", "#c2-grip", 0.2, 0.85, () => snap("12f-move-chart"));
+    const moved = await at();
+    check("arrange: a chart dropped on another changes places with it", String(moved[2]) === String(five[3]) && String(moved[3]) === String(five[2]) && filled(moved), JSON.stringify(moved));
+    check("arrange: moving a chart does not restart it", await kept());
+    for (const n of [6, 7, 8]) { await click("chart-add"); await sleep(400); }
+    const eight = await until(`[5, 6, 7, 8].every((n) => (document.getElementById("c" + n + "-readout")?.textContent || "").length > 10)`, 180000);
+    check("arrange: eight charts have data and fill the area", eight && Object.keys(await at()).length === 8 && filled(await at()) && await js(`document.getElementById("chart-add").disabled`), JSON.stringify(await at()));
+    await sleep(1500);
+    await snap("12g-eight-charts");
+    const spilled = await js(`[...document.querySelectorAll("#chart-grid .tile")].map((t) => { const r = t.getBoundingClientRect(), bar = t.querySelector(".chart-bar").getBoundingClientRect(), c = t.querySelector(".chart-wrap").getBoundingClientRect();
+      const wide = [...t.querySelectorAll(".chart-bar button")].some((b) => b.offsetWidth && b.getBoundingClientRect().right > r.right + 1); return { n: Number(t.dataset.tile) + 1, bar: Math.round(bar.height), chart: Math.round(c.height), ok: c.bottom <= r.bottom + 1 && bar.height < 45 && c.height > 90 && !wide }; })`);
+    check("arrange: small charts have a one-line bar and stay inside their frame", spilled.every((x) => x.ok), JSON.stringify(spilled));
+    const market2 = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[1].selection.interval`);
+    await click("close"); await sleep(800);
+    const seven = await at();
+    check("arrange: closing chart 1 makes the next one chart 1 and fills the space", Object.keys(seven).length === 7 && !!seven[1] && !seven[2] && filled(seven)
+      && (await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0].selection.interval`)) === market2, JSON.stringify(seven));
+    for (const n of [3, 4, 5, 6, 7, 8]) { await click(`c${n}-close`); await sleep(150); }
+    check("arrange: the last chart fills everything and has no close button", JSON.stringify(await at()) === '{"1":[0,0,100,100]}' && await js(`!document.getElementById("close")`), JSON.stringify(await at()));
+    // Put the first two charts back on their usual timeframes for the checks that follow.
+    const back = await js(`(() => { const w = JSON.parse(localStorage.getItem("chart.workspace.v1")); return w.cells.slice(0, 2).map((c) => c.selection.interval).join(); })()`);
+    if (back === "1h,5m") { await click("chart-layout-2v"); await until(`!!document.getElementById("c2-close")`, 10000); await js(`(() => { const g = document.getElementById("grip"); g.focus(); g.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true })); })()`); await sleep(300);
+      check("arrange: an arrow key on the handle changes places", (await at())[1][0] === 50, JSON.stringify(await at())); await click("close"); await sleep(300); }
+  }
   await click("chart-layout-2v");   // kept through the reload below to check that the layout is remembered
   await until(`(document.getElementById("c2-readout")?.textContent || "").length > 10`, 60000);
+  await dragTo("chart-grid", '#chart-grid [data-line="1|2"]', 0.65, 0.5);
   // ---- Appearance: layout templates and colours (D-087) -------------------------------------
   const cssVar = (name) => js(`getComputedStyle(document.documentElement).getPropertyValue("${name}").trim()`);
   await click("tab-appearance");
@@ -1274,21 +1322,16 @@ try {
     await js(`localStorage.removeItem("chart.drawbar.v1"); localStorage.removeItem("chart.drawings.v1")`);
     await click("chart-layout-4");
     await until(`["readout", "c2-readout", "c3-readout", "c4-readout"].every((id) => (document.getElementById(id)?.textContent || "").length > 10)`, 180000);
-    // Two order-book views side by side: each chart's title must say which is which.
-    await click("c2-cell-title");
-    await sleep(200);
+    // Each chart has its number and its type in its own bar.
     await setValue("c2-chart-type", "liveheat");
-    await click("c2-more");
-    await click("c3-cell-title");
-    await sleep(200);
-    await setValue("c3-chart-type", "candles-book");
-    const menu = await js(`[...document.getElementById("c3-chart-type").options].map((o) => o.textContent).join("|")`);
-    await click("c3-more");
+    await setValue("c3-chart-type", "livescreen");
     await sleep(1500);
-    const titles = await js(`["cell-title", "c2-cell-title", "c3-cell-title", "c4-cell-title"].map((id) => document.getElementById(id)?.textContent || "")`);
-    check("chart titles: each chart of a layout shows its number and chart type",
-      titles.join("|") === "1Candles|2Live order-book heatmap|3Candles + order-book history|4Candles", titles.join(" | "));
-    check("chart titles: the menu uses the same names", menu === "Candles|Candles + order-book history|Footprint|Live ladder + trades|Live order-book heatmap", menu);
+    const menu = await js(`[...document.getElementById("c3-chart-type").options].map((o) => o.textContent).join("|")`);
+    const titles = await js(`["", "c2-", "c3-", "c4-"].map((p) => { const t = document.getElementById(p + "chart-type"); return document.getElementById(p + "cell-title").textContent + t.options[t.selectedIndex].textContent; })`);
+    check("chart names: each chart of a layout shows its number and type", titles.join("|") === "1Candles|2Heatmap|3Orderbook|4Candles", titles.join(" | "));
+    check("chart names: four types, each with one short name", menu === "Candles|Footprint|Orderbook|Heatmap", menu);
+    const bars = await js(`[...document.querySelectorAll("#chart-grid .chart-bar")].map((b) => b.getBoundingClientRect().height)`);
+    check("one design: every chart has the same bar height", new Set(bars).size === 1 && bars.length === 4, bars.join());
     check("drawing bar: one bar for all four charts, floating above them",
       (await js(`document.querySelectorAll("#draw-tools").length`)) === 1 && (await js(`getComputedStyle(document.getElementById("draw-tools")).position`)) === "fixed"
       && (await js(`!document.querySelector("#chart-grid #draw-tools, #chart-grid [id$='tool-trend']")`)));
@@ -1304,7 +1347,7 @@ try {
     };
     await click("tool-trend");
     check("drawing bar: picking a tool shows the hint in every candle chart",
-      (await js(`["draw-hint", "c3-draw-hint", "c4-draw-hint"].every((id) => !!document.getElementById(id))`)) && (await js(`!document.getElementById("c2-draw-hint")`)));
+      (await js(`["draw-hint", "c4-draw-hint"].every((id) => !!document.getElementById(id)) && !document.getElementById("c2-draw-hint") && !document.getElementById("c3-draw-hint")`)));
     await at4(0.3, 0.6); await at4(0.6, 0.35);
     check("drawing bar: a tool picked on the bar draws in chart 4", (await count(sym4)) === 1
       && (await js(`document.getElementById("tool-none").getAttribute("aria-pressed") === "true"`)), `${sym4}: ${await count(sym4)}`);
@@ -1528,6 +1571,47 @@ try {
     await snap("65-terminal");
     const spill = await js(`[...document.querySelectorAll(".term-panel")].filter((p) => { const r = p.getBoundingClientRect(); return r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.height < 120; }).map((p) => p.id).join()`);
     check("terminal: four panels fit the window", spill === "", spill);
+    {
+      const at = () => boxes("term-grid");
+      await dragTo("term-grid", '#term-grid [data-line="1|2"]', 0.35, 0.25);
+      let b = await at();
+      check("arrange: one panel is resized alone", b[1][2] === 35 && b[2][2] === 65 && b[3][2] === 50 && filled(b), JSON.stringify(b));
+      await js(`document.querySelector("#term-panel-2 canvas").__kept = 1`);
+      await dragTo("term-grid", "#term-panel-2 .term-title", 0.04, 0.75, () => snap("65b-move-panel"));
+      b = await at();
+      check("arrange: a title bar dropped beside another panel puts it there", b[2][0] === 0 && b[2][1] === 50 && b[2][2] === 25 && b[3][0] === 25 && b[1][2] === 100 && filled(b), JSON.stringify(b));
+      check("arrange: the moved chart kept running", await js(`document.querySelector("#term-panel-2 canvas").__kept === 1`));
+      await dragTo("term-grid", "#term-panel-4 .tile-grip", 0.998, 0.4);
+      b = await at();
+      check("arrange: dropped at the outer edge a panel gets the whole side", String(b[4]) === "70,0,30,100" && filled(b), JSON.stringify(b));
+      const corner = b[1][3];
+      await dragTo("term-grid", '#term-grid [data-corner="1"]', 0.6, 0.3);
+      b = await at();
+      check("arrange: the corner changes width and height", b[1][2] === 60 && b[1][3] === 30 && corner === 50 && filled(b), JSON.stringify(b));
+      const was = JSON.stringify(b), hold = await js(`(() => { const r = document.querySelector("#term-panel-1 .term-title").getBoundingClientRect(); return { x: r.left + 5, y: r.top + 5 }; })()`);
+      await mouse("mousePressed", hold.x, hold.y, { button: "left", clickCount: 1 }); await mouse("mouseMoved", hold.x + 200, hold.y + 250, { button: "left", buttons: 1 }); await sleep(100);
+      await press("Escape"); await mouse("mouseReleased", hold.x + 200, hold.y + 250, { button: "left", clickCount: 1 }); await sleep(200);
+      check("arrange: Esc cancels a move", JSON.stringify(await at()) === was);
+      await click("term-add"); await sleep(600);
+      check("arrange: a new panel opens with the list of functions and is active", (await panel(5)) === `${(await panel(1)).split(" ")[0]} HELP` && await js(`document.getElementById("term-panel-5").classList.contains("active")`) && filled(await at()), await panel(5));
+      await go("ETH MOST");
+      check("arrange: commands run in the new panel", (await panel(5)) === "ETH MOST", await panel(5));
+      for (let k = 6; k <= 12; k++) { await click("term-add"); await sleep(150); }
+      check("arrange: up to twelve panels, none too small", await js(`document.getElementById("term-add").disabled`) && filled(await at()) && Object.values(await at()).every((r) => r[2] >= 10 && r[3] >= 12), JSON.stringify(await at()));
+      await click("term-even"); await sleep(1200); await snap("65c-twelve-panels");
+      const even = Object.values(await at());
+      check("arrange: equal sizes", even.length === 12 && even.every((r) => Math.abs(r[2] - 25) <= 1 && Math.abs(r[3] - 33) <= 1), JSON.stringify(even));
+      for (let k = 12; k >= 5; k--) { await js(`document.querySelector('#term-panel-${k} [aria-label="Close this panel"]').click()`); await sleep(120); }
+      check("arrange: closed panels give their space back", Object.keys(await at()).join() === "1,2,3,4" && filled(await at()), JSON.stringify(await at()));
+      await send("Emulation.setDeviceMetricsOverride", { width: 600, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(700);
+      const tops = await js(`[...document.querySelectorAll("#term-grid .tile")].map((t) => { const r = t.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; })`);
+      check("arrange: on a narrow screen panels stand below each other", tops.every((r) => r[0] === tops[0][0] && r[1] === tops[0][1] && r[2] >= 300), JSON.stringify(tops));
+      await snap("65d-narrow");
+      await send("Emulation.clearDeviceMetricsOverride"); await sleep(500);
+      await js(`localStorage.removeItem("terminal.v1")`); await js(`location.reload()`); await sleep(2000);
+      await until(`(document.getElementById("readout")?.textContent || "").length > 10`, 180000);
+      await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
+    }
     const fill = () => js(`(() => { const p = document.getElementById("term-panel-2").getBoundingClientRect(), c = document.getElementById("t2-chart").getBoundingClientRect(); return [Math.round(p.bottom - c.bottom), Math.round(c.height)]; })()`);
     const small = await fill();
     check("terminal: the chart fills its panel", small[0] < 45 && small[1] >= 120, small.join(" px below, height "));
@@ -1942,7 +2026,7 @@ try {
     }
     await press("F1");
     await sleep(300);
-    check("terminal: F1 explains the active panel", /Footprint chart/.test(await js(`document.getElementById("term-panel-3").textContent`)) && (await panel(3)).endsWith("HELP"));
+    check("terminal: F1 explains the active panel", /Footprint/.test(await js(`document.getElementById("term-panel-3").textContent`)) && (await panel(3)).endsWith("HELP"));
     await js(`document.querySelector('#term-panel-2 [aria-label="Enlarge"]').dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); document.querySelector('#term-panel-2 [aria-label="Enlarge"]').click()`);
     await sleep(500);
     check("terminal: a panel can be shown alone", (await js(`document.querySelectorAll(".term-panel").length`)) === 1);
@@ -1999,7 +2083,7 @@ try {
         await until(`document.querySelectorAll("#screen-ladder .ladder-row").length > 8`, 60000);
         await sleep(2500);
         const off = await js(`(() => { const a = document.getElementById("spotlight").getBoundingClientRect(), b = document.getElementById("screen-ladder").getBoundingClientRect(); return Math.max(Math.abs(a.left + 6 - b.left), Math.abs(a.top + 6 - b.top)); })()`);
-        check("Academy: the outline sits on the ladder", off < 8, `${off} px off`);
+        check("Academy: the outline sits on the orderbook", off < 8, `${off} px off`);
         await snap("34-mastery-dom");
       }
       await js(`document.getElementById("guide-close")?.click()`);

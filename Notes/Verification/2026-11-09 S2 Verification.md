@@ -7,6 +7,8 @@ date: 2026-11-09
 
 Up: [[2026-11-09 S2 Improvements]]. Everything here was run in a separate `TRADING_HOME`, not the owner's environment.
 
+> **In plain words:** the checks after the first round of improvements.
+
 ## Results
 
 | Check | Result |

@@ -7,6 +7,8 @@ date: 2026-11-09
 
 Up: [[Index]] · Previous: [[2026-11-09 S1 Phase 1 build]]
 
+> **In plain words:** a round of improvements that needed no help from the owner.
+
 **Goal (owner's words):** "improve everything you can without my help first, and then tell me what you would need my help with." Also: document important things, not just progress; keep notes short.
 
 **Scope chosen:** improve Phase 1 and the foundations. Phase 2 not started, because the brief says to stop between phases.

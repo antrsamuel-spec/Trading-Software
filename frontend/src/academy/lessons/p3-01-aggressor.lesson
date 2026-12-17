@@ -85,7 +85,7 @@ For classic exchange futures the same information exists, but in paid data feeds
 - The market was closed
 > Absorption: the waiting side had enough size to take all the aggression without the price moving.
 
-? Why are the footprints in this app exact for past days?
+? How does the app know which side was aggressive?
 * Binance records for every trade which side was the aggressor
 - Because crypto has no spread
 - Because the app estimates it from candles

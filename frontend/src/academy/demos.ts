@@ -873,7 +873,7 @@ const fpAnatomy: FootprintDemo = (input) => {
   const bars = fpComplete(input.bars);
   const c = ctx(input);
   const b = bars[bars.length - 1];
-  if (!b) return empty("Press Load to fetch footprint data first.");
+  if (!b) return empty("The trades behind the last candles are still loading.");
   const poc = b.levels.find((l) => l.price === b.poc);
   const busiestAsk = [...b.levels].sort((x, y) => y.ask - x.ask)[0];
   return result({
@@ -890,7 +890,7 @@ const fpAnatomy: FootprintDemo = (input) => {
 
 const fpDelta: FootprintDemo = (input) => {
   const bars = fpComplete(input.bars);
-  if (bars.length < 3) return empty("Press Load to fetch footprint data first (a few bars at least).");
+  if (bars.length < 3) return empty("The trades behind the last candles are still loading; this needs three of them.");
   const maxI = bars.reduce((m, b, i) => (b.delta > bars[m]!.delta ? i : m), 0);
   const minI = bars.reduce((m, b, i) => (b.delta < bars[m]!.delta ? i : m), 0);
   const first = bars[0]!, last = bars[bars.length - 1]!;
@@ -941,7 +941,7 @@ export function imbalanceRuns(bar: FootprintBar, rowSize: number, ratio = 3, min
 const fpImbalance: FootprintDemo = (input) => {
   const bars = fpComplete(input.bars);
   const c = ctx(input);
-  if (!bars.length) return empty("Press Load to fetch footprint data first.");
+  if (!bars.length) return empty("The trades behind the last candles are still loading.");
   const zones: DemoZone[] = [];
   const markers: DemoMarker[] = [];
   let buys = 0, sells = 0;
@@ -965,14 +965,14 @@ const fpImbalance: FootprintDemo = (input) => {
     "A buy imbalance: a row's ask volume is at least 3× the bid volume one row lower (buyers lifting offers much harder than sellers hit bids just below). A sell imbalance mirrors it.",
     `Shaded: every stack of 3 or more imbalances in a row. Found ${buys} buying and ${sells} selling stacks in ${bars.length} bars at row size ${input.rowSize}.`,
     lastZone ? `The latest one spans ${c.price(lastZone.bottom)} to ${c.price(lastZone.top)}.` :
-      "None here: try a smaller row size, a busier hour or a longer window.",
+      "None here: try a smaller row size or a busier hour, or scroll back to load older trades.",
   ]);
 };
 
 const fpPoc: FootprintDemo = (input) => {
   const bars = fpComplete(input.bars);
   const c = ctx(input);
-  if (!bars.length) return empty("Press Load to fetch footprint data first.");
+  if (!bars.length) return empty("The trades behind the last candles are still loading.");
   const far = bars.filter((b) => b.high > b.low && Math.abs(b.close - b.poc) / (b.high - b.low) > 0.6);
   return result({
     markers: [

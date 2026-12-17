@@ -116,7 +116,7 @@ For classic exchange futures the same information exists, but in paid data feeds
 > [!success]- Answer
 > **B. Sellers, one or many, kept adding orders and absorbed the buying** Absorption: the waiting side had enough size to take all the aggression without the price moving.
 
-**3. Why are the footprints in this app exact for past days?**
+**3. How does the app know which side was aggressive?**
 
 - A. Binance records for every trade which side was the aggressor
 - B. Because crypto has no spread

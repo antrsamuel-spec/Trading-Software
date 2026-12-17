@@ -2,17 +2,17 @@
 id: dom-reading
 track: p3
 order: 5
-title: Reading the ladder like a professional
+title: Reading the orderbook like a professional
 minutes: 12
 scope: general
 tools: chart
 needs: dom-buttons, participants
-summary: Seven situations on the ladder, every explanation for each, and how to tell them apart.
+summary: Seven situations on the orderbook, every explanation for each, and how to tell them apart.
 ---
 
 # A fixed order for your eyes
 
-A ladder changes many times a second. Reading it in a fixed order keeps you calm:
+An orderbook changes many times a second. Reading it in a fixed order keeps you calm:
 
 1. **Is it live?** Check the status line.
 2. **Spread.** Is it normal or wide?
@@ -21,7 +21,7 @@ A ladder changes many times a second. Reading it in a fixed order keeps you calm
 5. **Large waiting orders.** Where are they, and do they stay?
 6. **Result.** Did the aggressive side actually move the price?
 
-Step 6 matters most. **Effort without result** is the most interesting thing a ladder can show.
+Step 6 matters most. **Effort without result** is the most interesting thing an orderbook can show.
 
 # Situation 1: absorption
 
@@ -105,7 +105,7 @@ A trader who wants to sell 300 coins needs buyers. A place with 300 coins of wai
 - How often did this situation fail in my notes?
 
 :::warn
-The ladder is the easiest tool to fool yourself with, because it always shows something. This app keeps no history of it, so it cannot be backtested here. Use your own written notes ([[practice-plan]]) and treat your reading as a guess until the numbers support it.
+The orderbook is the easiest tool to fool yourself with, because it always shows something. This app keeps no history of it, so it cannot be backtested here. Use your own written notes ([[practice-plan]]) and treat your reading as a guess until the numbers support it.
 :::
 
 # Quiz

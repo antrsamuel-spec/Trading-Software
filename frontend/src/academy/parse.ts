@@ -67,22 +67,23 @@ export interface TourStop {
   tab: string;
   target: string;
   /** Chart type the first chart is switched to (chart tab only). */
-  view: ChartView | null;
+  view: TourView | null;
   text: string;
 }
 
-/** Names of the chart types, as the Chart menu, each chart's title and the lessons write them (D-121). One place for all. */
-export const CHART_VIEWS = { candles: "Candles", "candles-book": "Candles + order-book history", footprint: "Footprint",
-  livescreen: "Live ladder + trades", liveheat: "Live order-book heatmap" } as const;
+/** Names of the chart types, as the Chart menu, each chart's title and the lessons write them (D-121, D-131). One place for all. */
+export const CHART_VIEWS = { candles: "Candles", footprint: "Footprint", livescreen: "Orderbook", liveheat: "Heatmap" } as const;
 /** What each chart type shows, in a sentence (tooltip of the chart's title). */
 export const CHART_VIEW_HINTS: Record<keyof typeof CHART_VIEWS, string> = {
-  candles: "Candles from finished bars, with indicators and drawings",
-  "candles-book": "Candles with the order book behind them, recorded every 10 s while a chart shows it (history, kept 7 days)",
-  footprint: "Candles split into price rows of bought and sold volume",
-  livescreen: "The order ladder (DOM), second candles and the list of trades, live from Binance",
-  liveheat: "The order book as it changes, live from Binance, as a heatmap (kept only while open)",
+  candles: "Live candles with indicators and drawings",
+  footprint: "The same live candles, opened into price rows of bought and sold volume",
+  livescreen: "The waiting orders at each price, candles of a few seconds and the list of trades, live from Binance",
+  liveheat: "How the waiting orders change over time, live from Binance (kept only while open)",
 };
 export type ChartView = keyof typeof CHART_VIEWS;
+/** The indicator that draws the recorded order book behind the candles; a tour can ask for it. */
+export const BOOK_PROFILE = "Orderbook profile";
+export type TourView = ChartView | "orderbook-profile";
 
 export type Stop = ChartStop | TourStop;
 
@@ -222,8 +223,8 @@ function makeBlock(header: string, inner: string[], file: string, line: number):
       if (!tab || !target) fail(file, line, ":::tour needs a tab and a CSS selector");
       if (!text) fail(file, line, ":::tour needs a caption for the guide");
       const view = options(rest).view ?? null;
-      if (view !== null && (tab !== "chart" || !(view in CHART_VIEWS))) fail(file, line, `unknown view ${view}`);
-      return { kind: "tour", tab, target, view: view as ChartView | null, text };
+      if (view !== null && (tab !== "chart" || !(view in CHART_VIEWS || view === "orderbook-profile"))) fail(file, line, `unknown view ${view}`);
+      return { kind: "tour", tab, target, view: view as TourView | null, text };
     }
     default:
       return fail(file, line, `unknown block :::${name}`);
@@ -362,7 +363,7 @@ export type MdNode =
   | { t: "quote"; text: string }
   | { t: "math"; tex: string };
 
-const cells = (line: string) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+const cells = (line: string) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split(/\|(?![^[\]]*\]\])/).map((c) => c.trim()); // not the | inside [[id|label]]
 
 /** Block structure of a Markdown chunk (only the subset the lessons use). */
 export function mdBlocks(text: string): MdNode[] {

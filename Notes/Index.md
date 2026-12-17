@@ -6,6 +6,8 @@ tags: [index]
 
 Start here. Every note is reachable from this page.
 
+> **In plain words:** the table of contents of the whole project.
+
 **New to this?** Read [[Plain English Index]] first: everything explained without jargon.
 
 ## Status
@@ -41,17 +43,19 @@ Start here. Every note is reachable from this page.
 | [[Phase 39 - Coin Pages]] | Merged into main (pull request 48) |
 | [[Phase 40 - World Economy]] | Merged into main (pull request 49) |
 | [[Phase 42 - Options and Risk]] | Merged into main (pull request 50). Phase 41 (stocks) was dropped |
-| [[Phase 43 - Screener, Notes and Files]] | Built; awaiting review (branch `phase-43-screener-notes-export`, on top of main). The last planned phase of the terminal |
+| [[Phase 43 - Screener, Notes and Files]] | Built; merged into `main` (pull request 51). The last planned phase of the terminal |
+| [[Phase 44 - Free Arrangement]] | Built; awaiting review (branch `phase-44-free-panels`) |
+| [[Phase 45 - One Design]] | Built; awaiting review (branch `phase-45-one-design`) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
 | [[Phase 12 - Browser Engine]] | Complete; merged into `main` |
-| [[Phase 11 - Legal]] | Built; awaiting review as a pull request (branch `legal`) |
-| [[Phase 10 - Academy]] | Built; awaiting review as a pull request (branch `academy`) |
-| [[Phase 9 - Signal Lab and Positioning Data]] | Built; awaiting review as a pull request |
-| [[Phase 8 - Portfolio Backtesting]] | Built; awaiting review as a pull request |
-| [[Phase 7 - Strategy Builder]] | Built; awaiting review as a pull request |
-| [[Phase 6 - Robustness Lab]] | Built; awaiting review as a pull request |
+| [[Phase 11 - Legal]] | Merged into main |
+| [[Phase 10 - Academy]] | Merged into main |
+| [[Phase 9 - Signal Lab and Positioning Data]] | Merged into main |
+| [[Phase 8 - Portfolio Backtesting]] | Merged into main |
+| [[Phase 7 - Strategy Builder]] | Merged into main |
+| [[Phase 6 - Robustness Lab]] | Merged into main |
 | [[Phase 5 - Order-flow Strategies]] | Complete; merged into `main` |
 | [[Phase 4 - Charts, Risk and Gamma]] | Complete; merged into `main`. Gamma recorder added 2026-11-11 ([[D-061 Record gamma snapshots hourly\|D-061]]) |
 
@@ -106,6 +110,9 @@ Start here. Every note is reachable from this page.
 | 2026-12-16 S43 | [[2026-12-16 S43 World economy]] | [[PE-57 The world economy on one screen]] |
 | 2026-12-16 S44 | [[2026-12-16 S44 Options and risk]] | [[PE-58 Options and what could go wrong]] |
 | 2026-12-16 S45 | [[2026-12-16 S45 Screener, notes and files]] | [[PE-59 Find, note and keep]] |
+| 2026-12-16 S46 | [[2026-12-16 S46 Documentation check]] | [[PE-60 The terminal at a glance]] |
+| 2026-12-16 S47 | [[2026-12-16 S47 Free arrangement]] | [[PE-61 Arrange your screen]] |
+| 2026-12-17 S48 | [[2026-12-17 S48 One design]] | [[PE-62 One chart, four views]] |
 
 ## The app runs in the browser
 

@@ -33,7 +33,7 @@ Put gamma to the left, call gamma to the right, per strike. The largest bars are
 - **Put wall**: the strike with the largest put gamma, often treated as support.
 - **Zero gamma**: the price at which the estimated total dealer gamma changes sign; above it hedging is thought to calm the market, below it to amplify moves.
 
-On the Chart tab, tick **Gamma levels (estimate)** (BTC and ETH only). Dashed lines appear on the chart, and a panel below shows the gamma per strike.
+On the Chart tab, open **Settings** in the chart's bar and tick **Gamma levels (estimate)** (BTC and ETH only). Dashed lines appear on the chart, and a panel below shows the gamma per strike.
 
 :::chart BTC 1h gamma-levels gamma=on
 The estimated levels from Deribit's options, as dashed lines. The panel under the chart shows put gamma (red) and call gamma (green) per strike.

@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p3-07-heatmap-reading.lesson
 
 > **In plain words:** How to tell filled, pulled, moved and refilled orders apart, and how to turn what you see into a number.
 
-Up: [[Academy Index]] · Previous: [[AC 3.6 The heatmaps - every button and colour|The heatmaps: every button and colour]] · Next: [[AC 3.8 Reading a footprint chart|Reading a footprint chart]]
+Up: [[Academy Index]] · Previous: [[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]] · Next: [[AC 3.8 Reading a footprint chart|Reading a footprint chart]]
 
 | | |
 |---|---|
@@ -22,7 +22,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.6 The heatmaps - every button and colo
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 3.6 The heatmaps - every button and colour|The heatmaps: every button and colour]]
+**Learn these first:** [[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]]
 
 > [!abstract]- Words used here
 > - **Aggressive**: Trading right now at a price that is already waiting.
@@ -83,8 +83,8 @@ That does not say a push will come. It only says **if** one comes, the first par
 
 Use them together:
 
-1. On **Candles + order-book history**, find prices where large orders sat for a long time.
-2. Open the **Live order-book heatmap** when the price comes near.
+1. With the **Orderbook profile** on your candles, find prices where large orders sat for a long time.
+2. Open the **Heatmap** when the price comes near.
 3. Watch which of the four endings you get.
 
 A level with a long history that is also **held** is stronger evidence than one bright flash.
@@ -150,4 +150,4 @@ After 100 touches, count. If bounces and breaks are about equal, the level told 
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.6 The heatmaps - every button and colour|The heatmaps: every button and colour]] · Next: [[AC 3.8 Reading a footprint chart|Reading a footprint chart]]
+Up: [[Academy Index]] · Previous: [[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]] · Next: [[AC 3.8 Reading a footprint chart|Reading a footprint chart]]

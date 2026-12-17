@@ -6,6 +6,8 @@ tags: [reference, sources]
 
 Up: [[Index]]. All consulted 2026-11-09.
 
+> **In plain words:** the web pages consulted on the first day, and whether they could be read.
+
 ## Roll date ([[DECISIONS]] D-008)
 
 | Source | Finding | Status |

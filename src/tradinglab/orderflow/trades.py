@@ -286,6 +286,7 @@ class TradesResult:
     warnings: list[str] = field(default_factory=list)
     approximate_from: datetime | None = None  # trades from here on came merged from the live feed
     missing_hours: list[datetime] = field(default_factory=list)  # left to background loading (defer mode)
+    gaps: list[tuple[datetime, datetime]] = field(default_factory=list)  # the parts of those hours still without trades
 
 
 @dataclass
@@ -452,11 +453,11 @@ class TradeService:
         require_data("binance")  # D-091
         adapter = self.adapter_for(job.spec)
         symbol = job.spec.binance_symbol or job.spec.symbol
-        now = self.clock()
+        now = self.clock()  # before the request: trades up to this moment are in the answer
         end = job.hour + HOUR
         whole_past_day = job.hour.date() < now.date()
-        if not hasattr(adapter, "fetch_slice") or end > now or (whole_past_day and not job.checked_daily_file and adapter.day_published(symbol, job.hour.date())):
-            self.get_trades(job.spec, job.hour, min(end, now), max_new_minutes=None)  # the daily file, or the unfinished hour
+        if not hasattr(adapter, "fetch_slice") or (whole_past_day and not job.checked_daily_file and adapter.day_published(symbol, job.hour.date())):
+            self.get_trades(job.spec, job.hour, end, max_new_minutes=None)  # the daily file
             return True
         job.checked_daily_file = True
         frame, job.last_id, done = adapter.fetch_slice(symbol, job.hour, end, job.last_id, SLICE_PAGES)
@@ -466,9 +467,8 @@ class TradeService:
             return False
         full = pd.concat(job.frames, ignore_index=True) if job.frames else empty_trades()
         full = full.drop_duplicates("trade_id", keep="last").sort_values(["ts", "trade_id"]).reset_index(drop=True)
-        fetched = self.clock()
         last = int(full["trade_id"].iloc[-1]) if len(full) else None
-        self.store.write(adapter.name, symbol, job.hour, HourPartition(full, fetched, fetched >= end + FINAL_MARGIN, last, None))
+        self.store.write(adapter.name, symbol, job.hour, HourPartition(full, now, now >= end + FINAL_MARGIN, last, None))
         return True
 
     def get_trades(self, spec: ContractSpec, start: datetime, end: datetime,
@@ -539,8 +539,14 @@ class TradeService:
             extend = existing is not None and (existing.covered_from or hour) <= lo
             cost = 0.0 if extend else (hi - lo).total_seconds() / 60
             if defer and max_new_minutes is not None and new_minutes + cost > max_new_minutes:
-                if existing is None:
-                    result.missing_hours.append(hour)
+                result.missing_hours.append(hour)
+                room = max_new_minutes - new_minutes
+                if existing is not None and existing.covered_from is not None:
+                    plans.append((hour, existing, existing.covered_from, hi, True))  # top up what is there
+                elif existing is None and hour == hours[-1] and room > 0:
+                    # The unfinished hour is never left empty: its newest minutes now, the rest in the background.
+                    plans.append((hour, None, hi - timedelta(minutes=room), hi, False))
+                    new_minutes += room
                 continue
             new_minutes += cost
             plans.append((hour, existing, lo, hi, extend))
@@ -574,6 +580,9 @@ class TradeService:
             combined = pd.concat(frames, ignore_index=True)
             combined = combined[(combined["ts"] >= pd.Timestamp(start)) & (combined["ts"] < pd.Timestamp(end))]
             result.trades = combined.sort_values(["ts", "trade_id"], kind="stable").reset_index(drop=True)
+        for hour in result.missing_hours:
+            p = parts[hour]
+            result.gaps.append((hour, p.covered_from if p is not None and p.covered_from else hour + HOUR))
         # Coverage: complete hours to their end; the newest hour only as far as it was fetched.
         covered = end
         for hour in hours:

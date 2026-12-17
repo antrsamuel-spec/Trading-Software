@@ -6,6 +6,8 @@ tags: [reference, data]
 
 Up: [[Index]]. Decisions: [[D-001 Data sources|D-001]], [[D-011 Yahoo limits enforced before requesting|D-011]], [[D-022 Yahoo per-contract source|D-022]], [[D-093 Crypto only, markets from Binance's list|D-093]].
 
+> **In plain words:** where the prices come from, what each source is good for and what it costs.
+
 > **Since 2026-11-30 (D-093):** the website runs in the browser and uses only Binance (and Deribit for BTC/ETH options and DVOL). Yahoo and Databento remain for the local server and tests.
 
 | Source (menu name) | What it is | Adjusted | Cost |

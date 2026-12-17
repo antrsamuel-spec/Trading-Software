@@ -5,7 +5,8 @@ in speed (F-024):
   live      the last `minutes` (5 minutes to 24 hours) from the live feed, topped up incrementally.
             Up to 30 new minutes load while you wait; older hours load in the background,
             newest first, and the chart fills in on each refresh (D-086)
-  past day  `date` + `start_hour` + `hours` (up to 24) from the daily files, which
+  past day  not offered in the app any more (D-131); kept for scripts/system_check.py, which compares
+            an exact day with the candles: `date` + `start_hour` + `hours` (up to 24) from the daily files, which
             Binance publishes one or two mornings later (UTC) and which load in seconds
 """
 from __future__ import annotations
@@ -22,7 +23,7 @@ from ..freshness import assess
 from ..orderflow.footprint import build_footprint, row_ticks
 from ..orderflow.trades import HOUR, MAX_LIVE_WINDOW_MINUTES, MAX_NEW_LIVE_MINUTES, TradeService
 
-FOOTPRINT_INTERVALS = ("1m", "5m", "15m", "30m", "1h", "2h", "4h")
+FOOTPRINT_INTERVALS = ("1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d")
 MAX_ROWS_PER_BAR = 400
 
 
@@ -50,7 +51,9 @@ def build_footprint_router() -> APIRouter:
         if day is None:
             mode = "live"
             end = now
-            start = pd.Timestamp(now - timedelta(minutes=minutes)).floor(delta).to_pydatetime()
+            # A daily candle: today's, from midnight UTC (yesterday's would need more than 24 hours of trades).
+            back = 0 if interval == "1d" else minutes
+            start = pd.Timestamp(now - timedelta(minutes=back)).floor(delta).to_pydatetime()
         else:
             mode = "past day"
             start = datetime(day.year, day.month, day.day, start_hour, tzinfo=timezone.utc)
@@ -73,8 +76,8 @@ def build_footprint_router() -> APIRouter:
         approx = pd.Timestamp(result.approximate_from) if result.approximate_from else None
         bars = build_footprint(result.trades, spec, interval, size, pd.Timestamp(result.covered_until), approx)
         if result.missing_hours:
-            # Never show a bar that overlaps an hour still being loaded: it would look complete but is not.
-            gaps = [(pd.Timestamp(h), pd.Timestamp(h + HOUR)) for h in result.missing_hours]
+            # Never show a bar that overlaps trades still being loaded: it would look complete but is not (F-087).
+            gaps = [(pd.Timestamp(lo), pd.Timestamp(hi)) for lo, hi in result.gaps]
             bars = [b for b in bars if not any(b.time < hi and b.time + delta > lo for lo, hi in gaps)]
         total_hours = max(1, int(((pd.Timestamp(end) - pd.Timestamp(start).floor("h")) / pd.Timedelta(hours=1)) + 0.999))
         loading = trades_service.history.pending(spec.symbol) if result.missing_hours else 0

@@ -39,7 +39,7 @@ If the first line is "not fit", the day ends here. That counts as following the 
 # During: your fixed hours
 
 - Look only at **your** markets and setups.
-- Between signals, do nothing with money. Read, test, or log ladder and heatmap examples ([[practice-plan]]).
+- Between signals, do nothing with money. Read, test, or log orderbook and heatmap examples ([[practice-plan]]).
 - Use a timer: check each hour, or at each candle close. Constant staring makes you find trades that are not there.
 - After each trade, take five minutes away from the screen.
 - After a loss, read the plan aloud. After a big win too.

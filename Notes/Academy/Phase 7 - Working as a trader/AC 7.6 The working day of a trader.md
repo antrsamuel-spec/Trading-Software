@@ -72,7 +72,7 @@ If the first line is "not fit", the day ends here. That counts as following the 
 ## Step 3: During: your fixed hours
 
 - Look only at **your** markets and setups.
-- Between signals, do nothing with money. Read, test, or log ladder and heatmap examples ([[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]]).
+- Between signals, do nothing with money. Read, test, or log orderbook and heatmap examples ([[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]]).
 - Use a timer: check each hour, or at each candle close. Constant staring makes you find trades that are not there.
 - After each trade, take five minutes away from the screen.
 - After a loss, read the plan aloud. After a big win too.

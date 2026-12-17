@@ -2,16 +2,16 @@
 id: live-charts
 track: p2
 order: 6
-title: Live candles and the live screen
+title: Live candles and the orderbook
 minutes: 9
 scope: app
 tools: chart
-summary: Watch the newest candle move with every trade, and read the order ladder and the trade list.
+summary: Watch the newest candle move with every trade, and read the orderbook and the trade list.
 ---
 
 # Live candles
 
-With **Live** switched on, the newest candle moves with every trade on Binance. The badge shows **LIVE** and how long until the candle closes.
+With **Live candle** switched on (under **Settings** in the chart's bar), the newest candle moves with every trade on Binance. The badge shows **LIVE** and how long until the candle closes.
 
 The candle, its volume bar and the price scale flow to each new price instead of jumping. That is only drawing: the numbers above the chart are always the exact, newest ones. The prices in the top bar follow every trade too.
 
@@ -25,18 +25,18 @@ If messages stop for more than 10 seconds, the badge turns red and says **NOT LI
 A live candle is unfinished. Its close, high, low and volume can still change, so an indicator signal on it can appear and vanish again. Backtests only use finished candles ([[backtest-basics]]).
 :::
 
-# The live screen
+# The orderbook
 
-Choose **Live ladder + trades** as the chart type. This lesson calls it the live screen.
+Choose **Orderbook** as the chart type.
 
 :::tour chart #chart-type
-The live screen is in this list, next to **Candles**, **Candles + order-book history**, **Footprint** and **Live order-book heatmap**.
+The Orderbook chart is in this list, next to **Candles**, **Footprint** and **Heatmap**.
 :::
 
 It has three parts:
 
 - **Chart**: candles of 1 to 30 seconds, or of 50, 200 or 1,000 trades. The bars below show bought minus sold.
-- **Ladder**: one row per price. The middle shows orders waiting to buy (bids) and sell (asks). The outer columns show how much already traded at that price during your visit.
+- **Orderbook**: one row per price. The middle shows orders waiting to buy (bids) and sell (asks). The outer columns show how much already traded at that price during your visit.
 - **Trades**: every trade, newest first. Green was bought at the ask, red was sold at the bid. Trades of $100,000 or more are highlighted.
 
 In a narrow chart, the trade list is hidden to make room.
@@ -47,17 +47,17 @@ A seconds candle closes when its time is up, even if nothing traded. A trade-cou
 Binance groups trades that fill at the same moment, price and side into one entry. The trade count here counts those entries.
 :::
 
-# Reading the ladder
+# Reading the orderbook
 
 Waiting orders are promises, not trades. They can be cancelled at any moment. Ask two questions:
 
 1. When the price reaches a large order, does the **Bought** or **Sold** column grow? Then the order was really traded against.
 2. Or does the large number vanish first? Then it was cancelled.
 
-The live heatmap ([[heatmap]]) shows the same orders over time, and the footprint ([[footprint-reading]]) shows the trades inside each candle.
+The **Heatmap** chart ([[heatmap]]) shows the same orders over time, and the footprint ([[footprint-reading]]) shows the trades inside each candle.
 
 :::warn
-Watching fast screens invites fast, unplanned trades. The live screen shows what is happening now. It does not say what happens next.
+Watching fast screens invites fast, unplanned trades. The Orderbook chart shows what is happening now. It does not say what happens next.
 :::
 
 # What it cannot do
@@ -76,7 +76,7 @@ Watching fast screens invites fast, unplanned trades. The live screen shows what
 - The connection was lost
 > Values of an unfinished candle change with every trade. A signal only counts once the candle has closed.
 
-? A large bid disappears from the ladder, and the Sold column at that price did not grow. What happened?
+? A large bid disappears from the orderbook, and the Sold column at that price did not grow. What happened?
 * The order was most likely cancelled
 - The order was filled by sellers
 - The price went up

@@ -2,20 +2,20 @@
 id: dom-buttons
 track: p3
 order: 4
-title: The order ladder (DOM): every button and number
+title: The orderbook (DOM): every button and number
 minutes: 13
 scope: app
 tools: chart
 needs: book-engine, live-charts
-summary: Each control of the live screen, what its choices change, and what every number on it means.
+summary: Each control of the Orderbook chart, what its choices change, and what every number on it means.
 ---
 
 # What you are looking at
 
-**DOM** means depth of market. Here it is called the **ladder**. It is part of the **live screen** (**Live ladder + trades** in the Chart menu), which has a chart, the ladder and a list of trades.
+The **orderbook** lists the orders waiting at each price. Traders also call it the DOM (depth of market) or the ladder. Choose **Orderbook** as the chart type: it shows candles of a few seconds, the orderbook and a list of trades.
 
 :::tour chart #chart-type view=livescreen
-The guide has switched the first chart to the live screen. You can always change it back in this menu.
+The guide has switched the first chart to the Orderbook chart. You can always change it back in this menu.
 :::
 
 # The status line: look here first
@@ -32,13 +32,15 @@ If this is not "Live from Binance", do not trust anything else on the screen.
 | Connection to Binance lost | The app tries again by itself |
 | No update for … s | Nothing has arrived for more than 10 seconds, so the picture is old |
 
-Next to it you see:
+Above the orderbook you see:
 
 - **Price** in green if the last trade was a buy at the ask, in red if it was a sell at the bid.
 - **Spread**: lowest ask minus highest bid. A wide spread means trading costs more right now.
 - **Last minute**: dollars bought and sold by aggressive traders, and trades per second.
 
-# Button 1: Candles
+The three settings below are under **Settings** in the chart's bar.
+
+# Setting 1: Candles
 
 :::tour chart #screen-bars view=livescreen
 Choose how long each small candle lasts, in seconds or in trades.
@@ -57,10 +59,10 @@ Choose how long each small candle lasts, in seconds or in trades.
 
 The bars below the candles are **delta**: bought minus sold in that candle.
 
-# Button 2: Ladder rows
+# Setting 2: Price rows
 
 :::tour chart #screen-rows view=livescreen
-Choose how many price steps one row of the ladder covers.
+Choose how many price steps one row of the orderbook covers.
 :::
 
 A **tick** is the smallest price step. Bitcoin futures move in ticks of $0.10.
@@ -82,10 +84,10 @@ Look at the same moment with two row sizes. A wall that appears only with one si
 :::drill row-size
 :::
 
-# Button 3: Trades from
+# Setting 3: Trades from
 
 :::tour chart #screen-min view=livescreen
-Hide small trades from the list. This changes only the list. Candles, ladder and totals still count everything.
+Hide small trades from the list. This changes only the list. Candles, orderbook and totals still count everything.
 :::
 
 - **All sizes**: everything. Too fast to read on Bitcoin.
@@ -94,7 +96,7 @@ Hide small trades from the list. This changes only the list. Candles, ladder and
 
 A hidden small trade is not unimportant. A big trader can split one order into hundreds of small ones.
 
-# The five columns of the ladder
+# The five columns of the orderbook
 
 :::tour chart #screen-ladder view=livescreen
 Read it from the middle: the price, waiting orders beside it, finished trades outside.
@@ -111,7 +113,7 @@ Read it from the middle: the price, waiting orders beside it, finished trades ou
 - Amounts are in **coins**, not dollars.
 - The coloured bars compare rows **on the screen right now**. A full bar is the largest visible value. Bars on Bids and Asks share one scale. Sold and Bought share another.
 - The **highlighted row** holds the last trade.
-- The ladder stays still until the price nears its edge, then moves to the centre again.
+- The orderbook stays still until the price nears its edge, then moves to the centre again.
 
 :::warn
 Sold and Bought start from the newest trades when you open the screen (up to 1,000) and grow from there. They are not the whole day. After one hour they mean something different than after one minute.
@@ -127,7 +129,7 @@ Each line is one trade entry: time, price and size in dollars. The newest is on 
 - They now count only large trades
 * Nothing. The setting only filters the list
 - They disappear
-> Candles, delta, ladder and totals always use every trade received.
+> Candles, delta, orderbook and totals always use every trade received.
 
 ? An ask row shows 80 coins with rows of 100 ticks. What do you know for sure?
 - One trader wants to sell 80 coins at one price

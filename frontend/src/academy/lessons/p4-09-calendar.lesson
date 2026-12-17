@@ -18,7 +18,7 @@ Three things change around such a moment:
 
 - **Jumps**: the price can skip over your stop, so you lose more than planned ([[stops-targets]]).
 - **Costs**: the gap between buyers and sellers widens, so market orders get worse prices ([[costs]]).
-- **Orders vanish**: many traders pull their orders just before. The ladder and the heatmap get thin.
+- **Orders vanish**: many traders pull their orders just before. The orderbook and the heatmap get thin.
 
 # Reading the calendar
 

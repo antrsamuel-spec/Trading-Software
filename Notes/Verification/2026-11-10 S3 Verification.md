@@ -8,6 +8,8 @@ phase: 2
 
 Up: [[Phase 2 - Backtesting Engine]] · Session: [[2026-11-10 S3 Phase 2 build]] · Plain version: [[PE-12 How we check things work]]
 
+> **In plain words:** the checks of the engine that tests strategies on past prices.
+
 All runs used a separate `TRADING_HOME`, not the owner's environment.
 
 ## Results

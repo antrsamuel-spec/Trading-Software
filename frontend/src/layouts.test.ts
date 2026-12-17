@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { computeIndicator, DEF, INDICATORS, indicatorTitle, newIndicator, stochK, vwap, type IndicatorConfig } from "./chart/indicators";
-import { cleanWorkspace, defaultCell, dragShares, LAYOUT_PRESETS, MIN_SHARE, sharesFor, type CellSettings } from "./chart/layouts";
+import { cleanWorkspace, defaultCell, LAYOUT_PRESETS, type CellSettings } from "./chart/layouts";
+import { sharesFor, tilesOf } from "./chart/tiles";
 import { layoutBoxes } from "./components/LayoutIcon";
 import { paneIndicators, sizesFromHeights } from "./components/PriceChart";
 
@@ -16,17 +17,6 @@ describe("chart layouts (D-097)", () => {
       expect(boxes).toHaveLength(p.cells);
       expect(boxes.reduce((a, b) => a + b.w * b.h, 0)).toBeCloseTo(120 * 60);
     }
-  });
-
-  it("drags a divider without letting a chart shrink below the minimum", () => {
-    const moved = dragShares([0.5, 0.5], 0, 0.2);
-    expect(moved[0]).toBeCloseTo(0.7);
-    expect(moved[1]).toBeCloseTo(0.3);
-    const squeezed = dragShares([0.5, 0.5], 0, -0.9);
-    expect(squeezed[0]).toBeCloseTo(MIN_SHARE);
-    expect(squeezed[0]! + squeezed[1]!).toBeCloseTo(1);
-    const three = dragShares([0.3, 0.3, 0.4], 1, 0.1);
-    [0.3, 0.4, 0.3].forEach((v, i) => expect(three[i]).toBeCloseTo(v));
   });
 
   it("uses stored shares only when they fit the split", () => {
@@ -45,13 +35,16 @@ describe("chart layouts (D-097)", () => {
     expect(w.layout).toBe("4");
     expect(w.link).toBe(true);
     expect(w.maximized).toBeNull();                      // out of range
-    expect(w.sizes).toEqual({ "": [0.6, 0.4] });
+    expect(w.tiles.map((t) => Math.round(t.h * 10) / 10)).toEqual([0.6, 0.6, 0.4, 0.4]);   // sizes stored before D-130
     expect(w.cells[0]!.selection.symbol).toBe("SOL");
     expect(w.cells[0]!.chartType).toBe("footprint");
     expect(w.cells[0]!.indicators).toEqual([{ id: "rsi1", kind: "rsi", params: { length: 200 } }]);   // clamped; unknown dropped
+    expect(w.cells[0]!.heatmap).toBe("book");             // the Orderbook profile, saved before D-131 as a chart type
+    expect(w.cells[0]!.footprint).toEqual({ rowSize: 0, delta: true, cumdelta: true });
     expect(w.cells[0]!.paneSizes).toEqual({ price: 7 });
     expect(w.cells[1]).toEqual(DEFAULTS[1]);              // missing cells use the defaults
     expect(cleanWorkspace("garbage", DEFAULTS).layout).toBe("1");
+    expect(cleanWorkspace({ layout: "custom", tiles: [{ cell: 1, x: 0, y: 0, w: 1, h: 1 }] }, DEFAULTS).tiles).toEqual(tilesOf({ cell: 0 }));   // chart 1 is always there
   });
 });
 

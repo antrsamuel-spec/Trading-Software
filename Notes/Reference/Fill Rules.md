@@ -6,6 +6,8 @@ tags: [reference, backtest]
 
 Up: [[Index]] · Decision: [[D-030 Fill rules]] · Plain version: [[PE-08 How pretend trades get filled]] · Code: `src/tradinglab/backtest/engine.py`
 
+> **In plain words:** how the app decides at what price a pretend order would have been carried out.
+
 ## Timing
 
 `on_bar` runs after bar i closes and sees bars 0..i only. Its orders are tried on bar i+1 only; anything unfilled is cancelled. Orders returned on the last bar never fill.

@@ -6,6 +6,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 
 import { CapIcon } from "../components/Icons";
+import { SHOW } from "../components/Pop";
 import { TAB_LABELS } from "./curriculum";
 import { DEMO_INFO } from "./demoInfo";
 import type { DemoResult } from "./demos";
@@ -110,6 +111,9 @@ function Spotlight({ target, onMissing }: { target: string; onMissing: (missing:
       }
       onMissing(false);
       if (!scrolled) {
+        // A setting inside a closed panel: the panel opens, and the ring follows on the next measurement.
+        const pop = el.closest(".pop[hidden]");
+        if (pop) { pop.dispatchEvent(new Event(SHOW)); return; }
         el.scrollIntoView({ block: "center", behavior: "smooth" });
         scrolled = true;
       }

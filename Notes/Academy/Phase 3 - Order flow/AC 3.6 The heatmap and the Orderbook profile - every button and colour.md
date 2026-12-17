@@ -6,11 +6,11 @@ minutes: 13
 source: frontend/src/academy/lessons/p3-06-heatmap-buttons.lesson
 ---
 
-# 3.6 The heatmaps: every button and colour
+# 3.6 The heatmap and the Orderbook profile: every button and colour
 
-> **In plain words:** Each control of the live heatmap and of the candles with the order book, and exactly how the picture is made.
+> **In plain words:** Each control of the Heatmap chart and of the Orderbook profile indicator, and exactly how the pictures are made.
 
-Up: [[Academy Index]] · Previous: [[AC 3.5 Reading the ladder like a professional|Reading the ladder like a professional]] · Next: [[AC 3.7 Reading the heatmap - what orders really did|Reading the heatmap: what orders really did]]
+Up: [[Academy Index]] · Previous: [[AC 3.5 Reading the orderbook like a professional|Reading the orderbook like a professional]] · Next: [[AC 3.7 Reading the heatmap - what orders really did|Reading the heatmap: what orders really did]]
 
 | | |
 |---|---|
@@ -22,7 +22,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.5 Reading the ladder like a profession
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 3.5 Reading the ladder like a professional|Reading the ladder like a professional]]
+**Learn these first:** [[AC 3.5 Reading the orderbook like a professional|Reading the orderbook like a professional]]
 
 > [!abstract]- Words used here
 > - **Ask**: A waiting order to sell.
@@ -35,24 +35,25 @@ Up: [[Academy Index]] · Previous: [[AC 3.5 Reading the ladder like a profession
 ## What you will learn
 
 1. What a heatmap is
-2. Two heatmaps, two jobs
+2. The Heatmap chart and the Orderbook profile
 3. The parts of the live heatmap
 4. Control 1: Contrast
 5. Control 2: Rows
 6. Control 3: Trades
-7. Control 4: Follow live
+7. Back to live
 8. The readout: the most useful part
-9. Candles with the order book behind them
+9. The Orderbook profile
 10. Check yourself (4 questions)
 
 ## Step 1: What a heatmap is
 
-The ladder shows waiting orders **now**. A heatmap keeps a picture of every moment and puts them side by side, so you see how waiting orders **changed**. The footprint shows something else: trades that **happened** ([[AC 3.8 Reading a footprint chart|Reading a footprint chart]]).
+The orderbook shows waiting orders **now**. A heatmap keeps a picture of every moment and puts them side by side, so you see how waiting orders **changed**. The footprint shows something else: trades that **happened** ([[AC 3.8 Reading a footprint chart|Reading a footprint chart]]).
 
-## Step 2: Two heatmaps, two jobs
+## Step 2: The Heatmap chart and the Orderbook profile
 
-| | Live order-book heatmap | Candles + order-book history |
+| | Heatmap | Orderbook profile |
 |---|---|---|
+| What it is | A chart type | An indicator for candles and footprints |
 | Shows | The book, second by second | Candles with the book behind them |
 | A new picture every | Half a second | 10 seconds, averaged per minute |
 | Remembers | Up to 4 hours of this visit | 7 days, saved in your browser |
@@ -64,7 +65,7 @@ Neither can show the time before you opened it. Binance offers no free history o
 ## Step 3: The parts of the live heatmap
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live order-book heatmap) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Heatmap) and outlines the part described here.
 >
 > Time runs to the right and price runs upwards. Bright means many orders waiting there at that moment.
 
@@ -79,7 +80,7 @@ Read a row like this: a bright line that goes on for minutes is an order, or a g
 ## Step 4: Control 1: Contrast
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live order-book heatmap) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Heatmap) and outlines the part described here.
 >
 > Right makes smaller orders brighter. Left shows only the largest ones.
 
@@ -97,7 +98,7 @@ The app looks at everything on the screen. Cells in the **brightest 1 %** get fu
 ## Step 5: Control 2: Rows
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live order-book heatmap) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Heatmap) and outlines the part described here.
 >
 > Add neighbouring prices together into thicker rows.
 
@@ -109,7 +110,7 @@ The finest row is about 0.002 % of the price, for example $2 on Bitcoin. The cho
 ## Step 6: Control 3: Trades
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live order-book heatmap) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Heatmap) and outlines the part described here.
 >
 > Switch the circles on or off.
 
@@ -120,12 +121,12 @@ The finest row is about 0.002 % of the price, for example $2 on Bitcoin. The cho
 
 Circle sizes are compared with the other circles on the screen, so zooming changes them as well.
 
-## Step 7: Control 4: Follow live
+## Step 7: Back to live
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live order-book heatmap) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Heatmap) and outlines the part described here.
 >
-> Brings you back to the newest moment. A double-click on the chart does the same.
+> The heatmap follows the newest moment. When you drag it away, a button **Back to live** appears at its lower right. A double-click does the same.
 
 | Action | Result |
 |---|---|
@@ -139,16 +140,18 @@ Circle sizes are compared with the other circles on the screen, so zooming chang
 ## Step 8: The readout: the most useful part
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live order-book heatmap) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Heatmap) and outlines the part described here.
 >
 > Hover anywhere and read the exact numbers here.
 
 It gives the time, the price range, the dollars and coins waiting, the side, and the coins bought and sold in that moment. The trades are for the **whole moment**, at all prices, not only for that row.
 
-## Step 9: Candles with the order book behind them
+## Step 9: The Orderbook profile
+
+Open **Indicators** on a candle or footprint chart and add **Orderbook profile**. The order book then appears behind the candles.
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Candles + order-book history) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: undefined) and outlines the part described here.
 >
 > The line below the chart says how many minutes were recorded.
 
@@ -161,8 +164,8 @@ It gives the time, the price range, the dollars and coins waiting, the side, and
 Only candles that were recorded have colour. An empty background means "not recorded". It does not mean "no orders".
 
 > [!info] Two different ways to colour
-> - **Live order-book heatmap**: dollars waiting, scaled so that the brightest 1 % of what is on screen gets full colour, changed by Contrast.
-> - **Candles + order-book history**: dollars per unit of price, scaled so that the brightest 3 % of cells look equally bright. One huge order does not wash out the rest. The app asks for 1,000 prices a side every 10 seconds. In busy markets that covers only a few tenths of a percent around the price.
+> - **Heatmap**: dollars waiting, scaled so that the brightest 1 % of what is on screen gets full colour, changed by Contrast.
+> - **Orderbook profile**: dollars per unit of price, scaled so that the brightest 3 % of cells look equally bright. One huge order does not wash out the rest. The app asks for 1,000 prices a side every 10 seconds. In busy markets that covers only a few tenths of a percent around the price.
 
 > [!info] What is averaged away
 > In the live heatmap, columns older than 15 minutes are averaged into 5-second columns, and columns older than 4 hours are deleted. A row that was missing in one of the averaged pictures counts as zero there.
@@ -209,4 +212,4 @@ Only candles that were recorded have colour. An empty background means "not reco
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.5 Reading the ladder like a professional|Reading the ladder like a professional]] · Next: [[AC 3.7 Reading the heatmap - what orders really did|Reading the heatmap: what orders really did]]
+Up: [[Academy Index]] · Previous: [[AC 3.5 Reading the orderbook like a professional|Reading the orderbook like a professional]] · Next: [[AC 3.7 Reading the heatmap - what orders really did|Reading the heatmap: what orders really did]]

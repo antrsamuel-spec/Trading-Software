@@ -22,7 +22,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.13 Footprint patterns, and how to test
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 3.4 The order ladder (DOM) - every button and number|The order ladder (DOM): every button and number]]
+**Learn these first:** [[AC 3.4 The orderbook (DOM) - every button and number|The orderbook (DOM): every button and number]]
 
 > [!abstract]- Words used here
 > - **Absorption**: Waiting orders take in heavy aggressive trading, and the price does not move on.
@@ -49,7 +49,7 @@ The trade list is also called the **tape**. Do not try to read each line. Listen
 3. **Side**: more green or more red.
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
 >
 > The last minute in one line: dollars bought, dollars sold, trades per second.
 
@@ -69,7 +69,7 @@ Speed changes with the hour. Compare 15:00 with 15:00, not with 04:00.
 ## Step 3: Size
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
 >
 > Entries of $100,000 or more are highlighted.
 
@@ -99,7 +99,7 @@ These are hints. Different people can create the same picture by chance.
 If ten 200-trade candles go sideways within one minute, a lot of effort had no result. On the 5-second candles the same minute looks boring.
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Live ladder + trades) and outlines the part described here.
+> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
 >
 > Switch between seconds and trades and compare the same few minutes.
 
@@ -114,7 +114,7 @@ A fund buying patiently with limit orders appears in **red**, because others sel
 
 ## Step 7: A 10-minute drill
 
-1. Open the live screen on Bitcoin with 5-second candles.
+1. Open the Orderbook chart on Bitcoin with 5-second candles.
 2. For five minutes, say aloud which side is more aggressive, and then check the Last minute line.
 3. For five minutes, hide trades below $50,000. After each large trade, note whether the price moved in its direction in the next 30 seconds.
 4. Count. If the result is near half and half, you learned that large trades alone do not predict the next 30 seconds.

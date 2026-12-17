@@ -1,8 +1,9 @@
 /**
- * The terminal's state (D-123): up to four panels, each with a market, a function and a colour. Panels with the
+ * The terminal's state (D-123): up to twelve panels in a free arrangement (D-130), each with a market, a function and a colour. Panels with the
  * same colour share their market. Used by the command line (on every tab) and the Terminal tab; kept in this browser.
  */
-import { presetById } from "../chart/layouts";
+import { CUSTOM, MAX_PANELS, presetById, savedTiles } from "../chart/layouts";
+import { addTile, evenTiles, reading, removeTile, tilesOf, type Tile } from "../chart/tiles";
 import type { Command } from "./command";
 import { FN, findFn } from "./functions";
 
@@ -19,14 +20,17 @@ export interface Panel extends Page {
   /** Chart settings of this panel (indicators, style ...); cleaned by the chart when it opens. */
   chart?: unknown;
 }
-export interface View { name: string; layout: string; sizes: Record<string, number[]>; panels: Panel[] }
+export interface View { name: string; layout: string; tiles: Tile[]; panels: Panel[] }
 /** A named list of markets. */
 export interface WatchList { name: string; coins: string[] }
 /** A saved question to the screener (EQS). */
 export interface SavedScreen { name: string; arg: string }
 export interface TerminalState {
+  /** The starting layout chosen last, or "custom". */
   layout: string;
-  sizes: Record<string, number[]>;
+  /** Where each open panel is. */
+  tiles: Tile[];
+  /** Every panel, also closed ones; a panel's number is its place in this list plus one. */
   panels: Panel[];
   active: number;
   /** The active panel is shown alone. */
@@ -39,8 +43,9 @@ export interface TerminalState {
 
 const KEEP = 20, MAX_WATCH = 60, MAX_VIEWS = 12, MAX_LISTS = 12, MAX_SCREENS = 20;
 const panel = (fn: string, symbol: string, group: Group, arg = ""): Panel => ({ fn, arg, symbol, group, back: [], forward: [] });
-export const defaultTerminal = (): TerminalState => ({ layout: "4", sizes: {}, active: 1, full: false, views: [], recent: [], screens: [],
-  panels: [panel("W", "BTC", "a"), panel("GP", "BTC", "a", "5M"), panel("DES", "BTC", "a"), panel("N", "BTC", "a")],
+export const defaultTerminal = (): TerminalState => ({ layout: "4", tiles: tilesOf(presetById("4").tree), active: 1, full: false, views: [], recent: [], screens: [],
+  panels: [panel("W", "BTC", "a"), panel("GP", "BTC", "a", "5M"), panel("DES", "BTC", "a"), panel("N", "BTC", "a"), panel("MOST", "BTC", "a"), panel("ECO", "BTC", "a"),
+    ...Array.from({ length: MAX_PANELS - 6 }, () => panel("HELP", "BTC", "a"))],
   lists: [{ name: "My list", coins: ["BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "SUI"] }] });
 
 const text = (v: unknown, max: number): string | null => (typeof v === "string" && v.length > 0 && v.length <= max ? v : null);
@@ -49,8 +54,6 @@ const page = (raw: unknown): Page | null => {
   const r = (raw ?? {}) as Partial<Page>, f = typeof r.fn === "string" ? findFn(r.fn) : undefined, symbol = symbolOf(r.symbol);
   return f && !f.tab && symbol ? { fn: f.code, arg: text(r.arg, 240) ?? "", symbol } : null;
 };
-const cleanSizes = (raw: unknown): Record<string, number[]> => Object.fromEntries(Object.entries(raw && typeof raw === "object" ? raw : {})
-  .filter((e): e is [string, number[]] => Array.isArray(e[1]) && e[1].every((x) => typeof x === "number" && Number.isFinite(x))));
 function cleanPanels(raw: unknown): Panel[] {
   const list = Array.isArray(raw) ? raw : [];
   return defaultTerminal().panels.map((d, i) => {
@@ -77,12 +80,12 @@ function cleanLists(raw: unknown, single: unknown): WatchList[] {
 /** Accepts only known values: an old or edited entry cannot break the page. */
 export function cleanTerminal(raw: unknown): TerminalState {
   const r = (raw && typeof raw === "object" ? raw : {}) as Partial<TerminalState>, d = defaultTerminal();
-  const layout = typeof r.layout === "string" ? presetById(r.layout).id : d.layout;
+  const { layout, tiles } = savedTiles(r, d.layout, MAX_PANELS), open = (n: unknown) => tiles.some((t) => t.cell === n);
   return {
-    layout, sizes: cleanSizes(r.sizes), panels: cleanPanels(r.panels), full: r.full === true,
-    active: Number.isInteger(r.active) && r.active! >= 0 && r.active! < presetById(layout).cells ? r.active! : Math.min(d.active, presetById(layout).cells - 1),
+    layout, tiles, panels: cleanPanels(r.panels), full: r.full === true,
+    active: open(r.active) ? r.active! : open(d.active) ? d.active : tiles[0]!.cell,
     views: (Array.isArray(r.views) ? r.views : []).filter((v): v is View => !!v && !!text(v.name, 40) && typeof v.layout === "string").slice(0, MAX_VIEWS)
-      .map((v) => ({ name: v.name, layout: presetById(v.layout).id, sizes: cleanSizes(v.sizes), panels: cleanPanels(v.panels) })),
+      .map((v) => ({ name: v.name, ...savedTiles(v, "4", MAX_PANELS), panels: cleanPanels(v.panels) })),
     recent: (Array.isArray(r.recent) ? r.recent : []).filter((x): x is string => !!text(x, 80)).slice(0, KEEP),
     screens: (Array.isArray(r.screens) ? r.screens : []).filter((x): x is SavedScreen => !!x && !!text(x.name, 40) && !!text(x.arg, 240)).slice(0, MAX_SCREENS).map((x) => ({ name: x.name, arg: x.arg })),
     lists: cleanLists(r.lists, (r as { watch?: unknown }).watch),
@@ -122,8 +125,8 @@ export const loadSymbol = (i: number, symbol: string): void => patchTerminal({ p
 
 /** A click on a market in a list: linked panels follow. If none could show it, this panel opens its chart. */
 export function pickSymbol(i: number, symbol: string): void {
-  const s = terminal(), g = s.panels[i]!.group, shown = presetById(s.layout).cells;
-  const partner = !s.full && g !== "none" && s.panels.some((p, k) => k !== i && k < shown && p.group === g && FN(p.fn).market);
+  const s = terminal(), g = s.panels[i]!.group, open = new Set(s.tiles.map((t) => t.cell));
+  const partner = !s.full && g !== "none" && s.panels.some((p, k) => k !== i && open.has(k) && p.group === g && FN(p.fn).market);
   if (partner) loadSymbol(i, symbol);
   else runIn(i, { symbol, fn: FN("GP"), arg: "" });
 }
@@ -169,17 +172,37 @@ export function setGroup(i: number, group: Group): void {
 }
 export const setActive = (i: number): void => { if (terminal().active !== i) patchTerminal({ active: i }); };
 export function setLayout(id: string): void {
-  patchTerminal({ layout: id, full: false, active: Math.min(terminal().active, presetById(id).cells - 1) });
+  const { tree, cells } = presetById(id);
+  patchTerminal({ layout: id, tiles: tilesOf(tree), full: false, active: Math.min(terminal().active, cells - 1) });
+}
+/** Every panel the same size: a starting layout as it was, an own arrangement in rows. */
+export function evenPanels(): void {
+  const { layout, tiles } = terminal();
+  patchTerminal({ full: false, tiles: layout === CUSTOM ? evenTiles(reading(tiles).map((t) => t.cell)) : tilesOf(presetById(layout).tree) });
+}
+/** Opens a panel next to the active one, with the list of functions to choose from. It joins the active panel's market and colour. */
+export function addPanel(ratio: number): void {
+  const s = terminal(), free = s.panels.findIndex((_, i) => !s.tiles.some((t) => t.cell === i)), now = s.panels[s.active]!;
+  if (free < 0) return;
+  patchTerminal({ layout: CUSTOM, full: false, active: free, tiles: addTile(s.tiles, s.active, free, ratio),
+    panels: s.panels.map((p, i) => (i === free ? panel("HELP", now.symbol, now.group) : p)) });
+}
+/** Closes a panel; its neighbours fill the space. The last one stays. */
+export function closePanel(i: number): void {
+  const s = terminal();
+  if (s.tiles.length < 2) return;
+  const tiles = removeTile(s.tiles, i);
+  patchTerminal({ layout: CUSTOM, full: false, tiles, active: s.active === i ? reading(tiles)[0]!.cell : s.active });
 }
 export function saveView(name: string): void {
   const s = terminal(), n = name.trim().slice(0, 40);
   if (!n) return;
-  const v: View = { name: n, layout: s.layout, sizes: s.sizes, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
+  const v: View = { name: n, layout: s.layout, tiles: s.tiles, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
   patchTerminal({ views: [v, ...s.views.filter((x) => x.name !== n)].slice(0, MAX_VIEWS) });
 }
 export function openView(name: string): void {
   const v = terminal().views.find((x) => x.name === name);
-  if (v) patchTerminal({ layout: v.layout, sizes: v.sizes, panels: v.panels, active: 0, full: false });
+  if (v) patchTerminal({ layout: v.layout, tiles: v.tiles, panels: v.panels, active: reading(v.tiles)[0]!.cell, full: false });
 }
 export const deleteView = (name: string): void => patchTerminal({ views: terminal().views.filter((v) => v.name !== name) });
 /** A screen with the same name is replaced. */

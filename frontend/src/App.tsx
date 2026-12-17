@@ -204,31 +204,23 @@ export function App() {
       )}
       <div className="main">
       <header className="topbar">
-        <div className="title">
-          <span className="brand">Trading<b>Research</b></span>
-          <span className="crumb">/</span>
-          <span className="page">{current.label}</span>
-          <span className="page-hint">{current.hint}</span>
-        </div>
+        <h1 className="sr-only">{current.label}</h1>
         {appearance.layout === "tabs" && nav}
+        {consented && meta && <CommandLine symbols={meta.symbols} inTerminal={tab === "terminal"} onRun={runCommand} />}
+        <span className="grow" />
         {consented && meta && <PriceStrip charted={charted} place={tab === "chart" || tab === "terminal" ? tab : "other"} symbols={meta.symbols} title="Trading Research"
           onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}
         {consented && meta && <AlarmCenter symbols={meta.symbols}
           onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}
         {consented && <NextEvent onOpen={() => setTab("news")} />}
-        <label className="zone">
-          Time zone
-          <select id="timezone" value={zone} onChange={(e) => setZone(e.target.value as Zone)}>
+          <select id="timezone" aria-label="Time zone" title="Time zone of every time in the app" value={zone} onChange={(e) => setZone(e.target.value as Zone)}>
             {ZONES.map((z) => (
               <option key={z.value} value={z.value}>
                 {z.label}
               </option>
             ))}
           </select>
-        </label>
       </header>
-
-      {consented && meta && <CommandLine symbols={meta.symbols} inTerminal={tab === "terminal"} onRun={runCommand} />}
 
       <EngineBanner status={engine} waitingForConsent={engine.state === "ready" && !consented} />
       {error && (

@@ -7,6 +7,8 @@ date: 2026-11-10
 
 Up: [[Index]] · Previous: [[2026-11-10 S3 Phase 2 build]] · Plain version: [[PE-S4 Session 4 story]]
 
+> **In plain words:** the footprint chart was built, with free crypto data.
+
 **Owner's request:** no budget for paid data; use crypto (BTC and ETH) for order flow.
 
 **Done:** [[Phase 3 - Footprint Design]]. Decisions [[D-039 Crypto order flow from Binance's free data|D-039]] to [[D-047 Fingerprints hash a fixed number type|D-047]].

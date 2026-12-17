@@ -25,7 +25,7 @@ export const TRACKS: Track[] = [
     blurb: "Freshness, provisional bars, contract rolls and data checks.",
     why: "The chart tells you how old and how complete its data is. Misreading that misleads every later step." },
   { id: "p3", kind: "core", order: 3, relevance: 0, title: "Order flow",
-    blurb: "The order book, the ladder, heatmaps, footprints and the trade list: how each works, every button, and how to read them together.",
+    blurb: "The orderbook, heatmaps, footprints and the trade list: how each works, every button, and how to read them together.",
     why: "Order flow is the app's focus. It shows who trades, how urgently, and what a candle hides." },
   { id: "p4", kind: "core", order: 4, relevance: 0, title: "Orders, costs and risk",
     blurb: "How orders fill, what trading costs, position size, leverage, expectancy, losing streaks and news.",

@@ -8,6 +8,8 @@ date: 2026-11-09
 
 Up: [[Phase 1 - Data and Charting]]. Later checks: [[2026-11-09 S2 Verification]]. Everything here was actually run on this date. Yahoo figures depend on the market at that moment.
 
+> **In plain words:** the proof for the first part: what was run and what came out.
+
 ## Unit tests
 
 `python run.py test`, after rebuilding the environment from `requirements.txt`:

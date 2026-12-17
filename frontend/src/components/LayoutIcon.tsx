@@ -1,5 +1,5 @@
 // Small picture of a chart layout for the layout picker (D-097). Colours come from CSS (currentColor).
-import type { SplitNode } from "../chart/layouts";
+import type { SplitNode } from "../chart/tiles";
 
 interface Box { x: number; y: number; w: number; h: number }
 

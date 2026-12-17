@@ -27,7 +27,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.1 The chart screen, piece by piece|The
 1. The 60-minute rule
 2. Behind the market, not behind the clock
 3. Provisional bars
-4. Footprints have their own badge
+4. Footprints also count their trades
 5. Check yourself (3 questions)
 
 ## Step 1: The 60-minute rule
@@ -66,7 +66,7 @@ Holidays and the daily break are handled the same way, using the trading calenda
 
 ## Step 3: Provisional bars
 
-This section describes the chart with **Live** switched off. With it on, the newest candle comes straight from Binance ([[AC 2.6 Live candles and the live screen|Live candles and the live screen]]).
+This section describes the chart with **Live** switched off. With it on, the newest candle comes straight from Binance ([[AC 2.6 Live candles and the orderbook|Live candles and the orderbook]]).
 
 Long timeframes create a problem. At 10:50, the newest **finished** 1-hour bar is the 09:00 bar, which ended at 10:00. Showing only finished bars, the chart would look 50 minutes old even though fresher prices exist.
 
@@ -86,9 +86,9 @@ So the app draws the hour still in progress as a **provisional** bar:
 > [!warning] Careful
 > Provisional bars are for looking only. A backtest never uses them, because their close is not known yet. Using a bar that has not finished is one of the classic ways a backtest cheats (lesson [[AC 6.6 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
 
-## Step 4: Footprints have their own badge
+## Step 4: Footprints also count their trades
 
-The footprint panel shows its own freshness badge (next to the Load button), because its data comes from a different feed: Binance's individual trades. A past day is complete history and the badge says so; the live mode is measured like the candles.
+A footprint chart shows the freshness of its candles like every other chart. Its rows come from a second feed, Binance's individual trades. The line under the chart says how many trades are counted, since when, and whether they arrive live.
 
 ## Check yourself
 

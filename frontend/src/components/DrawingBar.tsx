@@ -30,6 +30,9 @@ export function DrawingBar({ tool, onTool, market, drawCount, onClear, home }: P
   useEffect(() => subscribeDrawings(() => redraw((n) => n + 1)), []);
   useEffect(() => saveDrawBar(prefs), [prefs]);
 
+  // The chart's place is known only once it is on screen.
+  useEffect(() => { const f = requestAnimationFrame(() => redraw((n) => n + 1)); return () => cancelAnimationFrame(f); }, []);
+
   // Back inside the window after the window shrinks.
   useEffect(() => {
     const onResize = () => redraw((n) => n + 1);

@@ -1,7 +1,7 @@
 /**
  * Live footprint (D-109): the server's footprint is the starting point, and every trade from Binance's
  * aggregated-trade stream that came after it is added to the bars in the browser, so the newest candle
- * fills in tick by tick instead of on each 30-second reload.
+ * fills in tick by tick instead of on each reload.
  *
  * The join: the server says up to which moment its bars hold every trade (`covered_until_ms`) and, when the
  * last of them came from the live feed, its aggregated-trade id. A stream trade counts only if it is newer
@@ -137,6 +137,21 @@ export function mergeTrades(bars: readonly FootprintBar[], trades: readonly Live
   return out;
 }
 
+/**
+ * The server's bars with every streamed trade after the join added. A bar the server left out, because an older hour
+ * of it is still loading, stays out: built from the stream alone it would look complete but hold only the newest trades.
+ */
+export function liveBars(base: readonly FootprintBar[], count: number, trades: readonly LiveTrade[], join: LiveJoin, spec: MergeSpec): { bars: readonly FootprintBar[]; trades: number } {
+  const fresh = afterJoin(trades, join);
+  if (!fresh.length) return { bars: base, trades: count };
+  const known = new Set(base.map((b) => b.time));
+  const use = fresh.filter((t) => {
+    const time = Math.floor(t.t / 1000 / spec.intervalSec) * spec.intervalSec;
+    return known.has(time) || time * 1000 >= join.covered_until_ms;
+  });
+  return { bars: mergeTrades(base, use, spec), trades: count + use.length /* merged trades, as the engine counts them */ };
+}
+
 interface AggTradeEvent { e?: string; a: number; p: string; q: string; f: number; l: number; T: number; m: boolean }
 
 export function parseAggTrade(raw: string): LiveTrade | null {
@@ -153,9 +168,9 @@ const MAX_BUFFER = 200_000;
 const SILENT_MS = 20_000;
 
 /**
- * Binance's aggregated-trade stream for one market. Holds the trades since it opened; the footprint panel
+ * Binance's aggregated-trade stream for one market. Holds the trades since it opened; the footprint chart
  * merges those after the server's join point. A jump in trade ids (a dropped connection) sets `gap`, and
- * the panel then reloads from the server, which fills the hole.
+ * the chart then reloads from the server, which fills the hole.
  */
 export class TradeStream {
   readonly trades: LiveTrade[] = [];

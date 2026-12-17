@@ -319,7 +319,9 @@ export class LiveHeatmapRenderer {
         ctx.fillRect(x0 + 2, i * band, Math.max(1, (v / max) * width), Math.max(1, band - 1));
       }
     }
-    ctx.fillStyle = palette.faint;
+    ctx.fillStyle = palette.bg;
+    ctx.fillRect(x0 + 1, ph - 14, 54, 14);
+    ctx.fillStyle = palette.muted;
     ctx.font = `10px ${fonts.mono}`;
     ctx.textAlign = "left";
     ctx.fillText("Book now", x0 + 4, ph - 4);

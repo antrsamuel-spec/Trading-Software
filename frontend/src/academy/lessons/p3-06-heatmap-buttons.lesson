@@ -2,23 +2,24 @@
 id: heatmap-buttons
 track: p3
 order: 6
-title: The heatmaps: every button and colour
+title: The heatmap and the Orderbook profile: every button and colour
 minutes: 13
 scope: app
 tools: chart
 needs: dom-reading
 aliases: heatmap
-summary: Each control of the live heatmap and of the candles with the order book, and exactly how the picture is made.
+summary: Each control of the Heatmap chart and of the Orderbook profile indicator, and exactly how the pictures are made.
 ---
 
 # What a heatmap is
 
-The ladder shows waiting orders **now**. A heatmap keeps a picture of every moment and puts them side by side, so you see how waiting orders **changed**. The footprint shows something else: trades that **happened** ([[footprint-reading]]).
+The orderbook shows waiting orders **now**. A heatmap keeps a picture of every moment and puts them side by side, so you see how waiting orders **changed**. The footprint shows something else: trades that **happened** ([[footprint-reading]]).
 
-# Two heatmaps, two jobs
+# The Heatmap chart and the Orderbook profile
 
-| | Live order-book heatmap | Candles + order-book history |
+| | Heatmap | Orderbook profile |
 |---|---|---|
+| What it is | A chart type | An indicator for candles and footprints |
 | Shows | The book, second by second | Candles with the book behind them |
 | A new picture every | Half a second | 10 seconds, averaged per minute |
 | Remembers | Up to 4 hours of this visit | 7 days, saved in your browser |
@@ -83,10 +84,10 @@ Switch the circles on or off.
 
 Circle sizes are compared with the other circles on the screen, so zooming changes them as well.
 
-# Control 4: Follow live
+# Back to live
 
-:::tour chart #live-follow view=liveheat
-Brings you back to the newest moment. A double-click on the chart does the same.
+:::tour chart #live-heatmap view=liveheat
+The heatmap follows the newest moment. When you drag it away, a button **Back to live** appears at its lower right. A double-click does the same.
 :::
 
 | Action | Result |
@@ -106,9 +107,11 @@ Hover anywhere and read the exact numbers here.
 
 It gives the time, the price range, the dollars and coins waiting, the side, and the coins bought and sold in that moment. The trades are for the **whole moment**, at all prices, not only for that row.
 
-# Candles with the order book behind them
+# The Orderbook profile
 
-:::tour chart #heatmap-info view=candles-book
+Open **Indicators** on a candle or footprint chart and add **Orderbook profile**. The order book then appears behind the candles.
+
+:::tour chart #heatmap-info view=orderbook-profile
 The line below the chart says how many minutes were recorded.
 :::
 
@@ -121,8 +124,8 @@ The line below the chart says how many minutes were recorded.
 Only candles that were recorded have colour. An empty background means "not recorded". It does not mean "no orders".
 
 :::deeper Two different ways to colour
-- **Live order-book heatmap**: dollars waiting, scaled so that the brightest 1 % of what is on screen gets full colour, changed by Contrast.
-- **Candles + order-book history**: dollars per unit of price, scaled so that the brightest 3 % of cells look equally bright. One huge order does not wash out the rest. The app asks for 1,000 prices a side every 10 seconds. In busy markets that covers only a few tenths of a percent around the price.
+- **Heatmap**: dollars waiting, scaled so that the brightest 1 % of what is on screen gets full colour, changed by Contrast.
+- **Orderbook profile**: dollars per unit of price, scaled so that the brightest 3 % of cells look equally bright. One huge order does not wash out the rest. The app asks for 1,000 prices a side every 10 seconds. In busy markets that covers only a few tenths of a percent around the price.
 :::
 
 :::deeper What is averaged away

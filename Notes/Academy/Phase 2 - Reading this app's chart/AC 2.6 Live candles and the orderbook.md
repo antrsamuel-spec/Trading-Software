@@ -6,9 +6,9 @@ minutes: 9
 source: frontend/src/academy/lessons/p2-6-live-charts.lesson
 ---
 
-# 2.6 Live candles and the live screen
+# 2.6 Live candles and the orderbook
 
-> **In plain words:** Watch the newest candle move with every trade, and read the order ladder and the trade list.
+> **In plain words:** Watch the newest candle move with every trade, and read the orderbook and the trade list.
 
 Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 2.7 The terminal and its command line|The terminal and its command line]]
 
@@ -25,14 +25,14 @@ Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resiz
 ## What you will learn
 
 1. Live candles
-2. The live screen
-3. Reading the ladder
+2. The orderbook
+3. Reading the orderbook
 4. What it cannot do
 5. Check yourself (3 questions)
 
 ## Step 1: Live candles
 
-With **Live** switched on, the newest candle moves with every trade on Binance. The badge shows **LIVE** and how long until the candle closes.
+With **Live candle** switched on (under **Settings** in the chart's bar), the newest candle moves with every trade on Binance. The badge shows **LIVE** and how long until the candle closes.
 
 The candle, its volume bar and the price scale flow to each new price instead of jumping. That is only drawing: the numbers above the chart are always the exact, newest ones. The prices in the top bar follow every trade too.
 
@@ -46,19 +46,19 @@ If messages stop for more than 10 seconds, the badge turns red and says **NOT LI
 > [!warning] Careful
 > A live candle is unfinished. Its close, high, low and volume can still change, so an indicator signal on it can appear and vanish again. Backtests only use finished candles ([[AC 6.6 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
 
-## Step 2: The live screen
+## Step 2: The orderbook
 
-Choose **Live ladder + trades** as the chart type. This lesson calls it the live screen.
+Choose **Orderbook** as the chart type.
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
-> The live screen is in this list, next to **Candles**, **Candles + order-book history**, **Footprint** and **Live order-book heatmap**.
+> The Orderbook chart is in this list, next to **Candles**, **Footprint** and **Heatmap**.
 
 It has three parts:
 
 - **Chart**: candles of 1 to 30 seconds, or of 50, 200 or 1,000 trades. The bars below show bought minus sold.
-- **Ladder**: one row per price. The middle shows orders waiting to buy (bids) and sell (asks). The outer columns show how much already traded at that price during your visit.
+- **Orderbook**: one row per price. The middle shows orders waiting to buy (bids) and sell (asks). The outer columns show how much already traded at that price during your visit.
 - **Trades**: every trade, newest first. Green was bought at the ask, red was sold at the bid. Trades of $100,000 or more are highlighted.
 
 In a narrow chart, the trade list is hidden to make room.
@@ -68,17 +68,17 @@ In a narrow chart, the trade list is hidden to make room.
 >
 > Binance groups trades that fill at the same moment, price and side into one entry. The trade count here counts those entries.
 
-## Step 3: Reading the ladder
+## Step 3: Reading the orderbook
 
 Waiting orders are promises, not trades. They can be cancelled at any moment. Ask two questions:
 
 1. When the price reaches a large order, does the **Bought** or **Sold** column grow? Then the order was really traded against.
 2. Or does the large number vanish first? Then it was cancelled.
 
-The live heatmap ([[AC 3.6 The heatmaps - every button and colour|The heatmaps: every button and colour]]) shows the same orders over time, and the footprint ([[AC 3.8 Reading a footprint chart|Reading a footprint chart]]) shows the trades inside each candle.
+The **Heatmap** chart ([[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]]) shows the same orders over time, and the footprint ([[AC 3.8 Reading a footprint chart|Reading a footprint chart]]) shows the trades inside each candle.
 
 > [!warning] Careful
-> Watching fast screens invites fast, unplanned trades. The live screen shows what is happening now. It does not say what happens next.
+> Watching fast screens invites fast, unplanned trades. The Orderbook chart shows what is happening now. It does not say what happens next.
 
 ## Step 4: What it cannot do
 
@@ -99,7 +99,7 @@ The live heatmap ([[AC 3.6 The heatmaps - every button and colour|The heatmaps: 
 > [!success]- Answer
 > **B. The candle was not finished, so its values could still change** Values of an unfinished candle change with every trade. A signal only counts once the candle has closed.
 
-**2. A large bid disappears from the ladder, and the Sold column at that price did not grow. What happened?**
+**2. A large bid disappears from the orderbook, and the Sold column at that price did not grow. What happened?**
 
 - A. The order was most likely cancelled
 - B. The order was filled by sellers

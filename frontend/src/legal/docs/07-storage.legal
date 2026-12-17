@@ -11,7 +11,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | Name | What it stores | Why |
 |---|---|---|
 | `appearance.v1` | Your layout, colour theme and custom colours | To keep the look you chose |
-| `chart.workspace.v1` | The Chart tab's layout: how many charts, their sizes, and each chart's market, timeframe, heatmap, indicators and pane heights | To show your charts as you left them |
+| `chart.workspace.v1` | The Chart tab's layout: how many charts, their places and sizes, and each chart's market, timeframe, heatmap, indicators and pane heights | To show your charts as you left them |
 | `academy.v1` | Lessons completed, quiz scores, best result of each final test, last step viewed | For the Academy's progress feature |
 | `academy.guideSide` | Whether the lesson guide sits on the left or right | To keep your choice |
 | `research.trials` | How many signals you tested in the Research tab | Needed for the statistical correction the Research tab applies |
@@ -20,7 +20,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `chart.drawbar.v1` | Where the drawing bar sits, whether it is folded or lies flat, and which tools it shows | To keep the bar as you arranged it |
 | `chart.setups.v1` | Chart setups you saved (timeframe, style, indicators) | To apply them in one click |
 | `alarms.v1` | Your price alarms and whether they play a sound | To check them against live prices while the page is open |
-| `terminal.v1` | The Terminal tab: its panels with their markets, functions and chart settings, your watchlists and their names, views and market screens you saved, and your last 20 commands | To show the terminal as you left it |
+| `terminal.v1` | The Terminal tab: its panels with their places, sizes, markets, functions and chart settings, your watchlists and their names, views and market screens you saved, and your last 20 commands | To show the terminal as you left it |
 | `economy.v1` | The last US inflation and jobs figures and euro yields you loaded, with the time | These offices allow few requests or answer slowly, so the same figures are not loaded again each time |
 | `risk.v1` | The positions you typed into RISK or added from the calculator: coin, amount, price paid, and for options kind, strike and expiry | To test them again on your next visit |
 | `notes.v1` | The notes you wrote: text, market, time, and the price at that moment | To show them on your next visit |
@@ -34,7 +34,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | Downloaded prices, individual trades and positioning data | So the same day is not downloaded again |
 | Saved strategies and portfolios, including the two included examples | So your work is kept between visits |
 | Binance's list of markets (refreshed every six hours) | For the ticker search |
-| Order-book snapshots recorded while a chart shows the liquidity heatmap (averaged per minute), | To draw the heatmap. Recordings older than 7 days are deleted automatically |
+| Order-book snapshots recorded while a chart shows the Orderbook profile (averaged per minute), | To draw it. Recordings older than 7 days are deleted automatically |
 
 The browser also caches the program files (including the Python runtime) like any website, so later visits start quickly.
 

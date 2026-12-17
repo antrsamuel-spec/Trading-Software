@@ -215,6 +215,8 @@ def run_tests(python: Path) -> int:
     print("== Legal texts and licence list are up to date (D-091)")
     code = code or subprocess.call([shutil.which("node") or "node", str(ROOT / "scripts" / "legal_texts.ts"), "--check"], cwd=ROOT)
     code = code or subprocess.call([str(python), str(ROOT / "scripts" / "licenses.py"), "--check"], cwd=ROOT)
+    print("== Every file is in the file catalogue (D-129)")
+    code = code or subprocess.call([str(python), str(ROOT / "scripts" / "file_list.py"), "--check"], cwd=ROOT)
     return code
 
 
