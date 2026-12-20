@@ -17,8 +17,8 @@ Up: [[Academy Index]] · Previous: [[AC Q8.2 Carry - being paid to hold|Carry: b
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.3 · about the Terminal and Research tabs |
-| Demonstrations | 0 on the chart, 0 guided tour stop(s) |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.3 · about the Terminal, Research and Backtest tabs |
+| Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -198,7 +198,14 @@ Both are extra rules. Each needs its own lock and its own place in the count.
 
 ## Step 7: Build it in the app
 
-The Backtest tab holds one market, so the ranking itself needs the Python function from lesson [[AC Q8.4 Many small bets - ranking the top coins|Many small bets: ranking the top coins]]. The app helps around it:
+The **Backtest** tab has a part for this: **Ranking of many coins**. Its starting values are a smaller version of the rule above: 30 coins, 21 days of past return, 6 per side, once a week. Lesson [[AC Q8.4 Many small bets - ranking the top coins|Many small bets: ranking the top coins]] explains the result.
+
+> [!example] In the app: Backtest tab
+> The *Show me* button opens the Backtest tab and outlines the part described here.
+>
+> Choose the score, the number of coins and the history, and press Run. Lock the rule first if it is the one you really mean ([[AC Q8.7 Locked rules and a counter that cannot forget|Locked rules and a counter that cannot forget]]).
+
+The rest of the app helps around it:
 
 - `MOST` in the Terminal ranks the market by its moves, `EQS` filters it, and `SECT` shows whole groups ([[AC 2.9 The whole market at a glance|The whole market at a glance]], [[AC 2.13 Finding markets with a screener|Finding markets with a screener]]).
 - `CORR` shows how much the coins you picked move together.

@@ -5,7 +5,7 @@ order: 4
 title: Many small bets: ranking the top coins
 minutes: 55
 scope: general
-tools: terminal
+tools: terminal, backtest
 needs: q-ml-evaluation, q-data-pitfalls, q-construction, q-xs-momentum
 summary: Why breadth turns a weak edge into a usable one, how correlation shrinks it, and a complete cross-sectional backtest in Python: choosing coins as of each date, ranking, long and short baskets, turnover and costs.
 ---
@@ -192,8 +192,37 @@ assert abs(n.mean() / (n.std(ddof=1) / len(n) ** 0.5)) < 2.5, "on random walks t
 Breadth turned something invisible into something worth a careful look. It did not turn it into a certainty.
 
 :::tip
-The Terminal shows this kind of list live: `MOST` ranks by move and volume, `EQS` filters by your own conditions ([[screener]]). The Backtest tab tests one market at a time, so a ranking test like the one above has to run in Python for now.
+The Terminal shows this kind of list live: `MOST` ranks by move and volume, `EQS` filters by your own conditions ([[screener]]). The Backtest tab runs the whole test of this lesson: see the next step.
 :::
+
+# The same test in the app
+
+Open **Backtest** and switch to **Ranking of many coins**.
+
+:::tour backtest #rk-step-score
+**The score.** Past return, funding or volatility, over as many days as you choose. Only finished days are used, and the trade happens at the next opening price.
+:::
+
+:::tour backtest #rk-step-coins
+**The coins.** At every rebalancing the app picks the largest coins again, from the volume known on that day. Coins that were delisted later are part of the test.
+:::
+
+:::tour backtest #rk-step-run
+**Run.** The first run of a period downloads the candles and funding of every coin involved. One year takes about a minute, the whole history several. Afterwards the data stay on your computer.
+:::
+
+How to read the result:
+
+| Number | Question it answers |
+|---|---|
+| \( t \) against the bar | Is it more than luck, given how many rules you tried ([[q-locked-rules]])? |
+| First / second half | Did the edge live in one half only? |
+| Bought and shorted coins | Which side made the money? |
+| Funding, costs | Would it survive higher costs? Run it again with 0.1 % slippage |
+| Market exposure (beta) | Is it secretly a bet on or against the market? |
+| Which coins decided it | Does it hang on one coin? |
+
+What it does not know: how much a thin coin can really be traded, and whether the exchange would have let you stay short.
 
 # Work it by hand
 

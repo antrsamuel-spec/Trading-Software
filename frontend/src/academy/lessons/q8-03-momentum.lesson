@@ -5,7 +5,7 @@ order: 3
 title: Momentum: winners against losers
 minutes: 55
 scope: general
-tools: terminal, research
+tools: terminal, research, backtest
 needs: q-trend, q-factor-models
 summary: Ranking assets by their past return, thirty years of evidence and its famous crashes, the result on Binance perpetuals, how one thin coin made half a year's profit, and how to measure and tame the hidden market bet.
 ---
@@ -186,7 +186,13 @@ Both are extra rules. Each needs its own lock and its own place in the count.
 
 # Build it in the app
 
-The Backtest tab holds one market, so the ranking itself needs the Python function from lesson [[q-breadth]]. The app helps around it:
+The **Backtest** tab has a part for this: **Ranking of many coins**. Its starting values are a smaller version of the rule above: 30 coins, 21 days of past return, 6 per side, once a week. Lesson [[q-breadth]] explains the result.
+
+:::tour backtest #rk-run
+Choose the score, the number of coins and the history, and press Run. Lock the rule first if it is the one you really mean ([[q-locked-rules]]).
+:::
+
+The rest of the app helps around it:
 
 - `MOST` in the Terminal ranks the market by its moves, `EQS` filters it, and `SECT` shows whole groups ([[market-monitor]], [[screener]]).
 - `CORR` shows how much the coins you picked move together.
