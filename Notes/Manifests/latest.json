@@ -2405,9 +2405,9 @@
   "sha256": "33f9f61074664fd47b40fde92881c68f4f9bf5dd1629718138a078218983fcdf"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 12796,
+  "bytes": 12838,
   "lines": 120,
-  "sha256": "41a0090cfdb94fb41dffa97621a5c93bc52dffe495c7c50593e8d68818d732fd"
+  "sha256": "84035b805d4cad2bc2b07c359b28fafd8ae4d4779271e1b99dc2a87739d1be9d"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2828,
@@ -2642,7 +2642,7 @@
  "Notes/Phases/Phase 52 - Accounts and Start Page.md": {
   "bytes": 1907,
   "lines": 32,
-  "sha256": "542b3bc5984a8c9c2fc5a37c064d2f8c07b22c248628eff4014e8e099ecb2217"
+  "sha256": "cb93eddd0f621b9364c287e2c2829b42e01ffbdf9cff0e0d18f72f91a80a24e8"
  },
  "Notes/Phases/Phase 6 - Robustness Lab.md": {
   "bytes": 941,
@@ -6095,9 +6095,9 @@
   "sha256": "2e5139ecb3478fd945fa9e0117bd6188dfbcc9a95f4a8ac3d7e26804d328e663"
  },
  "run.py": {
-  "bytes": 11865,
-  "lines": 282,
-  "sha256": "ea9d1c0abe5b728d434bb3cd108018d4ddbae17016c28689ad15e0c9b1bba986"
+  "bytes": 12098,
+  "lines": 285,
+  "sha256": "811cb246db0b309817216961247ff440f4502f25f83c044badc69f9616c3792a"
  },
  "scripts/academy_notes.ts": {
   "bytes": 13833,

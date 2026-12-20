@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -162,6 +163,8 @@ def account_settings() -> dict[str, str]:
             if name.strip() in names:
                 out[name.strip()] = value.strip().strip("\"'")
     out.update({n: os.environ[n] for n in names if n in os.environ})
+    if out.get("SUPABASE_URL"):  # the Data API address ends in /rest/v1/; sign-in needs only the project address
+        out["SUPABASE_URL"] = re.sub(r"/(rest|auth)/v1/?$", "", out["SUPABASE_URL"].rstrip("/")).rstrip("/")
     return out
 
 

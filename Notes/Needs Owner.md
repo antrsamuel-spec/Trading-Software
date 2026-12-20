@@ -46,7 +46,7 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [x] **Review and merge `phase-50-two-legs`** (merged 2026-12-20) ([[Phase 50 - Spot and Perpetual Backtest]]): Backtest, **Spot + perpetual**.
 - [x] **Review and merge `phase-51-local-history`** (merged 2026-12-20) ([[Phase 51 - Your Own Data History]]): Terminal, `BTC HIST`, then **Keep the history of BTC**.
 - [ ] **Review and merge `phase-52-accounts`** ([[Phase 52 - Accounts and Start Page]]): sign in, then the start page.
-- [ ] **Supabase project address:** put it into `.env` as `SUPABASE_URL` (Supabase, Project Settings, Data API). Until then the app opens without an account.
+- [x] **Supabase project address:** set in `.env` as `SUPABASE_URL` (2026-12-20). The login was tested against the real project with a wrong password: refused with the plain message, no account made.
 - [ ] **Make a new secret key in Supabase** and delete the old one, because it was sent in a chat. The app does not need it.
 - [ ] **Supabase, Authentication, URL Configuration:** enter the website's address, and `http://127.0.0.1:8000/` for your own computer. Set the shortest password to 10. For more than a few emails an hour, enter your own email service.
 - [ ] **Vercel, Environment Variables:** `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (never the secret key), then deploy again.
