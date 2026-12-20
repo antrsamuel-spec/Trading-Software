@@ -1,0 +1,38 @@
+/* The way in and the start page (D-138). Colours and sizes come from styles.css. */
+.gate { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; background: var(--bg); }
+.gate-main { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 22px; padding: 24px 16px; overflow: auto; }
+.gate-legal { overflow: auto; padding: 16px; }
+.gate-brand { display: flex; align-items: center; gap: 10px; color: var(--accent); }
+.gate-brand h1 { margin: 0; color: var(--text); font-size: 19px; font-weight: 600; }
+.gate-brand svg { width: 28px; height: 28px; }
+.gate-card { display: grid; gap: 14px; width: min(360px, 100%); padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.gate-card h2 { margin: 0; font-size: 16px; }
+.gate-card p { margin: 0; }
+.gate-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+.gate-modes button { height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); }
+.gate-modes button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.gate-field { display: grid; gap: 5px; }
+.gate-field label { color: var(--muted); font-size: 12px; }
+.gate-field input { width: 100%; height: 38px; padding: 0 10px; font: 400 14px var(--font-ui); }
+.gate-password { position: relative; display: block; }
+.gate-password input { padding-right: 56px; }
+.gate-password button { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; }
+.gate-card > .primary { height: 38px; font-size: 14px; }
+.gate-card > .ac-link { justify-self: center; }
+.gate-problem { color: var(--down); }
+.gate-sent { padding: 8px 10px; border-left: 2px solid var(--accent); background: var(--accent-soft); }
+
+.app.at-start { grid-template-columns: minmax(0, 1fr); }
+.topbar[hidden] { display: none; }
+.start { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 28px; padding: 24px 16px; overflow: auto; }
+.start h1 { margin: 0; font-size: 22px; font-weight: 600; text-align: center; }
+.start-places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: min(960px, 100%); }
+.start-places button { display: grid; justify-items: start; align-content: start; gap: 10px; height: auto; min-height: 190px; padding: 24px; text-align: left; white-space: normal; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); }
+.start-places button:hover, .start-places button:focus-visible { border-color: var(--accent-line); background: var(--raised); }
+.start-places svg { width: 34px; height: 34px; color: var(--accent); }
+.start-places b { font-size: 18px; font-weight: 600; }
+.start-places span { color: var(--muted); font-weight: 400; line-height: 1.5; }
+.start-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0; }
+@media (max-width: 760px) { .start-places { grid-template-columns: 1fr; } .start-places button { min-height: 0; } }
+/* The shared tabs stay together at the end of the bar. */
+.ribbon .tabs button.legal ~ button { margin-top: 0 !important; }

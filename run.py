@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -153,17 +154,33 @@ def prepare_frontend_workspace() -> tuple[str, Path]:
     return npm, work
 
 
+def account_settings() -> dict[str, str]:
+    """Where people sign in (D-138), from the environment or .env. The secret key is never passed on."""
+    out, names = {}, ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY")
+    if (ROOT / ".env").exists():
+        for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
+            name, _, value = line.partition("=")
+            if name.strip() in names:
+                out[name.strip()] = value.strip().strip("\"'")
+    out.update({n: os.environ[n] for n in names if n in os.environ})
+    if out.get("SUPABASE_URL"):  # the Data API address ends in /rest/v1/; sign-in needs only the project address
+        out["SUPABASE_URL"] = re.sub(r"/(rest|auth)/v1/?$", "", out["SUPABASE_URL"].rstrip("/")).rstrip("/")
+    return out
+
+
 def build_frontend() -> Path:
     """Build the web interface if its source changed. Returns the folder to serve."""
     dist = data_home() / "web-dist"
     source_digest = _digest(_frontend_files(), FRONTEND) + _digest(_engine_files(), ROOT)
+    account = account_settings()
+    source_digest += hashlib.sha256(repr(sorted(account.items())).encode()).hexdigest()
     stamp = dist / ".source.sha256"
     if (dist / "index.html").exists() and stamp.exists() and stamp.read_text().strip() == source_digest:
         return dist
     npm, work = prepare_frontend_workspace()
     print("Building the web interface ...")
     try:
-        subprocess.run([npm, "run", "build", "--", "--outDir", str(dist), "--emptyOutDir"], cwd=work, check=True)
+        subprocess.run([npm, "run", "build", "--", "--outDir", str(dist), "--emptyOutDir"], cwd=work, check=True, env={**os.environ, **account})
     except subprocess.CalledProcessError:
         shutil.rmtree(dist, ignore_errors=True)  # never serve an outdated build as if it were current
         raise FrontendError("Building the web interface failed; the errors are printed above.") from None
@@ -176,6 +193,7 @@ def child_environment(web_dist: Path | None = None) -> dict[str, str]:
     env["PYTHONPATH"] = str(ROOT / "src")
     # Keeps __pycache__ folders out of the OneDrive-synced vault.
     env["PYTHONPYCACHEPREFIX"] = str(data_home() / "pycache")
+    env["SUPABASE_URL"] = account_settings().get("SUPABASE_URL", "")
     env["TRADING_WEB_DIST"] = str(web_dist or (data_home() / "web-dist-missing"))
     return env
 

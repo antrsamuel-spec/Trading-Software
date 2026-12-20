@@ -16,7 +16,7 @@ Version «versions.privacy», last updated «versions.updated».
 
 ## In short
 
-This site has **no accounts, no cookies, no analytics, no advertising and no tracking**, and the site's operator receives **no data about you at all**. The program runs entirely in your browser. These connections carry your IP address, as every website visit does: to the host that delivers the site's files, and, when you load market data, directly from your browser to Binance, Deribit, (for coin supply) CoinLore, (for economic figures) the Bank for International Settlements, the European Central Bank, Frankfurter and the US Bureau of Labor Statistics, and (for headlines) Bluesky.
+To use the app you create an account with an **email address and a password**. That is all the site's operator stores about you, with the sign-in service Supabase. There are **no cookies, no analytics, no advertising and no tracking**. The program runs in your browser: your strategies, notes, positions and settings stay there and are not linked to your account. These connections carry your IP address, as every website visit does: to the host that delivers the site's files, to the sign-in service, and, when you load market data, directly from your browser to Binance, Deribit, (for coin supply) CoinLore, (for economic figures) the Bank for International Settlements, the European Central Bank, Frankfurter and the US Bureau of Labor Statistics, and (for headlines) Bluesky.
 
 ## 1. Who is responsible (controller)
 
@@ -27,6 +27,11 @@ This site has **no accounts, no cookies, no analytics, no advertising and no tra
 **Delivering the site.** When you open the site, your browser downloads its files (the program, including a Python runtime of about 33 MB on the first visit) from the hosting provider below. The provider necessarily processes your IP address, the time, the files requested and your browser type.
 - Purpose: to deliver the site.
 - Legal basis: Art. 6(1)(f) GDPR (legitimate interest in providing a website).
+
+**Your account.** When you create an account, sign in, ask for a new password or sign out, your browser talks to Supabase, the sign-in service used by the site's operator. Supabase stores your email address, your password (only as a hash, which cannot be turned back into the password), when the account was created, confirmed and last used, and technical logs with your IP address and browser type. It also sends the emails for confirming the address and for a new password. While you are signed in, the app renews your session about once an hour. What you do in the app is not sent.
+- Purpose: to give you access and to protect the account.
+- Legal basis: Art. 6(1)(b) GDPR (the account you ask for) and, for the logs, Art. 6(1)(f) GDPR (protection against misuse).
+- The legal texts, including this one, can be read without an account.
 
 **Market data from Binance and Deribit.** After you confirm the first-visit notice, the program in your browser requests market data (prices, trades, the order book, funding, options) **directly** from Binance and Deribit. Those requests carry your IP address and browser details to them, as any visit to their websites would. The site's operator is not involved and receives none of it. While you show **live candles**, the **Footprint**, **Orderbook** or **Heatmap** chart, the **calendar** or the **Terminal tab**, your browser also keeps a continuous connection (a WebSocket) open to Binance's live data stream (fstream.binance.com) for prices, trades and the order book. It closes at most about two minutes after you leave that view. Live candles are on by default; you can switch them off in the chart's Settings. The calendar also loads options data from Deribit. The option and risk functions of the Terminal tab (OMON, OVME, OVDV, GV, RISK) load options and volatility from Deribit and keep a connection to its live data stream (www.deribit.com) open while they are shown; it closes about 20 seconds after you leave them. Deribit sees which coin and which options you look at. The positions you type into RISK are not sent to anyone. The Terminal tab additionally asks Binance (fapi.binance.com) for past prices, funding, open interest, the share of long accounts and positions and the index price's sources of the market you look at. What you type on the command line is not sent to anyone. What it receives stays in your browser's memory and is gone when you close the page.
 - Purpose: to provide the charts and analyses you ask for.
@@ -50,18 +55,19 @@ This site has **no accounts, no cookies, no analytics, no advertising and no tra
 
 **Everything else stays on your device.** Calculations, downloaded prices, saved strategies and portfolios, and your settings are stored only in your browser. See [[LT 07 Browser storage|Browser storage]].
 
-## 3. Hosting provider
+## 3. Service providers
 
 | Provider | Role | Data |
 |---|---|---|
 | Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA | Delivers the site's files | IP address, request data, technical logs |
+| Supabase, Inc., USA | Accounts and sign-in, emails about the account | Email address, password hash, times, IP address, technical logs |
 
-Vercel acts on the basis of its terms and data processing agreement; privacy policy: vercel.com/legal/privacy-policy. **Transfers outside the EU:** Vercel may process data in the USA; transfers rely on the EU–US Data Privacy Framework where certified, otherwise on the EU standard contractual clauses in its terms.
+Both act on the basis of their terms and data processing agreements; privacy policies: vercel.com/legal/privacy-policy and supabase.com/privacy. **Transfers outside the EU:** they may process data in the USA; transfers rely on the EU–US Data Privacy Framework where certified, otherwise on the EU standard contractual clauses in their terms.
 
 ## 4. How long data is kept
 
-- The site's operator keeps no data about visitors.
-- Vercel keeps technical logs for the periods stated in its privacy policy; Binance, Deribit, CoinLore, Bluesky and the offices named above under theirs.
+- Your account is kept until you ask for it to be deleted: write to «email from config/legal.toml» from its address. Deleting it removes your email address and password hash; copies in backups disappear when the provider replaces them.
+- Vercel and Supabase keep technical logs for the periods stated in their privacy policies; Binance, Deribit, CoinLore, Bluesky and the offices named above under theirs.
 - Data in your browser stays until you delete it ([[LT 07 Browser storage|Browser storage]]).
 
 ## 5. Your rights
@@ -70,7 +76,7 @@ You have the right to access (Art. 15 GDPR), rectification (Art. 16), erasure (A
 
 ## 6. Other information
 
-- You are not obliged to provide any data; without the technical connection data the site cannot be displayed, and without the connections to Binance and Deribit no market data can be loaded.
+- You are not obliged to provide any data; without an email address there can be no account and the app stays closed, without the technical connection data the site cannot be displayed, and without the connections to Binance and Deribit no market data can be loaded.
 - There is no automated decision-making or profiling.
 - No data is sold or shared for advertising.
 - This policy will be updated if the site changes.

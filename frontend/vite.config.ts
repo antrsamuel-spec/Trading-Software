@@ -1,9 +1,14 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+// Where people sign in (D-138). Both values may be public; a secret key must never reach the page.
+const account = { url: (process.env.SUPABASE_URL ?? "").trim().replace(/\/+$/, ""), key: (process.env.SUPABASE_PUBLISHABLE_KEY ?? "").trim() };
+if (account.key && !account.key.startsWith("sb_publishable_")) throw new Error("SUPABASE_PUBLISHABLE_KEY must be the publishable key (sb_publishable_...). A secret key would be readable by every visitor.");
+
 // The production build is served by FastAPI. `npm run dev` proxies API calls to it.
 export default defineConfig({
   plugins: [react()],
+  define: { __ACCOUNT__: JSON.stringify(account) },
   // The engine worker (D-092) loads Pyodide with a dynamic import, so it is built as an ES module.
   worker: { format: "es" },
   server: { proxy: { "/api": "http://127.0.0.1:8000", "/feeds": "http://127.0.0.1:8000" } },

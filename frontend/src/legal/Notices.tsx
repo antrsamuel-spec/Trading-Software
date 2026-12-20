@@ -31,10 +31,10 @@ export function FirstVisitNotice({ onAccepted }: { onAccepted: () => void }) {
           <li><b>High risk.</b> Crypto and leveraged perpetual futures can lose more money than you put in; most traders lose money.</li>
           <li><b>Simulated results.</b> Backtests and similar results are hypothetical and made with hindsight. They do not predict anything.</li>
           <li><b>Runs in your browser.</b> All calculations happen on your device. To get prices, your browser connects directly to
-            Binance and Deribit, for the number of coins in circulation to CoinLore, for economic figures to the BIS, the European Central Bank, Frankfurter and the US Bureau of Labor Statistics, and for headlines to the Bluesky network. They receive your IP address. Nothing is sent to the site's operator.</li>
+            Binance and Deribit, for the number of coins in circulation to CoinLore, for economic figures to the BIS, the European Central Bank, Frankfurter and the US Bureau of Labor Statistics, and for headlines to the Bluesky network. They receive your IP address. The site's operator stores only your account: email address and password.</li>
         </ul>
         <p className="muted small">
-          No accounts, no cookies, no tracking. By continuing you accept the{" "}
+          No cookies, no tracking. By continuing you accept the{" "}
           <button type="button" className="ac-link" onClick={() => open("terms")}>terms of use</button> and confirm you have read the{" "}
           <button type="button" className="ac-link" onClick={() => open("risk")}>risk warning</button> and the{" "}
           <button type="button" className="ac-link" onClick={() => open("privacy")}>privacy policy</button>.

@@ -9,8 +9,8 @@ summary: What this site is, in six sentences, and where to find each legal text.
 - **No advice.** Nothing here is investment advice or a recommendation to buy or sell anything. See [[risk|Risk and no advice]].
 - **High risk.** Crypto and leveraged perpetual futures can lose more than you put in. Most traders lose money.
 - **Simulated results.** Backtests and similar results are hypothetical, made with hindsight. See [[hypothetical|Hypothetical performance]].
-- **Runs in your browser.** The whole program runs on your device. Your browser downloads market data directly from Binance, Deribit, CoinLore and public offices such as the Bank for International Settlements for your own use; nothing passes through the site's operator. See [[data-sources|Data sources]].
-- **Your privacy.** No accounts, no cookies, no tracking. See [[privacy|Privacy policy]] and [[storage|Browser storage]].
+- **Runs in your browser.** The whole program runs on your device. Your browser downloads market data directly from Binance, Deribit, CoinLore and public offices such as the Bank for International Settlements for your own use; none of it passes through the site's operator. See [[data-sources|Data sources]].
+- **Your privacy.** An account needs only an email address and a password. No cookies, no tracking. See [[privacy|Privacy policy]] and [[storage|Browser storage]].
 
 ## All texts
 
