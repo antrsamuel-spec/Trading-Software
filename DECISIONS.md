@@ -141,3 +141,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-135 Ranking backtest over the largest coins\|D-135]] | Backtest, Ranking of many coins: sort the largest perpetuals, buy one end, short the other, rebalance; delisted coins included | Owner request | Active |
 | [[D-136 Spot and perpetual as one position\|D-136]] | Backtest, Spot + perpetual: buy the coin, short the contract, collect funding; margin and forced closing hour by hour | Owner request | Active |
 | [[D-137 Your own long history\|D-137]] | Terminal function HIST keeps years of open interest and funding on the computer; saved values never change; one timing rule for positioning data | Owner request | Active |
+| [[D-138 Accounts and a start page\|D-138]] | Email and password accounts with Supabase; after signing in a start page with Terminal, Charts and Academy | Owner request | Active |

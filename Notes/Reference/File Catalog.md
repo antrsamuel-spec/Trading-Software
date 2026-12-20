@@ -485,12 +485,12 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 |---|---|
 | `frontend/src/App.tsx` | The page itself: tabs, top bar, settings and the command line |
 | `frontend/src/academy.test.ts` | Tests: academy lessons; courses ([[D-104 One course per topic\|D-104]]); lesson format; chart demonstrations; indicator helpers; footprint demonstrations |
-| `frontend/src/account/AccountGate.tsx` | The way in (D-138): sign in or create an account, then the app |
-| `frontend/src/account/StartPage.tsx` | The start page (D-138): choose where to go |
-| `frontend/src/account/account.css` | The way in and the start page (D-138) |
-| `frontend/src/account/auth.test.ts` | Tests: accounts (D-138); the three places (D-138) |
-| `frontend/src/account/auth.ts` | Accounts (D-138): create one, sign in, stay signed in, sign out, choose a new password |
-| `frontend/src/account/places.ts` | The three places of the app (D-138) and which tabs belong to each |
+| `frontend/src/account/AccountGate.tsx` | The way in ([[D-138 Accounts and a start page\|D-138]]): sign in or create an account, then the app |
+| `frontend/src/account/StartPage.tsx` | The start page ([[D-138 Accounts and a start page\|D-138]]): choose where to go |
+| `frontend/src/account/account.css` | The way in and the start page ([[D-138 Accounts and a start page\|D-138]]) |
+| `frontend/src/account/auth.test.ts` | Tests: accounts ([[D-138 Accounts and a start page\|D-138]]); the three places ([[D-138 Accounts and a start page\|D-138]]) |
+| `frontend/src/account/auth.ts` | Accounts ([[D-138 Accounts and a start page\|D-138]]): create one, sign in, stay signed in, sign out, choose a new password |
+| `frontend/src/account/places.ts` | The three places of the app ([[D-138 Accounts and a start page\|D-138]]) and which tabs belong to each |
 | `frontend/src/appearance.test.ts` | Tests: appearance |
 | `frontend/src/builder.test.ts` | Tests: strategy builder helpers |
 | `frontend/src/chartStyle.test.ts` | Tests: chart style ([[D-107 Chart style and live prices\|D-107]]); live prices ([[D-107 Chart style and live prices\|D-107]]) |

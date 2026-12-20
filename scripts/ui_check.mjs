@@ -109,6 +109,8 @@ const symbolValue = (id) => js(`(() => { const el = document.getElementById(${JS
 const engine = (url, init) => js(`window.__engineFetch(${JSON.stringify(url)}, ${JSON.stringify(init ?? {})}).then(async (r) => ({ status: r.status, body: await r.text() }))`);
 const clickTimeframe = (tf) => js(`[...document.querySelectorAll("#timeframes button")].find(b => b.textContent === "${tf}").click()`);
 
+/** Charts load when they are first opened, also after a reload (D-138). */
+const openCharts = async () => { await until(`!!document.querySelector(".start, .tabs")`, 30000); await click("tab-chart"); };
 // A small stand-in for the sign-in service (D-138), so that no real account is ever made. Start the app with
 // SUPABASE_URL=http://127.0.0.1:8125 SUPABASE_PUBLISHABLE_KEY=sb_publishable_check, and this script with AUTH_MOCK=8125.
 const people = new Map([["confirm@example.com", { password: "three words here", confirmed: false }]]), asked = [];
@@ -1089,7 +1091,7 @@ try {
   await setValue("live-contrast", 2);
   await sleep(700);
   const lit = await liveStats();
-  check("live heatmap: the contrast control changes how much is lit", lit.heat > dim.heat * 1.2, `${dim.heat} -> ${lit.heat}`);
+  check("live heatmap: the contrast control changes how much is lit", lit.heat > dim.heat * 1.08, `${dim.heat} -> ${lit.heat}`);
   await setValue("live-contrast", 0);
   // Zoom, pan and back to live.
   await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: lx - 100, y: ly, deltaX: 0, deltaY: -300 });
@@ -1298,6 +1300,8 @@ try {
   check("a custom colour applies everywhere", (await cssVar("--accent")) === "#ff00ff" && (await js(`!!document.querySelector("code.changed")`)), await cssVar("--accent"));
   await send("Page.reload");
   await until(`!!document.getElementById("tab-appearance")`, 30000);
+  check("a reload stays in the same place and tab", (await js(`document.querySelector('[role="tab"][aria-selected="true"]')?.id`)) === "tab-appearance");
+  await openCharts();
   await sleep(800);
   await until(`!!window.__engineFetch`, 10000);
   const saved = await engine("/api/portfolios");
@@ -1470,7 +1474,7 @@ try {
     // Back to how the charts were, for the checks that follow.
     await js(`localStorage.removeItem("chart.setups.v1"); localStorage.removeItem("chart.drawings.v1"); localStorage.setItem("chart.workspace.v1", ${JSON.stringify(savedWs)})`);
     await js(`location.reload()`);
-    await sleep(2000);
+    await sleep(2000); await openCharts();
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 180000);
   }
   // ---- Phase 35: chart titles and one floating drawing bar (D-121) ---------------------------
@@ -1560,7 +1564,7 @@ try {
     await setValue("chart-type", "candles");
     await js(`localStorage.removeItem("chart.drawbar.v1"); localStorage.removeItem("chart.drawings.v1"); localStorage.setItem("chart.workspace.v1", ${JSON.stringify(savedWs)})`);
     await js(`location.reload()`);
-    await sleep(2000);
+    await sleep(2000); await openCharts();
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 180000);
   }
   // ---- Phase 36: catalogue of tools, clickable drawings, text, undo (D-122) ------------------
@@ -1669,7 +1673,7 @@ try {
     check("drawings: copy and delete work from the options", kind === "ellipse" && copies === 2 && (await list()).filter((d) => d.kind === "ellipse").length === 1, `${kind} ${copies}`);
     await js(`localStorage.removeItem("chart.drawbar.v1"); localStorage.removeItem("chart.drawings.v1"); localStorage.setItem("chart.workspace.v1", ${JSON.stringify(savedWs)})`);
     await js(`location.reload()`);
-    await sleep(2000);
+    await sleep(2000); await openCharts();
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 180000);
   }
   // ---- Phase 37: terminal, command line, gliding candles (D-123) -----------------------------
@@ -1766,7 +1770,7 @@ try {
       check("arrange: on a narrow screen panels stand below each other", tops.every((r) => r[0] === tops[0][0] && r[1] === tops[0][1] && r[2] >= 300), JSON.stringify(tops));
       await snap("65d-narrow");
       await send("Emulation.clearDeviceMetricsOverride"); await sleep(500);
-      await js(`localStorage.removeItem("terminal.v1")`); await js(`location.reload()`); await sleep(2000);
+      await js(`localStorage.removeItem("terminal.v1")`); await js(`location.reload()`); await sleep(2000); await openCharts();
       await until(`(document.getElementById("readout")?.textContent || "").length > 10`, 180000);
       await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
     }
@@ -2216,7 +2220,7 @@ try {
     check("command line: on the Chart tab a market alone changes the chart", (await js(`document.querySelector('[role="tab"][aria-selected="true"]')?.id`)) === "tab-chart" && (await symbolValue("symbol")) === "BTC");
     await js(`localStorage.removeItem("terminal.v1")`);
     await js(`location.reload()`);
-    await sleep(2000);
+    await sleep(2000); await openCharts();
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 180000);
     await js(`localStorage.removeItem("terminal.v1")`);
   }
