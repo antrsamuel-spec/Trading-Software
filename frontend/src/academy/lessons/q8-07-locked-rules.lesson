@@ -5,7 +5,7 @@ order: 7
 title: Locked rules and a counter that cannot forget
 minutes: 55
 scope: app
-tools: research, optimize, robustness
+tools: research, backtest, optimize, robustness
 needs: q-research-design, q-trend, q-carry, q-xs-momentum
 summary: How to lock a rule with a fingerprint and a time stamp before the first run, a research log that shows when it was changed, a counter that raises the required t-statistic by itself, and collecting your own history of funding and open interest.
 ---
@@ -187,21 +187,31 @@ Two honest details:
 
 # What this app counts for you
 
-| Place | What it does |
+The app keeps the three pieces for you in one **research log**, at the bottom of the Robustness tab.
+
+| Piece | In the app |
 |---|---|
-| Signal lab (Research) | Adds one after **every** run and raises the required \( t \). It also counts a repeated run. The button **Reset count** sets it back, and that is where you have to be honest |
-| Optimize | Hands the number of tested combinations to the Robustness test |
-| Robustness | Uses the number of tries for the deflated Sharpe ratio. Coming from the Backtest tab, it starts at **1**: type in how many versions you really tried |
+| Lock | **Lock this rule** in the Backtest tab writes the fingerprint and the time into the log before you run. After a run it tells you how much of the data is newer than the lock |
+| Log | Signal lab, Backtest, Optimize, Portfolio and Robustness add a row each time. Every row holds the hash of the one before, and the app checks the chain |
+| Counter | Each **different** rule counts once, whichever tab it came from. The sum sets the required \( t \) and the deflated Sharpe ratio |
 
-:::tour research #rs-trials
-**Signals tried.** This number sets the bar. It goes up by one with every run.
+What counts as a different rule: another market, bar size, strategy, setting or risk rule. A longer history or other fees do **not** count, because the rule stays the same. That leaves one gap for your honesty: trying periods until one looks good is also a search.
+
+:::tour backtest #bt-lock
+**Lock this rule.** Press it before the run. If you then test something else, the result says so.
 :::
 
-:::tour robustness #rb-trials
-**Tries.** When you come from the Backtest tab, this says 1. Change it to the real number, including the versions you gave up.
+:::tour backtest #bt-trials
+**Where you stand.** The number of different rules so far, and the \( t \) a result needs now.
 :::
 
-No tab locks a rule for you yet. Until then, the Terminal's `NOTE` function or a text file does it: the rule, the date, the fingerprint.
+:::tour robustness #research-log
+**The research log.** Start a new question here, add what you tried elsewhere, and check that the chain is intact. The newest fingerprint is the one to send away.
+:::
+
+Beside a backtest the app shows \( t = \text{Sharpe} \times \sqrt{\text{years}} \). A test of 20 days has \( \sqrt{0.055} = 0.23 \), so even a yearly Sharpe ratio of 4 gives only \( t = 0.94 \). Short tests prove almost nothing, however good they look.
+
+The log lives in this browser. Whoever controls the browser can delete it or rewrite it as a whole, so it guards you against your memory, not others against you.
 
 # Your own history
 
@@ -284,11 +294,11 @@ The results are in lessons [[q-trend]], [[q-carry]] and [[q-xs-momentum]], as th
 - It is deleted
 > You are choosing the best of ten now, whatever the order.
 
-? You send a finished backtest to the Robustness tab from the Backtest tab. Which number of tries does it start with?
-* 1, and you have to correct it
-- The number of all your past backtests
-- 100
-> Only Optimize hands over a real count.
+? You run the same backtest again with 60 instead of 30 days. What does the app's counter do?
+* Nothing: it is the same rule
+- It goes up by one
+- It starts again
+> Only another market, bar size, strategy, setting or risk rule is another rule.
 
 ? The source now shows another open-interest value for last Tuesday than the one you saved. What do you do?
 - Overwrite the old one

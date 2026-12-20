@@ -193,6 +193,11 @@ def test_save_backtest_optimize_and_robustness_through_the_api(tmp_path):
     listed = c.get("/api/strategies").json()["strategies"]
     entry = next(s for s in listed if s["name"] == "builder:rsi-dip")
     assert [p["name"] for p in entry["parameters"]][:2] == ["le1.left.period", "le1.right"]
+    # The version changes with the rules, not with the name (D-134: another rule is another try).
+    from tradinglab.api.backtest_routes import content_version
+    first = rsi_definition()
+    assert content_version(first) == content_version({**first, "name": "Other", "description": "x"})
+    assert entry["version"] and content_version(first) != content_version({**first, "short_entry": first["long_entry"]})
 
     bt = c.post("/api/backtest", json={**body(), "strategy": "builder:rsi-dip", "params": {}}).json()
     assert bt["lookahead_check"]["passed"] is True and len(bt["lookahead_check"]["cuts"]) == 3

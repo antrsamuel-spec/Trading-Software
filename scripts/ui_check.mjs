@@ -419,7 +419,8 @@ try {
   await snap("16-optimize-heatmap");
   await click("opt-robustness");
   await until(`!!document.getElementById("rb-setup")`, 10000);
-  check("optimizer hands the top setting over with 6 settings tried", (await js(`document.getElementById("rb-trials").value`)) === "6",
+  check("optimizer hands the top setting over with at least its 6 settings tried", Number(await js(`document.getElementById("rb-trials").value`)) >= 6
+    && (await js(`document.getElementById("rb-trials").value`)) === (await text("log-tried")),
     await js(`document.getElementById("rb-trials").value`));
   await click("rb-run");
   await until(`!!document.getElementById("rb-stress") && !document.getElementById("rb-run").disabled`, 300000);
@@ -557,8 +558,36 @@ try {
     rsDone && (await js(`document.querySelectorAll("#rs-table tbody tr").length`)) === 5
       && (await js(`document.querySelectorAll("#rs-buckets-chart rect").length`)) >= 5 && !!(await text("rs-verdict")),
     (await text("rs-verdict")).slice(0, 160));
-  check("signals-tried counter goes up after a run", (await js(`document.getElementById("rs-trials").value`)) === "2",
+  check("rules-tried counter goes up after a run", (await js(`document.getElementById("rs-trials").value`)) === "1",
     await js(`document.getElementById("rs-trials").value`));
+  // Rule lock and research log (D-134): the same rule counts once, another one raises the bar, and a lock is noticed.
+  await click("rs-run");
+  await until(`document.getElementById("rs-run").disabled`, 5000);
+  await until(`!document.getElementById("rs-run").disabled`, 300000);
+  check("the same signal again is not another try", (await js(`document.getElementById("rs-trials").value`)) === "1");
+  await click("tab-backtest");
+  await setValue("bt-strategy", "sma_crossover");
+  await sleep(300);
+  await setValue("bt-param-fast", "12");
+  await click("bt-lock");
+  check("locking a rule counts it before any result", (await text("bt-trials")).includes("2 different rules") && (await text("bt-trials")).includes("2.24"), await text("bt-trials"));
+  const runHere = async () => { await click("bt-run"); await until(`document.getElementById("bt-run").disabled`, 5000); await until(`!document.getElementById("bt-run").disabled`, 300000); };
+  await runHere();
+  check("a locked rule is recognised after its run", (await text("bt-bar")).includes("The rule you locked on") && (await text("bt-bar")).includes("t = ")
+    && (await text("bt-trials")).includes("2 different rules"), await text("bt-bar"));
+  await snap("22a-locked-rule");
+  await setValue("bt-param-fast", "13");
+  await runHere();
+  check("another rule than the locked one is named as such", (await text("bt-bar")).includes("Not the rule you locked") && (await text("bt-trials")).includes("3 different rules"), await text("bt-bar"));
+  await click("tab-robustness");
+  check("the research log lists every row and is intact", (await text("log-tried")) === "3" && (await text("log-state")).includes("intact")
+    && (await js(`document.querySelectorAll("#log-table tbody tr").length`)) >= 5, await text("research-log").then((t) => t.slice(0, 300)));
+  await snap("22b-research-log");
+  await js(`(() => { const l = JSON.parse(localStorage.getItem("trials.v1")); window.__log = JSON.stringify(l); l.splice(-2, 1); localStorage.setItem("trials.v1", JSON.stringify(l)); window.dispatchEvent(new StorageEvent("storage", { key: "trials.v1" })); })()`);
+  await sleep(200);
+  check("a row taken out of the log is noticed", (await text("log-state")).includes("changed outside the app"), await text("log-state"));
+  await js(`(() => { localStorage.setItem("trials.v1", window.__log); window.dispatchEvent(new StorageEvent("storage", { key: "trials.v1" })); })()`);
+  await click("tab-research");
   await snap("22-research");
   await click("rs-use");
   await until(`(document.getElementById("bd-status")?.textContent || "").startsWith("Draft from the signal lab")`, 20000);
@@ -2593,7 +2622,7 @@ try {
   await click("lg-clear-storage");
   await sleep(1500);
   check("Legal: clearing the site's browser storage removes every key and the engine's database",
-    await js(`["appearance.v1", "academy.v1", "legal.ack", "research.trials", "news.v1"].every((k) => localStorage.getItem(k) === null)`)
+    await js(`["appearance.v1", "academy.v1", "legal.ack", "trials.v1", "news.v1"].every((k) => localStorage.getItem(k) === null)`)
       && !(await js(`indexedDB.databases().then((d) => d.some((x) => x.name === "/data"))`)), await js(`indexedDB.databases().then((d) => d.map((x) => x.name).join(","))`));
   await send("Page.reload");
   check("first-visit notice returns after the storage was cleared", await until(`!!document.getElementById("first-visit")`, 240000));

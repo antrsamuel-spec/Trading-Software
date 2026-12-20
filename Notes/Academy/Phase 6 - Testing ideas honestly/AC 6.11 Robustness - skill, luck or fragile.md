@@ -57,13 +57,13 @@ The Robustness tab runs four kinds of checks on any setup. Send one there with *
 > [!example] In the app: Robustness tab
 > The *Show me* button opens the Robustness tab and outlines the part described here.
 >
-> Step 2: how many random runs, the seed (same seed, same numbers) and how many settings you tried before choosing this one. Be honest about the last one.
+> Step 2: how many random runs, the seed (same seed, same numbers) and how many rules you tried before choosing this one. The last number comes from the research log at the bottom of this tab.
 
 | Setting | What it does | Advice |
 |---|---|---|
 | Monte Carlo runs | How many random versions are made | 2,000 is fine. More makes the numbers steadier, not better |
 | Random seed | The starting point of the dice | Change it once. Conclusions must not change |
-| Settings tried | How much luck to subtract | Be honest, including ideas you dropped |
+| Settings tried | How much luck to subtract | Filled in from the research log. Raise it if you tried more elsewhere |
 
 ## Step 2: A. Luck from trying settings: PSR and DSR
 
@@ -76,7 +76,7 @@ The app reads the DSR out loud: **95% or more** is strong; **80% to 95%** is som
 > [!info] Where the formulas come from
 > The PSR and DSR come from Bailey and López de Prado (2012 and 2014). The PSR uses the Sharpe ratio, the number of observations, and the skew and kurtosis of the returns (fat tails make a Sharpe less trustworthy). The DSR replaces zero with the expected maximum Sharpe among N tries with no skill. With 100 trials, that benchmark is about 2.5 standard deviations of the Sharpe estimates above zero, which the app's tests reproduce from the paper.
 >
-> The key input you control is **trials**: the number of settings and ideas tried before this one. Enter it honestly. When you come from the optimizer it is filled in for you, but the ideas you tried earlier and discarded count too.
+> The key input you control is **trials**: the number of settings and ideas tried before this one. The research log fills it in with every different rule of your question. Ideas you tried outside this app are for you to add.
 
 Try it: run once with 1 try and once with your real number. The gap shows how much of your result came from searching.
 

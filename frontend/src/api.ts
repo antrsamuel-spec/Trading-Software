@@ -205,6 +205,7 @@ export interface StrategyInfo {
   needs_orderflow?: boolean;
   builder?: boolean;
   needs_alt?: boolean;
+  version?: string;      // builder strategies: changes with their content (D-134)
   risk?: RiskSettings;   // builder strategies: their own risk settings
 }
 
@@ -497,7 +498,7 @@ export interface PortfolioResponse {
           fingerprint: string; warnings: string[] }[];
   robustness?: {
     sharpe_interval: { low_90: number; high_90: number } | null;
-    sharpe_tests: { psr: number; dsr: number } | null;
+    sharpe_tests: { psr: number; dsr: number; trials: number } | null;
     stress: { label: string; net_pnl: number; max_drawdown: number; sharpe: number | null }[];
   };
   warnings: string[];

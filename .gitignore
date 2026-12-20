@@ -12,3 +12,8 @@ dist/
 frontend/public/pyodide/
 frontend/public/engine/
 frontend/engine-src/
+
+# Keys (never commit)
+.env
+.env.*
+!.env.example

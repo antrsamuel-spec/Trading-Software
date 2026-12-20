@@ -92,7 +92,7 @@ Pick **one** number with its settings. Write your prediction down before you pre
 | Horizons | for example 1, 3, 6, 12, 24 | How long the effect has to show itself |
 | Buckets | 3, 5, 10 | How finely values are sorted |
 | Unseen part | 20 to 50 % | How much data is kept for the exam |
-| Signals tried so far | a count | How strong a result must be |
+| Rules tried so far | a count | How strong a result must be |
 
 **Horizon:** on 5-minute bars, 12 is one hour. Longer horizons mean larger moves, but fewer independent cases.
 
@@ -100,9 +100,9 @@ Pick **one** number with its settings. Write your prediction down before you pre
 
 **Unseen part:** larger means a better exam and less to learn from. It is always the **newest** part.
 
-**Signals tried:** the app counts for you in this browser. Reset it only when you start a **new question**.
+**Rules tried:** the app counts every **different** rule for you, together with the Backtest, Optimize and Portfolio tabs. Running the same one again adds nothing. Press **New question** only when you really start a new idea; the old one stays in the research log of the Robustness tab.
 
-| Signals tried | Required t |
+| Rules tried | Required t |
 |---|---|
 | 1 | 1.96 |
 | 5 | 2.58 |
