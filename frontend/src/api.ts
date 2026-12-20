@@ -437,6 +437,20 @@ export interface GammaResponse {
   recording?: { active: boolean; snapshots: number; first: string | null; last: string | null };
 }
 
+/** One short download step of the engine (D-135): `wait` is how many seconds to rest before the next one. */
+export interface LoadStep { stage: "candles" | "funding" | "spot" | "hours"; done: number; total: number; wait: number; ready: boolean }
+export interface RankingRequest { score: "return" | "funding" | "volatility"; lookback: number; skip: number; hold: number; universe: number; picks: number; reverse: boolean;
+  side: "long_short" | "long" | "short"; weighting: "equal" | "inverse_vol"; days: number; capital: number; cost: number }
+export interface RankingResponse {
+  fingerprint: string; warnings: string[]; window: { start: string; end: string }; coins_loaded: number;
+  metrics: { net_pnl: number; return_pct: number; max_drawdown_pct: number; sharpe: number | null; t: number | null; days: number; rebalancings: number; turnover_pct: number;
+    beta: number | null; market_return_pct: number | null };
+  halves: (number | null)[]; parts: { long: number; short: number; funding: number; costs: number };
+  years: { year: number; days: number; long: number; short: number; funding: number; costs: number; net: number; sharpe: number | null }[];
+  best_coins: { coin: string; pnl: number }[]; worst_coins: { coin: string; pnl: number }[]; delisted: string[];
+  rebalancings: { day: string; long: string[]; short: string[]; traded: number; coins: number }[]; equity: Point[]; drawdown: Point[]; market: Point[];
+}
+
 export interface Percentiles { p5: number; p25: number; p50: number; p75: number; p95: number }
 
 export interface RobustnessRequest extends BacktestRequest {
@@ -594,6 +608,8 @@ export const api = {
   portfolioSave: (body: unknown, slug: string | null) =>
     request<{ slug: string }>(`/api/portfolios${slug ? `?slug=${encodeURIComponent(slug)}` : ""}`, put(body)),
   portfolioDelete: (slug: string) => request<{ deleted: string }>(`/api/portfolios/${encodeURIComponent(slug)}`, { method: "DELETE" }),
+  rankingStep: (body: RankingRequest) => request<LoadStep>("/api/ranking/step", post(body)),
+  ranking: (body: RankingRequest) => request<RankingResponse>("/api/ranking", post(body)),
   signal: (body: unknown) => request<SignalResponse>("/api/signal", post(body)),
   robustness: (body: RobustnessRequest) => request<RobustnessResponse>("/api/robustness", post(body)),
   gamma: (symbol: string, maxDays: number) =>

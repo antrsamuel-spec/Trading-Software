@@ -17,16 +17,19 @@ Up: [[Academy Index]] · Previous: [[AC Q8.3 Momentum - winners against losers|M
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.4 · about the Terminal tab |
-| Demonstrations | 0 on the chart, 0 guided tour stop(s) |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.4 · about the Terminal and Backtest tabs |
+| Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
 **Learn these first:** [[AC Q6.7 From predictions to profits|From predictions to profits]], [[AC Q7.8 Data pitfalls|Data pitfalls]], [[AC Q5.10 Building a portfolio in practice|Building a portfolio in practice]] and [[AC Q8.3 Momentum - winners against losers|Momentum: winners against losers]]
 
 > [!abstract]- Words used here
+> - **Edge**: A reason why your trades should earn money on average, after costs.
+> - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **IC**: How well a number's order matches the order of the later price changes, from −1 to +1.
 > - **Perpetual**: A futures contract that never ends.
+> - **Slippage**: The difference between the price you wanted and the price you got.
 > - **Volatility**: How much the price moves, in either direction.
 
 ## What you will learn
@@ -38,8 +41,9 @@ Up: [[Academy Index]] · Previous: [[AC Q8.3 Momentum - winners against losers|M
 5. Turnover: what the ranking costs
 6. The whole backtest
 7. Putting it together
-8. Work it by hand
-9. Check yourself (5 questions)
+8. The same test in the app
+9. Work it by hand
+10. Check yourself (5 questions)
 
 ## Step 1: One coin is not enough
 
@@ -191,9 +195,41 @@ Now the complete loop: at each rebalance, rank by the past return, set the weigh
 Breadth turned something invisible into something worth a careful look. It did not turn it into a certainty.
 
 > [!tip] Tip
-> The Terminal shows this kind of list live: `MOST` ranks by move and volume, `EQS` filters by your own conditions ([[AC 2.13 Finding markets with a screener|Finding markets with a screener]]). The Backtest tab tests one market at a time, so a ranking test like the one above has to run in Python for now.
+> The Terminal shows this kind of list live: `MOST` ranks by move and volume, `EQS` filters by your own conditions ([[AC 2.13 Finding markets with a screener|Finding markets with a screener]]). The Backtest tab runs the whole test of this lesson: see the next step.
 
-## Step 8: Work it by hand
+## Step 8: The same test in the app
+
+Open **Backtest** and switch to **Ranking of many coins**.
+
+> [!example] In the app: Backtest tab
+> The *Show me* button opens the Backtest tab and outlines the part described here.
+>
+> **The score.** Past return, funding or volatility, over as many days as you choose. Only finished days are used, and the trade happens at the next opening price.
+
+> [!example] In the app: Backtest tab
+> The *Show me* button opens the Backtest tab and outlines the part described here.
+>
+> **The coins.** At every rebalancing the app picks the largest coins again, from the volume known on that day. Coins that were delisted later are part of the test.
+
+> [!example] In the app: Backtest tab
+> The *Show me* button opens the Backtest tab and outlines the part described here.
+>
+> **Run.** The first run of a period downloads the candles and funding of every coin involved. One year takes about a minute, the whole history several. Afterwards the data stay on your computer.
+
+How to read the result:
+
+| Number | Question it answers |
+|---|---|
+| $t$ against the bar | Is it more than luck, given how many rules you tried ([[AC Q8.7 Locked rules and a counter that cannot forget\|Locked rules and a counter that cannot forget]])? |
+| First / second half | Did the edge live in one half only? |
+| Bought and shorted coins | Which side made the money? |
+| Funding, costs | Would it survive higher costs? Run it again with 0.1 % slippage |
+| Market exposure (beta) | Is it secretly a bet on or against the market? |
+| Which coins decided it | Does it hang on one coin? |
+
+What it does not know: how much a thin coin can really be traded, and whether the exchange would have let you stay short.
+
+## Step 9: Work it by hand
 
 1. 20 coins, pairwise correlation 0.5. How many effective bets? And with 0.05?
 2. Baskets of 8 coins long and 8 short, half of the capital on each side. What is the weight of one coin?

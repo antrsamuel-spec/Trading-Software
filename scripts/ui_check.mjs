@@ -580,7 +580,37 @@ try {
   await runHere();
   check("another rule than the locked one is named as such", (await text("bt-bar")).includes("Not the rule you locked") && (await text("bt-trials")).includes("3 different rules"), await text("bt-bar"));
   await click("tab-robustness");
-  check("the research log lists every row and is intact", (await text("log-tried")) === "3" && (await text("log-state")).includes("intact")
+  // Ranking over many coins (D-135): loads in steps while the page stays usable, then shows every part of the result.
+  await click("tab-backtest");
+  await click("bt-mode-ranking");
+  check("the Backtest tab switches to the ranking and back", (await js(`!!document.getElementById("rk-run").offsetParent && !document.getElementById("bt-run").offsetParent`)));
+  await setValue("rk-universe", "10");
+  await setValue("rk-picks", "8");
+  await click("rk-run");
+  check("a mistake in the ranking form is explained", (await text("rk-error")).includes("from 1 to 5"), await text("rk-error"));
+  await setValue("rk-picks", "2");
+  await setValue("rk-days", "180");
+  await click("rk-lock");
+  await click("rk-run");
+  const sawProgress = await until(`(document.getElementById("rk-loading")?.textContent || "").includes(" of ")`, 60000);
+  const rankingDone = await until(`!!document.getElementById("rk-results") && !document.getElementById("rk-run").disabled`, 900000);
+  check("ranking backtest: loads step by step and finishes", sawProgress && rankingDone, `${await text("rk-status")} ${await text("rk-error")}`);
+  check("ranking backtest: result, years, coins and rebalancings", (await js(`document.querySelectorAll("#rk-metrics .metric").length`)) === 12
+    && (await js(`document.querySelectorAll("#rk-years tbody tr").length`)) >= 1 && (await js(`document.querySelectorAll("#rk-rebalancings tbody tr").length`)) >= 24
+    && (await text("rk-coins")).includes("$") && (await text("rk-bar")).includes("The rule you locked on"), (await text("rk-bar")).slice(0, 200));
+  const firstRanking = await js(`document.querySelector("#rk-results .muted.small").textContent`);
+  await snap("22c-ranking");
+  await js(`document.getElementById("rk-results").scrollIntoView()`);
+  await sleep(400);
+  await snap("22d-ranking-results");
+  await click("rk-run");
+  await until(`document.getElementById("rk-run").disabled`, 5000);
+  await until(`!document.getElementById("rk-run").disabled`, 300000);
+  check("the same ranking gives the same result and is no new try", (await js(`document.querySelector("#rk-results .muted.small").textContent`)) === firstRanking
+    && (await text("rk-trials")).includes("4 different rules"), await text("rk-trials"));
+  await click("bt-mode-one");
+  await click("tab-robustness");
+  check("the research log lists every row and is intact", (await text("log-tried")) === "4" && (await text("log-state")).includes("intact")
     && (await js(`document.querySelectorAll("#log-table tbody tr").length`)) >= 5, await text("research-log").then((t) => t.slice(0, 300)));
   await snap("22b-research-log");
   await js(`(() => { const l = JSON.parse(localStorage.getItem("trials.v1")); window.__log = JSON.stringify(l); l.splice(-2, 1); localStorage.setItem("trials.v1", JSON.stringify(l)); window.dispatchEvent(new StorageEvent("storage", { key: "trials.v1" })); })()`);

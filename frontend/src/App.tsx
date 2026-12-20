@@ -15,7 +15,7 @@ import { LegalTab } from "./legal/LegalTab";
 import { FirstVisitNotice, LegalFooter } from "./legal/Notices";
 
 import { ApiError, api, type AccessInfo, type LegalInfo, type Meta, type StrategiesResponse } from "./api";
-import { BacktestTab } from "./components/BacktestTab";
+import { BacktestModes } from "./components/BacktestModes";
 import { BuilderTab } from "./components/BuilderTab";
 import { NextEvent } from "./components/CalendarTab";
 import { AlarmCenter } from "./components/AlarmCenter";
@@ -261,7 +261,8 @@ export function App() {
       </section>
           <section className="tab-panel scroll" hidden={tab !== "backtest"}>
         <Guard label="The Backtest tab">
-            <BacktestTab meta={meta} strategies={strategies} zone={zone}
+            <BacktestModes meta={meta} strategies={strategies} zone={zone}
+              target={guideStop?.kind === "tour" && guideStop.tab === "backtest" ? guideStop.target : null}
               onOptimize={(setup) => {
                 setSeed((previous) => ({ setup, version: (previous?.version ?? 0) + 1 }));
                 setTab("optimize");

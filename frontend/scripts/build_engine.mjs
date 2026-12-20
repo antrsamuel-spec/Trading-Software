@@ -1,5 +1,5 @@
 // Prepares the in-browser engine (D-092) before every build and dev start:
-//   public/engine/bundle.json  the Python source (src/tradinglab), config/*.toml and example strategies
+//   public/engine/bundle.json  the Python source (src/tradinglab), config/* and example strategies
 //   public/pyodide/            the pinned Pyodide runtime and packages, SHA-256 checked
 // Engine source is read from ../ (the repository) or ./engine-src (run.py's build workspace).
 // Pyodide files are kept in node_modules/.pyodide-cache so rebuilds do not download them again.
@@ -28,7 +28,7 @@ function walk(dir, keep) {
 
 const files = [
   ...walk(join(SOURCE, "src", "tradinglab"), (n) => n.endsWith(".py")),
-  ...walk(join(SOURCE, "config"), (n) => n.endsWith(".toml")),
+  ...walk(join(SOURCE, "config"), (n) => /\.(toml|json)$/.test(n)),
   ...walk(join(SOURCE, "strategies"), (n) => n.endsWith(".json")),
 ].sort();
 const bundle = {};
