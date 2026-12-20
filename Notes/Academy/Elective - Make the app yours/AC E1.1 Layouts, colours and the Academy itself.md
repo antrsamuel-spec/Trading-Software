@@ -35,6 +35,16 @@ Up: [[Academy Index]] · Previous: [[AC Q8.7 Locked rules and a counter that can
 
 ## Step 1: Layout templates
 
+After signing in you see the **start page** with three places:
+
+| Place | What is in it |
+|---|---|
+| **Terminal** | Live panels, news, and the tools from Research to Portfolio |
+| **Charts** | The charts, and nothing else |
+| **Academy** | These lessons |
+
+**Start**, at the top of the bar, brings you back to choose another one; so does your browser's back button. What you had open stays as it was. Links in lessons and commands such as `BTC GP` take you to the right place by themselves.
+
 The **Appearance** tab (the gear at the bottom of the ribbon) offers five layouts:
 
 | Layout | Description |

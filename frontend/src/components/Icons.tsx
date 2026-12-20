@@ -11,6 +11,7 @@ function Svg({ children }: { children: ReactNode }) {
 }
 
 export const ICONS: Record<string, ReactNode> = {
+  start: <Svg><path d="M4 11 12 4.5 20 11" /><path d="M6 9.8V19.5h12V9.8" /><path d="M10 19.5v-5h4v5" /></Svg>,
   terminal: <Svg><rect x="3" y="4.5" width="18" height="15" rx="1.5" /><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17" /></Svg>,
   chart: <Svg><path d="M7 4v16M17 4v16" /><rect x="5" y="8" width="4" height="7" rx="0.5" /><rect x="15" y="6" width="4" height="9" rx="0.5" /></Svg>,
   news: <Svg><rect x="4" y="5.5" width="16" height="14.5" rx="1.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /><path d="M12 12.5v3l2 1" /></Svg>,

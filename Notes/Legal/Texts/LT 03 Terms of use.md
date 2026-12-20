@@ -16,7 +16,9 @@ Version «versions.terms», last updated «versions.updated». By using this sit
 
 ## 1. What this site is
 
-Trading Research (the "site") is a free research and education tool for crypto markets, published privately by «name from config/legal.toml» ("I", "me"). The whole program runs in your browser. It displays market data, simulates trading strategies on past data ("backtests") and contains educational lessons (the "Academy"). The site does not execute trades, hold money, open accounts or connect to any broker.
+Trading Research (the "site") is a free research and education tool for crypto markets, published privately by «name from config/legal.toml» ("I", "me"). The whole program runs in your browser. It displays market data, simulates trading strategies on past data ("backtests") and contains educational lessons (the "Academy"). The site does not execute trades, hold money, open trading accounts or connect to any broker.
+
+**Your account.** To use the app you create a free account. Use an email address that belongs to you, choose a password you use nowhere else, and keep it to yourself. You can have the account deleted at any time by writing to «email from config/legal.toml». I may close an account that breaks section 6.
 
 ## 2. No advice
 
@@ -40,6 +42,7 @@ You must not:
 - use the site to send automated or excessive requests to data providers, or in a way that overloads the site or them;
 - try to test the site's hosting for vulnerabilities or access data you are not meant to see;
 - copy, sell or redistribute the site's content or data;
+- create accounts automatically or with somebody else's email address;
 - use the site for any unlawful purpose.
 
 Use that breaks these rules may be blocked.

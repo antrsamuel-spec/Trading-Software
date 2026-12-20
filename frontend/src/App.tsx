@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AcademyTab, type AcademyRoute } from "./academy/AcademyTab";
 import type { DemoResult } from "./academy/demos";
@@ -28,6 +28,8 @@ import { PortfolioTab } from "./components/PortfolioTab";
 import { ResearchTab } from "./components/ResearchTab";
 import type { Definition } from "./builder";
 import { BrandMark, ICONS } from "./components/Icons";
+import { belongs, type Place, placeOf } from "./account/places";
+import { StartPage } from "./account/StartPage";
 import { RobustnessTab } from "./components/RobustnessTab";
 import { ZONES, type Zone } from "./format";
 import type { RobustnessSeed, Setup } from "./setup";
@@ -66,7 +68,23 @@ export function App() {
   };
   const [strategies, setStrategies] = useState<StrategiesResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("chart");
+  // Where you are (D-138): null is the start page. The browser keeps it per history entry, so "back" and "reload" work.
+  const [tab, showTab] = useState<Tab | null>(() => { const t = (history.state as { tab?: Tab } | null)?.tab; return TABS.some((x) => x.id === t) ? t! : null; });
+  const [place, setPlace] = useState<Place | null>(() => (tab && placeOf(tab)) ?? (history.state as { place?: Place } | null)?.place ?? null);
+  const here = useRef({ tab, place });
+  const setTab = useCallback((next: Tab | null) => {
+    const was = here.current, to = next === null ? null : placeOf(next) ?? was.place;
+    if (next === was.tab) return;
+    here.current = { tab: next, place: to };
+    // Another place, or the start page, is a step for the "back" button; a tab inside a place is not.
+    history[to !== was.place || next === null || was.tab === null ? "pushState" : "replaceState"]({ tab: next, place: to }, "");
+    showTab(next); setPlace(to);
+  }, []);
+  useEffect(() => {
+    const step = (e: PopStateEvent) => { const s = (e.state ?? {}) as { tab?: Tab; place?: Place }; here.current = { tab: s.tab ?? null, place: s.place ?? null }; showTab(s.tab ?? null); setPlace(s.place ?? null); setGuide(null); };
+    window.addEventListener("popstate", step);
+    return () => window.removeEventListener("popstate", step);
+  }, []);
   const [zone, setZone] = useState<Zone>("America/Chicago");
   // A setup handed from Backtest to Optimize; the version makes every hand-over count, even a repeat.
   const [seed, setSeed] = useState<{ setup: Setup; version: number } | null>(null);
@@ -92,7 +110,7 @@ export function App() {
     if (!stop) return;
     setGuide({ lesson, index });
     setTab((stop.kind === "chart" ? "chart" : stop.tab) as Tab);
-  }, []);
+  }, [setTab]);
   const academyNav: AcademyNav = useMemo(() => ({
     openLesson: (id, step) => {
       setGuide(null);
@@ -101,7 +119,7 @@ export function App() {
       setTab("academy");
     },
     startGuide: showStop,
-  }), [showStop]);
+  }), [showStop, setTab]);
   const [news, setNews] = useState<NewsSettings>(loadNewsSettings);
   const changeNews = (s: NewsSettings) => { saveNewsSettings(s); setNews(s); };
   // For scripts/ui_check.mjs: walks through every guided stop. Only opens lessons in this page.
@@ -124,7 +142,7 @@ export function App() {
     ...legalInfo,
     refresh: refreshLegal,
     openLegal: (id: string) => { setGuide(null); setLegalDoc(id); setTab("legal"); },
-  }), [legalInfo, refreshLegal]);
+  }), [legalInfo, refreshLegal, setTab]);
   const onDemo = useCallback((key: string, result: DemoResult | "loading") => setDemoResult({ key, result }), []);
   const testRobustness = (value: RobustnessSeed) => {
     setRobustSeed((previous) => ({ value, version: (previous?.version ?? 0) + 1 }));
@@ -163,16 +181,22 @@ export function App() {
       setTab("terminal");
     }
     return null;
-  }, [symbols, tab]);
+  }, [symbols, tab, setTab]);
   const runHere = useCallback((text: string) => { runCommand(text); }, [runCommand]);
   // The terminal starts when it is first opened; its panels then stay as they are.
   const [terminalUsed, setTerminalUsed] = useState(false);
-  useEffect(() => { if (tab === "terminal") setTerminalUsed(true); }, [tab]);
+  const [chartUsed, setChartUsed] = useState(false);
+  useEffect(() => { if (tab === "terminal") setTerminalUsed(true); if (tab === "chart") setChartUsed(true); }, [tab]);
 
-  const current = TABS.find((x) => x.id === tab)!;
+  const current = TABS.find((x) => x.id === tab);
   const nav = (
     <nav className="tabs" role="tablist" aria-orientation={appearance.layout === "tabs" ? "horizontal" : "vertical"}>
-      {TABS.map((t) => (
+      <button type="button" id="go-start" title="Start page: choose Terminal, Charts or Academy" onClick={() => setTab(null)}>
+        {ICONS.start}
+        <span>Start</span>
+        <span className="tab-hint">Terminal, Charts or Academy</span>
+      </button>
+      {TABS.filter((t) => belongs(t.id, place)).map((t) => (
         <button
           key={t.id}
           id={`tab-${t.id}`}
@@ -195,16 +219,17 @@ export function App() {
     <ThemeVersionContext.Provider value={version}>
     <AcademyNavContext.Provider value={academyNav}>
     <LegalContext.Provider value={legalState}>
-    <div className="app">
-      {appearance.layout !== "tabs" && (
+    <div className={tab ? "app" : "app at-start"}>
+      {tab && appearance.layout !== "tabs" && (
         <aside className="ribbon" aria-label="Sections">
           <div className="ribbon-brand" title="Trading Research"><BrandMark /></div>
           {nav}
         </aside>
       )}
       <div className="main">
-      <header className="topbar">
-        <h1 className="sr-only">{current.label}</h1>
+      {!tab && <StartPage onGo={setTab} onAppearance={() => setTab("appearance")} />}
+      <header className="topbar" hidden={!tab}>
+        <h1 className="sr-only">{current?.label}</h1>
         {appearance.layout === "tabs" && nav}
         {consented && meta && <CommandLine symbols={meta.symbols} inTerminal={tab === "terminal"} onRun={runCommand} />}
         <span className="grow" />
@@ -237,8 +262,8 @@ export function App() {
       </section>
           <section className="tab-panel" hidden={tab !== "chart"}>
         <Guard label="The Chart tab">
-            <ChartTab meta={meta} zone={zone} visible={tab === "chart"} demo={demo} tourView={tourView}
-              execution={strategies.execution_defaults} onDemo={onDemo} onCharted={setCharted} pick={pick} /></Guard>
+            {chartUsed && <ChartTab meta={meta} zone={zone} visible={tab === "chart"} demo={demo} tourView={tourView}
+              execution={strategies.execution_defaults} onDemo={onDemo} onCharted={setCharted} pick={pick} />}</Guard>
       </section>
           <section className="tab-panel scroll" hidden={tab !== "research"}>
         <Guard label="The Research tab">
@@ -302,7 +327,7 @@ export function App() {
         <AcademyTab route={academy} visible={tab === "academy"} onRoute={(r) => { setGuide(null); setAcademy(r); }} /></Guard>
       </section>
       {guide && guideLesson && (
-        <GuideCard lesson={guideLesson} stops={guideStops} index={guide.index} activeTab={tab}
+        <GuideCard lesson={guideLesson} stops={guideStops} index={guide.index} activeTab={tab ?? ""}
           result={demoKey && demoResult?.key === demoKey ? demoResult.result : null}
           onIndex={(i) => showStop(guide.lesson, i)}
           onLesson={() => academyNav.openLesson(guide.lesson, guideStops[guide.index]?.step ?? 0)}

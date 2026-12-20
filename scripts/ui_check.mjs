@@ -5,6 +5,7 @@
 // Use a new output folder each time: the checks expect a first visit (empty browser profile).
 // Set BROWSER to another Chromium-based browser executable if Edge is elsewhere.
 import { spawn } from "node:child_process";
+import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -69,7 +70,18 @@ const until = async (expression, ms = 60000) => {
 };
 const mouse = (type, x, y, extra = {}) => send("Input.dispatchMouseEvent", { type, x, y, ...extra });
 const hover = async (x, y) => { await mouse("mouseMoved", x, y); await sleep(350); return text("readout"); };
-const click = (id) => js(`document.getElementById(${JSON.stringify(id)}).click()`);
+const placeOf = (tab) => (["chart", "academy"].includes(tab) ? tab : "terminal");
+/** A tab of another place (D-138) is reached the way a visitor does it: Start, then the place. */
+const click = async (id) => {
+  const tab = /^tab-(\w+)$/.exec(id)?.[1];
+  if (tab && !(await js(`!!document.getElementById(${JSON.stringify(id)})`))) {
+    await js(`document.getElementById("go-start")?.click()`);
+    await until(`!!document.getElementById("start")`, 5000);
+    if (tab === "legal") await js(`document.getElementById("footer-imprint").click()`); else await js(`document.getElementById("go-${placeOf(tab)}").click()`);
+    await until(`!!document.getElementById(${JSON.stringify(id)})`, 5000);
+  }
+  return js(`document.getElementById(${JSON.stringify(id)}).click()`);
+};
 // React only notices changes on events that bubble; inputs also need the native value setter.
 const setValue = (id, value) => js(`(() => {
   const el = document.getElementById(${JSON.stringify(id)});
@@ -97,6 +109,25 @@ const symbolValue = (id) => js(`(() => { const el = document.getElementById(${JS
 const engine = (url, init) => js(`window.__engineFetch(${JSON.stringify(url)}, ${JSON.stringify(init ?? {})}).then(async (r) => ({ status: r.status, body: await r.text() }))`);
 const clickTimeframe = (tf) => js(`[...document.querySelectorAll("#timeframes button")].find(b => b.textContent === "${tf}").click()`);
 
+// A small stand-in for the sign-in service (D-138), so that no real account is ever made. Start the app with
+// SUPABASE_URL=http://127.0.0.1:8125 SUPABASE_PUBLISHABLE_KEY=sb_publishable_check, and this script with AUTH_MOCK=8125.
+const people = new Map([["confirm@example.com", { password: "three words here", confirmed: false }]]), asked = [];
+if (process.env.AUTH_MOCK) createServer((q, r) => {
+  let body = ""; q.on("data", (d) => { body += d; }); q.on("end", () => {
+    const answer = (status, data) => { r.writeHead(status, { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" }); r.end(JSON.stringify(data)); };
+    if (q.method === "OPTIONS") return answer(200, {});
+    const path = q.url.split("?")[0].replace("/auth/v1/", ""), b = body ? JSON.parse(body) : {}, who = people.get(b.email);
+    asked.push({ path: q.url, key: q.headers.apikey, body: b });
+    const session = (email) => ({ access_token: `x.${Buffer.from(JSON.stringify({ email })).toString("base64url")}.y`, refresh_token: `r-${email}`, expires_in: 3600, user: { email } });
+    if (path === "signup") { people.set(b.email, { password: b.password, confirmed: !b.email.startsWith("confirm") }); return answer(200, b.email.startsWith("confirm") ? { email: b.email } : session(b.email)); }
+    if (path === "token" && b.refresh_token) return answer(200, session(b.refresh_token.slice(2)));
+    if (path === "token") return !who || who.password !== b.password ? answer(400, { error_code: "invalid_credentials" }) : who.confirmed ? answer(200, session(b.email)) : answer(400, { error_code: "email_not_confirmed" });
+    if (path === "user") { const email = JSON.parse(Buffer.from(q.headers.authorization.split(".")[1], "base64url").toString()).email; people.set(email, { password: b.password, confirmed: true }); return answer(200, {}); }
+    return answer(200, {});
+  });
+}).listen(Number(process.env.AUTH_MOCK), "127.0.0.1");
+const signInAs = async (email, password) => { await until(`!!document.getElementById("gate-go")`, 30000); await setValue("gate-email", email); await setValue("gate-password", password); await click("gate-go"); };
+
 const check = (name, ok, detail = "") => results.push(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  ->  " + String(detail).slice(0, 300) : ""}`);
 
 await send("Page.enable"); await send("Runtime.enable"); await send("Log.enable"); await send("Network.enable");
@@ -107,16 +138,58 @@ try {
   
   // ---- chart tab ---------------------------------------------------------------------
   // The engine starts in the browser (D-092) and asks before contacting any data provider (D-094).
-  check("engine start-up banner shown", await until(`!!document.getElementById("engine-status")`, 20000), await text("engine-status"));
+  if (!process.env.AUTH_MOCK) check("engine start-up banner shown", await until(`!!document.getElementById("engine-status")`, 20000), await text("engine-status"));
+  // ---- Sign in, create an account, start page (D-138) ------------------------------------------------
+  if (process.env.AUTH_MOCK) {
+    check("without an account only the way in is shown", await until(`!!document.getElementById("gate-form")`, 20000) && !(await js(`!!document.querySelector(".app, .ribbon, #start")`)));
+    await snap("00a-sign-in");
+    await signInAs("me@example.com", "wrong password");
+    check("sign-in: a wrong password is refused in plain words", await until(`/not right/.test(document.getElementById("gate-problem")?.textContent)`, 10000), await text("gate-problem"));
+    await click("gate-mode-up");
+    await signInAs("confirm-me@example.com", "short");
+    check("create account: a short password is not sent", !asked.some((a) => a.path.startsWith("/auth/v1/signup")) && (await js(`!document.getElementById("gate-password").validity.valid || !!document.getElementById("gate-problem")`)));
+    await signInAs("confirm-me@example.com", "three words here");
+    check("create account: says that an email has to be confirmed", await until(`/We sent an email to confirm-me@example.com/.test(document.getElementById("gate-sent")?.textContent)`, 10000), await text("gate-sent"));
+    await snap("00b-create-account");
+    await click("footer-privacy");
+    check("the privacy policy can be read without an account", await until(`/Supabase/.test(document.getElementById("lg-doc")?.textContent)`, 240000));
+    await click("gate-back");
+    await click("gate-forgot");
+    await setValue("gate-email", "me@example.com"); await click("gate-go");
+    check("forgotten password: the answer does not reveal whether the account exists", await until(`/If there is an account/.test(document.getElementById("gate-sent")?.textContent)`, 10000), await text("gate-sent"));
+    await js(`(() => { location.hash = "access_token=x." + btoa(JSON.stringify({ email: "me@example.com" })) + ".y&refresh_token=r-me@example.com&expires_in=3600&type=recovery"; location.reload(); })()`);
+    check("the link in the email leads to a new password, and the address is cleaned", await until(`!!document.getElementById("gate-new") && location.hash === ""`, 20000));
+    await setValue("gate-new-password", "three other words");
+    await js(`document.querySelector("#gate-new .primary").click()`);
+    check("a new password opens the app at the start page", await until(`!!document.getElementById("start")`, 20000) && people.get("me@example.com")?.password === "three other words");
+    check("only the publishable key is sent, and the password is not stored", asked.every((a) => a.key === "sb_publishable_check") && !(await js(`JSON.stringify({ ...localStorage })`)).includes("three other words"));
+    await click("sign-out");
+    check("signing out leads back to the way in", await until(`!!document.getElementById("gate-form")`, 10000) && (await js(`localStorage.getItem("account.v1")`)) === null);
+    await signInAs("me@example.com", "three other words");
+    await until(`!!document.getElementById("start")`, 10000);
+  }
   const notice = await until(`!!document.getElementById("first-visit")`, 240000);
   check("first-visit notice: education only, high risk, hypothetical results, runs in your browser", notice
     && /Research and education only.*High risk.*Simulated results.*Runs in your browser/.test(await text("first-visit")), (await text("first-visit")).slice(0, 160));
   await sleep(2000);
   const early = [...new Set(hosts.map((h) => h.host))];
-  check("nothing is requested from third parties before the notice is confirmed", early.every((h) => h === new URL(APP).host), early.join(", "));
+  check("nothing is requested from third parties before the notice is confirmed", early.every((h) => h === new URL(APP).host || h === `127.0.0.1:${process.env.AUTH_MOCK}`), early.join(", "));
   consented = true;
   await click("first-visit-ok");
-  await sleep(200);
+  await sleep(400);
+  check("start page: three places, nothing else of the app", (await js(`[...document.querySelectorAll(".start-places button")].map((b) => b.id).join()`)) === "go-terminal,go-chart,go-academy" && !(await js(`!!document.querySelector(".ribbon")`)));
+  await snap("00c-start");
+  const tabsShown = () => js(`[...document.querySelectorAll('.tabs [role="tab"]')].map((b) => b.id.slice(4)).join()`);
+  await click("go-academy");
+  const inAcademy = await tabsShown();
+  await click("go-start");
+  await click("go-terminal");
+  const inTerminal = await tabsShown();
+  check("each place shows only its own tabs", inAcademy === "legal,academy,appearance" && inTerminal === "terminal,news,research,builder,backtest,optimize,robustness,portfolio,legal,appearance", `${inAcademy} | ${inTerminal}`);
+  await js(`history.back()`);
+  check("the browser's back button leads to the start page", await until(`!!document.getElementById("start")`, 5000));
+  await click("go-chart");
+  check("Charts stands alone", (await tabsShown()) === "chart,legal,appearance", await tabsShown());
   // Live candles would change the newest candle while the checks below compare it with the engine: off until the Phase 16 section.
   await until(`!!document.getElementById("live-candles")`, 180000);
   if (await js(`!!document.getElementById("live-candles")?.checked`)) await click("live-candles");
@@ -1193,13 +1266,13 @@ try {
   await click("layout-tabs");
   await sleep(300);
   check("Top tabs layout: sections move into the top bar, no ribbon",
-    (await js(`document.documentElement.dataset.layout`)) === "tabs" && (await js(`!!document.querySelector(".topbar #tab-chart") && !document.querySelector(".ribbon")`)));
+    (await js(`document.documentElement.dataset.layout`)) === "tabs" && (await js(`!!document.querySelector(".topbar #go-start") && !document.querySelector(".ribbon")`)));
   await snap("24-layout-tabs");
   await click("layout-sidebar");
   await sleep(300);
   check("Wide sidebar layout shows names and descriptions",
     (await js(`document.querySelector(".ribbon").getBoundingClientRect().width`)) >= 200
-      && (await js(`getComputedStyle(document.querySelector("#tab-research .tab-hint")).display`)) !== "none",
+      && (await js(`getComputedStyle(document.querySelector("#go-start .tab-hint")).display`)) !== "none",
     `${await js(`document.querySelector(".ribbon").getBoundingClientRect().width`)} px`);
   await click("theme-paper");
   await sleep(300);
@@ -2658,8 +2731,8 @@ try {
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");
   await until(`!!document.getElementById("legal-page")`, 10000);
-  check("Legal: scales tab sits right above the Academy cap, 11 texts",
-    (await js(`document.getElementById("tab-legal").nextElementSibling?.id`)) === "tab-academy"
+  check("Legal: scales tab sits near the end, 11 texts",
+    ["tab-academy", "tab-appearance"].includes(await js(`document.getElementById("tab-legal").nextElementSibling?.id`))
     && (await js(`document.querySelectorAll("[id^=lg-doc-]").length`)) === 11, await js(`document.querySelectorAll("[id^=lg-doc-]").length`));
   check("Legal: new logo (three candles) in the ribbon and as the tab icon",
     (await js(`document.querySelectorAll(".ribbon-brand svg rect").length`)) === 4
@@ -2680,7 +2753,7 @@ try {
   const pageHeaders = await js(`fetch("/").then(r => [r.headers.get("content-security-policy"), r.headers.get("x-frame-options"), r.headers.get("referrer-policy")])`);
   check("security headers on the page", pageHeaders[0]?.includes("frame-ancestors 'none'") && pageHeaders[1] === "DENY" && pageHeaders[2] === "no-referrer",
     JSON.stringify(pageHeaders));
-  const allowed = new Set([new URL(APP).host, "fapi.binance.com", "fstream.binance.com", "data.binance.vision", "www.deribit.com", "api.coinlore.net", "stats.bis.org", "data-api.ecb.europa.eu", "api.frankfurter.dev", "api.bls.gov", "public.api.bsky.app", "jetstream.us-east.bsky.network", "jetstream.us-west.bsky.network"]);
+  const allowed = new Set([new URL(APP).host, `127.0.0.1:${process.env.AUTH_MOCK}`, "fapi.binance.com", "fstream.binance.com", "data.binance.vision", "www.deribit.com", "api.coinlore.net", "stats.bis.org", "data-api.ecb.europa.eu", "api.frankfurter.dev", "api.bls.gov", "public.api.bsky.app", "jetstream.us-east.bsky.network", "jetstream.us-west.bsky.network"]);
   const contacted = [...new Set(hosts.map((h) => h.host))];
   check("the page and engine contact only the hosts named in the privacy policy and the CSP", contacted.every((h) => allowed.has(h)), contacted.join(", "));
   await click("lg-doc-storage");
@@ -2691,15 +2764,17 @@ try {
     await js(`["appearance.v1", "academy.v1", "legal.ack", "trials.v1", "news.v1"].every((k) => localStorage.getItem(k) === null)`)
       && !(await js(`indexedDB.databases().then((d) => d.some((x) => x.name === "/data"))`)), await js(`indexedDB.databases().then((d) => d.map((x) => x.name).join(","))`));
   await send("Page.reload");
+  if (process.env.AUTH_MOCK) await signInAs("me@example.com", "three other words");
   check("first-visit notice returns after the storage was cleared", await until(`!!document.getElementById("first-visit")`, 240000));
   await click("first-visit-ok");
+  await click("tab-chart");
   check("markets load again after confirming", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000));
 } catch (error) {
   check("checker ran to the end", false, error.message);
 }
 // Expected errors: the simulated provider failure, and Chrome's note that Binance's regular ping arrived just after
 // the page had closed that connection. Only the others are reported.
-const unexpected = problems.filter((p) => !/502|Simulated|Bad Gateway|Ping received after close/.test(p));
+const unexpected = problems.filter((p) => !/502|Simulated|Bad Gateway|Ping received after close|status of 400 .*\/auth\/v1\/token/.test(p));
 check("no JavaScript or browser errors", unexpected.length === 0, unexpected.map((p) => (p.length > 600 ? `${p.slice(0, 300)} … ${p.slice(-300)}` : p)).join(" ; "));
 const report = results.join("\n");
 console.log(report);

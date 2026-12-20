@@ -16,6 +16,7 @@ tests build apps with their own services and switch the rules on explicitly.
 """
 from __future__ import annotations
 
+import re
 import contextvars
 import hmac
 import ipaddress
@@ -56,7 +57,7 @@ SECURITY_HEADERS = {
     "content-security-policy": ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
                                 "img-src 'self' data:; font-src 'self' data:; "
                                 "connect-src 'self' https://fapi.binance.com wss://fstream.binance.com https://data.binance.vision https://www.deribit.com wss://www.deribit.com https://api.coinlore.net https://stats.bis.org https://data-api.ecb.europa.eu https://api.frankfurter.dev https://api.bls.gov"
-                                " https://public.api.bsky.app wss://jetstream.us-east.bsky.network wss://jetstream.us-west.bsky.network; "
+                                " https://public.api.bsky.app wss://jetstream.us-east.bsky.network wss://jetstream.us-west.bsky.network https://*.supabase.co; "
                                 "worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"),
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
@@ -64,6 +65,9 @@ SECURITY_HEADERS = {
     "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
     "cross-origin-opener-policy": "same-origin",
 }
+# A sign-in service on this computer (the browser check runs one, D-138). Never on the website.
+if re.fullmatch(r"http://127\.0\.0\.1:\d{2,5}", os.environ.get("SUPABASE_URL", "")):
+    SECURITY_HEADERS["content-security-policy"] = SECURITY_HEADERS["content-security-policy"].replace("connect-src 'self'", f"connect-src 'self' {os.environ['SUPABASE_URL']}")
 
 RATE_WINDOW = 300.0
 CODE_WINDOW = 900.0
