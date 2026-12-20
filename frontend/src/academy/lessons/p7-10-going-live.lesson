@@ -1,12 +1,12 @@
 ---
 id: going-live
 track: p7
-order: 8
+order: 10
 title: From practice to real money
 minutes: 12
 scope: general
 tools: robustness
-needs: practice-plan, trader-routine, robustness
+needs: practice-plan, trader-routine, robustness, custody, taxes
 summary: Five gates between an idea and real money, what each must show, and when to go back one step.
 ---
 
@@ -82,9 +82,9 @@ A useful rule: **stop when the live average is two uncertainties below the test.
 # Before the first dollar
 
 - Are you old enough, and is it allowed where you live?
-- Is the exchange allowed to serve you? What protects your money if it fails?
+- Is the exchange allowed to serve you? What protects your money if it fails ([[custody]])?
 - Two-step login, withdrawal protection, and a separate email?
-- Do you know how gains and losses are **taxed**, and can you export the records?
+- Do you know how gains and losses are **taxed**, and can you export the records ([[taxes]])?
 - Is it money you can lose completely? Never borrowed, never rent.
 - Do you know the fees, the funding and the liquidation rules of **this** contract?
 

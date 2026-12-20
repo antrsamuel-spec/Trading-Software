@@ -1,0 +1,117 @@
+---
+track: q8
+drills: vol-weight, carry-days, turnover-cost, short-liquidation, funding-annual, fundamental-law, min-sharpe
+---
+? Time-series momentum and cross-sectional momentum differ in this:
+* The first compares a coin with its own past, the second compares coins with each other
+- The first is for stocks, the second for crypto
+- The second needs no short positions
+> Trend can be long everything at once; a ranking always has winners and losers.
+
+? What does scaling a trend position by volatility do?
+- It predicts the direction better
+* It gives each market a similar share of the risk
+- It removes all losses
+> Without it, the wildest coin decides the result.
+
+? A trend strategy wins on 40 % of its trades. Can it make money?
+- No
+* Yes, if the average win is large enough against the average loss
+- Only without costs
+> Trend following usually loses often and small, and wins rarely and large.
+
+? Who pays the carry of a short perpetual when funding is positive?
+- The exchange
+* Traders who are long with leverage
+- The holders of spot coins
+> They pay for leverage.
+
+? High carry was followed in the research by:
+- Calm markets
+* More liquidations and larger crashes
+- Lower volatility
+> The yield is high when leverage is high, and leverage is what breaks.
+
+? Why is a single year of good carry weak evidence?
+- A year has too many payments
+* The returns are smooth until a rare large loss, which may be missing from the sample
+- Funding is secret
+> Small steady gains with rare large losses look best shortly before the loss.
+
+? What is a momentum crash?
+* Past losers rebound violently while the strategy is short them
+- A fall of all winners to zero
+- A failure of the exchange
+> In spring 2009 the past losers in US stocks rose 163 % in three months.
+
+? Published anomalies lost on average how much of their return after publication, in the study by McLean and Pontiff?
+- None
+* More than half
+- All of it
+> About 58 % lower than in the original sample.
+
+? 30 coins with pairwise correlation 0.5 are worth about how many independent bets?
+- 30
+- 15
+* 2
+> 30 / (1 + 29 × 0.5) = 1.9.
+
+? A cross-sectional test uses today's 50 largest coins for the past five years. Its main fault:
+* It knows which coins survived and grew
+- It has too many coins
+- It trades too rarely
+> Survivorship bias. The list must be as old as each rebalance.
+
+? Baskets of 10 coins on each side, 50 % of capital per side. What weight has one coin?
+- 10 %
+* 5 %
+- 2.5 %
+> 0.5 / 10.
+
+? Long 1 BTC spot, short 1 BTC perpetual. Spot +4,000, perpetual +3,950. What do the legs earn?
+* 50
+- 7,950
+- −50
+> 4,000 − 3,950: the basis shrank by 50.
+
+? Fourfold leverage on the short leg. Which capital does a position of 10,000 per leg need?
+- 10,000
+* 12,500
+- 40,000
+> 10,000 for the coins and 2,500 margin.
+
+? Your hedged short was liquidated and the price then fell back to the start. Your result is about:
+- Zero, because you were hedged
+* Minus the rise up to the liquidation
+- Plus the funding only
+> The short's loss is final, and the coins gave their gain back.
+
+? When does a try enter the count?
+* When its rule is locked, also if you give it up
+- When its result is good
+- When real money is used
+> Choosing not to continue is a choice based on the data.
+
+? Why chain the rows of a research log with hashes?
+- To save space
+* Deleting or changing an old row then shows
+- To make the log faster
+> Each row contains the fingerprint of the one before.
+
+? A rule has t = 2.6 and is the best of 20. Verdict?
+- Proven
+* Not proven: the bar is about 3.0
+- Wrong
+> Φ⁻¹(1 − 0.025/20) = 3.02.
+
+? Two hedged legs cancel before tax. After tax they:
+- Always cancel too
+* May not cancel, if the law puts them into different boxes
+- Are always tax-free
+> Ask a tax adviser before opening the trade.
+
+? You saved a funding value, and the source later shows another one. Your archive should:
+- Take over the new value silently
+* Keep the first value and record the conflict
+- Average both
+> The first value is what could have been known.

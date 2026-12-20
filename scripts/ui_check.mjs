@@ -2524,6 +2524,41 @@ try {
     }
     check("Quant 7 exercise: long memory of trade signs passes in the browser's Python (D-120)", q7d.ok && q7Secs < 10, `${q7d.text.slice(0, 120)} in ${q7Secs.toFixed(1)} s`);
     await snap("58-quant7-order-flow");
+
+    // Quant 8 section and the two new lessons of phase 7 (D-133)
+    await js(`document.getElementById("ac-home")?.click()`);
+    await until(`!!document.getElementById("academy-home")`, 10000);
+    check("Quant 8: its own section after Quant 7, with seven lessons (D-133)", (await js(`document.querySelectorAll("#track-q8 .ac-card").length`)) === 7
+      && (await js(`[...document.querySelectorAll("[id^=track-q]")].map((t) => t.id).pop()`)) === "track-q8");
+    for (const [id, words] of [["custody", "claim"], ["taxes", "not tax advice"]]) {
+      await js(`window.__academy.open("${id}")`);
+      check(`Academy: lesson ${id} opens (D-133)`, await until(`document.getElementById("academy-lesson")?.dataset.lesson === "${id}" && document.getElementById("ac-step").textContent.includes(${JSON.stringify(words)})`, 10000));
+    }
+    await snap("59-taxes");
+    // Quant 8 (D-133): the cross-sectional backtest runs in the browser's Python.
+    await js(`window.__academy.open("q-breadth")`);
+    await until(`document.querySelectorAll("#ac-step .katex").length >= 1`, 20000);
+    await js(`[...document.querySelectorAll("[id^=ac-step-]")].find((b) => b.textContent.trim().startsWith("The whole backtest"))?.click()`);
+    let q8d = { ok: false, text: "exercise not found" }, q8Secs = 0;
+    if (await until(`!!document.querySelector("#ex-cross-sectional-backtest .ac-ex-run")`, 10000)) {
+      await js(`document.querySelector("#ex-cross-sectional-backtest .ac-ex-run").click()`);   // a first try unlocks "Show solution"
+      await sleep(300);
+      await until(`!document.querySelector("#ex-cross-sectional-backtest .ac-ex-run").disabled`, 60000);
+      await js(`document.querySelector("#ex-cross-sectional-backtest .ac-ex-solution").click()`);
+      await until(`(document.querySelector("#ex-cross-sectional-backtest pre.solution")?.textContent || "").includes("xs_backtest")`, 10000);
+      const sol = await js(`document.querySelector("#ex-cross-sectional-backtest pre.solution")?.textContent || ""`);
+      await js(`(() => { const t = document.querySelector("#ex-cross-sectional-backtest textarea");
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(sol)});
+        t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      const t0 = Date.now();
+      await js(`document.querySelector("#ex-cross-sectional-backtest .ac-ex-run").click()`);
+      await sleep(300);
+      await until(`!document.querySelector("#ex-cross-sectional-backtest .ac-ex-run").disabled`, 60000);
+      q8Secs = (Date.now() - t0) / 1000;
+      q8d = await js(`(() => { const r = document.querySelector("#ex-cross-sectional-backtest .ac-ex-result"); return { ok: r.classList.contains("ok"), text: r.textContent }; })()`);
+    }
+    check("Quant 8 exercise: the ranking backtest passes in the browser's Python (D-133)", q8d.ok && q8Secs < 10, `${q8d.text.slice(0, 120)} in ${q8Secs.toFixed(1)} s`);
+    await snap("59-quant8-breadth");
   }
   // ---- Legal (D-091) ------------------------------------------------------------------------
   await click("tab-legal");

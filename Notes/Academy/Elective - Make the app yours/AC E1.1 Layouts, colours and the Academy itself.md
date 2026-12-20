@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/e9-1-workspace.lesson
 
 > **In plain words:** Arrange the app the way you like it, change every colour, and get the most out of the Academy's demonstrations and tours.
 
-Up: [[Academy Index]] · Previous: [[AC Q7.10 From idea to live - monitoring and stopping|From idea to live: monitoring and stopping]]
+Up: [[Academy Index]] · Previous: [[AC Q8.7 Locked rules and a counter that cannot forget|Locked rules and a counter that cannot forget]]
 
 | | |
 |---|---|
@@ -103,4 +103,4 @@ Six starting themes are included (Obsidian Purple, the usual one, then Gold Dark
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q7.10 From idea to live - monitoring and stopping|From idea to live: monitoring and stopping]]
+Up: [[Academy Index]] · Previous: [[AC Q8.7 Locked rules and a counter that cannot forget|Locked rules and a counter that cannot forget]]

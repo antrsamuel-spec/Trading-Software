@@ -1,0 +1,233 @@
+---
+id: q-carry
+track: q8
+order: 2
+title: Carry: being paid to hold
+minutes: 55
+scope: general
+tools: terminal, research
+needs: q-futures-perps, q-trend
+summary: Carry across markets and in crypto, why it pays and why it crashes, how funding carry shrank from 34 % to 3 % a year, why ranking coins by funding stopped working, and how to code and judge a carry rule.
+---
+
+# What you earn if nothing happens
+
+The **carry** of a position is its return if the price stays where it is. A bond pays interest. A currency with high interest rates pays the difference. A perpetual pays funding ([[q-futures-perps]]).
+
+$$ \text{return} = \text{carry} + \text{price change} $$
+
+You know the first part in advance. The carry edge is the claim that the second part does not take it all back.
+
+# The evidence
+
+- **Across markets.** Koijen, Moskowitz, Pedersen and Vrugt (2018) ranked assets by carry in stocks, bonds, currencies, commodities, credit and options. High carry beat low carry in every group. The Sharpe ratio was about 0.8 on average per group, and 1.2 for all together.
+- **With a shared weakness.** Carry strategies that look unrelated lost together in global recessions.
+- **Crypto.** Schmeling, Schrimpf and Todorov (2023) measured the gap between bitcoin futures and spot. It averaged more than 10 % a year and reached 60 % at times. High carry was followed by more liquidations and larger crashes.
+
+Who pays? In crypto, mostly traders who want to be long with leverage. They pay the funding for it. The other side is scarce, because holding it needs capital on both legs, margin in the worst moment, and trust in an exchange. The carry is the wage for that, not a gift.
+
+# Two ways to trade it
+
+| | Hedged carry | Ranked carry |
+|---|---|---|
+| Position | Long spot, short the perpetual of the **same** coin | Long perpetuals with low funding, short those with high funding |
+| Price risk | Almost none | A lot: different coins |
+| Earns | The funding of one coin | The funding difference, plus or minus the prices |
+| Main danger | Margin and exchange ([[q-margin-sim]], [[custody]]) | A crowded short is squeezed, or a cheap long collapses |
+
+# Decay you can see: hedged carry
+
+This is the funding which the short side of BTC and ETH received, half each, before costs:
+
+| Year | Funding per year | Days below zero |
+|---|---|---|
+| 2020 | +22.3 % | 6 % |
+| 2021 | +34.1 % | 6 % |
+| 2022 | +2.5 % | 27 % |
+| 2023 | +8.1 % | 5 % |
+| 2024 | +12.4 % | 5 % |
+| 2025 | +5.0 % | 5 % |
+| 2026 (to mid-December) | +2.8 % | 24 % |
+
+In 2021 the trade paid more than most traders ever earn. In 2026 it paid about as much as a savings account may, before costs, and on capital for two legs ([[q-two-legs]]).
+
+The pattern has a plausible reason. The trade became easy: spot funds, large firms and products built on exactly this yield now supply the other side. It also moves with the mood of the market, since traders pay for leverage when prices run. So part of the fall is decay and part is the cycle, and nobody can separate the two from seven numbers.
+
+:::exercise carry-by-year Funding as a yearly rate
+Write `carry_table(years, daily)`: `years[i]` is the year of day `i`, and `daily[i]` is the funding of that day (the sum of its payments). Return a dictionary from each year to a pair: the mean daily funding times 365, and the share of days below zero.
+~~~starter
+import numpy as np
+
+def carry_table(years, daily):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def carry_table(years, daily):
+    y, d = np.asarray(years), np.asarray(daily, dtype=float)
+    return {int(k): (float(d[y == k].mean() * 365), float((d[y == k] < 0).mean())) for k in np.unique(y)}
+~~~check
+t = carry_table([2021, 2021, 2022, 2022, 2022, 2022], [0.001, 0.0008, 0.0002, -0.0001, 0.0001, 0.0002])
+assert abs(t[2021][0] - 0.3285) < 1e-12, "0.09 % a day is about 33 % a year"
+assert t[2021][1] == 0 and t[2022][1] == 0.25, "one of four days in 2022 was negative"
+assert abs(t[2022][0] - 0.0365) < 1e-12, "0.01 % a day is 3.65 % a year"
+~~~
+:::
+
+# Decay you can see: ranked carry
+
+The second version was also fixed before we looked: the **40 largest** coins each week, ranked by the funding of the last 7 days. Long the 8 lowest, short the 8 highest, half of the capital on each side, rebalanced on Sundays, 0.05 % cost. Percent of capital:
+
+| Year | Price | Funding | Costs | **Net** | Sharpe | Worst week |
+|---|---|---|---|---|---|---|
+| 2021 | +83.0 | +21.4 | −3.0 | **+101.4** | 2.80 | −5.9 |
+| 2022 | −11.5 | +17.1 | −2.6 | **+2.9** | 0.12 | −7.0 |
+| 2023 | +6.6 | +28.2 | −2.7 | **+32.0** | 1.10 | −20.1 |
+| 2024 | +38.7 | +10.9 | −2.8 | **+46.8** | 1.75 | −8.3 |
+| 2025 | −23.9 | +29.4 | −2.8 | **+2.8** | 0.09 | −10.5 |
+| 2026 (to mid-December) | −140.2 | +101.7 | −2.6 | **−41.1** | −0.73 | −21.5 |
+
+All 311 weeks: Sharpe 0.67, \( t = 1.63 \), deepest fall 52 %. Below the bar of 2.39: **not proven**.
+
+Look at the 2026 line. The funding alone brought in 102 %, more than ever. The prices took away 140 %. The coins with the most negative funding were small ones in the middle of a wild run, with traders paying enormous rates to stay short. You were paid up to several percent a day to hold them, and then they fell by 80 or 90 % within a week. The high carry was the warning.
+
+The first half had a Sharpe ratio of 1.96, the second −0.14. With the test from lesson [[q-trend]], \( z = -2.6 \). Here the change is larger than noise usually produces. This edge, in this form, changed.
+
+:::exercise ranked-carry-return Price and funding together
+Write `carry_return(score, price_move, paid, k)`: all arrays have one entry per coin. `score` is the past funding, `price_move` the return of the next week and `paid` the sum of the funding rates of the next week. Give the `k` coins with the **lowest** score a weight of `+0.5/k`, the `k` **highest** `-0.5/k`. Return a pair `(price_part, funding_part)`. Remember that a long position **pays** positive funding.
+~~~starter
+import numpy as np
+
+def carry_return(score, price_move, paid, k):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def carry_return(score, price_move, paid, k):
+    order = np.argsort(np.asarray(score, dtype=float), kind="stable")
+    w = np.zeros(len(order))
+    w[order[:k]] = 0.5 / k
+    w[order[-k:]] = -0.5 / k
+    return float(w @ np.asarray(price_move, dtype=float)), float(-(w @ np.asarray(paid, dtype=float)))
+~~~check
+score = [0.01, -0.02, 0.00, 0.03]
+p, f = carry_return(score, [0, 0, 0, 0], score, 1)
+assert p == 0 and abs(f - 0.025) < 1e-12, "long the coin at -2 % and short the one at +3 %: both pay you, 0.5 x 5 %"
+p, f = carry_return(score, [0.0, -0.9, 0.0, 0.1], score, 1)
+assert abs(p + 0.5) < 1e-12, "the cheap long falls 90 % and the short rises 10 %: minus 50 %, twenty times the funding"
+p, f = carry_return([1, 2, 3, 4], [0.1, 0.1, 0.1, 0.1], [0, 0, 0, 0], 2)
+assert abs(p) < 1e-12, "if all coins move alike, the two sides cancel"
+~~~
+:::
+
+# Why a good track record proves little here
+
+Trend loses a little often and wins a lot rarely. Carry is the other way round: many small gains, then one large loss. So its record looks best just before the loss.
+
+Suppose a carry strategy earns 1 % a month with 1 % volatility, and in 2 % of all months it loses 25 %.
+
+- In a sample **without** such a month, the yearly Sharpe ratio is about 3.5.
+- With the bad months included, the true value is about 0.4.
+- The chance of seeing no bad month in three years is \( 0.98^{36} = 48\,\% \).
+
+Half of all honest three-year records of this strategy would look brilliant.
+
+:::exercise hidden-crash The Sharpe ratio you see and the one you have
+A month returns `mu` (with standard deviation `sd`), except with probability `p`, when it returns exactly `-loss`. Write `true_sharpe(mu, sd, p, loss)`: the yearly Sharpe ratio (mean over standard deviation of one month, times \( \sqrt{12} \)), using \( \text{Var} = E[x^2] - E[x]^2 \). Write `clean_chance(p, months)`: the chance of a record without any crash.
+~~~starter
+import math
+
+def true_sharpe(mu, sd, p, loss):
+    raise NotImplementedError("Replace this line with your code")
+
+def clean_chance(p, months):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import math
+
+def true_sharpe(mu, sd, p, loss):
+    mean = (1 - p) * mu - p * loss
+    second = (1 - p) * (sd ** 2 + mu ** 2) + p * loss ** 2
+    return mean / math.sqrt(second - mean ** 2) * math.sqrt(12)
+
+def clean_chance(p, months):
+    return (1 - p) ** months
+~~~check
+import numpy as np
+assert abs(true_sharpe(0.01, 0.01, 0.0, 0.25) - 12 ** 0.5) < 1e-9, "without crashes: 1 x sqrt(12) = 3.46"
+assert abs(true_sharpe(0.01, 0.01, 0.02, 0.25) - 0.44) < 0.01, "with a 2 % chance of losing 25 %: about 0.44"
+assert abs(clean_chance(0.02, 36) - 0.483) < 0.001, "48 % of all three-year records show no crash"
+rng = np.random.default_rng(1006)
+x = np.where(rng.random(400_000) < 0.02, -0.25, rng.normal(0.01, 0.01, 400_000))
+assert abs(x.mean() / x.std() * 12 ** 0.5 - true_sharpe(0.01, 0.01, 0.02, 0.25)) < 0.02, "a simulation of 400,000 months agrees"
+~~~
+:::
+
+Practical consequences:
+
+- Judge carry by its worst case, and not by its Sharpe ratio.
+- Limit every single coin. In the test above, one coin was 6 % of capital.
+- Very high carry is a reason to look closer, and not to buy more.
+
+# Build it in the app
+
+- **See it:** `FUND` in the Terminal shows the funding history of a coin, and the watchlist has a funding column ([[terminal-functions]]).
+- **Test it as a signal:** in Research, choose **Funding rate (annualised %)** and look at the returns after high and low values ([[signal-lab]], [[positioning]]).
+- **Hedged carry** needs two legs, which the Backtest tab does not have. Use the functions of lesson [[q-two-legs]].
+
+# Putting it together
+
+**Worked example.** Funding on a coin is 0.03 % every 8 hours. You consider the hedged trade.
+
+- Per year: \( 0.03\,\% \times 3 \times 365 = 32.9\,\% \). That is far above the 2 to 5 % of large coins in 2025 and 2026.
+- First question: why? Often the perpetual has run ahead with leveraged buyers. Such rates rarely last for weeks.
+- If it lasts 10 days, you receive 0.9 %. Four trades at 0.05 % cost 0.2 %. Left: 0.7 % on the notional, or 0.47 % on capital with twofold leverage.
+- What can go wrong in those 10 days? A further rise of 49 % liquidates a short with twofold leverage ([[q-margin-sim]]). For a small coin in a mania, that is possible.
+
+You are paid 0.47 % to carry that risk. Sometimes that is enough. Often it is not.
+
+# Work it by hand
+
+1. Funding averages 0.004 % every 8 hours. What is it per year?
+2. Ranked carry: the long basket has funding of −0.5 % a week, the short basket +0.3 %. With half of the capital on each side, what does the funding bring per week?
+3. In the same week the long basket falls 4 % and the short basket falls 1 %. What is the total?
+4. The chance of a crash month is 1 %. How likely is a clean record of five years?
+
+:::deeper Solutions
+1. \( 0.004\,\% \times 1095 = 4.4\,\% \).
+2. \( 0.5 \times 0.5 + 0.5 \times 0.3 = 0.4\,\% \).
+3. Prices: \( 0.5 \times (-4) + 0.5 \times 1 = -1.5\,\% \). Total \( -1.1\,\% \).
+4. \( 0.99^{60} = 55\,\% \).
+:::
+
+# Quiz
+
+? What is the carry of a position?
+- Its best possible return
+* Its return if the price does not change
+- The fee for opening it
+> Interest, funding or the roll: known in advance, unlike the price.
+
+? Ranked carry received 102 % in funding in 2026 and still lost 41 %. Why?
+- The costs were 100 %
+* The prices of the coins moved against the positions by more than the funding
+- Funding was paid out late
+> Extreme funding marked coins that then collapsed or exploded.
+
+? Hedged BTC and ETH carry fell from 34 % to 3 % a year. What can you say?
+- It will return to 34 %
+* More capital and a calmer mood both plausibly played a part; the numbers alone cannot separate them
+- The exchange lowered the rates to keep the money
+> Decay and cycle are mixed together.
+
+? A carry fund shows three years without a losing quarter. What do you ask first?
+- How to invest quickly
+* What happens in its worst month, and whether such a month is missing from the record
+- Which logo it has
+> A short record without the rare loss is common, even when the true Sharpe ratio is poor.
+
+? Which risk is almost absent in hedged carry, but large in ranked carry?
+* The price of the coins
+- The exchange failing
+- Trading fees
+> In the hedged trade both legs are the same coin.

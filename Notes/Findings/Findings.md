@@ -99,3 +99,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-087 The footprint was empty late in the hour\|F-087]] | orderflow | After the half hour the newest candles loaded last; resolved |
 | [[F-088 Tables cut links in half\|F-088]] | interface | The Legal overview showed link code; resolved |
 | [[F-089 A live footprint candle once lacked a tenth of its volume\|F-089]] | orderflow | Once, a just-finished live footprint candle had ~10% less volume than Binance's; open |
+| [[F-090 Trend, momentum and carry on Binance perpetuals\|F-090]] | research | One locked test each: trend t = 2.55 (passes 2.39), momentum 2.34 (misses), ranked carry 1.63 (fails); noted |

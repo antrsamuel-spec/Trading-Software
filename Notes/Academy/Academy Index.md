@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**153 lessons**, about 68.8 hours in all. Open it in the app with the cap icon above the settings gear.
+**162 lessons**, about 75.8 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -135,7 +135,7 @@ Research, Builder, Backtest, Optimize, Robustness and Portfolio: every button, a
 
 ### Phase 7 · Working as a trader
 
-A trading plan, one trade from start to finish, managing trades, a journal, a routine, and the gates before real money. Knowledge becomes trading only through a plan you follow and a record you check.
+A trading plan, one trade from start to finish, managing trades, a journal, a routine, exchange risk and taxes, and the gates before real money. Knowledge becomes trading only through a plan you follow and a record you check.
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
@@ -146,8 +146,10 @@ A trading plan, one trade from start to finish, managing trades, a journal, a ro
 | 7.5 | [[AC 7.5 The mental side of trading\|The mental side of trading]] | General | 6 |
 | 7.6 | [[AC 7.6 The working day of a trader\|The working day of a trader]] | General | 9 |
 | 7.7 | [[AC 7.7 Your practice plan - from watching to proof\|Your practice plan: from watching to proof]] | General | 10 |
-| 7.8 | [[AC 7.8 From practice to real money\|From practice to real money]] | General | 12 |
-| 7.9 | [[AC 7.9 Your final project\|Your final project]] | This app | 15 |
+| 7.8 | [[AC 7.8 When the exchange is the risk\|When the exchange is the risk]] | General | 16 |
+| 7.9 | [[AC 7.9 Taxes - an overview, with Germany as the example\|Taxes: an overview, with Germany as the example]] | General | 18 |
+| 7.10 | [[AC 7.10 From practice to real money\|From practice to real money]] | General | 12 |
+| 7.11 | [[AC 7.11 Your final project\|Your final project]] | This app | 15 |
 
 ## Quant track (advanced, in order)
 
@@ -269,6 +271,20 @@ Spreads and their estimators, price impact, the statistics of order flow, optima
 | Q7.8 | [[AC Q7.8 Data pitfalls\|Data pitfalls]] | General | 48 |
 | Q7.9 | [[AC Q7.9 Capacity, crowding and alpha decay\|Capacity, crowding and alpha decay]] | General | 48 |
 | Q7.10 | [[AC Q7.10 From idea to live - monitoring and stopping\|From idea to live: monitoring and stopping]] | This app | 50 |
+
+### Quant 8 · Documented edges
+
+Trend, carry and momentum with their evidence and their decay, ranking many coins at once, hedged two-leg trades with funding and margin, and rules locked before the test. You do not have to guess with indicators. A few effects have been documented for decades; this part shows what is left of them, how to code them and how to test them without fooling yourself.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| Q8.1 | [[AC Q8.1 Trend - the oldest documented edge\|Trend: the oldest documented edge]] | General | 55 |
+| Q8.2 | [[AC Q8.2 Carry - being paid to hold\|Carry: being paid to hold]] | General | 55 |
+| Q8.3 | [[AC Q8.3 Momentum - winners against losers\|Momentum: winners against losers]] | General | 55 |
+| Q8.4 | [[AC Q8.4 Many small bets - ranking the top coins\|Many small bets: ranking the top coins]] | General | 55 |
+| Q8.5 | [[AC Q8.5 Two legs, one position - spot plus perpetual\|Two legs, one position: spot plus perpetual]] | General | 55 |
+| Q8.6 | [[AC Q8.6 A margin and liquidation simulator\|A margin and liquidation simulator]] | General | 55 |
+| Q8.7 | [[AC Q8.7 Locked rules and a counter that cannot forget\|Locked rules and a counter that cannot forget]] | This app | 55 |
 
 ## Electives (optional, by relevance)
 
