@@ -3,7 +3,7 @@ import asyncio
 import io
 import urllib.error
 import urllib.request
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pandas as pd
@@ -15,6 +15,7 @@ from tradinglab.contracts import load_contracts
 from tradinglab.data import binance_http
 from tradinglab.data.errors import ProviderError
 from tradinglab.orderflow import trades as tr
+from tradinglab.orderflow.footprint import build_footprint
 from tradinglab.orderflow.trades import BinanceTradeAdapter, TradeService
 
 BTC = load_contracts()["BTC"]
@@ -135,3 +136,28 @@ def test_the_unfinished_hour_loads_in_slices_too(tmp_path):
         pass
     part = svc.store.read("binance", "BTCUSDT", now_hour)
     assert part.covered_from is None and not part.final and part.fetched_at == NOW
+
+
+def test_candles_after_the_full_hour_count_as_complete(tmp_path):
+    """A window that starts in the middle of the hour before must not hold back the new hour's candles (F-092)."""
+    hour = datetime(2026, 12, 20, 13, tzinfo=timezone.utc)
+    first = hour - timedelta(minutes=40)
+    rows = [{"a": k + 1, "p": "100000", "q": "1", "f": k + 1, "l": k + 1, "m": False,
+             "T": int((first + timedelta(seconds=k)).timestamp() * 1000)} for k in range(3600)]
+    clock = {"now": hour + timedelta(minutes=5, seconds=40)}
+
+    def get(url, params):
+        now = int(clock["now"].timestamp() * 1000)
+        if "fromId" in params:
+            found = [r for r in rows if r["a"] >= params["fromId"] and r["T"] <= now]
+        else:
+            found = [r for r in rows if params["startTime"] <= r["T"] <= min(now, params["endTime"])]
+        return found[:1000], {}
+    service = TradeService({"binance": BinanceTradeAdapter(json_getter=get)}, tmp_path, clock=lambda: clock["now"])
+    spec = load_contracts()["BTC"]
+    for _ in range(2):      # the second time from the local copy
+        result = service.get_trades(spec, clock["now"] - timedelta(minutes=30), clock["now"], defer=True)
+        assert result.covered_until == clock["now"]
+        clock["now"] += timedelta(seconds=40)
+    bars = build_footprint(result.trades, spec, "1m", 10, pd.Timestamp(result.covered_until), None)
+    assert [b.complete for b in bars] == [True] * (len(bars) - 1) + [False]

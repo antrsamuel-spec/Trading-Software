@@ -591,8 +591,8 @@ class TradeService:
                 if hour in result.missing_hours:
                     continue  # a known gap being loaded in the background, not "incomplete"
                 covered = min(covered, hour)
-            elif not p.final:
-                covered = min(covered, p.fetched_at, hour + HOUR)
+            elif p.fetched_at < hour + HOUR:
+                covered = min(covered, p.fetched_at)   # an hour fetched after its end holds back nothing (F-092)
         result.covered_until = covered
         approximate = [max(hour, start) for hour in hours if parts[hour] is not None and not parts[hour].exact]
         result.approximate_from = min(approximate) if approximate else None

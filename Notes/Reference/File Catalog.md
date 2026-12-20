@@ -569,6 +569,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 
 | File | Purpose |
 |---|---|
+| `.env.example` | Which keys the app needs; the real ones go into .env, which is never committed |
 | `CLAUDE.md` | Rules for future work sessions |
 | `DECISIONS.md` | Index of all decisions |
 | `README.md` | What the project is and how to start it |

@@ -1745,6 +1745,8 @@ try {
     await big3("74-terminal-economy");
     await js(`document.querySelector('#term-panel-3 tr[data-country="JP"]').click()`);
     check("economy: a click on a country opens its page with two charts", (await js(`document.querySelector("#term-panel-3").dataset.fn`)) === "COUN" && await ready(3, `p.querySelectorAll(".series-chart canvas").length > 0 && p.querySelectorAll(".series-chart").length === 2 && /debt \\/ output/.test(p.textContent)`, 60000), (await inPanel(3, ".des-facts")).slice(0, 300));
+    // Key rate, debt and house prices come from several slow sources: compare once no value says "…" any more.
+    await ready(3, `![...p.querySelectorAll(".des-facts div")].some((d) => d.children[1].textContent.startsWith("…"))`, 60000);
     check("economy: the country page agrees with the table", await js(`(() => { const f = Object.fromEntries([...document.querySelectorAll("#term-panel-3 .des-facts div")].map((d) => [d.children[0].textContent, d.children[1].textContent])), w = ${JSON.stringify(world.find((r) => r[0] === "Japan"))}; return f["JPY, over a year"] === w[5] && f["Key rate minus inflation"] === w[4] && f["Inflation"] === w[3]; })()`), JSON.stringify(world.find((r) => r[0] === "Japan")));
     await big3("75-terminal-country");
     await go("GERMANY COUN 25Y");
