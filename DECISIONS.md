@@ -139,3 +139,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-133 Documented edges before indicators\|D-133]] | Quant 8 (trend, carry, momentum, ranking, two legs, margin, locked rules) and lessons on exchange risk and taxes; own measurement with rules fixed first | Owner request | Active |
 | [[D-134 One research log counts every try\|D-134]] | A research log counts different rules across all tabs, rules can be locked before the test, and every result shows the t it needs | Owner request | Active |
 | [[D-135 Ranking backtest over the largest coins\|D-135]] | Backtest, Ranking of many coins: sort the largest perpetuals, buy one end, short the other, rebalance; delisted coins included | Owner request | Active |
+| [[D-136 Spot and perpetual as one position\|D-136]] | Backtest, Spot + perpetual: buy the coin, short the contract, collect funding; margin and forced closing hour by hour | Owner request | Active |
