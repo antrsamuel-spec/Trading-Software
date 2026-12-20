@@ -49,6 +49,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 46 - Professional Design]] | Built; merged into `main` 2026-12-17 at the owner's request |
 | [[Phase 47 - Documented Edges]] | Built; merged into `main` 2026-12-20 at the owner's request |
 | [[Phase 48 - Rule Lock and Trial Counter]] | Built; awaiting review (branch `phase-48-trial-counter`) |
+| [[Phase 49 - Ranking Backtest]] | Built; awaiting review (branch `phase-49-ranking-backtest`) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -119,6 +120,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-17 S49 | [[2026-12-17 S49 Professional design]] | [[PE-63 A calmer screen]] |
 | 2026-12-20 S50 | [[2026-12-20 S50 Documented edges]] | [[PE-64 Edges that are written down]] |
 | 2026-12-20 S51 | [[2026-12-20 S51 Rule lock and trial counter]] | [[PE-65 Counting every try]] |
+| 2026-12-20 S52 | [[2026-12-20 S52 Ranking backtest]] | [[PE-66 Testing a list instead of one coin]] |
 
 ## The app runs in the browser
 
