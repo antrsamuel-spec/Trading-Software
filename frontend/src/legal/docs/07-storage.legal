@@ -34,6 +34,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 |---|---|
 | Downloaded prices, individual trades and positioning data | So the same day is not downloaded again |
 | Saved strategies and portfolios, including the two included examples | So your work is kept between visits |
+| Years of open interest and funding for the coins you chose to keep in HIST, with the dates already loaded | So you have values that Binance may no longer offer. Deleted when you press "Stop and delete" (funding stays, because the backtests use it) or delete everything below |
 | Binance's list of markets (refreshed every six hours) | For the ticker search |
 | Order-book snapshots recorded while a chart shows the Orderbook profile (averaged per minute), | To draw it. Recordings older than 7 days are deleted automatically |
 

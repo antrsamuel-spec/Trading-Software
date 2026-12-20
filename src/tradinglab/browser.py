@@ -183,7 +183,7 @@ def background_step(app) -> str:
     from .data import binance_http
     history = app.state.trade_service.history
     if not history.has_pending():
-        return "idle"
+        return app.state.local_history.step()       # the user's own long history (D-137)
     if binance_http.paused():
         return "error"   # close to Binance's limit: leave the rest of it to the charts
     status = history.slice_step()

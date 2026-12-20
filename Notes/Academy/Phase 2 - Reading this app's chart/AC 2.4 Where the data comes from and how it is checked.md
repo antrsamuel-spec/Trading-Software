@@ -66,7 +66,7 @@ For crypto every minute is expected (the market never closes), so any gap is rea
 > [!info] How the order-flow data is checked
 > Footprints are built from every individual trade in Binance's daily files. In this project's verification, the totals of a whole day of Bitcoin and Ether trades (volume, aggressive buying, number of trades, open, high, low, close) matched Binance's own 5-minute candles for **all 288 bars** exactly. Live data from the faster feed groups some trades, so live bars are marked ≈.
 >
-> Positioning statistics needed a timing correction: Binance stamps them 5 minutes before they are published, and the app shifts them so a bar only sees values that already existed (finding F-050).
+> Positioning statistics needed a timing correction: Binance publishes them some minutes after the moment they describe, and for six weeks in 2026 its files even carried stamps 5 minutes too early. The app counts a value as known 5 minutes after it was measured, so a bar only sees values that already existed (findings F-050 and F-091).
 
 ## Step 4: Why this matters for research
 

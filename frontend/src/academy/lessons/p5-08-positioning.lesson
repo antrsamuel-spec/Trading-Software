@@ -61,7 +61,7 @@ A gap between the crowd and the top traders is a popular idea to study ("smart m
 
 # The timing trap, and how the app handles it
 
-Positioning data is only useful if a bar uses values that were **public before the bar closed**. While building this, the project found that Binance's daily statistics files stamp each value **5 minutes earlier** than the moment it was actually published (finding F-050). Using the stamps as they are would have let every test peek 5 minutes into the future.
+Positioning data is only useful if a bar uses values that were **public before the bar closed**. Binance publishes each value some minutes **after** the moment it describes. On top of that, the files of 1 October to 15 November 2026 carry stamps 5 minutes **too early** (findings F-050 and F-091). Using the stamps as they are would let a test peek into the future. The app therefore counts every value as known 5 minutes after it was measured.
 
 The app therefore:
 
@@ -86,6 +86,8 @@ The app therefore:
 | DVOL | Deribit | hourly | since March 2021 |
 
 Today's statistics come from Binance's live endpoints (its daily file appears the next morning); the app's check script `scripts/verify_alt_data.py` confirmed that both give the same numbers. The first run downloads about a minute of data per year of 5-minute history, then uses the local cache.
+
+For longer tests, keep a coin in the Terminal function `HIST`: rules that use only open interest and funding then run over up to six years on candles of 1 hour or longer. The ratios stay limited to about three years per test.
 :::
 
 # The raw number, its change, or its z-score?

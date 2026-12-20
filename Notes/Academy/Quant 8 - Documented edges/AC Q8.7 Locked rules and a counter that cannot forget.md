@@ -26,6 +26,7 @@ Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|
 
 > [!abstract]- Words used here
 > - **Ask**: A waiting order to sell.
+> - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Open interest**: How many contracts are open right now.
 > - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
 > - **Stop-loss**: An order that closes a losing trade at a set price.
@@ -39,9 +40,10 @@ Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|
 4. The counter
 5. What this app counts for you
 6. Your own history
-7. Putting it together
-8. Work it by hand
-9. Check yourself (5 questions)
+7. Your archive in the app
+8. Putting it together
+9. Work it by hand
+10. Check yourself (6 questions)
 
 ## Step 1: The step most traders skip
 
@@ -254,7 +256,20 @@ Three rules for your own archive:
 >     return [t for t in range(min(have), max(have), step) if t not in have]
 > ```
 
-## Step 7: Putting it together
+## Step 7: Your archive in the app
+
+The Terminal function `HIST` follows these three rules for open interest and funding. Type `BTC HIST` and press **Keep the history of BTC**.
+
+- It loads everything Binance's archive still offers: one value of open interest per hour since September 2020, and every funding payment. The first time this takes some minutes for each coin, and it goes on in the background.
+- After that it adds the newest values whenever the app is open. If you stay away for months, the archive fills the hole, as long as it exists.
+- A saved value is never overwritten. If Binance shows another number later, yours stays, and the column **Changed by the source** counts it.
+- Missing hours are listed as gaps and never filled.
+
+In Research, Builder and Backtest, rules that use **open interest** on candles of 1 hour or longer then run over up to six years instead of three. They use the value that was known five minutes before the candle closed.
+
+The archive lives in this browser. Press the CSV buttons from time to time to keep a copy that survives a cleaned browser.
+
+## Step 8: Putting it together
 
 **Worked example.** This is how the numbers in the first three lessons of this part were made.
 
@@ -264,7 +279,7 @@ Three rules for your own archive:
 
 The results are in lessons [[AC Q8.1 Trend - the oldest documented edge|Trend: the oldest documented edge]], [[AC Q8.2 Carry - being paid to hold|Carry: being paid to hold]] and [[AC Q8.3 Momentum - winners against losers|Momentum: winners against losers]], as they came out. Compare each $t$ with 2.39 before you believe it.
 
-## Step 8: Work it by hand
+## Step 9: Work it by hand
 
 1. You test 5 lookbacks on 4 coins and keep the best pair. How many tries is that?
 2. The best of them has $t = 2.7$. The bar for 20 tries is 3.02. What do you write down?
@@ -315,7 +330,16 @@ The results are in lessons [[AC Q8.1 Trend - the oldest documented edge|Trend: t
 > [!success]- Answer
 > **A. Nothing: it is the same rule** Only another market, bar size, strategy, setting or risk rule is another rule.
 
-**5. The source now shows another open-interest value for last Tuesday than the one you saved. What do you do?**
+**5. You did not open the app for two months. What does `HIST` do with the missing open interest?**
+
+- A. It draws a straight line between the two ends
+- B. It loads the missing days from Binance's daily files, and lists as gaps what is not there
+- C. It starts again from zero
+
+> [!success]- Answer
+> **B. It loads the missing days from Binance's daily files, and lists as gaps what is not there** Guessed values in a test would be invented evidence.
+
+**6. The source now shows another open-interest value for last Tuesday than the one you saved. What do you do?**
 
 - A. Overwrite the old one
 - B. Keep yours and note the difference

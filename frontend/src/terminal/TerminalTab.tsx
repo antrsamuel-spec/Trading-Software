@@ -19,6 +19,7 @@ import { MarketMap, Sectors } from "./MonitorScreens";
 import { OptionChain, VolHistory, VolSurface } from "./OptionScreens";
 import { Alarms, ChartScreen, EconomicCalendar, Headlines, Help } from "./OtherScreens";
 import { useTerminal, type ScreenProps } from "./parts";
+import { OwnHistory } from "./HistoryScreen";
 import { Notes } from "./NotesScreen";
 import { Risk } from "./RiskScreen";
 import { SaveAll, SaveMenu } from "./SaveParts";
@@ -32,7 +33,7 @@ const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   OMON: OptionChain, OVME: Calculator, OVDV: VolSurface, GV: VolHistory, RISK: Risk,
   GP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen,
   N: Headlines, TOP: Headlines, ECO: EconomicCalendar, ALRT: Alarms,
-  EQS: Screener, NOTE: Notes, SAVE: SaveAll,
+  EQS: Screener, NOTE: Notes, SAVE: SaveAll, HIST: OwnHistory,
 };
 
 interface Props { meta: Meta; zone: Zone; visible: boolean; onRun: (command: string) => void }

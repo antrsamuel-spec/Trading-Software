@@ -55,8 +55,8 @@ def test_metrics_file_is_verified_sorted_and_renamed():
     day = date(2026, 11, 9)
     get, _ = archive_getter({f"BTCUSDT-metrics-{day}.zip": metrics_csv(day, [("00:10:00", 3.0), ("00:05:00", 2.0)])})
     frame = BinancePositioning(bytes_getter=get).metrics_day("BTCUSDT", day)
-    # F-050: a row stamped 00:05 is only knowable at 00:10.
-    assert frame.index.tolist() == [pd.Timestamp("2026-11-09T00:10Z"), pd.Timestamp("2026-11-09T00:15Z")]
+    # F-050: in these weeks a row stamped 00:05 was measured at 00:10, and it is known 5 minutes later (F-091).
+    assert frame.index.tolist() == [pd.Timestamp("2026-11-09T00:15Z"), pd.Timestamp("2026-11-09T00:20Z")]
     assert frame["alt_oi"].tolist() == [2.0, 3.0] and frame["alt_account_ls"].iloc[0] == 2.0
 
 
@@ -102,9 +102,18 @@ def test_dvol_pages_backwards_and_is_known_after_the_hour():
     assert out.index[0] == pd.Timestamp("2026-01-01T01:00Z")  # candle opened 00:00, known at 01:00
 
 
+@pytest.mark.parametrize("day,known", [("2026-09-30", "00:10"), ("2026-10-01", "00:15"), ("2026-11-15", "00:15"), ("2026-11-16", "00:10")])
+def test_only_the_files_of_some_weeks_are_stamped_early(day, known):
+    """F-091: measured against 1-minute mark prices on 2026-12-20."""
+    d = date.fromisoformat(day)
+    get, _ = archive_getter({f"BTCUSDT-metrics-{d}.zip": metrics_csv(d, [("00:05:00", 2.0)])})
+    frame = BinancePositioning(bytes_getter=get).metrics_day("BTCUSDT", d)
+    assert frame.index.tolist() == [pd.Timestamp(f"{day}T{known}Z")]
+
+
 def test_live_metrics_use_the_file_convention():
-    """F-050: live snapshots stamped 12:05 equal the file row stamped 12:00 (known 12:05);
-    live taker volume stamped 12:00 covers 12:00-12:05 (also known 12:05)."""
+    """F-091: live snapshots stamped 12:05 were measured then, and the taker volume stamped 12:00 covers 12:00-12:05.
+    Both count as known at 12:10, like the same values in the daily file."""
     snap = int(pd.Timestamp("2026-11-10T12:05Z").timestamp() * 1000)
     taker = int(pd.Timestamp("2026-11-10T12:00Z").timestamp() * 1000)
 
@@ -117,7 +126,7 @@ def test_live_metrics_use_the_file_convention():
         return [{"timestamp": snap, "longShortRatio": "2.0"}], {}
     live = BinancePositioning(json_getter=json_get).metrics_live(
         "BTCUSDT", datetime(2026, 11, 10, 12, tzinfo=timezone.utc), datetime(2026, 11, 10, 13, tzinfo=timezone.utc))
-    assert live.index.tolist() == [pd.Timestamp("2026-11-10T12:05Z")]
+    assert live.index.tolist() == [pd.Timestamp("2026-11-10T12:10Z")]
     assert live.iloc[0]["alt_oi"] == 100.0 and live.iloc[0]["alt_taker_ls"] == 1.5
 
 

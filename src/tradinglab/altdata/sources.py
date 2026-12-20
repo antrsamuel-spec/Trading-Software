@@ -12,9 +12,10 @@ Deribit:
                2021-03-24, fetched in pages of at most 1000 candles.
 
 Every row carries `known_at`: the first moment the value was public.
-  metrics: create_time + 5 MINUTES. Measured (F-050): a file row stamped 12:00 holds the
-           open interest and long/short ratios that Binance's live endpoint stamps 12:05,
-           and the taker volume of 12:00-12:05; it is only knowable at 12:05.
+  metrics: 5 MINUTES after the moment of measurement, because Binance publishes a value some minutes
+           later (F-091). A file's create_time IS that moment, except in the files of 2026-10-01 to
+           2026-11-15, which are stamped 5 minutes early (F-050). The taker volume covers the 5 minutes
+           before the moment of measurement.
   funding: its settlement time. DVOL: candle open + 1 hour (the close is known when the hour ends).
 Today's metrics (not yet in a daily file) come from the live statistics endpoints, last 30 days,
 converted to the file convention so both are identical (checked by scripts/verify_alt_data.py).
@@ -33,7 +34,8 @@ from ..data.binance_http import DATA_ARCHIVE, FUTURES_API, get_bytes, get_json
 from ..data.errors import ProviderError
 
 METRICS_START = date(2020, 9, 1)
-METRICS_LAG = timedelta(minutes=5)   # F-050
+METRICS_LAG = timedelta(minutes=5)   # from measurement to "known" (F-091)
+EARLY_STAMPS = (date(2026, 10, 1), date(2026, 11, 15))   # files of these days: stamped 5 minutes before the measurement (F-050, F-091)
 LIVE_METRICS_DAYS = 29             # the live statistics endpoints keep 30 days
 DVOL_START = datetime(2021, 3, 24, tzinfo=timezone.utc)
 DERIBIT_API = "https://www.deribit.com/api/v2/public"
@@ -45,6 +47,10 @@ METRIC_COLUMNS = {
     "count_long_short_ratio": "alt_account_ls",
     "sum_taker_long_short_vol_ratio": "alt_taker_ls",
 }
+
+
+def early_stamps(day: date) -> bool:
+    return EARLY_STAMPS[0] <= day <= EARLY_STAMPS[1]
 
 
 def verified_csv(bytes_getter: Callable[[str], bytes | None], url: str, name: str) -> bytes | None:
@@ -75,19 +81,23 @@ class BinancePositioning:
             return None
         frame = pd.read_csv(io.BytesIO(raw))
         frame["known_at"] = pd.to_datetime(frame["create_time"], utc=True).dt.as_unit("ns") + METRICS_LAG
+        if early_stamps(day):
+            frame["known_at"] += timedelta(minutes=5)
         out = frame.rename(columns=METRIC_COLUMNS)[["known_at", *METRIC_COLUMNS.values()]]
         out = out.astype({c: "float64" for c in METRIC_COLUMNS.values()})
         return out.sort_values("known_at").drop_duplicates("known_at", keep="last").set_index("known_at")
 
-    def metrics_live(self, symbol: str, start: datetime, end: datetime) -> pd.DataFrame:
+    def metrics_live(self, symbol: str, start: datetime, end: datetime, only_open_interest: bool = False) -> pd.DataFrame:
         """Recent metrics from the live statistics endpoints, in the same form as the daily files."""
-        # (endpoint, value field, output column, file stamp = live stamp - this many minutes)
-        series = [("openInterestHist", "sumOpenInterest", "alt_oi", 5),
-                  ("openInterestHist", "sumOpenInterestValue", "alt_oi_value", 5),
-                  ("topLongShortAccountRatio", "longShortRatio", "alt_top_account_ls", 5),
-                  ("topLongShortPositionRatio", "longShortRatio", "alt_top_position_ls", 5),
-                  ("globalLongShortAccountRatio", "longShortRatio", "alt_account_ls", 5),
-                  ("takerlongshortRatio", "buySellRatio", "alt_taker_ls", 0)]
+        # (endpoint, value field, output column, minutes from the stamp to the measurement); a taker row is stamped with its start
+        series = [("openInterestHist", "sumOpenInterest", "alt_oi", 0),
+                  ("openInterestHist", "sumOpenInterestValue", "alt_oi_value", 0),
+                  ("topLongShortAccountRatio", "longShortRatio", "alt_top_account_ls", 0),
+                  ("topLongShortPositionRatio", "longShortRatio", "alt_top_position_ls", 0),
+                  ("globalLongShortAccountRatio", "longShortRatio", "alt_account_ls", 0),
+                  ("takerlongshortRatio", "buySellRatio", "alt_taker_ls", 5)]
+        if only_open_interest:
+            series = series[:2]
         cache: dict[str, list] = {}
         columns = {}
         for endpoint, field, column, shift_min in series:
@@ -105,8 +115,8 @@ class BinancePositioning:
                     cursor = last + 1
                 cache[endpoint] = rows
             stamps = pd.to_datetime([int(r["timestamp"]) for r in cache[endpoint]], unit="ms", utc=True).as_unit("ns")
-            created = stamps - timedelta(minutes=shift_min)
-            columns[column] = pd.Series([float(r[field]) for r in cache[endpoint]], index=created + METRICS_LAG, dtype="float64")
+            measured = stamps + timedelta(minutes=shift_min)
+            columns[column] = pd.Series([float(r[field]) for r in cache[endpoint]], index=measured + METRICS_LAG, dtype="float64")
         frame = pd.DataFrame(columns).sort_index()
         frame.index.name = "known_at"
         frame = frame[~frame.index.duplicated(keep="last")]

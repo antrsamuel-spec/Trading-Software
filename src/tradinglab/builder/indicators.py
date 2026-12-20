@@ -820,11 +820,11 @@ def _bars_per_year(d) -> float:
 
 
 POS = "Positioning (crypto)"
-register("alt_open_interest", "Open interest (coins)", POS, scale="volume", alt=("metrics",))(lambda d: {"value": _alt(d, "alt_oi")})
-register("alt_open_interest_usd", "Open interest (USD)", POS, scale="volume", alt=("metrics",))(lambda d: {"value": _alt(d, "alt_oi_value")})
-register("alt_oi_change", "Open interest change % over N bars", POS, [per(12)], scale="unbounded", alt=("metrics",))(
+register("alt_open_interest", "Open interest (coins)", POS, scale="volume", alt=("oi",))(lambda d: {"value": _alt(d, "alt_oi")})
+register("alt_open_interest_usd", "Open interest (USD)", POS, scale="volume", alt=("oi",))(lambda d: {"value": _alt(d, "alt_oi_value")})
+register("alt_oi_change", "Open interest change % over N bars", POS, [per(12)], scale="unbounded", alt=("oi",))(
     lambda d, period: {"value": safe_div(_alt(d, "alt_oi") - shift(_alt(d, "alt_oi"), int(period)), shift(_alt(d, "alt_oi"), int(period))) * 100})
-register("alt_oi_zscore", "Open interest z-score over N bars", POS, [per(288, 3, 100000)], scale="unbounded", alt=("metrics",))(
+register("alt_oi_zscore", "Open interest z-score over N bars", POS, [per(288, 3, 100000)], scale="unbounded", alt=("oi",))(
     lambda d, period: {"value": _z(_alt(d, "alt_oi"), period)})
 register("alt_funding_8h", "Funding rate (% per 8 hours)", POS, scale="unbounded", alt=("funding",),
          description="Positive: longs pay shorts (longs crowded). Normalised to an 8-hour interval.")(lambda d: {"value": _funding_8h(d)})

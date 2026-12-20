@@ -73,7 +73,7 @@ Two real leaks were found and fixed during development, and are documented in th
 - The strategy's view of the past still held a hidden link to the full data array, future included (F-015). Closed before anything used it.
 - Deleting the future alone missed a strategy that peeked exactly one bar ahead; flipping the future catches it (F-016).
 
-Another kind of look-ahead lives in the **data**: Binance stamps its positioning statistics 5 minutes before they are actually published (F-050). The app shifts them to when they became public, so a bar only ever sees values that existed at its close.
+Another kind of look-ahead lives in the **data**: Binance publishes its positioning statistics some minutes after the moment in their time stamp (F-050, F-091). The app shifts them to when they became public, so a bar only ever sees values that existed at its close.
 
 No automatic check can catch a strategy written deliberately to read prices from somewhere else (a file, the internet). Only reading its code rules that out. Builder strategies cannot do that: every indicator in the catalogue is tested to use only past bars.
 :::

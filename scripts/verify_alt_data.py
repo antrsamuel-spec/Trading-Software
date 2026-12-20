@@ -4,7 +4,7 @@
     python scripts/verify_alt_data.py [BTC|ETH]
 
 1. Yesterday's daily metrics file vs Binance's live statistics for the same day, under the
-   file convention (F-050): every column must match on (nearly) every 5-minute row.
+   same timing rule (F-091): every column must match on (nearly) every 5-minute row.
 2. Last month's funding file vs the live funding endpoint: same settlements, same rates.
 3. DVOL: the last 3 days of hourly values are present and plausible.
 4. Alignment on real bars: no bar may use a value that became known at or after its close.
