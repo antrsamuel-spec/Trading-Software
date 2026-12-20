@@ -73,6 +73,8 @@ def iter_files():
     for path in sorted(ROOT.rglob("*")):
         if not path.is_file() or path in EXCLUDED_FILES:
             continue
+        if path.name.startswith(".env") and path.name != ".env.example":
+            continue  # keys: the notes are public, so not even their hash goes in
         if any(part in EXCLUDED_DIRS for part in path.relative_to(ROOT).parts):
             continue
         if any(prefix in path.parents for prefix in EXCLUDED_PREFIXES):
