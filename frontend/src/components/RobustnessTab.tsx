@@ -7,6 +7,8 @@ import { formatIso, money, percent, ratio, type Zone } from "../format";
 import { costFields, type RobustnessSeed } from "../setup";
 import { describeRisk, Step } from "./Forms";
 import { fonts, palette } from "../theme";
+import { addRow, fingerprint, question, setupRule, triedWith } from "../trials";
+import { ResearchLog } from "./ResearchLog";
 
 interface Props {
   meta: Meta;
@@ -51,10 +53,12 @@ export function RobustnessTab({ meta, strategies, zone, seed }: Props) {
 
   useEffect(() => {
     if (!seed) return;
-    setTrials(String(seed.value.trials));
+    // The research log knows how many different rules this question has seen (D-134); this one counts as well.
+    const version = strategies.strategies.find((s) => s.name === seed.value.setup.strategy)?.version;
+    setTrials(String(Math.max(seed.value.trials, triedWith(question(), [fingerprint(setupRule(seed.value.setup, version))]))));
     setResult(null);
     setError(null);
-  }, [seed]);
+  }, [seed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setup = seed?.value.setup;
   const info = setup ? strategies.strategies.find((s) => s.name === setup.strategy) : undefined;
@@ -64,13 +68,15 @@ export function RobustnessTab({ meta, strategies, zone, seed }: Props) {
     setError(null);
     setBusy(true);
     try {
-      const fromOptimizer = seed.value.trialSharpes && Number(trials) === seed.value.trials;
-      setResult(await api.robustness({
+      const at = Date.now(), out = await api.robustness({
         ...setup.selection, strategy: setup.strategy, params: setup.params, risk: setup.risk,
         ...costFields(meta, setup.selection.symbol, setup.costs),
         runs: Number(runs), seed: Number(rngSeed), trials: Number(trials),
-        trial_sharpes: fromOptimizer ? seed.value.trialSharpes : null,
-      }));
+        trial_sharpes: seed.value.trialSharpes,
+      });
+      setResult(out);
+      const rule = fingerprint(setupRule(setup, info?.version));
+      if (!question().rules.has(rule)) addRow("backtest", `${info?.label ?? setup.strategy} on ${setup.selection.symbol} ${setup.selection.interval} (Robustness)`, [rule], at);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e));
     } finally {
@@ -109,7 +115,7 @@ export function RobustnessTab({ meta, strategies, zone, seed }: Props) {
             Random seed
             <input id="rb-seed" value={rngSeed} onChange={(e) => setRngSeed(e.target.value)} size={5} inputMode="numeric" />
           </label>
-          <label title="How many settings you tried before choosing this one, including in your head. Honest numbers matter.">
+          <label title="Filled in from the research log below: every different rule tried for this question. Raise it if you tried more elsewhere.">
             Settings tried
             <input id="rb-trials" value={trials} onChange={(e) => setTrials(e.target.value)} size={6} inputMode="numeric" />
           </label>
@@ -202,6 +208,7 @@ export function RobustnessTab({ meta, strategies, zone, seed }: Props) {
           <p className="muted small">If profit disappears at double costs, the edge is thinner than the costs are uncertain.</p>
         </section>
       )}
+      <ResearchLog zone={zone} />
     </div>
   );
 }

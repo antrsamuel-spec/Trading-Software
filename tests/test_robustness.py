@@ -70,6 +70,9 @@ def test_deflated_sharpe_is_lower_after_many_trials():
     assert many["dsr"] < one["psr"] and many["luck_benchmark_annual"] > 0
     supplied = sharpe_tests(returns, 252, trials=1, trial_sharpes=[0.5, 1.0, 1.5, 2.0])
     assert supplied["trials"] == 4 and supplied["variance_source"].startswith("spread")
+    # The research log may know of more tries than the optimizer's own (D-134): the larger number counts.
+    more = sharpe_tests(returns, 252, trials=50, trial_sharpes=[0.5, 1.0, 1.5, 2.0])
+    assert more["trials"] == 50 and more["dsr"] < supplied["dsr"]
 
 
 def test_stress_multiplies_costs():

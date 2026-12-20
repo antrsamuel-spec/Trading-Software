@@ -16,6 +16,8 @@ import {
 } from "../api";
 import { formatIso, money, parseNumberList, percent, ratio, type Zone } from "../format";
 import { costFields, gridAround, orderflowSelection, ownRisk, positioningSelection, standardCosts, type Costs, type RobustnessSeed, type Setup } from "../setup";
+import { addRow, combinations, fingerprint, setupRule } from "../trials";
+import { TrialLine } from "./ResearchLog";
 import { DataSelector, defaultSymbol } from "./DataSelector";
 import { StabilityHeatmap } from "./StabilityHeatmap";
 import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
@@ -117,7 +119,11 @@ export function OptimizeTab({ meta, strategies, zone, seed, onRobustness }: Prop
     }
     setBusy(true);
     try {
-      setResult(await api.optimize(body));
+      const at = Date.now(), out = await api.optimize(body);
+      setResult(out);
+      const tried = out.mode === "split" ? out.rows.map((r) => r.params) : combinations(body.grid);
+      addRow("optimize", `${strategy.label} on ${selection.symbol} ${selection.interval}: ${tried.length} settings, ${out.mode === "split" ? "train/test split" : "walk-forward"}`,
+        tried.map((params) => fingerprint(setupRule({ strategy: strategy.name, params, selection, risk }, strategy.version))), at);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : String(e));
     } finally {
@@ -228,6 +234,7 @@ export function OptimizeTab({ meta, strategies, zone, seed, onRobustness }: Prop
             {busy ? "Running…" : "Run"}
           </button>
         </div>
+        <TrialLine id="opt-trials" />
       </Step>
 
       {error && <div className="banner" role="alert" id="opt-error">{error}</div>}

@@ -6,6 +6,8 @@ import { ApiError, api, type DataSelection, type Meta, type SignalResponse } fro
 import { comboOptions, indicatorOperand, signalToDefinition, type Catalogue, type Definition, type Operand } from "../builder";
 import { formatIso, percent, ratio, type Zone } from "../format";
 import { orderflowSelection, positioningSelection } from "../setup";
+import { addRow, fingerprint, question, startQuestion, triedWith } from "../trials";
+import { TriedInput } from "./ResearchLog";
 import { OperandEditor } from "./BuilderTab";
 import { DataSelector, defaultSymbol } from "./DataSelector";
 import { Step } from "./Forms";
@@ -33,8 +35,6 @@ export function parseHorizons(text: string): number[] {
   return [...new Set(out)].sort((a, b) => a - b);
 }
 
-const TRIALS_KEY = "research.trials";
-
 export function ResearchTab({ meta, zone, onUseInBuilder }: Props) {
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const [feature, setFeature] = useState<Operand | null>(null);
@@ -43,9 +43,6 @@ export function ResearchTab({ meta, zone, onUseInBuilder }: Props) {
   const [horizons, setHorizons] = useState("1, 3, 6, 12, 24");
   const [buckets, setBuckets] = useState(5);
   const [oos, setOos] = useState(0.3);
-  const [trials, setTrials] = useState(() => {
-    try { return Number(localStorage.getItem(TRIALS_KEY)) || 1; } catch { return 1; }
-  });
   const [result, setResult] = useState<SignalResponse | null>(null);
   const [shown, setShown] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +55,6 @@ export function ResearchTab({ meta, zone, onUseInBuilder }: Props) {
       setFeature(indicatorOperand(c.indicators.find((i) => i.id === "rsi")!));
     }).catch((e: unknown) => setError(e instanceof ApiError ? e.message : String(e)));
   }, []);
-  useEffect(() => { try { localStorage.setItem(TRIALS_KEY, String(trials)); } catch { /* private window */ } }, [trials]);
 
   const info = feature?.kind === "indicator" ? catalogue?.indicators.find((i) => i.id === feature.id) : undefined;
   useEffect(() => {
@@ -76,10 +72,14 @@ export function ResearchTab({ meta, zone, onUseInBuilder }: Props) {
     try { hs = parseHorizons(horizons); } catch (e) { setError((e as Error).message); return; }
     setBusy(true);
     try {
+      // Every different signal counts towards the bar, this one too; a repeated run does not (D-134).
+      const at = Date.now(), rule = fingerprint({ signal: feature, symbol: selection.symbol, interval: selection.interval, horizons: hs, buckets });
+      const trials = triedWith(question(), [rule]);
       const out = await api.signal({ ...selection, strategy: "sma_crossover", feature, horizons: hs, buckets, oos_fraction: oos, trials });
       setResult(out);
       setShown(out.best_horizon);
-      setTrials((t) => t + 1); // every signal tested counts towards the next correction
+      const best = out.horizons.find((x) => x.horizon === out.best_horizon)?.in_sample.t_stat ?? null;
+      addRow("signal", `${out.feature_label} on ${out.symbol} ${out.interval}${best === null ? "" : `: t = ${best.toFixed(2)}`}`, [rule], at);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : String(e));
     } finally {
@@ -123,10 +123,10 @@ export function ResearchTab({ meta, zone, onUseInBuilder }: Props) {
             <select id="rs-oos" value={oos} onChange={(e) => setOos(Number(e.target.value))}>
               {[0.2, 0.3, 0.4, 0.5].map((v) => <option key={v} value={v}>last {v * 100}%</option>)}
             </select></label>
-          <label title="Every signal you test raises the bar for the next one. Counted automatically in this browser; be honest if you tried others elsewhere.">
-            Signals tried so far
-            <input id="rs-trials" value={trials} size={5} onChange={(e) => setTrials(Math.max(1, Math.round(Number(e.target.value)) || 1))} /></label>
-          <button type="button" id="rs-reset-trials" onClick={() => setTrials(1)} title="Start a new research question">Reset count</button>
+          <label title="Every different rule raises the bar for the next one. Counted by the research log (Robustness tab), together with Backtest, Optimize and Portfolio; raise it if you tried others elsewhere.">
+            Rules tried so far
+            <TriedInput id="rs-trials" /></label>
+          <button type="button" id="rs-reset-trials" onClick={() => startQuestion("")} title="One question is one idea. The old one stays in the research log (Robustness tab).">New question</button>
         </div>
       </Step>
 
@@ -148,7 +148,7 @@ export function ResearchTab({ meta, zone, onUseInBuilder }: Props) {
           <p className="small muted">
             {r.bars} bars: in-sample to {r.window.split ? formatIso(r.window.split, zone) : "-"} ({r.in_sample_bars}), then unseen ({r.out_of_sample_bars}).
             Feature available on {percent(r.feature_coverage_pct)} of bars. One round trip costs about {r.round_trip_cost_bps.toFixed(2)} bp.
-            After {r.trials} signal(s) tried, a result needs |t| ≥ {r.required_t.toFixed(2)}.
+            After {r.trials} different rule(s) tried, a result needs |t| ≥ {r.required_t.toFixed(2)}.
           </p>
 
           <div className="table-wrap">

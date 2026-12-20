@@ -120,7 +120,7 @@ Prefer a setting in the middle of a broad good area over the single best cell.
 
 ## Step 7: Counting your trials honestly
 
-Every combination tried, every strategy idea tested and dropped, every tweak "just to see": all of them are trials. The more trials, the better the best one looks by chance. The robustness lab corrects for this with the **deflated Sharpe ratio** (lesson [[AC 6.11 Robustness - skill, luck or fragile|Robustness: skill, luck or fragile?]]); when you come from the optimizer, the number of settings tried is passed along automatically. Ideas you tried in your head count too.
+Every combination tried, every strategy idea tested and dropped, every tweak "just to see": all of them are trials. The more trials, the better the best one looks by chance. The robustness lab corrects for this with the **deflated Sharpe ratio** (lesson [[AC 6.11 Robustness - skill, luck or fragile|Robustness: skill, luck or fragile?]]); the app counts every different rule of your research question by itself and passes the number along. Ideas you tried in your head or in another program count too: add them in the research log.
 
 ## Check yourself
 

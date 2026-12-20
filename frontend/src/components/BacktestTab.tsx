@@ -21,6 +21,8 @@ import { MetricsGrid } from "./MetricsGrid";
 import { SeriesChart } from "./SeriesChart";
 import { defaultParamText, parseParams, StrategyPicker, type ParamText } from "./StrategyForm";
 import { palette } from "../theme";
+import { addRow, fingerprint, setupRule, sharpeT } from "../trials";
+import { ResultBar, TrialLine } from "./ResearchLog";
 
 const MAX_TRADE_ROWS = 500;
 
@@ -92,11 +94,21 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
     strategy: strategy.name, params: parseParams(strategy, paramText), selection, risk, costs,
   });
 
+  const ruleOf = (s: Setup) => fingerprint(setupRule(s, strategies.strategies.find((x) => x.name === s.strategy)?.version));
+  const inWords = (s: Setup) => `${strategy.label} on ${s.selection.symbol} ${s.selection.interval}, ${Object.entries(s.params).map(([k, v]) => `${k}=${v}`).join(", ")}`;
+  const [tested, setTested] = useState<string | null>(null);
+  const lock = () => {
+    try { const s = currentSetup(); addRow("lock", inWords(s), [ruleOf(s)]); setStatus("Locked. From now on this rule is the one you said you would test."); setError(null); }
+    catch (e) { setError((e as Error).message); }
+  };
+
   const run = async (sameData: boolean) => {
     setError(null);
-    let body: BacktestRequest;
+    let body: BacktestRequest, rule = tested, words = "";
+    const at = Date.now();
     try {
       const setup = currentSetup();
+      if (!sameData) { rule = ruleOf(setup); words = inWords(setup); }
       body = { ...setup.selection, strategy: setup.strategy, params: setup.params, risk: setup.risk,
                ...costFields(meta, setup.selection.symbol, setup.costs) };
       if (sameData && result) {
@@ -112,6 +124,11 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
       const response = await api.backtest(body);
       setPreviousFingerprint(sameData && result ? result.fingerprint : null);
       setResult(response);
+      setTested(rule);
+      if (!sameData && rule) {
+        const t = sharpeT(response.metrics.sharpe, response.data_window.start, response.data_window.end);
+        addRow("backtest", `${words}${t === null ? "" : `: t = ${t.toFixed(2)}`}`, [rule], at);
+      }
       setStatus(`Done: ${response.metrics.trades} trades over ${response.data_window.bars} bars.`);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : String(e));
@@ -188,6 +205,10 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
             title="Runs again on exactly the same bars, to check the result is reproducible">
             Re-run on the same data
           </button>
+          <button id="bt-lock" type="button" disabled={busy} onClick={lock}
+            title="Writes this exact rule and the time into the research log, before you see a result. Data newer than the lock are a fair test.">
+            Lock this rule
+          </button>
           <button id="bt-optimize" type="button" disabled={busy} onClick={optimize}
             title="Open this exact setup in the Optimize tab">
             Optimize this setup →
@@ -212,6 +233,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
           )}
           <span id="bt-status" className="muted">{status}</span>
         </div>
+        <TrialLine id="bt-trials" />
         {error && <div className="banner" role="alert" id="bt-error">{error}</div>}
       </Step>
 
@@ -243,6 +265,8 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
           <p className="muted small" id="bt-risk-summary">
             {result.risk ? `Risk management: ${describeRisk(result.risk)}` : "No risk management layer: the strategy's own exits and size."}
           </p>
+          {tested && <ResultBar id="bt-bar" rule={tested} zone={zone} dataEnd={result.data_window.end}
+            t={sharpeT(result.metrics.sharpe, result.data_window.start, result.data_window.end)} />}
           {repro && <div id="bt-repro" className={repro.startsWith("Identical") ? "ok" : "banner"}>{repro}</div>}
 
           <MetricsGrid metrics={result.metrics} id="bt-metrics" />

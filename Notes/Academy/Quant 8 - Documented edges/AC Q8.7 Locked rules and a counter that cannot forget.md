@@ -17,8 +17,8 @@ Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | A tool of this app |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.7 · about the Research, Optimize and Robustness tabs |
-| Demonstrations | 0 on the chart, 2 guided tour stop(s) |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.7 · about the Research, Backtest, Optimize and Robustness tabs |
+| Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -193,23 +193,34 @@ Two honest details:
 
 ## Step 5: What this app counts for you
 
-| Place | What it does |
-|---|---|
-| Signal lab (Research) | Adds one after **every** run and raises the required $t$. It also counts a repeated run. The button **Reset count** sets it back, and that is where you have to be honest |
-| Optimize | Hands the number of tested combinations to the Robustness test |
-| Robustness | Uses the number of tries for the deflated Sharpe ratio. Coming from the Backtest tab, it starts at **1**: type in how many versions you really tried |
+The app keeps the three pieces for you in one **research log**, at the bottom of the Robustness tab.
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+| Piece | In the app |
+|---|---|
+| Lock | **Lock this rule** in the Backtest tab writes the fingerprint and the time into the log before you run. After a run it tells you how much of the data is newer than the lock |
+| Log | Signal lab, Backtest, Optimize, Portfolio and Robustness add a row each time. Every row holds the hash of the one before, and the app checks the chain |
+| Counter | Each **different** rule counts once, whichever tab it came from. The sum sets the required $t$ and the deflated Sharpe ratio |
+
+What counts as a different rule: another market, bar size, strategy, setting or risk rule. A longer history or other fees do **not** count, because the rule stays the same. That leaves one gap for your honesty: trying periods until one looks good is also a search.
+
+> [!example] In the app: Backtest tab
+> The *Show me* button opens the Backtest tab and outlines the part described here.
 >
-> **Signals tried.** This number sets the bar. It goes up by one with every run.
+> **Lock this rule.** Press it before the run. If you then test something else, the result says so.
+
+> [!example] In the app: Backtest tab
+> The *Show me* button opens the Backtest tab and outlines the part described here.
+>
+> **Where you stand.** The number of different rules so far, and the $t$ a result needs now.
 
 > [!example] In the app: Robustness tab
 > The *Show me* button opens the Robustness tab and outlines the part described here.
 >
-> **Tries.** When you come from the Backtest tab, this says 1. Change it to the real number, including the versions you gave up.
+> **The research log.** Start a new question here, add what you tried elsewhere, and check that the chain is intact. The newest fingerprint is the one to send away.
 
-No tab locks a rule for you yet. Until then, the Terminal's `NOTE` function or a text file does it: the rule, the date, the fingerprint.
+Beside a backtest the app shows $t = \text{Sharpe} \times \sqrt{\text{years}}$. A test of 20 days has $\sqrt{0.055} = 0.23$, so even a yearly Sharpe ratio of 4 gives only $t = 0.94$. Short tests prove almost nothing, however good they look.
+
+The log lives in this browser. Whoever controls the browser can delete it or rewrite it as a whole, so it guards you against your memory, not others against you.
 
 ## Step 6: Your own history
 
@@ -295,14 +306,14 @@ The results are in lessons [[AC Q8.1 Trend - the oldest documented edge|Trend: t
 > [!success]- Answer
 > **B. It must now clear the higher bar of 2.81** You are choosing the best of ten now, whatever the order.
 
-**4. You send a finished backtest to the Robustness tab from the Backtest tab. Which number of tries does it start with?**
+**4. You run the same backtest again with 60 instead of 30 days. What does the app's counter do?**
 
-- A. 1, and you have to correct it
-- B. The number of all your past backtests
-- C. 100
+- A. Nothing: it is the same rule
+- B. It goes up by one
+- C. It starts again
 
 > [!success]- Answer
-> **A. 1, and you have to correct it** Only Optimize hands over a real count.
+> **A. Nothing: it is the same rule** Only another market, bar size, strategy, setting or risk rule is another rule.
 
 **5. The source now shows another open-interest value for last Tuesday than the one you saved. What do you do?**
 

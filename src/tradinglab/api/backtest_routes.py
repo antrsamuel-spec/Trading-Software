@@ -1,6 +1,8 @@
 """Backtest and optimisation endpoints."""
 from __future__ import annotations
 
+import hashlib
+import json
 from collections import OrderedDict
 from types import SimpleNamespace
 from datetime import datetime, timedelta, timezone
@@ -216,6 +218,12 @@ def _warnings(data, bars: pd.DataFrame, spec, interval: str) -> list[str]:
     return warnings
 
 
+def content_version(definition: dict) -> str:
+    """Changes when the rules of a builder strategy change, not with its name or description (D-134)."""
+    rules = {k: v for k, v in definition.items() if k not in ("name", "description")}
+    return hashlib.sha256(json.dumps(rules, sort_keys=True).encode()).hexdigest()[:12]
+
+
 def build_router(default_days: dict[str, int]) -> APIRouter:
     router = APIRouter()
 
@@ -225,7 +233,8 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
         builder = []
         for saved in list_saved():
             try:
-                builder.append({**strategy_class(BUILDER_PREFIX + saved["slug"]).describe(), "builder": True})
+                cls = strategy_class(BUILDER_PREFIX + saved["slug"])
+                builder.append({**cls.describe(), "builder": True, "version": content_version(cls.definition)})
             except (ValueError, DataError):
                 continue  # an unreadable file is listed in the builder, not offered for backtests
         return {"strategies": [cls.describe() for cls in STRATEGIES.values()] + builder,

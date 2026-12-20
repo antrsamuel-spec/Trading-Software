@@ -135,7 +135,7 @@ def sharpe_tests(returns: np.ndarray, annualization: int, trials: int, trial_sha
     if trial_sharpes and len(trial_sharpes) >= 2:
         per_period = np.array(trial_sharpes) / math.sqrt(annualization)
         variance, source = float(per_period.var(ddof=1)), "spread of the Sharpe ratios of the settings tried"
-        trials = len(trial_sharpes)
+        trials = max(trials, len(trial_sharpes))  # the research log may know of more tries (D-134)
     else:
         variance, source = sharpe_variance(sr, skew, kurt, t), "sampling variance of one Sharpe estimate (trials not supplied)"
     sr0 = expected_max_sharpe(trials, variance)

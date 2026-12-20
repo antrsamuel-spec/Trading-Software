@@ -5,6 +5,7 @@ import { HypotheticalNotice } from "../legal/Notices";
 import { ApiError, api, type DataSelection, type Meta, type PortfolioResponse, type RiskSettings, type StrategiesResponse } from "../api";
 import { money, percent, ratio, type Zone } from "../format";
 import { costFields, orderflowSelection, positioningSelection, standardCosts, type Costs, type Setup } from "../setup";
+import { addRow, fingerprint, question, setupRule, triedWith } from "../trials";
 import { DataSelector, defaultSymbol } from "./DataSelector";
 import { Step } from "./Forms";
 import { SeriesChart } from "./SeriesChart";
@@ -100,8 +101,13 @@ export function PortfolioTab({ meta, strategies, zone, legSeed }: Props) {
   const run = async () => {
     setError(null); setBusy(true); setStatus("Running every leg, then the combination and its stress tests…");
     try {
-      const out = await api.portfolio(request());
+      const body = request(), at = Date.now();
+      const version = (name: string) => strategies.strategies.find((s) => s.name === name)?.version;
+      const rule = fingerprint({ legs: body.legs.map((l) => setupRule({ strategy: l.strategy, params: l.params, risk: l.risk, selection: { symbol: l.symbol, interval: l.interval } }, version(l.strategy))),
+        weighting: body.weighting, weights: body.weights });
+      const out = await api.portfolio({ ...body, trials: triedWith(question(), [rule]) });
       setResult(out);
+      addRow("portfolio", `${body.name || "Portfolio"}: ${out.legs.length} legs, ${body.weighting} weights`, [rule], at);
       setStatus(`Done: ${out.legs.length} legs over ${out.days} active days.`);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : (e as Error).message); setStatus("");
@@ -289,7 +295,8 @@ export function PortfolioTab({ meta, strategies, zone, legSeed }: Props) {
             <h4>Robustness of the portfolio</h4>
             <p id="pf-sharpe-tests">
               {r.robustness.sharpe_tests
-                ? <>Chance the true Sharpe is above zero (PSR): <b>{percent(r.robustness.sharpe_tests.psr * 100)}</b>.
+                ? <>Chance the true Sharpe is above zero (PSR): <b>{percent(r.robustness.sharpe_tests.psr * 100)}</b>; that it beats the best of{" "}
+                    {r.robustness.sharpe_tests.trials} rules tried by luck (DSR): <b>{percent(r.robustness.sharpe_tests.dsr * 100)}</b>.
                     {r.robustness.sharpe_interval && <> 90% range of the Sharpe ratio: {ratio(r.robustness.sharpe_interval.low_90)} to {ratio(r.robustness.sharpe_interval.high_90)}.</>}</>
                 : "Not enough active days for Sharpe tests."}
             </p>
