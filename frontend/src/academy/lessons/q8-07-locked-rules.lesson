@@ -250,6 +250,19 @@ assert gaps([0, 8, 16], 8) == [], "no gaps"
 ~~~
 :::
 
+# Your archive in the app
+
+The Terminal function `HIST` follows these three rules for open interest and funding. Type `BTC HIST` and press **Keep the history of BTC**.
+
+- It loads everything Binance's archive still offers: one value of open interest per hour, and every funding payment. For the oldest coins the files begin in September 2020, for others later (Solana: December 2021). The first time takes a few minutes for each coin. Keep the panel open for that: in the background it goes on more slowly.
+- After that it adds the newest values whenever the app is open. If you stay away for months, the archive fills the hole, as long as it exists.
+- A saved value is never overwritten. If Binance shows another number later, yours stays, and the column **Changed by the source** counts it.
+- Missing hours are listed as gaps and never filled.
+
+In Research, Builder and Backtest, rules that use **open interest** on candles of 1 hour or longer then run over up to six years instead of three. They use the value that was known five minutes before the candle closed.
+
+The archive lives in this browser. Press the CSV buttons from time to time to keep a copy that survives a cleaned browser.
+
 # Putting it together
 
 **Worked example.** This is how the numbers in the first three lessons of this part were made.
@@ -299,6 +312,12 @@ The results are in lessons [[q-trend]], [[q-carry]] and [[q-xs-momentum]], as th
 - It goes up by one
 - It starts again
 > Only another market, bar size, strategy, setting or risk rule is another rule.
+
+? You did not open the app for two months. What does `HIST` do with the missing open interest?
+- It draws a straight line between the two ends
+* It loads the missing days from Binance's daily files, and lists as gaps what is not there
+- It starts again from zero
+> Guessed values in a test would be invented evidence.
 
 ? The source now shows another open-interest value for last Tuesday than the one you saved. What do you do?
 - Overwrite the old one

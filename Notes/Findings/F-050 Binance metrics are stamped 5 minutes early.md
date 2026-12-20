@@ -16,3 +16,5 @@ Index: [[Findings]] · Phase: [[Phase 9 - Signal Lab and Positioning Data]]
 **Fix / consequence:** known_at = stamp + 5 minutes for every metrics column; verify_alt_data.py checks it daily-file vs live (100% match) and that real bars show 0 leaks.
 
 **Evidence:** Phase 9 build and verification, 2026-11-11.
+
+**Later (2026-12-20):** true only for the files of 1 October to 15 November 2026, see [[F-091 Binance stamped its statistics early for six weeks|F-091]].

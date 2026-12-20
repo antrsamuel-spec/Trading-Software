@@ -360,6 +360,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/CommandLine.tsx` | The command line under the top bar ([[D-123 Terminal with a command line\|D-123]]): on every tab, for every market and function |
 | `frontend/src/terminal/CompareScreens.tsx` | Markets next to each other ([[D-125 Coin pages and comparisons\|D-125]]): COMP, several coins on one scale, and CORR, how closely a list moves together |
 | `frontend/src/terminal/EconomyScreens.tsx` | The world economy ([[D-126 World economy from official sources\|D-126]]): ECON all countries, COUN one, ECST US figures, GC yield curves, FX currencies |
+| `frontend/src/terminal/HistoryScreen.tsx` | HIST ([[D-137 Your own long history\|D-137]]): your own long history of open interest and funding, added to while the app is open and never overwritten |
 | `frontend/src/terminal/MarketScreens.tsx` | The terminal's lists and pages about markets ([[D-123 Terminal with a command line\|D-123]]): W, MOST, DES, HP, FUND, OI, QR |
 | `frontend/src/terminal/MonitorScreens.tsx` | The market monitor ([[D-124 Market monitor and fluid charts\|D-124]]): MAP, the whole market as a picture, and SECT, the market by sector |
 | `frontend/src/terminal/NotesScreen.tsx` | NOTE ([[D-128 Screener, news search, notes and files\|D-128]]): what you want to remember about a market, with the price of that moment |
@@ -523,8 +524,10 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 |---|---|
 | `src/tradinglab/__init__.py` | Futures trading research platform |
 | `src/tradinglab/altdata/__init__.py` | Alternative data (Phase 9): free crypto positioning and volatility data, aligned without look-ahead |
+| `src/tradinglab/altdata/archive.py` | Your own long history of open interest and funding ([[D-137 Your own long history\|D-137]]) |
 | `src/tradinglab/api/__init__.py` | HTTP API and static web UI |
 | `src/tradinglab/api/economy_routes.py` | US Treasury yields for the terminal (Phase 40, [[D-126 World economy from official sources\|D-126]]) |
+| `src/tradinglab/api/history_routes.py` | Your own long history of open interest and funding ([[D-137 Your own long history\|D-137]]): which coins are kept, loading, and reading them |
 | `src/tradinglab/api/ranking_routes.py` | Ranking backtest endpoints ([[D-135 Ranking backtest over the largest coins\|D-135]]): load the data in short steps, then run |
 | `src/tradinglab/api/two_leg_routes.py` | Two-leg backtest endpoints ([[D-136 Spot and perpetual as one position\|D-136]]): load the data in short steps, then run |
 | `src/tradinglab/backtest/__init__.py` | Bar-based, event-driven backtesting engine |
@@ -535,7 +538,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/tradinglab/builder/__init__.py` | Strategy builder (Phase 7): strategies assembled from a catalogue of indicators and rules |
 | `src/tradinglab/data/__init__.py` | Data layer: adapters, Parquet cache, roll calendar, continuous contracts |
 | `src/tradinglab/data/adapters/__init__.py` | Market data adapters. Each one talks to exactly one provider |
-| `src/tradinglab/data/history.py` | Local history that is only ever added to: funding, daily candles and open interest per coin ([[D-135 Ranking backtest over the largest coins\|D-135]], D-137) |
+| `src/tradinglab/data/history.py` | Local history that is only ever added to: funding, daily candles and open interest per coin ([[D-135 Ranking backtest over the largest coins\|D-135]], [[D-137 Your own long history\|D-137]]) |
 | `src/tradinglab/options/__init__.py` | Options gamma levels (Phase 4) |
 | `src/tradinglab/orderflow/__init__.py` | Order flow: trade-level data and footprints (Phase 3) |
 | `src/tradinglab/research/__init__.py` | Research tools (Phase 9): test whether a signal predicts anything before building a strategy |
@@ -550,6 +553,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/test_fileio.py` | [[F-054 Two requests writing the same file could crash on Windows\|F-054]]: concurrent writers of the same file must not crash on Windows |
 | `tests/test_heatmap.py` | Liquidity heatmap (Phase 13, [[D-096 Liquidity heatmap from the order book and Binance's depth archive\|D-096]]): order-book sampling, per-minute storage, archive bands, API |
 | `tests/test_legal.py` | Public access rules, legal settings and security headers ([[D-091 Legal framework and public access\|D-091]], Notes/Legal LG-32, LG-33) |
+| `tests/test_local_history.py` | The user's own long history of open interest and funding ([[D-137 Your own long history\|D-137]]) |
 | `tests/test_ranking.py` | Ranking backtest and the add-only local history behind it ([[D-135 Ranking backtest over the largest coins\|D-135]]) |
 | `tests/test_two_legs.py` | Two-leg backtest: spot against the perpetual, with funding, margin and liquidation ([[D-136 Spot and perpetual as one position\|D-136]]) |
 
@@ -565,6 +569,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 
 | File | Purpose |
 |---|---|
+| `.env.example` | Which keys the app needs; the real ones go into .env, which is never committed |
 | `CLAUDE.md` | Rules for future work sessions |
 | `DECISIONS.md` | Index of all decisions |
 | `README.md` | What the project is and how to start it |

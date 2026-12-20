@@ -425,7 +425,7 @@ try {
   await click("rb-run");
   await until(`!!document.getElementById("rb-stress") && !document.getElementById("rb-run").disabled`, 300000);
   const sharpeText = await text("rb-sharpe");
-  check("deflated Sharpe accounts for the 6 settings tried", sharpeText.includes("after 6 setting(s) tried") && sharpeText.includes("DSR"),
+  check("deflated Sharpe accounts for every setting in the research log", sharpeText.includes(`after ${await text("log-tried")} setting(s) tried`) && sharpeText.includes("DSR"),
     sharpeText.slice(0, 160));
   await snap("17-robustness-from-optimizer");
 
@@ -700,8 +700,14 @@ try {
     await until(`new Date().getUTCSeconds() === 8`, 61000);
     const minute = Math.floor(Date.now() / 60000) * 60000 - 60000;
     const ref = (await (await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=${minute}&limit=1`)).json())[0];
-    const own = JSON.parse((await engine(`/api/footprint?symbol=BTC&interval=1m&minutes=30&row_size=10`)).body).bars.find((b) => b.time * 1000 === minute);
-    check("footprint: a finished candle's volume and delta match Binance's candle", !!own && Math.abs(own.volume - ref[5]) < 0.01 * ref[5] + 0.01 && Math.abs(own.delta - (2 * ref[9] - ref[5])) < 0.02 * ref[5] + 0.01,
+    // The engine tops up its trades at most every 30 seconds and marks a candle "incomplete" until then (F-089).
+    let own;
+    for (let k = 0; k < 10; k++) {
+      own = JSON.parse((await engine(`/api/footprint?symbol=BTC&interval=1m&minutes=30&row_size=10`)).body).bars.find((b) => b.time * 1000 === minute);
+      if (own?.complete) break;
+      await sleep(4000);
+    }
+    check("footprint: a finished candle's volume and delta match Binance's candle", !!own?.complete && Math.abs(own.volume - ref[5]) < 0.01 * ref[5] + 0.01 && Math.abs(own.delta - (2 * ref[9] - ref[5])) < 0.02 * ref[5] + 0.01,
       JSON.stringify({ own: [own?.volume, own?.delta], binance: [Number(ref[5]), 2 * ref[9] - ref[5]] }));
     await until(`new Date().getUTCSeconds() < 45`, 20000); // a new candle moves every candle to the left
     // Live updates must not reset the view: the bar under the mouse (not the newest) stays in the readout.
@@ -1739,6 +1745,8 @@ try {
     await big3("74-terminal-economy");
     await js(`document.querySelector('#term-panel-3 tr[data-country="JP"]').click()`);
     check("economy: a click on a country opens its page with two charts", (await js(`document.querySelector("#term-panel-3").dataset.fn`)) === "COUN" && await ready(3, `p.querySelectorAll(".series-chart canvas").length > 0 && p.querySelectorAll(".series-chart").length === 2 && /debt \\/ output/.test(p.textContent)`, 60000), (await inPanel(3, ".des-facts")).slice(0, 300));
+    // Key rate, debt and house prices come from several slow sources: compare once no value says "…" any more.
+    await ready(3, `![...p.querySelectorAll(".des-facts div")].some((d) => d.children[1].textContent.startsWith("…"))`, 60000);
     check("economy: the country page agrees with the table", await js(`(() => { const f = Object.fromEntries([...document.querySelectorAll("#term-panel-3 .des-facts div")].map((d) => [d.children[0].textContent, d.children[1].textContent])), w = ${JSON.stringify(world.find((r) => r[0] === "Japan"))}; return f["JPY, over a year"] === w[5] && f["Key rate minus inflation"] === w[4] && f["Inflation"] === w[3]; })()`), JSON.stringify(world.find((r) => r[0] === "Japan")));
     await big3("75-terminal-country");
     await go("GERMANY COUN 25Y");
@@ -1983,6 +1991,14 @@ try {
     check("saving: a panel with a chart becomes a picture", png.name.endsWith(".png") && png.bytes.length > 20000 && png.bytes.subarray(1, 4).toString() === "PNG", `${png.name} ${png.bytes.length} bytes ${said}`);
     await go("BTC DES"); await sleep(2500); await saved(() => menu("png"));
 
+    // Your own long history (D-137): the newest values come first, the years before load step by step.
+    await go("SOL HIST");
+    check("own history: says what it does and offers to keep the coin", await ready(3, `/about 30 days/.test(p.textContent) && !!p.querySelector('[id^="hist-keep-"]')`, 30000));
+    await js(`document.querySelector('${p3} [id^="hist-keep-"]').click()`);
+    const row = () => js(`[...document.querySelectorAll('${p3} [id^="hist-list-"] tbody tr')].map((r) => [...r.cells].map((c) => c.textContent)).find((r) => r[0] === "SOL") ?? []`);
+    check("own history: values arrive and the days left go down", await ready(3, `Number((p.querySelector('[id^="hist-list-"] tbody tr td:nth-child(3)')?.textContent ?? "0").replace(/,/g, "")) > 800 && /days left/.test(p.textContent)`, 180000), (await row()).join(" | "));
+    check("own history: the chart appears", await ready(3, `p.querySelectorAll("canvas").length > 2`, 60000));
+    await snap("98a-own-history");
     await go("SAVE"); await ready(3, `!!p.querySelector("#save-file")`);
     const copy = await saved(() => click("save-file"), 60000), all = (() => { try { return JSON.parse(copy.bytes.toString("utf8")); } catch { return {}; } })();
     check("saving: one file holds settings, notes, strategies and portfolios", /Funding fell/.test(all.settings?.["notes.v1"] ?? "") && !!all.settings["terminal.v1"] && !("legal.ack" in all.settings) && all.strategies.length > 0 && Array.isArray(all.portfolios), `${copy.name}: ${Object.keys(all.settings ?? {}).length} settings, ${all.strategies?.length} strategies, ${all.portfolios?.length} portfolios`);

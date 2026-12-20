@@ -98,5 +98,7 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-086 A half-loaded footprint candle looked complete\|F-086]] | orderflow | Candles with part of their trades were drawn as finished; now they stay plain until complete; resolved |
 | [[F-087 The footprint was empty late in the hour\|F-087]] | orderflow | After the half hour the newest candles loaded last; resolved |
 | [[F-088 Tables cut links in half\|F-088]] | interface | The Legal overview showed link code; resolved |
-| [[F-089 A live footprint candle once lacked a tenth of its volume\|F-089]] | orderflow | Once, a just-finished live footprint candle had ~10% less volume than Binance's; open |
+| [[F-089 A live footprint candle once lacked a tenth of its volume\|F-089]] | orderflow | Once, a just-finished live footprint candle had ~10% less volume than Binance's; the candle was marked incomplete, the check ignored it; resolved |
 | [[F-090 Trend, momentum and carry on Binance perpetuals\|F-090]] | research | One locked test each: trend t = 2.55 (passes 2.39), momentum 2.34 (misses), ranked carry 1.63 (fails); noted |
+| [[F-091 Binance stamped its statistics early for six weeks\|F-091]] | look-ahead | Files of 1 Oct to 15 Nov 2026 carry the time 5 minutes early; one timing rule for files and live values; resolved |
+| [[F-092 Footprint candles stayed incomplete after the full hour\|F-092]] | orderflow | In the first half hour after a full hour, finished live candles could stay marked incomplete; resolved |

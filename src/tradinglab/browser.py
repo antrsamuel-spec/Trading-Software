@@ -175,7 +175,7 @@ def connect_markets(app) -> int:
     return len(contracts)
 
 
-def background_step(app) -> str:
+async def background_step(app) -> str:
     """A short piece of background work while the page is idle (no threads in the browser).
 
     Returns "idle" (nothing to do), "more" (part of an hour), "ok" (an hour stored) or "error" (wait before retrying).
@@ -183,7 +183,10 @@ def background_step(app) -> str:
     from .data import binance_http
     history = app.state.trade_service.history
     if not history.has_pending():
-        return "idle"
+        own = app.state.local_history               # the user's own long history (D-137)
+        if not binance_http.paused():
+            await own.prefetch()
+        return own.step()
     if binance_http.paused():
         return "error"   # close to Binance's limit: leave the rest of it to the charts
     status = history.slice_step()

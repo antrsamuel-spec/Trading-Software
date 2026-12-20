@@ -38,7 +38,7 @@ class BacktestRequest(BaseModel):
     symbol: str = "ES"
     interval: str = "5m"
     source: str = DEFAULT_SOURCE
-    days: int | None = Field(default=None, ge=1, le=1000)
+    days: int | None = Field(default=None, ge=1, le=2200)
     start: datetime | None = None
     end: datetime | None = None
     strategy: str = "sma_crossover"
@@ -166,7 +166,7 @@ def with_alt(app_state, spec, data, bars: pd.DataFrame, interval: str, sources=(
         return data, bars
     start = bars.index[0].to_pydatetime()
     end = (bars.index[-1] + interval_delta(interval)).to_pydatetime()
-    frames, warnings = app_state.alt_service.frames(spec, start, end, sources)
+    frames, warnings = app_state.alt_service.frames(spec, start, end, sources, interval)
     data = SimpleNamespace(warnings=list(data.warnings) + warnings, observed_rolls=getattr(data, "observed_rolls", []),
                            back_adjusted=getattr(data, "back_adjusted", True))
     return data, attach_alt(bars, interval, frames)

@@ -25,6 +25,7 @@ from ..legal import (PublicAccessMiddleware, access_code_path, current_access, l
 from ..backtest.ranking_data import RankingData
 from ..backtest.two_legs_data import TwoLegData
 from ..data.history import HistoryStore
+from ..altdata.archive import LocalHistory
 from ..data.adapters.binance_adapter import BinanceBarAdapter
 from ..data.adapters.databento_adapter import DatabentoAdapter
 from ..data.adapters.yfinance_adapter import YFinanceAdapter, YFinanceContractAdapter
@@ -38,6 +39,7 @@ from .economy_routes import TreasuryYields, build_economy_router
 from .portfolio_routes import build_portfolio_router
 from .ranking_routes import build_ranking_router
 from .two_leg_routes import build_two_leg_router
+from .history_routes import build_history_router
 from .research_routes import build_research_router
 from ..options.deribit import DeribitOptions
 from ..options.recorder import GammaRecorder
@@ -77,6 +79,8 @@ LOOKBACK_OPTIONS = {
     "4h": [90, 180, 365, 720],
     "1d": [180, 365, 720],
 }
+# Binance has no such limit: longer tests on slower bars (D-137).
+LONG_LOOKBACK = {"1h": [1095, 2190], "2h": [1095, 2190], "4h": [1095, 2190], "1d": [1095, 2190]}
 
 
 def build_default_service() -> MarketDataService:
@@ -194,6 +198,12 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
     # Spot against perpetual (D-136): the same local history.
     app.state.two_leg_data = two_leg_data or TwoLegData(app.state.history, app.state.ranking_data, clock=app.state.service.clock)
     app.include_router(build_two_leg_router())
+    # The user's own long history of open interest and funding (D-137).
+    ranking_source: RankingData = app.state.ranking_data
+    app.state.local_history = LocalHistory(app.state.history, app.state.alt_service.positioning, ranking_source._funding, ranking_source._wait,
+                                           clock=app.state.service.clock)
+    app.state.alt_service.history = app.state.local_history
+    app.include_router(build_history_router())
     app.include_router(build_research_router(DEFAULT_LOOKBACK_DAYS))
 
     @app.exception_handler(DataError)
@@ -227,7 +237,7 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
             "sources": svc.describe_sources(),
             "default_source": svc.default_source,
             "max_staleness_minutes": MAX_STALENESS_MINUTES,
-            "lookback_options": LOOKBACK_OPTIONS,
+            "lookback_options": {k: v + (LONG_LOOKBACK.get(k, []) if browser else []) for k, v in LOOKBACK_OPTIONS.items()},
             "default_lookback_days": DEFAULT_LOOKBACK_DAYS,
         }
 
@@ -236,7 +246,7 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
         symbol: str = "ES",
         interval: str = "5m",
         source: str = DEFAULT_SOURCE,
-        days: int | None = Query(default=None, ge=1, le=1000),
+        days: int | None = Query(default=None, ge=1, le=2200),
         provisional: bool = False,
     ) -> dict:
         svc: MarketDataService = app.state.service

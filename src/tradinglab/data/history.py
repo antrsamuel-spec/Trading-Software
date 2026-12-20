@@ -120,6 +120,17 @@ class HistoryStore:
         table = table.replace_schema_metadata({_META_KEY: json.dumps(meta).encode()})
         write_atomic(path, lambda temporary: pq.write_table(table, temporary))  # F-054
 
+    def create(self, kind: str, symbol: str) -> None:
+        """An empty file: from now on this coin belongs to the history."""
+        if not self.path(kind, symbol).exists():
+            out = Series(pd.DataFrame())
+            self._write(kind, symbol, out)
+            self._open[(kind, symbol)] = out
+
+    def remove(self, kind: str, symbol: str) -> None:
+        self._open.pop((kind, symbol), None)
+        self.path(kind, symbol).unlink(missing_ok=True)
+
     def symbols(self, kind: str) -> list[str]:
         folder = self.root / kind
         return sorted(p.stem for p in folder.glob("*.parquet")) if folder.exists() else []

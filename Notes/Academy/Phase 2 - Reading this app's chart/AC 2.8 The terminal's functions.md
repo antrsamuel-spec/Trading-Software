@@ -75,6 +75,8 @@ A long position held for a year would have paid that on its full size, not on yo
 
 **OI** shows how open interest developed, who is long, and whether buyers or sellers were in a hurry ([[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]]).
 
+Binance shows only about 30 days of open interest. **HIST** keeps years of it on your computer, together with the funding payments ([[AC Q8.7 Locked rules and a counter that cannot forget|Locked rules and a counter that cannot forget]]).
+
 | Price | Open interest | Often read as |
 |---|---|---|
 | Rises | Rises | New positions are being opened while the price rises |

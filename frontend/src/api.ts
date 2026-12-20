@@ -462,6 +462,11 @@ export interface TwoLegResponse {
   events: { time: string; what: string; amount: number; price?: number }[]; equity: Point[]; drawdown: Point[]; margin: Point[];
 }
 
+/** A coin whose history is kept on this computer (D-137). */
+export interface KeptCoin { symbol: string; complete: boolean; to_load_days: number;
+  oi: { from: string | null; to: string | null; values: number; gaps: number; gap_hours: number; gap_list: { from: string; hours: number }[]; changed: number };
+  funding: { from: string | null; to: string | null; values: number; changed: number } }
+
 export interface Percentiles { p5: number; p25: number; p50: number; p75: number; p95: number }
 
 export interface RobustnessRequest extends BacktestRequest {
@@ -623,6 +628,12 @@ export const api = {
   ranking: (body: RankingRequest) => request<RankingResponse>("/api/ranking", post(body)),
   twoLegStep: (body: TwoLegRequest) => request<LoadStep>("/api/two-legs/step", post(body)),
   twoLegs: (body: TwoLegRequest) => request<TwoLegResponse>("/api/two-legs", post(body)),
+  history: () => request<{ coins: KeptCoin[] }>("/api/history"),
+  historyFollow: (symbol: string) => request<{ coins: KeptCoin[] }>("/api/history/follow", post({ symbol })),
+  historyUnfollow: (symbol: string) => request<{ coins: KeptCoin[] }>("/api/history/unfollow", post({ symbol })),
+  historyStep: (symbol: string) => request<{ status: "ok" | "idle" | "error"; coin: KeptCoin }>("/api/history/step", post({ symbol })),
+  historyDaily: (symbol: string) => request<{ oi: Point[]; funding: Point[] }>(`/api/history/daily?${new URLSearchParams({ symbol })}`),
+  historyCsv: async (symbol: string, kind: "oi" | "funding") => (await engineFetch(`/api/history/csv?${new URLSearchParams({ symbol, kind })}`)).text(),
   signal: (body: unknown) => request<SignalResponse>("/api/signal", post(body)),
   robustness: (body: RobustnessRequest) => request<RobustnessResponse>("/api/robustness", post(body)),
   gamma: (symbol: string, maxDays: number) =>

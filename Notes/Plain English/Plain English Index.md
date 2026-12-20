@@ -88,6 +88,7 @@ Read them in order the first time; each one is short.
 - [[PE-S51 Session 51 story]]: the app counts your tries (20 Dec 2026)
 - [[PE-S52 Session 52 story]]: testing a list instead of one coin (20 Dec 2026)
 - [[PE-S53 Session 53 story]]: being paid to hold, and how it can fail (20 Dec 2026)
+- [[PE-S54 Session 54 story]]: keeping what may disappear (20 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
@@ -129,6 +130,7 @@ Read them in order the first time; each one is short.
 - [[PE-65 Counting every try]]
 - [[PE-66 Testing a list instead of one coin]]
 - [[PE-67 Being paid to hold, and how it can fail]]
+- [[PE-68 Keeping what may disappear]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

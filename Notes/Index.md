@@ -51,6 +51,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 48 - Rule Lock and Trial Counter]] | Built; awaiting review (branch `phase-48-trial-counter`) |
 | [[Phase 49 - Ranking Backtest]] | Built; awaiting review (branch `phase-49-ranking-backtest`) |
 | [[Phase 50 - Spot and Perpetual Backtest]] | Built; awaiting review (branch `phase-50-two-legs`) |
+| [[Phase 51 - Your Own Data History]] | Built; awaiting review (branch `phase-51-local-history`) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -123,6 +124,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-20 S51 | [[2026-12-20 S51 Rule lock and trial counter]] | [[PE-65 Counting every try]] |
 | 2026-12-20 S52 | [[2026-12-20 S52 Ranking backtest]] | [[PE-66 Testing a list instead of one coin]] |
 | 2026-12-20 S53 | [[2026-12-20 S53 Spot and perpetual]] | [[PE-67 Being paid to hold, and how it can fail]] |
+| 2026-12-20 S54 | [[2026-12-20 S54 Your own data history]] | [[PE-68 Keeping what may disappear]] |
 
 ## The app runs in the browser
 
