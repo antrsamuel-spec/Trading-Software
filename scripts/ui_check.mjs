@@ -608,9 +608,29 @@ try {
   await until(`!document.getElementById("rk-run").disabled`, 300000);
   check("the same ranking gives the same result and is no new try", (await js(`document.querySelector("#rk-results .muted.small").textContent`)) === firstRanking
     && (await text("rk-trials")).includes("4 different rules"), await text("rk-trials"));
+  // Spot against perpetual (D-136): funding as income, the margin of the short, forced closing.
+  await click("bt-mode-two-legs");
+  await pickTicker("tl-symbol", "btc");
+  await setValue("tl-days", "90");
+  await setValue("tl-leverage", "25");
+  await click("tl-run");
+  check("a mistake in the two-leg form is explained", (await text("tl-error")).includes("from 1 to 20"), await text("tl-error"));
+  await setValue("tl-leverage", "3");
+  await click("tl-run");
+  const legsDone = await until(`!!document.getElementById("tl-results") && !document.getElementById("tl-run").disabled`, 600000);
+  const tile = (id, label) => js(`[...document.querySelectorAll("#${id} .metric")].find((x) => x.firstChild.textContent === ${JSON.stringify(label)})?.lastChild.textContent ?? ""`);
+  const dollars = (t) => Number(t.replace(/[^0-9.-]/g, ""));
+  check("two-leg backtest finishes with every part", legsDone && (await js(`document.querySelectorAll("#tl-metrics .metric").length`)) === 12
+    && (await js(`document.querySelectorAll("#tl-events tbody tr").length`)) >= 1, `${await text("tl-status")} ${await text("tl-error")}`);
+  const parts = await Promise.all(["Net P&L", "Funding received", "Price of both legs", "Fees and slippage", "Lost to liquidations"].map((l) => tile("tl-metrics", l)));
+  const [netPart, ...others] = parts.map(dollars);
+  check("two-leg backtest: the parts add up to the net result", Math.abs(netPart - others.reduce((a, b) => a + b, 0)) < 0.05, parts.join(" | "));
+  await js(`document.getElementById("tl-results").scrollIntoView()`);
+  await sleep(400);
+  await snap("22e-two-legs");
   await click("bt-mode-one");
   await click("tab-robustness");
-  check("the research log lists every row and is intact", (await text("log-tried")) === "4" && (await text("log-state")).includes("intact")
+  check("the research log lists every row and is intact", (await text("log-tried")) === "5" && (await text("log-state")).includes("intact")
     && (await js(`document.querySelectorAll("#log-table tbody tr").length`)) >= 5, await text("research-log").then((t) => t.slice(0, 300)));
   await snap("22b-research-log");
   await js(`(() => { const l = JSON.parse(localStorage.getItem("trials.v1")); window.__log = JSON.stringify(l); l.splice(-2, 1); localStorage.setItem("trials.v1", JSON.stringify(l)); window.dispatchEvent(new StorageEvent("storage", { key: "trials.v1" })); })()`);

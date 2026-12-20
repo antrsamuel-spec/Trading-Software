@@ -172,11 +172,25 @@ assert carry_rule(np.full(50, 0.00005), 3, 0.0001, 0.0, 0.0005) == (0.0, 0), "be
 
 That is 0.6 % of 30,000 in a month, on about 45,000 of capital with twofold leverage: 0.4 % a month, or 4.8 % a year. Meanwhile the short leg lost almost 3,000, which had to be there as margin.
 
-# What the app does today
+# The hedged trade in the app
 
 - In the Terminal, `FUND` shows the funding history of a coin and `GP` its price ([[terminal-functions]]).
 - The Builder and the Signal lab can **use** funding as a signal ([[positioning]]).
-- The Backtest tab tests **one** position in **one** market. It does not book funding payments and has no second leg. For a hedged trade, use the functions of this lesson.
+- The **Backtest** tab runs the hedged trade of this lesson: switch to **Spot + perpetual**. Its part **One market** tests a single position and does not book funding.
+
+:::tour backtest #tl-step-rule
+**Coin and rule.** Hold the pair all the time, or only while the funding of the last days is high enough. The decision is made once a day, from payments that are already known.
+:::
+
+:::tour backtest #tl-step-margin
+**Margin of the short.** The leverage splits your capital between coins and margin. Refill says when coins are sold to save the short. Lesson [[q-margin-sim]] explains both.
+:::
+
+:::tour backtest #tl-run
+**Run.** The result shows funding, the price of both legs together, costs and liquidations as separate sums. If the price of both legs is far from zero, the hedge did not hold.
+:::
+
+Each leg uses the prices of its own market, so a gap between spot and perpetual costs or earns money, just as it would for you. The forced closing is tested with the highest **mark** price of every hour.
 
 Two more costs do not show up in any formula: the risk that one exchange fails while the other leg runs on ([[custody]]), and tax rules that can put the two legs into different boxes ([[taxes]]).
 
@@ -220,8 +234,8 @@ Two more costs do not show up in any formula: the risk that one exchange fails w
 - 18 %
 > 9 / (1 + 1/2) = 6.
 
-? What does the Backtest tab do with funding payments today?
-- It books them on every position
-* It does not book them
-- It books them only for shorts
-> It tests one position in one market, without funding.
+? In the app's two-leg test, "Price of both legs" shows −900 on 10,000 of capital. What does that tell you?
+- That is normal for a hedged trade
+* The hedge did not hold: a leg was lost, or spot and perpetual drifted apart
+- The funding was negative
+> Funding has its own line. With a working hedge the two price results cancel out almost completely.

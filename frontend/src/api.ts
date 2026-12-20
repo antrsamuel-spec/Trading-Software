@@ -451,6 +451,17 @@ export interface RankingResponse {
   rebalancings: { day: string; long: string[]; short: string[]; traded: number; coins: number }[]; equity: Point[]; drawdown: Point[]; market: Point[];
 }
 
+export interface TwoLegRequest { symbol: string; mode: "always" | "signal"; lookback: number; enter: number; leave: number; leverage: number; refill: number; maintenance: number; days: number;
+  capital: number; spot_cost: number; perp_cost: number }
+export interface TwoLegResponse {
+  fingerprint: string; symbol: string; rules: { maintenance: number; leverage: number }; warnings: string[]; window: { start: string; end: string };
+  metrics: { net_pnl: number; return_pct: number; yearly_pct: number; max_drawdown_pct: number; sharpe: number | null; t: number | null; days: number; held_pct: number; liquidations: number;
+    openings: number; refills: number; nearest_liquidation_pct: number | null; funding_yearly_pct: number };
+  parts: { price: number; funding: number; costs: number; liquidation: number };
+  years: { year: number; days: number; price: number; funding: number; costs: number; liquidation: number; net: number }[];
+  events: { time: string; what: string; amount: number; price?: number }[]; equity: Point[]; drawdown: Point[]; margin: Point[];
+}
+
 export interface Percentiles { p5: number; p25: number; p50: number; p75: number; p95: number }
 
 export interface RobustnessRequest extends BacktestRequest {
@@ -610,6 +621,8 @@ export const api = {
   portfolioDelete: (slug: string) => request<{ deleted: string }>(`/api/portfolios/${encodeURIComponent(slug)}`, { method: "DELETE" }),
   rankingStep: (body: RankingRequest) => request<LoadStep>("/api/ranking/step", post(body)),
   ranking: (body: RankingRequest) => request<RankingResponse>("/api/ranking", post(body)),
+  twoLegStep: (body: TwoLegRequest) => request<LoadStep>("/api/two-legs/step", post(body)),
+  twoLegs: (body: TwoLegRequest) => request<TwoLegResponse>("/api/two-legs", post(body)),
   signal: (body: unknown) => request<SignalResponse>("/api/signal", post(body)),
   robustness: (body: RobustnessRequest) => request<RobustnessResponse>("/api/robustness", post(body)),
   gamma: (symbol: string, maxDays: number) =>

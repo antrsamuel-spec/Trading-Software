@@ -89,7 +89,7 @@ Funding works the same way. At 0.01 % per payment and 50 times, each payment is 
 
 # What this app shows
 
-The backtester has no leverage setting and **no liquidation**. A test can hold a position that a real exchange would have closed. Keep the position value close to your account value, or check by hand that liquidation lies beyond the stop.
+The backtester for one market has no leverage setting and **no liquidation**. (The part **Spot + perpetual** has both, see [[q-margin-sim]].) A test can hold a position that a real exchange would have closed. Keep the position value close to your account value, or check by hand that liquidation lies beyond the stop.
 
 :::drill funding-cost
 :::

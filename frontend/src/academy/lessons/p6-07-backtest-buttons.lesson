@@ -83,7 +83,7 @@ One tick on Bitcoin is tiny. In a fast market, real slippage can be many ticks. 
 - A candle shows four prices and not the path between them.
 - You chose the idea after seeing the past.
 - There is no liquidation and no leverage limit ([[leverage]]).
-- Funding payments are not charged. Check them for long holds.
+- Funding payments are not charged in this part of the tab. Check them for long holds. The two other parts, **Ranking of many coins** and **Spot + perpetual**, charge them.
 
 # Quiz
 

@@ -87,7 +87,7 @@ Two consequences:
 > Your real fee depends on your account tier and on whether your orders are filled as maker or taker. Enter your own figures in the Fees and slippage step. The robustness lab also re-runs every test with double and triple costs, because cost estimates are uncertain.
 
 > [!info] Costs a backtest does not see
-> - **Funding** on perpetuals: positions held across funding times pay or receive the funding rate (lesson [[AC 2.3 Perpetuals versus expiring futures|Perpetuals versus expiring futures]]). Backtests here do not charge it.
+> - **Funding** on perpetuals: positions held across funding times pay or receive the funding rate (lesson [[AC 2.3 Perpetuals versus expiring futures|Perpetuals versus expiring futures]]). The one-market backtest does not charge it; the parts for rankings and for spot + perpetual do.
 > - **Wider spreads** in quiet hours and on small coins, so real slippage is larger.
 > - **Market impact**: large orders move the price against themselves, especially on thin coins.
 > - **Platform and withdrawal fees**, taxes, and the cost of your own time.
