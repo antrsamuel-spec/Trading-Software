@@ -6070,9 +6070,9 @@
   "sha256": "659af792b63463bdc54ad7c1d5982aa2edcbc3c70f2cc9f2da043173503b3cc3"
  },
  "frontend/vite.config.ts": {
-  "bytes": 1019,
-  "lines": 16,
-  "sha256": "a0bb9660d88b870465d1aa65c2f0910eb09d51963498559f1f2f3b8dab7feabf"
+  "bytes": 1185,
+  "lines": 18,
+  "sha256": "9917f6bc694c16e7c88cc8c620e17d3c614df58e50ed304aa3553dcbd7954519"
  },
  "pyproject.toml": {
   "bytes": 342,
