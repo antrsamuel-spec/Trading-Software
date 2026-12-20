@@ -649,6 +649,55 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.011, unit: "years", how: `(2 ÷ ${sr})² = ${v}` };
     },
   },
+  // ---- Exchange risk and taxes (phase 7), Quant 8: documented edges (D-133) ----
+  "custody-loss": {
+    title: "What an exchange can cost you",
+    make: (rnd) => {
+      const share = 10 * int(rnd, 2, 10), chance = int(rnd, 1, 5), lost = 10 * int(rnd, 3, 10), v = round(share * chance * lost / 10000, 2);
+      return { prompt: `${share} % of your money is on one exchange. You guess a ${chance} % chance a year that it fails, and that ${lost} % would then be lost. What does that cost on average per year, in % of all your money? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "%", how: `${share / 100} × ${chance} % × ${lost / 100} = ${v} %` };
+    },
+  },
+  "tax-reserve": {
+    title: "How much to put aside for tax",
+    make: (rnd) => {
+      const gain = 500 * int(rnd, 3, 40), v = round((gain - 1000) * 0.26375, 2);
+      return { prompt: `Futures gains of €${gain} in a year, an allowance of €1000 not used elsewhere, and a rate of 26.375 %. How much tax do you put aside, in euros? (two decimals)`,
+        answer: v, tolerance: 0.6, unit: "€", how: `(${gain} − 1000) × 26.375 % = ${v}` };
+    },
+  },
+  "vol-weight": {
+    title: "Size a position by its volatility",
+    make: (rnd) => {
+      const target = 10 * int(rnd, 1, 4), vol = 10 * int(rnd, 5, 15), v = round(target / vol * 100, 1);
+      return { prompt: `A coin moves ${vol} % a year and the position should move ${target} %. What share of the capital goes into it, in %? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `${target} ÷ ${vol} = ${v} %` };
+    },
+  },
+  "carry-days": {
+    title: "Days until a carry trade has paid its costs",
+    make: (rnd) => {
+      const fee = int(rnd, 2, 8) / 100, rate = int(rnd, 1, 6) / 200, v = round(4 * fee / (3 * rate), 1);
+      return { prompt: `Opening and closing two legs costs ${fee} % per trade. Funding is ${rate} % every 8 hours. After how many days has the funding paid the costs? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "days", how: `4 × ${fee} ÷ (3 × ${rate}) = ${v}` };
+    },
+  },
+  "turnover-cost": {
+    title: "What rebalancing costs in a year",
+    make: (rnd) => {
+      const traded = 10 * int(rnd, 2, 15), fee = int(rnd, 2, 10) / 100, v = round(traded / 100 * fee * 52, 2);
+      return { prompt: `A strategy trades ${traded} % of its capital every week and pays ${fee} % on everything it trades. What does that cost in 52 weeks, in % of the capital? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "%", how: `${traded / 100} × ${fee} % × 52 = ${v} %` };
+    },
+  },
+  "short-liquidation": {
+    title: "Liquidation price of a short",
+    make: (rnd) => {
+      const lev = int(rnd, 2, 10), mm = [0.5, 1, 2][int(rnd, 0, 2)]!, v = round(100 * (1 + 1 / lev) / (1 + mm / 100), 2);
+      return { prompt: `You short at 100 with ${lev} times leverage. The maintenance margin is ${mm} % of the position's current value. At which price are you liquidated? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: `100 × (1 + 1 ÷ ${lev}) ÷ (1 + ${mm / 100}) = ${v}` };
+    },
+  },
 };
 
 /** Standard normal distribution function (Abramowitz and Stegun 26.2.17, error below 1e-7). */

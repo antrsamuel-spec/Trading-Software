@@ -131,6 +131,27 @@ describe("quant track formulas and exercises (D-110)", () => {
     }
   });
 
+  it("Quant 8 has seven lessons on documented edges, with evidence, exercises, a final test and correct drills (D-133)", () => {
+    const q8 = LESSONS.filter((l) => l.track === "q8");
+    expect(q8.map((l) => l.id)).toEqual(["q-trend", "q-carry", "q-xs-momentum", "q-breadth", "q-two-legs", "q-margin-sim", "q-locked-rules"]);
+    expect(q8.flatMap((l) => l.steps.flatMap((s) => s.blocks.filter((b) => b.kind === "exercise"))).length).toBeGreaterThanOrEqual(21);
+    for (const l of q8) {
+      expect(l.quiz.length, l.id).toBeGreaterThanOrEqual(5);
+      expect(l.minutes, `${l.id}: study time`).toBeGreaterThanOrEqual(45);
+      expect(l.steps.some((s) => s.title === "Putting it together"), `${l.id}: worked example`).toBe(true);
+      expect(l.steps.some((s) => s.title === "Work it by hand"), `${l.id}: hand problems`).toBe(true);
+    }
+    const exam = EXAMS.get("q8")!;
+    expect(exam.questions.length + exam.drills.length).toBeGreaterThanOrEqual(25);
+    const fixed = (v: number) => () => v;
+    expect(DRILLS["custody-loss"]!.make(fixed(0)).answer).toBe(0.06);        // 20 % × 1 % × 30 %
+    expect(DRILLS["tax-reserve"]!.make(fixed(0)).answer).toBe(131.88);       // 500 × 26.375 %
+    expect(DRILLS["vol-weight"]!.make(fixed(0)).answer).toBe(20);            // 10 ÷ 50
+    expect(DRILLS["carry-days"]!.make(fixed(0)).answer).toBe(5.3);           // 0.08 ÷ 0.015
+    expect(DRILLS["turnover-cost"]!.make(fixed(0)).answer).toBe(0.21);       // 0.2 × 0.02 × 52
+    expect(DRILLS["short-liquidation"]!.make(fixed(0)).answer).toBe(149.25); // 150 ÷ 1.005
+  });
+
   it("Quant 7 has ten deeper lessons with hand problems, exercises, a final test and correct drills (D-120)", () => {
     const q7 = LESSONS.filter((l) => l.track === "q7");
     expect(q7).toHaveLength(10);

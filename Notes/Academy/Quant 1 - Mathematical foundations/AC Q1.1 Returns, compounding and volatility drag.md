@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/q1-01-returns.lesson
 
 > **In plain words:** Simple and log returns, why losses hurt more than gains help, the difference between average and compound growth, and how to annualise.
 
-Up: [[Academy Index]] · Previous: [[AC 7.9 Your final project|Your final project]] · Next: [[AC Q1.2 Probability and Bayes' rule|Probability and Bayes' rule]]
+Up: [[Academy Index]] · Previous: [[AC 7.11 Your final project|Your final project]] · Next: [[AC Q1.2 Probability and Bayes' rule|Probability and Bayes' rule]]
 
 | | |
 |---|---|
@@ -281,4 +281,4 @@ This is the whole lesson in one example: simple returns average misleadingly, lo
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 7.9 Your final project|Your final project]] · Next: [[AC Q1.2 Probability and Bayes' rule|Probability and Bayes' rule]]
+Up: [[Academy Index]] · Previous: [[AC 7.11 Your final project|Your final project]] · Next: [[AC Q1.2 Probability and Bayes' rule|Probability and Bayes' rule]]

@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/q7-10-deployment.lesson
 
 > **In plain words:** The full research path through this app's tools, what to expect when a strategy goes live, testing whether live results are consistent with the backtest, measuring real slippage, and setting a stopping rule in advance.
 
-Up: [[Academy Index]] · Previous: [[AC Q7.9 Capacity, crowding and alpha decay|Capacity, crowding and alpha decay]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q7.9 Capacity, crowding and alpha decay|Capacity, crowding and alpha decay]] · Next: [[AC Q8.1 Trend - the oldest documented edge|Trend: the oldest documented edge]]
 
 | | |
 |---|---|
@@ -22,7 +22,7 @@ Up: [[Academy Index]] · Previous: [[AC Q7.9 Capacity, crowding and alpha decay|
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC Q7.7 Research design and the research log|Research design and the research log]], [[AC Q7.6 Backtest realism - fills and costs|Backtest realism: fills and costs]], [[AC Q7.9 Capacity, crowding and alpha decay|Capacity, crowding and alpha decay]] and [[AC 7.8 From practice to real money|From practice to real money]]
+**Learn these first:** [[AC Q7.7 Research design and the research log|Research design and the research log]], [[AC Q7.6 Backtest realism - fills and costs|Backtest realism: fills and costs]], [[AC Q7.9 Capacity, crowding and alpha decay|Capacity, crowding and alpha decay]] and [[AC 7.10 From practice to real money|From practice to real money]]
 
 > [!abstract]- Words used here
 > - **bp (basis point)**: 0.01 %.
@@ -59,7 +59,7 @@ The quant track has built every piece. In this app the path from idea to a small
 4. **Robustness**: bootstrap, reshuffles, cost stress, the deflated Sharpe ratio with your trial count ([[AC 6.11 Robustness - skill, luck or fragile|Robustness: skill, luck or fragile?]]).
 5. **Portfolio**: how it combines with what you already run ([[AC Q5.10 Building a portfolio in practice|Building a portfolio in practice]]).
 6. **Size and capacity**: a position size that survives the drawdowns you expect, and well below capacity ([[AC Q7.9 Capacity, crowding and alpha decay|Capacity, crowding and alpha decay]], [[AC Q5.7 Leverage, growth and the Kelly portfolio|Leverage, growth and the Kelly portfolio]]).
-7. **Practice, then a small live test** with a written stopping rule (lessons [[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]] and [[AC 7.8 From practice to real money|From practice to real money]]).
+7. **Practice, then a small live test** with a written stopping rule (lessons [[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]] and [[AC 7.10 From practice to real money|From practice to real money]]).
 
 Each step can stop the idea. Most ideas should stop; that is the process working.
 
@@ -230,4 +230,4 @@ None of this predicts profit; it limits how much a broken strategy can cost, and
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q7.9 Capacity, crowding and alpha decay|Capacity, crowding and alpha decay]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q7.9 Capacity, crowding and alpha decay|Capacity, crowding and alpha decay]] · Next: [[AC Q8.1 Trend - the oldest documented edge|Trend: the oldest documented edge]]

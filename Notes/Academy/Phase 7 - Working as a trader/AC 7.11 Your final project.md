@@ -3,26 +3,26 @@ tags: [academy, lesson]
 lesson: capstone
 path: required
 minutes: 15
-source: frontend/src/academy/lessons/p7-09-capstone.lesson
+source: frontend/src/academy/lessons/p7-11-capstone.lesson
 ---
 
-# 7.9 Your final project
+# 7.11 Your final project
 
 > **In plain words:** Do the whole job once, from an idea to a written verdict, and check your own work against a scoring list.
 
-Up: [[Academy Index]] · Previous: [[AC 7.8 From practice to real money|From practice to real money]] · Next: [[AC Q1.1 Returns, compounding and volatility drag|Returns, compounding and volatility drag]]
+Up: [[Academy Index]] · Previous: [[AC 7.10 From practice to real money|From practice to real money]] · Next: [[AC Q1.1 Returns, compounding and volatility drag|Returns, compounding and volatility drag]]
 
 | | |
 |---|---|
 | Path | Phase 7 · Working as a trader · required, in order |
 | Kind | A tool of this app |
 | Time | about 15 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 7.9 · about the Research, Builder, Backtest, Optimize and Robustness tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 7.11 · about the Research, Builder, Backtest, Optimize and Robustness tabs |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 7.8 From practice to real money|From practice to real money]]
+**Learn these first:** [[AC 7.10 From practice to real money|From practice to real money]]
 
 > [!abstract]- Words used here
 > - **Ask**: A waiting order to sell.
@@ -170,4 +170,4 @@ Ask a second person to read it. If they cannot repeat your test from the report,
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 7.8 From practice to real money|From practice to real money]] · Next: [[AC Q1.1 Returns, compounding and volatility drag|Returns, compounding and volatility drag]]
+Up: [[Academy Index]] · Previous: [[AC 7.10 From practice to real money|From practice to real money]] · Next: [[AC Q1.1 Returns, compounding and volatility drag|Returns, compounding and volatility drag]]

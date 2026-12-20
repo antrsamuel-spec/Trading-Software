@@ -47,6 +47,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 44 - Free Arrangement]] | Built; merged into `main` 2026-12-17 at the owner's request, together with Phase 45 |
 | [[Phase 45 - One Design]] | Built; merged into `main` 2026-12-17 at the owner's request |
 | [[Phase 46 - Professional Design]] | Built; merged into `main` 2026-12-17 at the owner's request |
+| [[Phase 47 - Documented Edges]] | Built; awaiting review (branch `phase-47-documented-edges`) |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -115,6 +116,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-16 S47 | [[2026-12-16 S47 Free arrangement]] | [[PE-61 Arrange your screen]] |
 | 2026-12-17 S48 | [[2026-12-17 S48 One design]] | [[PE-62 One chart, four views]] |
 | 2026-12-17 S49 | [[2026-12-17 S49 Professional design]] | [[PE-63 A calmer screen]] |
+| 2026-12-20 S50 | [[2026-12-20 S50 Documented edges]] | [[PE-64 Edges that are written down]] |
 
 ## The app runs in the browser
 

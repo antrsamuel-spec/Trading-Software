@@ -3,26 +3,26 @@ tags: [academy, lesson]
 lesson: going-live
 path: required
 minutes: 12
-source: frontend/src/academy/lessons/p7-08-going-live.lesson
+source: frontend/src/academy/lessons/p7-10-going-live.lesson
 ---
 
-# 7.8 From practice to real money
+# 7.10 From practice to real money
 
 > **In plain words:** Five gates between an idea and real money, what each must show, and when to go back one step.
 
-Up: [[Academy Index]] · Previous: [[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]] · Next: [[AC 7.9 Your final project|Your final project]]
+Up: [[Academy Index]] · Previous: [[AC 7.9 Taxes - an overview, with Germany as the example|Taxes: an overview, with Germany as the example]] · Next: [[AC 7.11 Your final project|Your final project]]
 
 | | |
 |---|---|
 | Path | Phase 7 · Working as a trader · required, in order |
 | Kind | General trading knowledge |
 | Time | about 12 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 7.8 · about the Robustness tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 7.10 · about the Robustness tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]], [[AC 7.6 The working day of a trader|The working day of a trader]] and [[AC 6.11 Robustness - skill, luck or fragile|Robustness: skill, luck or fragile?]]
+**Learn these first:** [[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]], [[AC 7.6 The working day of a trader|The working day of a trader]], [[AC 6.11 Robustness - skill, luck or fragile|Robustness: skill, luck or fragile?]], [[AC 7.8 When the exchange is the risk|When the exchange is the risk]] and [[AC 7.9 Taxes - an overview, with Germany as the example|Taxes: an overview, with Germany as the example]]
 
 > [!abstract]- Words used here
 > - **Ask**: A waiting order to sell.
@@ -121,9 +121,9 @@ A useful rule: **stop when the live average is two uncertainties below the test.
 ## Step 8: Before the first dollar
 
 - Are you old enough, and is it allowed where you live?
-- Is the exchange allowed to serve you? What protects your money if it fails?
+- Is the exchange allowed to serve you? What protects your money if it fails ([[AC 7.8 When the exchange is the risk|When the exchange is the risk]])?
 - Two-step login, withdrawal protection, and a separate email?
-- Do you know how gains and losses are **taxed**, and can you export the records?
+- Do you know how gains and losses are **taxed**, and can you export the records ([[AC 7.9 Taxes - an overview, with Germany as the example|Taxes: an overview, with Germany as the example]])?
 - Is it money you can lose completely? Never borrowed, never rent.
 - Do you know the fees, the funding and the liquidation rules of **this** contract?
 
@@ -187,4 +187,4 @@ None of these mentions profit in a month. All of them decide about profit in yea
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]] · Next: [[AC 7.9 Your final project|Your final project]]
+Up: [[Academy Index]] · Previous: [[AC 7.9 Taxes - an overview, with Germany as the example|Taxes: an overview, with Germany as the example]] · Next: [[AC 7.11 Your final project|Your final project]]

@@ -136,3 +136,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-130 Panels and charts in a free arrangement\|D-130]] | Panels and charts are moved, added, closed and resized one by one; neighbours fill the space | Owner request | Active |
 | [[D-131 One design, one chart\|D-131]] | One bar and one look for every chart; Candles, Footprint, Orderbook, Heatmap; live footprint on the candle chart; Orderbook profile as an indicator | Owner request | Active |
 | [[D-132 A quieter, professional design\|D-132]] | Obsidian Purple default; fewer words and colours; data's age in the chart bar; drawing bar docked; one status bar | Owner request | Active |
+| [[D-133 Documented edges before indicators\|D-133]] | Quant 8 (trend, carry, momentum, ranking, two legs, margin, locked rules) and lessons on exchange risk and taxes; own measurement with rules fixed first | Owner request | Active |

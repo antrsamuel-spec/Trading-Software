@@ -185,6 +185,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/academy/exams/q5.exam` | Final test of track Q5 |
 | `frontend/src/academy/exams/q6.exam` | Final test of track Q6 |
 | `frontend/src/academy/exams/q7.exam` | Final test of track Q7 |
+| `frontend/src/academy/exams/q8.exam` | Final test of track Q8 |
 | `frontend/src/academy/glossary.ts` | Words the lessons use ([[D-104 One course per topic\|D-104]]) |
 | `frontend/src/academy/lab.ts` | Page side of the Academy's Python lab ([[D-110 Quant track with Python exercises\|D-110]]) |
 | `frontend/src/academy/labWorker.ts` | The Academy's Python lab ([[D-110 Quant track with Python exercises\|D-110]]): a second, small Pyodide that runs exercise code |
@@ -269,8 +270,10 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/academy/lessons/p7-05-psychology.lesson` | [[AC 7.5 The mental side of trading]] |
 | `frontend/src/academy/lessons/p7-06-trader-routine.lesson` | [[AC 7.6 The working day of a trader]] |
 | `frontend/src/academy/lessons/p7-07-practice-plan.lesson` | [[AC 7.7 Your practice plan - from watching to proof]] |
-| `frontend/src/academy/lessons/p7-08-going-live.lesson` | [[AC 7.8 From practice to real money]] |
-| `frontend/src/academy/lessons/p7-09-capstone.lesson` | [[AC 7.9 Your final project]] |
+| `frontend/src/academy/lessons/p7-08-custody.lesson` | [[AC 7.8 When the exchange is the risk]] |
+| `frontend/src/academy/lessons/p7-09-taxes.lesson` | [[AC 7.9 Taxes - an overview, with Germany as the example]] |
+| `frontend/src/academy/lessons/p7-10-going-live.lesson` | [[AC 7.10 From practice to real money]] |
+| `frontend/src/academy/lessons/p7-11-capstone.lesson` | [[AC 7.11 Your final project]] |
 | `frontend/src/academy/lessons/q1-01-returns.lesson` | [[AC Q1.1 Returns, compounding and volatility drag]] |
 | `frontend/src/academy/lessons/q1-02-probability.lesson` | [[AC Q1.2 Probability and Bayes' rule]] |
 | `frontend/src/academy/lessons/q1-03-distributions.lesson` | [[AC Q1.3 Random variables and distributions]] |
@@ -341,6 +344,13 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/academy/lessons/q7-08-data-pitfalls.lesson` | [[AC Q7.8 Data pitfalls]] |
 | `frontend/src/academy/lessons/q7-09-capacity.lesson` | [[AC Q7.9 Capacity, crowding and alpha decay]] |
 | `frontend/src/academy/lessons/q7-10-deployment.lesson` | [[AC Q7.10 From idea to live - monitoring and stopping]] |
+| `frontend/src/academy/lessons/q8-01-trend.lesson` | [[AC Q8.1 Trend - the oldest documented edge]] |
+| `frontend/src/academy/lessons/q8-02-carry.lesson` | [[AC Q8.2 Carry - being paid to hold]] |
+| `frontend/src/academy/lessons/q8-03-momentum.lesson` | [[AC Q8.3 Momentum - winners against losers]] |
+| `frontend/src/academy/lessons/q8-04-breadth.lesson` | [[AC Q8.4 Many small bets - ranking the top coins]] |
+| `frontend/src/academy/lessons/q8-05-two-legs.lesson` | [[AC Q8.5 Two legs, one position - spot plus perpetual]] |
+| `frontend/src/academy/lessons/q8-06-margin-simulator.lesson` | [[AC Q8.6 A margin and liquidation simulator]] |
+| `frontend/src/academy/lessons/q8-07-locked-rules.lesson` | [[AC Q8.7 Locked rules and a counter that cannot forget]] |
 
 ### Terminal
 
@@ -531,6 +541,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 
 | File | Purpose |
 |---|---|
+| `scripts/edge_study.py` | Year-by-year check of three published edges (trend, momentum, carry) on Binance perpetuals, for the Academy ([[D-133 Documented edges before indicators\|D-133]]). python scripts/edge_study.py fetch <folder> # daily candles, also of delisted coins, and funding (about 30 minutes) python scripts/edge_study.p |
 | `scripts/file_list.py` | Completes Notes/Reference/File Catalog.md: every file of the repository that the hand-written part does not name |
 
 ### Other

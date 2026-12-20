@@ -1,0 +1,242 @@
+---
+id: q-breadth
+track: q8
+order: 4
+title: Many small bets: ranking the top coins
+minutes: 55
+scope: general
+tools: terminal
+needs: q-ml-evaluation, q-data-pitfalls, q-construction, q-xs-momentum
+summary: Why breadth turns a weak edge into a usable one, how correlation shrinks it, and a complete cross-sectional backtest in Python: choosing coins as of each date, ranking, long and short baskets, turnover and costs.
+---
+
+# One coin is not enough
+
+Momentum and carry are weak on any single coin. Lesson [[q-ml-evaluation]] gave the reason to use them anyway, the fundamental law: the information ratio is roughly skill times the square root of the number of independent bets,
+
+$$ IR \approx IC\,\sqrt{N_\text{bets}} $$
+
+A signal with an IC of 0.03, traded weekly on one coin, gives \( 0.03\sqrt{52} = 0.22 \) a year, which nobody can tell from luck. On 40 **independent** coins it would give \( 0.03\sqrt{2080} = 1.37 \).
+
+The word independent does all the work. Coins move together, so 40 coins are far fewer than 40 bets.
+
+# How many bets are there really?
+
+If every pair of \( N \) bets has correlation \( \rho \), their average has variance \( \frac{\sigma^2}{N}\left(1 + (N-1)\rho\right) \). That equals the variance of
+
+$$ N_\text{eff} = \frac{N}{1 + (N-1)\rho} $$
+
+independent bets. With \( \rho = 0.6 \), as when the whole market falls at once, 40 coins are worth **1.6** bets. Adding more coins barely helps: the limit is \( 1/\rho \).
+
+This is why cross-sectional strategies hold a long **and** a short basket. The common market move cancels, and what remains, each coin's return relative to the others, is much less correlated. With \( \rho = 0.05 \), the same 40 coins are worth 13.6 bets.
+
+Measured on the daily returns of 39 large perpetuals in the second half of 2026: the average correlation was 0.29, so they were worth about 3 bets. After subtracting the average coin it was 0.09, and they were worth 9.
+
+:::exercise effective-breadth How many bets are left
+Write `effective_bets(n, rho)` from the formula. Then write `residual_corr(returns)`: given an array (days × coins), subtract each day's average over the coins, and return the average pairwise correlation of what is left (the mean of the off-diagonal entries of `np.corrcoef`).
+~~~starter
+import numpy as np
+
+def effective_bets(n, rho):
+    raise NotImplementedError("Replace this line with your code")
+
+def residual_corr(returns):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def effective_bets(n, rho):
+    return n / (1 + (n - 1) * rho)
+
+def residual_corr(returns):
+    r = np.asarray(returns, dtype=float)
+    r = r - r.mean(axis=1, keepdims=True)
+    c = np.corrcoef(r, rowvar=False)
+    n = c.shape[0]
+    return float((c.sum() - n) / (n * (n - 1)))
+~~~check
+import numpy as np
+assert abs(effective_bets(40, 0.6) - 1.639) < 0.001, "40 coins with correlation 0.6 are about 1.6 bets"
+assert effective_bets(40, 0.0) == 40, "without correlation, every coin counts"
+rng = np.random.default_rng(1001)
+market = rng.normal(0, 0.03, (1500, 1))
+r = market + rng.normal(0, 0.025, (1500, 20))
+raw = np.corrcoef(r, rowvar=False)
+assert (raw.sum() - 20) / 380 > 0.5, "the raw returns in this check are strongly correlated"
+assert abs(residual_corr(r) + 1 / 19) < 0.02, "after removing the average, the correlation is about -1/(n-1): close to zero"
+~~~
+:::
+
+# Which coins? The list must be as old as the test
+
+The largest mistake in this kind of test is taking **today's** top 40 and running them through the past (lesson [[q-data-pitfalls]]). Those coins are in the list because they survived and grew. LUNA, FTT and hundreds of others are missing, and they are exactly what a short or long basket would have held.
+
+The right way: on every rebalance day, use only what was known that day.
+
+1. The coin was trading then, also if it is gone today.
+2. It had enough history to compute the signal.
+3. It ranked in the top \( n \) by the volume of the **previous** 30 days.
+
+A coin that is delisted while you hold it is closed at its last price. It does not silently disappear.
+
+:::exercise point-in-time-universe The list as of that day
+Write `universe(volume, day, n, min_days)`. `volume` is an array (days × coins) of daily dollar volume, with `nan` where a coin did not trade. Return the sorted list of column numbers of the `n` coins with the highest average volume over the 30 days **ending on** `day` (rows `day-29 … day`), among coins that traded on every one of these 30 days and on at least `min_days` days up to and including `day`.
+~~~starter
+import numpy as np
+
+def universe(volume, day, n, min_days):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def universe(volume, day, n, min_days):
+    v = np.asarray(volume, dtype=float)
+    window = v[day - 29: day + 1]
+    ok = ~np.isnan(window).any(axis=0) & ((~np.isnan(v[: day + 1])).sum(axis=0) >= min_days)
+    score = np.where(ok, np.where(ok, window, 0).mean(axis=0), -np.inf)
+    best = [int(i) for i in np.argsort(-score)[:n] if ok[i]]
+    return sorted(best)
+~~~check
+import numpy as np
+v = np.full((200, 5), np.nan)
+v[:, 0] = 100
+v[:150, 1] = 500        # large, delisted on day 150
+v[:, 2] = 50
+v[120:, 3] = 900        # new on day 120
+v[:, 4] = 10
+v[160:, 4] = 10_000     # becomes huge later
+assert universe(v, 140, 2, 60) == [0, 1], "on day 140 the later-delisted coin 1 belongs in the list, and coin 4's later growth is unknown"
+assert universe(v, 149, 2, 60) == [0, 1], "coin 3 traded for 30 days, but the rule asks for 60"
+assert universe(v, 180, 2, 60) == [3, 4], "on day 180 coin 1 is gone, and coins 3 and 4 lead"
+assert universe(v, 199, 10, 60) == [0, 2, 3, 4], "never more coins than qualify"
+~~~
+:::
+
+# From ranks to positions
+
+Rank the coins by the signal. Buy the top \( k \), short the bottom \( k \), give each the same weight, and put half of the capital on each side. The weights sum to zero, so the portfolio is **dollar-neutral**; their absolute values sum to one.
+
+Ranks are used, and not the raw signal, because one coin that rose 400 % would otherwise take over the whole portfolio. Each coin's weight is fixed at \( 0.5/k \).
+
+Dollar-neutral is not market-neutral. Many small coins move more than bitcoin on the same news. If the long basket holds wilder coins than the short basket, a market move still hits you; a beta hedge (lesson [[q-factor-models]]) removes the rest.
+
+# Turnover: what the ranking costs
+
+Each rebalance trades the difference between the old and the new weights. The sum of the absolute differences is the **turnover**:
+
+$$ \text{cost} = \text{fee} \times \sum_i |w_i^\text{new} - w_i^\text{old}| $$
+
+A complete change of all positions has a turnover of 2: you close 1 and open 1. At 0.05 % per trade and weekly rebalancing, 100 % turnover a week costs 2.6 % a year. The same turnover every **day** would cost seven times that.
+
+:::drill turnover-cost
+:::
+
+# The whole backtest
+
+Now the complete loop: at each rebalance, rank by the past return, set the weights, hold, subtract the cost. The signal uses prices **up to** the rebalance day, and the profit comes only from the days **after** it.
+
+:::exercise cross-sectional-backtest Rank, hold, rebalance
+Write `xs_backtest(prices, lookback, hold, k, fee)`. `prices` is an array (days × coins) without gaps. Rebalance on days `lookback, lookback + hold, …` as long as `day + hold` still exists.
+
+On each rebalance day `d`: signal = `prices[d] / prices[d - lookback] - 1`; weights `+0.5/k` for the `k` highest, `-0.5/k` for the `k` lowest, 0 otherwise. Period return = sum of weight × `(prices[d + hold] / prices[d] - 1)`, minus `fee` × sum of |new weight − old weight|. For the old weights use the previous target weights (zeros at the start). Return an array with one net return per period.
+~~~starter
+import numpy as np
+
+def xs_backtest(prices, lookback, hold, k, fee):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def xs_backtest(prices, lookback, hold, k, fee):
+    p = np.asarray(prices, dtype=float)
+    old, out = np.zeros(p.shape[1]), []
+    for d in range(lookback, len(p) - hold, hold):
+        order = np.argsort(p[d] / p[d - lookback] - 1, kind="stable")
+        w = np.zeros(p.shape[1])
+        w[order[-k:]] = 0.5 / k
+        w[order[:k]] = -0.5 / k
+        out.append(float(w @ (p[d + hold] / p[d] - 1) - fee * np.abs(w - old).sum()))
+        old = w
+    return np.array(out)
+~~~check
+import numpy as np
+drift = np.array([0.02, 0.01, 0.0, -0.01])
+p = 100 * np.cumprod(1 + np.tile(drift, (61, 1)), axis=0)
+r = xs_backtest(p, 10, 10, 1, 0.0)
+assert len(r) == 5, "61 days, lookback 10, hold 10: rebalances on days 10, 20, 30, 40 and 50"
+assert np.allclose(r, 0.5 * (1.02 ** 10 - 0.99 ** 10)), "steady winners and losers: half of the difference each period"
+c = xs_backtest(p, 10, 10, 1, 0.001)
+assert abs((r - c)[0] - 0.001) < 1e-12 and np.allclose((r - c)[1:], 0), "the first rebalance trades 100 %, then the baskets do not change"
+jump = np.full((40, 4), 100.0) * np.array([1, 1.01, 1.02, 1.03]) ** (np.arange(40)[:, None] / 10)
+jump[20:, 0] *= 3
+j = xs_backtest(jump, 10, 10, 1, 0.0)
+assert j[0] < -0.9, "coin 0 is the weakest on day 10, so you are short when it triples by day 20"
+assert abs(j[1]) < 0.05, "on day 20 the jump is the signal, no longer a profit"
+rng = np.random.default_rng(1002)
+noise = 100 * np.exp(np.cumsum(rng.normal(0, 0.03, (4000, 30)), axis=0))
+n = xs_backtest(noise, 20, 7, 6, 0.0)
+assert abs(n.mean() / (n.std(ddof=1) / len(n) ** 0.5)) < 2.5, "on random walks there is nothing to find: a large t here means you used future prices"
+~~~
+:::
+
+# Putting it together
+
+**Worked example.** A signal has an IC of 0.03. You trade the top 40 coins weekly, with long and short baskets.
+
+- The residual correlation is 0.05: \( N_\text{eff} = 40/(1 + 39 \times 0.05) = 13.6 \) bets a week.
+- \( IR \approx 0.03 \times \sqrt{13.6 \times 52} = 0.80 \) before costs.
+- Suppose that this comes with 12 % volatility: an expected return of 9.6 % a year.
+- Turnover of 90 % a week at 0.05 %: \( 0.9 \times 0.05\% \times 52 = 2.3\% \). Net 7.3 %, so the IR falls to 0.61.
+- To reach \( t = 2 \) you need \( (2/0.61)^2 \approx 11 \) years (lesson [[q-research-design]]).
+
+Breadth turned something invisible into something worth a careful look. It did not turn it into a certainty.
+
+:::tip
+The Terminal shows this kind of list live: `MOST` ranks by move and volume, `EQS` filters by your own conditions ([[screener]]). The Backtest tab tests one market at a time, so a ranking test like the one above has to run in Python for now.
+:::
+
+# Work it by hand
+
+1. 20 coins, pairwise correlation 0.5. How many effective bets? And with 0.05?
+2. Baskets of 8 coins long and 8 short, half of the capital on each side. What is the weight of one coin?
+3. Weekly turnover 120 %, fee 0.05 %. Cost per year?
+4. You test today's top 50 over five years. In which direction is the result of a long-only test wrong, and why?
+
+:::deeper Solutions
+1. \( 20/(1 + 19 \times 0.5) = 1.9 \); \( 20/(1 + 19 \times 0.05) = 10.3 \).
+2. \( 0.5/8 = 6.25\% \).
+3. \( 1.2 \times 0.05\% \times 52 = 3.12\% \).
+4. Too good: every coin in the list survived and grew enough to be in today's top 50.
+:::
+
+# Quiz
+
+? 40 coins with a pairwise correlation of 0.6 are worth about how many independent bets?
+- 40
+- 24
+* Between one and two
+> 40 / (1 + 39 × 0.6) = 1.6. The limit for any number of coins is 1 / 0.6.
+
+? Why does holding a long and a short basket raise the effective breadth?
+* The common market move cancels, and the rest is less correlated
+- It doubles the number of coins
+- Shorts cost less
+> Relative returns share much less than raw returns.
+
+? A coin in your basket is delisted in the middle of the week. The backtest should:
+- Remove the coin from the whole test
+* Close it at its last price and count the result
+- Replace it with the next coin from the start
+> Removing it would use knowledge of the future.
+
+? Why rank coins, instead of weighting them by the raw signal?
+- Ranks are more precise
+* One extreme coin would otherwise dominate the portfolio
+- Raw signals cannot be computed
+> Ranks keep every position bounded.
+
+? All positions are replaced in one rebalance (gross exposure 100 %). How large is the turnover?
+- 50 %
+- 100 %
+* 200 %
+> Closing the old positions trades 100 %, opening the new ones another 100 %.

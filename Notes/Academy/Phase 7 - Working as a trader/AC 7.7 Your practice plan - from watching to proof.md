@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p7-07-practice-plan.lesson
 
 > **In plain words:** A six-week plan, a simple logbook, and how many examples you need before you may believe something.
 
-Up: [[Academy Index]] · Previous: [[AC 7.6 The working day of a trader|The working day of a trader]] · Next: [[AC 7.8 From practice to real money|From practice to real money]]
+Up: [[Academy Index]] · Previous: [[AC 7.6 The working day of a trader|The working day of a trader]] · Next: [[AC 7.8 When the exchange is the risk|When the exchange is the risk]]
 
 | | |
 |---|---|
@@ -173,4 +173,4 @@ It is right more often than wrong, and it still loses. To pay 0.10 % in costs wi
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 7.6 The working day of a trader|The working day of a trader]] · Next: [[AC 7.8 From practice to real money|From practice to real money]]
+Up: [[Academy Index]] · Previous: [[AC 7.6 The working day of a trader|The working day of a trader]] · Next: [[AC 7.8 When the exchange is the risk|When the exchange is the risk]]
