@@ -444,6 +444,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | File | Purpose |
 |---|---|
 | `frontend/src/components/AlarmCenter.tsx` | Price alarms in the top bar ([[D-108 Drawings alarms shortcuts setups\|D-108]]): a bell with the number of waiting alarms, the list, sound on or off, and a notice when one goes off |
+| `frontend/src/components/BacktestModes.tsx` | The Backtest tab: one market, or a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]) |
 | `frontend/src/components/CurveChart.tsx` | Chart of yield curves by maturity ([[D-126 World economy from official sources\|D-126]]) |
 | `frontend/src/components/DrawCatalogue.tsx` | The list of all drawing tools, to choose what the bar shows ([[D-122 Clickable drawings and a tool catalogue\|D-122]]) |
 | `frontend/src/components/DrawIcons.tsx` | Thin line icons of the drawing bar (inline SVG, drawn for this app, no icon library) |
@@ -454,7 +455,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/LinesChart.tsx` | Several lines over time on one scale ([[D-125 Coin pages and comparisons\|D-125]]) |
 | `frontend/src/components/NewsTab.tsx` | News tab: headlines, and the notices on every tab ([[D-101 News tab and alerts\|D-101]], [[D-128 Screener, news search, notes and files\|D-128]]) |
 | `frontend/src/components/PriceStrip.tsx` | Live prices in the top bar ([[D-107 Chart style and live prices\|D-107]]) |
-| `frontend/src/components/ResearchLog.tsx` | Rule lock and trial counter on screen (D-134): one line where a rule is run, and the whole log in the Robustness tab |
+| `frontend/src/components/RankingBacktest.tsx` | Backtest of a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]): rank, hold the top and the bottom, rebalance |
+| `frontend/src/components/ResearchLog.tsx` | Rule lock and trial counter on screen ([[D-134 One research log counts every try\|D-134]]): one line where a rule is run, and the whole log in the Robustness tab |
 | `frontend/src/components/SurfaceChart.tsx` | Volatility surface that can be turned ([[D-127 Options and stress tests in the browser\|D-127]]) |
 | `frontend/src/components/Tiles.tsx` | Panels that can be moved and resized freely ([[D-130 Panels and charts in a free arrangement\|D-130]]), used by the Chart tab and the Terminal |
 | `frontend/src/components/XYChart.tsx` | Lines over any scale: profit by price, volatility by strike ([[D-127 Options and stress tests in the browser\|D-127]]) |
@@ -501,6 +503,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/portfolio.test.ts` | Tests: portfolio display |
 | `frontend/src/proTools.test.ts` | Tests: market search prices ([[D-108 Drawings alarms shortcuts setups\|D-108]]); drawings ([[D-108 Drawings alarms shortcuts setups\|D-108]]); price alarms ([[D-108 Drawings alarms shortcuts setups\|D-108]]); chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]); one price connection for several users ([[D-108 Drawings alarms shortcuts setups\|D-108]]) |
 | `frontend/src/quant.test.ts` | Tests: quant track formulas and exercises ([[D-110 Quant track with Python exercises\|D-110]]) |
+| `frontend/src/ranking.test.ts` | Tests: ranking backtest form |
 | `frontend/src/research.test.ts` | Tests: signal research |
 | `frontend/src/robustness.test.ts` | Tests: robustness display |
 | `frontend/src/screener.test.ts` | Tests: the screener ([[D-128 Screener, news search, notes and files\|D-128]]); loading many markets; searching the news ([[D-128 Screener, news search, notes and files\|D-128]]); notes ([[D-128 Screener, news search, notes and files\|D-128]]); saving to files ([[D-128 Screener, news search, notes and files\|D-128]]) |
@@ -510,7 +513,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/tiles.test.ts` | Tests: free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]) |
 | `frontend/src/timeframes.test.ts` | Tests: timeframes and live windows |
 | `frontend/src/trials.test.ts` | Tests: research log |
-| `frontend/src/trials.ts` | The research log (D-134): every different rule tested in Signal lab, Backtest, Optimize, Portfolio and Robustness, per research question |
+| `frontend/src/trials.ts` | The research log ([[D-134 One research log counts every try\|D-134]]): every different rule tested in Signal lab, Backtest, Optimize, Portfolio and Robustness, per research question |
 | `frontend/src/vite-env.d.ts` | Types of the build tool |
 
 ### Python
@@ -521,10 +524,14 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/tradinglab/altdata/__init__.py` | Alternative data (Phase 9): free crypto positioning and volatility data, aligned without look-ahead |
 | `src/tradinglab/api/__init__.py` | HTTP API and static web UI |
 | `src/tradinglab/api/economy_routes.py` | US Treasury yields for the terminal (Phase 40, [[D-126 World economy from official sources\|D-126]]) |
+| `src/tradinglab/api/ranking_routes.py` | Ranking backtest endpoints ([[D-135 Ranking backtest over the largest coins\|D-135]]): load the data in short steps, then run |
 | `src/tradinglab/backtest/__init__.py` | Bar-based, event-driven backtesting engine |
+| `src/tradinglab/backtest/ranking.py` | Ranking backtest over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]): rank, hold the top and the bottom, rebalance |
+| `src/tradinglab/backtest/ranking_data.py` | Data for the ranking backtest: daily candles and funding of every coin that mattered, also delisted ones ([[D-135 Ranking backtest over the largest coins\|D-135]]) |
 | `src/tradinglab/builder/__init__.py` | Strategy builder (Phase 7): strategies assembled from a catalogue of indicators and rules |
 | `src/tradinglab/data/__init__.py` | Data layer: adapters, Parquet cache, roll calendar, continuous contracts |
 | `src/tradinglab/data/adapters/__init__.py` | Market data adapters. Each one talks to exactly one provider |
+| `src/tradinglab/data/history.py` | Local history that is only ever added to: funding, daily candles and open interest per coin ([[D-135 Ranking backtest over the largest coins\|D-135]], D-137) |
 | `src/tradinglab/options/__init__.py` | Options gamma levels (Phase 4) |
 | `src/tradinglab/orderflow/__init__.py` | Order flow: trade-level data and footprints (Phase 3) |
 | `src/tradinglab/research/__init__.py` | Research tools (Phase 9): test whether a signal predicts anything before building a strategy |
@@ -539,6 +546,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/test_fileio.py` | [[F-054 Two requests writing the same file could crash on Windows\|F-054]]: concurrent writers of the same file must not crash on Windows |
 | `tests/test_heatmap.py` | Liquidity heatmap (Phase 13, [[D-096 Liquidity heatmap from the order book and Binance's depth archive\|D-096]]): order-book sampling, per-minute storage, archive bands, API |
 | `tests/test_legal.py` | Public access rules, legal settings and security headers ([[D-091 Legal framework and public access\|D-091]], Notes/Legal LG-32, LG-33) |
+| `tests/test_ranking.py` | Ranking backtest and the add-only local history behind it ([[D-135 Ranking backtest over the largest coins\|D-135]]) |
 
 ### Scripts
 
@@ -546,6 +554,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 |---|---|
 | `scripts/edge_study.py` | Year-by-year check of three published edges (trend, momentum, carry) on Binance perpetuals, for the Academy ([[D-133 Documented edges before indicators\|D-133]]). python scripts/edge_study.py fetch <folder> # daily candles, also of delisted coins, and funding (about 30 minutes) python scripts/edge_study.p |
 | `scripts/file_list.py` | Completes Notes/Reference/File Catalog.md: every file of the repository that the hand-written part does not name |
+| `scripts/ranking_universe.py` | Writes config/ranking_universe.json: which coins were among the largest in each month, also those delisted since ([[D-135 Ranking backtest over the largest coins\|D-135]]). python scripts/ranking_universe.py <folder> # the folder made by `scripts/edge_study.py fetch` The ranking backtest needs this list becaus |
 
 ### Other
 
@@ -554,6 +563,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `CLAUDE.md` | Rules for future work sessions |
 | `DECISIONS.md` | Index of all decisions |
 | `README.md` | What the project is and how to start it |
+| `config/ranking_universe.json` | Which perpetuals were among the largest in each month since 2020, delisted ones included ([[D-135 Ranking backtest over the largest coins\|D-135]]); made by scripts/ranking_universe.py |
 | `requirements-databento.txt` | Optional package for CME data |
 | `requirements.txt` | Exact versions of the Python packages |
 | `strategies/example-rsi-pullback.json` | Example strategy of the builder; it only tests the engine |
