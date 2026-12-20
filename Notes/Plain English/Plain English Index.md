@@ -85,6 +85,7 @@ Read them in order the first time; each one is short.
 - [[PE-S48 Session 48 story]]: one design (17 Dec 2026)
 - [[PE-S49 Session 49 story]]: a calmer screen (17 Dec 2026)
 - [[PE-S50 Session 50 story]]: edges that are written down (20 Dec 2026)
+- [[PE-S51 Session 51 story]]: the app counts your tries (20 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
@@ -123,6 +124,7 @@ Read them in order the first time; each one is short.
 - [[PE-62 One chart, four views]]
 - [[PE-63 A calmer screen]]
 - [[PE-64 Edges that are written down]]
+- [[PE-65 Counting every try]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)
