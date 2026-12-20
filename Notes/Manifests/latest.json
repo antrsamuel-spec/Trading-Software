@@ -25,9 +25,9 @@
   "sha256": "48fd97c26d07f086eea4121201a1e1eb01f464322db52e64166fb24ee67dc67a"
  },
  "DECISIONS.md": {
-  "bytes": 23287,
-  "lines": 144,
-  "sha256": "20461fcf0e045461e986cd4d2bcd36a2ff5dfe74d44bd5e54c68c182685551a4"
+  "bytes": 23488,
+  "lines": 145,
+  "sha256": "91be8e3bccf41e3c98b10acd7ab6f7b360ea2cbfab628f60dd593e7c5c934802"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 23799,
@@ -150,9 +150,9 @@
   "sha256": "d541b15e1ee5ef243533f66ad40026224931e7ceb1f4eb64a96cdc1bdcd55f7a"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.12 The footprint - every button and number.md": {
-  "bytes": 8840,
-  "lines": 182,
-  "sha256": "bacea3c6584957fef007b7356c2e88eea0c05d6a846d95d92f750d4463f6bd36"
+  "bytes": 10270,
+  "lines": 195,
+  "sha256": "c9e3ec4d10af0fd7b65135be6c741f680c1fcceb5ea91dc79783f580ac4020ec"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.13 Footprint patterns, and how to test each one.md": {
   "bytes": 8130,
@@ -1639,6 +1639,11 @@
   "lines": 27,
   "sha256": "9e70e53cee8bdbbbeb6fe250e206fbad123107935f6d55e9b065a10b76b9b448"
  },
+ "Notes/Decisions/D-139 Footprint numbers from further out.md": {
+  "bytes": 1925,
+  "lines": 25,
+  "sha256": "e65a2d00fd6e861588799a97c4e03abbac914eafcb8ed59592c359cae0c9687c"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -2105,9 +2110,9 @@
   "sha256": "c313d2b880b95eedf28c7c2c16286fe7bb9b4014976bb3fb3f8df6556605fe72"
  },
  "Notes/Index.md": {
-  "bytes": 12452,
-  "lines": 170,
-  "sha256": "cb99758b67e6aa2d304cd3b178857fba8710b44a28bffa86e592e8b68e23e884"
+  "bytes": 12620,
+  "lines": 172,
+  "sha256": "3d46126e2331fa8ae583f060dc61c90cf9812706a695023cc0ede3b3650b9900"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -2375,9 +2380,9 @@
   "sha256": "2f6bfe3b0c3cca17c7e256a27f41562f8a9a6363dad89f20054ee91e5ebd620c"
  },
  "Notes/Legal/Texts/LT 06 Privacy policy.md": {
-  "bytes": 9797,
+  "bytes": 9976,
   "lines": 82,
-  "sha256": "aeac8c77437bf3c0ca997fc6f8a97ecaf343198973584653865dcddea9a056a9"
+  "sha256": "802ffffdd09af5aba6011de884dfc689aa530a7e65995a103ee67fe1146d8d5d"
  },
  "Notes/Legal/Texts/LT 07 Browser storage.md": {
   "bytes": 4973,
@@ -2405,9 +2410,9 @@
   "sha256": "33f9f61074664fd47b40fde92881c68f4f9bf5dd1629718138a078218983fcdf"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 12838,
-  "lines": 120,
-  "sha256": "84035b805d4cad2bc2b07c359b28fafd8ae4d4779271e1b99dc2a87739d1be9d"
+  "bytes": 12985,
+  "lines": 121,
+  "sha256": "cc0a0b7ad817f5680a76266bd8e72295f54c884086b6495e9cefa7b8a7742800"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2828,
@@ -2643,6 +2648,11 @@
   "bytes": 1907,
   "lines": 32,
   "sha256": "cb93eddd0f621b9364c287e2c2829b42e01ffbdf9cff0e0d18f72f91a80a24e8"
+ },
+ "Notes/Phases/Phase 53 - Footprint Numbers.md": {
+  "bytes": 1903,
+  "lines": 33,
+  "sha256": "36b6f8ced9706c3c3e0f8e76f38f85a8cddc769bf64bdaa017c22eab2552f733"
  },
  "Notes/Phases/Phase 6 - Robustness Lab.md": {
   "bytes": 941,
@@ -3009,6 +3019,11 @@
   "lines": 13,
   "sha256": "6310fcbaa58c6b445a2baa42fe0f89f9f30f1516051951eb1a62cf77f5fe4bf7"
  },
+ "Notes/Plain English/PE-70 Numbers from further out.md": {
+  "bytes": 812,
+  "lines": 13,
+  "sha256": "9c479b26b50f947e4f5d5d738f9f0214580361335166771ec83f358d64d52c58"
+ },
  "Notes/Plain English/PE-S1 Session 1 story.md": {
   "bytes": 1422,
   "lines": 25,
@@ -3254,6 +3269,11 @@
   "lines": 13,
   "sha256": "11af7294574cd51cd478a445abb646810d6904c92d62b35b20122fbf14692388"
  },
+ "Notes/Plain English/PE-S56 Session 56 story.md": {
+  "bytes": 463,
+  "lines": 13,
+  "sha256": "af2115eed6a389fcb5f3bbccde9a0490594dbffc5210a31484c9f49e0e2cbe24"
+ },
  "Notes/Plain English/PE-S6 Session 6 story.md": {
   "bytes": 897,
   "lines": 13,
@@ -3275,9 +3295,9 @@
   "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
  },
  "Notes/Plain English/Plain English Index.md": {
-  "bytes": 7088,
-  "lines": 147,
-  "sha256": "08658e29729f5e86e731a8670b1259e2faebc7012a457f670fbce4a6e0d34fed"
+  "bytes": 7188,
+  "lines": 149,
+  "sha256": "ce98d886dbe6944368acc63b2f886e2e54253fb58bc0b015b26bfe39933b4780"
  },
  "Notes/Reference/App Value.md": {
   "bytes": 3816,
@@ -4059,6 +4079,11 @@
   "lines": 15,
   "sha256": "f23d6df57a0895b2329c2a0193fcc29a275a5c73c0a265701515ef578d46e4e7"
  },
+ "Notes/Work Sessions/2026-12-20 S56 Footprint numbers and the account region.md": {
+  "bytes": 1134,
+  "lines": 15,
+  "sha256": "eb6ff33de9a63c73e7e9ce07003eb79f17396036a33fd93129d27998d2a5dfb6"
+ },
  "README.md": {
   "bytes": 10844,
   "lines": 117,
@@ -4082,7 +4107,7 @@
  "config/legal.toml": {
   "bytes": 1737,
   "lines": 38,
-  "sha256": "1dea25c8dd0cb391d3f9ae44041e0560db4ee98fb27a3cbd5ecb16fc77b62e83"
+  "sha256": "6d4ffbfdb0e9eea3486178ff911a156d405ee0e5b85b8125084d2739ed702fdb"
  },
  "config/observed_rolls.toml": {
   "bytes": 914,
@@ -4440,9 +4465,9 @@
   "sha256": "bea3c18ec825daed0ef6eaec5ad6fc39063e4829db8d855f9e76ce50bb27db11"
  },
  "frontend/src/academy/lessons/p3-12-footprint-buttons.lesson": {
-  "bytes": 5658,
-  "lines": 130,
-  "sha256": "559cede90f572cb8e279b4f98fde4ea06b2e20e9120d59514b20c3c7da5e2472"
+  "bytes": 6928,
+  "lines": 142,
+  "sha256": "8b0bfe9196cfd67368d93e096897545a77d39301698cf38d8e72eac45a5df87d"
  },
  "frontend/src/academy/lessons/p3-13-footprint-playbook.lesson": {
   "bytes": 5338,
@@ -5190,9 +5215,9 @@
   "sha256": "9e66ccd4bdfe777d462da4bf0d94599db673cad2e7cae43550ab60ff54946679"
  },
  "frontend/src/chart/footprintLayer.ts": {
-  "bytes": 6416,
-  "lines": 122,
-  "sha256": "65fd3d628669e7b6bd5f2bdce837c4c51b50b1725f37a8477f15d91e48baeec1"
+  "bytes": 11442,
+  "lines": 193,
+  "sha256": "47d1dc81e3bade0d82c6c983290a54fd21e70c6517477d97276bdef577f70f22"
  },
  "frontend/src/chart/glide.ts": {
   "bytes": 6507,
@@ -5425,9 +5450,9 @@
   "sha256": "982ec8e82f6ca49dd723289f67bcfeaddbc9238c15f191d79856fb8a8a84d58c"
  },
  "frontend/src/components/PriceChart.tsx": {
-  "bytes": 47536,
-  "lines": 900,
-  "sha256": "11ee16b9e943f53c1983bf2f6fcaf26d12d515b8e9a2afb5691d32ad943b2a80"
+  "bytes": 48206,
+  "lines": 905,
+  "sha256": "de1401a080ff6d0bd505616838f667f664a63ebc75ca0af808b880ad999152e5"
  },
  "frontend/src/components/PriceStrip.tsx": {
   "bytes": 3304,
@@ -5550,9 +5575,9 @@
   "sha256": "d0143930f5d42b1adb0d9a855abf0c4762081c8bb2675fcfcd5583a3817421eb"
  },
  "frontend/src/footprintGrid.ts": {
-  "bytes": 2456,
-  "lines": 59,
-  "sha256": "ee483e7c48fd56a6a4e7343c0b5da95d1385e09d86b0edf347df037cedc58124"
+  "bytes": 5045,
+  "lines": 105,
+  "sha256": "eb17136de1ca6657416f9d475fd1fe103645c7f7102e7b6f4e46f87ad1e83d9f"
  },
  "frontend/src/footprintLive.test.ts": {
   "bytes": 4246,
@@ -5635,9 +5660,9 @@
   "sha256": "f04299f5ec2b1ecc8098201cc21817b02ed641050581735506818f8435810734"
  },
  "frontend/src/legal/docs/06-privacy.legal": {
-  "bytes": 9225,
+  "bytes": 9404,
   "lines": 75,
-  "sha256": "35e97bcfc614c60bd63ba9cf971f8e8b784c1d5041326e3489244700e02f2aa0"
+  "sha256": "92b99c73c13ca00fe85a3534b3297561efeb44645f321d0d1cbc8abb434b5bb4"
  },
  "frontend/src/legal/docs/07-storage.legal": {
   "bytes": 4592,
@@ -5765,9 +5790,9 @@
   "sha256": "b645652c9ee2c9b01b9dd5893098db5fab375a790990acd79121a68f685ce82f"
  },
  "frontend/src/logic.test.ts": {
-  "bytes": 5153,
-  "lines": 117,
-  "sha256": "bfb478413baf2611c898baaec1e7679c2fd83066bb76c784162eb80c7a05dae3"
+  "bytes": 6803,
+  "lines": 142,
+  "sha256": "2a73a43af7600bbd1f0c43ce55460929c82a41abe0145a7e6cee6eb424311b44"
  },
  "frontend/src/main.tsx": {
   "bytes": 784,
@@ -6175,9 +6200,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 240183,
-  "lines": 2788,
-  "sha256": "69b80c1a3ceef11f8e63d13a595269992d2f404d77b8159c02c69a3eb0b99a23"
+  "bytes": 241449,
+  "lines": 2801,
+  "sha256": "dd9539228516cac4ab2d70f802023b331821ae30f3056d4338823cf6f55d8ad0"
  },
  "scripts/verify_against_provider.py": {
   "bytes": 2814,

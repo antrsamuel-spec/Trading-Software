@@ -57,3 +57,49 @@ export function compact(value: number): string {
   if (v >= 10) return value.toFixed(1);
   return value.toFixed(v >= 1 ? 2 : 3).replace(/\.?0+$/, "") || "0";
 }
+
+/** Shorter volume text for narrow cells (D-139): whole numbers from 10, one decimal below, "1.2k" from 1,000. */
+export function tight(value: number): string {
+  const v = Math.abs(value);
+  if (v >= 1_000) return compact(value);
+  if (v >= 10) return value.toFixed(0);
+  if (v >= 1) return value.toFixed(1).replace(/\.0$/, "");
+  if (v === 0) return "0";
+  return value.toFixed(v < 0.01 ? 3 : 2).replace(/^(-?)0\./, "$1.").replace(/0$/, "");
+}
+
+/** How many rows are combined on screen so that one row is at least `minPx` tall (D-139): 1, 2, 5, 10, 20, 50, ... */
+export function mergeFactor(rowPx: number, minPx: number): number {
+  if (!(rowPx > 0)) return 1;
+  for (let k = 1; ; k *= 10) for (const m of [1, 2, 5]) if (rowPx * k * m >= minPx || k * m >= 1e6) return k * m;
+}
+
+export interface MergedBar { levels: FootprintBar["levels"]; poc: number }
+
+/** One bar's rows combined into rows of `size` (a multiple of the original row). The point of control is recomputed
+ * with the engine's rule: most volume, then closest to the middle of the candle, then the lower row (footprint.py). */
+export function mergeRows(bar: FootprintBar, size: number): MergedBar {
+  const rows = new Map<number, { price: number; bid: number; ask: number; unknown: number; delta: number; total: number }>();
+  for (const l of bar.levels) {
+    const k = Math.floor(l.price / size + 1e-9), row = rows.get(k);
+    if (row) { row.bid += l.bid; row.ask += l.ask; row.unknown += l.unknown; row.delta += l.delta; row.total += l.total; }
+    else rows.set(k, { ...l, price: k * size });
+  }
+  const levels = [...rows.values()].sort((a, b) => b.price - a.price);
+  const middle = (bar.high + bar.low) / 2;
+  const poc = [...levels].sort((a, b) => b.total - a.total || Math.abs(a.price + size / 2 - middle) - Math.abs(b.price + size / 2 - middle) || a.price - b.price)[0]?.price ?? bar.poc;
+  return { levels, poc };
+}
+
+/** Diagonal imbalances (D-058) per row, rows highest first: bought ≥ 3 × sold one row lower, sold ≥ 3 × bought one row higher. */
+export function imbalances(levels: FootprintBar["levels"], size: number, ratio = 3): { buy: boolean; sell: boolean }[] {
+  const byRow = new Map(levels.map((l) => [Math.round(l.price / size), l]));
+  const rows = [...byRow.keys()], top = Math.max(...rows), bottom = Math.min(...rows);
+  return levels.map((l) => {
+    const r = Math.round(l.price / size);
+    return {
+      buy: r !== bottom && l.ask > 0 && l.ask >= ratio * (byRow.get(r - 1)?.bid ?? 0),
+      sell: r !== top && l.bid > 0 && l.bid >= ratio * (byRow.get(r + 1)?.ask ?? 0),
+    };
+  });
+}

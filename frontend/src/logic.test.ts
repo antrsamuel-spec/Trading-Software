@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { errorMessage, type FootprintBar } from "./api";
-import { buildGrid, cellColor, compact } from "./footprintGrid";
+import { buildGrid, cellColor, compact, imbalances, mergeFactor, mergeRows, tight } from "./footprintGrid";
 import { rollMarkers } from "./chart/markers";
 import { sessionRuns } from "./chart/sessionShade";
 import { formatFull, formatTick, money, parseNumberList, percent, pricePrecision } from "./format";
@@ -105,6 +105,31 @@ describe("footprint grid", () => {
 
   it("formats volumes compactly", () => {
     expect([compact(0.5), compact(12.34), compact(1234), compact(25_000), compact(0)]).toEqual(["0.5", "12.3", "1.2k", "25k", "0"]);
+  });
+
+  it("has a shorter form for narrow cells (D-139)", () => {
+    expect([tight(0.04), tight(0.5), tight(3), tight(3.46), tight(12.34), tight(345.6), tight(1234), tight(0), tight(-12.3)])
+      .toEqual([".04", ".5", "3", "3.5", "12", "346", "1.2k", "0", "-12"]);
+  });
+
+  it("combines rows only as far as needed to make them tall enough", () => {
+    expect([mergeFactor(14, 12), mergeFactor(7, 12), mergeFactor(3, 12), mergeFactor(1, 12), mergeFactor(0.1, 12)]).toEqual([1, 2, 5, 20, 200]);
+  });
+
+  const lv = (price: number, bid: number, ask: number) => ({ price, bid, ask, unknown: 0, delta: ask - bid, total: bid + ask });
+  const fpBar = { time: 0, open: 100, high: 140, low: 100, close: 130, volume: 0, bid: 0, ask: 0, unknown: 0, delta: 0, cumulative_delta: 0,
+    poc: 130, trades: 1, complete: true, exact: true, levels: [lv(130, 1, 9), lv(120, 2, 2), lv(110, 7, 1), lv(100, 1, 1)] } satisfies FootprintBar;
+
+  it("merges rows without losing volume and recomputes the point of control", () => {
+    const merged = mergeRows(fpBar, 20);
+    expect(merged.levels.map((l) => [l.price, l.bid, l.ask, l.delta, l.total])).toEqual([[120, 3, 11, 8, 14], [100, 8, 2, -6, 10]]);
+    expect(merged.poc).toBe(120);
+    expect(mergeRows(fpBar, 10).poc).toBe(130);
+  });
+
+  it("finds diagonal imbalances like the engine (D-058)", () => {
+    // 130: bought 9 vs sold 2 one row lower -> buy; 110: sold 7 vs bought 2 one row higher -> sell.
+    expect(imbalances(fpBar.levels, 10)).toEqual([{ buy: true, sell: false }, { buy: false, sell: false }, { buy: false, sell: true }, { buy: false, sell: false }]);
   });
 });
 

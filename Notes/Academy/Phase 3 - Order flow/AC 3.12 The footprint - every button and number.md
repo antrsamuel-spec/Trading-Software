@@ -27,6 +27,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.11 Point of control and volume at pric
 > [!abstract]- Words used here
 > - **Aggressive**: Trading right now at a price that is already waiting.
 > - **Delta**: Coins bought aggressively minus coins sold aggressively.
+> - **Squeeze**: A very quiet stretch, or traders forced to buy back (the lesson says which).
 > - **Footprint**: A candle that shows what was bought and sold at each price.
 > - **Imbalance**: One side is much bigger than the other. In a footprint: at least 3 times.
 > - **Point of control (POC)**: The price row where the most was traded.
@@ -54,7 +55,12 @@ Set the chart type to **Footprint**. It is the normal candle chart: the same coi
 |---|---|
 | Narrow | An ordinary candle |
 | Medium | Coloured rows |
-| Wide | Rows with their numbers |
+| From about 28 pixels | Each row's delta (bought − sold); the readout adds "Δ per row" |
+| From about 38 pixels | Sold × bought in every row, rounded when space is short (`12` instead of `12.3`) |
+
+All candles on the screen use one number size, as large as the space allows.
+
+**Rows combine when they get thin.** When you zoom out or squeeze the price axis, a row would become too thin for a number. The chart then adds 2, 5, 10 ... neighbouring rows together on screen, so the numbers stay readable from further out. Professional order-flow platforms do the same. **Rows of** in the readout always says the row size you are looking at. Nothing is lost: combined rows hold exactly the trades of the rows inside them.
 
 ## Step 2: Which candles have rows
 
@@ -92,6 +98,8 @@ This is the **most important setting**. It changes what you see without changing
 
 What **never** changes: volume, delta, open, high, low and close.
 
+The setting is the smallest row. Zoomed out, the chart may show rows of 2, 5 or 10 times that size; the point of control and the imbalances are then found among the combined rows.
+
 Automatic aims at about five rows for a usual candle, so rows are larger on longer timeframes. A useful check: try half and double the size. If your pattern disappears, it depended on the setting.
 
 ## Step 4: The panes below
@@ -109,6 +117,10 @@ How to read `12 × 40` is taught in [[AC 3.8 Reading a footprint chart|Reading a
 | Grey | The two sides differ by less than 5 % of the row's volume |
 | Stronger colour | More volume, compared with the biggest row of **everything loaded** |
 | Outlined | Point of control: the row with the most volume |
+| Bold green number | Bought volume at least 3 × the sold volume one row lower: a buying imbalance ([[AC 3.10 Imbalances and stacked imbalances\|Imbalances and stacked imbalances]]) |
+| Bold red number | Sold volume at least 3 × the bought volume one row higher: a selling imbalance |
+
+When numbers are written in, the colours are paler so the numbers stay easy to read.
 
 ## Step 6: The readout
 
@@ -121,7 +133,8 @@ How to read `12 × 40` is taught in [[AC 3.8 Reading a footprint chart|Reading a
 |---|---|---|
 | V | Volume in coins | all trades |
 | Δ | Delta | bought − sold |
-| POC | Point of control | lower edge of the busiest row |
+| POC | Point of control | lower edge of the busiest row as drawn |
+| Rows of | Row size on screen | your row size, or a multiple of it when zoomed out |
 | Row | The row under the mouse | sold × bought |
 | Cumulative delta | Running delta, beside its pane | sum since midnight UTC, or since the first loaded trade |
 

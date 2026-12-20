@@ -22,7 +22,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Annotations } from "../academy/demos";
 import type { Bar, BarsResponse, BookSample, FootprintBar, FootprintResponse, SymbolInfo } from "../api";
 import { AnnotationLayer } from "../chart/annotate";
-import { FootprintLayer, OPEN_BAR_PX } from "../chart/footprintLayer";
+import { FootprintLayer, type Numbers, OPEN_BAR_PX } from "../chart/footprintLayer";
 import { HeatmapLayer, type HeatCell } from "../chart/heatmapLayer";
 import { computeIndicator, DEF, DEFAULT_INDICATORS, indicatorTitle, overlayColour, type IndicatorConfig,
   type IndicatorOutput } from "../chart/indicators";
@@ -160,6 +160,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const lines = useRef<IPriceLine[]>([]);
   const container = useRef<HTMLDivElement>(null);
   const handles = useRef<Handles | null>(null);
+  /** Price range of one footprint row as drawn: zoomed out, rows are combined (D-139). */
+  const [shownRows, setShownRows] = useState<{ size: number; numbers: Numbers }>({ size: 0, numbers: "none" });
   const drawn = useRef<Drawn[]>([]);
   const zoneRef = useRef(zone);
   const barsByTime = useRef(new Map<number, Bar>());
@@ -247,7 +249,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     candles.attachPrimitive(shade);
     const heat = new HeatmapLayer();
     candles.attachPrimitive(heat);
-    const foot = new FootprintLayer((time) => indexByTime.current.get(time));
+    const foot = new FootprintLayer((time) => indexByTime.current.get(time), (size, numbers) => setShownRows({ size, numbers }));
     candles.attachPrimitive(foot);
     const markers = createSeriesMarkers(candles, []);
     const draw = new DrawingLayer();
@@ -849,8 +851,10 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const direction = bar && bar.close >= bar.open ? "up" : "down";
   const barIndex = bar ? indexByTime.current.get(bar.time) ?? (payload ? payload.bars.length - 1 : -1) : -1;
   const foot = cells && bar ? footByTime.get(bar.time) : undefined;
-  const row = foot && hoverPrice !== null && hovered?.time === bar?.time
-    ? foot.levels.find((l) => hoverPrice >= l.price && hoverPrice < l.price + footprint!.rowSize) : undefined;
+  // The rows as drawn, so the readout names the outlined row and the row under the mouse (D-139).
+  const rowSize = shownRows.size || footprint?.rowSize || 1, drawnRows = foot && handles.current ? handles.current.foot.rows(foot) : undefined;
+  const row = drawnRows && hoverPrice !== null && hovered?.time === bar?.time
+    ? drawnRows.levels.find((l) => hoverPrice >= l.price && hoverPrice < l.price + rowSize) : undefined;
   const signed = (v: number) => `${v > 0 ? "+" : ""}${compact(v)}`;
   const valueText = (c: IndicatorConfig) => {
     if (isTradePane(c)) return foot ? signed(c.kind === "delta" ? foot.delta : foot.cumulative_delta) : "–";
@@ -877,7 +881,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
             <b className="wide-only">{SESSION_NAMES[bar.session] ?? ""}</b>
             {bar.provisional && <b>PROVISIONAL: still forming, built from completed 5m bars</b>}
             {foot && <b id={pid("fp-readout")} className={foot.delta >= 0 ? "up" : "down"}>Δ {signed(foot.delta)}</b>}
-            {foot && <b>POC {foot.poc.toFixed(digits)}</b>}
+            {foot && <b>POC {(drawnRows?.poc ?? foot.poc).toFixed(digits)}</b>}
+            {foot && <b id={pid("fp-rows")}>Rows of {Number(rowSize.toPrecision(6))}{shownRows.numbers === "delta" && ", Δ per row"}</b>}
             {row && <b>Row {row.price.toFixed(digits)}: {compact(row.bid)} sold × {compact(row.ask)} bought</b>}
             {overlays.map((c) => <b key={c.id} className="ind-value">{indicatorTitle(c)} {valueText(c)}</b>)}
             {hoverCell && hovered?.time === bar.time && (
