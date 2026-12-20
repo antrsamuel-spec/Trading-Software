@@ -48,10 +48,10 @@ Start here. Every note is reachable from this page.
 | [[Phase 45 - One Design]] | Built; merged into `main` 2026-12-17 at the owner's request |
 | [[Phase 46 - Professional Design]] | Built; merged into `main` 2026-12-17 at the owner's request |
 | [[Phase 47 - Documented Edges]] | Built; merged into `main` 2026-12-20 at the owner's request |
-| [[Phase 48 - Rule Lock and Trial Counter]] | Built; awaiting review (branch `phase-48-trial-counter`) |
-| [[Phase 49 - Ranking Backtest]] | Built; awaiting review (branch `phase-49-ranking-backtest`) |
-| [[Phase 50 - Spot and Perpetual Backtest]] | Built; awaiting review (branch `phase-50-two-legs`) |
-| [[Phase 51 - Your Own Data History]] | Built; awaiting review (branch `phase-51-local-history`) |
+| [[Phase 48 - Rule Lock and Trial Counter]] | Built; merged into `main` 2026-12-20 at the owner's request |
+| [[Phase 49 - Ranking Backtest]] | Built; merged into `main` 2026-12-20 at the owner's request |
+| [[Phase 50 - Spot and Perpetual Backtest]] | Built; merged into `main` 2026-12-20 at the owner's request |
+| [[Phase 51 - Your Own Data History]] | Built; merged into `main` 2026-12-20 at the owner's request |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
