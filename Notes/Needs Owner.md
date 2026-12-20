@@ -40,7 +40,7 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [x] **Review and merge `phase-44-free-panels`** (merged 2026-12-17) ([[Phase 44 - Free Arrangement]]); it contains the documentation branch. Try it: open Terminal, drag a title bar onto another panel, pull a line, press **+ Add panel**.
 - [x] **Review and merge `phase-45-one-design`** (merged 2026-12-17) ([[Phase 45 - One Design]]); it contains Phase 44 and the documentation branch. Try it: open Chart, pick **Footprint**, change the timeframe, scroll back; then **Indicators**, **Orderbook profile**.
 - [x] **Review and merge `phase-46-professional`** (merged 2026-12-17) ([[Phase 46 - Professional Design]]). Restart `python run.py` to see it. If you had chosen a theme yourself it is kept; **Appearance → Obsidian Purple** switches.
-- [ ] **Review and merge `phase-47-documented-edges`** ([[Phase 47 - Documented Edges]]): Academy, **Quant 8** and lessons 7.8 and 7.9.
+- [x] **Review and merge `phase-47-documented-edges`** (merged 2026-12-20) ([[Phase 47 - Documented Edges]]): Academy, **Quant 8** and lessons 7.8 and 7.9.
 - [ ] **Have a Steuerberater read lesson 7.9** ([[AC 7.9 Taxes - an overview, with Germany as the example]]) before others rely on it, and look at it again when the law on the one-year rule is decided.
 - [ ] **After the website is deployed, open `GC` there once.** US yields on the website need the new rule in `vercel.json`, which could not be tested before.
 - [x] Decided: Quant 1-4 get the deeper format (D-115); all four done (D-115 to D-118).
