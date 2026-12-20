@@ -119,7 +119,7 @@ export const FUNCTIONS: Fn[] = [
     how: ["Ctrl+Enter saves the note.", "NOTE ALL lists every note; words after it search."] },
   { code: "HIST", name: "Your own data history", group: "Research tools", also: ["OWNDATA", "ARCHIVE"], market: true, lesson: "q-locked-rules",
     about: "Years of open interest and funding, kept on your computer, added to while the app is open and never overwritten.",
-    how: ["Press Keep once for each coin. The first load takes some minutes and goes on in the background.", "Tests with open interest on 1h candles or longer use it and can then go back to 2020.", "The CSV buttons save a copy outside the browser."] },
+    how: ["Press Keep once for each coin. The first load takes a few minutes while this panel is open, and longer in the background.", "Tests with open interest on 1h candles or longer use it and can then go back to 2020.", "The CSV buttons save a copy outside the browser."] },
   { code: "CHARTS", name: "Chart tab", group: "Research tools", also: ["GRAPHS"], market: true, tab: "chart", about: "The full Chart tab with up to eight charts, the drawing bar and gamma levels.", how: [] },
   { code: "SIG", name: "Signal research", group: "Research tools", also: ["RESEARCH"], market: false, tab: "research", about: "Tests whether a signal predicts anything.", how: [] },
   { code: "BLD", name: "Strategy builder", group: "Research tools", also: ["BUILDER", "BUILD"], market: false, tab: "builder", about: "Build your own strategy without code.", how: [] },

@@ -260,7 +260,7 @@ Three rules for your own archive:
 
 The Terminal function `HIST` follows these three rules for open interest and funding. Type `BTC HIST` and press **Keep the history of BTC**.
 
-- It loads everything Binance's archive still offers: one value of open interest per hour since September 2020, and every funding payment. The first time this takes some minutes for each coin, and it goes on in the background.
+- It loads everything Binance's archive still offers: one value of open interest per hour, and every funding payment. For the oldest coins the files begin in September 2020, for others later (Solana: December 2021). The first time takes a few minutes for each coin. Keep the panel open for that: in the background it goes on more slowly.
 - After that it adds the newest values whenever the app is open. If you stay away for months, the archive fills the hole, as long as it exists.
 - A saved value is never overwritten. If Binance shows another number later, yours stays, and the column **Changed by the source** counts it.
 - Missing hours are listed as gaps and never filled.

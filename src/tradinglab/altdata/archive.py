@@ -27,6 +27,7 @@ OI, FUNDING = "oi1h", "funding"
 COLUMNS = ["alt_oi", "alt_oi_value"]
 OI_START, FUNDING_START = utc(METRICS_START), utc("2019-09-01")
 KEPT_MINUTE = 55
+ARCHIVE_DAYS = 12           # daily files fetched at the same time
 LIVE_PAGE_DAYS = 1.7        # one page of 500 five-minute values
 
 
@@ -75,13 +76,30 @@ class LocalHistory:
         pay = self.store.missing(FUNDING, symbol, FUNDING_START, now)
         if pay:
             return "funding", pay[-1]
-        for a, b in reversed(self.store.missing(OI, symbol, OI_START, live)):
+        days = self._archive_days(symbol, 1)
+        return ("archive", (days[0], days[0] + DAY)) if days else None
+
+    def _archive_days(self, symbol: str, count: int) -> list[pd.Timestamp]:
+        """The newest days before the live statistics that are not stored yet."""
+        out: list[pd.Timestamp] = []
+        for a, b in reversed(self.store.missing(OI, symbol, OI_START, self._live_start())):
             day = (b - pd.Timedelta(seconds=1)).floor("D")
-            while day + DAY > a:
+            while day + DAY > a and len(out) < count:
                 if (symbol, day) not in self._nothing:
-                    return "archive", (max(day, a), min(day + DAY, b))
+                    out.append(day)
                 day -= DAY
-        return None
+        return out
+
+    async def prefetch(self, symbols: list[str] | None = None) -> None:
+        """Download the files that the next step() needs, all at once."""
+        for symbol in symbols or self.followed():
+            piece = self.next_piece(symbol)
+            if piece is None:
+                continue
+            if piece[0] == "archive":
+                urls = [self.positioning.metrics_url(symbol, d.date()) for d in self._archive_days(symbol, ARCHIVE_DAYS)]
+                await binance_http.prefetch([u + end for u in urls for end in ("", ".CHECKSUM")])
+            return
 
     def load_piece(self, symbol: str) -> bool:
         """One short download. False: nothing to do."""
@@ -102,23 +120,41 @@ class LocalHistory:
         elif kind == "funding":
             self._funding_page(symbol, a, b)
         else:
-            day = a.floor("D")
-            file = self.positioning.metrics_day(symbol, day.date())
-            # The row known at 23:55 was measured at 23:50, so a day's own file holds all of its hours.
-            if file is None and (utc(self.clock()) - day) < DAY * 5:
-                self._nothing.add((symbol, day))
-            else:
-                self.store.add(OI, symbol, hourly(file), (day, day + DAY))
-                if file is None and self._before_listing(symbol, day):
-                    self.store.add(OI, symbol, pd.DataFrame(), (OI_START, day))
+            self._load_days(symbol, self._archive_days(symbol, ARCHIVE_DAYS))
         return True
+
+    def _load_days(self, symbol: str, days: list[pd.Timestamp]) -> None:
+        """Daily files, newest first; neighbouring days are stored in one go.
+        The row known at 23:55 was measured at 23:50, so a day's own file holds all of its hours."""
+        frames, span = [], None
+
+        def store() -> None:
+            if span is not None:
+                self.store.add(OI, symbol, pd.concat(frames).sort_index() if frames else pd.DataFrame(), span)
+        try:
+            for day in days:
+                file = self.positioning.metrics_day(symbol, day.date())
+                if file is None and (utc(self.clock()) - day) < DAY * 5:
+                    self._nothing.add((symbol, day))
+                    continue
+                if span is not None and span[0] != day + DAY:
+                    store()
+                    frames, span = [], None
+                if file is not None:
+                    frames.append(hourly(file))
+                span = (day, span[1] if span else day + DAY)
+                if file is None and self._before_listing(symbol, day):
+                    span = (OI_START, span[1])
+                    break
+        finally:
+            store()         # also what arrived before a download failed
 
     def _before_listing(self, symbol: str, day: pd.Timestamp) -> bool:
         """No file, and the first funding payment came later: earlier days cannot exist either."""
         pay = self.store.read(FUNDING, symbol)
         return len(pay.frame) > 0 and pay.covered[0][0] <= FUNDING_START and day + DAY <= pay.frame.index[0].floor("D")
 
-    def step(self, symbols: list[str] | None = None, pieces: int = 3) -> str:
+    def step(self, symbols: list[str] | None = None, pieces: int = 2) -> str:
         """A few pieces for the first coin that needs any. "idle", "ok" (something was added) or "error" (rest first)."""
         for symbol in symbols or self.followed():
             piece = self.next_piece(symbol)
@@ -129,6 +165,8 @@ class LocalHistory:
             done = 0
             while done < pieces and self.load_piece(symbol):
                 done += 1
+                if piece[0] == "archive" or (self.next_piece(symbol) or ("",))[0] == "archive":
+                    break           # the files of the next days are fetched together first
             if done:
                 return "ok"
         return "idle"

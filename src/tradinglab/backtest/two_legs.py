@@ -211,7 +211,7 @@ def report(rules: TwoLegRules, r: TwoLegResult, symbol: str, funding: pd.Series,
         warnings.append(f"The short was liquidated {liquidations} time{'s' if liquidations > 1 else ''}. The test takes the whole margin as lost.")
     if len(returns) < 365:
         warnings.append(f"Only {len(returns)} days: funding changes from year to year.")
-    warnings.append("A smooth curve hides rare losses: an exchange failure, a blocked withdrawal or forced closing of the short are not in this test.")
+    warnings.append("A smooth curve hides rare losses: an exchange failure, a blocked withdrawal, or the exchange closing a winning short to cover others' losses are not in this test.")
     drawdown = (r.equity - peak).groupby((r.equity.index - pd.Timedelta(seconds=1)).floor("D")).min()
     return {
         "fingerprint": hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest(), "symbol": symbol,

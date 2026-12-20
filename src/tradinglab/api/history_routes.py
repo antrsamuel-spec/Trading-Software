@@ -1,6 +1,7 @@
 """Your own long history of open interest and funding (D-137): which coins are kept, loading, and reading them."""
 from __future__ import annotations
 
+import anyio.to_thread
 from fastapi import APIRouter, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
@@ -46,13 +47,15 @@ def build_history_router() -> APIRouter:
         return listing(request)
 
     @router.post("/api/history/step")
-    def step(body: Coin, request: Request) -> dict:
+    async def step(body: Coin, request: Request) -> dict:
         """A short piece of loading for one coin while its page is open."""
         own: LocalHistory = request.app.state.local_history
         b = market(request, body.symbol)
         if b not in own.followed():
             raise InvalidRequest(f"{body.symbol} is not kept yet.")
-        return {"status": own.step([b], pieces=6), "coin": {**own.state(b), "symbol": body.symbol}}
+        await own.prefetch([b])
+        status = await anyio.to_thread.run_sync(lambda: own.step([b]))
+        return {"status": status, "coin": {**own.state(b), "symbol": body.symbol}}
 
     @router.get("/api/history/daily")
     def daily(symbol: str, request: Request) -> dict:

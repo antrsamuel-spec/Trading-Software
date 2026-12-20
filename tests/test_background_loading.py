@@ -1,4 +1,5 @@
 """F-074: background loading works in short slices, and HTTP errors are never read as data."""
+import asyncio
 import io
 import urllib.error
 import urllib.request
@@ -116,7 +117,7 @@ def test_near_the_limit_only_background_work_rests(in_browser):
     assert binance_http.get_json("https://x", {})[0] == []
     assert binance_http.paused()
     app = SimpleNamespace(state=SimpleNamespace(trade_service=SimpleNamespace(history=SimpleNamespace(has_pending=lambda: True))))
-    assert browser.background_step(app) == "error"
+    assert asyncio.run(browser.background_step(app)) == "error"
 
 
 def test_over_the_limit_fails_at_once_with_an_explanation(in_browser):

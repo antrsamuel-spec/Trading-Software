@@ -74,9 +74,12 @@ class BinancePositioning:
     def __init__(self, bytes_getter=get_bytes, json_getter=get_json):
         self._bytes, self._json = bytes_getter, json_getter
 
+    @staticmethod
+    def metrics_url(symbol: str, day: date) -> str:
+        return f"{DATA_ARCHIVE}/data/futures/um/daily/metrics/{symbol}/{symbol}-metrics-{day.isoformat()}.zip"
+
     def metrics_day(self, symbol: str, day: date) -> pd.DataFrame | None:
-        name = f"{symbol}-metrics-{day.isoformat()}.zip"
-        raw = verified_csv(self._bytes, f"{DATA_ARCHIVE}/data/futures/um/daily/metrics/{symbol}/{name}", name)
+        raw = verified_csv(self._bytes, self.metrics_url(symbol, day), f"{symbol}-metrics-{day.isoformat()}.zip")
         if raw is None:
             return None
         frame = pd.read_csv(io.BytesIO(raw))

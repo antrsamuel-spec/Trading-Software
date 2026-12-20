@@ -1,4 +1,5 @@
 """The user's own long history of open interest and funding (D-137)."""
+import asyncio
 from datetime import datetime, timezone
 
 import numpy as np
@@ -8,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from tradinglab.altdata.archive import FUNDING, OI, LocalHistory, hourly
 from tradinglab.altdata.service import AltDataService, attach
-from tradinglab.altdata.sources import METRIC_COLUMNS
+from tradinglab.altdata.sources import BinancePositioning, METRIC_COLUMNS
 from tradinglab.api.app import create_app
 from tradinglab.contracts import load_contracts
 from tradinglab.data import binance_http
@@ -28,6 +29,8 @@ class Positioning:
     """Daily files (a row each 5 minutes, known 5 minutes after its stamp) and the live endpoint, which agree."""
     def __init__(self, missing=(), changed=None):
         self.missing, self.files, self.live, self.changed = set(missing), [], 0, changed
+
+    metrics_url = staticmethod(BinancePositioning.metrics_url)
 
     def _frame(self, index):
         out = pd.DataFrame({c: value(index) for c in METRIC_COLUMNS.values()}, index=index).rename_axis("known_at")
@@ -65,8 +68,11 @@ def finish(own, limit=300):
 
 
 @pytest.fixture(autouse=True)
-def not_paused(monkeypatch):
+def no_network(monkeypatch):
+    async def nothing(urls):
+        pass
     monkeypatch.setattr(binance_http, "_paused_until", 0.0)
+    monkeypatch.setattr(binance_http, "prefetch", nothing)
 
 
 def test_loads_the_newest_first_then_back_to_the_listing(tmp_path):
@@ -84,6 +90,35 @@ def test_loads_the_newest_first_then_back_to_the_listing(tmp_path):
     assert min(p.files) == LISTED - DAY and p.files == sorted(p.files, reverse=True)
     s = own.state("XUSDT")
     assert s["complete"] and s["oi"]["gaps"] == 0 and s["funding"]["values"] == 69 * 3 + 2
+
+
+def test_files_are_fetched_together_before_the_step_that_needs_them(tmp_path, monkeypatch):
+    own, _ = make(tmp_path, Positioning())
+    asked = []
+
+    async def prefetch(urls):
+        asked.append(urls)
+    monkeypatch.setattr(binance_http, "prefetch", prefetch)
+    asyncio.run(own.prefetch())                                     # nobody is followed
+    own.follow("XUSDT")
+    asyncio.run(own.prefetch())                                     # the live values come first, they are no files
+    assert asked == []
+    while own.next_piece("XUSDT")[0] != "archive":
+        own.step()
+    files = len(own.positioning.files)
+    asyncio.run(own.prefetch())
+    assert len(asked[0]) == 24 and asked[0][1] == asked[0][0] + ".CHECKSUM" and "XUSDT-metrics-2026-02-" in asked[0][0]
+    own.step()
+    assert len(own.positioning.files) - files == 12                 # exactly the days that were fetched
+
+
+def test_a_prefetched_file_is_used_once(monkeypatch):
+    calls = []
+    monkeypatch.setattr(binance_http, "_ready", {"https://x/u": b"1", "https://x/gone": None})
+    monkeypatch.setattr(binance_http.urllib.request, "urlopen", lambda *a, **k: calls.append(1) or (_ for _ in ()).throw(OSError("offline")))
+    assert binance_http.get_bytes("https://x/u") == b"1" and binance_http.get_bytes("https://x/gone") is None and calls == []
+    with pytest.raises(Exception, match="offline"):
+        binance_http.get_bytes("https://x/u")
 
 
 def test_a_missing_day_stays_a_gap_and_is_listed(tmp_path):

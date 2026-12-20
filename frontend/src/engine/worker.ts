@@ -113,8 +113,8 @@ async def handle(method, url, body, headers_json):
 def connect():
     return connect_markets(app)
 
-def background_step():
-    return _step(app)
+async def background_step():
+    return await _step(app)
 `);
   persistSoon();
   post({ type: "ready", version: bundle.version });

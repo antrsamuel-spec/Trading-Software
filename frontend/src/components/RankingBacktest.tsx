@@ -147,7 +147,7 @@ export function RankingBacktest({ zone }: { zone: Zone }) {
           <span id="rk-status" className="muted">{status}</span>
         </div>
         {loading && <LoadBar id="rk-loading" {...loading} onCancel={() => { cancel.current = true; }} />}
-        <p className="muted small">The first run of a period loads up to a few hundred coins: about a minute for one year, up to ten for the whole history. Later runs use the local copy.</p>
+        <p className="muted small">The first run of a period loads up to a few hundred coins: two to three minutes for one year, longer for more. Later runs use the local copy.</p>
         <TrialLine id="rk-trials" />
         {error && <div className="banner" role="alert" id="rk-error">{error}</div>}
       </Step>

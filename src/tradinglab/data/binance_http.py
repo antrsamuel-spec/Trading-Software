@@ -8,6 +8,7 @@ minute; aggTrades costs 20, klines up to 10. We pause above 1,800 to stay clear.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import sys
 import time
@@ -79,7 +80,33 @@ def get_json(url: str, params: dict, retries: int = 3) -> tuple[object, dict]:
     raise ProviderError("Binance did not answer after several attempts.")
 
 
+_ready: dict[str, bytes | None] = {}
+
+
+async def prefetch(urls: list[str]) -> None:
+    """Download several files at once; the next get_bytes() of each takes it from here (D-137).
+
+    In the browser the engine stays free for the charts meanwhile. A file that fails is left out: get_bytes() then
+    asks for it again and explains the problem.
+    """
+    async def one(url: str) -> None:
+        if IN_BROWSER:
+            from pyodide.http import pyfetch
+            answer = await pyfetch(url)
+            if answer.status == 404:
+                _ready[url] = None
+            elif answer.status == 200:
+                _ready[url] = await answer.bytes()
+        else:
+            _ready[url] = await asyncio.to_thread(get_bytes, url)
+
+    _ready.clear()
+    await asyncio.gather(*(one(u) for u in urls), return_exceptions=True)
+
+
 def get_bytes(url: str) -> bytes | None:
+    if url in _ready:
+        return _ready.pop(url)
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=120) as response:
