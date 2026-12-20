@@ -17,8 +17,8 @@ Up: [[Academy Index]] · Previous: [[AC Q8.1 Trend - the oldest documented edge|
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.2 · about the Terminal and Research tabs |
-| Demonstrations | 0 on the chart, 0 guided tour stop(s) |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.2 · about the Terminal, Research and Backtest tabs |
+| Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -198,7 +198,13 @@ Practical consequences:
 
 - **See it:** `FUND` in the Terminal shows the funding history of a coin, and the watchlist has a funding column ([[AC 2.8 The terminal's functions|The terminal's functions]]).
 - **Test it as a signal:** in Research, choose **Funding rate (annualised %)** and look at the returns after high and low values ([[AC 6.2 Signal research - does this number predict anything|Signal research: does this number predict anything?]], [[AC 5.8 Positioning - funding, open interest, ratios and DVOL|Positioning: funding, open interest, ratios and DVOL]]).
-- **Hedged carry** needs two legs, which the Backtest tab does not have. Use the functions of lesson [[AC Q8.5 Two legs, one position - spot plus perpetual|Two legs, one position: spot plus perpetual]].
+- **Hedged carry:** Backtest, part **Spot + perpetual**, with every payment and the margin of the short ([[AC Q8.5 Two legs, one position - spot plus perpetual|Two legs, one position: spot plus perpetual]]).
+- **Ranked carry:** Backtest, part **Ranking of many coins**, sorted by **funding paid**.
+
+> [!example] In the app: Backtest tab
+> The *Show me* button opens the Backtest tab and outlines the part described here.
+>
+> Start with Bitcoin, held all the time, over the whole history. The table year by year shows how the income shrank.
 
 ## Step 8: Putting it together
 

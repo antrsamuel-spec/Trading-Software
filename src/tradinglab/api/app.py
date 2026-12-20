@@ -23,6 +23,7 @@ from ..contracts import get_contract, load_contracts, load_observed_rolls
 from ..legal import (PublicAccessMiddleware, access_code_path, current_access, load_or_create_access_code,
                      load_settings, PROVIDER_NAMES)
 from ..backtest.ranking_data import RankingData
+from ..backtest.two_legs_data import TwoLegData
 from ..data.history import HistoryStore
 from ..data.adapters.binance_adapter import BinanceBarAdapter
 from ..data.adapters.databento_adapter import DatabentoAdapter
@@ -36,6 +37,7 @@ from .builder_routes import build_builder_router
 from .economy_routes import TreasuryYields, build_economy_router
 from .portfolio_routes import build_portfolio_router
 from .ranking_routes import build_ranking_router
+from .two_leg_routes import build_two_leg_router
 from .research_routes import build_research_router
 from ..options.deribit import DeribitOptions
 from ..options.recorder import GammaRecorder
@@ -133,7 +135,8 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
                record_gamma: bool | None = None, alt_service: AltDataService | None = None,
                public_access: bool | None = None, legal_settings=None, access_code: str | None = None,
                browser: bool = False, book_recorder: BookRecorder | None = None,
-               depth_bands: DepthBands | None = None, ranking_data: RankingData | None = None) -> FastAPI:
+               depth_bands: DepthBands | None = None, ranking_data: RankingData | None = None,
+               two_leg_data: TwoLegData | None = None) -> FastAPI:
     # The real app (started with no arguments) records gamma snapshots hourly (D-061);
     # tests pass their own services and never record. TRADING_RECORD_GAMMA=0 turns it off.
     if record_gamma is None:
@@ -188,6 +191,9 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
     app.state.history = HistoryStore(cache_root() / "history")
     app.state.ranking_data = ranking_data or RankingData(app.state.history, clock=app.state.service.clock)
     app.include_router(build_ranking_router())
+    # Spot against perpetual (D-136): the same local history.
+    app.state.two_leg_data = two_leg_data or TwoLegData(app.state.history, app.state.ranking_data, clock=app.state.service.clock)
+    app.include_router(build_two_leg_router())
     app.include_router(build_research_router(DEFAULT_LOOKBACK_DAYS))
 
     @app.exception_handler(DataError)

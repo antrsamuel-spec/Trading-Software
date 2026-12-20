@@ -200,7 +200,7 @@ The Builder has everything for a one-coin version:
 2. No target. A trend rule lives from a few large wins, and a target cuts exactly those.
 3. Backtest on BTC with **1D** candles over the longest range, then on ETH and others **without changing anything**.
 
-Expect long losing streaks in sideways markets. One coin has few trades, so its t-statistic will be small. That is the reason to run it on many coins at once ([[AC Q8.4 Many small bets - ranking the top coins|Many small bets: ranking the top coins]]). The Backtest tab does not charge funding.
+Expect long losing streaks in sideways markets. One coin has few trades, so its t-statistic will be small. That is the reason to run it on many coins at once ([[AC Q8.4 Many small bets - ranking the top coins|Many small bets: ranking the top coins]]). The one-market part of the Backtest tab does not charge funding.
 
 ## Step 7: Putting it together
 

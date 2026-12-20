@@ -58,7 +58,7 @@ Your real fee depends on your account tier and on whether your orders are filled
 :::
 
 :::deeper Costs a backtest does not see
-- **Funding** on perpetuals: positions held across funding times pay or receive the funding rate (lesson [[rolls]]). Backtests here do not charge it.
+- **Funding** on perpetuals: positions held across funding times pay or receive the funding rate (lesson [[rolls]]). The one-market backtest does not charge it; the parts for rankings and for spot + perpetual do.
 - **Wider spreads** in quiet hours and on small coins, so real slippage is larger.
 - **Market impact**: large orders move the price against themselves, especially on thin coins.
 - **Platform and withdrawal fees**, taxes, and the cost of your own time.

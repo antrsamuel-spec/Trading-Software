@@ -5,7 +5,7 @@ order: 6
 title: A margin and liquidation simulator
 minutes: 55
 scope: general
-tools: terminal
+tools: terminal, backtest
 needs: leverage, q-two-legs, q-drawdowns
 summary: Where the short leg of a hedged trade is liquidated, a simulator that follows the margin period by period and tops it up, the chance of liquidation for a given leverage, and what remains of the hedge afterwards.
 ---
@@ -173,6 +173,22 @@ What to do about it:
 5. **One account for both legs**, if the exchange counts the coins as collateral. It removes most of this risk, and it puts everything on one exchange ([[custody]]).
 
 There is one more way to lose the hedge. If the traders on the other side are liquidated faster than the exchange's insurance fund can cover, the exchange may close **profitable** positions to balance its books. This is called auto-deleveraging. It hits shorts in a crash, exactly when the hedge is needed.
+
+# The simulator in the app
+
+The Backtest tab, part **Spot + perpetual**, does all of this with real hourly prices.
+
+:::tour backtest #tl-step-margin
+Change the **leverage** and run again: 2, then 5. Then set **Refill at** to 0 and see what a strong rise does to the short.
+:::
+
+Look at three numbers of the result:
+
+- **Closest to liquidation:** how much further the price could have risen at the worst moment. A test that survived by 2 % did not survive by skill.
+- **Liquidations** and what they cost. The app takes the whole margin as lost and sells the coins one hour later.
+- **Refills:** every refill makes the position smaller after a rise, so it earns less funding afterwards.
+
+The maintenance margin is a setting because it depends on the coin and on the size of the position. The app takes one value for the whole test.
 
 # Putting it together
 

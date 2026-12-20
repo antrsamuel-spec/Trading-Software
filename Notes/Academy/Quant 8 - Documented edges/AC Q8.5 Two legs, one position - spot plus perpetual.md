@@ -18,7 +18,7 @@ Up: [[Academy Index]] · Previous: [[AC Q8.4 Many small bets - ranking the top c
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson Q8.5 · about the Terminal and Backtest tabs |
-| Demonstrations | 0 on the chart, 0 guided tour stop(s) |
+| Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -37,7 +37,7 @@ Up: [[Academy Index]] · Previous: [[AC Q8.4 Many small bets - ranking the top c
 3. Which capital does it need?
 4. When to be in, and when not
 5. Putting it together
-6. What the app does today
+6. The hedged trade in the app
 7. Work it by hand
 8. Check yourself (5 questions)
 
@@ -186,11 +186,28 @@ The decision uses funding up to period $i$; the first payment you receive is the
 
 That is 0.6 % of 30,000 in a month, on about 45,000 of capital with twofold leverage: 0.4 % a month, or 4.8 % a year. Meanwhile the short leg lost almost 3,000, which had to be there as margin.
 
-## Step 6: What the app does today
+## Step 6: The hedged trade in the app
 
 - In the Terminal, `FUND` shows the funding history of a coin and `GP` its price ([[AC 2.8 The terminal's functions|The terminal's functions]]).
 - The Builder and the Signal lab can **use** funding as a signal ([[AC 5.8 Positioning - funding, open interest, ratios and DVOL|Positioning: funding, open interest, ratios and DVOL]]).
-- The Backtest tab tests **one** position in **one** market. It does not book funding payments and has no second leg. For a hedged trade, use the functions of this lesson.
+- The **Backtest** tab runs the hedged trade of this lesson: switch to **Spot + perpetual**. Its part **One market** tests a single position and does not book funding.
+
+> [!example] In the app: Backtest tab
+> The *Show me* button opens the Backtest tab and outlines the part described here.
+>
+> **Coin and rule.** Hold the pair all the time, or only while the funding of the last days is high enough. The decision is made once a day, from payments that are already known.
+
+> [!example] In the app: Backtest tab
+> The *Show me* button opens the Backtest tab and outlines the part described here.
+>
+> **Margin of the short.** The leverage splits your capital between coins and margin. Refill says when coins are sold to save the short. Lesson [[AC Q8.6 A margin and liquidation simulator|A margin and liquidation simulator]] explains both.
+
+> [!example] In the app: Backtest tab
+> The *Show me* button opens the Backtest tab and outlines the part described here.
+>
+> **Run.** The result shows funding, the price of both legs together, costs and liquidations as separate sums. If the price of both legs is far from zero, the hedge did not hold.
+
+Each leg uses the prices of its own market, so a gap between spot and perpetual costs or earns money, just as it would for you. The forced closing is tested with the highest **mark** price of every hour.
 
 Two more costs do not show up in any formula: the risk that one exchange fails while the other leg runs on ([[AC 7.8 When the exchange is the risk|When the exchange is the risk]]), and tax rules that can put the two legs into different boxes ([[AC 7.9 Taxes - an overview, with Germany as the example|Taxes: an overview, with Germany as the example]]).
 
@@ -245,14 +262,14 @@ Two more costs do not show up in any formula: the risk that one exchange fails w
 > [!success]- Answer
 > **B. 6 %** 9 / (1 + 1/2) = 6.
 
-**5. What does the Backtest tab do with funding payments today?**
+**5. In the app's two-leg test, "Price of both legs" shows −900 on 10,000 of capital. What does that tell you?**
 
-- A. It books them on every position
-- B. It does not book them
-- C. It books them only for shorts
+- A. That is normal for a hedged trade
+- B. The hedge did not hold: a leg was lost, or spot and perpetual drifted apart
+- C. The funding was negative
 
 > [!success]- Answer
-> **B. It does not book them** It tests one position in one market, without funding.
+> **B. The hedge did not hold: a leg was lost, or spot and perpetual drifted apart** Funding has its own line. With a working hedge the two price results cancel out almost completely.
 
 ---
 

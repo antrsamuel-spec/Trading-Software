@@ -5,7 +5,7 @@ order: 2
 title: Carry: being paid to hold
 minutes: 55
 scope: general
-tools: terminal, research
+tools: terminal, research, backtest
 needs: q-futures-perps, q-trend
 summary: Carry across markets and in crypto, why it pays and why it crashes, how funding carry shrank from 34 % to 3 % a year, why ranking coins by funding stopped working, and how to code and judge a carry rule.
 ---
@@ -173,7 +173,12 @@ Practical consequences:
 
 - **See it:** `FUND` in the Terminal shows the funding history of a coin, and the watchlist has a funding column ([[terminal-functions]]).
 - **Test it as a signal:** in Research, choose **Funding rate (annualised %)** and look at the returns after high and low values ([[signal-lab]], [[positioning]]).
-- **Hedged carry** needs two legs, which the Backtest tab does not have. Use the functions of lesson [[q-two-legs]].
+- **Hedged carry:** Backtest, part **Spot + perpetual**, with every payment and the margin of the short ([[q-two-legs]]).
+- **Ranked carry:** Backtest, part **Ranking of many coins**, sorted by **funding paid**.
+
+:::tour backtest #tl-step-rule
+Start with Bitcoin, held all the time, over the whole history. The table year by year shows how the income shrank.
+:::
 
 # Putting it together
 

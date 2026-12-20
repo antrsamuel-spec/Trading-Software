@@ -43,6 +43,7 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [x] **Review and merge `phase-47-documented-edges`** (merged 2026-12-20) ([[Phase 47 - Documented Edges]]): Academy, **Quant 8** and lessons 7.8 and 7.9.
 - [ ] **Review and merge `phase-48-trial-counter`** ([[Phase 48 - Rule Lock and Trial Counter]]): Backtest, **Lock this rule**; Robustness, **Research log** at the bottom.
 - [ ] **Review and merge `phase-49-ranking-backtest`** ([[Phase 49 - Ranking Backtest]]): Backtest, **Ranking of many coins**.
+- [ ] **Review and merge `phase-50-two-legs`** ([[Phase 50 - Spot and Perpetual Backtest]]): Backtest, **Spot + perpetual**.
 - [ ] **Have a Steuerberater read lesson 7.9** ([[AC 7.9 Taxes - an overview, with Germany as the example]]) before others rely on it, and look at it again when the law on the one-year rule is decided.
 - [ ] **After the website is deployed, open `GC` there once.** US yields on the website need the new rule in `vercel.json`, which could not be tested before.
 - [x] Decided: Quant 1-4 get the deeper format (D-115); all four done (D-115 to D-118).

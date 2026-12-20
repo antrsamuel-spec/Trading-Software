@@ -27,6 +27,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.4 Position sizing|Position sizing]] ·
 > [!abstract]- Words used here
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Liquidation**: The exchange closes a trader's position because the deposit is used up.
+> - **Perpetual**: A futures contract that never ends.
 > - **Stop-loss**: An order that closes a losing trade at a set price.
 
 ## What you will learn
@@ -116,7 +117,7 @@ Same idea, same market, opposite results. The path matters, not only the end.
 
 ## Step 6: What this app shows
 
-The backtester has no leverage setting and **no liquidation**. A test can hold a position that a real exchange would have closed. Keep the position value close to your account value, or check by hand that liquidation lies beyond the stop.
+The backtester for one market has no leverage setting and **no liquidation**. (The part **Spot + perpetual** has both, see [[AC Q8.6 A margin and liquidation simulator|A margin and liquidation simulator]].) A test can hold a position that a real exchange would have closed. Keep the position value close to your account value, or check by hand that liquidation lies beyond the stop.
 
 > [!question] Practice: What does funding cost?
 > In the app this gives a new task with new numbers each time.

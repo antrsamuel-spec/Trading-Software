@@ -17,8 +17,8 @@ Up: [[Academy Index]] · Previous: [[AC Q8.5 Two legs, one position - spot plus 
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.6 · about the Terminal tab |
-| Demonstrations | 0 on the chart, 0 guided tour stop(s) |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.6 · about the Terminal and Backtest tabs |
+| Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -39,9 +39,10 @@ Up: [[Academy Index]] · Previous: [[AC Q8.5 Two legs, one position - spot plus 
 3. Simulate it, period by period
 4. How likely is it?
 5. What is left afterwards
-6. Putting it together
-7. Work it by hand
-8. Check yourself (5 questions)
+6. The simulator in the app
+7. Putting it together
+8. Work it by hand
+9. Check yourself (5 questions)
 
 ## Step 1: The hedge that dies at the top
 
@@ -192,7 +193,24 @@ What to do about it:
 
 There is one more way to lose the hedge. If the traders on the other side are liquidated faster than the exchange's insurance fund can cover, the exchange may close **profitable** positions to balance its books. This is called auto-deleveraging. It hits shorts in a crash, exactly when the hedge is needed.
 
-## Step 6: Putting it together
+## Step 6: The simulator in the app
+
+The Backtest tab, part **Spot + perpetual**, does all of this with real hourly prices.
+
+> [!example] In the app: Backtest tab
+> The *Show me* button opens the Backtest tab and outlines the part described here.
+>
+> Change the **leverage** and run again: 2, then 5. Then set **Refill at** to 0 and see what a strong rise does to the short.
+
+Look at three numbers of the result:
+
+- **Closest to liquidation:** how much further the price could have risen at the worst moment. A test that survived by 2 % did not survive by skill.
+- **Liquidations** and what they cost. The app takes the whole margin as lost and sells the coins one hour later.
+- **Refills:** every refill makes the position smaller after a rise, so it earns less funding afterwards.
+
+The maintenance margin is a setting because it depends on the coin and on the size of the position. The app takes one value for the whole test.
+
+## Step 7: Putting it together
 
 **Worked example.** 40,000 of capital for a carry trade with bitcoin at 80,000. You consider twofold and fivefold leverage on the short, $m = 1\%$.
 
@@ -205,7 +223,7 @@ There is one more way to lose the hedge. If the traders on the other side are li
 
 Fivefold leverage earns 400 more a year. In exchange, a rise of 19 % ends the hedge instead of one of 49 %. One liquidation followed by a fall back to the start costs about 6,300 plus fees: the extra income of almost sixteen years.
 
-## Step 7: Work it by hand
+## Step 8: Work it by hand
 
 1. Short 2 ETH at 3,000 with 1,500 of margin, $m = 2\%$. Where is the liquidation price?
 2. The price is now 3,400. What is the margin ratio?
