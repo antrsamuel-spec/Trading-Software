@@ -754,7 +754,20 @@ try {
     })()`);
     check(`footprint: ${sym} trades drawn inside the candles (buyer and seller colours, delta and POC in the readout)`,
       loaded && colours.green > 200 && colours.red > 200 && /Δ [+-]/.test(await text("fp-readout")), `${JSON.stringify(colours)} | ${(await text("readout")).slice(0, 160)}`);
-    if (sym === "BTC") await snap("08-footprint-chart-btc");
+    if (sym === "BTC") {
+      await snap("08-footprint-chart-btc");
+      // D-139: numbers are written in at the opening zoom; zoomed out, rows combine and narrow candles show each row's delta.
+      const drawnAs = () => js(`document.querySelector("#chart [data-footprint]")?.dataset.footprint || ""`);
+      const opening = await drawnAs();
+      check("footprint: the opening view already writes sold × bought into the rows", /^\d+(\.\d)? both/.test(opening) && Number(opening.split(" ")[0]) >= 6.5, opening);
+      const mid = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); return { x: r.x + r.width * 0.8, y: r.y + r.height * 0.4 }; })()`);
+      let narrow = opening;
+      for (let i = 0; i < 6 && !/ delta /.test(narrow); i++) { await mouse("mouseWheel", mid.x, mid.y, { deltaX: 0, deltaY: 120 }); await sleep(700); narrow = await drawnAs(); }
+      await mouse("mouseMoved", 5, 5); // the readout then shows the newest candle, whose trades are loaded
+      await sleep(400);
+      check("footprint: narrower candles still show numbers (each row's delta), and the readout says so", / delta /.test(narrow) && Number(narrow.split(" ")[3]) < 38 && /Δ per row/.test(await text("fp-rows")), `${narrow} | ${await text("fp-rows")}`);
+      await snap("08b-footprint-narrow");
+    }
   }
   await pickTicker("symbol", "btc");
   for (const tf of ["15m", "30m", "1h", "2h", "4h", "1D"]) {

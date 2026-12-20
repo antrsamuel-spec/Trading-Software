@@ -45,12 +45,13 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [x] **Review and merge `phase-49-ranking-backtest`** (merged 2026-12-20) ([[Phase 49 - Ranking Backtest]]): Backtest, **Ranking of many coins**.
 - [x] **Review and merge `phase-50-two-legs`** (merged 2026-12-20) ([[Phase 50 - Spot and Perpetual Backtest]]): Backtest, **Spot + perpetual**.
 - [x] **Review and merge `phase-51-local-history`** (merged 2026-12-20) ([[Phase 51 - Your Own Data History]]): Terminal, `BTC HIST`, then **Keep the history of BTC**.
-- [ ] **Review and merge `phase-52-accounts`** ([[Phase 52 - Accounts and Start Page]]): sign in, then the start page.
+- [x] **Review and merge `phase-52-accounts`** ([[Phase 52 - Accounts and Start Page]]): sign in, then the start page.
 - [x] **Supabase project address:** set in `.env` as `SUPABASE_URL` (2026-12-20). The login was tested against the real project with a wrong password: refused with the plain message, no account made.
 - [ ] **Make a new secret key in Supabase** and delete the old one, because it was sent in a chat. The app does not need it.
 - [ ] **Supabase, Authentication, URL Configuration:** enter the website's address, and `http://127.0.0.1:8000/` for your own computer. Set the shortest password to 10. For more than a few emails an hour, enter your own email service.
 - [ ] **Vercel, Environment Variables:** `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (never the secret key), then deploy again.
-- [ ] **Accept Supabase's data processing agreement** and note the region in the privacy policy.
+- [ ] **Accept Supabase's data processing agreement.** The region (Frankfurt, eu-central-1) is in the privacy policy 2.17.
+- [ ] **Review and merge `phase-53-footprint`** ([[Phase 53 - Footprint Numbers]]): open a footprint chart and zoom out.
 - [ ] **Have a Steuerberater read lesson 7.9** ([[AC 7.9 Taxes - an overview, with Germany as the example]]) before others rely on it, and look at it again when the law on the one-year rule is decided.
 - [ ] **After the website is deployed, open `GC` there once.** US yields on the website need the new rule in `vercel.json`, which could not be tested before.
 - [x] Decided: Quant 1-4 get the deeper format (D-115); all four done (D-115 to D-118).

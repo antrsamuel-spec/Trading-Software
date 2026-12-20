@@ -53,9 +53,9 @@ To use the app you create an account with an **email address and a password**. T
 | Provider | Role | Data |
 |---|---|---|
 | Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA | Delivers the site's files | IP address, request data, technical logs |
-| Supabase, Inc., USA | Accounts and sign-in, emails about the account | Email address, password hash, times, IP address, technical logs |
+| Supabase, Inc., USA; account data stored in Frankfurt, Germany (AWS eu-central-1) | Accounts and sign-in, emails about the account | Email address, password hash, times, IP address, technical logs |
 
-Both act on the basis of their terms and data processing agreements; privacy policies: vercel.com/legal/privacy-policy and supabase.com/privacy. **Transfers outside the EU:** they may process data in the USA; transfers rely on the EU–US Data Privacy Framework where certified, otherwise on the EU standard contractual clauses in their terms.
+Both act on the basis of their terms and data processing agreements; privacy policies: vercel.com/legal/privacy-policy and supabase.com/privacy. **Transfers outside the EU:** account data is stored in the EU (Frankfurt), but both companies are based in the USA and may process data there, for example for support or security; transfers rely on the EU–US Data Privacy Framework where certified, otherwise on the EU standard contractual clauses in their terms.
 
 ## 4. How long data is kept
 
