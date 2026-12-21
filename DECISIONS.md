@@ -144,3 +144,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-138 Accounts and a start page\|D-138]] | Email and password accounts with Supabase; after signing in a start page with Terminal, Charts and Academy | Owner request | Active |
 | [[D-139 Footprint numbers from further out\|D-139]] | Footprint rows combine on screen when thin; numbers shrink, round, or become delta per row; imbalances in bold colour | Owner request | Active |
 | [[D-140 A globe, depth and quiet skies\|D-140]] | News globe (own WebGL 2, Natural Earth), 3D start page, four quiet chart backgrounds; all still with reduced motion | Owner request | Active |
+| [[D-141 A name on the start page\|D-141]] | Optional name in Appearance, shown in the start page's question; kept only in the browser | Owner request | Active |

@@ -92,6 +92,7 @@ Read them in order the first time; each one is short.
 - [[PE-S55 Session 55 story]]: a front door (20 Dec 2026)
 - [[PE-S56 Session 56 story]]: footprint numbers (20 Dec 2026)
 - [[PE-S57 Session 57 story]]: the globe's ring (21 Dec 2026)
+- [[PE-S58 Session 58 story]]: a name on the start page (21 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
@@ -137,6 +138,7 @@ Read them in order the first time; each one is short.
 - [[PE-69 A front door]]
 - [[PE-70 Numbers from further out]]
 - [[PE-71 A globe for the news]]
+- [[PE-72 The app greets you by name]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)
