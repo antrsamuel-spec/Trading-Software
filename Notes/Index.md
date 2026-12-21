@@ -55,6 +55,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 52 - Accounts and Start Page]] | Merged into main |
 | [[Phase 53 - Footprint Numbers]] | Merged into main |
 | [[Phase 54 - Globe, 3D and Chart Backgrounds]] | Merged into main |
+| [[Phase 55 - A Name on the Start Page]] | Merged into main |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -131,6 +132,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-20 S55 | [[2026-12-20 S55 Accounts and start page]] | [[PE-69 A front door]] |
 | 2026-12-20 S56 | [[2026-12-20 S56 Footprint numbers and the account region]] | [[PE-S56 Session 56 story]] |
 | 2026-12-21 S57 | [[2026-12-21 S57 Globe, 3D and chart backgrounds]] | [[PE-S57 Session 57 story]] |
+| 2026-12-21 S58 | [[2026-12-21 S58 A name on the start page]] | [[PE-S58 Session 58 story]] |
 
 ## The app runs in the browser
 
