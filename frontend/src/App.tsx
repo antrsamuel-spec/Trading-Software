@@ -226,7 +226,8 @@ export function App() {
           {nav}
         </aside>
       )}
-      <div className="main">
+      {/* "arriving": a shown section comes forward out of a little depth (D-140). */}
+      <div className="main arriving">
       {!tab && <StartPage onGo={setTab} onAppearance={() => setTab("appearance")} />}
       <header className="topbar" hidden={!tab}>
         <h1 className="sr-only">{current?.label}</h1>

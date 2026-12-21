@@ -47,6 +47,14 @@ Step 3: every colour, grouped by purpose. Changed colours are highlighted; reset
 If red and green are hard to tell apart for you, change **Gains / buyers** and **Losses / sellers** to colours you distinguish easily, for example blue and orange. Candles, footprints, delta and every result use them.
 :::
 
+# Chart backgrounds
+
+Step 4 offers a quiet moving background behind price charts: **Night sky**, **Aurora**, **Constellations** and **Deep field**, or **None**. They use the theme's colours and never cover a candle. If your system is set to reduce motion, they stand still, and so do the turning globes and the leaning cards of the start page.
+
+:::tour appearance #ap-step-sky
+Step 4: pick a background. The small pictures show each one.
+:::
+
 # Getting the most out of the Academy
 
 - **Core path first.** The seven required phases build on each other. From Phase 3 on, each ends with a final test.

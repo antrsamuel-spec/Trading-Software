@@ -7,6 +7,7 @@ import { LegalContext, loadLegalState, type LegalState } from "../legal/access";
 import { LegalTab } from "../legal/LegalTab";
 import { LegalFooter } from "../legal/Notices";
 import { accountsOn, askForNewPassword, renew, setNewPassword, SHORTEST_PASSWORD, signIn, signOut, signUp, takeLink, useRecovering, useSession } from "./auth";
+import { Orbit } from "./Orbit";
 
 type Mode = "in" | "up" | "forgot";
 // Read once, before React starts: the session in the address must not stay in the browser's history.
@@ -41,6 +42,7 @@ function Entrance({ recovering }: { recovering: boolean }) {
           </section>
         ) : (
           <main className="gate-main">
+            <Orbit />
             <div className="gate-brand"><BrandMark /><h1>Trading Research</h1></div>
             {recovering ? <NewPassword /> : <SignInForm openLegal={setDoc} />}
           </main>

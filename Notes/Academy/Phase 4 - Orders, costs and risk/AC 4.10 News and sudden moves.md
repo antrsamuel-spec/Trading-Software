@@ -18,7 +18,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.9 The event calendar|The event calenda
 | Kind | A tool of this app |
 | Time | about 6 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 4.10 · about the News tab |
-| Demonstrations | 0 on the chart, 2 guided tour stop(s) |
+| Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -30,11 +30,12 @@ Up: [[Academy Index]] · Previous: [[AC 4.9 The event calendar|The event calenda
 ## What you will learn
 
 1. Two kinds of alert
-2. The price is usually first
-3. Searching
-4. Before you react
-5. Limits
-6. Check yourself (3 questions)
+2. The globe
+3. The price is usually first
+4. Searching
+5. Before you react
+6. Limits
+7. Check yourself (3 questions)
 
 ## Step 1: Two kinds of alert
 
@@ -53,13 +54,29 @@ When something big happens, a panel fills the right side of the screen on every 
 >
 > Switch the news pop-ups on or off. The switch for price moves is next to it.
 
+## Step 2: The globe
+
+Above the headlines turns a globe. Countries in the latest headlines glow: the more headlines, the brighter.
+
+> [!example] In the app: News tab
+> The *Show me* button opens the News tab and outlines the part described here.
+>
+> Drag to turn it, scroll to zoom, click a country to see only its headlines. Click the sea to see all again.
+
+> [!example] In the app: News tab
+> The *Show me* button opens the News tab and outlines the part described here.
+>
+> The same choice as a list, with the number of headlines per country. It works with the keyboard.
+
+A headline counts for a country when it names the country, its people, its capital or its central bank: "German", "Berlin" and "Bundesbank" all count for Germany. That is a rule, not understanding, so some headlines land on the wrong country ("Paris Hilton" counts for France). The newsrooms mostly write about a few large countries, so most countries have no headlines at a given moment.
+
 | Watched | Alert from |
 |---|---|
 | 8 large coins | 2 % in 60 seconds |
 | 14 stock contracts on Binance | 2.5 % in 60 seconds |
 | 2 index-fund contracts (SPY, QQQ) | 1 % in 60 seconds |
 
-## Step 2: The price is usually first
+## Step 3: The price is usually first
 
 Professional traders pay for news that arrives in fractions of a second, and their computers react to it. Free headlines come later.
 
@@ -74,7 +91,7 @@ A real example: on 23 November 2026 Nvidia brought back its chief executive. All
 
 The headline came about seven minutes after the jump began. The price alarm is built to notice the first minute.
 
-## Step 3: Searching
+## Step 4: Searching
 
 `N` in the Terminal tab shows the headlines about the loaded market. Type words to search instead:
 
@@ -89,7 +106,7 @@ The app starts with the latest few posts of each newsroom. **Look further back**
 
 **Alert me** keeps the search. As long as the page is open, a notice appears when a new headline fits.
 
-## Step 4: Before you react
+## Step 5: Before you react
 
 - **Has it moved already?** The alert shows the change over the last ten minutes for watched prices.
 - **Is it true?** First reports are sometimes wrong, and accounts can be hacked.
@@ -99,7 +116,7 @@ The app starts with the latest few posts of each newsroom. **Look further back**
 > [!warning] Careful
 > Looking back, the right trade always seems obvious. You remember the one big move and forget the many headlines that moved nothing or reversed.
 
-## Step 5: Limits
+## Step 6: Limits
 
 - Only the listed newsrooms and watched prices are covered. Some stories are missed, and some alerts do not matter.
 - The app must be open and connected. The panel cannot be seen while the window is minimised.

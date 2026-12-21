@@ -20,6 +20,8 @@ This is a private, non-commercial site. It is not subject to the European Access
 - Six colour themes, including a light theme, and every colour can be changed (Appearance tab). This helps people who find red and green hard to tell apart.
 - Five layouts, including a compact one and a focus mode with fewer distractions.
 - Charts have a text readout of the exact numbers for the bar under the cursor; results are also shown as tables.
+- The globe on the News page has a country list next to it that works with the keyboard.
+- Moving backgrounds, the turning globes and the 3D effects stand still if your system asks for less motion.
 - The Academy's lessons are text first, with diagrams as support.
 
 ## Known limits

@@ -25,6 +25,20 @@ The latest headlines, newest first. Choose "Major only" to see what counts as bi
 Switch the news pop-ups on or off. The switch for price moves is next to it.
 :::
 
+# The globe
+
+Above the headlines turns a globe. Countries in the latest headlines glow: the more headlines, the brighter.
+
+:::tour news #news-globe
+Drag to turn it, scroll to zoom, click a country to see only its headlines. Click the sea to see all again.
+:::
+
+:::tour news #news-country
+The same choice as a list, with the number of headlines per country. It works with the keyboard.
+:::
+
+A headline counts for a country when it names the country, its people, its capital or its central bank: "German", "Berlin" and "Bundesbank" all count for Germany. That is a rule, not understanding, so some headlines land on the wrong country ("Paris Hilton" counts for France). The newsrooms mostly write about a few large countries, so most countries have no headlines at a given moment.
+
 | Watched | Alert from |
 |---|---|
 | 8 large coins | 2 % in 60 seconds |
