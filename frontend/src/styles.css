@@ -963,3 +963,5 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 #legal-footer .lg-credit .tail { display: none; }
 #legal-footer .lg-credit .ac-link { color: var(--muted); }
 @media (max-width: 1100px) { #legal-footer > .lg-notice { display: none; } }
+
+[data-rule] > .banner { margin-top: 8px; }

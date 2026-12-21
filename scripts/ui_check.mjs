@@ -1189,7 +1189,7 @@ try {
   const nodePrices = async () => ((await text("readout")).match(/HVN \d+, \d+ (?:[\d.]+(?: \/ )?)+/)?.[0] ?? "").split(" ").slice(3).filter((x) => x !== "/").map(Number);
   await until(`/HVN 300, 4 [\\d.]/.test(document.getElementById("readout").textContent)`, 5000);
   const nodes4 = await nodePrices();
-  const onScale = JSON.parse((await engine("/api/bars?symbol=BTC&interval=5m&days=3")).body).bars.slice(-300), lowest = Math.min(...onScale.map((b) => b.low)), highest = Math.max(...onScale.map((b) => b.high));
+  const onScale = JSON.parse((await engine("/api/bars?symbol=BTC&interval=5m&days=3&source=binance")).body).bars.slice(-300), lowest = Math.min(...onScale.map((b) => b.low)), highest = Math.max(...onScale.map((b) => b.high));
   check("indicators: HVN names 1 to 4 prices inside the range of its candles, highest first", nodes4.length >= 1 && nodes4.length <= 4 && nodes4.every((p, i) => p > lowest * 0.998 && p < highest * 1.002 && (i === 0 || p < nodes4[i - 1])), `${nodes4.join(", ")} in ${lowest}-${highest}`);
   await snap("12d2-hvn");
   await js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="hvn1"] input[data-param="most"]');
