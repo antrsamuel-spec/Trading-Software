@@ -1840,6 +1840,12 @@ try {
       await mouse("mousePressed", hold.x, hold.y, { button: "left", clickCount: 1 }); await mouse("mouseMoved", hold.x + 200, hold.y + 250, { button: "left", buttons: 1 }); await sleep(100);
       await press("Escape"); await mouse("mouseReleased", hold.x + 200, hold.y + 250, { button: "left", clickCount: 1 }); await sleep(200);
       check("arrange: Esc cancels a move", JSON.stringify(await at()) === was);
+      // The button is let go outside the window: no release arrives, only a move without a button.
+      await mouse("mousePressed", hold.x, hold.y, { button: "left", clickCount: 1 }); await mouse("mouseMoved", hold.x + 200, hold.y + 250, { button: "left", buttons: 1 }); await sleep(100);
+      const held = await js(`!!document.querySelector("#term-grid .tiles.moving")`);
+      await js(`window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 1, buttons: 0, clientX: 300, clientY: 300 }))`); await sleep(100);
+      check("arrange: a release outside the window ends the move", held && !(await js(`!!document.querySelector("#term-grid .tiles.moving")`)) && JSON.stringify(await at()) === was);
+      await mouse("mouseReleased", hold.x + 200, hold.y + 250, { button: "left", clickCount: 1 });
       await click("term-add"); await sleep(600);
       check("arrange: a new panel opens with the list of functions and is active", (await panel(5)) === `${(await panel(1)).split(" ")[0]} HELP` && await js(`document.getElementById("term-panel-5").classList.contains("active")`) && filled(await at()), await panel(5));
       await go("ETH MOST");
@@ -1935,7 +1941,7 @@ try {
     check("economy: pointing at a curve shows its values", (await js(`document.querySelectorAll("#term-panel-3 .curve-tip span").length`)) === 3);
     await big3("77-terminal-yields");
     await go("GC BOTH");
-    check("economy: GC BOTH adds the euro area", await ready(3, `p.querySelectorAll(".curve-line").length === 2 && !!p.querySelector('table[data-curve="Euro area"]')`, 120000), (await inPanel(3, ".term-scroll")).slice(0, 160));
+    check("economy: GC BOTH adds the euro area", await ready(3, `p.querySelectorAll(".curve-line").length === 2 && !!p.querySelector('table[data-curve="Euro area"]')`, 240000 /* the ECB's server can need minutes */), (await inPanel(3, ".term-scroll")).slice(0, 160));
     await go("EUR JPY FX");
     check("economy: FX shows one pair and the list", await ready(3, `/How many JPY for 1 EUR/.test(p.textContent) && p.querySelectorAll("tr[data-currency]").length >= 25`, 60000));
     const fx = Object.fromEntries((await cells("tr[data-currency]")).map((r) => [r[0].slice(0, 3), [n(r[1].replace(/,/g, "")), n(r[2].replace(/,/g, ""))]]));

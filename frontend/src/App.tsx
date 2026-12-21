@@ -236,7 +236,7 @@ export function App() {
         <span className="grow" />
         {consented && meta && <PriceStrip charted={charted} place={tab === "chart" || tab === "terminal" ? tab : "other"} symbols={meta.symbols} title="Trading Research"
           onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}
-        {consented && meta && <AlarmCenter symbols={meta.symbols}
+        {consented && meta && <AlarmCenter symbols={meta.symbols} zone={zone}
           onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}
         {consented && <NextEvent onOpen={() => setTab("news")} />}
           <select id="timezone" aria-label="Time zone" title="Time zone of every time in the app" value={zone} onChange={(e) => setZone(e.target.value as Zone)}>

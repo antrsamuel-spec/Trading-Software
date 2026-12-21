@@ -49,7 +49,10 @@ export function Tiles({ tiles, alone, onTiles, renderCell }: Props) {
     let frame = 0, last: PointerEvent | null = null;
     const id = e.pointerId, rect = box.current!.getBoundingClientRect();
     const apply = () => { frame = 0; if (last) onMove((last.clientX - rect.left) / rect.width, (last.clientY - rect.top) / rect.height, last); last = null; };
-    const move = (ev: PointerEvent) => { if (ev.pointerId !== id) return; last = ev; if (!frame) frame = requestAnimationFrame(apply); };
+    const move = (ev: PointerEvent) => { if (ev.pointerId !== id) return;
+      // No button is held any more: it was let go outside the window, so the release never arrived.
+      if (ev.buttons === 0) { finish(false); return; }
+      last = ev; if (!frame) frame = requestAnimationFrame(apply); };
     const up = (ev: PointerEvent) => { if (ev.pointerId === id) { last = ev; finish(true); } };
     const cancel = (ev: PointerEvent) => { if (ev.pointerId === id) finish(false); };
     const key = (ev: KeyboardEvent) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); finish(false); } };

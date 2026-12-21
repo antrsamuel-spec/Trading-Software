@@ -72,7 +72,7 @@ export function OptionChain({ i, page, visible }: ScreenProps) {
               </thead>
               <tbody>{shown.map((s, k) => (
                 <tr key={s} data-strike={s} className={k === middle ? "price-line" : ""}>
-                  {cells(optionAt(e, s, "call"), e)}<th scope="row" className="mid">{strikeText(s)}</th><td className="mid">{vol(volAt(e, s))}</td>{cells(optionAt(e, s, "put"), e)}
+                  {cells(optionAt(e, s, "call"), e)}<th scope="row" className="mid mono">{strikeText(s)}</th><td className="mid">{vol(volAt(e, s))}</td>{cells(optionAt(e, s, "put"), e)}
                 </tr>
               ))}</tbody>
             </table>
