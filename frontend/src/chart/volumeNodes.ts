@@ -121,7 +121,7 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
 
   /** `indexOf` gives a candle's place on the time axis, `barAt` its high and low. */
   constructor(private readonly indexOf: (time: number) => number | undefined, private readonly barAt: (time: number) => { high: number; low: number } | undefined) {
-    const back: IPrimitivePaneRenderer = { draw: (t) => this.drawNodes(t) }, front: IPrimitivePaneRenderer = { draw: (t) => this.drawMarks(t) };
+    const back: IPrimitivePaneRenderer = { draw: (t) => this.drawNodes(t) }, front: IPrimitivePaneRenderer = { draw: (t) => { this.drawLabels(t); this.drawMarks(t); } };
     this.views = [{ zOrder: () => "bottom", renderer: () => back }, { zOrder: () => "top", renderer: () => front }];
   }
 
@@ -139,8 +139,6 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
     const scale = chart.timeScale(), strongest = Math.max(...this.nodes.map((n) => n.share));
     target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
       ctx.save();
-      ctx.font = `500 ${Math.round(10 * vr)}px ${fonts.mono}`;
-      ctx.textAlign = "right"; ctx.textBaseline = "bottom";
       for (const n of this.nodes) {
         const index = this.indexOf(n.since), x = index === undefined ? null : scale.logicalToCoordinate(index as never);
         const top = series.priceToCoordinate(n.to), floor = series.priceToCoordinate(n.from), middle = series.priceToCoordinate(n.peak);
@@ -150,8 +148,27 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
         ctx.fillRect(left, y0, bitmapSize.width - left, h);
         ctx.fillStyle = rgba(palette.accent, 0.55);
         ctx.fillRect(left, line, bitmapSize.width - left, Math.max(1, Math.round(vr)));
-        ctx.fillStyle = palette.muted;
-        ctx.fillText(`HVN ${(n.share * 100).toFixed(0)}%`, bitmapSize.width - Math.round(8 * hr), line - Math.round(2 * vr));
+      }
+      ctx.restore();
+    });
+  }
+
+  /** Names and shares above the grid lines, at the right edge: above their line, or below it at the top of the chart. */
+  private drawLabels(target: DrawTarget): void {
+    const series = this.series;
+    if (!series || !this.nodes.length) return;
+    target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
+      ctx.save();
+      ctx.font = `500 ${Math.round(10 * vr)}px ${fonts.mono}`;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      for (const n of this.nodes) {
+        const middle = series.priceToCoordinate(n.peak);
+        if (middle === null || middle < 0 || middle * vr > bitmapSize.height) continue;
+        const text = `HVN ${(n.share * 100).toFixed(0)}%`, x = bitmapSize.width - Math.round(8 * hr), y = Math.round((middle < 44 ? Math.max(middle + 9, 36) : middle - 8) * vr), w = ctx.measureText(text).width, pad = 3 * hr;
+        ctx.fillStyle = rgba(palette.surface, 0.75);
+        ctx.fillRect(x - w - pad, y - 7 * vr, w + 2 * pad, 14 * vr);
+        ctx.fillStyle = palette.text;
+        ctx.fillText(text, x, y);
       }
       ctx.restore();
     });

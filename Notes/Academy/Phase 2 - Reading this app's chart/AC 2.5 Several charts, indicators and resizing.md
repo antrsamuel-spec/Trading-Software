@@ -77,12 +77,14 @@ With the keyboard: move to a line or a handle with Tab, then press an arrow key.
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
-> Add moving averages, Bollinger bands, VWAP, RSI, MACD, ATR, the stochastic or volume here, and change their settings.
+> Add moving averages, Bollinger bands, VWAP, HVN, RSI, MACD, ATR, the stochastic or volume here, and change their settings.
 
 - **On the price**: SMA, EMA, Bollinger bands and VWAP are drawn over the candles. Their values appear in the line at the top of the chart.
 - **In their own pane**: volume, RSI, MACD, ATR and the stochastic each get a pane below the price. Drag the line between two panes to make one taller. RSI and the stochastic show dotted guide lines (30/70 and 20/80).
 
 - **Orderbook profile**: the order book behind the candles, recorded every 10 seconds while a chart shows it and kept 7 days ([[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]]).
+- **HVN** (high volume nodes): shaded price areas where most of the volume of the last candles traded ([[AC 3.11 Point of control and volume at price|Point of control and volume at price]]).
+- **Heavy absorption** marks candles that took heavy selling or buying without giving way. It needs a footprint chart ([[AC 3.12 The footprint - every button and number|The footprint: every button and number]]).
 - A footprint chart also has **Delta** and **Cumulative delta** ([[AC 3.9 Delta and cumulative delta|Delta and cumulative delta]]).
 
 The lessons [[AC 5.5 Moving averages and crossovers|Moving averages and crossovers]], [[AC 5.6 RSI, MACD and momentum|RSI, MACD and momentum]] and [[AC 5.3 ATR and Bollinger Bands|ATR and Bollinger Bands]] explain what these indicators measure.

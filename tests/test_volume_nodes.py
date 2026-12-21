@@ -83,3 +83,19 @@ def test_absorption_is_zero_when_the_price_gave_way_and_unknown_at_first():
     assert np.isnan(out["low"][:10]).all() and out["low"][-1] == 0 and out["high"][-1] == pytest.approx(1)
     d.orderflow["held_sell"][-1] = 1.0
     assert compute("of_absorption", d, {})["low"][-1] == pytest.approx(6)
+
+
+def test_a_strategy_with_hvn_rules_runs_and_looks_only_back(tmp_path, monkeypatch):
+    from backtest_helpers import wave_bars
+    from test_backtest_api import body, client_for
+    from tradinglab.builder.spec import empty_definition
+    monkeypatch.setenv("TRADING_STRATEGIES_DIR", str(tmp_path / "strategies"))
+    c = client_for(tmp_path, wave_bars(600, start=utc(2026, 1, 14, 15)))
+    d = empty_definition("Nodes")
+    close = {"kind": "indicator", "id": "price_close"}
+    node = {"kind": "indicator", "id": "hvn", "output": "strongest", "params": {"period": 50, "most": 3}}
+    d["long_entry"]["rules"] = [{"left": close, "op": "cross_above", "right": node}]
+    d["long_exit"]["rules"] = [{"left": close, "op": "cross_below", "right": node}]
+    slug = c.put("/api/builder/strategies", json={"definition": d}).json()["strategy"]
+    result = c.post("/api/backtest", json={**body(), "strategy": slug, "params": {}}).json()
+    assert result["lookahead_check"]["passed"] is True and len(result["trades"]) > 0
