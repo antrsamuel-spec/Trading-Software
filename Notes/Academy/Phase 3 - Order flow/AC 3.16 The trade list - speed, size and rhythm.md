@@ -3,21 +3,21 @@ tags: [academy, lesson]
 lesson: tape-mastery
 path: required
 minutes: 9
-source: frontend/src/academy/lessons/p3-14-tape-mastery.lesson
+source: frontend/src/academy/lessons/p3-16-tape-mastery.lesson
 ---
 
-# 3.14 The trade list: speed, size and rhythm
+# 3.16 The trade list: speed, size and rhythm
 
 > **In plain words:** How to read the stream of trades without drowning in it, and what large trades do and do not tell you.
 
-Up: [[Academy Index]] · Previous: [[AC 3.13 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]] · Next: [[AC 3.15 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]]
+Up: [[Academy Index]] · Previous: [[AC 3.15 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]] · Next: [[AC 3.17 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]]
 
 | | |
 |---|---|
 | Path | Phase 3 · Order flow · required, in order |
 | Kind | A tool of this app |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 3.14 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 3.16 · about the Chart tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -150,4 +150,4 @@ A fund buying patiently with limit orders appears in **red**, because others sel
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.13 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]] · Next: [[AC 3.15 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]]
+Up: [[Academy Index]] · Previous: [[AC 3.15 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]] · Next: [[AC 3.17 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]]

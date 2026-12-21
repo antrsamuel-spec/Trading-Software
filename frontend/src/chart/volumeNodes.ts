@@ -5,13 +5,15 @@
 import type { IChartApi, IPrimitivePaneRenderer, IPrimitivePaneView, ISeriesApi, ISeriesPrimitive, SeriesAttachedParameter, SeriesType, Time } from "lightweight-charts";
 
 import type { FootprintBar } from "../api";
+import { compact } from "../footprintGrid";
 import { fonts, palette, rgba } from "../theme";
+import { drawAmounts, drawBars, joined, profileRows, type Profile, type ProfileRow } from "./volumeProfile";
 
 type DrawTarget = Parameters<IPrimitivePaneRenderer["draw"]>[0];
 interface VBar { time: number; high: number; low: number; volume: number }
 
-/** One node: a price area, its busiest price, the share of all counted volume in it, and where the counting starts. */
-export interface Node { from: number; to: number; peak: number; share: number; since: number }
+/** One node: a price area, its busiest price, how much traded in it, its share of all counted volume, and where the counting starts. */
+export interface Node { from: number; to: number; peak: number; volume: number; share: number; since: number }
 
 /** Rows the counted price range is divided into, about. */
 const ROWS = 120;
@@ -25,7 +27,7 @@ function niceStep(x: number): number {
 }
 
 /** Volume per price row over the last `count` candles. Row k covers [first + k, first + k + 1) × step. */
-export function volumeByPrice(bars: readonly VBar[], count: number, exact?: ReadonlyMap<number, FootprintBar>, rowSize = 0): { first: number; step: number; volume: number[] } | null {
+export function volumeByPrice(bars: readonly VBar[], count: number, exact?: ReadonlyMap<number, FootprintBar>, rowSize = 0): Profile | null {
   const used = bars.slice(-count);
   let low = Infinity, high = -Infinity;
   for (const b of used) { low = Math.min(low, b.low); high = Math.max(high, b.high); }
@@ -46,8 +48,7 @@ export function volumeByPrice(bars: readonly VBar[], count: number, exact?: Read
 }
 
 /** The strongest `most` nodes of the last `count` candles, highest price first. */
-export function highVolumeNodes(bars: readonly VBar[], count: number, most: number, exact?: ReadonlyMap<number, FootprintBar>, rowSize = 0): Node[] {
-  const p = volumeByPrice(bars, count, exact, rowSize);
+export function highVolumeNodes(bars: readonly VBar[], count: number, most: number, exact?: ReadonlyMap<number, FootprintBar>, rowSize = 0, p = volumeByPrice(bars, count, exact, rowSize)): Node[] {
   if (!p) return [];
   const raw = p.volume, at = (k: number) => raw[k] ?? 0, total = raw.reduce((a, b) => a + b, 0);
   if (!(total > 0)) return [];
@@ -67,13 +68,21 @@ export function highVolumeNodes(bars: readonly VBar[], count: number, most: numb
     // A gap of one row stays between two nodes, so they read as two.
     if (a > 0) taken[a - 1] = true;
     if (b < v.length - 1) taken[b + 1] = true;
-    out.push({ from: (p.first + a) * p.step, to: (p.first + b + 1) * p.step, peak: (p.first + k + 0.5) * p.step, share: volume / total, since });
+    out.push({ from: (p.first + a) * p.step, to: (p.first + b + 1) * p.step, peak: (p.first + k + 0.5) * p.step, volume, share: volume / total, since });
   }
   return out.sort((x, y) => y.peak - x.peak);
 }
 
-/** Heavy trading that did not move the price on. `side` is the aggressive side that was absorbed. */
-export interface Absorbed { time: number; side: "sell" | "buy"; price: number; volume: number; times: number }
+/** Heavy trading that did not move the price on. `side` is the aggressive side that was absorbed; `other` is what the other side
+ * traded in the same rows, `usual` the average of the candles before, `price` the busiest of those rows. */
+export interface Absorbed { time: number; side: "sell" | "buy"; price: number; volume: number; other: number; usual: number; times: number }
+
+/** What the price did after a mark: how many candles later it went beyond the candle's low (or high), or null while that holds. */
+export function brokenAfter(m: Absorbed, bars: readonly VBar[], index: number): number | null {
+  const own = bars[index]!;
+  for (let i = index + 1; i < bars.length; i++) if (m.side === "sell" ? bars[i]!.low < own.low : bars[i]!.high > own.high) return i - index;
+  return null;
+}
 
 /** The outer part of a candle that counts as its low or high, and how one-sided the trading there must be. */
 const EDGE = 0.25, ONE_SIDED = 1.5;
@@ -101,7 +110,7 @@ export function heavyAbsorption(bars: readonly FootprintBar[], strength: number,
       for (const [side, e, usual] of [["sell", sells[i]!, sumSell / n], ["buy", buys[i]!, sumBuy / n]] as const) {
         // Not given way: the candle closed on the other half of its range, outside the rows that took the volume.
         const held = side === "sell" ? b.close >= middle && b.close >= e.end + rowSize : b.close <= middle && b.close < e.end;
-        if (usual > 0 && held && e.own >= strength * usual && e.own >= ONE_SIDED * e.other) out.push({ time: b.time, side, price: e.price, volume: e.own, times: e.own / usual });
+        if (usual > 0 && held && e.own >= strength * usual && e.own >= ONE_SIDED * e.other) out.push({ time: b.time, side, price: e.price, volume: e.own, other: e.other, usual, times: e.own / usual });
       }
     }
     sumSell += sells[i]!.own - (i >= before ? sells[i - before]!.own : 0);
@@ -116,12 +125,15 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
   private series: ISeriesApi<SeriesType> | null = null;
   private requestUpdate: (() => void) | null = null;
   private nodes: readonly Node[] = [];
-  private marks: readonly Absorbed[] = [];
+  private marks: readonly (Absorbed & { broken?: boolean })[] = [];
+  private profile: Profile | null = null;
+  private share = 0;
+  private rows: { by: number; list: ProfileRow[] } = { by: 0, list: [] };
   private readonly views: IPrimitivePaneView[];
 
   /** `indexOf` gives a candle's place on the time axis, `barAt` its high and low. */
   constructor(private readonly indexOf: (time: number) => number | undefined, private readonly barAt: (time: number) => { high: number; low: number } | undefined) {
-    const back: IPrimitivePaneRenderer = { draw: (t) => this.drawNodes(t) }, front: IPrimitivePaneRenderer = { draw: (t) => { this.drawLabels(t); this.drawMarks(t); } };
+    const back: IPrimitivePaneRenderer = { draw: (t) => { this.drawNodes(t); this.drawProfile(t); } }, front: IPrimitivePaneRenderer = { draw: (t) => { this.drawNumbers(t); this.drawLabels(t); this.drawMarks(t); } };
     this.views = [{ zOrder: () => "bottom", renderer: () => back }, { zOrder: () => "top", renderer: () => front }];
   }
 
@@ -130,8 +142,34 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
   paneViews(): readonly IPrimitivePaneView[] { return this.views; }
   updateAllViews(): void {}
 
-  setNodes(nodes: readonly Node[]): void { this.nodes = nodes; this.requestUpdate?.(); }
-  setMarks(marks: readonly Absorbed[]): void { this.marks = marks; this.requestUpdate?.(); }
+  /** `share`: the longest bar of the profile as a part of the chart's width; 0 leaves the profile out. */
+  setNodes(nodes: readonly Node[], profile: Profile | null = null, share = 0): void { this.nodes = nodes; this.profile = share > 0 ? profile : null; this.share = share; this.rows = { by: 0, list: [] }; this.requestUpdate?.(); }
+  /** The profile's row at a price, as drawn. */
+  rowAt(price: number): ProfileRow | undefined { return this.rowsNow().find((r) => price >= r.from && price < r.to); }
+  setMarks(marks: readonly (Absorbed & { broken?: boolean })[]): void { this.marks = marks; this.requestUpdate?.(); }
+
+  /** The rows for the present zoom. */
+  private rowsNow(): ProfileRow[] {
+    const p = this.profile, a = p && this.series?.priceToCoordinate(p.first * p.step), b = p && this.series?.priceToCoordinate((p.first + p.volume.length) * p.step);
+    if (!p || a == null || b == null || a <= b) return [];
+    const by = joined((a - b) / p.volume.length);
+    if (by !== this.rows.by) this.rows = { by, list: profileRows(p, by) };
+    return this.rows.list;
+  }
+
+  private drawProfile(target: DrawTarget): void {
+    const rows = this.rowsNow(), series = this.series;
+    if (!rows.length || !series) return;
+    target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) =>
+      drawBars({ ctx, width: bitmapSize.width, height: bitmapSize.height, hr, vr }, rows, (p) => series.priceToCoordinate(p), this.share, (p) => this.nodes.some((n) => p >= n.from && p <= n.to)));
+  }
+
+  private drawNumbers(target: DrawTarget): void {
+    const rows = this.rowsNow(), series = this.series;
+    if (!rows.length || !series) return;
+    target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) =>
+      drawAmounts({ ctx, width: bitmapSize.width, height: bitmapSize.height, hr, vr }, rows, (p) => series.priceToCoordinate(p), 32));
+  }
 
   private drawNodes(target: DrawTarget): void {
     const chart = this.chart, series = this.series;
@@ -164,7 +202,7 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
       for (const n of this.nodes) {
         const middle = series.priceToCoordinate(n.peak);
         if (middle === null || middle < 0 || middle * vr > bitmapSize.height) continue;
-        const text = `HVN ${(n.share * 100).toFixed(0)}%`, x = bitmapSize.width - Math.round(8 * hr), y = Math.round((middle < 44 ? Math.max(middle + 9, 36) : middle - 8) * vr), w = ctx.measureText(text).width, pad = 3 * hr;
+        const text = `HVN ${compact(n.volume)} ${(n.share * 100).toFixed(0)}%`, x = bitmapSize.width - Math.round(8 * hr), y = Math.round((middle < 44 ? Math.max(middle + 9, 36) : middle - 8) * vr), w = ctx.measureText(text).width, pad = 3 * hr;
         ctx.fillStyle = rgba(palette.surface, 0.75);
         ctx.fillRect(x - w - pad, y - 7 * vr, w + 2 * pad, 14 * vr);
         ctx.fillStyle = palette.text;
@@ -181,7 +219,9 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
     if (!range) return;
     target.useBitmapCoordinateSpace(({ context: ctx, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
       ctx.save();
-      for (const m of this.marks) {
+      const written: { x: number; y: number; w: number; h: number }[] = [];
+      // The strongest first: where labels would touch, the weaker one waits until there is room.
+      for (const m of [...this.marks].sort((a, b) => b.times - a.times)) {
         const index = this.indexOf(m.time), bar = this.barAt(m.time);
         if (index === undefined || !bar || index < range.from - 1 || index > range.to + 1) continue;
         const x = scale.logicalToCoordinate(index as never), sell = m.side === "sell", y = series.priceToCoordinate(sell ? bar.low : bar.high), at = series.priceToCoordinate(m.price);
@@ -192,11 +232,24 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
         const colour = sell ? palette.up : palette.down;
         ctx.beginPath();
         ctx.arc(x * hr, cy * vr, r * vr, 0, 2 * Math.PI);
-        ctx.fillStyle = rgba(colour, 0.25);
-        ctx.fill();
+        // Filled while the candle's low (or high) holds, an empty ring once the price went beyond it.
+        if (!m.broken) { ctx.fillStyle = rgba(colour, 0.45); ctx.fill(); }
         ctx.strokeStyle = colour;
         ctx.lineWidth = Math.max(1, Math.round(1.5 * vr));
         ctx.stroke();
+        const lines = [`${compact(m.volume)} ${sell ? "sold" : "bought"}`, `${m.times.toFixed(1)}× usual`];
+        ctx.font = `600 ${Math.round(10 * vr)}px ${fonts.mono}`;
+        const w = Math.max(...lines.map((t) => ctx.measureText(t).width)) / hr + 8, h = 26, box = { x: x - w / 2, y: sell ? cy + r + 3 : cy - r - 3 - h, w, h };
+        if (written.some((o) => box.x < o.x + o.w && o.x < box.x + box.w && box.y < o.y + o.h && o.y < box.y + box.h)) continue;
+        written.push(box);
+        ctx.fillStyle = rgba(palette.surface, 0.85);
+        ctx.fillRect(box.x * hr, box.y * vr, w * hr, h * vr);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = m.broken ? palette.muted : palette.text;
+        ctx.fillText(lines[0]!, x * hr, (box.y + 7) * vr);
+        ctx.font = `500 ${Math.round(9.5 * vr)}px ${fonts.mono}`;
+        ctx.fillStyle = palette.muted;
+        ctx.fillText(lines[1]!, x * hr, (box.y + 19) * vr);
       }
       ctx.restore();
     });

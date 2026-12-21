@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import type { FootprintBar } from "./api";
 import { cleanParams, computeIndicator, newIndicator } from "./chart/indicators";
-import { heavyAbsorption, highVolumeNodes, volumeByPrice } from "./chart/volumeNodes";
+import { brokenAfter, heavyAbsorption, highVolumeNodes, volumeByPrice } from "./chart/volumeNodes";
+import { joined, profileRows } from "./chart/volumeProfile";
 import shared from "./chart/volumeNodesGolden.json";
 import golden from "./live/footprintGolden.json";
 
@@ -55,10 +56,10 @@ describe("high volume nodes (D-142)", () => {
 describe("heavy absorption (D-142)", () => {
   const absorbedLow: [number, number][] = [[10, 10], [10, 10], [10, 10], [10, 10], [60, 10]];
   it("marks heavy selling at the low that did not push the price down", () => {
-    expect(heavyAbsorption([...history, candle(20, absorbedLow, 145)], 2.5, 20, 10)).toEqual([{ time: 6000, side: "sell", price: 100, volume: 60, times: 6 }]);
+    expect(heavyAbsorption([...history, candle(20, absorbedLow, 145)], 2.5, 20, 10)).toEqual([{ time: 6000, side: "sell", price: 100, volume: 60, other: 10, usual: 10, times: 6 }]);
   });
   it("marks heavy buying at the high the same way", () => {
-    expect(heavyAbsorption([...history, candle(20, [[10, 60], [10, 10], [10, 10], [10, 10], [10, 10]], 105)], 2.5, 20, 10)).toEqual([{ time: 6000, side: "buy", price: 140, volume: 60, times: 6 }]);
+    expect(heavyAbsorption([...history, candle(20, [[10, 60], [10, 10], [10, 10], [10, 10], [10, 10]], 105)], 2.5, 20, 10)).toEqual([{ time: 6000, side: "buy", price: 140, volume: 60, other: 10, usual: 10, times: 6 }]);
   });
   it("does not mark a candle that closed at its low, two-sided trading, or usual volume", () => {
     for (const c of [candle(20, absorbedLow, 101), candle(20, [[10, 10], [10, 10], [10, 10], [10, 10], [60, 60]], 145), usual(20)]) expect(heavyAbsorption([...history, c], 2.5, 20, 10)).toEqual([]);
@@ -78,14 +79,45 @@ describe("heavy absorption (D-142)", () => {
   });
   it("without trades there is nothing to mark, and old settings are put in range", () => {
     expect(computeIndicator(newIndicator("absorption", []), [flat(0, 1, 2, 3)], "5m", true, 2).absorbed).toEqual([]);
-    expect(cleanParams("hvn", { candles: 1, most: 99 })).toEqual({ candles: 20, most: 10 });
+    expect(cleanParams("hvn", { candles: 1, most: 99 })).toEqual({ candles: 20, most: 10, profile: 20 });
+  });
+});
+
+describe("volume profile (D-143)", () => {
+  const p = { first: 100, step: 10, volume: [1, 2, 3, 20, 30, 25, 10, 4, 3, 2] };
+  it("joined rows hold exactly the volume of the rows inside them, at round prices", () => {
+    for (const by of [1, 2, 5]) {
+      const rows = profileRows(p, by);
+      expect(rows.reduce((n, r) => n + r.volume, 0)).toBe(100);
+      expect(rows.reduce((n, r) => n + r.share, 0)).toBeCloseTo(1, 12);
+      expect(rows.every((r) => r.from % (by * p.step) === 0 && r.to - r.from === by * p.step)).toBe(true);
+    }
+    expect(profileRows({ ...p, first: 101 }, 2)[0]).toMatchObject({ from: 1000, volume: 1 });   // an odd start keeps round prices
+  });
+  it("finds the point of control and at least 70 % around it, busier side first", () => {
+    const rows = profileRows(p, 1);
+    expect(rows.find((r) => r.tag === "POC")).toMatchObject({ from: 1040, volume: 30 });
+    expect(rows.filter((r) => r.area).map((r) => r.volume)).toEqual([20, 30, 25]);
+    expect([rows.find((r) => r.tag === "VAL")!.from, rows.find((r) => r.tag === "VAH")!.from]).toEqual([1030, 1050]);
+    expect(profileRows({ first: 0, step: 1, volume: [0, 0] }, 1)).toEqual([]);
+  });
+  it("joins rows only until a number fits", () => { expect([joined(20), joined(7), joined(3), joined(1.2)]).toEqual([1, 2, 5, 20]); });
+});
+
+describe("what happened after a mark (D-143)", () => {
+  const mark = { time: 0, side: "sell" as const, price: 100, volume: 60, other: 10, usual: 10, times: 6 };
+  const bars = [flat(0, 100, 149, 1), flat(1, 100, 150, 1), flat(2, 99, 140, 1), flat(3, 90, 155, 1)];
+  it("counts the candles until the low or high was passed; touching it is not passing it", () => {
+    expect(brokenAfter(mark, bars, 0)).toBe(2);
+    expect(brokenAfter(mark, bars.slice(0, 2), 0)).toBeNull();
+    expect(brokenAfter({ ...mark, side: "buy" }, bars, 0)).toBe(1);
   });
 });
 
 describe("chart and builder agree (D-142)", () => {
   // The same file is checked by tests/test_volume_nodes.py with the engine's own code.
   it("finds the reference file's nodes and marks", () => {
-    for (const c of shared.nodes) expect(highVolumeNodes(shared.bars, c.candles, c.most).map(({ since: _, ...n }) => n)).toEqual(c.expected);
+    for (const c of shared.nodes) expect(highVolumeNodes(shared.bars, c.candles, c.most).map(({ from, to, peak, share }) => ({ from, to, peak, share }))).toEqual(c.expected);
     const bars = shared.footprint.map((b) => ({ ...b, complete: true, levels: b.levels.map((l) => ({ ...l, unknown: 0, delta: l.ask - l.bid, total: l.bid + l.ask })) })) as unknown as FootprintBar[];
     for (const c of shared.absorption) expect(heavyAbsorption(bars, c.strength, c.before, shared.row_size).map(({ time, side, times }) => ({ time, side, times }))).toEqual(c.expected);
   });

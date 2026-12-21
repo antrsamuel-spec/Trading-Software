@@ -828,7 +828,24 @@ try {
     await js(`document.querySelector('#indicators-menu [data-add="cumdelta"]').click()`); await sleep(300);
     // D-142: heavy absorption is offered here, where the trades are.
     await js(`document.querySelector('#indicators-menu [data-add="absorption"]').click()`); await sleep(500);
-    check("footprint: heavy absorption can be added and reports on the candle", /Heavy absorption 2\.5, 20 (–|[\d.k]+ (sold|bought) at)/.test(await text("readout")), await text("readout"));
+    check("footprint: heavy absorption can be added and counts its marks", /Heavy absorption 2\.5, 20 (no marks|\d+ marks?, \d+ still holds?)/.test(await text("readout")), await text("readout"));
+    // D-143: the numbers behind a mark. A lower limit makes one likely; if the market made none, that is said and not passed over.
+    await js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="absorption1"] input[data-param="strength"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "1.5"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    await click("indicators-button"); await until(`/[1-9]\\d* marks?,/.test(document.getElementById("readout").textContent)`, 30000);
+    {
+      const area = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width }; })()`), lines = () => js(`Object.fromEntries([...document.querySelectorAll("#absorption-card dl div")].map((d) => [d.children[0].textContent, d.children[1].textContent]))`);
+      let card = {};
+      for (let x = area.w - 90; x > 10 && !Object.keys(card).length; x -= 12) { await mouse("mouseMoved", area.x + x, area.y + 200); await sleep(60); card = await lines(); }
+      if (!Object.keys(card).length) console.log("NOTE  absorption card not checked: no mark on the screen just now");
+      else {
+        const num = (t) => { const m = /([\d.]+)([kM]?)/.exec(t ?? ""); return m ? Number(m[1]) * ({ k: 1e3, M: 1e6 }[m[2]] ?? 1) : NaN; };
+        const own = num(card["Sold there"] ?? card["Bought there"]), usual = num(card["Usual there"]), times = Number(/so ([\d.]+)×/.exec(card["Usual there"])?.[1]);
+        check("footprint: an absorption mark shows the numbers behind it, and they fit together", Object.keys(card).length === 7 && times >= 1.45 && Math.abs(own / usual - times) < 0.06 * times && /held|broken|newest/.test(Object.values(card)[6]), JSON.stringify(card));
+        await snap("09c-absorption-card");
+      }
+      await mouse("mouseMoved", 5, 5);
+    }
+    await click("indicators-button");
     await js(`document.querySelector('#indicators-menu [data-indicator="absorption1"] .ind-remove').click()`); await sleep(300); await click("indicators-button");
   }
   await setValue("chart-type", "candles");
@@ -1192,6 +1209,18 @@ try {
   const onScale = JSON.parse((await engine("/api/bars?symbol=BTC&interval=5m&days=3&source=binance")).body).bars.slice(-300), lowest = Math.min(...onScale.map((b) => b.low)), highest = Math.max(...onScale.map((b) => b.high));
   check("indicators: HVN names 1 to 4 prices inside the range of its candles, highest first", nodes4.length >= 1 && nodes4.length <= 4 && nodes4.every((p, i) => p > lowest * 0.998 && p < highest * 1.002 && (i === 0 || p < nodes4[i - 1])), `${nodes4.join(", ")} in ${lowest}-${highest}`);
   await snap("12d2-hvn");
+  // D-143: the volume at each price; the readout names the row under the mouse.
+  {
+    const r = await js(`(() => { const c = document.getElementById("chart").getBoundingClientRect(), m = document.getElementById("indicators-menu").getBoundingClientRect(); return { x: m.left - c.left > 300 ? m.left - 60 : m.right + 60, y: c.top, h: c.height }; })()`);
+    const rows = new Map();
+    for (let y = r.y + 40; y < r.y + r.h * 0.5; y += 6) { await mouse("mouseMoved", r.x, y); await sleep(60); const m = /· ([\d.]+[kMB]?) at ([\d.]+)–([\d.]+), ([\d.]+)%/.exec(await text("readout")); if (m) rows.set(m[2], { low: Number(m[2]), high: Number(m[3]), share: Number(m[4]) }); }
+    const list = [...rows.values()].sort((a, b) => a.low - b.low), sum = list.reduce((a, b) => a + b.share, 0);
+    check("indicators: the volume profile names the volume of every price row, and the rows do not overlap", list.length >= 5 && sum <= 101 && list.every((x, i) => x.high > x.low && (i === 0 || x.low >= list[i - 1].high - 1e-6)), `${list.length} rows, ${sum.toFixed(1)}% together`);
+    const bars = () => js(`(() => { const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0], d = c.getContext("2d").getImageData(0, Math.round(c.height * 0.1), Math.round(c.width * 0.04), Math.round(c.height * 0.8)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i + 1] + 30 && d[i + 2] > 90) n++; return n; })()`);
+    const profile = (v) => js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="hvn1"] input[data-param="profile"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "${v}"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    const on = await bars(); await profile(0); await sleep(700); const off = await bars(); await profile(20); await sleep(500);
+    check("indicators: the profile's bars are drawn, and 0 hides them", on > off + 500, `${on} -> ${off} purple pixels`);
+  }
   await js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="hvn1"] input[data-param="most"]');
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "1"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
   await sleep(500);
@@ -2332,7 +2361,7 @@ try {
     (await js(`document.getElementById("tab-academy").nextElementSibling?.id`)) === "tab-appearance" && cards >= 40, `${cards} lessons`);
   {
     // Phase 18 (D-103): each guided stop that needs another chart type opens it and outlines a visible button.
-    const masteryIds = ["dom-buttons", "heatmap-buttons", "footprint-buttons", "tape-mastery", "gamma", "signal-lab", "builder-buttons", "backtest-buttons", "overfitting", "robustness", "portfolios", "trader-routine", "capstone"];
+    const masteryIds = ["dom-buttons", "heatmap-buttons", "footprint-buttons", "hvn", "absorption", "tape-mastery", "gamma", "signal-lab", "builder-buttons", "backtest-buttons", "overfitting", "robustness", "portfolios", "trader-routine", "capstone"];
     for (const id of masteryIds) {
       await js(`window.__academy.open(${JSON.stringify(id)})`);
       const stops = await js(`window.__academy.stops(${JSON.stringify(id)})`);

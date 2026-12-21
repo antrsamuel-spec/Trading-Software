@@ -220,10 +220,12 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/academy/lessons/p3-09-delta.lesson` | [[AC 3.9 Delta and cumulative delta]] |
 | `frontend/src/academy/lessons/p3-10-imbalances.lesson` | [[AC 3.10 Imbalances and stacked imbalances]] |
 | `frontend/src/academy/lessons/p3-11-poc.lesson` | [[AC 3.11 Point of control and volume at price]] |
-| `frontend/src/academy/lessons/p3-12-footprint-buttons.lesson` | [[AC 3.12 The footprint - every button and number]] |
-| `frontend/src/academy/lessons/p3-13-footprint-playbook.lesson` | [[AC 3.13 Footprint patterns, and how to test each one]] |
-| `frontend/src/academy/lessons/p3-14-tape-mastery.lesson` | [[AC 3.14 The trade list - speed, size and rhythm]] |
-| `frontend/src/academy/lessons/p3-15-orderflow-session.lesson` | [[AC 3.15 Putting it together - one move, read from start to finish]] |
+| `frontend/src/academy/lessons/p3-12-hvn.lesson` | [[AC 3.12 HVN and the volume profile]] |
+| `frontend/src/academy/lessons/p3-13-footprint-buttons.lesson` | [[AC 3.13 The footprint - every button and number]] |
+| `frontend/src/academy/lessons/p3-14-absorption.lesson` | [[AC 3.14 Heavy absorption, and how to judge it]] |
+| `frontend/src/academy/lessons/p3-15-footprint-playbook.lesson` | [[AC 3.15 Footprint patterns, and how to test each one]] |
+| `frontend/src/academy/lessons/p3-16-tape-mastery.lesson` | [[AC 3.16 The trade list - speed, size and rhythm]] |
+| `frontend/src/academy/lessons/p3-17-orderflow-session.lesson` | [[AC 3.17 Putting it together - one move, read from start to finish]] |
 | `frontend/src/academy/lessons/p4-01-orders.lesson` | [[AC 4.1 Orders and how the backtester fills them]] |
 | `frontend/src/academy/lessons/p4-02-costs.lesson` | [[AC 4.2 Trading costs]] |
 | `frontend/src/academy/lessons/p4-03-stops-targets.lesson` | [[AC 4.3 Stops, targets and R]] |
@@ -446,11 +448,13 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/tiles.ts` | Free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]): rectangles that always fill the whole area, without gaps or overlaps |
 | `frontend/src/chart/volumeNodes.ts` | High volume nodes and heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]): two order-flow readings, worked out and drawn on the price pane |
 | `frontend/src/chart/volumeNodesGolden.json` | Expected HVN and absorption values, made by the chart code; the chart and the engine are both tested against it ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
+| `frontend/src/chart/volumeProfile.ts` | Volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]): how much traded at each price, drawn as bars from the chart's left edge with the amount in every row |
 
 ### Components
 
 | File | Purpose |
 |---|---|
+| `frontend/src/components/AbsorptionCard.tsx` | The numbers behind a heavy absorption mark ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]), beside the candle under the mouse |
 | `frontend/src/components/AlarmCenter.tsx` | Price alarms in the top bar ([[D-108 Drawings alarms shortcuts setups\|D-108]]): a bell with the number of waiting alarms, the list, sound on or off, and a notice when one goes off |
 | `frontend/src/components/BacktestModes.tsx` | The Backtest tab: one market, a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]), or spot against perpetual ([[D-136 Spot and perpetual as one position\|D-136]]) |
 | `frontend/src/components/CurveChart.tsx` | Chart of yield curves by maturity ([[D-126 World economy from official sources\|D-126]]) |
@@ -533,7 +537,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/trials.test.ts` | Tests: research log |
 | `frontend/src/trials.ts` | The research log ([[D-134 One research log counts every try\|D-134]]): every different rule tested in Signal lab, Backtest, Optimize, Portfolio and Robustness, per research question |
 | `frontend/src/vite-env.d.ts` | Types of the build tool |
-| `frontend/src/volumeNodes.test.ts` | Tests: high volume nodes ([[D-142 High volume nodes and heavy absorption\|D-142]]); heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]); chart and builder agree ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
+| `frontend/src/volumeNodes.test.ts` | Tests: high volume nodes ([[D-142 High volume nodes and heavy absorption\|D-142]]); heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]); volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); what happened after a mark ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); chart and builder agree ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
 
 ### Python
 

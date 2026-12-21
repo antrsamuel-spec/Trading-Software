@@ -3,21 +3,21 @@ tags: [academy, lesson]
 lesson: footprint-buttons
 path: required
 minutes: 12
-source: frontend/src/academy/lessons/p3-12-footprint-buttons.lesson
+source: frontend/src/academy/lessons/p3-13-footprint-buttons.lesson
 ---
 
-# 3.12 The footprint: every button and number
+# 3.13 The footprint: every button and number
 
 > **In plain words:** How the live footprint chart works, what its settings change, and how every number is calculated.
 
-Up: [[Academy Index]] · Previous: [[AC 3.11 Point of control and volume at price|Point of control and volume at price]] · Next: [[AC 3.13 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]]
+Up: [[Academy Index]] · Previous: [[AC 3.12 HVN and the volume profile|HVN and the volume profile]] · Next: [[AC 3.14 Heavy absorption, and how to judge it|Heavy absorption, and how to judge it]]
 
 | | |
 |---|---|
 | Path | Phase 3 · Order flow · required, in order |
 | Kind | A tool of this app |
 | Time | about 12 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 3.12 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 3.13 · about the Chart tab |
 | Demonstrations | 1 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -39,10 +39,9 @@ Up: [[Academy Index]] · Previous: [[AC 3.11 Point of control and volume at pric
 2. Which candles have rows
 3. Row size
 4. The panes below
-5. Heavy absorption
-6. What each cell shows
-7. The readout
-8. Check yourself (4 questions)
+5. What each cell shows
+6. The readout
+7. Check yourself (4 questions)
 
 ## Step 1: Opening it
 
@@ -106,31 +105,9 @@ Automatic aims at about five rows for a usual candle, so rows are larger on long
 
 ## Step 4: The panes below
 
-**Delta** and **Cumulative delta** have a pane each. Switch them off or on under **Indicators**, like any other indicator. The **Orderbook profile** is there too: it draws the waiting orders behind the rows ([[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]]).
+**Delta** and **Cumulative delta** have a pane each. Switch them off or on under **Indicators**, like any other indicator. The **Orderbook profile** is there too: it draws the waiting orders behind the rows ([[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]]). **Heavy absorption** marks candles where a push was stopped; the next lesson explains it ([[AC 3.14 Heavy absorption, and how to judge it|Heavy absorption, and how to judge it]]).
 
-## Step 5: Heavy absorption
-
-**Absorption** means that waiting orders take in heavy aggressive trading and the price does not move on ([[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]). Add **Heavy absorption** under **Indicators** and the chart marks finished candles where that happened:
-
-| Mark | Meaning |
-|---|---|
-| Green circle under a candle | Heavy selling at its low was absorbed by waiting buyers |
-| Red circle above a candle | Heavy buying at its high was absorbed by waiting sellers |
-
-A bigger circle means more, compared with what is usual. Point at the candle and the line at the top says how much was traded, at which price, and how many times the usual amount.
-
-All of these must be true for a mark at the low (the high is the mirror image):
-
-1. The sold volume in the lowest quarter of the candle's rows is at least **× usual** times (2.5 at first) the average of the candles before it. **Compared with** sets how many candles that is (20 at first; at least 10 must be there).
-2. At least 1.5 times as much was sold as bought there.
-3. The candle closed in the upper half of its range, above those rows.
-
-Only finished candles are marked, using only trades up to their end. So a mark never disappears later, unless you change a setting or the row size. If there are no marks, nothing was that heavy; lower **× usual** to see more.
-
-> [!warning] Careful
-> A mark describes one candle. The price can still go on in the same direction afterwards. This app has not tested whether these marks predict anything.
-
-## Step 6: What each cell shows
+## Step 5: What each cell shows
 
 How to read `12 × 40` is taught in [[AC 3.8 Reading a footprint chart|Reading a footprint chart]]. These are the exact rules for the looks:
 
@@ -146,7 +123,7 @@ How to read `12 × 40` is taught in [[AC 3.8 Reading a footprint chart|Reading a
 
 When numbers are written in, the colours are paler so the numbers stay easy to read.
 
-## Step 7: The readout
+## Step 6: The readout
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab (Chart: Footprint) and outlines the part described here.
@@ -216,4 +193,4 @@ When numbers are written in, the colours are paler so the numbers stay easy to r
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.11 Point of control and volume at price|Point of control and volume at price]] · Next: [[AC 3.13 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]]
+Up: [[Academy Index]] · Previous: [[AC 3.12 HVN and the volume profile|HVN and the volume profile]] · Next: [[AC 3.14 Heavy absorption, and how to judge it|Heavy absorption, and how to judge it]]

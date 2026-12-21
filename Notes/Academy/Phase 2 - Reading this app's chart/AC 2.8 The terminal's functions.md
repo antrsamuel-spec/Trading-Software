@@ -91,7 +91,7 @@ Binance shows only about 30 days of open interest. **HIST** keeps years of it on
 
 **QR** lists every trade as it happens. "Bought" means that the buyer was in a hurry and took the ask price. `BTC QR 100000` keeps only trades from 100,000 dollars. The bar at the top compares bought with sold volume over the last minute.
 
-**MDM** shows the orderbook with the trade list. [[AC 3.5 Reading the orderbook like a professional|Reading the orderbook like a professional]] and [[AC 3.14 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]] teach how to read both.
+**MDM** shows the orderbook with the trade list. [[AC 3.5 Reading the orderbook like a professional|Reading the orderbook like a professional]] and [[AC 3.16 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]] teach how to read both.
 
 ## Step 5: News, dates and alarms
 

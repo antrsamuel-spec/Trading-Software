@@ -48,9 +48,11 @@ export function cellColor(cell: Cell, maxTotal: number, strength = 1): string {
   return `rgba(${rgb(imbalance > 0 ? palette.up : palette.down)}, ${alpha(tint)})`;
 }
 
-/** Compact volume text: 0.5, 12.3, 1.2k. */
+/** Compact volume text: 0.5, 12.3, 1.2k, 3.4M. */
 export function compact(value: number): string {
   const v = Math.abs(value);
+  if (v >= 1e9) return `${(value / 1e9).toFixed(1)}B`;
+  if (v >= 1e6) return `${(value / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M`;
   if (v >= 10_000) return `${(value / 1000).toFixed(0)}k`;
   if (v >= 1_000) return `${(value / 1000).toFixed(1)}k`;
   if (v >= 100) return value.toFixed(0);

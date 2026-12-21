@@ -3,26 +3,26 @@ tags: [academy, lesson]
 lesson: orderflow-session
 path: required
 minutes: 14
-source: frontend/src/academy/lessons/p3-15-orderflow-session.lesson
+source: frontend/src/academy/lessons/p3-17-orderflow-session.lesson
 ---
 
-# 3.15 Putting it together: one move, read from start to finish
+# 3.17 Putting it together: one move, read from start to finish
 
 > **In plain words:** A complete worked example with numbers: what each tool shows, what you can conclude, and what you cannot.
 
-Up: [[Academy Index]] · Previous: [[AC 3.14 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]] · Next: [[AC 4.1 Orders and how the backtester fills them|Orders and how the backtester fills them]]
+Up: [[Academy Index]] · Previous: [[AC 3.16 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]] · Next: [[AC 4.1 Orders and how the backtester fills them|Orders and how the backtester fills them]]
 
 | | |
 |---|---|
 | Path | Phase 3 · Order flow · required, in order |
 | Kind | General trading knowledge |
 | Time | about 14 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 3.15 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 3.17 · about the Chart tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 3.3 Who is trading, and why they do it|Who is trading, and why they do it]], [[AC 3.5 Reading the orderbook like a professional|Reading the orderbook like a professional]], [[AC 3.7 Reading the heatmap - what orders really did|Reading the heatmap: what orders really did]], [[AC 3.13 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]] and [[AC 3.14 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]]
+**Learn these first:** [[AC 3.3 Who is trading, and why they do it|Who is trading, and why they do it]], [[AC 3.5 Reading the orderbook like a professional|Reading the orderbook like a professional]], [[AC 3.7 Reading the heatmap - what orders really did|Reading the heatmap: what orders really did]], [[AC 3.15 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]] and [[AC 3.16 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]]
 
 > [!abstract]- Words used here
 > - **Absorption**: Waiting orders take in heavy aggressive trading, and the price does not move on.
@@ -121,7 +121,7 @@ Somebody keeps buying. On the heatmap the line stays bright, with red circles on
 
 Its lowest rows show 310 sold and 60 bought. The candle closes $45 **above** that area.
 
-**Effort:** very strong selling at the low. **Result:** no new low. This is absorption ([[AC 3.13 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]]).
+**Effort:** very strong selling at the low. **Result:** no new low. This is absorption ([[AC 3.14 Heavy absorption, and how to judge it|Heavy absorption, and how to judge it]]).
 
 Now the three questions:
 
@@ -225,4 +225,4 @@ Then test whatever the app can test: footprint columns and open interest are ava
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.14 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]] · Next: [[AC 4.1 Orders and how the backtester fills them|Orders and how the backtester fills them]]
+Up: [[Academy Index]] · Previous: [[AC 3.16 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]] · Next: [[AC 4.1 Orders and how the backtester fills them|Orders and how the backtester fills them]]

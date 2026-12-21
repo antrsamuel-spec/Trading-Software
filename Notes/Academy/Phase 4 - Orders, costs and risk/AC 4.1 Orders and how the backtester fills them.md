@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p4-01-orders.lesson
 
 > **In plain words:** Market, limit and stop orders, and the cautious rules the backtester uses so that pretend fills are never better than real ones.
 
-Up: [[Academy Index]] · Previous: [[AC 3.15 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]] · Next: [[AC 4.2 Trading costs|Trading costs]]
+Up: [[Academy Index]] · Previous: [[AC 3.17 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]] · Next: [[AC 4.2 Trading costs|Trading costs]]
 
 | | |
 |---|---|
@@ -121,4 +121,4 @@ A backtest that ignores this looks better than reality. So the app's backtester 
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.15 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]] · Next: [[AC 4.2 Trading costs|Trading costs]]
+Up: [[Academy Index]] · Previous: [[AC 3.17 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]] · Next: [[AC 4.2 Trading costs|Trading costs]]

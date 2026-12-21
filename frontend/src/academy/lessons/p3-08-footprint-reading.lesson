@@ -47,7 +47,7 @@ When you look at one footprint bar, go through it in this order:
 1. **Where did it close relative to its range?** (top, middle or bottom), just like a candle.
 2. **Where is the point of control?** Near the close, or far from it? A close far from the POC means the price left the area where most trading happened.
 3. **What is the delta?** Positive: aggressive buyers won the bar overall. Negative: sellers did.
-4. **Where were the extremes?** Heavy buying at the very top that failed to go higher, or heavy selling at the bottom that failed to go lower, can be absorption (lesson [[aggressor]]).
+4. **Where were the extremes?** Heavy buying at the very top that failed to go higher, or heavy selling at the bottom that failed to go lower, can be absorption (lesson [[absorption]]).
 5. **Any stacked imbalances?** Several rows in a row where one side overwhelmed the other (lesson [[imbalances]]).
 
 # What a footprint does not tell you

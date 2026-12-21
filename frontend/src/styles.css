@@ -965,3 +965,10 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 @media (max-width: 1100px) { #legal-footer > .lg-notice { display: none; } }
 
 [data-rule] > .banner { margin-top: 8px; }
+
+/* The numbers behind an absorption mark (D-143) */
+.absorption-card { position: absolute; z-index: 6; pointer-events: none; padding: 9px 12px; background: var(--raised); border: 1px solid var(--border-strong); border-radius: var(--radius); font-size: 12px; }
+.absorption-card dl { margin: 6px 0 0; }
+.absorption-card dl div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.absorption-card dt { color: var(--muted); }
+.absorption-card dd { margin: 0; text-align: right; font-family: var(--font-mono); font-size: 11.5px; }

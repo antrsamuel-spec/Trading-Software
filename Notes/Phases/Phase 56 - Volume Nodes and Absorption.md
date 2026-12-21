@@ -14,7 +14,7 @@ Branch `phase-56-volume-nodes`.
 ## What was added
 - **HVN** and **Heavy absorption** under Indicators: `frontend/src/chart/volumeNodes.ts` (calculation and drawing), `indicators.ts`, `IndicatorMenu.tsx`, `PriceChart.tsx`.
 - **Builder and signal lab:** HVN (Volume) and Heavy absorption (Order flow): `src/tradinglab/builder/volume_nodes.py`, `indicators.py`, `orderflow/features.py`; [[Indicator Catalogue]] updated (141 indicators).
-- **Lessons:** [[AC 3.11 Point of control and volume at price]], [[AC 3.12 The footprint - every button and number]], [[AC 2.5 Several charts, indicators and resizing]]; glossary entry.
+- **Lessons:** [[AC 3.11 Point of control and volume at price]], [[AC 3.13 The footprint - every button and number]], [[AC 2.5 Several charts, indicators and resizing]]; glossary entry.
 
 ## Fixed after looking over the app
 - The sign-in and start pages showed a scroll bar although everything fitted: the earth was taller than the page.

@@ -1,12 +1,12 @@
 ---
 id: footprint-playbook
 track: p3
-order: 13
+order: 15
 title: Footprint patterns, and how to test each one
 minutes: 13
 scope: general
 tools: chart, research, builder
-needs: footprint-buttons, delta, imbalances
+needs: absorption, delta, imbalances
 summary: Six footprint patterns, what each can and cannot mean, and the exact indicator to test it with.
 ---
 
@@ -28,13 +28,13 @@ The second and third lines are what a normal candle hides.
 
 # Pattern 1: absorption
 
-**Look for:** large volume and strong delta in the rows at the very top or bottom, and a close away from that end.
+**Look for:** large volume and strong delta in the rows at the very top or bottom, and a close away from that end. How to judge one by its numbers: [[absorption]].
 
 **Idea:** a patient trader took everything, so the push ran out of force.
 
 **Other explanation:** the push is only resting and continues in the next candle.
 
-**Test with:** `Delta as % of volume` together with where the candle closes. For example: delta above 20 % **and** close below the open.
+**Test with:** `Heavy absorption` at the low or the high, for example at or above 2.5.
 
 # Pattern 2: stacked imbalances
 

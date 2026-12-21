@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p3-11-poc.lesson
 
 > **In plain words:** Where most volume traded is where buyers and sellers agreed most. Learn to read the point of control in each bar.
 
-Up: [[Academy Index]] · Previous: [[AC 3.10 Imbalances and stacked imbalances|Imbalances and stacked imbalances]] · Next: [[AC 3.12 The footprint - every button and number|The footprint: every button and number]]
+Up: [[Academy Index]] · Previous: [[AC 3.10 Imbalances and stacked imbalances|Imbalances and stacked imbalances]] · Next: [[AC 3.12 HVN and the volume profile|HVN and the volume profile]]
 
 | | |
 |---|---|
@@ -18,7 +18,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.10 Imbalances and stacked imbalances|I
 | Kind | General trading knowledge |
 | Time | about 5 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 3.11 · about the Chart tab |
-| Demonstrations | 1 on the chart, 1 guided tour stop(s) |
+| Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -28,16 +28,17 @@ Up: [[Academy Index]] · Previous: [[AC 3.10 Imbalances and stacked imbalances|I
 > - **Ask**: A waiting order to sell.
 > - **Bid**: A waiting order to buy.
 > - **Footprint**: A candle that shows what was bought and sold at each price.
-> - **Spread**: The gap between the highest bid and the lowest ask.
+> - **High volume node (HVN)**: A price area where much more was traded than at other prices.
 > - **VWAP**: Today's average price, counting big trades more.
+> - **Volume profile**: How much was traded at each price, drawn as bars beside the price.
+> - **Value area**: The busiest prices around the point of control, with 70 % of the volume.
 
 ## What you will learn
 
 1. Volume at each price
 2. What the POC tells you
 3. From one bar to a whole session
-4. High volume nodes on the chart
-5. Check yourself (3 questions)
+4. Check yourself (3 questions)
 
 ## Step 1: Volume at each price
 
@@ -70,39 +71,12 @@ The same idea scales up. Add up the volume at each price over a whole session an
 - the previous day's POC and value area as reference prices;
 - whether the price is accepted (trades for a while) or rejected (moves away fast) outside the value area.
 
-This app shows per-bar POCs, and **high volume nodes** over many candles (next step). For longer reference prices, the builder offers related daily levels such as **VWAP** (lesson [[AC 5.7 VWAP, the average price paid|VWAP, the average price paid]]), **Previous day high / low / close** and **Classic pivot points**.
+This app shows per-bar POCs, and the volume profile over many candles with its **high volume nodes**: the next lesson, [[AC 3.12 HVN and the volume profile|HVN and the volume profile]]. For longer reference prices, the builder offers related daily levels such as **VWAP** (lesson [[AC 5.7 VWAP, the average price paid|VWAP, the average price paid]]), **Previous day high / low / close** and **Classic pivot points**.
 
 > [!info] Why prices return to high-volume areas, sometimes
 > A common belief is that prices are "drawn back" to high-volume prices. The reasoning: those are prices where many participants hold positions, and they may defend them or exit there. Low-volume areas, where the price moved quickly, are thought to be crossed quickly again.
 >
 > There is some logic to it, but it is not a law. Whether "close far from the POC" or "return to the prior POC" has any predictive value on a given market is exactly the kind of question to test with the signal lab or the backtester before relying on it.
-
-## Step 4: High volume nodes on the chart
-
-A **high volume node (HVN)** is a price area where much more was traded than elsewhere. A volume profile often has several: one for each price the market stayed at for a while.
-
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
->
-> Open **Indicators** and add **HVN**. Shaded areas appear on the price, each with a line at its busiest price and its share of the volume.
-
-| Setting | What it does |
-|---|---|
-| Candles | How many of the newest candles are counted (300 at first) |
-| Most | How many areas are shown at most, strongest first |
-
-How the areas are found:
-
-1. The price range of those candles is divided into about 120 rows, and the volume of each row is added up.
-2. A row that is a peak, with at least 1.25 times the average row's volume, starts an area.
-3. The area reaches up and down while the rows hold at least 75 % of the peak.
-
-If the volume was spread evenly, there is no node, and nothing is drawn.
-
-The **Builder** has the same indicator for strategies, under Volume: **HVN** with the strongest node, the nearest one **above** or **below** the close, and **inside** (1 when the close is in a node). It works the nodes out again at every bar from the bars up to then, so a strategy never sees a later node. It always uses the estimate from candles.
-
-> [!warning] Careful
-> On a candle chart the nodes are an **estimate**. A candle says how much was traded, but not at which price, so its volume is spread evenly between its low and high. On a footprint chart, candles with rows use their real trades. The areas also move: they describe the newest candles as a whole and were not known at the time of the older candles they cover.
 
 ## Check yourself
 
@@ -135,4 +109,4 @@ The **Builder** has the same indicator for strategies, under Volume: **HVN** wit
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.10 Imbalances and stacked imbalances|Imbalances and stacked imbalances]] · Next: [[AC 3.12 The footprint - every button and number|The footprint: every button and number]]
+Up: [[Academy Index]] · Previous: [[AC 3.10 Imbalances and stacked imbalances|Imbalances and stacked imbalances]] · Next: [[AC 3.12 HVN and the volume profile|HVN and the volume profile]]

@@ -99,7 +99,7 @@ Break-even win rate for target or stop alone: 660 ÷ 1,800 = **37 %**. So after 
 
 ## Step 5: Reading the order flow (optional)
 
-On the footprint of the turning candle, a believer wants to see: selling that no longer moves the price, then buying that does. This is effort and result ([[AC 3.13 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]]).
+On the footprint of the turning candle, a believer wants to see: selling that no longer moves the price, then buying that does. This is effort and result ([[AC 3.15 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]]).
 
 In the Builder: `Delta as % of volume` above 0 on the trigger candle. Test with and without it. Order-flow tests reach back 14 days at most, so expect few trades.
 

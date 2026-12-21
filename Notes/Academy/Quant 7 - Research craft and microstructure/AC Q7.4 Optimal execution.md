@@ -30,6 +30,7 @@ Up: [[Academy Index]] · Previous: [[AC Q7.3 The statistics of order flow|The st
 > - **Spread**: The gap between the highest bid and the lowest ask.
 > - **Volatility**: How much the price moves, in either direction.
 > - **VWAP**: Today's average price, counting big trades more.
+> - **Volume profile**: How much was traded at each price, drawn as bars beside the price.
 
 ## What you will learn
 

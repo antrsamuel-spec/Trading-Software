@@ -22,7 +22,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.11 Robustness - skill, luck or fragile
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 3.13 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]] and [[AC 6.11 Robustness - skill, luck or fragile|Robustness: skill, luck or fragile?]]
+**Learn these first:** [[AC 3.15 Footprint patterns, and how to test each one|Footprint patterns, and how to test each one]] and [[AC 6.11 Robustness - skill, luck or fragile|Robustness: skill, luck or fragile?]]
 
 > [!abstract]- Words used here
 > - **Absorption**: Waiting orders take in heavy aggressive trading, and the price does not move on.
@@ -70,7 +70,7 @@ In the builder, the **Order flow** group offers the same information as indicato
 - **Net aggressive share of volume over N bars** (from −1 to +1);
 - **Stacked buy imbalances** and **Stacked sell imbalances** (the longest imbalance runs in the bar);
 - **Point of control (busiest price)** and **Close minus point of control**;
-- **Heavy absorption** at the bar's low or high, as on the footprint chart ([[AC 3.12 The footprint - every button and number|The footprint: every button and number]]): how many times the usual volume was absorbed, 0 when the price gave way. A rule like "low is at or above 2.5" finds the bars the chart marks. The chart's automatic row size can differ from the strategy's fixed one, and then so can the marks.
+- **Heavy absorption** at the bar's low or high, as on the footprint chart ([[AC 3.14 Heavy absorption, and how to judge it|Heavy absorption, and how to judge it]]): how many times the usual volume was absorbed, 0 when the price gave way. A rule like "low is at or above 2.5" finds the bars the chart marks. The chart's automatic row size can differ from the strategy's fixed one, and then so can the marks.
 
 So you can write your own rules, such as "Delta as % of volume is above 30 AND Close crosses above High, 1 bar ago".
 

@@ -131,6 +131,35 @@ export const FIGURES: Record<string, Figure> = {
       return out;
     })()),
   },
+  "volume-profile": {
+    title: "A volume profile: how much was traded at each price",
+    svg: svg(250, (() => {
+      const rows = [3, 6, 14, 29, 26, 9, 4, 6, 13, 18, 11, 5], tags: Record<number, string> = { 3: "point of control", 6: "low volume: crossed quickly", 9: "a second, smaller node" };
+      let out = text(20, 16, "Volume at each price (thousand coins)", "tm") + text(400, 16, "The candles", "tm");
+      rows.forEach((v, i) => {
+        const y = 26 + i * 17, node = i === 3 || i === 4 || i === 9;
+        out += rect(20, y, v * 5, 14, node ? "fa" : "fn", `fill-opacity="${i === 3 ? 0.8 : node ? 0.5 : 0.35}"`) + text(24, y + 11, String(v), "t", "start", 10);
+        if (tags[i]) out += text(28 + v * 5, y + 11, `← ${tags[i]}`, "tm", "start", 10);
+      });
+      out += rect(330, 77, 210, 31, "fa", 'fill-opacity="0.12"') + rect(330, 179, 210, 14, "fa", 'fill-opacity="0.12"');
+      [[182, 178, 200, 194], [194, 184, 204, 186], [186, 176, 196, 180], [180, 104, 184, 108], [108, 78, 112, 84], [84, 74, 100, 98], [98, 80, 106, 88], [88, 60, 96, 92], [92, 82, 104, 96], [96, 34, 98, 44], [44, 30, 90, 86], [86, 78, 100, 92]]
+        .forEach(([o, h, l, c], i) => { out += candle(342 + i * 17, o!, h!, l!, c!, 10); });
+      return out + text(280, 246, "Long bar: much was traded here. Short bar: the price only passed through.", "t", "middle");
+    })()),
+  },
+  absorption: {
+    title: "Heavy selling at the low, absorbed",
+    svg: svg(250, (() => {
+      const rows = [["101.0", 3, 9], ["100.5", 5, 14], ["100.0", 6, 11], ["99.5", 8, 9], ["99.0", 22, 6], ["98.5", 62, 8]] as const;
+      let out = text(150, 16, "sold × bought", "tm", "middle") + candle(70, 150, 28, 214, 42, 16) + text(70, 243, "closes near its high", "tm", "middle", 10);
+      rows.forEach(([p, bid, ask], i) => {
+        const y = 24 + i * 33, heavy = i > 3;
+        out += rect(105, y, 90, 29, bid > ask ? "fd" : "fu", `fill-opacity="${heavy ? 0.2 + bid / 160 : 0.15}"`) + text(150, y + 19, `${bid} × ${ask}`, "t", "middle", 12) + text(203, y + 19, p, "tm", "start", 10);
+      });
+      out += `<path d="M242,160 h8 v55 h-8" class="sn" stroke-width="1.5"/>` + text(260, 168, "84 sold here, usually 21: 4.0 times", "t") + text(260, 186, "only 14 bought: 6 to 1", "t") + text(260, 204, "and the price did not stay down", "t");
+      return out + text(260, 60, "Little selling up here: the price", "tm") + text(260, 76, "came back without a fight", "tm") + `<circle cx="70" cy="222" r="5" class="su" stroke-width="2"/>`;
+    })()),
+  },
   delta: {
     title: "Delta per bar and cumulative delta",
     svg: svg(240, (() => {

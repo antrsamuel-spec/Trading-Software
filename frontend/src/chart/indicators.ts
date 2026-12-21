@@ -4,11 +4,12 @@
 import { atr, ema, rsi, sma, stdev, tradingDays } from "../academy/demos";
 import type { FootprintBar } from "../api";
 import { palette, type TokenKey } from "../theme";
-import { type Absorbed, heavyAbsorption, highVolumeNodes, type Node } from "./volumeNodes";
+import { type Absorbed, heavyAbsorption, highVolumeNodes, type Node, volumeByPrice } from "./volumeNodes";
+import type { Profile } from "./volumeProfile";
 
 export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "hvn" | "absorption";
 
-export interface ParamDef { key: string; label: string; value: number; min: number; max: number; step?: number }
+export interface ParamDef { key: string; label: string; value: number; min: number; max: number; step?: number; /** Only about looks: left out of the title. */ looks?: boolean }
 
 export interface IndicatorDef {
   kind: IndicatorKind;
@@ -30,8 +31,9 @@ export const INDICATORS: IndicatorDef[] = [
   { kind: "vwap", label: "VWAP", placement: "overlay", description: "Volume-weighted average price, restarting each trading day (UTC day for crypto)",
     params: [] },
   { kind: "hvn", label: "HVN", placement: "overlay",
-    description: "High volume nodes: the price areas where most of the volume of the last candles traded. Estimated from the candles; a footprint chart uses its real trades where it has them",
-    params: [{ key: "candles", label: "Candles", value: 300, min: 20, max: 5000, step: 10 }, { key: "most", label: "Most", value: 4, min: 1, max: 10 }] },
+    description: "High volume nodes: the price areas where most of the volume of the last candles traded, with the volume at every price as a profile on the left. Estimated from the candles; a footprint chart uses its real trades where it has them",
+    params: [{ key: "candles", label: "Candles", value: 300, min: 20, max: 5000, step: 10 }, { key: "most", label: "Most", value: 4, min: 1, max: 10 },
+      { key: "profile", label: "Profile %", value: 20, min: 0, max: 50, step: 5, looks: true }] },
   { kind: "absorption", label: "Heavy absorption", placement: "overlay", footprintOnly: true,
     description: "Marks finished candles whose low took unusually heavy selling, or whose high took unusually heavy buying, without the price giving way",
     params: [{ key: "strength", label: "× usual", value: 2.5, min: 1.5, max: 10, step: 0.5 }, { key: "before", label: "Compared with", value: 20, min: 10, max: 200, step: 5 }] },
@@ -74,7 +76,7 @@ export function cleanParams(kind: IndicatorKind, params: Record<string, number>)
 
 export function indicatorTitle(c: IndicatorConfig): string {
   const d = DEF[c.kind];
-  const values = d.params.map((p) => c.params[p.key] ?? p.value);
+  const values = d.params.filter((p) => !p.looks).map((p) => c.params[p.key] ?? p.value);
   return values.length ? `${d.label} ${values.join(", ")}` : d.label;
 }
 
@@ -90,6 +92,9 @@ export interface IndicatorOutput {
   range?: [number, number];
   /** Price areas (high volume nodes) and marks on candles (absorption). */
   nodes?: Node[];
+  /** Volume at every price, and how wide its longest bar is (a part of the chart's width). */
+  profile?: Profile | null;
+  width?: number;
   absorbed?: Absorbed[];
   precision: number;
 }
@@ -176,8 +181,10 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
     }
     case "atr":
       return { lines: [{ name: `ATR ${p.length}`, values: atr(bars, p.length!), color: "accent" }], precision: priceDigits };
-    case "hvn":
-      return { lines: [], nodes: highVolumeNodes(bars, p.candles!, p.most!, trades?.byTime, trades?.rowSize), precision: priceDigits };
+    case "hvn": {
+      const profile = volumeByPrice(bars, p.candles!, trades?.byTime, trades?.rowSize);
+      return { lines: [], nodes: highVolumeNodes(bars, p.candles!, p.most!, trades?.byTime, trades?.rowSize, profile), profile, width: p.profile! / 100, precision: priceDigits };
+    }
     case "absorption":
       return { lines: [], absorbed: trades ? heavyAbsorption(trades.bars, p.strength!, p.before!, trades.rowSize) : [], precision: priceDigits };
     // Drawn from the footprint's trades, not from the candles.

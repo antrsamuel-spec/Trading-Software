@@ -22,7 +22,7 @@ Up: [[Academy Index]] · Previous: [[AC 5.7 VWAP, the average price paid|VWAP, t
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 1.1 What you are trading|What you are trading]] and [[AC 3.15 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]]
+**Learn these first:** [[AC 1.1 What you are trading|What you are trading]] and [[AC 3.17 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]]
 
 > [!abstract]- Words used here
 > - **Aggressive**: Trading right now at a price that is already waiting.

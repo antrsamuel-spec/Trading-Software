@@ -1,7 +1,7 @@
 ---
 id: orderflow-session
 track: p3
-order: 15
+order: 17
 title: Putting it together: one move, read from start to finish
 minutes: 14
 scope: general
@@ -84,7 +84,7 @@ Somebody keeps buying. On the heatmap the line stays bright, with red circles on
 
 Its lowest rows show 310 sold and 60 bought. The candle closes $45 **above** that area.
 
-**Effort:** very strong selling at the low. **Result:** no new low. This is absorption ([[footprint-playbook]]).
+**Effort:** very strong selling at the low. **Result:** no new low. This is absorption ([[absorption]]).
 
 Now the three questions:
 
