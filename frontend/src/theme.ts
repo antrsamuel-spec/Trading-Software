@@ -66,9 +66,15 @@ export const LAYOUTS: LayoutTemplate[] = [
   { id: "focus", label: "Focus", description: "Minimal: icons only, no page hints or footer, maximum space for charts." },
 ];
 
-export interface Appearance { layout: string; preset: string; overrides: Partial<Palette> }
+/** `sky`: the moving background behind price charts (D-140), "none" for the plain colour. */
+export interface Appearance { layout: string; preset: string; overrides: Partial<Palette>; sky?: string }
 
-export const DEFAULT_APPEARANCE: Appearance = { layout: "ribbon", preset: "obsidian", overrides: {} };
+export const DEFAULT_APPEARANCE: Appearance = { layout: "ribbon", preset: "obsidian", overrides: {}, sky: "none" };
+/** The chart backgrounds (drawn by chart/sky.ts). */
+export const SKY_IDS = ["none", "night", "aurora", "constellations", "deep"] as const;
+let sky = "none";
+/** The chosen chart background. Charts redraw when the theme version changes. */
+export const chartSky = (): string => sky;
 const STORAGE_KEY = "appearance.v1";
 
 /** The colours currently in use (mutated by applyAppearance). */
@@ -165,6 +171,7 @@ export function applyAppearance(a: Appearance, persist = true): void {
   const root = document.documentElement;
   for (const [k, v] of Object.entries(cssVariables(palette))) root.style.setProperty(k, v);
   root.dataset.layout = LAYOUTS.some((l) => l.id === a.layout) ? a.layout : "ribbon";
+  sky = (SKY_IDS as readonly string[]).includes(a.sky ?? "") ? a.sky! : "none";
   root.style.colorScheme = luminance(palette.bg) > 0.5 ? "light" : "dark";
   if (persist) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...a, v: 2 })); } catch { /* private window: not remembered */ }
@@ -182,7 +189,8 @@ export function loadAppearance(): Appearance {
       .filter(([k, v]) => TOKENS.some((t) => t.key === k) && typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)));
     // Before D-132 gold was the default and was stored as a choice; unchanged gold moves to the new default once.
     const old = (parsed as { v?: number }).v !== 2 && (parsed.preset ?? "binance") === "binance" && !Object.keys(overrides).length;
-    return { layout: parsed.layout ?? "ribbon", preset: old ? "obsidian" : parsed.preset ?? "obsidian", overrides };
+    const chosenSky = (SKY_IDS as readonly string[]).includes(parsed.sky ?? "") ? parsed.sky! : "none";
+    return { layout: parsed.layout ?? "ribbon", preset: old ? "obsidian" : parsed.preset ?? "obsidian", overrides, sky: chosenSky };
   } catch {
     return DEFAULT_APPEARANCE;
   }

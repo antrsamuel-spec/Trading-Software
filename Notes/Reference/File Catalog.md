@@ -422,9 +422,12 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | File | Purpose |
 |---|---|
 | `frontend/src/news/classify.ts` | Which headlines count as major market news, and what they may affect ([[D-101 News tab and alerts\|D-101]]) |
+| `frontend/src/news/countries.ts` | Which headlines are about which country ([[D-140 A globe, depth and quiet skies\|D-140]]): the country's name, the word for its people, its capital and its central bank |
 | `frontend/src/news/feed.ts` | Newsroom headlines as they are posted ([[D-101 News tab and alerts\|D-101]]): the newsrooms' own public accounts on the Bluesky network, read by the visitor's browser |
+| `frontend/src/news/globe.ts` | The News globe ([[D-140 A globe, depth and quiet skies\|D-140]]): a lit sphere drawn with WebGL 2, no library |
 | `frontend/src/news/moves.ts` | Sudden price moves ([[D-101 News tab and alerts\|D-101]]): prices often jump minutes before the first headline ([[F-073 Newsroom posts are live and free but later than the price\|F-073]]), so a jump is an alert of its own |
 | `frontend/src/news/search.ts` | Searching headlines ([[D-128 Screener, news search, notes and files\|D-128]]): words, "exact phrases", OR, -without, from:newsroom |
+| `frontend/src/news/world.json` | Country shapes for the News globe ([[D-140 A globe, depth and quiet skies\|D-140]]): Natural Earth via world-atlas, made by scripts/world_map.mjs |
 
 ### Charts
 
@@ -437,6 +440,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/glide.ts` | Fluid live charts ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
 | `frontend/src/chart/safeUpdate.ts` | Adds a live value to a chart; a value older than the last one is skipped instead of raising an error ([[F-076 Black screen when adding indicators\|F-076]]) |
 | `frontend/src/chart/setups.ts` | Chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]): a timeframe, a chart style and a set of indicators saved under a name and applied to a chart in one click |
+| `frontend/src/chart/sky.ts` | Quiet moving backgrounds behind the price charts ([[D-140 A globe, depth and quiet skies\|D-140]]): a night sky, an aurora, slow constellations and a deep field of stars flying past |
 | `frontend/src/chart/style.ts` | How a candle chart looks ([[D-107 Chart style and live prices\|D-107]]): candle style, price scale, crosshair and grid, per chart |
 | `frontend/src/chart/tiles.ts` | Free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]): rectangles that always fill the whole area, without gaps or overlaps |
 
@@ -454,6 +458,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/GammaPanel.test.ts` | Tests: gamma display |
 | `frontend/src/components/Guard.tsx` | Keeps a fault in one panel from taking the page down |
 | `frontend/src/components/LinesChart.tsx` | Several lines over time on one scale ([[D-125 Coin pages and comparisons\|D-125]]) |
+| `frontend/src/components/NewsGlobe.tsx` | The globe above the headlines ([[D-140 A globe, depth and quiet skies\|D-140]]): turn it, zoom it, click a country to see its news |
 | `frontend/src/components/NewsTab.tsx` | News tab: headlines, and the notices on every tab ([[D-101 News tab and alerts\|D-101]], [[D-128 Screener, news search, notes and files\|D-128]]) |
 | `frontend/src/components/PriceStrip.tsx` | Live prices in the top bar ([[D-107 Chart style and live prices\|D-107]]) |
 | `frontend/src/components/RankingBacktest.tsx` | Backtest of a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]): rank, hold the top and the bottom, rebalance |
@@ -486,6 +491,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/App.tsx` | The page itself: tabs, top bar, settings and the command line |
 | `frontend/src/academy.test.ts` | Tests: academy lessons; courses ([[D-104 One course per topic\|D-104]]); lesson format; chart demonstrations; indicator helpers; footprint demonstrations |
 | `frontend/src/account/AccountGate.tsx` | The way in ([[D-138 Accounts and a start page\|D-138]]): sign in or create an account, then the app |
+| `frontend/src/account/Orbit.tsx` | A slowly turning sphere of dots behind the way in and the start page ([[D-140 A globe, depth and quiet skies\|D-140]]): depth only, no data |
 | `frontend/src/account/StartPage.tsx` | The start page ([[D-138 Accounts and a start page\|D-138]]): choose where to go |
 | `frontend/src/account/account.css` | The way in and the start page ([[D-138 Accounts and a start page\|D-138]]) |
 | `frontend/src/account/auth.test.ts` | Tests: accounts ([[D-138 Accounts and a start page\|D-138]]); the three places ([[D-138 Accounts and a start page\|D-138]]) |
@@ -498,6 +504,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/economy.test.ts` | Tests: economies ([[D-126 World economy from official sources\|D-126]]); economic calculations; answers of the sources; US figures: asked rarely; US figures: the daily limit; results of past events |
 | `frontend/src/footprintLive.test.ts` | Tests: live footprint ([[D-109 Live footprint\|D-109]]) |
 | `frontend/src/glide.test.ts` | Tests: fluid live candles ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
+| `frontend/src/globe.test.ts` | Tests: globe; countries in headlines |
 | `frontend/src/heatmap.test.ts` | Tests: liquidity heatmap ([[D-096 Liquidity heatmap from the order book and Binance's depth archive\|D-096]]) |
 | `frontend/src/layouts.test.ts` | Tests: chart layouts ([[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]]); chart indicators ([[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]]) |
 | `frontend/src/legal.test.ts` | Tests: legal texts |
@@ -570,6 +577,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `scripts/edge_study.py` | Year-by-year check of three published edges (trend, momentum, carry) on Binance perpetuals, for the Academy ([[D-133 Documented edges before indicators\|D-133]]). python scripts/edge_study.py fetch <folder> # daily candles, also of delisted coins, and funding (about 30 minutes) python scripts/edge_study.p |
 | `scripts/file_list.py` | Completes Notes/Reference/File Catalog.md: every file of the repository that the hand-written part does not name |
 | `scripts/ranking_universe.py` | Writes config/ranking_universe.json: which coins were among the largest in each month, also those delisted since ([[D-135 Ranking backtest over the largest coins\|D-135]]). python scripts/ranking_universe.py <folder> # the folder made by `scripts/edge_study.py fetch` The ranking backtest needs this list becaus |
+| `scripts/world_map.mjs` | Makes frontend/src/news/world.json from world-atlas country shapes: simplified, date-line shapes kept whole ([[D-140 A globe, depth and quiet skies\|D-140]]) |
 
 ### Other
 

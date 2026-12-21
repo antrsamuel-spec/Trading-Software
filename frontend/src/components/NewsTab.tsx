@@ -1,13 +1,15 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { LearnLink } from "../academy/LearnLink";
 import { formatFull, type Zone } from "../format";
 import type { NewsItem } from "../news/classify";
 import { foldStories } from "../news/classify";
+import { countByCountry, countryName, mentions } from "../news/countries";
 import { newsFeed, SOURCES } from "../news/feed";
 import { moveWatch, WATCHED, type Move } from "../news/moves";
 import { searchFor } from "../news/search";
 import { CalendarTab } from "./CalendarTab";
+import { NewsGlobe } from "./NewsGlobe";
 
 export const NEWS_KEY = "news.v1";
 export interface NewsSettings { alerts: boolean; moves: boolean }
@@ -54,7 +56,16 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
   const feed = newsFeed();
   const live = feed.live();
   const min = { major: 2, market: 1, all: 0 }[show];
-  const list = foldStories(feed.items.filter((i) => i.level >= min).slice(0, 300)).slice(0, 80);
+  // The globe (D-140): headlines per country for the chosen kind of news; a chosen country narrows the list.
+  const [naturals, setNaturals] = useState<string[]>([]);
+  const [country, setCountry] = useState<string | null>(null);
+  const shown = feed.items.filter((i) => i.level >= min).slice(0, 300);
+  const feedKey = `${feed.items.length}:${feed.items[0]?.id}:${feed.items[feed.items.length - 1]?.id}:${min}`;
+  // The feed changes its list in place, so the key says when to count again.
+  const counts = useMemo(() => countByCountry(naturals, shown), [feedKey, naturals]);
+  const onCountries = useCallback((list: string[]) => setNaturals(list), []);
+  const byName = [...naturals].sort((a, b) => countryName(a).localeCompare(countryName(b)));
+  const list = foldStories(shown.filter((i) => !country || mentions(country, i))).slice(0, 80);
   return (
     <div className="panel" id="news">
       <h2>Latest news <LearnLink lesson="news" /></h2>
@@ -71,8 +82,23 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
         <label><input id="news-alerts" type="checkbox" checked={settings.alerts} onChange={(e) => onSettings({ ...settings, alerts: e.target.checked })} /> Pop up major news</label>
         <label><input id="news-moves" type="checkbox" checked={settings.moves} onChange={(e) => onSettings({ ...settings, moves: e.target.checked })} /> Pop up sudden price moves</label>
       </div>
+      <NewsGlobe counts={counts} chosen={country} onChoose={setCountry} onCountries={onCountries} />
+      <div className="toolbar news-country">
+        <label>Country
+          <select id="news-country" value={country ?? ""} onChange={(e) => setCountry(e.target.value || null)}>
+            <option value="">All countries</option>
+            <optgroup label="With headlines now">
+              {byName.filter((n) => counts.has(n)).map((n) => <option key={n} value={n}>{countryName(n)} ({counts.get(n)})</option>)}
+            </optgroup>
+            <optgroup label="No headlines now">
+              {byName.filter((n) => !counts.has(n)).map((n) => <option key={n} value={n}>{countryName(n)}</option>)}
+            </optgroup>
+          </select>
+        </label>
+        {country && <button type="button" className="btn ghost" id="news-country-clear" onClick={() => setCountry(null)}>Show all countries</button>}
+      </div>
       <div id="news-list">
-        {list.length === 0 && <p className="muted">{feed.checked ? "Nothing matches." : "Loading…"}</p>}
+        {list.length === 0 && <p className="muted">{!feed.checked ? "Loading…" : country ? `No headlines about ${countryName(country)} among the latest posts. Newsrooms mostly post about a few large countries; try again later or choose "Everything" above.` : "Nothing matches."}</p>}
         {list.map(({ item: i, also }) => (
           <article key={i.id} className={`news-row level-${i.level}`} data-level={i.level}>
             <div className="muted">{i.source}{also.length > 0 && `, also ${also.join(", ")}`} · <span title={formatFull(i.time / 1000, zone)}>{ago(now - i.time)}</span>{i.level === 2 && <b className="news-major">Major</b>}</div>
@@ -85,7 +111,8 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
       <p className="muted" id="news-notes">
         Headlines are the newsrooms' own public posts on the Bluesky network; the texts belong to them. "Major" means the newsroom marked it as breaking,
         or two newsrooms reported the same event. This simple rule misses some news and flags some that does not matter. Prices often move minutes before the first post.
-        A post can be wrong. None of this is trading advice.
+        A post can be wrong. A country counts when its name, people, capital or central bank is named, so some headlines are counted for the wrong country.
+        Map: Natural Earth. None of this is trading advice.
       </p>
     </div>
   );

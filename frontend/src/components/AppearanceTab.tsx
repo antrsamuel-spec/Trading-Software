@@ -1,8 +1,11 @@
 import {
-  DEFAULT_APPEARANCE, LAYOUTS, PRESETS, TOKENS, resolvePalette,
+  DEFAULT_APPEARANCE, LAYOUTS, PRESETS, TOKENS, resolvePalette, useThemeVersion,
   type Appearance, type TokenKey,
 } from "../theme";
+import { useEffect, useRef } from "react";
+
 import { LearnLink } from "../academy/LearnLink";
+import { Sky, SKIES, type SkyId } from "../chart/sky";
 import { Step } from "./Forms";
 
 interface Props {
@@ -25,6 +28,21 @@ function LayoutPreview({ id }: { id: string }) {
       {c.parts.map((p, i) => <i key={i} className={p.on ? "on" : ""} style={{ gridArea: p.area }} />)}
     </div>
   );
+}
+
+/** A still picture of a chart background, in the current colours. */
+function SkyPreview({ kind }: { kind: SkyId }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const themeVersion = useThemeVersion();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // Drawn when the canvas has a size: the Appearance page may still be hidden when it is built.
+    const sky = new Sky(el, kind, 3), seen = new ResizeObserver(() => sky.draw(6));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [kind, themeVersion]);
+  return <canvas ref={ref} className="sky-preview" aria-hidden="true" />;
 }
 
 const SWATCH_KEYS: TokenKey[] = ["bg", "surface", "border", "text", "accent", "orange", "up", "down"];
@@ -98,7 +116,20 @@ export function AppearanceTab({ appearance, onChange }: Props) {
         </div>
       </Step>
 
-      <Step n={4} title="Preview" hint="A sample of the main elements with the current settings." id="ap-step-preview">
+      <Step n={4} title="Chart background" hint="A quiet moving background behind price charts. It stops moving if your system asks for less motion." id="ap-step-sky">
+        <div className="choice-grid">
+          {SKIES.map((k) => (
+            <button key={k.id} id={`sky-${k.id}`} type="button" className="choice" aria-pressed={(appearance.sky ?? "none") === k.id}
+              onClick={() => onChange({ ...appearance, sky: k.id })}>
+              <SkyPreview kind={k.id} />
+              <b>{k.label}</b>
+              <small>{k.description}</small>
+            </button>
+          ))}
+        </div>
+      </Step>
+
+      <Step n={5} title="Preview" hint="A sample of the main elements with the current settings." id="ap-step-preview">
         <div className="preview-strip">
           <button type="button" className="primary">Primary button</button>
           <button type="button">Button</button>

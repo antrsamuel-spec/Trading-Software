@@ -181,6 +181,16 @@ try {
   await sleep(400);
   check("start page: three places, nothing else of the app", (await js(`[...document.querySelectorAll(".start-places button")].map((b) => b.id).join()`)) === "go-terminal,go-chart,go-academy" && !(await js(`!!document.querySelector(".ribbon")`)));
   await snap("00c-start");
+  // D-140: the start page stands in 3D: a turning dot sphere behind, cards that lean towards the pointer.
+  const inked = (sel) => js(`(() => { const c = document.querySelector(${JSON.stringify(sel)}); if (!c || !c.width) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4 * 7) if (d[i] > 0) n++; return n; })()`);
+  check("start page: a dot sphere turns behind the cards", (await inked(".start .orbit")) > 200, String(await inked(".start .orbit")));
+  {
+    const card = await js(`(() => { const r = document.getElementById("go-chart").getBoundingClientRect(); return { x: r.x + r.width * 0.85, y: r.y + r.height * 0.2 }; })()`);
+    await mouse("mouseMoved", card.x, card.y); await sleep(300);
+    const leaned = await js(`getComputedStyle(document.getElementById("go-chart")).transform`);
+    check("start page: a card leans towards the pointer in 3D", /^matrix3d/.test(leaned), leaned);
+    await mouse("mouseMoved", 5, 5);
+  }
   const tabsShown = () => js(`[...document.querySelectorAll('.tabs [role="tab"]')].map((b) => b.id.slice(4)).join()`);
   await click("go-academy");
   const inAcademy = await tabsShown();
@@ -1027,6 +1037,22 @@ try {
     check("news: 'Everything' lists more, newest first, with web links only", await js(`(() => { const r = [...document.querySelectorAll("#news-list .news-row a")]; return r.length >= ${shownNews} && r.every((a) => /^https?:/.test(a.href) && a.target === "_blank"); })()`));
     await setValue("news-show", "market");
     await snap("12k-news");
+    // D-140: the globe. Countries in the headlines can be chosen on it or in the list beside it.
+    check("news: the globe is drawn", await until(`document.getElementById("news-globe")?.dataset.state === "ready"`, 30000), await text("news-globe"));
+    const withNews = await js(`[...document.querySelectorAll("#news-country optgroup:first-of-type option")].map((o) => o.value)`);
+    if (withNews.length) {
+      const before = await js(`document.querySelectorAll("#news-list .news-row").length`);
+      await setValue("news-country", withNews[0]); await sleep(400);
+      const rows = await js(`document.querySelectorAll("#news-list .news-row").length`);
+      check("news: choosing a country shows only its headlines", rows > 0 && rows <= before && /\(\d+\)/.test(await js(`document.querySelector("#news-country option:checked").textContent`)), `${withNews[0]}: ${rows} of ${before}`);
+      await sleep(1500); // the globe turns to the country: its middle is now that country
+      await js(`document.getElementById("news-country-clear").click()`); await sleep(200);
+      const g = await js(`(() => { const r = document.getElementById("globe-canvas").getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+      await mouse("mousePressed", g.x, g.y, { button: "left", clickCount: 1 }); await mouse("mouseReleased", g.x, g.y, { button: "left", clickCount: 1 }); await sleep(400);
+      check("news: clicking a country on the globe chooses it", (await js(`document.getElementById("news-country").value`)) === withNews[0], `${await js(`document.getElementById("news-country").value`)} (expected ${withNews[0]})`);
+      await snap("12k2-news-globe-country");
+      await js(`document.getElementById("news-country-clear")?.click()`);
+    } else console.log("NOTE  no country named in the current headlines: the country filter was not checked");
     const send1 = (rkey, body) => js(`window.__news.news(${JSON.stringify(JSON.stringify({ payload: { did: "did:plc:wmho6q2uiyktkam3jsvrms3s", rkey, operation: "create", collection: "app.bsky.feed.post", record: body } }))})`);
     for (const [tab, words] of [["chart", "Nvidia reinstates imaginary chief"], ["academy", "Bitcoin wallet thieves vanish quietly"], ["backtest", "Tariffs raised tomorrow everywhere suddenly"]]) {
       await click(`tab-${tab}`);
@@ -1289,6 +1315,19 @@ try {
     (await js(`document.querySelector(".ribbon").getBoundingClientRect().width`)) >= 200
       && (await js(`getComputedStyle(document.querySelector("#go-start .tab-hint")).display`)) !== "none",
     `${await js(`document.querySelector(".ribbon").getBoundingClientRect().width`)} px`);
+  // D-140: moving chart backgrounds sit behind the candles and move.
+  await click("sky-night");
+  await click("tab-chart");
+  await sleep(1200);
+  const skyFrame = () => js(`(() => { const c = document.querySelector("#chart-cell .chart-sky") || document.querySelector(".chart-sky"); if (!c) return ""; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 97) h = (h * 31 + d[i] + d[i + 3]) | 0; return String(h); })()`);
+  const sky1 = await skyFrame(); await sleep(700); const sky2 = await skyFrame();
+  check("chart background: the night sky is drawn behind the chart and moves", !!sky1 && sky1 !== sky2, `${sky1} -> ${sky2}`);
+  await snap("24c-chart-night-sky");
+  await click("tab-appearance");
+  await click("sky-none");
+  await click("tab-chart"); await sleep(300);
+  check("chart background: None removes it", !(await js(`!!document.querySelector(".chart-sky")`)));
+  await click("tab-appearance");
   await click("theme-paper");
   await sleep(300);
   check("light theme applies to the page", (await cssVar("--bg")) === "#f6f5f1" && (await js(`getComputedStyle(document.body).backgroundColor`)) === "rgb(246, 245, 241)",

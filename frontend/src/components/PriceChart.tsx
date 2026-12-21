@@ -39,7 +39,8 @@ import { TOOL, type DrawKind, type Tool } from "../chart/drawTools";
 import { calm, CandleGlide, handsOn, PointGlide, ScaleGlide, slideIn } from "../chart/glide";
 import { addAlarm, removeAlarm, subscribeAlarms, waitingAlarms } from "../live/alarms";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
-import { chartLayout, crosshairColors, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
+import { chartLayout, chartSky, crosshairColors, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
+import { showSky, Sky, type SkyId } from "../chart/sky";
 import { formatGex } from "./GammaPanel";
 import { safeUpdate } from "../chart/safeUpdate";
 
@@ -140,6 +141,21 @@ export function sizesFromHeights(heights: readonly number[], ids: readonly strin
   return out;
 }
 
+/** The chart's own colours; see-through when a moving background is chosen (D-140). */
+function priceLayout() {
+  const base = chartLayout();
+  return chartSky() === "none" ? base : { ...base, layout: { ...base.layout, background: { color: "transparent" } } };
+}
+const seedOf = (id: string) => [...id].reduce((n, c) => n * 31 + c.charCodeAt(0), 7);
+
+/** The moving background behind one chart. */
+function SkyCanvas({ kind, seed }: { kind: SkyId; seed: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const themeVersion = useThemeVersion();
+  useEffect(() => (ref.current ? showSky(new Sky(ref.current, kind, seed)) : undefined), [kind, seed, themeVersion]);
+  return <canvas ref={ref} className="chart-sky" aria-hidden="true" />;
+}
+
 export function PriceChart({ payload, symbol, zone, keepView, levels, annotations = null, annotationKey = null, heatmap = null,
   live = null, footprint = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes, chartStyle = DEFAULT_STYLE, fitKey = 0,
   tool = "none", onToolDone }: Props) {
@@ -192,6 +208,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const [hoverCell, setHoverCell] = useState<HeatCell | null>(null);
   const [paneTops, setPaneTops] = useState<number[]>([]);
   const themeVersion = useThemeVersion();
+  // Read on every render: a change of background is a theme change, which renders the chart again.
+  const sky = chartSky();
   const sizesRef = useRef(paneSizes);
   const onSizesRef = useRef(onPaneSizes);
   sizesRef.current = paneSizes;
@@ -230,7 +248,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const el = container.current;
     const chart = createChart(el, {
       autoSize: true,
-      ...chartLayout(),
+      ...priceLayout(),
       crosshair: { mode: CrosshairMode.Normal, ...crosshairColors() },
       timeScale: {
         borderColor: palette.border,
@@ -755,7 +773,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   useEffect(() => {
     const h = handles.current;
     if (!h) return;
-    h.chart.applyOptions({ ...chartLayout(), crosshair: crosshairColors(), timeScale: { borderColor: palette.border } });
+    h.chart.applyOptions({ ...priceLayout(), crosshair: crosshairColors(), timeScale: { borderColor: palette.border } });
     h.candles.applyOptions(candleStyle(chartStyle));
     h.chart.applyOptions({
       crosshair: { mode: chartStyle.magnet ? CrosshairMode.Magnet : CrosshairMode.Normal },
@@ -894,6 +912,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
           </>
         )}
       </div>
+      {sky !== "none" && <SkyCanvas kind={sky as SkyId} seed={seedOf(pid("chart"))} />}
       <div id={pid("chart")} className={`chart${tool === "erase" ? " erasing" : tool !== "none" ? " drawing" : ""}`} ref={container} />
       {panes.map((c, i) => paneTops[i + 1] !== undefined && (
         <div key={c.id} className="pane-label" data-indicator={c.id} style={{ top: paneTops[i + 1]! + 2, ...(i === panes.length - 1 && { left: 52 }) /* beside the library's logo */ }}>

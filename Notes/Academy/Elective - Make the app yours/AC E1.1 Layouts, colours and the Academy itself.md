@@ -18,7 +18,7 @@ Up: [[Academy Index]] · Previous: [[AC Q8.7 Locked rules and a counter that can
 | Kind | A tool of this app |
 | Time | about 5 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E1.1 · about the Appearance and Academy tabs |
-| Demonstrations | 0 on the chart, 2 guided tour stop(s) |
+| Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -30,8 +30,9 @@ Up: [[Academy Index]] · Previous: [[AC Q8.7 Locked rules and a counter that can
 
 1. Layout templates
 2. Colour themes and custom colours
-3. Getting the most out of the Academy
-4. Check yourself (3 questions)
+3. Chart backgrounds
+4. Getting the most out of the Academy
+5. Check yourself (3 questions)
 
 ## Step 1: Layout templates
 
@@ -72,7 +73,16 @@ Six starting themes are included (Obsidian Purple, the usual one, then Gold Dark
 > [!tip] Tip
 > If red and green are hard to tell apart for you, change **Gains / buyers** and **Losses / sellers** to colours you distinguish easily, for example blue and orange. Candles, footprints, delta and every result use them.
 
-## Step 3: Getting the most out of the Academy
+## Step 3: Chart backgrounds
+
+Step 4 offers a quiet moving background behind price charts: **Night sky**, **Aurora**, **Constellations** and **Deep field**, or **None**. They use the theme's colours and never cover a candle. If your system is set to reduce motion, they stand still, and so do the turning globes and the leaning cards of the start page.
+
+> [!example] In the app: Appearance tab
+> The *Show me* button opens the Appearance tab and outlines the part described here.
+>
+> Step 4: pick a background. The small pictures show each one.
+
+## Step 4: Getting the most out of the Academy
 
 - **Core path first.** The seven required phases build on each other. From Phase 3 on, each ends with a final test.
 - **Show on the chart.** Demonstrations work on the live data you have. The card under them reads the actual numbers, so the same demonstration shows something new on another day. You can change the symbol or timeframe while a demonstration is open: it recalculates.

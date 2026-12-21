@@ -23,6 +23,14 @@ The charts on this site are made with TradingView Lightweight Charts™, license
 
 The research engine runs in your browser on **Pyodide** (Mozilla Public License 2.0, © the Pyodide contributors), a version of **CPython** (Python Software Foundation License 2.0) compiled to WebAssembly, together with the Python packages listed below. They are delivered unchanged from Pyodide's official 314.0.2 release; their source code is available from pyodide.org and the packages' own project pages.
 
+## Map of the world
+
+The globe on the News page draws country borders from **Natural Earth** (public domain, naturalearthdata.com), in the form prepared by the **world-atlas** package, which is licensed under the ISC licence:
+
+> Copyright 2013-2019 Michael Bostock
+
+Borders and names follow Natural Earth and say nothing about any dispute.
+
 ## Fonts
 
 Space Grotesk (© The Space Grotesk Project Authors) and JetBrains Mono (© The JetBrains Mono Project Authors) are licensed under the SIL Open Font License 1.1 and are served with the site, so no font requests go to third parties.
