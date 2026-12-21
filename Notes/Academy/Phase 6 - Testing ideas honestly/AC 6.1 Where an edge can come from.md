@@ -22,7 +22,7 @@ Up: [[Academy Index]] · Previous: [[AC 5.13 Setup 3 - the failed break|Setup 3:
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 3.15 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]] and [[AC 4.6 Expectancy - what one trade is worth on average|Expectancy: what one trade is worth on average]]
+**Learn these first:** [[AC 3.17 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]] and [[AC 4.6 Expectancy - what one trade is worth on average|Expectancy: what one trade is worth on average]]
 
 > [!abstract]- Words used here
 > - **Footprint**: A candle that shows what was bought and sold at each price.
@@ -77,8 +77,8 @@ You cannot win a speed race from a home computer. Data reaches you late, and you
 |---|---|---|
 | Which orders are waiting right now? | Orderbook | [[AC 3.4 The orderbook (DOM) - every button and number\|The orderbook (DOM): every button and number]] |
 | How have waiting orders changed? | Heatmap | [[AC 3.6 The heatmap and the Orderbook profile - every button and colour\|The heatmap and the Orderbook profile: every button and colour]] |
-| Who was in a hurry inside this candle? | Footprint | [[AC 3.12 The footprint - every button and number\|The footprint: every button and number]] |
-| How fast and how big are the trades? | Trade list and small candles | [[AC 3.14 The trade list - speed, size and rhythm\|The trade list: speed, size and rhythm]] |
+| Who was in a hurry inside this candle? | Footprint | [[AC 3.13 The footprint - every button and number\|The footprint: every button and number]] |
+| How fast and how big are the trades? | Trade list and small candles | [[AC 3.16 The trade list - speed, size and rhythm\|The trade list: speed, size and rhythm]] |
 | Who is crowded on one side? | Funding, open interest, gamma | [[AC 5.8 Positioning - funding, open interest, ratios and DVOL\|Positioning: funding, open interest, ratios and DVOL]] |
 | Does this number predict anything? | Research | [[AC 6.2 Signal research - does this number predict anything\|Signal research: does this number predict anything?]] |
 | Would a full set of rules have paid? | Backtest | [[AC 6.7 The Backtest tab - every setting and what it changes\|The Backtest tab: every setting and what it changes]] |

@@ -3,26 +3,26 @@ tags: [academy, lesson]
 lesson: footprint-playbook
 path: required
 minutes: 13
-source: frontend/src/academy/lessons/p3-13-footprint-playbook.lesson
+source: frontend/src/academy/lessons/p3-15-footprint-playbook.lesson
 ---
 
-# 3.13 Footprint patterns, and how to test each one
+# 3.15 Footprint patterns, and how to test each one
 
 > **In plain words:** Six footprint patterns, what each can and cannot mean, and the exact indicator to test it with.
 
-Up: [[Academy Index]] · Previous: [[AC 3.12 The footprint - every button and number|The footprint: every button and number]] · Next: [[AC 3.14 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]]
+Up: [[Academy Index]] · Previous: [[AC 3.14 Heavy absorption, and how to judge it|Heavy absorption, and how to judge it]] · Next: [[AC 3.16 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]]
 
 | | |
 |---|---|
 | Path | Phase 3 · Order flow · required, in order |
 | Kind | General trading knowledge |
 | Time | about 13 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 3.13 · about the Chart, Research and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 3.15 · about the Chart, Research and Builder tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 3.12 The footprint - every button and number|The footprint: every button and number]], [[AC 3.9 Delta and cumulative delta|Delta and cumulative delta]] and [[AC 3.10 Imbalances and stacked imbalances|Imbalances and stacked imbalances]]
+**Learn these first:** [[AC 3.14 Heavy absorption, and how to judge it|Heavy absorption, and how to judge it]], [[AC 3.9 Delta and cumulative delta|Delta and cumulative delta]] and [[AC 3.10 Imbalances and stacked imbalances|Imbalances and stacked imbalances]]
 
 > [!abstract]- Words used here
 > - **Absorption**: Waiting orders take in heavy aggressive trading, and the price does not move on.
@@ -65,13 +65,13 @@ The second and third lines are what a normal candle hides.
 
 ## Step 2: Pattern 1: absorption
 
-**Look for:** large volume and strong delta in the rows at the very top or bottom, and a close away from that end.
+**Look for:** large volume and strong delta in the rows at the very top or bottom, and a close away from that end. How to judge one by its numbers: [[AC 3.14 Heavy absorption, and how to judge it|Heavy absorption, and how to judge it]].
 
 **Idea:** a patient trader took everything, so the push ran out of force.
 
 **Other explanation:** the push is only resting and continues in the next candle.
 
-**Test with:** `Delta as % of volume` together with where the candle closes. For example: delta above 20 % **and** close below the open.
+**Test with:** `Heavy absorption` at the low or the high, for example at or above 2.5.
 
 ## Step 3: Pattern 2: stacked imbalances
 
@@ -184,4 +184,4 @@ You believe: "After strong aggressive buying, the next hour is better than usual
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 3.12 The footprint - every button and number|The footprint: every button and number]] · Next: [[AC 3.14 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]]
+Up: [[Academy Index]] · Previous: [[AC 3.14 Heavy absorption, and how to judge it|Heavy absorption, and how to judge it]] · Next: [[AC 3.16 The trade list - speed, size and rhythm|The trade list: speed, size and rhythm]]

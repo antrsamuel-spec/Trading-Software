@@ -109,7 +109,7 @@ Never add to this trade while it loses. That turns a small planned loss into a l
 | Heatmap | The bids at the low stayed and traded |
 | Open interest | Fell on the poke: stops and forced sellers |
 
-The example in [[AC 3.15 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]] is this setup, seen through every tool.
+The example in [[AC 3.17 Putting it together - one move, read from start to finish|Putting it together: one move, read from start to finish]] is this setup, seen through every tool.
 
 ## Step 6: Common mistakes
 

@@ -1,6 +1,6 @@
 ---
 track: p3
-drills: walk-book, refill, pulled, queue, book-imbalance, delta, delta-percent, cum-delta, imbalance, poc, row-size, after-cost
+drills: walk-book, refill, pulled, queue, book-imbalance, delta, delta-percent, cum-delta, imbalance, poc, node-share, absorbed-times, row-size, after-cost
 ---
 ? A market sell order arrives. Which waiting order does it meet first?
 - The lowest ask
@@ -169,3 +169,27 @@ drills: walk-book, refill, pulled, queue, book-imbalance, delta, delta-percent, 
 * Because the same picture can come from very different causes
 - Because the first one is always wrong
 > If both explanations fit, you do not know yet.
+
+? One price row holds 30k coins, its neighbours 12k and 14k. Another holds 13k between 12k and 14k. Which is worth marking?
+* The first, because it stands out from its neighbours
+- The second, because its area is evenly busy
+- Neither, volume at a price never matters
+> A level is judged against the prices around it.
+
+? What is the difference between a market profile and a volume profile?
+- None, they are two names for one thing
+* The first counts time at a price, the second counts what was traded there
+- The first is for futures, the second for coins
+> They often look alike, because more is traded where the price stays longer.
+
+? 60 coins were sold at a candle's low, 5 times the usual, and it closed at its high. What do you know for certain?
+- The price will rise
+- A large trader is building a position
+* Waiting buyers took all of that selling, and the price did not stay down
+> That is what happened. The reason and the future are not in the numbers.
+
+? You count 14 absorption marks that "held" and 6 that did not. What must you check first?
+* Whether all of them had the same time to be broken
+- Whether the circles were green
+- Whether the row size was automatic
+> A mark from a minute ago has held for a minute. That is no success.

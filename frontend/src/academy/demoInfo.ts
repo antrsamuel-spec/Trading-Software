@@ -66,6 +66,10 @@ export const DEMO_INFO: Record<string, DemoInfo> = {
     shows: "the bars with the strongest buying and selling delta, and whether price and cumulative delta agree" },
   "fp-imbalance": { chart: "footprint", title: "Stacked imbalances",
     shows: "every run of three or more diagonal imbalances (3 to 1 or more), shaded green for buyers and red for sellers" },
+  "hvn-levels": { chart: "candles", title: "The busiest prices",
+    shows: "the four strongest high volume nodes of the last 300 candles as zones, with their volume and share, and the emptiest price between two of them" },
+  "fp-absorption": { chart: "footprint", title: "Heavy absorption",
+    shows: "the candles whose low or high took unusually heavy trading without giving way, with how much was absorbed and whether the price held since" },
   "fp-poc": { chart: "footprint", title: "Points of control",
     shows: "each bar's point of control, and the bars that closed far from where most of their volume traded" },
 };

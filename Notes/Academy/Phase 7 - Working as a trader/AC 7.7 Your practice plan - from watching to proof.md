@@ -63,7 +63,7 @@ Write the prediction **before** the result. Never delete a line.
 
 ## Step 2: Week 1: know the tools
 
-Go through [[AC 3.2 What happens inside the order book|What happens inside the order book]], [[AC 3.4 The orderbook (DOM) - every button and number|The orderbook (DOM): every button and number]], [[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]] and [[AC 3.12 The footprint - every button and number|The footprint: every button and number]] with the app open. Change every setting once and say what changed.
+Go through [[AC 3.2 What happens inside the order book|What happens inside the order book]], [[AC 3.4 The orderbook (DOM) - every button and number|The orderbook (DOM): every button and number]], [[AC 3.6 The heatmap and the Orderbook profile - every button and colour|The heatmap and the Orderbook profile: every button and colour]] and [[AC 3.13 The footprint - every button and number|The footprint: every button and number]] with the app open. Change every setting once and say what changed.
 
 **Goal:** you can explain each number without looking it up.
 

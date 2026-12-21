@@ -1,7 +1,7 @@
 ---
 id: footprint-buttons
 track: p3
-order: 12
+order: 13
 title: The footprint: every button and number
 minutes: 12
 scope: app
@@ -70,30 +70,7 @@ Automatic aims at about five rows for a usual candle, so rows are larger on long
 
 # The panes below
 
-**Delta** and **Cumulative delta** have a pane each. Switch them off or on under **Indicators**, like any other indicator. The **Orderbook profile** is there too: it draws the waiting orders behind the rows ([[heatmap-buttons]]).
-
-# Heavy absorption
-
-**Absorption** means that waiting orders take in heavy aggressive trading and the price does not move on ([[aggressor]]). Add **Heavy absorption** under **Indicators** and the chart marks finished candles where that happened:
-
-| Mark | Meaning |
-|---|---|
-| Green circle under a candle | Heavy selling at its low was absorbed by waiting buyers |
-| Red circle above a candle | Heavy buying at its high was absorbed by waiting sellers |
-
-A bigger circle means more, compared with what is usual. Point at the candle and the line at the top says how much was traded, at which price, and how many times the usual amount.
-
-All of these must be true for a mark at the low (the high is the mirror image):
-
-1. The sold volume in the lowest quarter of the candle's rows is at least **× usual** times (2.5 at first) the average of the candles before it. **Compared with** sets how many candles that is (20 at first; at least 10 must be there).
-2. At least 1.5 times as much was sold as bought there.
-3. The candle closed in the upper half of its range, above those rows.
-
-Only finished candles are marked, using only trades up to their end. So a mark never disappears later, unless you change a setting or the row size. If there are no marks, nothing was that heavy; lower **× usual** to see more.
-
-:::warn
-A mark describes one candle. The price can still go on in the same direction afterwards. This app has not tested whether these marks predict anything.
-:::
+**Delta** and **Cumulative delta** have a pane each. Switch them off or on under **Indicators**, like any other indicator. The **Orderbook profile** is there too: it draws the waiting orders behind the rows ([[heatmap-buttons]]). **Heavy absorption** marks candles where a push was stopped; the next lesson explains it ([[absorption]]).
 
 # What each cell shows
 

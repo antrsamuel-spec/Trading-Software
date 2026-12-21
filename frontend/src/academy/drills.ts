@@ -109,6 +109,22 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: best.price, tolerance: 0.01, unit: "$", how: `Add both numbers in each row. The biggest total, ${best.bid + best.ask}, is at $${best.price}` };
     },
   },
+  "node-share": {
+    title: "How important is this node?",
+    make: (rnd) => {
+      const node = int(rnd, 8, 40), rest = int(rnd, 60, 160), v = round((100 * node) / (node + rest), 1);
+      return { prompt: `A high volume node holds ${node}k coins. All other prices together hold ${rest}k. What share of all the volume is in the node, in percent? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `${node} ÷ (${node} + ${rest}) = ${v} %` };
+    },
+  },
+  "absorbed-times": {
+    title: "How many times the usual amount?",
+    make: (rnd) => {
+      const before = [0, 1, 2, 3].map(() => int(rnd, 5, 25)), sold = int(rnd, 40, 120), usual = before.reduce((a, b) => a + b, 0) / 4, v = round(sold / usual, 1);
+      return { prompt: `Sold at the low of the last four candles: ${before.join(", ")} coins. The new candle: ${sold} coins, and it closes near its high. How many times the usual amount is that? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "×", how: `Usual: (${before.join(" + ")}) ÷ 4 = ${usual}. ${sold} ÷ ${usual} = ${v}` };
+    },
+  },
   "row-size": {
     title: "What does one row cover?",
     make: (rnd) => {

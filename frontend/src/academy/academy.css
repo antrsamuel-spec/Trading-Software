@@ -122,6 +122,7 @@ h2.with-learn { display: flex; align-items: center; gap: 12px; }
 .md-table table { border-collapse: collapse; width: 100%; font-size: 12.5px; line-height: 1.5; }
 .md-table th { text-align: left; font-weight: 600; color: var(--muted); background: var(--surface); }
 .md-table th, .md-table td { padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.md-table td { text-align: left; white-space: normal; font-family: var(--font-ui); } /* sentences, not columns of figures */
 .md-table tr:last-child td { border-bottom: 0; }
 .ac-link { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline;
   text-decoration-color: var(--accent-line); text-underline-offset: 3px; }

@@ -38,39 +38,12 @@ The same idea scales up. Add up the volume at each price over a whole session an
 - the previous day's POC and value area as reference prices;
 - whether the price is accepted (trades for a while) or rejected (moves away fast) outside the value area.
 
-This app shows per-bar POCs, and **high volume nodes** over many candles (next step). For longer reference prices, the builder offers related daily levels such as **VWAP** (lesson [[vwap]]), **Previous day high / low / close** and **Classic pivot points**.
+This app shows per-bar POCs, and the volume profile over many candles with its **high volume nodes**: the next lesson, [[hvn]]. For longer reference prices, the builder offers related daily levels such as **VWAP** (lesson [[vwap]]), **Previous day high / low / close** and **Classic pivot points**.
 
 :::deeper Why prices return to high-volume areas, sometimes
 A common belief is that prices are "drawn back" to high-volume prices. The reasoning: those are prices where many participants hold positions, and they may defend them or exit there. Low-volume areas, where the price moved quickly, are thought to be crossed quickly again.
 
 There is some logic to it, but it is not a law. Whether "close far from the POC" or "return to the prior POC" has any predictive value on a given market is exactly the kind of question to test with the signal lab or the backtester before relying on it.
-:::
-
-# High volume nodes on the chart
-
-A **high volume node (HVN)** is a price area where much more was traded than elsewhere. A volume profile often has several: one for each price the market stayed at for a while.
-
-:::tour chart #indicators-button
-Open **Indicators** and add **HVN**. Shaded areas appear on the price, each with a line at its busiest price and its share of the volume.
-:::
-
-| Setting | What it does |
-|---|---|
-| Candles | How many of the newest candles are counted (300 at first) |
-| Most | How many areas are shown at most, strongest first |
-
-How the areas are found:
-
-1. The price range of those candles is divided into about 120 rows, and the volume of each row is added up.
-2. A row that is a peak, with at least 1.25 times the average row's volume, starts an area.
-3. The area reaches up and down while the rows hold at least 75 % of the peak.
-
-If the volume was spread evenly, there is no node, and nothing is drawn.
-
-The **Builder** has the same indicator for strategies, under Volume: **HVN** with the strongest node, the nearest one **above** or **below** the close, and **inside** (1 when the close is in a node). It works the nodes out again at every bar from the bars up to then, so a strategy never sees a later node. It always uses the estimate from candles.
-
-:::warn
-On a candle chart the nodes are an **estimate**. A candle says how much was traded, but not at which price, so its volume is spread evenly between its low and high. On a footprint chart, candles with rows use their real trades. The areas also move: they describe the newest candles as a whole and were not known at the time of the older candles they cover.
 :::
 
 # Quiz

@@ -79,14 +79,14 @@ When you look at one footprint bar, go through it in this order:
 1. **Where did it close relative to its range?** (top, middle or bottom), just like a candle.
 2. **Where is the point of control?** Near the close, or far from it? A close far from the POC means the price left the area where most trading happened.
 3. **What is the delta?** Positive: aggressive buyers won the bar overall. Negative: sellers did.
-4. **Where were the extremes?** Heavy buying at the very top that failed to go higher, or heavy selling at the bottom that failed to go lower, can be absorption (lesson [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]]).
+4. **Where were the extremes?** Heavy buying at the very top that failed to go higher, or heavy selling at the bottom that failed to go lower, can be absorption (lesson [[AC 3.14 Heavy absorption, and how to judge it|Heavy absorption, and how to judge it]]).
 5. **Any stacked imbalances?** Several rows in a row where one side overwhelmed the other (lesson [[AC 3.10 Imbalances and stacked imbalances|Imbalances and stacked imbalances]]).
 
 ## Step 4: What a footprint does not tell you
 
 - It shows trades, not **waiting orders**. Large limit orders that were never touched do not appear (that would need order-book data).
 - It does not tell you **why** someone traded. A big aggressive sell can be a fund hedging, not someone betting on a fall.
-- It is built from the live list of trades, where a few trades can land in the neighbouring candle (lesson [[AC 3.12 The footprint - every button and number|The footprint: every button and number]]).
+- It is built from the live list of trades, where a few trades can land in the neighbouring candle (lesson [[AC 3.13 The footprint - every button and number|The footprint: every button and number]]).
 
 ## Check yourself
 

@@ -4,6 +4,8 @@
  * Colours are palette token names, resolved when the chart draws, so theme changes apply.
  */
 import type { Bar, ExecutionSettings, FootprintBar, ObservedRoll, RollRecord, SymbolInfo } from "../api";
+import { brokenAfter, heavyAbsorption, highVolumeNodes, volumeByPrice } from "../chart/volumeNodes";
+import { compact } from "../footprintGrid";
 import { formatFull, pricePrecision, type Zone } from "../format";
 
 export type Tone = "accent" | "orange" | "up" | "down" | "neutral" | "text";
@@ -852,12 +854,33 @@ const gammaLevels: CandleDemo = (input) => result({}, [
   "They assume dealers are long calls and short puts. Nobody can observe that, so treat the lines as a rough map, not a signal.",
 ]);
 
+const hvnLevels: CandleDemo = (input) => {
+  const bars = complete(input.bars).slice(-300), c = ctx(input), p = volumeByPrice(bars, 300);
+  if (bars.length < 50 || !p) return empty("Too few bars on screen.");
+  const nodes = highVolumeNodes(bars, 300, 4), first = bars[0]!.time, last = bars[bars.length - 1]!;
+  if (!nodes.length) return empty("The volume of these candles is spread evenly: no price stands out. Try another timeframe.");
+  const strongest = nodes.reduce((a, b) => (b.volume > a.volume ? b : a));
+  // The emptiest row between the highest and the lowest node.
+  let gap: { price: number; volume: number } | null = null;
+  p.volume.forEach((v, k) => { const at = (p.first + k + 0.5) * p.step; if (at < nodes[0]!.from && at > nodes[nodes.length - 1]!.to && (!gap || v < gap.volume)) gap = { price: at, volume: v }; });
+  const empties = gap as { price: number; volume: number } | null, peak = Math.max(...p.volume);
+  return result({
+    zones: nodes.map((n) => ({ from: first, to: last.time, top: n.to, bottom: n.from, tone: "accent" as Tone })),
+    lines: [...nodes.map((n) => ({ price: n.peak, title: `${compact(n.volume)}, ${(n.share * 100).toFixed(0)}%`, tone: "accent" as Tone })),
+      ...(empties ? [{ price: empties.price, title: "Few trades", tone: "neutral" as Tone, dashed: true }] : [])],
+  }, [
+    `The last ${bars.length} candles have ${nodes.length === 1 ? "one busy area" : `${nodes.length} busy areas`}. The strongest, around ${c.price(strongest.peak)}, holds ${compact(strongest.volume)} ${c.name}: ${(strongest.share * 100).toFixed(0)}% of everything traded.`,
+    empties ? `Between them, around ${c.price(empties.price)}, a row holds only ${((100 * empties.volume) / peak).toFixed(0)}% of the busiest row: the price crossed it quickly.` : "",
+    "These candles have no trade prices inside them, so the volume at each price is an estimate.",
+  ].filter(Boolean));
+};
+
 export const CANDLE_DEMOS: Record<string, CandleDemo> = {
   "last-price": lastPrice, "tick-ruler": tickRuler, "candle-anatomy": candleAnatomy, wicks, "hour-in-5m": hourIn5m,
   sessions, "volume-spikes": volumeSpikes, provisional, rolls, "cost-ruler": costRuler, "r-multiple": rMultiple, sizing,
   "price-drawdown": priceDrawdown, "next-bar-fill": nextBarFill, "ma-cross": maCross, "ma-types": maTypes,
   "rsi-extremes": rsiExtremes, bollinger, atr: atrDemo, vwap: vwapDemo, swings, "prior-day-levels": priorDay,
-  "opening-range": openingRange, "gamma-levels": gammaLevels,
+  "hvn-levels": hvnLevels, "opening-range": openingRange, "gamma-levels": gammaLevels,
 };
 
 // ---- footprint demos ----------------------------------------------------------------------
@@ -987,6 +1010,24 @@ const fpPoc: FootprintDemo = (input) => {
   ].filter(Boolean));
 };
 
+const fpAbsorption: FootprintDemo = (input) => {
+  const bars = fpComplete(input.bars), c = ctx(input);
+  if (bars.length < 12) return empty("The trades behind the last candles are still loading: at least 12 finished candles are needed.");
+  const of = (strength: number) => heavyAbsorption(bars, strength, 20, input.rowSize);
+  const strength = [2.5, 1.5].find((s) => of(s).length) ?? 0, marks = strength ? of(strength) : [];
+  if (!marks.length) return empty(`None of the ${bars.length} loaded candles took heavy trading at its low or high without giving way. That is normal: most candles have no absorption. Come back later, or scroll back to load more.`);
+  const held = marks.map((m) => brokenAfter(m, bars, bars.findIndex((b) => b.time === m.time)));
+  const k = marks.reduce((best, m, i) => (m.times > marks[best]!.times ? i : best), 0), m = marks[k]!, sell = m.side === "sell";
+  return result({
+    markers: marks.map((x, i) => ({ time: x.time, position: x.side === "sell" ? "below" as const : "above" as const, shape: "circle" as const, tone: x.side === "sell" ? "up" as Tone : "down" as Tone,
+      text: i === k ? `${compact(x.volume)} ${x.side === "sell" ? "sold" : "bought"}, ${x.times.toFixed(1)}×` : "" })),
+  }, [
+    `The strongest of ${marks.length}: ${compact(m.volume)} ${c.name} ${sell ? "sold" : "bought"} at the ${sell ? "low" : "high"}, ${m.times.toFixed(1)} times the usual ${compact(m.usual)}. ${sell ? "Bought" : "Sold"} in the same rows: ${compact(m.other)}.`,
+    held[k] === null ? `The price has not gone beyond that ${sell ? "low" : "high"} since.` : `The price went beyond that ${sell ? "low" : "high"} ${held[k]} ${held[k] === 1 ? "candle" : "candles"} later.`,
+    `${held.filter((h) => h === null).length} of ${marks.length} still hold. The newest ones had little time to be broken.${strength < 2.5 ? " Nothing reached 2.5 times the usual volume, so weaker ones from 1.5 times are shown." : ""}`,
+  ]);
+};
+
 export const FOOTPRINT_DEMOS: Record<string, FootprintDemo> = {
-  "fp-anatomy": fpAnatomy, "fp-delta": fpDelta, "fp-imbalance": fpImbalance, "fp-poc": fpPoc,
+  "fp-anatomy": fpAnatomy, "fp-delta": fpDelta, "fp-imbalance": fpImbalance, "fp-poc": fpPoc, "fp-absorption": fpAbsorption,
 };

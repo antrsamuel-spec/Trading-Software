@@ -26,7 +26,8 @@ import { FootprintLayer, type Numbers, OPEN_BAR_PX } from "../chart/footprintLay
 import { HeatmapLayer, type HeatCell } from "../chart/heatmapLayer";
 import { computeIndicator, DEF, DEFAULT_INDICATORS, indicatorTitle, overlayColour, type IndicatorConfig,
   type IndicatorOutput } from "../chart/indicators";
-import { type Node, VolumeNodeLayer } from "../chart/volumeNodes";
+import { brokenAfter, type Node, VolumeNodeLayer } from "../chart/volumeNodes";
+import { AbsorptionCard } from "./AbsorptionCard";
 import { rollMarkers } from "../chart/markers";
 import { SessionShade } from "../chart/sessionShade";
 import { continuing, type CandleFeed } from "../live/candleFeed";
@@ -210,6 +211,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const trades = useMemo(() => (footprint ? { byTime: footByTime, bars: footprint.bars, rowSize: footprint.rowSize } : null), [footByTime, footprint?.bars, footprint?.rowSize]);
   const tradesRef = useRef(trades);
   tradesRef.current = trades;
+  /** A volume profile is on: the readout names the row under the mouse. */
+  const profileRef = useRef(false);
   const [hoverPrice, setHoverPrice] = useState<number | null>(null);
   const [hovered, setHovered] = useState<Bar | null>(null);
   const [hoverCell, setHoverCell] = useState<HeatCell | null>(null);
@@ -464,7 +467,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       setHovered(bar ?? null);
       const price = param.point ? candles.coordinateToPrice(param.point.y) : null;
       setHoverCell(bar && price !== null ? heat.cellAt(bar.time, price) : null);
-      setHoverPrice(footRef.current && bar ? price : null);
+      setHoverPrice((footRef.current || profileRef.current) && bar ? price : null);
     });
     // Scrolling back in a footprint chart asks for the older trades, once the chart rests.
     let resting = 0;
@@ -781,13 +784,24 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   // High volume nodes and absorption (D-142): once a second while candles are live, and when new trades were loaded.
   const nodesOf = indicators.find((c) => c.kind === "hvn"), absorptionOf = indicators.find((c) => c.kind === "absorption");
   const newestOut = (id: string) => (live && payload === livePayload.current && liveOutputs?.get(id)) || outputs.get(id);
-  const nodes = (nodesOf && newestOut(nodesOf.id)?.nodes) || NO_NODES;
-  useEffect(() => { handles.current?.nodes.setNodes(nodes); }, [nodes, themeVersion]);
+  const nodesOut = nodesOf && newestOut(nodesOf.id), nodes = nodesOut?.nodes || NO_NODES, profile = nodesOut?.profile ?? null, profileWidth = nodesOut?.width ?? 0;
+  profileRef.current = !!profile && profileWidth > 0;
+  useEffect(() => { handles.current?.nodes.setNodes(nodes, profile, profileWidth); }, [nodes, profile, profileWidth, themeVersion]);
   // Only finished candles are marked, so the marks are worked out again only when one finishes or older ones arrive.
   const finished = absorptionOf && trades ? trades.bars.reduce((n, b) => n + (b.complete ? 1 : 0), 0) : 0;
   const absorbed = useMemo(() => (absorptionOf && tradesRef.current ? computeIndicator(absorptionOf, [], "5m", true, 2, tradesRef.current).absorbed! : []),
     [absorptionOf, finished, footprint?.base, footprint?.rowSize]);
-  useEffect(() => { handles.current?.nodes.setMarks(absorbed); }, [absorbed, themeVersion]);
+  // Whether the low or high of each marked candle still holds: looked at again when the forming candle reaches further.
+  const forming = live && liveBar && payload === livePayload.current ? liveBar : null;
+  const marks = useMemo(() => {
+    if (!absorbed.length || !payload) return [];
+    const bars: Bar[] = payload.bars.map((b) => (forming && b.time === forming.time ? forming : b));
+    if (forming && forming.time > (bars[bars.length - 1]?.time ?? 0)) bars.push(forming);
+    const at = new Map(bars.map((b, i) => [b.time, i]));
+    return absorbed.flatMap((m) => { const i = at.get(m.time); if (i === undefined) return []; const after = brokenAfter(m, bars, i); return [{ ...m, broken: after !== null, after: after ?? bars.length - 1 - i }]; });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [absorbed, payload, forming?.time, forming?.low, forming?.high]);
+  useEffect(() => { handles.current?.nodes.setMarks(marks); }, [marks, themeVersion]);
 
   // Theme changed (D-087): re-apply colours without moving the view.
   useEffect(() => {
@@ -898,10 +912,13 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     if (isTradePane(c)) return foot ? signed(c.kind === "delta" ? foot.delta : foot.cumulative_delta) : "–";
     if (c.kind === "absorption") {
       if (!cells) return "on footprint charts only";
-      const m = bar && absorbed.filter((x) => x.time === bar.time);
-      return m?.length ? m.map((x) => `${compact(x.volume)} ${x.side === "sell" ? "sold" : "bought"} at ${x.price.toFixed(digits)}, ${x.times.toFixed(1)}× usual`).join(" / ") : "–";
+      const holding = marks.filter((m) => !m.broken).length;
+      return marks.length ? `${marks.length} ${marks.length === 1 ? "mark" : "marks"}, ${holding} still ${holding === 1 ? "holds" : "hold"}` : "no marks";
     }
-    if (c.kind === "hvn") return nodes.map((n) => n.peak.toFixed(digits)).join(" / ") || "–";
+    if (c.kind === "hvn") {
+      const r = hoverPrice !== null ? handles.current?.nodes.rowAt(hoverPrice) : undefined;
+      return `${nodes.map((n) => n.peak.toFixed(digits)).join(" / ") || "–"}${r ? ` · ${compact(r.volume)} at ${r.from.toFixed(digits)}–${r.to.toFixed(digits)}, ${(r.share * 100).toFixed(1)}%` : ""}`;
+    }
     const out = newestOut(c.id);
     if (!out || barIndex < 0) return "";
     const parts = out.lines.map((l) => l.values[barIndex]).concat(out.histogram ? [out.histogram.values[barIndex]] : []);
@@ -940,6 +957,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       </div>
       {sky !== "none" && <SkyCanvas kind={sky as SkyId} seed={seedOf(pid("chart"))} />}
       <div id={pid("chart")} className={`chart${tool === "erase" ? " erasing" : tool !== "none" ? " drawing" : ""}`} ref={container} />
+      {hovered && cells && <AbsorptionCard marks={marks.filter((m) => m.time === hovered.time)} bar={footByTime.get(hovered.time)} coin={symbol?.symbol ?? ""} digits={digits}
+        at={() => { const h = handles.current, x = h?.chart.timeScale().timeToCoordinate(hovered.time as Time), y = h?.candles.priceToCoordinate(hovered.high); return x == null || y == null ? null : { x, y, width: container.current?.clientWidth ?? 0, height: container.current?.clientHeight ?? 0 }; }} />}
       {panes.map((c, i) => paneTops[i + 1] !== undefined && (
         <div key={c.id} className="pane-label" data-indicator={c.id} style={{ top: paneTops[i + 1]! + 2, ...(i === panes.length - 1 && { left: 52 }) /* beside the library's logo */ }}>
           {indicatorTitle(c)}{c.kind !== "volume" && <> <span>{valueText(c)}</span></>}

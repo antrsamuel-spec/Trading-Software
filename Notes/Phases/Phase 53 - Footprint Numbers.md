@@ -15,7 +15,7 @@ Branch `phase-53-footprint`.
 - `frontend/src/chart/footprintLayer.ts`: row combining, one number size, full, rounded or delta numbers, imbalance colours, paler cells with numbers.
 - `frontend/src/footprintGrid.ts`: `tight`, `mergeFactor`, `mergeRows`, `imbalances` (tested in `logic.test.ts`).
 - `frontend/src/components/PriceChart.tsx`: readout **Rows of** (`fp-rows`), POC and hovered row as drawn.
-- Lesson [[AC 3.12 The footprint - every button and number]].
+- Lesson [[AC 3.13 The footprint - every button and number]].
 - Privacy policy 2.17: Supabase stores account data in Frankfurt (AWS eu-central-1), as the owner reported.
 
 | Width of a candle | Before | Now |

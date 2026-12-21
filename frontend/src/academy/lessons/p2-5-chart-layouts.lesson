@@ -60,8 +60,8 @@ Add moving averages, Bollinger bands, VWAP, HVN, RSI, MACD, ATR, the stochastic 
 - **In their own pane**: volume, RSI, MACD, ATR and the stochastic each get a pane below the price. Drag the line between two panes to make one taller. RSI and the stochastic show dotted guide lines (30/70 and 20/80).
 
 - **Orderbook profile**: the order book behind the candles, recorded every 10 seconds while a chart shows it and kept 7 days ([[heatmap-buttons]]).
-- **HVN** (high volume nodes): shaded price areas where most of the volume of the last candles traded ([[poc]]).
-- **Heavy absorption** marks candles that took heavy selling or buying without giving way. It needs a footprint chart ([[footprint-buttons]]).
+- **HVN** (high volume nodes): how much was traded at every price, as bars on the left, with the busiest price areas shaded ([[hvn]]).
+- **Heavy absorption** marks candles that took heavy selling or buying without giving way. It needs a footprint chart ([[absorption]]).
 - A footprint chart also has **Delta** and **Cumulative delta** ([[delta]]).
 
 The lessons [[moving-averages]], [[momentum]] and [[volatility]] explain what these indicators measure.

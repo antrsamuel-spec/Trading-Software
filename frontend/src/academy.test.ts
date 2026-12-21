@@ -360,9 +360,14 @@ describe("footprint demonstrations", () => {
     const second = { ...bar, time: bar.time + 300, delta: -40, cumulative_delta: 28, close: 99.2, poc: 101 };
     for (const [id, demo] of Object.entries(FOOTPRINT_DEMOS)) {
       const r = demo({ bars: [bar, second, { ...bar, time: bar.time + 600 }], rowSize: 0.5, symbol: BTC, zone: "UTC" });
-      expect(r.ok, id).toBe(true);
+      expect(r.ok, id).toBe(id !== "fp-absorption");   // that one needs twelve candles
       for (const n of r.notes) expect(n, id).not.toMatch(/NaN|undefined/);
     }
+    const calm = Array.from({ length: 14 }, (_, i) => ({ ...bar, time: bar.time + 300 * i })), low = bar.levels[bar.levels.length - 1]!, heavy = { ...low, bid: low.bid * 9 + 90, ask: 1 };
+    const found = FOOTPRINT_DEMOS["fp-absorption"]!({ bars: [...calm, { ...bar, time: bar.time + 300 * 14, close: bar.high, levels: [...bar.levels.slice(0, -1), heavy] }, { ...bar, time: bar.time + 300 * 15, low: bar.low - 5 }], rowSize: 0.5, symbol: BTC, zone: "UTC" });
+    expect(found.ok).toBe(true);
+    expect(found.annotations.markers).toHaveLength(1);
+    expect(found.notes.join(" ")).toMatch(/sold at the low.*went beyond that low 1 candle later.*0 of 1 still hold/);
     expect(FOOTPRINT_DEMOS["fp-anatomy"]!({ bars: [], rowSize: 1, zone: "UTC" }).ok).toBe(false);
   });
 });

@@ -9,7 +9,7 @@ export interface Term {
 }
 
 export const GLOSSARY: Term[] = [
-  { word: "Absorption", match: "absor(b|ption)", meaning: "Waiting orders take in heavy aggressive trading, and the price does not move on.", lesson: "aggressor" },
+  { word: "Absorption", match: "absor(b|ption)", meaning: "Waiting orders take in heavy aggressive trading, and the price does not move on.", lesson: "absorption" },
   { word: "Aggressive", match: "aggress(ive|or)", meaning: "Trading right now at a price that is already waiting.", lesson: "aggressor" },
   { word: "Ask", match: "\\basks?\\b", meaning: "A waiting order to sell.", lesson: "aggressor" },
   { word: "ATR", match: "\\bATR\\b", meaning: "The average size of recent candles, gaps included.", lesson: "volatility" },
@@ -34,7 +34,7 @@ export const GLOSSARY: Term[] = [
   { word: "Market maker", match: "market makers?", meaning: "A trader who keeps both buy and sell orders waiting and earns the gap between them.", lesson: "participants" },
   { word: "Open interest", match: "open interest", meaning: "How many contracts are open right now.", lesson: "positioning" },
   { word: "Perpetual", match: "perpetuals?", meaning: "A futures contract that never ends.", lesson: "markets" },
-  { word: "High volume node (HVN)", match: "high.volume nodes?|\\bHVNs?\\b", meaning: "A price area where much more was traded than at other prices.", lesson: "poc" },
+  { word: "High volume node (HVN)", match: "high.volume nodes?|\\bHVNs?\\b", meaning: "A price area where much more was traded than at other prices.", lesson: "hvn" },
   { word: "Point of control (POC)", match: "point of control|\\bPOC\\b", meaning: "The price row where the most was traded.", lesson: "poc" },
   { word: "Profit factor", match: "profit factor", meaning: "All money won, divided by all money lost.", lesson: "backtest-results" },
   { word: "PSR", match: "\\bPSR\\b", meaning: "The chance that the true Sharpe ratio is above zero.", lesson: "robustness" },
@@ -48,6 +48,8 @@ export const GLOSSARY: Term[] = [
   { word: "Volatility", match: "volatil", meaning: "How much the price moves, in either direction.", lesson: "volatility" },
   { word: "VWAP", match: "\\bVWAP\\b", meaning: "Today's average price, counting big trades more.", lesson: "vwap" },
   { word: "z-score", match: "z-scores?", meaning: "How unusual a value is compared with its own recent past.", lesson: "positioning" },
+  { word: "Volume profile", match: "volume profiles?", meaning: "How much was traded at each price, drawn as bars beside the price.", lesson: "hvn" },
+  { word: "Value area", match: "value areas?", meaning: "The busiest prices around the point of control, with 70 % of the volume.", lesson: "hvn" },
 ];
 
 /** Words in this text that another lesson teaches. */

@@ -23,6 +23,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.13 Finding markets with a screener|Fin
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
 > [!abstract]- Words used here
+> - **Absorption**: Waiting orders take in heavy aggressive trading, and the price does not move on.
 > - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Footprint**: A candle that shows what was bought and sold at each price.
 > - **Imbalance**: One side is much bigger than the other. In a footprint: at least 3 times.
