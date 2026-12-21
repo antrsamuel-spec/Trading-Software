@@ -145,3 +145,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-139 Footprint numbers from further out\|D-139]] | Footprint rows combine on screen when thin; numbers shrink, round, or become delta per row; imbalances in bold colour | Owner request | Active |
 | [[D-140 A globe, depth and quiet skies\|D-140]] | News globe (own WebGL 2, Natural Earth), 3D start page, four quiet chart backgrounds; all still with reduced motion | Owner request | Active |
 | [[D-141 A name on the start page\|D-141]] | Optional name in Appearance, shown in the start page's question; kept only in the browser | Owner request | Active |
+| [[D-142 High volume nodes and heavy absorption\|D-142]] | HVN on every price chart (estimated from candles, exact with trades); heavy absorption on footprint charts, finished candles only; both in the Builder | Owner request | Active |
