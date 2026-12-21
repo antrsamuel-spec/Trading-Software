@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { SymbolInfo } from "../api";
-import { pricePrecision } from "../format";
+import { formatFull, pricePrecision, type Zone } from "../format";
 import { alarmState, checkAlarms, chime, clearFired, removeAlarm, setSound, subscribeAlarms, type Alarm } from "../live/alarms";
 import { priceBoard } from "../live/prices";
 
@@ -15,7 +15,7 @@ export function useAlarms(): ReturnType<typeof alarmState> {
   return alarmState();
 }
 
-export function AlarmCenter({ symbols, onPick }: { symbols: SymbolInfo[]; onPick: (symbol: string) => void }) {
+export function AlarmCenter({ symbols, zone, onPick }: { symbols: SymbolInfo[]; zone: Zone; onPick: (symbol: string) => void }) {
   const { alarms, sound } = useAlarms();
   const [open, setOpen] = useState(false);
   const [notices, setNotices] = useState<Alarm[]>([]);
@@ -71,7 +71,7 @@ export function AlarmCenter({ symbols, onPick }: { symbols: SymbolInfo[]; onPick
               <li key={a.id} data-alarm={a.id} className={a.fired ? "fired" : ""}>
                 <button type="button" className="link" onClick={() => { onPick(a.symbol); setOpen(false); }}>{a.symbol}</button>
                 <span>{a.above ? "rises to" : "falls to"} {fmt(a)}</span>
-                <span className="muted small">{a.fired ? `reached ${new Date(a.fired).toLocaleTimeString()}` : "waiting"}</span>
+                <span className="muted small">{a.fired ? `reached ${formatFull(a.fired / 1000, zone)}` : "waiting"}</span>
                 <button type="button" className="btn ghost" title="Remove" onClick={() => removeAlarm(a.id)}>×</button>
               </li>
             ))}

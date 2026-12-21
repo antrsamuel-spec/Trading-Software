@@ -33,6 +33,7 @@ BY_HAND = {
     "frontend/src/components/DrawingBar.tsx": "The floating drawing bar (D-122)",
     "frontend/src/chart/safeUpdate.ts": "Adds a live value to a chart; a value older than the last one is skipped instead of raising an error (F-076)",
     "frontend/src/components/DrawCatalogue.tsx": "The list of all drawing tools, to choose what the bar shows (D-122)", "frontend/src/components/DrawingOptions.tsx": "Colour, width, text and delete for a chosen drawing (D-122)",
+    "frontend/src/chart/volumeNodesGolden.json": "Expected HVN and absorption values, made by the chart code; the chart and the engine are both tested against it (D-142)",
     "frontend/src/live/footprintGolden.json": "Expected footprint numbers for the tests, made by the Python engine",
     "strategies/example-rsi-pullback.json": "Example strategy of the builder; it only tests the engine", "strategies/example-squeeze-breakout.json": "Example strategy of the builder; it only tests the engine",
 }

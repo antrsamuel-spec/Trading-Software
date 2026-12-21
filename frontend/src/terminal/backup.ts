@@ -2,12 +2,14 @@
  * Everything you made in this app as one file, and back (D-128): settings, lists, notes, alarms, drawings, positions,
  * progress in the Academy, strategies and portfolios. The file stays with you. Downloaded market data is not in it.
  */
+import { ACCOUNT_KEY } from "../account/auth";
 import { api } from "../api";
 import { ACK_KEY, STORAGE_KEYS } from "../legal/access";
 
 const MARK = "trading-research-backup";
-/** Not yours to keep: the confirmation belongs to this browser, the figures are only a copy of public data. */
-const LEFT_OUT = [ACK_KEY, "economy.v1"];
+/** Never in the file: the sign-in (whoever holds it is signed in as you, F-093), the confirmation of this browser, and figures that are only
+ * a copy of public data. */
+const LEFT_OUT = [ACCOUNT_KEY, ACK_KEY, "economy.v1"];
 export const BACKUP_KEYS = STORAGE_KEYS.filter((k) => !LEFT_OUT.includes(k));
 const MOST_BYTES = 20e6;
 

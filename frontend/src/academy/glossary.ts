@@ -34,6 +34,7 @@ export const GLOSSARY: Term[] = [
   { word: "Market maker", match: "market makers?", meaning: "A trader who keeps both buy and sell orders waiting and earns the gap between them.", lesson: "participants" },
   { word: "Open interest", match: "open interest", meaning: "How many contracts are open right now.", lesson: "positioning" },
   { word: "Perpetual", match: "perpetuals?", meaning: "A futures contract that never ends.", lesson: "markets" },
+  { word: "High volume node (HVN)", match: "high.volume nodes?|\\bHVNs?\\b", meaning: "A price area where much more was traded than at other prices.", lesson: "poc" },
   { word: "Point of control (POC)", match: "point of control|\\bPOC\\b", meaning: "The price row where the most was traded.", lesson: "poc" },
   { word: "Profit factor", match: "profit factor", meaning: "All money won, divided by all money lost.", lesson: "backtest-results" },
   { word: "PSR", match: "\\bPSR\\b", meaning: "The chance that the true Sharpe ratio is above zero.", lesson: "robustness" },

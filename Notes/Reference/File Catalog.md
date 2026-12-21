@@ -438,11 +438,14 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/drawbar.ts` | The floating drawing bar ([[D-121 Chart names and one floating drawing bar\|D-121]]): one bar for every chart of the Chart tab |
 | `frontend/src/chart/drawings.ts` | Drawings on the candle chart ([[D-108 Drawings alarms shortcuts setups\|D-108]], [[D-121 Chart names and one floating drawing bar\|D-121]], [[D-122 Clickable drawings and a tool catalogue\|D-122]]): storage, selection, undo, and the layer that paints them |
 | `frontend/src/chart/glide.ts` | Fluid live charts ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
+| `frontend/src/chart/keepFitted.ts` | Shows the whole history of a small chart, and keeps showing it when the chart gets a new size ([[D-142 High volume nodes and heavy absorption\|D-142]]): the chart library keeps the bar width instead, which left half of an enlarged panel empty |
 | `frontend/src/chart/safeUpdate.ts` | Adds a live value to a chart; a value older than the last one is skipped instead of raising an error ([[F-076 Black screen when adding indicators\|F-076]]) |
 | `frontend/src/chart/setups.ts` | Chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]): a timeframe, a chart style and a set of indicators saved under a name and applied to a chart in one click |
 | `frontend/src/chart/sky.ts` | Quiet moving backgrounds behind the price charts ([[D-140 A globe, depth and quiet skies\|D-140]]): a night sky, an aurora, slow constellations and a deep field of stars flying past |
 | `frontend/src/chart/style.ts` | How a candle chart looks ([[D-107 Chart style and live prices\|D-107]]): candle style, price scale, crosshair and grid, per chart |
 | `frontend/src/chart/tiles.ts` | Free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]): rectangles that always fill the whole area, without gaps or overlaps |
+| `frontend/src/chart/volumeNodes.ts` | High volume nodes and heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]): two order-flow readings, worked out and drawn on the price pane |
+| `frontend/src/chart/volumeNodesGolden.json` | Expected HVN and absorption values, made by the chart code; the chart and the engine are both tested against it ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
 
 ### Components
 
@@ -530,6 +533,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/trials.test.ts` | Tests: research log |
 | `frontend/src/trials.ts` | The research log ([[D-134 One research log counts every try\|D-134]]): every different rule tested in Signal lab, Backtest, Optimize, Portfolio and Robustness, per research question |
 | `frontend/src/vite-env.d.ts` | Types of the build tool |
+| `frontend/src/volumeNodes.test.ts` | Tests: high volume nodes ([[D-142 High volume nodes and heavy absorption\|D-142]]); heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]); chart and builder agree ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
 
 ### Python
 
@@ -549,6 +553,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/tradinglab/backtest/two_legs.py` | Hedged backtest with two legs ([[D-136 Spot and perpetual as one position\|D-136]]): buy the coin on the spot market, short the same amount of its perpetual |
 | `src/tradinglab/backtest/two_legs_data.py` | Data for the two-leg backtest ([[D-136 Spot and perpetual as one position\|D-136]]): hourly candles of the spot market, the perpetual and its mark price, and funding |
 | `src/tradinglab/builder/__init__.py` | Strategy builder (Phase 7): strategies assembled from a catalogue of indicators and rules |
+| `src/tradinglab/builder/volume_nodes.py` | High volume nodes ([[D-142 High volume nodes and heavy absorption\|D-142]]): the price areas where most of the volume of the last bars traded |
 | `src/tradinglab/data/__init__.py` | Data layer: adapters, Parquet cache, roll calendar, continuous contracts |
 | `src/tradinglab/data/adapters/__init__.py` | Market data adapters. Each one talks to exactly one provider |
 | `src/tradinglab/data/history.py` | Local history that is only ever added to: funding, daily candles and open interest per coin ([[D-135 Ranking backtest over the largest coins\|D-135]], [[D-137 Your own long history\|D-137]]) |
@@ -569,6 +574,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/test_local_history.py` | The user's own long history of open interest and funding ([[D-137 Your own long history\|D-137]]) |
 | `tests/test_ranking.py` | Ranking backtest and the add-only local history behind it ([[D-135 Ranking backtest over the largest coins\|D-135]]) |
 | `tests/test_two_legs.py` | Two-leg backtest: spot against the perpetual, with funding, margin and liquidation ([[D-136 Spot and perpetual as one position\|D-136]]) |
+| `tests/test_volume_nodes.py` | High volume nodes and heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]): by hand, and against the file the chart's tests use too |
 
 ### Scripts
 

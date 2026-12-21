@@ -2,9 +2,11 @@
 // Every value is causal: it uses only its own bar and earlier ones (the same maths as the Academy demos).
 // Display only: strategies compute their indicators in the engine (builder catalogue), not here.
 import { atr, ema, rsi, sma, stdev, tradingDays } from "../academy/demos";
+import type { FootprintBar } from "../api";
 import { palette, type TokenKey } from "../theme";
+import { type Absorbed, heavyAbsorption, highVolumeNodes, type Node } from "./volumeNodes";
 
-export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta";
+export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "hvn" | "absorption";
 
 export interface ParamDef { key: string; label: string; value: number; min: number; max: number; step?: number }
 
@@ -14,6 +16,8 @@ export interface IndicatorDef {
   placement: "overlay" | "pane";
   description: string;
   params: ParamDef[];
+  /** Drawn only on footprint charts: it needs to know who was aggressive in every trade. */
+  footprintOnly?: boolean;
 }
 
 export const INDICATORS: IndicatorDef[] = [
@@ -25,6 +29,12 @@ export const INDICATORS: IndicatorDef[] = [
     params: [{ key: "length", label: "Length", value: 20, min: 2, max: 500 }, { key: "mult", label: "Std devs", value: 2, min: 0.5, max: 5, step: 0.5 }] },
   { kind: "vwap", label: "VWAP", placement: "overlay", description: "Volume-weighted average price, restarting each trading day (UTC day for crypto)",
     params: [] },
+  { kind: "hvn", label: "HVN", placement: "overlay",
+    description: "High volume nodes: the price areas where most of the volume of the last candles traded. Estimated from the candles; a footprint chart uses its real trades where it has them",
+    params: [{ key: "candles", label: "Candles", value: 300, min: 20, max: 5000, step: 10 }, { key: "most", label: "Most", value: 4, min: 1, max: 10 }] },
+  { kind: "absorption", label: "Heavy absorption", placement: "overlay", footprintOnly: true,
+    description: "Marks finished candles whose low took unusually heavy selling, or whose high took unusually heavy buying, without the price giving way",
+    params: [{ key: "strength", label: "× usual", value: 2.5, min: 1.5, max: 10, step: 0.5 }, { key: "before", label: "Compared with", value: 20, min: 10, max: 200, step: 5 }] },
   { kind: "volume", label: "Volume", placement: "pane", description: "Traded volume per bar", params: [] },
   { kind: "rsi", label: "RSI", placement: "pane", description: "Wilder's relative strength index, 0 to 100",
     params: [{ key: "length", label: "Length", value: 14, min: 2, max: 200 }] },
@@ -78,6 +88,9 @@ export interface IndicatorOutput {
   levels?: number[];
   /** Fixed scale for bounded indicators. */
   range?: [number, number];
+  /** Price areas (high volume nodes) and marks on candles (absorption). */
+  nodes?: Node[];
+  absorbed?: Absorbed[];
   precision: number;
 }
 
@@ -129,7 +142,8 @@ function emaOfNullable(values: (number | null)[], n: number): (number | null)[] 
   return [...values.slice(0, first).map(() => null), ...tail];
 }
 
-export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: string, alwaysOpen: boolean, priceDigits: number): IndicatorOutput {
+export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: string, alwaysOpen: boolean, priceDigits: number,
+  trades?: { byTime: ReadonlyMap<number, FootprintBar>; bars: readonly FootprintBar[]; rowSize: number } | null): IndicatorOutput {
   const p = cleanParams(c.kind, c.params);
   const closes = bars.map((b) => b.close);
   switch (c.kind) {
@@ -162,6 +176,10 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
     }
     case "atr":
       return { lines: [{ name: `ATR ${p.length}`, values: atr(bars, p.length!), color: "accent" }], precision: priceDigits };
+    case "hvn":
+      return { lines: [], nodes: highVolumeNodes(bars, p.candles!, p.most!, trades?.byTime, trades?.rowSize), precision: priceDigits };
+    case "absorption":
+      return { lines: [], absorbed: trades ? heavyAbsorption(trades.bars, p.strength!, p.before!, trades.rowSize) : [], precision: priceDigits };
     // Drawn from the footprint's trades, not from the candles.
     case "delta":
       return { lines: [], histogram: { name: "Delta", values: bars.map(() => null), up: bars.map(() => true) }, precision: 2 };

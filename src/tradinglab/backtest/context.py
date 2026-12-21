@@ -62,12 +62,14 @@ class SeriesView:
 
 BASE_COLUMNS = ("time", "open", "high", "low", "close", "volume")
 # Present only in order-flow backtests (see orderflow/features.py).
-ORDERFLOW_COLUMNS = ("buy_volume", "sell_volume", "delta", "cum_delta", "poc", "buy_stack", "sell_stack")
+ORDERFLOW_COLUMNS = ("buy_volume", "sell_volume", "delta", "cum_delta", "poc", "buy_stack", "sell_stack",
+                     "edge_sell", "edge_buy", "held_sell", "held_buy")
 
 
 class BarView:
     """Bars 0..current. Columns: time (UTC ns), open, high, low, close, volume, and in
-    order-flow backtests also buy_volume, sell_volume, delta, cum_delta, poc, buy_stack, sell_stack."""
+    order-flow backtests also buy_volume, sell_volume, delta, cum_delta, poc, buy_stack, sell_stack
+    and the parts of absorption (edge_sell, edge_buy, held_sell, held_buy)."""
 
     __slots__ = BASE_COLUMNS + ORDERFLOW_COLUMNS + ("has_orderflow",)
 

@@ -2,6 +2,7 @@ import { AreaSeries, createChart, type IChartApi, type ISeriesApi, type Time, ty
 import { useEffect, useRef } from "react";
 
 import type { Point } from "../api";
+import { keepFitted } from "../chart/keepFitted";
 import { formatFull, formatTick, type Zone } from "../format";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion } from "../theme";
 
@@ -19,6 +20,7 @@ interface Props {
 export function SeriesChart({ id, title, points, color, zone, invert = false, precision = 2 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
+  const fitted = useRef<ReturnType<typeof keepFitted> | null>(null);
   const seriesRef = useRef<ISeriesApi<"Area"> | null>(null);
   const themeVersion = useThemeVersion();
 
@@ -27,7 +29,9 @@ export function SeriesChart({ id, title, points, color, zone, invert = false, pr
     const chart = createChart(container.current, { autoSize: true, timeScale: { timeVisible: true } });
     seriesRef.current = chart.addSeries(AreaSeries, { lineWidth: 2, priceLineVisible: false });
     chartRef.current = chart;
+    fitted.current = keepFitted(chart, container.current);
     return () => {
+      fitted.current?.stop();
       chartRef.current = null;
       seriesRef.current = null;
       chart.remove();
@@ -58,7 +62,7 @@ export function SeriesChart({ id, title, points, color, zone, invert = false, pr
       .filter((p): p is { time: number; value: number } => p.value !== null)
       .map((p) => ({ time: p.time as UTCTimestamp, value: p.value }));
     seriesRef.current?.setData(data);
-    chartRef.current?.timeScale().fitContent();
+    fitted.current?.fit();
   }, [points]);
 
   return (

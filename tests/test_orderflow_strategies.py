@@ -79,6 +79,7 @@ def flow_bars(rows):
     f["sell_volume"] = (f["volume"] - f["delta"]) / 2
     f["cum_delta"] = f["delta"].cumsum()
     f["poc"] = f["close"]
+    f["edge_sell"], f["edge_buy"], f["held_sell"], f["held_buy"] = 1.0, 2.0, 0.0, 1.0
     return f
 
 
@@ -135,6 +136,7 @@ def test_mirroring_flips_order_flow_after_the_cut():
     out = mirror_after(bars, 5)
     assert (out["delta"].iloc[5:] == -bars["delta"].iloc[5:]).all()
     assert (out["buy_stack"].iloc[5:].to_numpy() == bars["sell_stack"].iloc[5:].to_numpy()).all()
+    assert (out["edge_buy"].iloc[5:] == 1.0).all() and (out["held_sell"].iloc[5:] == 1.0).all()
     assert (out["delta"].iloc[:5] == bars["delta"].iloc[:5]).all()
 
 

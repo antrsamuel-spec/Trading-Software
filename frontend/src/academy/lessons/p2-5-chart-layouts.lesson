@@ -53,13 +53,15 @@ Every chart loads and updates its own data. If the page becomes slow with many c
 # Indicators
 
 :::tour chart #indicators-button
-Add moving averages, Bollinger bands, VWAP, RSI, MACD, ATR, the stochastic or volume here, and change their settings.
+Add moving averages, Bollinger bands, VWAP, HVN, RSI, MACD, ATR, the stochastic or volume here, and change their settings.
 :::
 
 - **On the price**: SMA, EMA, Bollinger bands and VWAP are drawn over the candles. Their values appear in the line at the top of the chart.
 - **In their own pane**: volume, RSI, MACD, ATR and the stochastic each get a pane below the price. Drag the line between two panes to make one taller. RSI and the stochastic show dotted guide lines (30/70 and 20/80).
 
 - **Orderbook profile**: the order book behind the candles, recorded every 10 seconds while a chart shows it and kept 7 days ([[heatmap-buttons]]).
+- **HVN** (high volume nodes): shaded price areas where most of the volume of the last candles traded ([[poc]]).
+- **Heavy absorption** marks candles that took heavy selling or buying without giving way. It needs a footprint chart ([[footprint-buttons]]).
 - A footprint chart also has **Delta** and **Cumulative delta** ([[delta]]).
 
 The lessons [[moving-averages]], [[momentum]] and [[volatility]] explain what these indicators measure.

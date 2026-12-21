@@ -1,6 +1,7 @@
 import { createChart, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type Time, type UTCTimestamp } from "lightweight-charts";
 import { useEffect, useRef } from "react";
 
+import { keepFitted } from "../chart/keepFitted";
 import { formatDay, formatFull, formatTick, type Zone } from "../format";
 import { chartLayout, crosshairColors, palette, useThemeVersion } from "../theme";
 
@@ -19,14 +20,15 @@ interface Props {
 
 /** Several lines on one scale, with their names in the title. Moves of the newest value do not change the zoom. */
 export function LinesChart({ id, title, lines, zone, precision = 2, level, dates = false }: Props) {
-  const container = useRef<HTMLDivElement>(null), chart = useRef<IChartApi | null>(null);
+  const container = useRef<HTMLDivElement>(null), chart = useRef<IChartApi | null>(null), fitted = useRef<ReturnType<typeof keepFitted> | null>(null);
   const series = useRef<{ api: ISeriesApi<"Line">; name: string; first: number; length: number }[]>([]);
   const themeVersion = useThemeVersion();
 
   useEffect(() => {
     if (!container.current) return;
     chart.current = createChart(container.current, { autoSize: true, timeScale: { timeVisible: true } });
-    return () => { chart.current?.remove(); chart.current = null; series.current = []; };
+    fitted.current = keepFitted(chart.current, container.current);
+    return () => { fitted.current?.stop(); chart.current?.remove(); chart.current = null; series.current = []; };
   }, []);
 
   useEffect(() => {
@@ -59,7 +61,7 @@ export function LinesChart({ id, title, lines, zone, precision = 2, level, dates
       if (s.first !== first) fit = true;
       s.name = l.name; s.first = first; s.length = l.points.length;
     });
-    if (fit) c.timeScale().fitContent();
+    if (fit) fitted.current?.fit();
   }, [lines, precision, level, themeVersion]);
 
   return (

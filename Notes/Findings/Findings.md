@@ -102,3 +102,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-090 Trend, momentum and carry on Binance perpetuals\|F-090]] | research | One locked test each: trend t = 2.55 (passes 2.39), momentum 2.34 (misses), ranked carry 1.63 (fails); noted |
 | [[F-091 Binance stamped its statistics early for six weeks\|F-091]] | look-ahead | Files of 1 Oct to 15 Nov 2026 carry the time 5 minutes early; one timing rule for files and live values; resolved |
 | [[F-092 Footprint candles stayed incomplete after the full hour\|F-092]] | orderflow | In the first half hour after a full hour, finished live candles could stay marked incomplete; resolved |
+| [[F-093 The saved file held the sign-in\|F-093]] | security | The file written by SAVE held the sign-in tokens since phase 52; left out now; delete older files; resolved |

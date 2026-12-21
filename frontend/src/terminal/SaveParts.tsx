@@ -1,6 +1,7 @@
 /** Taking things with you (D-128): the save menu in every panel's title, and SAVE, everything you made as one file. */
 import { useEffect, useRef, useState } from "react";
 
+import { formatFull } from "../format";
 import { CREDITS } from "../legal/Notices";
 import { BACKUP_KEYS, collect, readBackup, restore, writeBackup, type Backup } from "./backup";
 import { download, fileName, panelPicture, tablesOf, toCsv, toTabs } from "./export";
@@ -59,7 +60,7 @@ const NAMES: Record<string, string> = { "appearance.v1": "Appearance", "chart.wo
   "notes.v1": "Notes", "news.searches.v1": "News searches" };
 
 /** SAVE: a copy of everything you made, and putting it back. */
-export function SaveAll(_: ScreenProps) {
+export function SaveAll({ zone }: ScreenProps) {
   const [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null), [problem, setProblem] = useState<string | null>(null), [found, setFound] = useState<Backup | null>(null), file = useRef<HTMLInputElement>(null);
   const run = async (job: () => Promise<void>) => { setBusy(true); setProblem(null); setSaid(null); try { await job(); } catch (e) { setProblem(e instanceof Error ? e.message : String(e)); } setBusy(false); };
   const save = () => run(async () => {
@@ -85,7 +86,7 @@ export function SaveAll(_: ScreenProps) {
       {problem && <div className="banner" role="alert">{problem}</div>}
       {found && (
         <div id="load-found">
-          <p>Saved {found.saved ? new Date(found.saved).toLocaleString() : "at an unknown time"}. It holds:</p>
+          <p>Saved {found.saved ? formatFull(Date.parse(found.saved) / 1000, zone) : "at an unknown time"}. It holds:</p>
           <ul>{BACKUP_KEYS.filter((k) => found.settings[k] !== undefined).map((k) => <li key={k}>{NAMES[k] ?? k}</li>)}<li>{found.strategies.length} strategies, {found.portfolios.length} portfolios</li></ul>
           <p><b>This replaces your settings, notes, lists, alarms, drawings and positions of now.</b> Strategies and portfolios with the same name are replaced; others stay. Save the present state first if you want to keep it.</p>
           <p><button type="button" className="primary" id="load-go" disabled={busy} onClick={() => void put()}>Replace and reload</button> <button type="button" className="btn ghost" onClick={() => setFound(null)}>Cancel</button></p>

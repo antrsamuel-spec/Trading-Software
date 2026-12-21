@@ -125,7 +125,7 @@ export function EconomicCalendar({ i, page, zone, visible }: ScreenProps) {
 }
 
 /** ALRT: all price alarms, and a new one for the loaded market. */
-export function Alarms({ i, page, meta, symbol, visible }: ScreenProps) {
+export function Alarms({ i, page, meta, zone, symbol, visible }: ScreenProps) {
   const { alarms } = useAlarms(), binance = symbol?.binance_symbol ?? null;
   usePrices(`terminal-alrt${i}`, binance ? [binance] : [], visible);
   const [price, setPrice] = useState(page.arg), [done, setDone] = useState<string | null>(null);
@@ -150,7 +150,7 @@ export function Alarms({ i, page, meta, symbol, visible }: ScreenProps) {
           <thead><tr><th>Market</th><th>Level</th><th>State</th><th /></tr></thead>
           <tbody>{alarms.map((a) => (
             <tr key={a.id} onClick={() => pickSymbol(i, a.symbol)}><th scope="row">{a.symbol}</th><td>{a.above ? "rises to" : "falls to"} {priceText(a.price, info(a.symbol))}</td>
-              <td className={a.fired ? "up" : "muted"}>{a.fired ? `reached ${new Date(a.fired).toLocaleTimeString()}` : "waiting"}</td>
+              <td className={a.fired ? "up" : "muted"}>{a.fired ? `reached ${formatFull(a.fired / 1000, zone)}` : "waiting"}</td>
               <td><button type="button" className="term-x" aria-label="Remove this alarm" onClick={(e) => { e.stopPropagation(); removeAlarm(a.id); }}>×</button></td></tr>
           ))}</tbody>
         </table>
