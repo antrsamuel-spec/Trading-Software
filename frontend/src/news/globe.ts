@@ -97,11 +97,19 @@ void main() {
   colour = vec4(c * a, a);
 }`;
 
+/** Hex in, hex out, so the result can be mixed again. */
+const hex = (parts: number[]) => `#${parts.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("")}`;
 const mix = (a: string, b: string, t: number) => {
   const x = rgb(a).split(",").map(Number), y = rgb(b).split(",").map(Number);
-  return `rgb(${x.map((v, i) => Math.round(v + (y[i]! - v) * t)).join(",")})`;
+  return hex(x.map((v, i) => v + (y[i]! - v) * t));
 };
 const vec = (hex: string) => rgb(hex).split(",").map((v) => Number(v) / 255) as [number, number, number];
+/** The same brightness without colour, for the black-and-white earth. */
+const grey = (colour: string) => {
+  const [r, g, b] = rgb(colour).split(",").map(Number) as [number, number, number];
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return hex([l, l, l]);
+};
 
 export class Globe {
   private gl: WebGL2RenderingContext;
@@ -112,7 +120,8 @@ export class Globe {
   hover = 0; chosen = 0;
 
   /** Throws when the browser has no WebGL 2. */
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly countries: readonly Country[]) {
+  /** `mono`: black and white, for the background of the way in and the start page. */
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly countries: readonly Country[], private readonly mono = false) {
     const gl = canvas.getContext("webgl2", { premultipliedAlpha: true, antialias: false, alpha: true });
     if (!gl) throw new Error("WebGL 2 is not available");
     this.gl = gl;
@@ -177,11 +186,12 @@ export class Globe {
   paintMap(): void {
     const c = document.createElement("canvas"); c.width = MAP_W; c.height = MAP_H;
     const ctx = c.getContext("2d")!;
-    const sea = mix(palette.bg, palette.accent, 0.05), land = mix(palette.surface, palette.text, 0.18);
+    const tone = (c: string) => (this.mono ? grey(c) : c);
+    const sea = tone(this.mono ? palette.bg : mix(palette.bg, palette.accent, 0.05)), land = tone(mix(palette.surface, palette.text, this.mono ? 0.3 : 0.18));
     ctx.fillStyle = sea; ctx.fillRect(0, 0, MAP_W, MAP_H);
     ctx.fillStyle = land;
     for (const country of this.countries) { this.trace(ctx, country); ctx.fill("evenodd"); }
-    ctx.strokeStyle = mix(land, palette.text, 0.38); ctx.lineWidth = 2.4; ctx.lineJoin = "round";
+    ctx.strokeStyle = tone(mix(land, palette.text, this.mono ? 0.25 : 0.38)); ctx.lineWidth = 2.4; ctx.lineJoin = "round";
     for (const country of this.countries) { this.trace(ctx, country); ctx.stroke(); }
     const gl = this.gl;
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.mapTex);
@@ -235,7 +245,8 @@ export class Globe {
     gl.uniform2f(this.loc.centre!, w / 2, h / 2);
     gl.uniform1f(this.loc.radius!, r);
     gl.uniform1i(this.loc.hover!, this.hover); gl.uniform1i(this.loc.chosen!, this.chosen);
-    gl.uniform3fv(this.loc.accent!, vec(palette.accent)); gl.uniform3fv(this.loc.glow!, vec(palette.accent)); gl.uniform3fv(this.loc.hoverInk!, vec(palette.text)); gl.uniform3fv(this.loc.gridInk!, vec(palette.text));
+    const accent = this.mono ? vec(grey(palette.text)) : vec(palette.accent);
+    gl.uniform3fv(this.loc.accent!, accent); gl.uniform3fv(this.loc.glow!, this.mono ? vec(grey(palette.muted)) : accent); gl.uniform3fv(this.loc.hoverInk!, vec(palette.text)); gl.uniform3fv(this.loc.gridInk!, vec(palette.text));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

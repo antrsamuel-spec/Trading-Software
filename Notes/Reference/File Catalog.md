@@ -491,7 +491,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/App.tsx` | The page itself: tabs, top bar, settings and the command line |
 | `frontend/src/academy.test.ts` | Tests: academy lessons; courses ([[D-104 One course per topic\|D-104]]); lesson format; chart demonstrations; indicator helpers; footprint demonstrations |
 | `frontend/src/account/AccountGate.tsx` | The way in ([[D-138 Accounts and a start page\|D-138]]): sign in or create an account, then the app |
-| `frontend/src/account/Orbit.tsx` | A slowly turning sphere of dots behind the way in and the start page ([[D-140 A globe, depth and quiet skies\|D-140]]): depth only, no data |
+| `frontend/src/account/Orbit.tsx` | The earth in black and white, turning slowly behind the way in and the start page ([[D-140 A globe, depth and quiet skies\|D-140]]) |
 | `frontend/src/account/StartPage.tsx` | The start page ([[D-138 Accounts and a start page\|D-138]]): choose where to go |
 | `frontend/src/account/account.css` | The way in and the start page ([[D-138 Accounts and a start page\|D-138]]) |
 | `frontend/src/account/auth.test.ts` | Tests: accounts ([[D-138 Accounts and a start page\|D-138]]); the three places ([[D-138 Accounts and a start page\|D-138]]) |

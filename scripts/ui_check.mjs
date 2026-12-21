@@ -181,9 +181,10 @@ try {
   await sleep(400);
   check("start page: three places, nothing else of the app", (await js(`[...document.querySelectorAll(".start-places button")].map((b) => b.id).join()`)) === "go-terminal,go-chart,go-academy" && !(await js(`!!document.querySelector(".ribbon")`)));
   await snap("00c-start");
-  // D-140: the start page stands in 3D: a turning dot sphere behind, cards that lean towards the pointer.
-  const inked = (sel) => js(`(() => { const c = document.querySelector(${JSON.stringify(sel)}); if (!c || !c.width) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4 * 7) if (d[i] > 0) n++; return n; })()`);
-  check("start page: a dot sphere turns behind the cards", (await inked(".start .orbit")) > 200, String(await inked(".start .orbit")));
+  // D-140: the start page stands in 3D: the earth turns behind, cards lean towards the pointer.
+  const turned = () => js(`document.querySelector(".start .orbit")?.dataset.drawn ?? ""`), turn1 = await turned();
+  await sleep(1200);
+  check("start page: the earth turns behind the cards", turn1 !== "" && (await turned()) !== turn1, `${turn1} -> ${await turned()}`);
   {
     const card = await js(`(() => { const r = document.getElementById("go-chart").getBoundingClientRect(); return { x: r.x + r.width * 0.85, y: r.y + r.height * 0.2 }; })()`);
     await mouse("mouseMoved", card.x, card.y); await sleep(300);

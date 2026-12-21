@@ -12,4 +12,4 @@ On the News page a globe turns slowly. Countries that appear in the latest headl
 
 How does the app know which headlines belong to a country? It looks for the country's name, the word for its people, its capital or its central bank. That is a simple rule, so now and then a headline lands on the wrong country.
 
-The start page now has depth: the three cards lean towards your mouse, and a globe of dots turns behind them. Under Appearance you can give charts a quiet moving background, such as a night sky. If your computer is set to reduce motion, all of this stands still.
+The start page now has depth: the three cards lean towards your mouse, and the earth, in black and white, turns slowly behind them and behind the sign-in page. Under Appearance you can give charts a quiet moving background, such as a night sky. If your computer is set to reduce motion, all of this stands still.

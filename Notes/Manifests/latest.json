@@ -1645,9 +1645,9 @@
   "sha256": "e65a2d00fd6e861588799a97c4e03abbac914eafcb8ed59592c359cae0c9687c"
  },
  "Notes/Decisions/D-140 A globe, depth and quiet skies.md": {
-  "bytes": 2801,
+  "bytes": 2941,
   "lines": 28,
-  "sha256": "1059352d12c6ccb41e222b95fbee9998985bb3657e79fb09fab35361961013df"
+  "sha256": "2bf6c208cd4a1570547bc150d5678c7b1676de351c8a7775bb2da5f82842ae12"
  },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
@@ -2115,9 +2115,9 @@
   "sha256": "c313d2b880b95eedf28c7c2c16286fe7bb9b4014976bb3fb3f8df6556605fe72"
  },
  "Notes/Index.md": {
-  "bytes": 12791,
+  "bytes": 12756,
   "lines": 174,
-  "sha256": "14286674fb4ad606b4a0c4c9dce1f6bcc540473052594f3e3bd9cb7f55bc5a3b"
+  "sha256": "e0bb59b6fd584a4bbc3b7533381f80866caa6d3810d78a3104e96471a5c8bfc2"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -2417,7 +2417,7 @@
  "Notes/Needs Owner.md": {
   "bytes": 13125,
   "lines": 122,
-  "sha256": "3ee8219a37caf45eabdc4d7ca7e9096d54207e830fbcb0c87d910a075d6c8c99"
+  "sha256": "c1942092104cfb07b3f81f9e82eee2ded8eea0a9ae85d62886cf497202550c79"
  },
  "Notes/Phases/Phase 1 - Data and Charting.md": {
   "bytes": 2828,
@@ -2660,9 +2660,9 @@
   "sha256": "36b6f8ced9706c3c3e0f8e76f38f85a8cddc769bf64bdaa017c22eab2552f733"
  },
  "Notes/Phases/Phase 54 - Globe, 3D and Chart Backgrounds.md": {
-  "bytes": 2385,
+  "bytes": 2575,
   "lines": 28,
-  "sha256": "7c16e24c67852f0de57998f77229e5b858bf5f19e8a9a7f3217e7a6eded16dae"
+  "sha256": "a27cf0574cb8220222ec4175c2f94d1539db58d4089060737217fa9bbfcdd8e6"
  },
  "Notes/Phases/Phase 6 - Robustness Lab.md": {
   "bytes": 941,
@@ -3035,9 +3035,9 @@
   "sha256": "9c479b26b50f947e4f5d5d738f9f0214580361335166771ec83f358d64d52c58"
  },
  "Notes/Plain English/PE-71 A globe for the news.md": {
-  "bytes": 1050,
+  "bytes": 1100,
   "lines": 15,
-  "sha256": "8ae8df05e973175ab975d60ee12c73e3c34942410657d2a5a60124f23be1a5be"
+  "sha256": "1c310078fb7ceb463a4d2cd52ef4f98eb6281de800068779254dab6fb83ce50a"
  },
  "Notes/Plain English/PE-S1 Session 1 story.md": {
   "bytes": 1422,
@@ -3330,9 +3330,9 @@
   "sha256": "bd7c9078c1f09a48884cbd7b36dfb00225b829355b1ffd6b78e09ba14836de1c"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 60035,
-  "lines": 586,
-  "sha256": "8dc793dcec1e8dbdad088205039aa1286ea1b280557c48f91d1aec5dc300e391"
+  "bytes": 61395,
+  "lines": 594,
+  "sha256": "769e37b4b8a466252186e12d4b63b3342e2e8419f72628103f667c476c45d48b"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2089,
@@ -4105,9 +4105,9 @@
   "sha256": "eb6ff33de9a63c73e7e9ce07003eb79f17396036a33fd93129d27998d2a5dfb6"
  },
  "Notes/Work Sessions/2026-12-21 S57 Globe, 3D and chart backgrounds.md": {
-  "bytes": 1536,
-  "lines": 15,
-  "sha256": "5e00616a5d6a43bb41390636d2dddcd745fbdf357ec62f97c1ee4ab6548a84b0"
+  "bytes": 1844,
+  "lines": 16,
+  "sha256": "b122ffdd18be75b6b0181af96e6eadc57d3a59a160040c5b3dcf257eaad28895"
  },
  "README.md": {
   "bytes": 10844,
@@ -5160,9 +5160,9 @@
   "sha256": "04bbdf5c31536a707d30c6fdc51ee8d5347eaf3c9a0f0a9c4476ec6247a1d3e6"
  },
  "frontend/src/account/Orbit.tsx": {
-  "bytes": 2796,
-  "lines": 52,
-  "sha256": "dd993522e9ac9a74c0d2704514fe107400f40de69bc6033ae16e088ec13ac2a6"
+  "bytes": 2287,
+  "lines": 47,
+  "sha256": "47c71752fd9ab7bd623532f8c35894fbde66a751f23b9a90ef707f321e4d2641"
  },
  "frontend/src/account/StartPage.tsx": {
   "bytes": 2156,
@@ -5170,9 +5170,9 @@
   "sha256": "fe8b02a53ca6836e8c00c3154611c6b4339b0b43bce04b8efe31b96d6b21b9e0"
  },
  "frontend/src/account/account.css": {
-  "bytes": 6050,
+  "bytes": 6061,
   "lines": 67,
-  "sha256": "06050189497bd0069f9f755af7fa13592d9ff770beb51e7837e57ac065f3aa62"
+  "sha256": "3b7dbffe3c97aa9d9e1d023fddc1a1d33bffde371a1917bd8b2b0b37810a70b0"
  },
  "frontend/src/account/auth.test.ts": {
   "bytes": 5946,
@@ -5865,9 +5865,9 @@
   "sha256": "e60c3a9ca9f6f3264de51be312245f873848dbd4aa4bd85591edbdfc3ade87fa"
  },
  "frontend/src/news/globe.ts": {
-  "bytes": 14039,
-  "lines": 243,
-  "sha256": "e64462f60ebcf75bf454a5414b76d230b5a2866964cdfdee5a6904275e91e806"
+  "bytes": 14828,
+  "lines": 254,
+  "sha256": "f3eff6ff8916573d8a44f9f31dc51e5fe329b14ad0aff08af92b68b3d753c0e5"
  },
  "frontend/src/news/moves.ts": {
   "bytes": 5253,
@@ -6200,9 +6200,9 @@
   "sha256": "96924239f324b6783603420d53b6913782f0a780cb5fac162ee584f30eaac5a8"
  },
  "scripts/file_list.py": {
-  "bytes": 7622,
-  "lines": 123,
-  "sha256": "663b2e54faa6a0664423f591624207e584a653e04e11c05a97a31f1e12d29108"
+  "bytes": 7913,
+  "lines": 125,
+  "sha256": "efd8e8f0efa0c909cd9cbceb33628ac041cc129b6b6520612ef2b34e55e01042"
  },
  "scripts/find_yahoo_rolls.py": {
   "bytes": 3819,
@@ -6260,9 +6260,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 245323,
-  "lines": 2840,
-  "sha256": "e2d1fed54714c0467c02a21e6a2444f92233b4ff4f0a36281f723f33c415308a"
+  "bytes": 245158,
+  "lines": 2841,
+  "sha256": "7bfce3448e4902ca50a9532d38141bff299cf752571a310f1a510d2576d54dd9"
  },
  "scripts/verify_against_provider.py": {
   "bytes": 2814,

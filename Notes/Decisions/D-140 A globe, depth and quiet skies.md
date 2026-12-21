@@ -21,7 +21,7 @@ Index: [[DECISIONS]] · Plain English: [[PE-71 A globe for the news]] · Phase: 
 | Grid lines are computed in the shader; the map's detail is chosen per pixel and corrected for the stretch towards the poles | One-pixel lines everywhere, no smearing near the poles |
 | A country's headlines: its name, people, capital or central bank named in the title or summary | There is no country field in the newsrooms' posts. It is a rule: some headlines land on the wrong country, which the page says |
 | Countries glow by their number of headlines (for the chosen kind of news); a list beside the globe offers the same choice | The list works with the keyboard and shows the counts |
-| 3D where it helps: start page cards lean towards the pointer and the emblem floats above them; a turning dot sphere behind the way in and the start page; sections come forward out of a little depth | Depth on the entrance, none in the working screens |
+| 3D where it helps: start page cards lean towards the pointer and the emblem floats above them; the earth in black and white turning behind the way in and the start page (the owner's choice, replacing a first sphere of dots; the News globe's drawing in grey, greys from the theme's brightness); sections come forward out of a little depth | Depth on the entrance, none in the working screens |
 | Four chart backgrounds (Night sky, Aurora, Constellations, Deep field) and None, the default | The owner asked for 3 to 5, minimal. Theme colours, faint, behind the candles |
 | One shared loop for all backgrounds, at most 30 frames a second, paused when the page is hidden | Prices must keep moving smoothly |
 | Everything stands still when the system asks for less motion | Accessibility |

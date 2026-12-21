@@ -54,7 +54,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 51 - Your Own Data History]] | Built; merged into `main` 2026-12-20 at the owner's request |
 | [[Phase 52 - Accounts and Start Page]] | Merged into main |
 | [[Phase 53 - Footprint Numbers]] | Merged into main |
-| [[Phase 54 - Globe, 3D and Chart Backgrounds]] | Built; awaiting review (branch `phase-54-globe-3d`) |
+| [[Phase 54 - Globe, 3D and Chart Backgrounds]] | Merged into main |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |

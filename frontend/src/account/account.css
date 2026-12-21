@@ -48,9 +48,9 @@
   background: linear-gradient(145deg, var(--accent-soft), transparent); border: 1px solid var(--accent-line); box-shadow: 0 14px 24px -14px var(--accent); }
 .start-places svg { width: 30px; height: 30px; color: var(--accent); }
 @keyframes rise { from { opacity: 0; transform: translateY(26px) translateZ(-90px) rotateX(14deg); } }
-/* The dot sphere sits behind everything on the page. */
+/* The black-and-white earth sits behind everything on the page. */
 .start, .gate-main { position: relative; isolation: isolate; }
-.orbit { position: absolute; z-index: -1; left: 50%; top: 50%; width: min(1100px, 130vw); height: min(820px, 120vh); transform: translate(-50%, -50%); pointer-events: none; opacity: 0.9; }
+.orbit { position: absolute; z-index: -1; left: 50%; top: 50%; width: min(1100px, 130vw); height: min(820px, 120vh); transform: translate(-50%, -50%); pointer-events: none; opacity: 0.5; }
 .gate-card { background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(6px); box-shadow: 0 30px 70px -30px var(--shadow); }
 /* Entering a place: the page comes forward out of a little depth. */
 /* "backwards", not "both": a transform kept after the end would make the section the frame of floating bars inside it. */
