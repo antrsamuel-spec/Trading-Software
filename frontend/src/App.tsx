@@ -53,7 +53,7 @@ const TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "portfolio", label: "Portfolio", hint: "Strategies together" },
   { id: "legal", label: "Legal", hint: "Imprint, terms, privacy and licences" },
   { id: "academy", label: "Academy", hint: "Learn trading and every tool, step by step" },
-  { id: "appearance", label: "Appearance", hint: "Layout, colours and your name" },
+  { id: "appearance", label: "Appearance", hint: "Layout, colours, name" },
 ];
 
 export function App() {

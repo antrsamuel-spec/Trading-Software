@@ -34,6 +34,9 @@ def market(n=400, seed=5):
     bars["poc"] = bars["close"]
     bars["buy_stack"] = rng.integers(0, 4, n).astype("float64")
     bars["sell_stack"] = rng.integers(0, 4, n).astype("float64")
+    for side in ("sell", "buy"):
+        bars[f"edge_{side}"] = rng.integers(1, 40, n).astype("float64")
+        bars[f"held_{side}"] = rng.integers(0, 2, n).astype("float64")
     # Positioning columns (Phase 9), with a missing stretch like a real data gap.
     walk = lambda start, step: start + np.cumsum(rng.normal(0, step, n))  # noqa: E731
     bars["alt_oi"] = walk(90_000, 50); bars["alt_oi_value"] = bars["alt_oi"] * bars["close"]

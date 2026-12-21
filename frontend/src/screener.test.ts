@@ -197,5 +197,8 @@ describe("saving to files (D-128)", () => {
     const odd = readBackup(JSON.stringify({ kind: "trading-research-backup", version: 1, settings: { "legal.ack": "1", evil: "1", "notes.v1": "{broken", "risk.v1": 5 }, strategies: [{ slug: "../x", content: {} }, { slug: "ok" }] }));
     expect([odd.settings, odd.strategies, odd.saved]).toEqual([{}, [], ""]);
     expect(BACKUP_KEYS).not.toContain("legal.ack");
+    // F-093: the sign-in must never be in the file, nor be taken from an older file that still holds it.
+    expect(BACKUP_KEYS).not.toContain("account.v1");
+    expect(readBackup(JSON.stringify({ kind: "trading-research-backup", version: 1, settings: { "account.v1": "{}" } })).settings).toEqual({});
   });
 });

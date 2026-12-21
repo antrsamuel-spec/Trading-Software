@@ -18,6 +18,8 @@ from typing import Callable
 import numpy as np
 import pandas as pd
 
+from .volume_nodes import rolling_nodes
+
 SOURCES = ("close", "open", "high", "low", "hl2", "hlc3", "ohlc4", "volume")
 
 
@@ -620,6 +622,14 @@ def _vwap(d):
     return {"value": v, "distance_pct": safe_div(d.close - v, v) * 100}
 
 
+@register("hvn", "HVN - high volume nodes of the last N bars", "Volume", [per(300, 20, 1000), P("most", "int", 4, 1, 10)],
+          outputs=("strongest", "above", "below", "inside"),
+          description="Prices where most of the volume traded. Estimated: a bar's volume is spread evenly from its low to its high. "
+                      "above / below: the nearest such price above or below the close (none: the rule is false). inside: 1 when the close is in such an area.")
+def _hvn(d, period, most):
+    return rolling_nodes(d.high, d.low, d.close, d.volume, period, most)
+
+
 @register("mfi", "MFI - money flow index", "Volume", [per(14, 2)], scale="oscillator")
 def _mfi(d, period):
     tp = d.source("hlc3"); flow = tp * d.volume; up = tp > shift(tp); dn = tp < shift(tp)
@@ -794,6 +804,20 @@ register("of_cum_delta_slope", "Cumulative delta change over N bars", "Order flo
     lambda d, period: {"value": _of(d, "cum_delta") - shift(_of(d, "cum_delta"), int(period))})
 register("of_poc_distance", "Close minus point of control", "Order flow", scale="unbounded", orderflow=True)(
     lambda d: {"value": d.close - _of(d, "poc")})
+
+
+@register("of_absorption", "Heavy absorption (times the usual volume)", "Order flow", [per(20, 10, 200)], outputs=("low", "high"),
+          scale="unbounded", orderflow=True,
+          description="low: heavy selling at the bar's low that did not push the price on; high: heavy buying at its high. The value says how many "
+                      "times the average of the N bars before; 0 when the price gave way. The chart marks 2.5 and more.")
+def _absorption(d, period):
+    out = {}
+    for name, side in (("low", "sell"), ("high", "buy")):
+        volume = _of(d, f"edge_{side}")
+        usual = shift(s(volume).rolling(period, min_periods=10).mean().to_numpy(), 1)
+        times = safe_div(volume, usual)
+        out[name] = np.where(np.isnan(times), np.nan, np.where(_of(d, f"held_{side}") > 0, times, 0.0))
+    return out
 
 
 # ---- positioning and implied volatility (BTC, ETH; Phase 9) --------------------------------

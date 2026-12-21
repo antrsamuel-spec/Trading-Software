@@ -26,6 +26,7 @@ import { FootprintLayer, type Numbers, OPEN_BAR_PX } from "../chart/footprintLay
 import { HeatmapLayer, type HeatCell } from "../chart/heatmapLayer";
 import { computeIndicator, DEF, DEFAULT_INDICATORS, indicatorTitle, overlayColour, type IndicatorConfig,
   type IndicatorOutput } from "../chart/indicators";
+import { type Node, VolumeNodeLayer } from "../chart/volumeNodes";
 import { rollMarkers } from "../chart/markers";
 import { SessionShade } from "../chart/sessionShade";
 import { continuing, type CandleFeed } from "../live/candleFeed";
@@ -98,6 +99,7 @@ interface Handles {
   layer: AnnotationLayer;
   heat: HeatmapLayer;
   foot: FootprintLayer;
+  nodes: VolumeNodeLayer;
   draw: DrawingLayer;
 }
 
@@ -131,6 +133,7 @@ export function paneIndicators(indicators: readonly IndicatorConfig[]): Indicato
 }
 
 /** Delta and cumulative delta: values from the footprint's trades (D-131). */
+const NO_NODES: readonly Node[] = [];
 const isTradePane = (c: IndicatorConfig) => c.kind === "delta" || c.kind === "cumdelta";
 
 /** Pane heights -> stretch factors keyed by "price" and indicator id (rounded; they only matter relative to each other). */
@@ -203,6 +206,10 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const footRef = useRef(footprint);
   footRef.current = footprint;
   const footByTime = useMemo(() => new Map((footprint?.bars ?? []).map((b) => [b.time, b])), [footprint?.bars]);
+  /** The footprint's trades for the indicators that use them (D-142); `footRef` gives the live loop the newest ones. */
+  const trades = useMemo(() => (footprint ? { byTime: footByTime, bars: footprint.bars, rowSize: footprint.rowSize } : null), [footByTime, footprint?.bars, footprint?.rowSize]);
+  const tradesRef = useRef(trades);
+  tradesRef.current = trades;
   const [hoverPrice, setHoverPrice] = useState<number | null>(null);
   const [hovered, setHovered] = useState<Bar | null>(null);
   const [hoverCell, setHoverCell] = useState<HeatCell | null>(null);
@@ -225,9 +232,9 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const outputs = useMemo(() => {
     const bars = payload?.bars ?? [];
     const out = new Map<string, IndicatorOutput>();
-    for (const c of indicators) out.set(c.id, computeIndicator(c, bars, payload?.interval ?? "5m", symbol?.always_open ?? true, digits));
+    for (const c of indicators) out.set(c.id, computeIndicator(c, bars, payload?.interval ?? "5m", symbol?.always_open ?? true, digits, tradesRef.current));
     return out;
-  }, [payload, indicators, symbol?.always_open, digits]);
+  }, [payload, indicators, symbol?.always_open, digits, footprint?.base]);
 
   /** The library gives new panes their height a frame or two later, so the labels are placed twice. */
   const measureSoon = () => { window.setTimeout(measure, 0); window.setTimeout(measure, 150); };
@@ -269,6 +276,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     candles.attachPrimitive(heat);
     const foot = new FootprintLayer((time) => indexByTime.current.get(time), (size, numbers) => setShownRows({ size, numbers }));
     candles.attachPrimitive(foot);
+    const nodes = new VolumeNodeLayer((time) => indexByTime.current.get(time), (time) => barsByTime.current.get(time));
+    candles.attachPrimitive(nodes);
     const markers = createSeriesMarkers(candles, []);
     const draw = new DrawingLayer();
     candles.attachPrimitive(draw);
@@ -468,7 +477,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       }, 500);
     });
     const layer = new AnnotationLayer(chart, candles);
-    handles.current = { chart, candles, shade, markers, layer, heat, foot, draw };
+    handles.current = { chart, candles, shade, markers, layer, heat, foot, nodes, draw };
 
     // After dragging a pane divider, remember the new heights (and move the pane labels).
     const onUp = () => window.setTimeout(() => {
@@ -628,7 +637,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         d.levels = (out.levels ?? []).map((price) => host.createPriceLine({ price, color: palette.faint, lineWidth: 1,
           lineStyle: LineStyle.Dotted, axisLabelVisible: false, title: "" }));
       }
-      if (DEF[c.kind].placement === "overlay") overlayIndex++;
+      if (DEF[c.kind].placement === "overlay" && out.lines.length) overlayIndex++;
     }
   }, [outputs, payload, indicators, themeVersion, structure]);
 
@@ -722,7 +731,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       for (const d of drawn.current) {
         const c = indicators.find((x) => x.id === d.id);
         if (!c) continue;
-        const out = computeIndicator(c, all, payload.interval, symbol?.always_open ?? true, digits);
+        const out = computeIndicator(c, all, payload.interval, symbol?.always_open ?? true, digits, tradesRef.current);
         outs.set(c.id, out);
         for (let k = kept; k < all.length; k++) {
           if (all[k]!.time < indicatorsTo) continue;
@@ -768,6 +777,17 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       if (timer !== null) window.clearTimeout(timer);
     };
   }, [live, payload, indicators, structure, themeVersion, symbol?.always_open, digits]);
+
+  // High volume nodes and absorption (D-142): once a second while candles are live, and when new trades were loaded.
+  const nodesOf = indicators.find((c) => c.kind === "hvn"), absorptionOf = indicators.find((c) => c.kind === "absorption");
+  const newestOut = (id: string) => (live && payload === livePayload.current && liveOutputs?.get(id)) || outputs.get(id);
+  const nodes = (nodesOf && newestOut(nodesOf.id)?.nodes) || NO_NODES;
+  useEffect(() => { handles.current?.nodes.setNodes(nodes); }, [nodes, themeVersion]);
+  // Only finished candles are marked, so the marks are worked out again only when one finishes or older ones arrive.
+  const finished = absorptionOf && trades ? trades.bars.reduce((n, b) => n + (b.complete ? 1 : 0), 0) : 0;
+  const absorbed = useMemo(() => (absorptionOf && tradesRef.current ? computeIndicator(absorptionOf, [], "5m", true, 2, tradesRef.current).absorbed! : []),
+    [absorptionOf, finished, footprint?.base, footprint?.rowSize]);
+  useEffect(() => { handles.current?.nodes.setMarks(absorbed); }, [absorbed, themeVersion]);
 
   // Theme changed (D-087): re-apply colours without moving the view.
   useEffect(() => {
@@ -876,7 +896,13 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const signed = (v: number) => `${v > 0 ? "+" : ""}${compact(v)}`;
   const valueText = (c: IndicatorConfig) => {
     if (isTradePane(c)) return foot ? signed(c.kind === "delta" ? foot.delta : foot.cumulative_delta) : "–";
-    const out = (live && payload === livePayload.current && liveOutputs?.get(c.id)) || outputs.get(c.id);
+    if (c.kind === "absorption") {
+      if (!cells) return "on footprint charts only";
+      const m = bar && absorbed.filter((x) => x.time === bar.time);
+      return m?.length ? m.map((x) => `${compact(x.volume)} ${x.side === "sell" ? "sold" : "bought"} at ${x.price.toFixed(digits)}, ${x.times.toFixed(1)}× usual`).join(" / ") : "–";
+    }
+    if (c.kind === "hvn") return nodes.map((n) => n.peak.toFixed(digits)).join(" / ") || "–";
+    const out = newestOut(c.id);
     if (!out || barIndex < 0) return "";
     const parts = out.lines.map((l) => l.values[barIndex]).concat(out.histogram ? [out.histogram.values[barIndex]] : []);
     return parts.map((v) => (v == null ? "–" : v.toFixed(out.precision))).join(" / ");

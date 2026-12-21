@@ -9,7 +9,7 @@ Up: [[Index]] · Rules: [[D-070 Indicator catalogue rules|D-070]] · Positioning
 
 > **In plain words:** every indicator you can pick in the strategy builder and the signal lab, grouped like in the combo box. All of them only use past data.
 
-139 indicators, 179 combo-box choices (one per output). Generated from `src/tradinglab/builder/indicators.py`; regenerate after changes. Operators: gt (is above), ge (is at or above), lt (is below), le (is at or below), eq (equals), ne (does not equal), cross_above (crosses above), cross_below (crosses below), between (is between), outside (is outside), rising (has risen for N bars), falling (has fallen for N bars).
+141 indicators, 185 combo-box choices (one per output). Generated from `src/tradinglab/builder/indicators.py`; regenerate after changes. Operators: gt (is above), ge (is at or above), lt (is below), le (is at or below), eq (equals), ne (does not equal), cross_above (crosses above), cross_below (crosses below), between (is between), outside (is outside), rising (has risen for N bars), falling (has fallen for N bars).
 
 ## Price (17)
 
@@ -115,7 +115,7 @@ Up: [[Index]] · Rules: [[D-070 Indicator catalogue rules|D-070]] · Positioning
 | `atr_ratio` | Volatility ratio (short ATR / long ATR) | short=5, long=50 | value |
 | `bb_squeeze` | Squeeze (Bollinger inside Keltner: 1 = yes) | period=20, bb_mult=2.0, kc_mult=1.5 | value |
 
-## Volume (11)
+## Volume (12)
 
 | Id | Name | Settings | Outputs |
 |---|---|---|---|
@@ -123,6 +123,7 @@ Up: [[Index]] · Rules: [[D-070 Indicator catalogue rules|D-070]] · Positioning
 | `volume_sma` | Volume moving average | period=20 | value |
 | `rel_volume` | Relative volume (volume / its average) | period=20 | value |
 | `vwap` | VWAP (resets each trading day) | - | value, distance_pct |
+| `hvn` | HVN - high volume nodes of the last N bars | period=300, most=4 | strongest, above, below, inside |
 | `mfi` | MFI - money flow index | period=14 | value |
 | `cmf` | CMF - Chaikin money flow | period=20 | value |
 | `ad_line` | Accumulation / distribution line | - | value |
@@ -171,7 +172,7 @@ Up: [[Index]] · Rules: [[D-070 Indicator catalogue rules|D-070]] · Positioning
 | `month` | Month (1-12) | - | value |
 | `bar_of_day` | Bar number within the trading day (0 = first) | - | value |
 
-## Order flow (12)
+## Order flow (13)
 
 | Id | Name | Settings | Outputs |
 |---|---|---|---|
@@ -187,6 +188,7 @@ Up: [[Index]] · Rules: [[D-070 Indicator catalogue rules|D-070]] · Positioning
 | `of_delta_share` | Net aggressive share of volume over N bars | period=10 | value |
 | `of_cum_delta_slope` | Cumulative delta change over N bars | period=10 | value |
 | `of_poc_distance` | Close minus point of control | - | value |
+| `of_absorption` | Heavy absorption (times the usual volume) | period=20 | low, high |
 
 ## Positioning (crypto) (17)
 

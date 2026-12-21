@@ -181,6 +181,7 @@ try {
   await sleep(400);
   check("start page: three places, nothing else of the app", (await js(`[...document.querySelectorAll(".start-places button")].map((b) => b.id).join()`)) === "go-terminal,go-chart,go-academy" && !(await js(`!!document.querySelector(".ribbon")`)));
   await snap("00c-start");
+  check("start page: no scroll bar when everything fits", await js(`(() => { const el = document.getElementById("start"); return el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth; })()`), await js(`(() => { const el = document.getElementById("start"); return el.scrollHeight + " / " + el.clientHeight; })()`));
   // D-140: the start page stands in 3D: the earth turns behind, cards lean towards the pointer.
   const turned = () => js(`document.querySelector(".start .orbit")?.dataset.drawn ?? ""`), turn1 = await turned();
   await sleep(1200);
@@ -824,7 +825,11 @@ try {
     const both = await panes();
     await click("indicators-button"); await js(`document.querySelector('#indicators-menu [data-indicator="cumdelta"] .ind-remove').click()`); await sleep(400);
     check("footprint: delta and cumulative delta are indicators that can be removed and added", /fpdelta,fpcum/.test(both) && !/fpcum/.test(await panes()), `${both} -> ${await panes()}`);
-    await js(`document.querySelector('#indicators-menu [data-add="cumdelta"]').click()`); await sleep(300); await click("indicators-button");
+    await js(`document.querySelector('#indicators-menu [data-add="cumdelta"]').click()`); await sleep(300);
+    // D-142: heavy absorption is offered here, where the trades are.
+    await js(`document.querySelector('#indicators-menu [data-add="absorption"]').click()`); await sleep(500);
+    check("footprint: heavy absorption can be added and reports on the candle", /Heavy absorption 2\.5, 20 (–|[\d.k]+ (sold|bought) at)/.test(await text("readout")), await text("readout"));
+    await js(`document.querySelector('#indicators-menu [data-indicator="absorption1"] .ind-remove').click()`); await sleep(300); await click("indicators-button");
   }
   await setValue("chart-type", "candles");
 
@@ -1169,7 +1174,7 @@ try {
   check("indicators: volume pane by default, labelled; its figure stands above the chart only", /^Volume$/.test((await paneLabel("volume1"))?.text ?? ""), JSON.stringify(await paneLabel("volume1")));
   await click("indicators-button");
   check("indicators: menu opens with every indicator", (await js(`[...document.querySelectorAll("#indicators-menu [data-add]")].map(b => b.dataset.add).join(",")`))
-    === "book,sma,ema,bb,vwap,volume,rsi,macd,atr,stoch");
+    === "book,sma,ema,bb,vwap,hvn,absorption,volume,rsi,macd,atr,stoch");
   await js(`document.querySelector('#indicators-menu [data-add="rsi"]').click()`);
   await js(`document.querySelector('#indicators-menu [data-add="sma"]').click()`);
   await js(`document.querySelector('#indicators-menu [data-add="macd"]').click()`);
@@ -1179,6 +1184,20 @@ try {
   check("indicators: MACD pane shows MACD / signal / histogram", /^MACD 12, 26, 9 -?[\d.]+ \/ -?[\d.]+ \/ -?[\d.]+$/.test((await paneLabel("macd1"))?.text ?? ""),
     JSON.stringify(await paneLabel("macd1")));
   check("indicators: SMA drawn on the price with its value in the readout", /SMA 20 [\d.]+/.test(await text("readout")), await text("readout"));
+  // D-142: high volume nodes on the price; absorption needs a footprint's trades.
+  await js(`document.querySelector('#indicators-menu [data-add="hvn"]').click()`);
+  const nodePrices = async () => ((await text("readout")).match(/HVN \d+, \d+ (?:[\d.]+(?: \/ )?)+/)?.[0] ?? "").split(" ").slice(3).filter((x) => x !== "/").map(Number);
+  await until(`/HVN 300, 4 [\\d.]/.test(document.getElementById("readout").textContent)`, 5000);
+  const nodes4 = await nodePrices();
+  const onScale = JSON.parse((await engine("/api/bars?symbol=BTC&interval=5m&days=3")).body).bars.slice(-300), lowest = Math.min(...onScale.map((b) => b.low)), highest = Math.max(...onScale.map((b) => b.high));
+  check("indicators: HVN names 1 to 4 prices inside the range of its candles, highest first", nodes4.length >= 1 && nodes4.length <= 4 && nodes4.every((p, i) => p > lowest * 0.998 && p < highest * 1.002 && (i === 0 || p < nodes4[i - 1])), `${nodes4.join(", ")} in ${lowest}-${highest}`);
+  await snap("12d2-hvn");
+  await js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="hvn1"] input[data-param="most"]');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "1"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await sleep(500);
+  check("indicators: HVN set to one keeps one, and is offered once", (await nodePrices()).length === 1 && (await js(`document.querySelector('#indicators-menu [data-add="hvn"]').disabled`)), (await nodePrices()).join());
+  check("indicators: absorption says it needs a footprint chart", await js(`(() => { const b = document.querySelector('#indicators-menu [data-add="absorption"]'); return b.disabled && /footprint/.test(b.title); })()`));
+  await js(`document.querySelector('#indicators-menu [data-indicator="hvn1"] .ind-remove').click()`);
   // Change a setting: the RSI length follows.
   await js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="rsi1"] input[data-param="length"]');
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "7"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
@@ -2153,6 +2172,7 @@ try {
     await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(600);
     await load(copy.bytes.toString("utf8"));
     check("saving: the file says what it holds before anything is replaced", await ready(3, `/Notes/.test(p.querySelector("#load-found")?.textContent ?? "")`) && (await js(`localStorage.getItem("notes.v1")`)) === "[]");
+    check("terminal: the saved file never holds the sign-in (F-093)", !!all.settings && !("account.v1" in all.settings) && !/"refresh"|refresh_token/.test(copy.bytes.toString("utf8")), Object.keys(all.settings ?? {}).join());
     await snap("96-terminal-save-all");
     await js(`document.getElementById("load-go").click(); window.__old = true`);
     const back = await until(`!window.__old && !!document.getElementById("command")`, 180000);

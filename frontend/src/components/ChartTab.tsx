@@ -504,7 +504,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
           {(Object.keys(CHART_VIEWS) as ChartView[]).map((v) => <option key={v} value={v} title={CHART_VIEW_HINTS[v]}>{CHART_VIEWS[v]}</option>)}
         </select>
         <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} timeframeButtons part="market" symbolOnly={!candles} />
-        {candles && <IndicatorMenu value={indicators} extras={extras} visible={visible} onChange={(next) => onSettings({ indicators: next })} />}
+        {candles && <IndicatorMenu value={indicators} extras={extras} trades={isFootprint} visible={visible} onChange={(next) => onSettings({ indicators: next })} />}
         {candles && (
           <button type="button" id={pid("fit")} className="btn ghost" title="Show every loaded candle and reset the price scale (also: double-click the price axis)"
             onClick={() => setFitKey((k) => k + 1)}>Fit</button>

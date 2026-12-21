@@ -36,7 +36,8 @@ In the builder, the **Order flow** group offers the same information as indicato
 - **Delta (aggressive buys - sells)**, **Delta as % of volume**, **Cumulative delta (daily)**;
 - **Net aggressive share of volume over N bars** (from −1 to +1);
 - **Stacked buy imbalances** and **Stacked sell imbalances** (the longest imbalance runs in the bar);
-- **Point of control (busiest price)** and **Close minus point of control**.
+- **Point of control (busiest price)** and **Close minus point of control**;
+- **Heavy absorption** at the bar's low or high, as on the footprint chart ([[footprint-buttons]]): how many times the usual volume was absorbed, 0 when the price gave way. A rule like "low is at or above 2.5" finds the bars the chart marks. The chart's automatic row size can differ from the strategy's fixed one, and then so can the marks.
 
 So you can write your own rules, such as "Delta as % of volume is above 30 AND Close crosses above High, 1 bar ago".
 

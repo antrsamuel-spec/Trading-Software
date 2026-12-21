@@ -10,12 +10,16 @@ interface Props {
   value: IndicatorConfig[];
   onChange: (next: IndicatorConfig[]) => void;
   extras?: Extra[];
+  /** A footprint chart: indicators that need its trades can be drawn. */
+  trades?: boolean;
   visible?: boolean;
 }
 
 export const MAX_INDICATORS = 8;
+/** Indicators that make no sense twice on one chart. */
+const ONCE: IndicatorKind[] = ["volume", "hvn", "absorption"];
 
-export function IndicatorMenu({ value, onChange, extras = [], visible }: Props) {
+export function IndicatorMenu({ value, onChange, extras = [], trades = false, visible }: Props) {
   const pid = usePid(), shown = extras.filter((x) => x.on);
 
   const add = (kind: IndicatorKind) => onChange([...value, newIndicator(kind, value)]);
@@ -34,7 +38,7 @@ export function IndicatorMenu({ value, onChange, extras = [], visible }: Props) 
           {value.map((c) => (
             <div key={c.id} className="ind-row" data-indicator={c.id}>
               <span className="ind-name" title={DEF[c.kind].description}>{DEF[c.kind].label}
-                <small className="muted">{DEF[c.kind].placement === "overlay" ? " on price" : " own pane"}</small></span>
+                <small className="muted">{DEF[c.kind].placement === "overlay" ? " on price" : " own pane"}{DEF[c.kind].footprintOnly && !trades && ", footprint charts only"}</small></span>
               {DEF[c.kind].params.map((p) => (
                 <label key={p.key} className="ind-param" title={p.label}>
                   <span className="muted">{p.label}</span>
@@ -61,8 +65,9 @@ export function IndicatorMenu({ value, onChange, extras = [], visible }: Props) 
               <button key={x.id} type="button" className="btn ghost" data-add={x.id} title={x.description} disabled={x.on} onClick={() => x.set(true)}>{x.label}</button>
             ))}
             {INDICATORS.map((d) => (
-              <button key={d.kind} type="button" className="btn ghost" data-add={d.kind} title={d.description}
-                disabled={value.length >= MAX_INDICATORS || (d.kind === "volume" && value.some((c) => c.kind === "volume"))}
+              <button key={d.kind} type="button" className="btn ghost" data-add={d.kind}
+                title={d.footprintOnly && !trades ? `${d.description}. For footprint charts: change the chart type first` : d.description}
+                disabled={value.length >= MAX_INDICATORS || (!!d.footprintOnly && !trades) || (ONCE.includes(d.kind) && value.some((c) => c.kind === d.kind))}
                 onClick={() => add(d.kind)}>
                 {d.label}
               </button>

@@ -146,8 +146,7 @@ option { background: var(--surface); }
 .panel h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; letter-spacing: 0; }
 .panel h3 { margin: 0; font-size: 14px; font-weight: 600; }
 .panel h4 { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; }
-.panel > p.muted:first-of-type { max-width: 900px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin: 2px 0 10px; }
-.panel > p.muted:first-of-type:hover { white-space: normal; }
+.panel > p.muted:first-of-type { max-width: 900px; margin: 2px 0 10px; }
 
 .muted { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
@@ -192,8 +191,8 @@ option { background: var(--surface); }
 .chart-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sky-preview { display: block; width: 100%; height: 54px; border-radius: 4px; border: 1px solid var(--border); margin-bottom: 6px; }
 .readout {
-  position: absolute; z-index: 5; top: 8px; left: 12px; pointer-events: none;
-  font: 400 11.5px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted);
+  position: absolute; z-index: 5; top: 8px; left: 12px; right: 76px; pointer-events: none; /* clear of the price axis */
+  font: 400 11.5px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted);
 }
 .readout b { font-weight: 500; margin-right: 10px; }
 .readout b:first-child { color: var(--text); }
@@ -682,6 +681,9 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .chart-bar .badge.stale { padding: 2px 8px; background: var(--down-soft); }
 @container (min-width: 701px) { .chart-bar:has(.live-badge.live) .badge.fresh { display: none; } }
 .bar-status > * { flex: none; overflow: hidden; text-overflow: ellipsis; }
+/* A long status shortens at its end instead of losing its beginning; the narrowest charts keep only the green dot. */
+.bar-status > .live-badge { flex: 0 1 auto; min-width: 0; }
+@container (max-width: 420px) { .chart-bar .badge.fresh .badge-short { display: none; } .chart-bar .badge.fresh::before { margin-right: 0; } }
 .framed .chart-bar { background: var(--raised); }
 .framed .chart-bar select, .framed .chart-bar input, .framed .chart-bar .timeframes { background: var(--surface); }
 .count { margin-left: 6px; padding: 0 5px; font: 600 10.5px var(--font-mono); color: var(--muted); background: var(--raised); border-radius: 3px; }
