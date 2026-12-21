@@ -146,3 +146,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-140 A globe, depth and quiet skies\|D-140]] | News globe (own WebGL 2, Natural Earth), 3D start page, four quiet chart backgrounds; all still with reduced motion | Owner request | Active |
 | [[D-141 A name on the start page\|D-141]] | Optional name in Appearance, shown in the start page's question; kept only in the browser | Owner request | Active |
 | [[D-142 High volume nodes and heavy absorption\|D-142]] | HVN on every price chart (estimated from candles, exact with trades); heavy absorption on footprint charts, finished candles only; both in the Builder | Owner request | Active |
+| [[D-143 Volume at every price and the numbers behind a mark\|D-143]] | HVN shows the volume at every price; absorption marks show their numbers and whether the price held; two lessons | Owner request | Active |

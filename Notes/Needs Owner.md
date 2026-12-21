@@ -53,6 +53,7 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [x] **Accept Supabase's data processing agreement.** The region (Frankfurt, eu-central-1) is in the privacy policy 2.17.
 - [x] **Review and merge `phase-54-globe-3d`** ([[Phase 54 - Globe, 3D and Chart Backgrounds]]): News globe, start page, Appearance step 4.
 - [x] **Review and merge `phase-56-volume-nodes`** ([[Phase 56 - Volume Nodes and Absorption]]): merged at the owner's request once the checks passed.
+- [x] **Review and merge `phase-57-volume-profile`** ([[Phase 57 - Volume Profile]]): approved by the owner, merged after the checks passed.
 - [ ] **Delete files made with SAVE on 20 or 21 December 2026** and sign out once in that browser ([[F-093 The saved file held the sign-in|F-093]]).
 - [x] **Review and merge `phase-53-footprint`** ([[Phase 53 - Footprint Numbers]]): open a footprint chart and zoom out.
 - [ ] **Have a Steuerberater read lesson 7.9** ([[AC 7.9 Taxes - an overview, with Germany as the example]]) before others rely on it, and look at it again when the law on the one-year rule is decided.
