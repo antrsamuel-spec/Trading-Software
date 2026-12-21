@@ -53,7 +53,7 @@ const TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "portfolio", label: "Portfolio", hint: "Strategies together" },
   { id: "legal", label: "Legal", hint: "Imprint, terms, privacy and licences" },
   { id: "academy", label: "Academy", hint: "Learn trading and every tool, step by step" },
-  { id: "appearance", label: "Appearance", hint: "Layout and colours" },
+  { id: "appearance", label: "Appearance", hint: "Layout, colours and your name" },
 ];
 
 export function App() {
@@ -228,7 +228,7 @@ export function App() {
       )}
       {/* "arriving": a shown section comes forward out of a little depth (D-140). */}
       <div className="main arriving">
-      {!tab && <StartPage onGo={setTab} onAppearance={() => setTab("appearance")} />}
+      {!tab && <StartPage name={appearance.name} onGo={setTab} onAppearance={() => setTab("appearance")} />}
       <header className="topbar" hidden={!tab}>
         <h1 className="sr-only">{current?.label}</h1>
         {appearance.layout === "tabs" && nav}

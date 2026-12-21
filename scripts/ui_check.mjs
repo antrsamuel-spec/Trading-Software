@@ -1329,6 +1329,20 @@ try {
   await click("tab-chart"); await sleep(300);
   check("chart background: None removes it", !(await js(`!!document.querySelector(".chart-sky")`)));
   await click("tab-appearance");
+  // D-141: the start page greets by name; restoring the defaults keeps the name.
+  {
+    const title = () => js(`document.getElementById("start-title")?.textContent ?? ""`);
+    await setValue("ap-name", " Ada "); await click("go-start"); await until(`!!document.getElementById("start")`, 5000);
+    const named = await title(), kept = await js(`JSON.parse(localStorage.getItem("appearance.v1")).name.trim()`);
+    await snap("24d-start-name");
+    await js(`document.querySelector(".start-foot .ac-link").click()`); await until(`!!document.getElementById("ap-name")`, 5000);
+    await click("appearance-reset"); const afterReset = await js(`document.getElementById("ap-name").value.trim()`);
+    await click("layout-sidebar");
+    await setValue("ap-name", ""); await click("go-start"); await until(`!!document.getElementById("start")`, 5000);
+    const plain = await title();
+    check("start page: greets by the name from Appearance, plainly without one", named === "Where do you want to go, Ada?" && kept === "Ada" && afterReset === "Ada" && plain === "Where do you want to go?", `${named} | ${kept} | ${afterReset} | ${plain}`);
+    await click("go-chart"); await click("tab-appearance");
+  }
   await click("theme-paper");
   await sleep(300);
   check("light theme applies to the page", (await cssVar("--bg")) === "#f6f5f1" && (await js(`getComputedStyle(document.body).backgroundColor`)) === "rgb(246, 245, 241)",

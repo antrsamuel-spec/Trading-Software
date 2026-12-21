@@ -19,7 +19,7 @@ Up: [[Legal Index]] · Group: C. Privacy · Previous: [[LG-13 Privacy policy con
 
 | Key | Content | Why it is strictly necessary |
 |---|---|---|
-| `appearance.v1` | Chosen layout, theme and colours | Remembering the look the visitor set |
+| `appearance.v1` | Chosen layout, theme and colours; an optional name for the start page (D-141) | Remembering what the visitor set |
 | `academy.v1` | Lessons done, quiz scores, last step | The progress feature the visitor uses |
 | `academy.guideSide` | Left or right position of the guide card | Remembering the visitor's choice |
 | `research.trials` | Number of signals tested | Needed for the multiple-testing correction the visitor runs |

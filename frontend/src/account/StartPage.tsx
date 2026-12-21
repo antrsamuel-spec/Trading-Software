@@ -3,6 +3,7 @@ import type { PointerEvent } from "react";
 
 import { calm } from "../chart/glide";
 import { ICONS } from "../components/Icons";
+import { greeting } from "../theme";
 import { signOut, useSession } from "./auth";
 import { Orbit } from "./Orbit";
 import { PLACES, type Place } from "./places";
@@ -21,12 +22,12 @@ function rest(e: PointerEvent<HTMLButtonElement>): void {
   for (const v of ["--rx", "--ry", "--gx", "--gy"]) e.currentTarget.style.removeProperty(v);
 }
 
-export function StartPage({ onGo, onAppearance }: { onGo: (place: Place) => void; onAppearance: () => void }) {
+export function StartPage({ name, onGo, onAppearance }: { name?: string; onGo: (place: Place) => void; onAppearance: () => void }) {
   const session = useSession();
   return (
     <section className="start" id="start" aria-labelledby="start-title">
       <Orbit />
-      <h1 id="start-title">Where do you want to go?</h1>
+      <h1 id="start-title">{greeting(name)}</h1>
       <div className="start-places">
         {PLACES.map((p) => (
           <button key={p.id} type="button" id={`go-${p.id}`} onClick={() => onGo(p.id)} onPointerMove={lean} onPointerLeave={rest}>

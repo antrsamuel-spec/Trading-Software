@@ -66,8 +66,8 @@ export const LAYOUTS: LayoutTemplate[] = [
   { id: "focus", label: "Focus", description: "Minimal: icons only, no page hints or footer, maximum space for charts." },
 ];
 
-/** `sky`: the moving background behind price charts (D-140), "none" for the plain colour. */
-export interface Appearance { layout: string; preset: string; overrides: Partial<Palette>; sky?: string }
+/** `sky`: the moving background behind price charts (D-140), "none" for the plain colour. `name`: how the start page greets you (D-141). */
+export interface Appearance { layout: string; preset: string; overrides: Partial<Palette>; sky?: string; name?: string }
 
 export const DEFAULT_APPEARANCE: Appearance = { layout: "ribbon", preset: "obsidian", overrides: {}, sky: "none" };
 /** The chart backgrounds (drawn by chart/sky.ts). */
@@ -76,6 +76,12 @@ let sky = "none";
 /** The chosen chart background. Charts redraw when the theme version changes. */
 export const chartSky = (): string => sky;
 const STORAGE_KEY = "appearance.v1";
+export const NAME_LENGTH = 40;
+/** The start page's question, with the visitor's name if they gave one (D-141). */
+export function greeting(name = ""): string {
+  const n = name.replace(/\s+/g, " ").trim().slice(0, NAME_LENGTH);
+  return n ? `Where do you want to go, ${n}?` : "Where do you want to go?";
+}
 
 /** The colours currently in use (mutated by applyAppearance). */
 export const palette: Palette = { ...obsidian };
@@ -165,17 +171,22 @@ export function onThemeChange(fn: (v: number) => void): () => void {
   return () => listeners.delete(fn);
 }
 
+let applied = "";
 /** Apply an appearance: palette, CSS variables, layout attribute; remember it in this browser. */
 export function applyAppearance(a: Appearance, persist = true): void {
+  if (persist) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...a, v: 2 })); } catch { /* private window: not remembered */ }
+  }
+  // Typing a name changes no colour, so the charts are not redrawn for it.
+  const look = JSON.stringify({ ...a, name: undefined });
+  if (look === applied) return;
+  applied = look;
   Object.assign(palette, resolvePalette(a));
   const root = document.documentElement;
   for (const [k, v] of Object.entries(cssVariables(palette))) root.style.setProperty(k, v);
   root.dataset.layout = LAYOUTS.some((l) => l.id === a.layout) ? a.layout : "ribbon";
   sky = (SKY_IDS as readonly string[]).includes(a.sky ?? "") ? a.sky! : "none";
   root.style.colorScheme = luminance(palette.bg) > 0.5 ? "light" : "dark";
-  if (persist) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...a, v: 2 })); } catch { /* private window: not remembered */ }
-  }
   version += 1;
   listeners.forEach((fn) => fn(version));
 }
@@ -190,7 +201,8 @@ export function loadAppearance(): Appearance {
     // Before D-132 gold was the default and was stored as a choice; unchanged gold moves to the new default once.
     const old = (parsed as { v?: number }).v !== 2 && (parsed.preset ?? "binance") === "binance" && !Object.keys(overrides).length;
     const chosenSky = (SKY_IDS as readonly string[]).includes(parsed.sky ?? "") ? parsed.sky! : "none";
-    return { layout: parsed.layout ?? "ribbon", preset: old ? "obsidian" : parsed.preset ?? "obsidian", overrides, sky: chosenSky };
+    return { layout: parsed.layout ?? "ribbon", preset: old ? "obsidian" : parsed.preset ?? "obsidian", overrides, sky: chosenSky,
+      name: typeof parsed.name === "string" ? parsed.name.slice(0, NAME_LENGTH) : "" };
   } catch {
     return DEFAULT_APPEARANCE;
   }
