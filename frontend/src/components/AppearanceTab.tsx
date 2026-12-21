@@ -1,5 +1,5 @@
 import {
-  DEFAULT_APPEARANCE, LAYOUTS, PRESETS, TOKENS, resolvePalette, useThemeVersion,
+  DEFAULT_APPEARANCE, LAYOUTS, NAME_LENGTH, PRESETS, TOKENS, resolvePalette, useThemeVersion,
   type Appearance, type TokenKey,
 } from "../theme";
 import { useEffect, useRef } from "react";
@@ -110,7 +110,7 @@ export function AppearanceTab({ appearance, onChange }: Props) {
             onClick={() => onChange({ ...appearance, overrides: {} })}>
             Reset colours to the theme{changed ? ` (${changed} changed)` : ""}
           </button>
-          <button id="appearance-reset" type="button" onClick={() => onChange(DEFAULT_APPEARANCE)}>
+          <button id="appearance-reset" type="button" onClick={() => onChange({ ...DEFAULT_APPEARANCE, name: appearance.name })}>
             Restore all defaults
           </button>
         </div>
@@ -129,7 +129,17 @@ export function AppearanceTab({ appearance, onChange }: Props) {
         </div>
       </Step>
 
-      <Step n={5} title="Preview" hint="A sample of the main elements with the current settings." id="ap-step-preview">
+      <Step n={5} title="Your name" hint="The start page then asks where you want to go by name. Kept only in this browser; leave it empty for no name." id="ap-step-name">
+        <div className="param-row">
+          <label>
+            Name
+            <input id="ap-name" type="text" value={appearance.name ?? ""} maxLength={NAME_LENGTH} size={24} autoComplete="given-name"
+              onChange={(e) => onChange({ ...appearance, name: e.target.value })} />
+          </label>
+        </div>
+      </Step>
+
+      <Step n={6} title="Preview" hint="A sample of the main elements with the current settings." id="ap-step-preview">
         <div className="preview-strip">
           <button type="button" className="primary">Primary button</button>
           <button type="button">Button</button>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cssVariables, LAYOUTS, luminance, mix, PRESETS, resolvePalette, TOKENS } from "./theme";
+import { cssVariables, greeting, LAYOUTS, luminance, mix, PRESETS, resolvePalette, TOKENS } from "./theme";
 
 describe("appearance", () => {
   it("every preset defines every colour", () => {
@@ -22,6 +22,12 @@ describe("appearance", () => {
     expect(luminance("#000000")).toBe(0);
     expect(luminance("#ffffff")).toBeCloseTo(1);
     expect(mix("#000000", "#ffffff", 0.5)).toBe("#808080");
+  });
+  it("greets by name on the start page, and without one asks plainly (D-141)", () => {
+    expect(greeting()).toBe("Where do you want to go?");
+    expect(greeting("   ")).toBe("Where do you want to go?");
+    expect(greeting("  Ada   Lovelace ")).toBe("Where do you want to go, Ada Lovelace?");
+    expect(greeting("x".repeat(90))).toBe(`Where do you want to go, ${"x".repeat(40)}?`);
   });
   it("offers five layout templates", () => {
     expect(LAYOUTS.map((l) => l.id)).toEqual(["ribbon", "sidebar", "tabs", "compact", "focus"]);

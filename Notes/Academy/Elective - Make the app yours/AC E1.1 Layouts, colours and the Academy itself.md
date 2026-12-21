@@ -18,11 +18,12 @@ Up: [[Academy Index]] · Previous: [[AC Q8.7 Locked rules and a counter that can
 | Kind | A tool of this app |
 | Time | about 5 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E1.1 · about the Appearance and Academy tabs |
-| Demonstrations | 0 on the chart, 3 guided tour stop(s) |
+| Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
 > [!abstract]- Words used here
+> - **Ask**: A waiting order to sell.
 > - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Footprint**: A candle that shows what was bought and sold at each price.
 
@@ -31,8 +32,9 @@ Up: [[Academy Index]] · Previous: [[AC Q8.7 Locked rules and a counter that can
 1. Layout templates
 2. Colour themes and custom colours
 3. Chart backgrounds
-4. Getting the most out of the Academy
-5. Check yourself (3 questions)
+4. Your name
+5. Getting the most out of the Academy
+6. Check yourself (3 questions)
 
 ## Step 1: Layout templates
 
@@ -82,7 +84,16 @@ Step 4 offers a quiet moving background behind price charts: **Night sky**, **Au
 >
 > Step 4: pick a background. The small pictures show each one.
 
-## Step 4: Getting the most out of the Academy
+## Step 4: Your name
+
+Step 5 takes your name. The start page then asks **Where do you want to go, …?** with it. The name stays in this browser and is not sent anywhere; clear the field to remove it.
+
+> [!example] In the app: Appearance tab
+> The *Show me* button opens the Appearance tab and outlines the part described here.
+>
+> Step 5: type your name, then press **Start** to see it.
+
+## Step 5: Getting the most out of the Academy
 
 - **Core path first.** The seven required phases build on each other. From Phase 3 on, each ends with a final test.
 - **Show on the chart.** Demonstrations work on the live data you have. The card under them reads the actual numbers, so the same demonstration shows something new on another day. You can change the symbol or timeframe while a demonstration is open: it recalculates.
