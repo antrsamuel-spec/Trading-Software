@@ -1,46 +1,16 @@
-/** The world economy (D-126): ECON all countries, COUN one, ECST US figures, GC yield curves, FX currencies. */
+/** The world economy (D-126): ECON all countries, COUN one, FX currencies. */
 import { useMemo, useState } from "react";
 
-import { countdown, officialEvents } from "../calendar/events";
-import { CurveChart } from "../components/CurveChart";
 import { LinesChart } from "../components/LinesChart";
-import { COUNTRIES, findCountry, MAJOR, type Country } from "../economy/countries";
-import { earlier, FIGURES, figureText, figureValues, rateText, type Figure } from "../economy/figures";
-import { cross, crossChange, curveAt, DAY, dayText, monthText, quarterText, ratesAt, spread, steps, valueAt, yieldOf, type Curve, type Point } from "../economy/measures";
-import { allInflation, allRates, allStrength, currencies, debtOf, euroCurve, figures, housesOf, inflationOf, loadedAt, rateOf, strengthOf, usCurve, type Release } from "../economy/sources";
+import { COUNTRIES, findCountry, MAJOR } from "../economy/countries";
+import { rateText } from "../economy/figures";
+import { cross, crossChange, DAY, dayText, monthText, quarterText, ratesAt, steps } from "../economy/measures";
+import { allInflation, allRates, allStrength, currencies, debtOf, housesOf, inflationOf, rateOf, strengthOf } from "../economy/sources";
 import { COMPARE_COLORS } from "../theme";
+import { Choice, daysTo, Head, HOUR, last, nextDecision, num, order, share, signed, Source, yearChange, type Sort } from "./economyParts";
 import { FN } from "./functions";
 import { side, useLoad, type ScreenProps } from "./parts";
 import { runIn, setPage } from "./store";
-
-const HOUR = 3_600_000;
-const last = (s: readonly Point[] | null | undefined): Point | null => (s?.length ? s[s.length - 1]! : null);
-/** The sign belongs to the rounded number: no "−0.0". */
-const signed = (v: number, digits = 2, plus = "+"): string => { const t = Math.abs(v).toFixed(digits); return `${Number(t) === 0 ? "" : v > 0 ? plus : "−"}${t}`; };
-const num = (v: number | null | undefined, digits = 1): string => (v == null ? "–" : `${signed(v, digits, "")} %`);
-const share = (v: number | null, digits = 2): string => (v === null ? "–" : `${signed(v * 100, digits)} %`);
-const yearChange = (s: readonly Point[] | null | undefined): number | null => {
-  const now = last(s), then = s && now ? valueAt(s, now.time - 365 * DAY) : null;
-  return now && then && now.time - then.time < 400 * DAY ? now.value / then.value - 1 : null;
-};
-/** The next decision of a central bank whose dates are in the calendar. */
-const nextDecision = (c: Country, now: number) => (c.events ? officialEvents().find((e) => new RegExp(`^${c.events}\\d`).test(e.id) && e.t > now) : undefined);
-const daysTo = (t: number, now: number) => { const d = Math.floor((t - now) / 86_400_000); return d < 1 ? `${countdown(t - now).slice(0, 5)} h` : `${d} day${d === 1 ? "" : "s"}`; };
-const Source = ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
-const Choice = ({ label, value, options, onPick }: { label: string; value: string; options: [string, string][]; onPick: (v: string) => void }) => (
-  <div className="timeframes" role="group" aria-label={label}>{options.map(([id, text]) => <button key={id} type="button" aria-pressed={id === value} onClick={() => onPick(id)}>{text}</button>)}</div>
-);
-
-interface Sort<K> { by: K; down: boolean }
-const order = (s: Sort<unknown>, a: number | null, b: number | null) => (a === null ? (b === null ? 0 : 1) : b === null ? -1 : s.down ? b - a : a - b);
-/** A column title that sorts; a second click turns the order around. */
-function Head<K extends string>({ sort, set, by, title, children }: { sort: Sort<K>; set: (s: Sort<K>) => void; by: K; title?: string; children: React.ReactNode }) {
-  const on = sort.by === by;
-  return (
-    <th title={title} aria-sort={on ? (sort.down ? "descending" : "ascending") : undefined}>
-      <button type="button" className="link" data-sort={by} onClick={() => set({ by, down: on ? !sort.down : true })}>{children}{on ? (sort.down ? " ↓" : " ↑") : ""}</button></th>
-  );
-}
 
 // ---- ECON ----------------------------------------------------------------------------------------
 
@@ -138,104 +108,7 @@ export function CountryPage({ i, page, zone, visible }: ScreenProps) {
         )}
         {(strength.data?.length ?? 0) > 1 && <LinesChart id={`coun-strength-${i}`} title={`${c.currency} against the currencies of its trading partners (2020 = 100)`} lines={money} zone={zone} dates />}
         <p className="muted term-note">{c.euro ? `${c.name} uses the euro; its key rate is that of the European Central Bank. ` : ""}Up in the second chart means a stronger currency. Source: <Source href="https://data.bis.org">BIS</Source>.
-          Economic growth is not included, and unemployment only for the US (ECST): no source we checked clearly allowed it.</p>
-      </div>
-    </div>
-  );
-}
-
-// ---- ECST ----------------------------------------------------------------------------------------
-
-/** ECST: the US figures that move markets most, with their history. */
-export function UsFigures({ i, page, zone, visible }: ScreenProps) {
-  const id = page.arg.trim().toUpperCase(), chosen = FIGURES.find((f) => f.id === id) ?? FIGURES[0]!, now = Date.now();
-  const cpi = useLoad(visible ? () => figures("cpi") : null, "ecst-cpi", HOUR / 4), jobs = useLoad(visible ? () => figures("jobs") : null, "ecst-jobs", HOUR / 4), ppi = useLoad(visible ? () => figures("ppi") : null, "ecst-ppi", HOUR / 4);
-  const load = { cpi, jobs, ppi }, error = cpi.error ?? jobs.error ?? ppi.error, data = load[chosen.release].data, got = loadedAt(chosen.release);
-  const values = (f: Figure) => { const d = load[f.release].data; return d ? figureValues(f, d) : []; };
-  const lines = useMemo(() => [{ name: chosen.name, color: COMPARE_COLORS[0]!, points: data ? figureValues(chosen, data) : [] }], [chosen, data]);
-  const next = (r: Release) => officialEvents().find((e) => e.id.startsWith(`${r}-`) && e.t > now);
-  return (
-    <div className="term-screen">
-      {error && <div className="banner" role="alert">{error}</div>}
-      <div className="term-scroll">
-        <table className="term-table">
-          <thead><tr><th>United States</th><th>Month</th><th>Newest</th><th>Before</th><th>A year ago</th><th>Next</th></tr></thead>
-          <tbody>{FIGURES.map((f) => {
-            const s = values(f), p = last(s), old = earlier(s, s.length - 1), n = next(f.release), ago = p && valueAt(s, p.time - 360 * DAY);
-            return (
-              <tr key={f.id} data-figure={f.id} className={f.id === chosen.id ? "on" : ""} title={f.about} onClick={() => setPage(i, { arg: f.id })}>
-                <th scope="row"><button type="button" className="link">{f.name}</button></th><td className="muted">{p ? monthText(p.time) : none(load[f.release].ready)}</td><td><b>{figureText(f, p?.value)}</b></td>
-                <td>{figureText(f, old?.value)}{old?.month && <small> {old.month}</small>}</td><td>{figureText(f, ago && p && p.time - ago.time < 375 * DAY ? ago.value : null)}</td><td className="muted">{n ? `in ${daysTo(n.t, now)}` : ""}</td>
-              </tr>
-            );
-          })}</tbody>
-        </table>
-        {lines[0]!.points.length > 1 && <LinesChart id={`ecst-chart-${i}`} title={`${chosen.name}${chosen.unit === "jobs" ? ", thousands" : ", percent"}`} lines={lines} zone={zone} precision={chosen.digits} level={chosen.unit === "jobs" || chosen.id === "CPIM" ? 0 : undefined} dates />}
-        <p className="muted term-note">{chosen.about} Where a month or its comparison was never published (October 2025), it is left out.
-          Source: <Source href="https://www.bls.gov">US Bureau of Labor Statistics</Source>{got ? `, retrieved ${dayText(got / 1000)}` : ""}; changes calculated here. BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.
-          What experts expected is not included: such forecasts are sold, not given away.</p>
-      </div>
-    </div>
-  );
-}
-const none = (ready: boolean) => (ready ? "–" : "…");
-
-// ---- GC ------------------------------------------------------------------------------------------
-
-const AREAS: [string, string][] = [["US", "United States"], ["EU", "Euro area"], ["BOTH", "Both"]];
-const areaOf = (arg: string) => { const a = arg.trim().toUpperCase(); return a === "BOTH" ? "BOTH" : findCountry(a)?.currency === "EUR" ? "EU" : "US"; };
-const newest = (c: Curve) => c.days[c.days.length - 1]!;
-const [FIRST, SECOND, THIRD] = COMPARE_COLORS as [string, string, string];
-
-function curveLine(c: Curve, t: number, color: string, name?: string) {
-  const d = curveAt(c, t);
-  return d ? [{ name: name ?? dayText(d.time), color, points: c.maturities.flatMap((m, k) => { const value = d.values[k]; return value == null ? [] : [{ years: m.years, label: m.label, value }]; }) }] : [];
-}
-
-function CurveTable({ c, name }: { c: Curve; name: string }) {
-  const d = newest(c), then = [c.days[c.days.length - 2] ?? null, curveAt(c, d.time - 30 * DAY), curveAt(c, d.time - 365 * DAY)];
-  return (
-    <table className="term-table" data-curve={name}>
-      <thead><tr><th>{name}, {dayText(d.time)}</th><th>Yield</th><th>1 day</th><th>30 days</th><th>1 year</th></tr></thead>
-      <tbody>{c.maturities.map((m, k) => {
-        const v = d.values[k];
-        return v == null ? null : (
-          <tr key={m.label}><th scope="row">{m.label}</th><td>{v.toFixed(2)} %</td>
-            {then.map((x, n) => { const before = yieldOf(c, x, m.years), diff = before === null ? null : Math.round((v - before) * 100) / 100; return <td key={n} className={side(diff)}>{diff === null ? "–" : signed(diff)}</td>; })}</tr>
-        );
-      })}</tbody>
-    </table>
-  );
-}
-
-/** GC: what governments pay for loans of different length. */
-export function YieldCurves({ i, page, zone, visible }: ScreenProps) {
-  const area = areaOf(page.arg), us = useLoad(visible && area !== "EU" ? usCurve : null, "gc-us", HOUR / 2), eu = useLoad(visible && area !== "US" ? euroCurve : null, "gc-eu", 6 * HOUR);
-  const a = area === "EU" ? null : us.data, b = area === "US" ? null : eu.data;
-  const shown = useMemo(() => {
-    if (area === "BOTH") return [...(a ? curveLine(a, newest(a).time, FIRST, "United States") : []), ...(b ? curveLine(b, newest(b).time, SECOND, "Euro area") : [])];
-    const c = a ?? b;
-    return c ? [...curveLine(c, newest(c).time, FIRST), ...curveLine(c, newest(c).time - 30 * DAY, SECOND), ...curveLine(c, newest(c).time - 365 * DAY, THIRD)] : [];
-  }, [area, a, b]);
-  const gaps = useMemo(() => [...(a ? [{ name: "United States", color: FIRST, points: spread(a, 10, 2) }] : []), ...(b ? [{ name: "Euro area", color: a || area === "BOTH" ? SECOND : FIRST, points: spread(b, 10, 2) }] : [])]
-    // Side by side, both lines cover the same time.
-    .map((g) => (area === "BOTH" && b ? { ...g, points: g.points.filter((p) => p.time >= b.days[0]!.time) } : g)).filter((g) => g.points.length > 1), [area, a, b]);
-  const waiting = (area !== "EU" && !us.ready) || (area !== "US" && !eu.ready);
-  return (
-    <div className="term-screen">
-      <div className="term-tools">
-        <Choice label="Area" value={area} options={AREAS} onPick={(v) => setPage(i, { arg: v })} />
-        {gaps.map((g) => { const v = last(g.points)!.value; return <span key={g.name} className="muted" data-gap={g.name}>{area === "BOTH" ? `${g.name}: ` : ""}10 years {v < 0 ? "below" : "above"} 2 years by <b>{Math.abs(v).toFixed(2)}</b></span>; })}
-      </div>
-      {[area !== "EU" && us.error, area !== "US" && eu.error].filter(Boolean).map((e) => <div key={String(e)} className="banner" role="alert">{e}</div>)}
-      <div className="term-scroll">
-        {shown.length > 0 && <CurveChart id={`gc-curve-${i}`} title="Yield by length of the loan, percent" lines={shown} />}
-        {gaps.length > 0 && <LinesChart id={`gc-gap-${i}`} title="10 years minus 2 years, percentage points" lines={gaps} zone={zone} level={0} dates />}
-        {waiting && <p className="muted term-note">Loading…{area !== "US" ? " The European Central Bank's server often needs half a minute." : ""}</p>}
-        {a && <CurveTable c={a} name="United States" />}
-        {b && <CurveTable c={b} name="Euro area" />}
-        <p className="muted term-note">Finished days only; changes in percentage points. {area !== "EU" && <>US: <Source href="https://home.treasury.gov">US Treasury</Source>, par yields. </>}
-          {area !== "US" && <>Euro area: <Source href="https://data.ecb.europa.eu">ECB</Source>, spot yields of government bonds with the best rating. </>}{area === "BOTH" ? "The two are calculated a little differently." : ""}</p>
+          Economic growth and unemployment are there only for the US (ECST): no source we checked clearly allowed them for every country.</p>
       </div>
     </div>
   );
@@ -260,7 +133,7 @@ export function Currencies({ i, page, zone, visible }: ScreenProps) {
   const picked = words.map((w) => (all.includes(w) ? w : findCountry(w)?.currency)).filter((w): w is string => !!w && all.includes(w));
   const base = picked[0] ?? "USD", quote = picked[1] && picked[1] !== base ? picked[1] : base === "EUR" ? "USD" : "EUR";
   const go = (b: string, q: string, o: { five?: boolean; matrix?: boolean } = {}) => setPage(i, { arg: [b, q, (o.five ?? five) && "5Y", (o.matrix ?? matrix) && "MATRIX"].filter(Boolean).join(" ") });
-  const line = useMemo(() => [{ name: `${base}/${quote}`, color: FIRST, points: (data ?? []).flatMap((d) => { const value = cross(d, base, quote); return value === null ? [] : [{ time: d.time, value }]; }) }], [data, base, quote]);
+  const line = useMemo(() => [{ name: `${base}/${quote}`, color: COMPARE_COLORS[0]!, points: (data ?? []).flatMap((d) => { const value = cross(d, base, quote); return value === null ? [] : [{ time: d.time, value }]; }) }], [data, base, quote]);
   const back = (days: number) => (data && now ? ratesAt(data, now.time - days * DAY) : null), then = { day: data?.[data.length - 2] ?? null, month: back(30), year: back(365) };
   const change = (a: string, b: string, k: "day" | "month" | "year") => crossChange(then[k], now, a, b);
   const list = all.filter((x) => x !== base), by = sort.by;

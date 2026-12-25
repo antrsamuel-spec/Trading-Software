@@ -1,4 +1,4 @@
-import { createChart, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type Time, type UTCTimestamp } from "lightweight-charts";
+import { createChart, createSeriesMarkers, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type ISeriesMarkersPluginApi, type Time, type UTCTimestamp } from "lightweight-charts";
 import { useEffect, useRef } from "react";
 
 import { keepFitted } from "../chart/keepFitted";
@@ -16,19 +16,21 @@ interface Props {
   level?: number;
   /** One value per day, month or quarter (stamped noon UTC): shows dates without a time of day, the same in every zone. */
   dates?: boolean;
+  /** Things that happened, marked on the first line: above it with `up`, else below. */
+  marks?: { time: number; text: string; up?: boolean }[];
 }
 
 /** Several lines on one scale, with their names in the title. Moves of the newest value do not change the zoom. */
-export function LinesChart({ id, title, lines, zone, precision = 2, level, dates = false }: Props) {
+export function LinesChart({ id, title, lines, zone, precision = 2, level, dates = false, marks }: Props) {
   const container = useRef<HTMLDivElement>(null), chart = useRef<IChartApi | null>(null), fitted = useRef<ReturnType<typeof keepFitted> | null>(null);
   const series = useRef<{ api: ISeriesApi<"Line">; name: string; first: number; length: number }[]>([]);
-  const themeVersion = useThemeVersion();
+  const themeVersion = useThemeVersion(), pins = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
 
   useEffect(() => {
     if (!container.current) return;
     chart.current = createChart(container.current, { autoSize: true, timeScale: { timeVisible: true } });
     fitted.current = keepFitted(chart.current, container.current);
-    return () => { fitted.current?.stop(); chart.current?.remove(); chart.current = null; series.current = []; };
+    return () => { fitted.current?.stop(); chart.current?.remove(); chart.current = null; series.current = []; pins.current = null; };
   }, []);
 
   useEffect(() => {
@@ -63,6 +65,13 @@ export function LinesChart({ id, title, lines, zone, precision = 2, level, dates
     });
     if (fit) fitted.current?.fit();
   }, [lines, precision, level, themeVersion]);
+
+  useEffect(() => {
+    const first = series.current[0];
+    if (!first || (!marks && !pins.current)) return;
+    pins.current ??= createSeriesMarkers(first.api, []);
+    pins.current.setMarkers((marks ?? []).map((m) => ({ time: m.time as UTCTimestamp, position: m.up ? "aboveBar" as const : "belowBar" as const, shape: m.up ? "arrowUp" as const : "arrowDown" as const, color: palette.muted, text: m.text })));
+  }, [marks, lines, themeVersion]);
 
   return (
     <figure className="series-chart">

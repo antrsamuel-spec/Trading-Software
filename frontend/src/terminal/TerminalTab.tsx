@@ -11,7 +11,9 @@ import type { Zone } from "../format";
 import { coinName } from "../tickers";
 import { GROUP_COLORS } from "../theme";
 import { Compare, Correlations } from "./CompareScreens";
-import { CountryPage, Currencies, UsFigures, World, YieldCurves } from "./EconomyScreens";
+import { CountryPage, Currencies, World } from "./EconomyScreens";
+import { UsFigures } from "./FigureScreens";
+import { RatePath, YieldCurves } from "./RatesScreens";
 import { Calculator } from "./Calculator";
 import { FN } from "./functions";
 import { GammaField, GreekMap } from "./GammaField";
@@ -33,7 +35,7 @@ import { addPanel, closePanel, deleteView, evenPanels, goBack, GROUP_NAMES, GROU
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   W: Watchlist, MOST: Movers, DES: Description, HP: PriceHistory, FUND: Funding, OI: OpenInterest, QR: TradeList,
   MAP: MarketMap, SECT: Sectors, COMP: Compare, CORR: Correlations,
-  ECON: World, COUN: CountryPage, ECST: UsFigures, GC: YieldCurves, FX: Currencies,
+  ECON: World, COUN: CountryPage, ECST: UsFigures, GC: YieldCurves, WIRP: RatePath, FX: Currencies,
   OMON: OptionChain, OVME: Calculator, OVDV: VolSurface, GV: VolHistory, GEX: GammaLadder, GXM: GammaMatrix, GXF: GammaField, GRK: GreekMap, FLOW: OptionFlowScreen, RGM: GammaRegime, RISK: Risk,
   GP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen,
   N: Headlines, TOP: Headlines, ECO: EconomicCalendar, ALRT: Alarms,

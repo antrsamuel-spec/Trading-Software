@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tradinglab.api.app import create_app
-from tradinglab.api.economy_routes import CACHE_SECONDS, NoSuchYear, TreasuryYields
+from tradinglab.api.economy_routes import CACHE_SECONDS, FIRST_REAL_YEAR, REAL_URL, NoSuchYear, TreasuryYields
 from tradinglab.data.errors import ProviderError
 
 NOW = 1_797_422_400.0  # 2026-12-16
@@ -37,6 +37,16 @@ def test_route():
     assert got.status_code == 200 and got.text == CSV and got.headers["content-type"].startswith("text/csv")
     assert client.get("/feeds/treasury/1800.csv").status_code == 404
     assert client.get("/feeds/treasury/abc.csv").status_code == 422
+
+
+def test_real_yields_have_their_own_file_and_first_year():
+    asked = []
+    app = create_app(service=object.__new__(_Service))
+    app.state.treasury_real = TreasuryYields(lambda url: asked.append(url) or CSV, lambda: NOW, REAL_URL, FIRST_REAL_YEAR)
+    client = TestClient(app)
+    assert client.get("/feeds/treasury-real/2026.csv").text == CSV
+    assert "type=daily_treasury_real_yield_curve" in asked[0] and "/2026/all?" in asked[0]
+    assert client.get("/feeds/treasury-real/2002.csv").status_code == 404 and len(asked) == 1
 
 
 class _Service:

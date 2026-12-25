@@ -35,7 +35,7 @@ from .gamma_routes import build_gamma_router
 from .heatmap_routes import build_heatmap_router
 from ..orderflow.heatmap import BookRecorder, DepthBands
 from .builder_routes import build_builder_router
-from .economy_routes import TreasuryYields, build_economy_router
+from .economy_routes import FIRST_REAL_YEAR, REAL_URL, TreasuryYields, build_economy_router
 from .portfolio_routes import build_portfolio_router
 from .ranking_routes import build_ranking_router
 from .two_leg_routes import build_two_leg_router
@@ -189,6 +189,7 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
     app.include_router(build_builder_router())
     # US Treasury yields for the terminal (D-126).
     app.state.treasury = TreasuryYields()
+    app.state.treasury_real = TreasuryYields(url=REAL_URL, first=FIRST_REAL_YEAR)
     app.include_router(build_economy_router())
     app.include_router(build_portfolio_router(DEFAULT_LOOKBACK_DAYS))
     # Daily candles and funding per coin, only ever added to (D-135).
