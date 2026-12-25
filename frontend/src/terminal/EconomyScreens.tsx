@@ -2,12 +2,14 @@
 import { useMemo, useState } from "react";
 
 import { LinesChart } from "../components/LinesChart";
+import { Spark } from "../components/Spark";
 import { COUNTRIES, findCountry, MAJOR } from "../economy/countries";
+import { movesOf } from "../economy/curves";
 import { rateText } from "../economy/figures";
 import { cross, crossChange, DAY, dayText, monthText, quarterText, ratesAt, steps } from "../economy/measures";
 import { allInflation, allRates, allStrength, currencies, debtOf, housesOf, inflationOf, rateOf, strengthOf } from "../economy/sources";
-import { COMPARE_COLORS } from "../theme";
-import { Choice, daysTo, Head, HOUR, last, nextDecision, num, order, share, signed, Source, yearChange, type Sort } from "./economyParts";
+import { COMPARE_COLORS, palette, rgba } from "../theme";
+import { Choice, daysTo, Head, HOUR, last, MoveCells, nextDecision, num, order, RangeCell, share, signed, Source, SPAN_NAMES, yearChange, type Sort, type Span } from "./economyParts";
 import { FN } from "./functions";
 import { side, useLoad, type ScreenProps } from "./parts";
 import { runIn, setPage } from "./store";
@@ -119,11 +121,19 @@ export function CountryPage({ i, page, zone, visible }: ScreenProps) {
 const MAIN = ["USD", "EUR", "JPY", "GBP", "CNY", "CHF", "CAD", "AUD"];
 const names = new Intl.DisplayNames(["en"], { type: "currency" });
 const rate = (v: number | null): string => (v === null ? "–" : v >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : v >= 10 ? v.toFixed(2) : v >= 0.01 ? v.toFixed(4) : v.toPrecision(3));
-type FxKey = "name" | "day" | "month" | "year";
+type FxKey = "name" | Span;
+const FX_SPANS: Span[] = ["day", "week", "month", "quarter", "year"];
+/** What the matrix shows: rates, or how much the row's currency rose against the column's. */
+const CELLS: [string, string, Span | null][] = [["RATE", "Rates", null], ["1D", "1 day", "day"], ["1W", "1 week", "week"], ["1M", "1 month", "month"], ["3M", "3 months", "quarter"]];
 
-/** FX: exchange rates of the day, and one pair over time. "FX EUR JPY 5Y", "FX MATRIX". */
+/** Every currency against the seven others, strongest first: the average of its changes. */
+export function strengths(change: (a: string, b: string) => number | null, list: readonly string[]): { name: string; mean: number }[] {
+  return list.flatMap((name) => { const v = list.flatMap((o) => (o === name ? [] : change(name, o) ?? [])); return v.length ? [{ name, mean: v.reduce((a, b) => a + b, 0) / v.length }] : []; }).sort((a, b) => b.mean - a.mean);
+}
+
+/** FX: exchange rates of the day, and one pair over time. "FX EUR JPY 5Y", "FX MATRIX", "FX MATRIX 1M". */
 export function Currencies({ i, page, zone, visible }: ScreenProps) {
-  const words = page.arg.toUpperCase().split(/[\s/]+/).filter(Boolean), five = words.includes("5Y"), matrix = words.includes("MATRIX");
+  const words = page.arg.toUpperCase().split(/[\s/]+/).filter(Boolean), five = words.includes("5Y"), matrix = words.includes("MATRIX"), cells = CELLS.find((c) => words.includes(c[0])) ?? CELLS[0]!;
   const { data, error } = useLoad(visible ? () => currencies(five ? 5 : 1) : null, `fx:${five}`, HOUR / 2);
   const [sort, set] = useState<Sort<FxKey>>({ by: "name", down: true }), head = { sort, set };
   const now = data?.[data.length - 1] ?? null, all = useMemo(() => {
@@ -132,12 +142,14 @@ export function Currencies({ i, page, zone, visible }: ScreenProps) {
   }, [now]);
   const picked = words.map((w) => (all.includes(w) ? w : findCountry(w)?.currency)).filter((w): w is string => !!w && all.includes(w));
   const base = picked[0] ?? "USD", quote = picked[1] && picked[1] !== base ? picked[1] : base === "EUR" ? "USD" : "EUR";
-  const go = (b: string, q: string, o: { five?: boolean; matrix?: boolean } = {}) => setPage(i, { arg: [b, q, (o.five ?? five) && "5Y", (o.matrix ?? matrix) && "MATRIX"].filter(Boolean).join(" ") });
+  const go = (b: string, q: string, o: { five?: boolean; matrix?: boolean; cells?: string } = {}) => setPage(i, { arg: [b, q, (o.five ?? five) && "5Y", (o.matrix ?? matrix) && "MATRIX", (o.matrix ?? matrix) && (o.cells ?? cells[0]) !== "RATE" && (o.cells ?? cells[0])].filter(Boolean).join(" ") });
   const line = useMemo(() => [{ name: `${base}/${quote}`, color: COMPARE_COLORS[0]!, points: (data ?? []).flatMap((d) => { const value = cross(d, base, quote); return value === null ? [] : [{ time: d.time, value }]; }) }], [data, base, quote]);
-  const back = (days: number) => (data && now ? ratesAt(data, now.time - days * DAY) : null), then = { day: data?.[data.length - 2] ?? null, month: back(30), year: back(365) };
-  const change = (a: string, b: string, k: "day" | "month" | "year") => crossChange(then[k], now, a, b);
-  const list = all.filter((x) => x !== base), by = sort.by;
-  const sorted = by === "name" ? (sort.down ? list : [...list].reverse()) : [...list].sort((a, b) => order(sort, change(a, base, by), change(b, base, by)));
+  const back = (days: number) => (data && now ? ratesAt(data, now.time - days * DAY) : null), then: Record<Span, ReturnType<typeof back>> = { day: data?.[data.length - 2] ?? null, week: back(7), month: back(30), quarter: back(91), year: back(365) };
+  const change = (a: string, b: string, k: Span) => crossChange(then[k], now, a, b);
+  const list = useMemo(() => all.filter((x) => x !== base), [all, base]), by = sort.by;
+  const past = useMemo(() => new Map(list.map((x) => { const s = (data ?? []).flatMap((d) => { const value = cross(d, x, base); return value === null ? [] : [{ time: d.time, value }]; }), m = movesOf(s, true, 90); return [x, m ? { m, line: s.filter((p) => p.time >= m.time - 90 * DAY).map((p) => p.value) } : null] as const; })), [data, base, list]);
+  const sorted = by === "name" ? (sort.down ? list : [...list].reverse()) : [...list].sort((a, b) => order(sort, past.get(a)?.m[by] ?? null, past.get(b)?.m[by] ?? null));
+  const ranks = cells[2] ? strengths((a, b) => change(a, b, cells[2]!), MAIN) : [], widest = Math.max(1e-6, ...MAIN.flatMap((a) => MAIN.map((b) => (cells[2] && a !== b ? Math.abs(change(a, b, cells[2]) ?? 0) : 0))));
   const level = cross(now, base, quote) ?? 1;
   return (
     <div className="term-screen">
@@ -145,6 +157,7 @@ export function Currencies({ i, page, zone, visible }: ScreenProps) {
         <label>Currency <select id={`fx-base-${i}`} value={base} onChange={(e) => go(e.target.value, e.target.value === quote ? base : quote)}>{all.map((x) => <option key={x} value={x}>{x} {names.of(x)}</option>)}</select></label>
         <Choice label="Period" value={five ? "5Y" : "1Y"} options={[["1Y", "1 year"], ["5Y", "5 years"]]} onPick={(v) => go(base, quote, { five: v === "5Y" })} />
         <Choice label="View" value={matrix ? "M" : "L"} options={[["L", "List"], ["M", "Matrix"]]} onPick={(v) => go(base, quote, { matrix: v === "M" })} />
+        {matrix && <Choice label="Cells" value={cells[0]} options={CELLS.map(([id, name]) => [id, name])} onPick={(v) => go(base, quote, { cells: v })} />}
         {now && <span className="muted">Rates of {dayText(now.time)}</span>}
       </div>
       {error && <div className="banner" role="alert">{error}</div>}
@@ -153,24 +166,25 @@ export function Currencies({ i, page, zone, visible }: ScreenProps) {
         <div className="term-scroll">
           <LinesChart id={`fx-chart-${i}`} title={`How many ${quote} for 1 ${base}`} lines={line} zone={zone} precision={level >= 1000 ? 0 : level >= 10 ? 2 : level >= 0.01 ? 4 : 6} dates />
           {matrix ? (
-            <table className="term-table corr fx">
-              <thead><tr><th>1 of … buys</th>{MAIN.map((q) => <th key={q}>{q}</th>)}</tr></thead>
-              <tbody>{MAIN.map((b) => <tr key={b}><th scope="row">{b}</th>{MAIN.map((q) => (b === q ? <td key={q} className="same" /> : (
-                <td key={q}><button type="button" data-pair={`${b}-${q}`} aria-pressed={b === base && q === quote} title={`Show ${b}/${q}; ${share(change(b, q, "day"))} in a day`} onClick={() => go(b, q)}>{rate(cross(now, b, q))}</button></td>)))}</tr>)}</tbody>
+            <table className={`term-table corr fx${cells[2] ? " heat" : ""}`}>
+              <thead><tr><th>{cells[2] ? `Change in ${cells[1]} against …` : "1 of … buys"}</th>{MAIN.map((q) => <th key={q}>{q}</th>)}{cells[2] && <th title="Average of its changes against the seven others">Against all</th>}</tr></thead>
+              <tbody>{(cells[2] ? ranks.map((r) => r.name) : MAIN).map((b) => <tr key={b} data-strength={cells[2] ? b : undefined}><th scope="row">{b}</th>{MAIN.map((q) => { const v = cells[2] ? change(b, q, cells[2]) : null; return b === q ? <td key={q} className="same" /> : (
+                <td key={q} style={v ? { background: rgba(v > 0 ? palette.up : palette.down, 0.06 + 0.42 * Math.abs(v) / widest) } : undefined}><button type="button" data-pair={`${b}-${q}`} aria-pressed={b === base && q === quote} title={cells[2] ? `Show ${b}/${q}` : `Show ${b}/${q}; ${share(change(b, q, "day"))} in a day`} onClick={() => go(b, q)}>{cells[2] ? share(v) : rate(cross(now, b, q))}</button></td>); })}
+                {cells[2] && (() => { const m = ranks.find((r) => r.name === b)!.mean; return <td className={side(m)}><b>{share(m)}</b></td>; })()}</tr>)}</tbody>
             </table>
           ) : (
             <table className="term-table">
-              <thead><tr><Head {...head} by="name">Currency</Head><th>1 {base} buys</th><th>Costs in {base}</th><Head {...head} by="day" title={`Above zero: it got stronger against ${base}`}>1 day</Head><Head {...head} by="month">30 days</Head><Head {...head} by="year">1 year</Head></tr></thead>
-              <tbody>{sorted.map((x) => (
+              <thead><tr><Head {...head} by="name">Currency</Head><th>1 {base} buys</th><th>Costs in {base}</th>{FX_SPANS.map((s) => <Head key={s} {...head} by={s} title={`Above zero: it got stronger against ${base}`}>{SPAN_NAMES[s]}</Head>)}<th>Low and high of 90 days</th><th>90 days</th></tr></thead>
+              <tbody>{sorted.map((x) => { const p = past.get(x); return (
                 <tr key={x} data-currency={x} className={x === quote ? "on" : ""} onClick={() => go(base, x)}>
                   <th scope="row"><button type="button" className="link">{x}</button> <small>{names.of(x)}</small></th><td>{rate(cross(now, base, x))}</td><td>{rate(cross(now, x, base))}</td>
-                  {(["day", "month", "year"] as const).map((k) => { const v = change(x, base, k); return <td key={k} className={side(v)}>{v === null ? "–" : share(v)}</td>; })}
+                  <MoveCells m={p?.m ?? null} spans={FX_SPANS} text={share} />{p ? <RangeCell m={p.m} text={rate} /> : <td>–</td>}<td>{p && <Spark values={p.line} title={`${x} in ${base}, 90 days`} />}</td>
                 </tr>
-              ))}</tbody>
+              ); })}</tbody>
             </table>
           )}
           <p className="muted term-note">One reference rate per banking day, set by the European Central Bank around 14:15 in Frankfurt and published around 16:00; not live, and not a price at which you could trade.
-            Loaded from <Source href="https://frankfurter.dev">Frankfurter</Source>.{matrix ? "" : ` Changes show the listed currency against ${base}.`}</p>
+            Loaded from <Source href="https://frankfurter.dev">Frankfurter</Source>.{matrix ? "" : ` Changes, range and line show the listed currency in ${base}.`}{matrix && cells[2] ? " Green: the currency of the line rose against that of the column. The strongest is at the top." : ""}</p>
         </div>
       )}
     </div>

@@ -5,9 +5,13 @@ import { COUNTRIES, findCountry, MAJOR } from "./economy/countries";
 import { breakeven, expectedLater, movesOf, ratePath, sheetOf, smoothLine } from "./economy/curves";
 import { FIGURES, figureText, figureValues, noResult, rateText, resultOf } from "./economy/figures";
 import { cross, crossChange, curveAt, dayOf, dayText, derive, joinCurves, maturity, quarterText, ratesAt, readFedRate, readTreasury, spread, steps, valueAt, yieldOf, DAY, type Curve, type Point } from "./economy/measures";
+import { addWeeks, FLOWS, gapBefore, readEnergy, seasonAt, weeksOf, yearOf, type EnergyFile } from "./economy/energy";
 import { addsOver, MAIN, partTable, usualOf } from "./economy/prices";
 import { bySeries, monthDue, readBls, readDbnomics, rows } from "./economy/sources";
+import oil from "./economy/us_energy.json";
 import shipped from "./economy/us_figures.json";
+import { strengths } from "./terminal/EconomyScreens";
+import { wordOf } from "./terminal/EnergyScreen";
 import { ahead, curveWords } from "./terminal/RatesScreens";
 
 const bag = new Map<string, string>();
@@ -262,5 +266,41 @@ describe("yield curves over time and the rate path (D-144)", () => {
     expect(readFedRate("Effective Date,Rate Type,Target Rate From (%),Target Rate To (%)\n12/23/2026,EFFR,4.00,4.25\n12/09/2026,EFFR,3.75,4.00\n12/08/2026,EFFR,,\n")).toEqual([{ time: dayOf("2026-12-09"), value: 3.875 }, { time: dayOf("2026-12-23"), value: 4.125 }]);
     expect(readFedRate("<html>")).toEqual([]);
     expect([curveWords(""), curveWords("eu 3d real"), curveWords("US BREAKEVEN 5Y 3D"), curveWords("both 3d")]).toEqual([{ area: "US", what: "YIELD", land: false, long: false }, { area: "EU", what: "YIELD", land: true, long: false }, { area: "US", what: "INFLATION", land: true, long: true }, { area: "BOTH", what: "YIELD", land: false, long: false }]);
+  });
+});
+
+describe("US oil and gas by week (D-144)", () => {
+  const file = oil as unknown as EnergyFile, all = readEnergy(file), WEEK = 7 * DAY;
+  it("the file has every series of the page, week by week without a gap at the end", () => {
+    for (const f of FLOWS) { expect(all[f.id]!.length, f.id).toBeGreaterThan(500); expect(gapBefore(all[f.id]!), f.id).toBe(0); expect(wordOf(f.id)).toMatch(/^[A-Z]+$/); }
+    expect(new Date(all.WCESTUS1![0]!.time * 1000).getUTCDay()).toBe(5);
+  });
+  it("agrees with the agency's own five-year average of gas in storage", () => {
+    // Weekly Natural Gas Storage Report of 23 December 2026: 3,655 billion cubic feet, five-year average 3,428, 6.6 % above it.
+    const gas = all.NW2_EPG0_SWO_R48_BCF!.filter((p) => p.time <= dayOf("2026-12-18")), now = gas[gas.length - 1]!, s = seasonAt(gas, now.time)!;
+    expect(now).toEqual({ time: dayOf("2026-12-18"), value: 3655 });
+    expect(Math.abs(s.mean / 3428 - 1)).toBeLessThan(0.004);
+    expect(seasonAt(gas.slice(-150), now.time)).toBeNull(); // too few years
+  });
+  it("adds newer weeks, replaces corrected ones and counts missing weeks", () => {
+    const more = weeksOf({ oil: { week: "2027-01-08", released: "2027-01-13", values: { WCESTUS1: 420000, WPULEUS3: 95 } }, gas: { weeks: { "2027-01-08": 3300, "2027-01-01": 3400 } } });
+    const joined = addWeeks({ WCESTUS1: all.WCESTUS1!, WPULEUS3: all.WPULEUS3!, NW2_EPG0_SWO_R48_BCF: all.NW2_EPG0_SWO_R48_BCF! }, more), last = joined.WCESTUS1!;
+    expect(last[last.length - 1]).toEqual({ time: dayOf("2027-01-08"), value: 420000 });
+    expect([gapBefore(last), gapBefore(joined.NW2_EPG0_SWO_R48_BCF!), gapBefore([])]).toEqual([Math.round((dayOf("2027-01-08") - all.WCESTUS1![all.WCESTUS1!.length - 1]!.time) / WEEK) - 1, 0, 0]);
+    const fixed = addWeeks({ X: [{ time: 7, value: 1 }] }, { X: [{ time: 7, value: 2 }] });
+    expect(fixed.X).toEqual([{ time: 7, value: 2 }]);
+    expect(weeksOf({ oil: null, gas: null })).toEqual({});
+  });
+  it("lays a year out week by week with the year before and what is usual", () => {
+    const y = yearOf(all.WCESTUS1!.filter((p) => p.time <= dayOf("2026-12-18")))!, now = y.rows.filter((r) => r.now !== null);
+    expect([y.year, y.rows.length, now.length]).toEqual([2026, 52, 51]);
+    expect(now[50]).toMatchObject({ now: 423309, time: dayOf("2026-12-18") });
+    expect(y.rows.every((r) => r.season && r.season.low <= r.season.mean && r.season.mean <= r.season.high && r.at >= 0 && r.at < 1)).toBe(true);
+    expect(yearOf([])).toBeNull();
+  });
+  it("ranks currencies by their average change against the others", () => {
+    const change = (a: string, b: string) => ({ A: 3, B: 1, C: 0 } as Record<string, number>)[a]! - ({ A: 3, B: 1, C: 0 } as Record<string, number>)[b]!;
+    expect(strengths(change, ["C", "A", "B"])).toEqual([{ name: "A", mean: 2.5 }, { name: "B", mean: -0.5 }, { name: "C", mean: -2 }]);
+    expect(strengths(() => null, ["A", "B"])).toEqual([]);
   });
 });

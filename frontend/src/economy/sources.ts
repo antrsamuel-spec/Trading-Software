@@ -6,6 +6,7 @@
  * other pages read its file.
  */
 import { officialEvents } from "../calendar/events";
+import { addWeeks, readEnergy, weeksOf, type EnergyFile, type EnergyWeekAnswer, type Weekly } from "./energy";
 import { adjusted, measured, PARTS, type Weights } from "./prices";
 import { DAY, dayOf, joinCurves, readFedRate, readTreasury, type Curve, type Point, type RateDay } from "./measures";
 
@@ -229,6 +230,24 @@ async function bea(series: string[]): Promise<Figures> {
 }
 export interface DbnomicsAnswer { series?: { docs?: { series_code: string; period: string[]; value: (number | string | null)[] }[] } }
 export const readDbnomics = (a: DbnomicsAnswer): Figures => Object.fromEntries((a.series?.docs ?? []).map((d) => [d.series_code, d.period.flatMap((p, k) => { const value = d.value[k], time = dayOf(p); return typeof value === "number" && Number.isFinite(time) ? [{ time, value }] : []; })]));
+
+// ---- oil and gas ---------------------------------------------------------------------------------
+
+/** Weekly US energy figures: ten years come with the app (scripts/us_energy.py), the newest week through this site. */
+export const energy = () => kept("energy", HOUR, async () => {
+  const file = (await import("./us_energy.json")).default as unknown as EnergyFile, own = (store().energy?.data ?? {}) as Weekly, base = addWeeks(readEnergy(file), own);
+  try {
+    const r = await ask("/feeds/energy.json", "The US energy agency");
+    if (!r.ok) throw new Error("The US energy agency's newest week could not be loaded.");
+    const fresh = weeksOf(await r.json() as EnergyWeekAnswer), first = dayOf(file.first) + (Object.values(file.series)[0]!.length - 1) * 7 * DAY;
+    // Weeks that the app does not have yet are remembered, so that none is missing next time.
+    const keep = Object.fromEntries(Object.entries(addWeeks(own, fresh)).map(([s, p]) => [s, p.filter((q) => q.time > first)]).concat(Object.entries(fresh).filter(([s]) => !own[s]).map(([s, p]) => [s, p.filter((q) => q.time > first)])));
+    save("energy", keep);
+    return { weekly: addWeeks(base, fresh), problem: null as string | null };
+  } catch (e) {
+    return { weekly: base, problem: `${e instanceof Error ? e.message : String(e)} Shown is what came with the app.` as string | null };
+  }
+});
 
 // ---- the parts of inflation ----------------------------------------------------------------------
 
