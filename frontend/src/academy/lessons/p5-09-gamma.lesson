@@ -69,7 +69,7 @@ Nobody publishes who actually holds the options. The calculation **assumes** dea
 - **Data**: Deribit's full public options list for BTC and ETH: every strike and expiry, with open interest and Deribit's mark implied volatility. The levels on the chart exist for Bitcoin and Ether only; the pages of the terminal also cover five smaller coins, which have few options. Options on other exchanges and on funds are not counted. In 2025 and 2026, those on the largest US Bitcoin fund were about as large as Deribit's.
 - **Gamma**: the Black-Scholes formula with Deribit's mark implied volatility, a zero interest rate and a 365-day year.
 - **Gamma exposure (GEX)** per option = gamma × open interest × contract size × price² × 1%: the dollar amount of hedging needed for a 1% move. Calls count positive, puts negative (the dealer assumption).
-- **Zero gamma**: the price where total GEX changes sign, searched within ±20% of the current price with implied volatilities held fixed.
+- **Zero gamma**: the price where total GEX changes sign, searched within ±20% of the current price with implied volatilities held fixed. If there are several, the nearest counts.
 - **Expiries**: those within 90 days by default.
 
 Deribit rounds the gamma it publishes, so the app's own figures differ slightly from Deribit's display; the project's verification allows for that rounding (finding F-029).

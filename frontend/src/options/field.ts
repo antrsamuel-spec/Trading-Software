@@ -1,6 +1,6 @@
 /** The strength of every strike over time, and the levels that follow from it (D-144). Estimates, like everything in exposure.ts. */
 import type { Work } from "../gradual";
-import { byStrike, effect, flipOf, sweep, wallsOf, type CurvePoint, type Measure, type Open } from "./exposure";
+import { byStrike, effect, flipOf, sweep, wallsOf, type Measure, type Open } from "./exposure";
 
 const DAY = 86_400_000;
 /** Options that end within a time from `at`: "NEXT" (those that end soonest), "7D", "30D", "90D" or "ALL". */
@@ -10,12 +10,13 @@ export function within(list: readonly Open[], span: string, at: number): Open[] 
   const until = span === "NEXT" ? open.reduce((a, o) => Math.min(a, o.expiry), Infinity) : at + parseInt(span || "90") * DAY;
   return open.filter((o) => o.expiry <= until);
 }
-/** The price at which the state changes: the same as flipOf(curveOf()), with a quarter of the work. */
+/** The price at which the state changes: the same as flipOf(curveOf()). It looks within 5 % of the price first, which is mostly enough. */
 export function flipNear(list: readonly Open[], price: number, now: number): number | null {
-  const at = (steps: readonly number[]): CurvePoint[] => { const p = steps.map((k) => price * (0.8 + 0.4 * k / 160)), t = sweep("gamma", list, p)(now); return p.map((v, k) => ({ price: v, total: t[k]! })); }, coarse = at(Array.from({ length: 41 }, (_, k) => k * 4));
-  let best = -1;
-  for (let k = 0; k < 40; k++) if (Math.sign(coarse[k]!.total) * Math.sign(coarse[k + 1]!.total) < 0 && (best < 0 || Math.abs(coarse[k]!.price - price) < Math.abs(coarse[best]!.price - price))) best = k;
-  return best < 0 ? null : flipOf(at([0, 1, 2, 3, 4].map((k) => best * 4 + k)), price);
+  for (const reach of [20, 80]) {
+    const p = Array.from({ length: 2 * reach + 1 }, (_, k) => price * (0.8 + 0.4 * (80 - reach + k) / 160)), t = sweep("gamma", list, p)(now), flip = flipOf(p.map((v, k) => ({ price: v, total: t[k]! })), price);
+    if (flip !== null) return flip;
+  }
+  return null;
 }
 
 export interface Moment { /** ms */ time: number; price: number }

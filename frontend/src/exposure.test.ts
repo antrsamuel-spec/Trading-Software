@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { byStrike, curveOf, effect, fieldOf, flipOf, levelsOf, maxPain, MEASURES, strikesNear, sum, sweep, type Open } from "./options/exposure";
+import { byStrike, curveOf, effect, fieldOf, flipOf, levelsOf, maxPain, MEASURES, strikesNear, sum, sweep, zerosOf, type Open } from "./options/exposure";
 import golden from "./options/gammaGolden.json";
 import { greeks, YEAR_MS } from "./options/pricing";
 
@@ -55,6 +55,22 @@ describe("what open options mean for those who hedge them (D-144)", () => {
     const c = (...t: number[]) => t.map((total, k) => ({ price: 100 + k * 10, total }));
     expect(flipOf(c(-1, 1, 1, -3, 1), 125)).toBeCloseTo(122.5, 9);
     expect(flipOf(c(1, 2, 3), 110)).toBeNull();
+    // 105 is 8 away, 122.5 is 9.5 away. The points of the curve just before them would say the opposite.
+    expect(flipOf(c(-1, 1, 1, -3, 1), 113)).toBeCloseTo(105, 9);
+    expect(zerosOf(c(-1, 1, 1, -3, 1)).map((v) => Number(v.toFixed(6)))).toEqual([105, 122.5, 137.5]);
+  });
+  it("names both prices when the state changes on each side of the price", () => {
+    // Puts that end within the hour dig a narrow trench around 100; everything else calms the price.
+    const o = (strike: number, call: boolean, hours: number, open: number): Open => ({ strike, call, iv: 0.5, expiry: now + hours * 3_600_000, open }), book = [o(100, false, 1, 100), o(98, true, 900, 700), o(103, true, 900, 700)];
+    for (let k = -8; k <= 8; k++) {
+      const p = 100 + k * 0.04, l = levelsOf(book, p, now), all = zerosOf(curveOf(book, p, now));
+      expect(all.length, `${p}`).toBe(2);
+      const [low, high] = all as [number, number];
+      expect(low < p && p < high).toBe(true);
+      expect([l.flip, l.other], `${p}`).toEqual(p - low <= high - p ? [low, high] : [high, low]);
+      expect(l.total).toBeLessThan(0);
+    }
+    expect(levelsOf(options, price, now).other === null || Math.sign(levelsOf(options, price, now).other! - price) !== Math.sign(expected.flip - price)).toBe(true);
   });
   it("draws the same numbers over time that the list shows for one moment", () => {
     const strikes = strikesNear(byStrike(options, "gamma", price, now), price, 0.1, 6), later = now + 6 * 3_600_000, field = fieldOf("charm", strikes, [{ time: now, price }, { time: later, price: price * 1.01 }], () => options);

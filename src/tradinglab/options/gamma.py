@@ -69,13 +69,12 @@ def zero_gamma_level(chain: pd.DataFrame, spot: float, span: float = 0.2, steps:
     prices = np.linspace(spot * (1 - span), spot * (1 + span), steps)
     totals = np.array([gex(chain, p).sum() for p in prices])
     profile = [{"price": float(p), "total_gex": float(t)} for p, t in zip(prices, totals)]
-    crossings = np.where(np.sign(totals[:-1]) * np.sign(totals[1:]) < 0)[0]
-    if len(crossings) == 0:
+    k = np.where(np.sign(totals[:-1]) * np.sign(totals[1:]) < 0)[0]
+    if len(k) == 0:
         return None, profile
-    # The crossing nearest today's price; linear interpolation between grid points.
-    k = min(crossings, key=lambda i: abs(prices[i] - spot))
-    p0, p1, t0, t1 = prices[k], prices[k + 1], totals[k], totals[k + 1]
-    return float(p0 - t0 * (p1 - p0) / (t1 - t0)), profile
+    # Every crossing by linear interpolation between grid points; the one nearest today's price counts (F-107).
+    crossings = prices[k] - totals[k] * (prices[k + 1] - prices[k]) / (totals[k + 1] - totals[k])
+    return float(crossings[np.argmin(np.abs(crossings - spot))]), profile
 
 
 def gamma_levels(chain: pd.DataFrame, spot: float) -> GammaLevels:

@@ -14,7 +14,7 @@ from tradinglab.contracts import load_contracts
 from tradinglab.data.cache import BarCache
 from tradinglab.data.service import MarketDataService
 from tradinglab.options.deribit import DeribitOptions
-from tradinglab.options.gamma import bs_gamma, gamma_levels, gex
+from tradinglab.options.gamma import bs_gamma, gamma_levels, gex, zero_gamma_level
 
 
 def test_black_scholes_gamma_by_hand():
@@ -59,6 +59,17 @@ def test_levels_walls_and_zero_gamma():
 def test_no_crossing_means_no_zero_gamma():
     levels = gamma_levels(chain([(100.0, "call", 0.3, 0.1, 50.0)]), 100.0)
     assert levels.zero_gamma is None and levels.total_gex > 0 and levels.put_wall is None
+
+
+def test_the_nearest_of_two_crossings_counts():
+    # Puts that end within the hour dig a narrow trench around 100: the sum changes its sign on both sides of the price (F-107).
+    c = chain([(100.0, "put", 0.5, 1 / 8760, 100.0), (98.0, "call", 0.5, 900 / 8760, 700.0), (103.0, "call", 0.5, 900 / 8760, 700.0)])
+    c["gex"] = 0.0
+    for spot in np.linspace(99.68, 100.32, 17):
+        got, profile = zero_gamma_level(c, float(spot))
+        zeros = [a["price"] - a["total_gex"] * (b["price"] - a["price"]) / (b["total_gex"] - a["total_gex"]) for a, b in zip(profile, profile[1:]) if a["total_gex"] * b["total_gex"] < 0]
+        assert len(zeros) == 2 and zeros[0] < spot < zeros[1]
+        assert got == pytest.approx(min(zeros, key=lambda z: abs(z - spot)))
 
 
 def test_empty_open_interest_is_ignored():

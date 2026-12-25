@@ -91,6 +91,8 @@ Between the strikes runs a second line: **zero gamma**. If the price stood there
 
 Zero gamma is a moving target: it depends on the price, the volatility and every large trade. A distance of less than one percent means that the state can change today.
 
+Shortly before a large expiry there can be two such prices, one on each side. One strike then outweighs all others, but only very close to it. Between the two prices the state is a different one than outside. The tile shows the nearer price and names the other.
+
 ## Step 4: The row at the top
 
 Six fields sum the page up. You meet the same row wherever options are the topic.

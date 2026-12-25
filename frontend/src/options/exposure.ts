@@ -104,21 +104,19 @@ export function curveOf(list: readonly Open[], price: number, now: number, span 
   const prices = Array.from({ length: steps }, (_, k) => price * (1 - span + 2 * span * k / (steps - 1))), totals = sweep("gamma", list, prices)(now);
   return prices.map((at, k) => ({ price: at, total: totals[k]! }));
 }
-/** The price nearest to now at which net gamma changes its sign; null if it does not within the curve. */
-export function flipOf(curve: readonly CurvePoint[], price: number): number | null {
-  let best: number | null = null, at = 0;
-  for (let k = 0; k < curve.length - 1; k++) if (Math.sign(curve[k]!.total) * Math.sign(curve[k + 1]!.total) < 0 && (best === null || Math.abs(curve[k]!.price - price) < Math.abs(curve[best]!.price - price))) best = k;
-  if (best === null) return null;
-  const a = curve[best]!, b = curve[best + 1]!;
-  at = a.price - a.total * (b.price - a.price) / (b.total - a.total);
-  return at;
-}
+/** Every price at which net gamma changes its sign, lowest first. */
+export const zerosOf = (curve: readonly CurvePoint[]): number[] => curve.flatMap((a, k) => { const b = curve[k + 1]; return b && Math.sign(a.total) * Math.sign(b.total) < 0 ? [a.price - a.total * (b.price - a.price) / (b.total - a.total)] : []; });
+const nearest = (list: readonly number[], price: number): number | null => list.reduce<number | null>((best, v) => (best === null || Math.abs(v - price) < Math.abs(best - price) ? v : best), null);
+/** The one nearest to the price; null if there is none within the curve. */
+export const flipOf = (curve: readonly CurvePoint[], price: number): number | null => nearest(zerosOf(curve), price);
 
 export interface Levels {
   price: number;
   /** Net gamma, dollars per 1 % move. */
   total: number;
   flip: number | null;
+  /** The nearest one on the other side of the price: shortly before a large expiry there can be one on each side. */
+  other: number | null;
   /** The three strikes with the most call gamma and the most put gamma, largest first. */
   calls: number[]; puts: number[];
 }
@@ -126,7 +124,8 @@ export function wallsOf(rows: readonly Row[], most = 3): { calls: number[]; puts
   return { calls: rows.filter((r) => r.call > 0).sort((a, b) => b.call - a.call).slice(0, most).map((r) => r.strike), puts: rows.filter((r) => r.put < 0).sort((a, b) => a.put - b.put).slice(0, most).map((r) => r.strike) };
 }
 export function levelsOf(list: readonly Open[], price: number, now: number): Levels {
-  return { price, total: sum("gamma", list, price, now), flip: flipOf(curveOf(list, price, now), price), ...wallsOf(byStrike(list, "gamma", price, now)) };
+  const zeros = zerosOf(curveOf(list, price, now)), flip = nearest(zeros, price);
+  return { price, total: sum("gamma", list, price, now), flip, other: flip === null ? null : nearest(zeros.filter((z) => z > price !== flip > price), price), ...wallsOf(byStrike(list, "gamma", price, now)) };
 }
 
 /** The price at expiry at which all open options together would pay out least. */

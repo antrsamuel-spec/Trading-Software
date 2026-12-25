@@ -2152,8 +2152,9 @@ try {
     // The Python engine asks the exchange itself and uses its own code. GEX opens with the options of 90 days, as the engine does.
     const python = JSON.parse((await engine("/api/gamma?symbol=BTC&max_days=90")).body), state = await tile("state"), size = python.by_strike.reduce((a, r) => a + Math.abs(r.net_gex), 0);
     check("open options: net gamma agrees with the Python engine", near(n(state[2]), python.total_gex, 0.08, size * 0.02), `${state.join(" | ")} against ${(python.total_gex / 1e6).toFixed(1)}M`);
-    const flip = await tile("flip");
-    check("open options: zero gamma agrees with the Python engine", python.zero_gamma === null ? /none/.test(flip[1]) : near(n(flip[1]), python.zero_gamma, 0.01), `${flip.join(" | ")} against ${python.zero_gamma}`);
+    // Shortly before a large expiry the sum changes its sign on both sides of the price; which one is nearer can turn with the next trade (F-107).
+    const flip = await tile("flip"), zeros = python.profile.flatMap((a, k, l) => { const b = l[k + 1]; return b && a.total_gex * b.total_gex < 0 ? [a.price - a.total_gex * (b.price - a.price) / (b.total_gex - a.total_gex)] : []; }), least = Math.min(...zeros.map((z) => Math.abs(z - python.spot)));
+    check("open options: zero gamma agrees with the Python engine", python.zero_gamma === null ? /none/.test(flip[1]) : zeros.some((z) => Math.abs(z - python.spot) <= least + python.spot * 0.004 && near(n(flip[1]), z, 0.01)), `${flip.join(" | ")} against ${python.zero_gamma?.toFixed(0)}, all: ${zeros.map((z) => z.toFixed(0)).join(" ")}`);
     check("open options: the state follows the sign of net gamma", (n(state[2]) >= 0) === (state[1] === "Calm the price"), state.join(" | "));
     check("open options: option buyers and hedging of 30 minutes are worked out", await ready(3, `![...p.querySelectorAll("[data-tile]")].some((t) => /loading/.test(t.textContent))`, 60000), `${(await tile("lean")).join(" | ")} · ${(await tile("hedging")).join(" | ")}`);
     await big3("96-terminal-gamma-strikes");

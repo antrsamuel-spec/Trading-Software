@@ -25,6 +25,13 @@ describe("the gamma field (D-144)", () => {
       if (all === null) expect(fast).toBeNull(); else expect(fast!).toBeCloseTo(all, 9);
     }
     expect(flipNear([o(100, true, 5)], 100, NOW)).toBeNull();
+    // A trench of less than one percent around a strike whose options end soon is not overlooked.
+    const soon = [o(100, false, 1 / 96, 60), o(98, true, 40, 900), o(103, true, 40, 900)];
+    for (const price of [99.1, 99.8, 100, 100.3, 101.7]) {
+      const all = flipOf(curveOf(soon, price, NOW), price);
+      expect(all).not.toBeNull();
+      expect(flipNear(soon, price, NOW)!).toBeCloseTo(all!, 9);
+    }
   });
   it("has the strength of every strike at every moment, its sum, and the walls", () => {
     const moments = [{ time: NOW, price: 100 }, { time: NOW + 3_600_000, price: 104 }, { time: NOW + 7_200_000, price: 101 }], f = finish(fieldSteps("gamma", moments, (t) => (t === moments[1]!.time ? null : BOOK), 1));
