@@ -24,11 +24,12 @@ import type { Bar, BarsResponse, BookSample, FootprintBar, FootprintResponse, Sy
 import { AnnotationLayer } from "../chart/annotate";
 import { FootprintLayer, type Numbers, OPEN_BAR_PX } from "../chart/footprintLayer";
 import { HeatmapLayer, type HeatCell } from "../chart/heatmapLayer";
-import { computeIndicator, DEF, DEFAULT_INDICATORS, indicatorTitle, overlayColour, type IndicatorConfig,
+import { cleanParams, computeIndicator, DEF, DEFAULT_INDICATORS, indicatorTitle, overlayColour, type IndicatorConfig,
   type IndicatorOutput } from "../chart/indicators";
 import { brokenAfter, type Node, VolumeNodeLayer } from "../chart/volumeNodes";
 import { AbsorptionCard } from "./AbsorptionCard";
 import { rollMarkers } from "../chart/markers";
+import { DayLayer, dayRanges, quartersOf } from "../chart/dayLayer";
 import { SessionShade } from "../chart/sessionShade";
 import { continuing, type CandleFeed } from "../live/candleFeed";
 import { compact } from "../footprintGrid";
@@ -41,6 +42,7 @@ import { TOOL, type DrawKind, type Tool } from "../chart/drawTools";
 import { calm, CandleGlide, handsOn, PointGlide, ScaleGlide, slideIn } from "../chart/glide";
 import { addAlarm, removeAlarm, subscribeAlarms, waitingAlarms } from "../live/alarms";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
+import { dvol } from "../options/feed";
 import { chartLayout, chartSky, crosshairColors, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
 import { showSky, Sky, type SkyId } from "../chart/sky";
 import { formatGex } from "./GammaPanel";
@@ -101,6 +103,7 @@ interface Handles {
   heat: HeatmapLayer;
   foot: FootprintLayer;
   nodes: VolumeNodeLayer;
+  days: DayLayer;
   draw: DrawingLayer;
 }
 
@@ -281,6 +284,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     candles.attachPrimitive(foot);
     const nodes = new VolumeNodeLayer((time) => indexByTime.current.get(time), (time) => barsByTime.current.get(time));
     candles.attachPrimitive(nodes);
+    const days = new DayLayer();
+    candles.attachPrimitive(days);
     const markers = createSeriesMarkers(candles, []);
     const draw = new DrawingLayer();
     candles.attachPrimitive(draw);
@@ -480,7 +485,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       }, 500);
     });
     const layer = new AnnotationLayer(chart, candles);
-    handles.current = { chart, candles, shade, markers, layer, heat, foot, nodes, draw };
+    handles.current = { chart, candles, shade, markers, layer, heat, foot, nodes, days, draw };
 
     // After dragging a pane divider, remember the new heights (and move the pane labels).
     const onUp = () => window.setTimeout(() => {
@@ -803,6 +808,30 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   }, [absorbed, payload, forming?.time, forming?.low, forming?.high]);
   useEffect(() => { handles.current?.nodes.setMarks(marks); }, [marks, themeVersion]);
 
+  // Whole days (D-144): the range options expected, and the quarters of the day.
+  const expectedOf = indicators.find((c) => c.kind === "expected"), quartersIn = indicators.find((c) => c.kind === "quarters"), quarterMode = quartersIn ? cleanParams("quarters", quartersIn.params).ny! >= 0.5 : null, indexed = symbol?.symbol === "BTC" || symbol?.symbol === "ETH" ? symbol.symbol : null, seconds = payload && payload.bars.length > 1 ? payload.bars[payload.bars.length - 1]!.time - payload.bars[payload.bars.length - 2]!.time : 0, inDay = seconds > 0 && seconds < 86_400;
+  const [vols, setVols] = useState<{ coin: string; days: Map<number, number> } | null>(null), wantVols = expectedOf && indexed ? indexed : null;
+  useEffect(() => {
+    if (!wantVols) return;
+    let on = true;
+    const load = () => dvol(wantVols).then((list) => { if (on) setVols({ coin: wantVols, days: new Map(list.map((d) => [d.time, d.value])) }); }, () => { /* tried again below; the readout says that it is missing */ });
+    void load();
+    const timer = window.setInterval(() => void load(), 1_800_000);
+    return () => { on = false; window.clearInterval(timer); };
+  }, [wantVols]);
+  const ranges = useMemo(() => {
+    if (!expectedOf || !payload || !inDay || !vols || vols.coin !== payload.symbol) return [];
+    const bars = forming && forming.time > (payload.bars[payload.bars.length - 1]?.time ?? 0) ? [...payload.bars, forming] : payload.bars;
+    return dayRanges(bars, vols.days);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expectedOf !== undefined, payload, inDay, vols, forming?.time]);
+  useEffect(() => {
+    const bars = payload?.bars ?? [], times = bars.map((b) => b.time), last = forming && forming.time > (times[times.length - 1] ?? 0) ? forming.time : times[times.length - 1] ?? 0;
+    if (last !== times[times.length - 1]) times.push(last);
+    handles.current?.days.set(ranges, quarterMode !== null && inDay && times.length ? quartersOf(Math.max(times[0]!, last - 200 * 86_400), last + seconds * 60, quarterMode) : [], times, digits);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ranges, quarterMode, payload, inDay, forming?.time, themeVersion, digits]);
+
   // Theme changed (D-087): re-apply colours without moving the view.
   useEffect(() => {
     const h = handles.current;
@@ -914,6 +943,13 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       if (!cells) return "on footprint charts only";
       const holding = marks.filter((m) => !m.broken).length;
       return marks.length ? `${marks.length} ${marks.length === 1 ? "mark" : "marks"}, ${holding} still ${holding === 1 ? "holds" : "hold"}` : "no marks";
+    }
+    if (c.kind === "quarters") return inDay ? "" : "on charts below one day only";
+    if (c.kind === "expected") {
+      if (!indexed) return "for Bitcoin and Ether only";
+      if (!inDay) return "on charts below one day only";
+      const r = [...ranges].reverse().find((x) => !bar || x.from <= bar.time), over = ranges.filter((x) => x.inside !== null);
+      return r ? `± ${(r.move * 100).toFixed(2)} % a day${over.length ? ` · ${over.filter((x) => x.inside).length} of ${over.length} days closed inside` : ""}` : vols ? "–" : "loading…";
     }
     if (c.kind === "hvn") {
       const r = hoverPrice !== null ? handles.current?.nodes.rowAt(hoverPrice) : undefined;
