@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { along, ticksOf } from "./components/XYChart";
-import { project } from "./components/SurfaceChart";
+import { project } from "./chart/relief";
 import { atmFor, atmVol, buildChain, chanceAbove, expectedMove, expiryLabel, expiryTime, parseName, skewOf, strikeAtDelta, totals, usual, volAt, type Chain, type Summary } from "./options/chain";
 import { OptionFeed } from "./options/feed";
 import { bands, expectedAndCame, realised } from "./options/history";
