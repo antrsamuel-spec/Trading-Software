@@ -25,7 +25,7 @@ Getter = Callable[[str], dict]
 
 
 def _get(url: str) -> dict:
-    request = urllib.request.Request(url, headers={"User-Agent": "tradinglab-research/0.4"})
+    request = urllib.request.Request(url, headers={"User-Agent": "market-data-client/1.0"})
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)

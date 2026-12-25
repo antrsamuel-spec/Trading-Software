@@ -26,6 +26,8 @@ import { OptionFlowScreen } from "./OptionFlow";
 import { OptionChain, VolHistory, VolSurface } from "./OptionScreens";
 import { Alarms, ChartScreen, EconomicCalendar, Headlines, Help } from "./OtherScreens";
 import { useTerminal, type ScreenProps } from "./parts";
+import { Shipping } from "./ShippingScreen";
+import { WorldPage } from "./WorldScreens";
 import { OwnHistory } from "./HistoryScreen";
 import { Notes } from "./NotesScreen";
 import { Risk } from "./RiskScreen";
@@ -36,7 +38,7 @@ import { addPanel, closePanel, deleteView, evenPanels, goBack, GROUP_NAMES, GROU
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   W: Watchlist, MOST: Movers, DES: Description, HP: PriceHistory, FUND: Funding, OI: OpenInterest, QR: TradeList,
   MAP: MarketMap, SECT: Sectors, COMP: Compare, CORR: Correlations,
-  ECON: World, COUN: CountryPage, ECST: UsFigures, GC: YieldCurves, WIRP: RatePath, FX: Currencies, ENRG: Energy,
+  ECON: World, COUN: CountryPage, ECST: UsFigures, GC: YieldCurves, WIRP: RatePath, FX: Currencies, ENRG: Energy, GLOB: WorldPage, SHIP: Shipping,
   OMON: OptionChain, OVME: Calculator, OVDV: VolSurface, GV: VolHistory, GEX: GammaLadder, GXM: GammaMatrix, GXF: GammaField, GRK: GreekMap, FLOW: OptionFlowScreen, RGM: GammaRegime, RISK: Risk,
   GP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen,
   N: Headlines, TOP: Headlines, ECO: EconomicCalendar, ALRT: Alarms,

@@ -14,7 +14,7 @@ const BIS = "https://stats.bis.org/api/v1/data", ECB = "https://data-api.ecb.eur
   BLS = "https://api.bls.gov/publicAPI/v1/timeseries/data", NYFED = "https://markets.newyorkfed.org/api/rates/unsecured/effr";
 const HOUR = 3_600_000;
 
-async function ask(url: string, who: string): Promise<Response> {
+export async function ask(url: string, who: string): Promise<Response> {
   let r: Response;
   try { r = await fetch(url); } catch { throw new Error(`${who} could not be reached.`); }
   if (r.status === 429) throw new Error(`${who} asks for a pause. Try again in a few minutes.`);
@@ -26,7 +26,7 @@ async function ask(url: string, who: string): Promise<Response> {
 
 const memory = new Map<string, { at: number; data: Promise<unknown> }>();
 /** The same question is asked once per `age`; a failed answer is not kept. */
-function kept<T>(key: string, age: number, load: () => Promise<T>): Promise<T> {
+export function kept<T>(key: string, age: number, load: () => Promise<T>): Promise<T> {
   const have = memory.get(key);
   if (have && Date.now() - have.at < age) return have.data as Promise<T>;
   const data = load();

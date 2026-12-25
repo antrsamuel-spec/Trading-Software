@@ -24,7 +24,7 @@ DATA_ARCHIVE = "https://data.binance.vision"
 WEIGHT_PAUSE_ABOVE = 1800
 IN_BROWSER = sys.platform == "emscripten"  # waiting there would freeze every chart (F-074)
 _paused_until = 0.0
-USER_AGENT = "tradinglab-research/0.3"
+USER_AGENT = "market-data-client/1.0"
 
 # (url, params) -> (decoded JSON, response headers)
 JsonGetter = Callable[[str, dict], tuple[object, dict]]

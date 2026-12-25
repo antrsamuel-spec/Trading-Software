@@ -1,4 +1,9 @@
-"""US Treasury yields passed on by the server (D-126). No network."""
+"""US Treasury yields and the energy agency's week passed on by the server (D-126, D-144). No network."""
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -78,6 +83,15 @@ def test_energy_week_answers_with_one_file_and_refuses_none():
     assert EnergyWeek(only_gas, lambda: NOW).now() == {"oil": None, "gas": WEEK["gas"]}
     with pytest.raises(ProviderError):
         EnergyWeek(lambda url: "<html>restricted</html>", lambda: NOW).now()
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="the website's version runs in Node")
+def test_the_website_reads_the_same_numbers():
+    module = (Path(__file__).resolve().parent.parent / "frontend" / "api" / "energy.js").as_uri()
+    code = ("let t = ''; process.stdin.on('data', (d) => (t += d)).on('end', async () => { const m = await import(process.argv[1]), i = JSON.parse(t);"
+            " console.log(JSON.stringify({ oil: m.readOil(i.oil), gas: m.readGas(JSON.parse(i.gas)), none: m.readOil('') })); });")
+    run = subprocess.run(["node", "--input-type=module", "-e", code, module], input=json.dumps({"oil": OIL, "gas": GAS}), capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(run.stdout) == {**WEEK, "none": None}
 
 
 class _Service:

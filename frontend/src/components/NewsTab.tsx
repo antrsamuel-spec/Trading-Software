@@ -9,14 +9,16 @@ import { newsFeed, OFFICIAL, SOURCES } from "../news/feed";
 import { moveWatch, WATCHED, type Move } from "../news/moves";
 import { searchFor } from "../news/search";
 import { CalendarTab } from "./CalendarTab";
-import { NewsGlobe } from "./NewsGlobe";
+import { LOOKS, type LookId } from "../world/pictures";
+import { WorldGlobe } from "./WorldGlobe";
 
 export const NEWS_KEY = "news.v1";
-export interface NewsSettings { alerts: boolean; moves: boolean }
+/** `look` and `sun`: what the globe wears (D-144). */
+export interface NewsSettings { alerts: boolean; moves: boolean; look?: LookId; sun?: boolean }
 export function loadNewsSettings(): NewsSettings {
   try {
     const v = JSON.parse(localStorage.getItem(NEWS_KEY) ?? "{}") as Partial<NewsSettings>;
-    return { alerts: v.alerts !== false, moves: v.moves !== false };
+    return { alerts: v.alerts !== false, moves: v.moves !== false, ...(LOOKS.some((l) => l.id === v.look) ? { look: v.look } : {}), ...(v.sun === true ? { sun: true } : {}) };
   } catch { return { alerts: true, moves: true }; }
 }
 export function saveNewsSettings(s: NewsSettings): void {
@@ -82,7 +84,7 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
         <label><input id="news-alerts" type="checkbox" checked={settings.alerts} onChange={(e) => onSettings({ ...settings, alerts: e.target.checked })} /> Pop up major news</label>
         <label><input id="news-moves" type="checkbox" checked={settings.moves} onChange={(e) => onSettings({ ...settings, moves: e.target.checked })} /> Pop up sudden price moves</label>
       </div>
-      <NewsGlobe counts={counts} chosen={country} onChoose={setCountry} onCountries={onCountries} />
+      <WorldGlobe id="news" counts={counts} chosen={country} onChoose={setCountry} onCountries={onCountries} look={settings.look} sun={settings.sun} />
       <div className="toolbar news-country">
         <label>Country
           <select id="news-country" value={country ?? ""} onChange={(e) => setCountry(e.target.value || null)}>
@@ -95,6 +97,10 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
             </optgroup>
           </select>
         </label>
+        <label>Surface
+          <select id="news-look" value={settings.look ?? "map"} onChange={(e) => onSettings({ ...settings, look: e.target.value as LookId })}>{LOOKS.map((l) => <option key={l.id} value={l.id} title={l.about}>{l.name}</option>)}</select>
+        </label>
+        <label><input id="news-sun" type="checkbox" checked={!!settings.sun} disabled={settings.look === "night"} onChange={(e) => onSettings({ ...settings, sun: e.target.checked })} /> Day and night</label>
         {country && <button type="button" className="btn ghost" id="news-country-clear" onClick={() => setCountry(null)}>Show all countries</button>}
       </div>
       <div id="news-list">
@@ -112,7 +118,7 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
         Headlines are the newsrooms' own public posts on the Bluesky network; the texts belong to them. "Major" means the newsroom marked it as breaking,
         or two newsrooms reported the same event. This simple rule misses some news and flags some that does not matter. Prices often move minutes before the first post.
         A post can be wrong. A country counts when its name, people, capital or central bank is named, so some headlines are counted for the wrong country.
-        Map: Natural Earth. None of this is trading advice.
+        Map: Natural Earth. Satellite pictures: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener noreferrer">NASA GIBS</a>. The world page in the terminal (GLOB) shows storms, straits and sea lanes on the same globe. None of this is trading advice.
       </p>
     </div>
   );
