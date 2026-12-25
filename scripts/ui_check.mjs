@@ -227,12 +227,13 @@ try {
   
   const shading = await js(`(() => {
     const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
-    const ctx = c.getContext("2d"); let plain = 0, shaded = 0;
-    for (const yf of [0.04, 0.5, 0.96]) for (let x = 0; x < c.width; x += 2) {
-      const [r, g, b] = ctx.getImageData(x, Math.round(c.height * yf), 1, 1).data;
-      // Theme (D-132): chart surface #111018; overnight = surface + 3.5% of the purple accent.
-      if (Math.abs(r - 17) <= 2 && Math.abs(g - 16) <= 2 && Math.abs(b - 24) <= 2) plain++;
-      if (Math.abs(r - 22) <= 3 && Math.abs(g - 20) <= 3 && Math.abs(b - 32) <= 3) shaded++;
+    const ctx = c.getContext("2d"), near = (p, [r, g, b], by) => Math.abs(p[0] - r) <= by && Math.abs(p[1] - g) <= by && Math.abs(p[2] - b) <= by; let plain = 0, shaded = 0;
+    for (let x = 0; x < c.width; x += 2) {
+      const column = [0.04, 0.5, 0.96].map((yf) => ctx.getImageData(x, Math.round(c.height * yf), 1, 1).data);
+      // Theme (D-132): chart surface #111018; overnight = surface + 3.5% of the purple accent. A night fills the whole
+      // height; a grid line has nearly the same colour but lies on one row only.
+      plain += column.filter((p) => near(p, [17, 16, 24], 2)).length;
+      if (column.every((p) => near(p, [22, 20, 32], 3))) shaded++;
     }
     return { plain, shaded };
   })()`);
@@ -909,9 +910,12 @@ try {
   check("orderbook profile: current-book profile drawn at the right edge (bids and asks)", edgeOff.green < 5 && edgeOff.red < 5 && edgeOn.green > edgeOff.green + 10 && edgeOn.red > edgeOff.red + 10,
     `off ${JSON.stringify(edgeOff)} on ${JSON.stringify(edgeOn)}`);
   const bookApi = JSON.parse((await engine(`/api/heatmap?symbol=BTC&interval=1m&source=book&start=${new Date(Date.now() - 86400000).toISOString()}`)).body);
-  check("orderbook profile: engine returns book cells with bids below asks", bookApi.cells?.t.length > 0
-    && Math.max(...bookApi.cells.k.filter((_, i) => bookApi.cells.v[i] < 0)) <= Math.min(...bookApi.cells.k.filter((_, i) => bookApi.cells.v[i] > 0)) + 1,
-    `${bookApi.cells?.t.length} cells`);
+  // A cell is the average of a minute, so bids and asks overlap where the price moved: each side is compared with the highest and lowest price of its minute.
+  const minuteBars = new Map((await (await fetch("https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&limit=60")).json()).map((k) => [k[0] / 1000, { high: Number(k[2]), low: Number(k[3]) }]));
+  const book1m = bookApi.cells ?? { t: [], k: [], v: [] }, rowOf = bookApi.row_size;
+  const wrongSide = book1m.t.flatMap((t, i) => { const bar = minuteBars.get(t), low = book1m.k[i] * rowOf; return !bar || (book1m.v[i] < 0 ? low > bar.high + rowOf : low + rowOf < bar.low - rowOf) ? [[t, low, book1m.v[i]]] : []; });
+  check("orderbook profile: engine returns book cells, bids below and asks above the price of their minute", book1m.v.some((v) => v < 0) && book1m.v.some((v) => v > 0) && wrongSide.length === 0,
+    `${book1m.t.length} cells of ${new Set(book1m.t).size} min, on the wrong side: ${JSON.stringify(wrongSide.slice(0, 3))}`);
   check("orderbook profile: explains the source; the chart credits Binance", /Binance/.test(await text("data-credit")) && /cancelled/.test(await js(`document.getElementById("heatmap-info").title`)));
   await snap("12b-heatmap-book");
   await pickTicker("symbol", "sol");
