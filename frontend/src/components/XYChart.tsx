@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export interface XYLine { name: string; color: string; points: { x: number; y: number }[]; dashed?: boolean }
+export interface XYLine { name: string; color: string; points: { x: number; y: number; name?: string }[]; dashed?: boolean; /** Single points instead of a line. */ dots?: boolean }
 interface Props {
   id: string; title: string; lines: XYLine[];
   xText: (x: number) => string; yText: (y: number) => string;
@@ -8,6 +8,8 @@ interface Props {
   marks?: { x: number; name: string }[];
   /** Draws the zero line and fills the first line green above it, red below. */
   profit?: boolean;
+  /** Draws the zero line and keeps it in view. */
+  zero?: boolean;
 }
 const HEIGHT = 270, PAD = { left: 10, right: 74, top: 22, bottom: 24 };
 
@@ -30,7 +32,7 @@ export function along(points: readonly { x: number; y: number }[], x: number): n
 }
 
 /** Lines over any number, such as a price or a strike, with the values under the pointer. */
-export function XYChart({ id, title, lines, xText, yText, marks = [], profit = false }: Props) {
+export function XYChart({ id, title, lines, xText, yText, marks = [], profit = false, zero = false }: Props) {
   const box = useRef<HTMLDivElement>(null), [width, setWidth] = useState(600), [hover, setHover] = useState<number | null>(null);
   useEffect(() => {
     const el = box.current;
@@ -41,7 +43,7 @@ export function XYChart({ id, title, lines, xText, yText, marks = [], profit = f
   }, []);
   const all = lines.flatMap((l) => l.points);
   const x0 = Math.min(...all.map((p) => p.x)), x1 = Math.max(...all.map((p) => p.x));
-  let y0 = Math.min(...all.map((p) => p.y), ...(profit ? [0] : [])), y1 = Math.max(...all.map((p) => p.y), ...(profit ? [0] : []));
+  let y0 = Math.min(...all.map((p) => p.y), ...(profit || zero ? [0] : [])), y1 = Math.max(...all.map((p) => p.y), ...(profit || zero ? [0] : []));
   const room = (y1 - y0 || Math.abs(y1) || 1) * 0.06;
   y0 -= room; y1 += room;
   const x = (v: number) => PAD.left + ((v - x0) / (x1 - x0 || 1)) * (width - PAD.left - PAD.right), y = (v: number) => PAD.top + ((y1 - v) / (y1 - y0)) * (HEIGHT - PAD.top - PAD.bottom);
@@ -50,7 +52,8 @@ export function XYChart({ id, title, lines, xText, yText, marks = [], profit = f
     setHover(at >= x0 && at <= x1 ? at : null);
   };
   const path = (points: XYLine["points"]) => points.map((p) => `${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join(" ");
-  const main = lines[0], tip = hover === null ? [] : lines.flatMap((l) => { const v = along(l.points, hover); return v === null ? [] : [{ name: l.name, color: l.color, v }]; });
+  const main = lines[0], tip = hover === null ? [] : lines.filter((l) => !l.dots).flatMap((l) => { const v = along(l.points, hover); return v === null ? [] : [{ name: l.name, color: l.color, v }]; });
+  const dots = lines.filter((l) => l.dots).flatMap((l) => l.points.map((p) => ({ ...p, line: l.name, color: l.color }))), dot = hover === null ? null : dots.reduce<(typeof dots)[number] | null>((b, p) => (Math.abs(x(p.x) - x(hover)) < (b ? Math.abs(x(b.x) - x(hover)) : 14) ? p : b), null);
   // A name that would cover the one before is left out; its line stays.
   let last = -999;
   const shown = marks.filter((m) => m.x >= x0 && m.x <= x1).sort((a, b) => a.x - b.x)
@@ -71,11 +74,14 @@ export function XYChart({ id, title, lines, xText, yText, marks = [], profit = f
                 <line className="xy-zero" x1={PAD.left} x2={width - PAD.right} y1={y(0)} y2={y(0)} />
               </>
             )}
+            {zero && <line className="xy-zero" x1={PAD.left} x2={width - PAD.right} y1={y(0)} y2={y(0)} />}
             {shown.map((m) => <g key={`${m.name}${m.x}`}><line className="curve-cross" x1={x(m.x)} x2={x(m.x)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />{m.free && <text x={x(m.x)} y={14} textAnchor="middle">{m.name}</text>}</g>)}
-            {[...lines].reverse().map((l) => <polyline key={l.name} style={{ color: l.color }} className={`curve-line${l.dashed ? " dashed" : ""}`} points={path(l.points)} />)}
+            {dots.map((p, k) => <circle key={k} style={{ color: p.color }} cx={x(p.x)} cy={y(p.y)} r={p === dot ? 6 : 4.5} />)}
+            {[...lines].reverse().filter((l) => !l.dots).map((l) => <polyline key={l.name} style={{ color: l.color }} className={`curve-line${l.dashed ? " dashed" : ""}`} points={path(l.points)} />)}
             {hover !== null && <><line className="curve-cross" x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />{tip.map((t) => <circle key={t.name} style={{ color: t.color }} cx={x(hover)} cy={y(t.v)} r={4} />)}</>}
           </svg>
         )}
+        {dot && !tip.length && <div className="curve-tip" style={x(dot.x) > width / 2 ? { right: width - x(dot.x) + 10 } : { left: x(dot.x) + 10 }}><b>{dot.name ?? dot.line}</b><span>{xText(dot.x)}</span><span>{yText(dot.y)}</span></div>}
         {hover !== null && tip.length > 0 && (
           <div className="curve-tip" style={x(hover) > width / 2 ? { right: width - x(hover) + 10 } : { left: x(hover) + 10 }}>
             <b>{xText(hover)}</b>

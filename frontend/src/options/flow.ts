@@ -4,7 +4,7 @@
  */
 import type { FeedDeps } from "../live/feed";
 import { paidInCoin, parseName } from "./chain";
-import { owned, sum, type Measure, type Open } from "./exposure";
+import { HEDGE, owned, sum, type Measure, type Open } from "./exposure";
 import { deribit, OPTIONS_WS } from "./feed";
 
 export const MINUTE = 60_000, DAY_MS = 86_400_000;
@@ -52,24 +52,24 @@ export function pressure(trades: readonly OptionTrade[], from: number, to = Infi
 export type Lean = "rising" | "falling" | "none";
 export const leanOf = (p: Pressure): Lean => (p.score === null || (p.score > 40 && p.score < 60) ? "none" : p.score >= 60 ? "rising" : "falling");
 
-export interface DriftPoint { time: number; calls: number; puts: number; price: number }
+export interface DriftPoint { time: number; calls: number; puts: number; price: number; /** Estimate: worth of the coins that the other side had to buy for these trades. */ hedge: number }
 /** Premium bought minus premium sold, added up over time in steps, separately for calls and puts. `time` in seconds, at the end of each step. */
 export function drift(trades: readonly OptionTrade[], from: number, to: number, step: number): DriftPoint[] {
   const out: DriftPoint[] = [];
-  let k = since(trades, from), calls = 0, puts = 0, price = trades[k]?.index ?? 0;
+  let k = since(trades, from), calls = 0, puts = 0, hedge = 0, price = trades[k]?.index ?? 0;
   for (let end = Math.ceil(from / step) * step + step; end - step < to; end += step) {
-    for (; k < trades.length && trades[k]!.time < end; k++) { const t = trades[k]!, v = t.buy ? t.premium : -t.premium; if (t.call) calls += v; else puts += v; price = t.index; }
-    out.push({ time: Math.min(end, to) / 1000, calls, puts, price });
+    for (; k < trades.length && trades[k]!.time < end; k++) { const t = trades[k]!, v = t.buy ? t.premium : -t.premium; if (t.call) calls += v; else puts += v; hedge += (t.buy ? 1 : -1) * owned("delta", asOpen(t), t.index, t.time); price = t.index; }
+    out.push({ time: Math.min(end, to) / 1000, calls, puts, price, hedge });
   }
   return out;
 }
 
 const asOpen = (t: OptionTrade): Open => ({ strike: t.strike, call: t.call, iv: t.iv, expiry: t.expiry, open: t.coins });
-/** What the firms on the other side of these trades have now, in dollars: they sold what was bought, and bought what was sold. */
+/** What the firms on the other side of these trades have now, in dollars and with the signs of `effect`: they sold what was bought, and bought what was sold. */
 export const traded = (m: Measure, trades: readonly OptionTrade[], from: number, price: number, now: number): number => {
   let v = 0;
   for (let k = since(trades, from); k < trades.length; k++) { const t = trades[k]!; v += (t.buy ? -1 : 1) * owned(m, asOpen(t), price, now); }
-  return v;
+  return HEDGE[m] * v;
 };
 
 export interface Hedging { trades: number; move: number; time: number; total: number }
@@ -80,7 +80,7 @@ export interface Hedging { trades: number; move: number; time: number; total: nu
 export function hedging(trades: readonly OptionTrade[], book: readonly Open[], before: number, price: number, from: number, now: number): Hedging {
   let news = 0;
   for (let k = since(trades, from); k < trades.length; k++) { const t = trades[k]!; news += (t.buy ? 1 : -1) * owned("delta", asOpen(t), t.index, t.time); }
-  const gamma = sum("gamma", book, (before + price) / 2, now), move = 0 - gamma * (price / before - 1) * 100, time = 0 - sum("charm", book, price, now) * (now - from) / DAY_MS;
+  const gamma = sum("gamma", book, (before + price) / 2, now), move = 0 - gamma * (price / before - 1) * 100, time = sum("charm", book, price, now) * (now - from) / DAY_MS;
   return { trades: news, move, time, total: news + move + time };
 }
 
@@ -108,19 +108,23 @@ export class TradeFeed {
   constructor(readonly coin: string, private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() }) {}
   private get currency(): string { return paidInCoin(this.coin) ? this.coin : "USDC"; }
 
-  subscribe(fn: () => void): () => void {
+  /** How far back trades are loaded: as far as the greediest screen asked. */
+  private reach = 0;
+  subscribe(fn: () => void, reach = DAY_MS): () => void {
     this.listeners.add(fn);
+    const more = reach > this.reach;
+    if (more) this.reach = reach;
     if (this.stopTimer) { clearTimeout(this.stopTimer); this.stopTimer = null; }
-    if (!this.on) { this.on = true; this.connect(); void this.fill(); }
+    if (!this.on) { this.on = true; this.connect(); void this.fill(); } else if (more) void this.fill();
     return () => { this.listeners.delete(fn); if (!this.listeners.size && !this.stopTimer) this.stopTimer = setTimeout(() => this.stop(), GRACE); };
   }
   silent(): boolean { return this.d.now() - this.lastMessage > SILENT_MS; }
-  /** True once the whole past day is loaded. */
-  get complete(): boolean { return this.from <= this.d.now() - DAY_MS + MINUTE; }
+  /** True once everything asked for is loaded. */
+  get complete(): boolean { return this.from <= this.d.now() - this.reach + MINUTE; }
 
   /** Loads what is missing: from the last known trade to now after a break, then backwards to 24 hours ago. */
   private async fill(): Promise<void> {
-    const gen = ++this.gen, now = this.d.now(), last = this.trades[this.trades.length - 1]?.time, start = now - DAY_MS;
+    const gen = ++this.gen, now = this.d.now(), last = this.trades[this.trades.length - 1]?.time, start = now - this.reach;
     try {
       if (last !== undefined && this.from <= last) await this.load(Math.max(last, start), now, gen);
       else { this.from = Infinity; }
@@ -183,7 +187,7 @@ export class TradeFeed {
     this.retryTimer = setTimeout(() => { this.retryTimer = null; if (this.on) this.connect(); }, Math.min(30_000, 1000 * 2 ** this.retries++));
   }
   private stop(): void {
-    this.on = false; this.gen += 1; this.stopTimer = null;
+    this.on = false; this.gen += 1; this.stopTimer = null; this.reach = 0;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     if (this.beat) clearInterval(this.beat);
     this.retryTimer = this.beat = null;

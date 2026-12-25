@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { between, bodyOf, frameOf, heightAt, paint, place as spot, START, type Body, type Frame, type Relief, type Spot, type Track, type View } from "../chart/relief";
+import { between, bodyOf, dense, frameOf, heightAt, paint, place as spot, START, type Body, type Frame, type Relief, type Spot, type Track, type View } from "../chart/relief";
 import { fonts, palette, rgba, useThemeVersion } from "../theme";
 
 export interface Mark { /** Along a row or along a column, counted from zero. */ row?: number; column?: number; name: string; color: string }
@@ -82,17 +82,17 @@ export function SurfaceChart({ id, title, columns, rows, depth, across, values, 
     const pole = ([[0, 0], [n, 0], [0, m], [n, m]] as const).reduce((a, k) => (floor(k[0], k[1]).x < floor(a[0], a[1]).x ? k : a)), post = (v: number) => spot(between(body.x, pole[0]), between(body.y, pole[1]), body.z(v), view, f), steps = body.two ? [-body.high, 0, body.high] : [body.low, (body.low + body.high) / 2, body.high];
     g.textAlign = "right"; g.beginPath(); steps.map(post).forEach((p, k) => (k ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke();
     if (post(steps[0]!).y - post(steps[2]!).y > 60) for (const v of steps) { const p = post(v); g.beginPath(); g.moveTo(p.x - 4, p.y); g.lineTo(p.x, p.y); g.stroke(); g.fillText(text(v), p.x - 8, p.y); }
-    const on = (row: number, column: number) => { const z = heightAt(relief, body, row, column); return z === null ? null : { x: between(body.x, column), y: between(body.y, row), z }; };
+    const on = (p: { row: number; column: number }) => { const z = heightAt(body, p.row, p.column); return z === null ? null : { x: between(body.x, p.column), y: between(body.y, p.row), z }; };
     const tracks: Track[] = [], tags: { name: string; color: string; x: number; y: number }[] = [];
     for (const k of marks ?? []) {
-      const line = k.row !== undefined ? body.x.map((_, c) => on(k.row!, c)) : body.y.map((_, r) => on(r, k.column!)), points = line.filter((p): p is NonNullable<typeof p> => p !== null);
+      const line = dense(body, k.row !== undefined ? body.x.map((_, column) => ({ row: k.row!, column })) : body.y.map((_, row) => ({ row, column: k.column! }))).map(on), points = line.filter((p): p is NonNullable<typeof p> => p !== null);
       if (points.length < 2) continue;
       tracks.push({ points, color: k.color, width: 1.8 });
       const ends = [points[0]!, points[points.length - 1]!].map((p) => spot(p.x, p.y, p.z, view, f)), e = ends[0]!.x < ends[1]!.x ? ends[1]! : ends[0]!;
       tags.push({ name: k.name, color: k.color, x: e.x, y: e.y });
     }
     if (path) {
-      const points = path.points.map((p) => on(p.row, p.column)).filter((p): p is NonNullable<typeof p> => p !== null);
+      const points = dense(body, path.points).map(on).filter((p): p is NonNullable<typeof p> => p !== null);
       if (points.length > 1) {
         tracks.push({ points, color: path.color, width: 3 });
         const e = points[points.length - 1]!, s = spot(e.x, e.y, e.z, view, f);

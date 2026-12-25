@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { DataCredit } from "../legal/Notices";
 import { OPTION_COINS, type Chain, type Expiry } from "../options/chain";
 import { optionFeed, type OptionFeed } from "../options/feed";
+import { offer } from "../options/record";
 import { useFeed } from "./parts";
 import { loadSymbol } from "./store";
 
@@ -44,7 +45,10 @@ export function NumberBox({ value, onValue, label, width = 8, empty = false, id,
 export function useChain(coin: string, on: boolean): { feed: OptionFeed; chain: Chain | null } {
   const feed = optionFeed(coin);
   useFeed(on ? (fn) => feed.subscribe(fn) : null, `options:${coin}:${on}`, 400);
-  return { feed, chain: feed.chain() };
+  const chain = feed.chain();
+  // Every screen with options helps to write the record (D-144).
+  useEffect(() => { if (on && chain) void offer(chain, Date.now()); });
+  return { feed, chain };
 }
 /** Keeps the best bid and ask of these options live while the screen shows them. */
 export function useQuotes(feed: OptionFeed, owner: string, names: readonly string[], on: boolean): void {

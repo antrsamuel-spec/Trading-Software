@@ -33,10 +33,10 @@ describe("trades of options (D-144)", () => {
   it("gives the firms the other side of every trade", () => {
     const t = list(raw(1, 60, CALL, "buy", 5), raw(2, 30, PUT, "sell", 3)), o = (k: number): Open => ({ strike: t[k]!.strike, call: t[k]!.call, iv: 0.6, expiry: EXPIRY, open: t[k]!.coins });
     expect(traded("gamma", t, 0, 50_000, NOW)).toBeCloseTo(-owned("gamma", o(0), 50_000, NOW) + owned("gamma", o(1), 50_000, NOW), 6);
-    // Firms sold calls: they are short the coin through them, so their delta is below zero.
-    expect(traded("delta", t.slice(0, 1), 0, 50_000, NOW)).toBeLessThan(0);
+    // Firms sold calls: they are short the coin through them, so they hold coins against it.
+    expect(traded("delta", t.slice(0, 1), 0, 50_000, NOW)).toBeGreaterThan(0);
     // The assumption for open options is the opposite: calls owned, puts sold.
-    expect([effect("delta", o(0), 50_000, NOW) > 0, effect("delta", o(1), 50_000, NOW) > 0, effect("gamma", o(1), 50_000, NOW) < 0]).toEqual([true, true, true]);
+    expect([effect("delta", o(0), 50_000, NOW) < 0, effect("delta", o(1), 50_000, NOW) < 0, effect("gamma", o(1), 50_000, NOW) < 0]).toEqual([true, true, true]);
   });
   it("estimates what hedging bought and sold", () => {
     const calls = list(raw(1, 10, CALL, "buy", 5)), puts = list(raw(2, 10, PUT, "buy", 5)), book: Open[] = [{ strike: 50_000, call: true, iv: 0.6, expiry: EXPIRY, open: 100 }];

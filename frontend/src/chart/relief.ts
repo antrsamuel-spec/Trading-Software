@@ -36,7 +36,7 @@ export interface Relief {
   cap: number;
 }
 /** Everything about the numbers that does not change when the surface is turned. */
-export interface Body { rows: number; cols: number; x: number[]; y: number[]; low: number; high: number; two: boolean; z: (v: number) => number; mesh: Float32Array; index: Uint32Array }
+export interface Body { rows: number; cols: number; x: number[]; y: number[]; low: number; high: number; two: boolean; z: (v: number) => number; /** Heights of all drawn points, rounded rows included; NaN: a hole. */ h: Float32Array; steps: number; mesh: Float32Array; index: Uint32Array }
 const evenly = (n: number): number[] => Array.from({ length: n }, (_, k) => k);
 const spread = (p: number[]): number[] => { const a = Math.min(...p), b = Math.max(...p); return p.map((v) => (v - a) / (b - a || 1) - 0.5); };
 const HIGH = 0.95, STRIDE = 9;
@@ -67,15 +67,24 @@ export function bodyOf(r: Relief): Body | null {
     if (corners.some((k) => Number.isNaN(h[k]!))) continue;
     index.push(i, i + 1, i + cols, i + 1, i + cols + 1, i + cols);
   }
-  return { rows, cols, x, y, low, high, two, z, mesh, index: Uint32Array.from(index) };
+  return { rows, cols, x, y, low, high, two, z, h, steps: s, mesh, index: Uint32Array.from(index) };
 }
-/** Height of the surface between its points; `row` and `column` count from zero and may have decimals. */
-export function heightAt(r: Relief, b: Body, row: number, column: number): number | null {
-  const a = Math.max(0, Math.min(b.rows - 1, row)), c = Math.max(0, Math.min(b.cols - 1, column)), a0 = Math.min(b.rows - 2, Math.floor(a)), c0 = Math.min(b.cols - 2, Math.floor(c)), t = a - a0, u = c - c0, w = r.smooth > 1 ? t * t * (3 - 2 * t) : t;
-  const q = [r.values[a0]![c0], r.values[a0]![c0 + 1], r.values[a0 + 1]![c0], r.values[a0 + 1]![c0 + 1]];
-  if (q.some((v) => v == null)) return null;
-  const [p00, p01, p10, p11] = q.map((v) => b.z(v!)) as [number, number, number, number];
-  return (p00 * (1 - u) + p01 * u) * (1 - w) + (p10 * (1 - u) + p11 * u) * w;
+/** Height of the surface between its points, on the triangles as they are drawn; `row` and `column` count from zero and may have decimals. */
+export function heightAt(b: Body, row: number, column: number): number | null {
+  const last = (b.rows - 1) * b.steps, a = Math.max(0, Math.min(last, row * b.steps)), c = Math.max(0, Math.min(b.cols - 1, column)), a0 = Math.min(last - 1, Math.floor(a)), c0 = Math.min(b.cols - 2, Math.floor(c)), t = a - a0, u = c - c0;
+  const at = (r: number, k: number) => b.h[(a0 + r) * b.cols + c0 + k]!, p00 = at(0, 0), p01 = at(0, 1), p10 = at(1, 0), p11 = at(1, 1);
+  if ([p00, p01, p10, p11].some(Number.isNaN)) return null;
+  return t + u <= 1 ? p00 + (p01 - p00) * u + (p10 - p00) * t : p11 + (p10 - p11) * (1 - u) + (p01 - p11) * (1 - t);
+}
+/** Points close enough together that a line through them follows every fold of the surface. */
+export function dense(b: Body, points: readonly { row: number; column: number }[]): { row: number; column: number }[] {
+  if (points.length < 2) return [...points];
+  const out = [points[0]!], most = Math.max(2, Math.floor(6000 / points.length));
+  for (let k = 1; k < points.length; k++) {
+    const p = points[k - 1]!, q = points[k]!, n = Math.max(1, Math.min(most, Math.ceil(6 * Math.max(Math.abs(q.row - p.row) * b.steps, Math.abs(q.column - p.column)))));
+    for (let s = 1; s <= n; s++) out.push({ row: p.row + (q.row - p.row) * s / n, column: p.column + (q.column - p.column) * s / n });
+  }
+  return out;
 }
 export const between = (list: readonly number[], at: number): number => { const k = Math.max(0, Math.min(list.length - 2, Math.floor(at))); return list[k]! + (list[k + 1]! - list[k]!) * (at - k); };
 
@@ -131,7 +140,7 @@ function start(): Painter | null {
 }
 const vec = (hex: string) => rgb(hex).split(",").map((v) => Number(v) / 255) as [number, number, number];
 
-/** A line on the surface, in box coordinates; hidden where the surface is in front of it. */
+/** A line on the surface, in box coordinates; faint where the surface is in front of it. */
 export interface Track { points: { x: number; y: number; z: number }[]; color: string; width: number }
 
 /** Draws the surface and the lines on it, and copies them into the chart. False when the browser has no WebGL 2. */
@@ -161,13 +170,13 @@ export function paint(g: CanvasRenderingContext2D, b: Body, v: View, f: Frame, d
       for (const s of [1, -1]) {
         // A step on the screen back into the box: sideways along the screen's axes at the same distance.
         const near = v.zoom / (1 + DEPTH * spots[k]!.far), ex = s * nx / (f.sx * near), ey = -s * ny / (f.sy * near), ct = Math.cos(v.turn), st = Math.sin(v.turn), cl = Math.cos(v.tilt), sl = Math.sin(v.tilt);
-        const bx = ex, by = ey * sl, bz = ey * cl, lift = 0.012;
+        const bx = ex, by = ey * sl, bz = ey * cl, lift = 0.014;
         data.push(p.x + bx * ct + by * st - lift * st * cl, p.y - bx * st + by * ct - lift * ct * cl, p.z + bz + lift * sl, 0, 0, 1, 0, 0, 0);
       }
     });
     layout(painter.path); gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(data), gl.DYNAMIC_DRAW);
-    gl.uniform4f(at.flat_!, ...vec(t.color), 1);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, data.length / STRIDE);
+    // First faintly over everything, then fully where nothing is in front: a line behind a hill still shows its way.
+    for (const [alpha, test] of [[0.28, gl.ALWAYS], [1, gl.LEQUAL]] as const) { gl.depthFunc(test); gl.depthMask(alpha === 1); gl.uniform4f(at.flat_!, ...vec(t.color), alpha); gl.drawArrays(gl.TRIANGLE_STRIP, 0, data.length / STRIDE); }
   }
   g.drawImage(canvas as CanvasImageSource, 0, 0, w, h, 0, 0, f.width, f.height);
   return true;

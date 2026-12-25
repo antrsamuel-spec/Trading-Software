@@ -67,8 +67,11 @@ export const useStore = (s: Store | null): void => { store = s; slots.clear(); }
 
 const slots = new Map<string, number>();
 export let recordError: string | null = null;
+const flows = new Map<string, { at: number; score: number | null; hedging: number }>();
+/** The screens that have the trades leave the newest figures here for the next mark. */
+export const noteFlow = (coin: string, at: number, score: number | null, hedging: number): void => { flows.set(coin, { at, score, hedging }); };
 /** Called whenever a chain is on hand: writes what is due. Two open tabs do not write the same hour twice. */
-export async function offer(chain: Chain, now: number, more: { score: number | null; hedging: number | null } = { score: null, hedging: null }): Promise<void> {
+export async function offer(chain: Chain, now: number): Promise<void> {
   // The overview must be fresh: a chain from before a break is not today's.
   if (!store || now - chain.time > 3 * 60_000) return;
   for (const [kind, size] of [["books", HOUR], ["marks", STEP]] as const) {
@@ -79,7 +82,7 @@ export async function offer(chain: Chain, now: number, more: { score: number | n
       if (await store.has(kind, chain.coin, slot, slot + size - 1)) continue;
       const list = openOf(chain), price = priceOf(chain);
       if (kind === "books") { await store.put(kind, pack(chain.coin, { time: now, price, options: list })); await store.dropBefore(kind, chain.coin, now - KEEP_BOOKS); } else {
-        const l = levelsOf(list, price, now), mark: Mark & { coin: string } = { coin: chain.coin, time: now, price, total: l.total, flip: l.flip, call: l.calls[0] ?? null, put: l.puts[0] ?? null, vol: atmFor(chain, 30 / 365), ...more };
+        const l = levelsOf(list, price, now), f = flows.get(chain.coin), known = f && now - f.at < 120_000, mark: Mark & { coin: string } = { coin: chain.coin, time: now, price, total: l.total, flip: l.flip, call: l.calls[0] ?? null, put: l.puts[0] ?? null, vol: atmFor(chain, 30 / 365), score: known ? f.score : null, hedging: known ? f.hedging : null };
         await store.put(kind, mark);
         if (slot % DAY < STEP) await store.dropBefore(kind, chain.coin, now - KEEP_MARKS);
       }

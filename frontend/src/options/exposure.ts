@@ -29,8 +29,10 @@ export function owned(m: Measure, o: Open, price: number, now: number): number {
     case "theta": return -o.open * price * n * o.iv / (2 * Math.sqrt(years)) / 365;
   }
 }
+/** Gamma, size and theta belong to the firms' options. Delta, vanna and charm are shown as the coins they hold or trade against them: the opposite sign. */
+export const HEDGE: Record<Measure, 1 | -1> = { gamma: 1, gross: 1, theta: 1, delta: -1, vanna: -1, charm: -1 };
 /** The same with the assumption about who holds what: the firms own the calls and have sold the puts. "gross" leaves it out. */
-export const effect = (m: Measure, o: Open, price: number, now: number): number => (m === "gross" || o.call ? 1 : -1) * owned(m, o, price, now);
+export const effect = (m: Measure, o: Open, price: number, now: number): number => HEDGE[m] * (m === "gross" || o.call ? 1 : -1) * owned(m, o, price, now) + 0;
 export const sum = (m: Measure, list: readonly Open[], price: number, now: number): number => { let v = 0; for (const o of list) v += effect(m, o, price, now); return v; };
 
 /** The middle futures price over all options: one price for every expiry, as gamma.py takes it. */

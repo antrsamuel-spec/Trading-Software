@@ -27,9 +27,9 @@ describe("what open options mean for those who hedge them (D-144)", () => {
       const o: Open = { strike: k, call: kind === "call", iv: v, expiry: now + t * YEAR_MS, open: 3 }, s = kind === "call" ? 3 : -3;
       expect(effect("gamma", o, f, now)).toBeCloseTo(s * g.gamma * f * f * 0.01, 9);
       expect(effect("gross", o, f, now)).toBeCloseTo(3 * g.gamma * f * f * 0.01, 9);
-      expect(effect("delta", o, f, now)).toBeCloseTo(s * g.delta * f, 9);
-      expect(effect("vanna", o, f, now)).toBeCloseTo(s * g.vanna * f, 9);
-      expect(effect("charm", o, f, now)).toBeCloseTo(s * g.charm * f, 9);
+      expect(effect("delta", o, f, now)).toBeCloseTo(-s * g.delta * f, 9);
+      expect(effect("vanna", o, f, now)).toBeCloseTo(-s * g.vanna * f, 9);
+      expect(effect("charm", o, f, now)).toBeCloseTo(-s * g.charm * f, 9);
       expect(effect("theta", o, f, now)).toBeCloseTo(s * g.theta, 9);
     }
   });

@@ -33,6 +33,7 @@ import { StartPage } from "./account/StartPage";
 import { RobustnessTab } from "./components/RobustnessTab";
 import { ZONES, type Zone } from "./format";
 import type { RobustnessSeed, Setup } from "./setup";
+import { runKept } from "./options/record";
 import { CommandLine } from "./terminal/CommandLine";
 import { parseCommand } from "./terminal/command";
 import { pickMenu, remember, runIn, terminal } from "./terminal/store";
@@ -161,6 +162,9 @@ export function App() {
       })
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : String(e)));
   }, [consented]);
+
+  // The record of the open options (D-144), for the coins that were asked for.
+  useEffect(() => { if (consented) runKept(); }, [consented]);
 
   // The command line (D-123). Some functions open a tab; the others run in the terminal's active panel.
   const symbols = meta?.symbols;

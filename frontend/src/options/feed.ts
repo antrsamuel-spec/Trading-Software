@@ -162,6 +162,11 @@ export function optionFeed(coin: string): OptionFeed {
 
 export interface Day { time: number; value: number }
 const volatility = new Map<string, { at: number; data: Promise<Day[]> }>();
+/** DVOL by the hour over the past days, in percent. Only for BTC and ETH. */
+export async function dvolHours(coin: "BTC" | "ETH", hours: number): Promise<Day[]> {
+  const r = await deribit<{ data: number[][] }>(`get_volatility_index_data?currency=${coin}&start_timestamp=${Date.now() - hours * 3_600_000}&end_timestamp=${Date.now()}&resolution=3600`);
+  return r.data.map((d) => ({ time: d[0]! / 1000, value: d[4]! })).sort((a, b) => a.time - b.time);
+}
 /** DVOL at the end of each day (UTC) since March 2021, in percent; today's newest value last. Only for BTC and ETH. */
 export function dvol(coin: "BTC" | "ETH"): Promise<Day[]> {
   const have = volatility.get(coin);
