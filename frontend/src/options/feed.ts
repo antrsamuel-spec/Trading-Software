@@ -29,6 +29,11 @@ function overview(currency: string, d: FeedDeps): Promise<Summary[]> {
   return rows;
 }
 
+/** The exchange's name for the index price of a coin. */
+const indexName = (coin: string): string => `${coin.toLowerCase()}_${paidInCoin(coin) ? "usd" : "usdc"}`;
+/** The index price of the past hour, every six seconds: [ms, price], oldest first. */
+export const indexHour = (coin: string): Promise<[number, number][]> => deribit(`get_index_chart_data?index_name=${indexName(coin)}&range=1h`);
+
 type Message = { params?: { channel: string; data: unknown } };
 
 export class OptionFeed {
@@ -52,7 +57,7 @@ export class OptionFeed {
 
   constructor(readonly coin: string, private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() }) {}
 
-  private get name(): string { return paidInCoin(this.coin) ? `${this.coin.toLowerCase()}_usd` : `${this.coin.toLowerCase()}_usdc`; }
+  private get name(): string { return indexName(this.coin); }
 
   subscribe(fn: () => void): () => void {
     this.listeners.add(fn);
@@ -89,6 +94,8 @@ export class OptionFeed {
   private send(method: string, channels: string[]): void { this.ws?.send(JSON.stringify({ jsonrpc: "2.0", id: ++this.id, method: `public/${method}`, params: { channels } })); }
 
   private async load(): Promise<void> {
+    // This line speaks every second. If it has stopped, as after the computer slept, its last values would hide the new ones.
+    if (this.ws && this.lastMessage && this.d.now() - this.lastMessage > 2 * SILENT_MS) { this.hangUp(); this.forget(); this.retry(); }
     try {
       const rows = await overview(paidInCoin(this.coin) ? this.coin : "USDC", this.d);
       this.rows = rows.filter((r) => parseName(r.instrument_name)?.coin === this.coin);
@@ -118,13 +125,16 @@ export class OptionFeed {
     if (this.retryTimer || !this.timer) return;
     this.retryTimer = setTimeout(() => { this.retryTimer = null; if (this.timer) this.connect(); }, Math.min(30_000, 1000 * 2 ** this.retries++));
   }
+  private hangUp(): void {
+    const ws = this.ws;
+    this.ws = null;
+    if (ws) { ws.onmessage = null; ws.onclose = null; try { ws.close(); } catch { /* already closed */ } }
+  }
   private stop(): void {
     if (this.timer) clearInterval(this.timer);
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.timer = this.retryTimer = this.stopTimer = null;
-    const ws = this.ws;
-    this.ws = null;
-    if (ws) { ws.onmessage = null; ws.onclose = null; try { ws.close(); } catch { /* already closed */ } }
+    this.hangUp();
     // Prices of the last visit are not shown as if they were new.
     this.rows = null; this.built = null; this.forget();
   }

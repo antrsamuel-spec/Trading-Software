@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildChain, type Summary } from "./options/chain";
 import { effect, openOf, owned, type Open } from "./options/exposure";
-import { DAY_MS, drift, hedging, leanOf, MINUTE, pressure, readTrade, since, traded, TradeFeed, type OptionTrade, type RawTrade } from "./options/flow";
-import { bookAt, books, HOUR, kept, markOf, marks, offer, pack, recordedDays, STEP, toggleKept, unpack, useStore, type Book, type Store } from "./options/record";
+import { DAY_MS, drift, hedging, leanOf, MINUTE, pressure, priceAt, readTrade, since, traded, TradeFeed, type OptionTrade, type RawTrade } from "./options/flow";
+import { bookAt, books, due, HOUR, kept, markOf, marks, offer, pack, recordedDays, STEP, toggleKept, unpack, useStore, type Book, type Store } from "./options/record";
 
 const bag = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => bag.get(k) ?? null, setItem: (k: string, v: string) => { bag.set(k, v); }, removeItem: (k: string) => { bag.delete(k); } };
@@ -50,61 +50,144 @@ describe("trades of options (D-144)", () => {
   });
 });
 
-class FakeWS { static last: FakeWS; onopen: (() => void) | null = null; onmessage: ((m: { data: string }) => void) | null = null; onclose: (() => void) | null = null; readyState = 1; sent: string[] = [];
-  constructor() { FakeWS.last = this; } send(s: string) { this.sent.push(s); } close() { this.onclose?.(); } }
+class FakeWS { static last: FakeWS; static made = 0; static answers = true; onopen: (() => void) | null = null; onmessage: ((m: { data: string }) => void) | null = null; onclose: (() => void) | null = null; readyState = 0; sent: string[] = [];
+  constructor() { FakeWS.last = this; FakeWS.made += 1; } send(s: string) { this.sent.push(s); if (FakeWS.answers && s.includes("get_time")) this.say({ id: 2, result: 1 }); } close() { this.onclose?.(); }
+  /** The line stands, and the exchange confirms what was asked for. */
+  confirm() { this.readyState = 1; this.onopen!(); this.say({ id: 1, result: ["trades.option.BTC.100ms"] }); }
+  say(m: unknown) { this.onmessage!({ data: JSON.stringify(m) }); }
+  trades(...data: RawTrade[]) { this.say({ params: { channel: "trades.option.BTC.100ms", data } }); } }
+/** An exchange with these trades, 300 to a page. */
+function exchange(all: RawTrade[]) {
+  const x = { all, asked: [] as [number, number][], down: false, calls: 0 };
+  const fetch = (async (u: string) => {
+    x.calls += 1;
+    if (x.down) throw new TypeError("Failed to fetch");
+    const q = new URL(u).searchParams, a = Number(q.get("start_timestamp")), b = Number(q.get("end_timestamp")), hit = x.all.filter((t) => t.timestamp >= a && t.timestamp <= b && t.timestamp <= Date.now());
+    x.asked.push([a, b]);
+    return { ok: true, status: 200, json: async () => ({ result: { trades: hit.slice(0, 300), has_more: hit.length > 300 } }) };
+  }) as never;
+  return { x, feed: new TradeFeed("BTC", { WebSocket: FakeWS as never, fetch, now: () => Date.now() }) };
+}
+/** One trade a minute, from a day before NOW to `after` minutes after it. */
+const everyMinute = (after = 0): RawTrade[] => Array.from({ length: 1440 + after }, (_, k) => raw(k, 1439 - k, k % 2 ? CALL : PUT, "buy"));
+const rising = (f: TradeFeed) => f.trades.every((t, k, a) => !k || t.time >= a[k - 1]!.time);
 
 describe("the feed of option trades", () => {
-  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW); });
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW); FakeWS.made = 0; FakeWS.answers = true; });
   afterEach(() => { vi.useRealTimers(); });
   it("loads the past day newest first, adds live trades once, and fills a gap after a break", async () => {
-    const all = Array.from({ length: 1440 }, (_, k) => raw(k, 1439 - k, k % 2 ? CALL : PUT, "buy")), asked: [number, number][] = [];
-    const answer = (url: string) => { const q = new URL(url).searchParams, a = Number(q.get("start_timestamp")), b = Number(q.get("end_timestamp")), hit = all.filter((t) => t.timestamp >= a && t.timestamp <= b); asked.push([a, b]); return { trades: hit.slice(0, 300), has_more: hit.length > 300 }; };
-    const f = new TradeFeed("BTC", { WebSocket: FakeWS as never, fetch: (async (u: string) => ({ ok: true, status: 200, json: async () => ({ result: answer(u) }) })) as never, now: () => Date.now() });
-    const off = f.subscribe(() => {});
+    const { x, feed: f } = exchange(everyMinute()), off = f.subscribe(() => {});
     await vi.advanceTimersByTimeAsync(50);
-    expect([f.trades.length, f.complete, f.trades.every((t, k, a) => !k || t.time >= a[k - 1]!.time)]).toEqual([1440, true, true]);
-    expect(asked[0]![1]).toBe(NOW);
-    expect(asked[0]![0]).toBe(NOW - HOUR);
-    FakeWS.last.onopen!();
+    expect([f.trades.length, f.complete, rising(f)]).toEqual([1440, true, true]);
+    expect(x.asked[0]).toEqual([NOW - HOUR, NOW]);
+    // Between the first answer and the confirmation of the line a trade happens: it is asked for.
+    x.all.push(raw(9000, 0, CALL, "buy"));
+    FakeWS.last.confirm();
     expect(FakeWS.last.sent[0]).toContain("trades.option.BTC.100ms");
-    const live = { params: { channel: "trades.option.BTC.100ms", data: [raw(9001, -1, CALL, "sell")] } };
-    FakeWS.last.onmessage!({ data: JSON.stringify(live) });
-    FakeWS.last.onmessage!({ data: JSON.stringify(live) });
-    expect([f.trades.length, f.silent()]).toEqual([1441, false]);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(f.trades.length).toBe(1441);
+    const live = raw(9001, -1, CALL, "sell");
+    FakeWS.last.trades(live);
+    FakeWS.last.trades(live);
+    expect([f.trades.length, f.silent()]).toEqual([1442, false]);
     // The line breaks; meanwhile one trade happens; after the new connection it is there.
     FakeWS.last.close();
-    all.push(raw(9002, -2, PUT, "buy"));
+    x.all.push(live, raw(9002, -2, PUT, "buy"));
     await vi.advanceTimersByTimeAsync(3 * MINUTE);
-    FakeWS.last.onopen!();
+    FakeWS.last.confirm();
     await vi.advanceTimersByTimeAsync(50);
-    expect(f.trades[f.trades.length - 1]!.id).toBe("9002");
+    expect([f.trades[f.trades.length - 1]!.id, f.complete]).toEqual(["9002", true]);
     off();
     await vi.advanceTimersByTimeAsync(30_000);
   });
   it("asks again by itself after a failure, and goes on from what it already has", async () => {
-    const all = Array.from({ length: 1440 }, (_, k) => raw(k, 1439 - k, CALL, "buy")), asked: number[] = [];
-    let calls = 0, down = false;
-    const f = new TradeFeed("BTC", { WebSocket: FakeWS as never, now: () => Date.now(), fetch: (async (u: string) => {
-      calls += 1;
-      if (down) throw new TypeError("Failed to fetch");
-      const q = new URL(u).searchParams, a = Number(q.get("start_timestamp")), b = Number(q.get("end_timestamp"));
-      asked.push(b);
-      if (asked.length === 2) down = true; // two parts arrive, then the line is gone
-      return { ok: true, status: 200, json: async () => ({ result: { trades: all.filter((t) => t.timestamp >= a && t.timestamp <= b), has_more: false } }) };
-    }) as never });
-    const off = f.subscribe(() => {});
+    const { x, feed: f } = exchange(everyMinute()), first = f.subscribe(() => { if (x.calls === 2) x.down = true; }); // two parts arrive, then the line is gone
     await vi.advanceTimersByTimeAsync(50);
     expect([f.error !== null, f.complete, f.trades.length]).toEqual([true, false, 181]);
-    await vi.advanceTimersByTimeAsync(46_000); // tried after 15 and after 45 seconds
-    expect([calls, f.trades.length]).toEqual([5, 181]);
-    down = false;
+    FakeWS.last.confirm(); // also fails: the next try comes after 30 seconds
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect([x.calls, f.trades.length, f.from <= NOW - 3 * HOUR + 1000]).toEqual([4, 181, true]);
+    x.down = false;
     await vi.advanceTimersByTimeAsync(61_000);
-    expect([f.error, f.complete, f.trades.length]).toEqual([null, true, 1439]); // the oldest is more than a day old by now
+    expect([f.error, f.complete, f.trades.length]).toEqual([null, true, 1440]);
+    first();
+    await vi.advanceTimersByTimeAsync(30_000);
+    const after = x.calls;
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    expect(x.calls).toBe(after);
+  });
+  it("leaves no hole when somebody comes back after hours and then wants the whole day", async () => {
+    const { feed: f } = exchange(everyMinute(180)), off = f.subscribe(() => {}, HOUR);
+    await vi.advanceTimersByTimeAsync(50);
+    FakeWS.last.confirm();
+    await vi.advanceTimersByTimeAsync(50);
+    expect([f.trades.length, f.complete]).toEqual([61, true]);
+    off();
+    await vi.advanceTimersByTimeAsync(3 * HOUR);
+    // Nothing is claimed before the hours in between are there.
+    expect(f.from).toBe(Infinity);
+    const hour = f.subscribe(() => {}, HOUR);
+    await vi.advanceTimersByTimeAsync(50);
+    expect([f.trades.length, f.complete]).toEqual([241, true]);
+    const day = f.subscribe(() => {});
+    await vi.advanceTimersByTimeAsync(50);
+    expect([f.complete, rising(f), since(f.trades, Date.now() - DAY_MS), f.trades.length]).toEqual([true, true, 0, 1440]);
+    hour(); day();
+    await vi.advanceTimersByTimeAsync(30_000);
+  });
+  it("fills the hole of a break also when new trades arrive before the missing ones", async () => {
+    const { x, feed: f } = exchange(everyMinute(30)), off = f.subscribe(() => {});
+    await vi.advanceTimersByTimeAsync(50);
+    FakeWS.last.confirm();
+    await vi.advanceTimersByTimeAsync(50);
+    x.down = true;
+    FakeWS.last.close();
+    await vi.advanceTimersByTimeAsync(10 * MINUTE);
+    FakeWS.last.confirm();
+    FakeWS.last.trades(raw(1449, -10, CALL, "buy"));
+    expect([f.trades.length, f.from]).toEqual([1441, Infinity]);
+    x.down = false;
+    await vi.advanceTimersByTimeAsync(11 * MINUTE);
+    expect(f.trades.filter((t) => t.time > NOW && t.time <= NOW + 10 * MINUTE).length).toBe(10);
+    expect([f.error, f.complete]).toEqual([null, true]);
     off();
     await vi.advanceTimersByTimeAsync(30_000);
-    const after = calls;
-    await vi.advanceTimersByTimeAsync(3_600_000);
-    expect(calls).toBe(after);
+  });
+  it("asks about once a minute while there is no line", async () => {
+    const { x, feed: f } = exchange(everyMinute(30)), off = f.subscribe(() => {});
+    await vi.advanceTimersByTimeAsync(50);
+    const before = x.calls;
+    // Every new line breaks at once.
+    for (let k = 0; k < 600; k++) { FakeWS.last.onclose?.(); await vi.advanceTimersByTimeAsync(1000); }
+    expect([f.complete, f.trades.length >= 1448, f.silent()]).toEqual([true, true, true]);
+    expect(x.calls - before).toBeGreaterThan(5);
+    expect(x.calls - before).toBeLessThan(12);
+    off();
+    await vi.advanceTimersByTimeAsync(30_000);
+  });
+  it("replaces a line that no longer answers", async () => {
+    const { x, feed: f } = exchange(everyMinute(30)), off = f.subscribe(() => {});
+    await vi.advanceTimersByTimeAsync(50);
+    FakeWS.last.confirm();
+    await vi.advanceTimersByTimeAsync(31_000);
+    expect(FakeWS.last.sent[1]).toContain("get_time");
+    expect(FakeWS.made).toBe(1);
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+    expect([FakeWS.made, f.complete]).toEqual([1, true]);
+    FakeWS.answers = false;
+    await vi.advanceTimersByTimeAsync(3 * MINUTE);
+    expect(FakeWS.made).toBe(2);
+    FakeWS.last.confirm();
+    await vi.advanceTimersByTimeAsync(50);
+    // What happened since the last sign of life, five and a half minutes after NOW: minutes 6, 7 and 8.
+    expect([f.complete, f.trades.filter((t) => t.time > NOW).map((t) => (t.time - NOW) / MINUTE)]).toEqual([true, [6, 7, 8]]);
+    expect(x.calls).toBeLessThan(20);
+    off();
+    await vi.advanceTimersByTimeAsync(30_000);
+  });
+  it("reads a price at a moment from a list, and not from an old one", () => {
+    const list: [number, number][] = [[NOW - 10 * MINUTE, 1], [NOW - 9 * MINUTE, 2], [NOW - 5 * MINUTE, 3]];
+    expect([priceAt(list, NOW - 9 * MINUTE), priceAt(list, NOW - 8 * MINUTE), priceAt(list, NOW), priceAt(list, NOW - 11 * MINUTE), priceAt([], NOW)]).toEqual([2, 2, null, null, null]);
   });
 });
 
@@ -130,8 +213,10 @@ describe("the record of the options", () => {
     expect(back.options.find((o) => o.strike === 44_000 && !o.call)).toEqual({ strike: 44_000, call: false, iv: expect.closeTo(0.6, 6), expiry: EXPIRY, open: 80 });
   });
   it("writes one book an hour and one mark every five minutes, and nothing from an old chain", async () => {
+    expect(due("BTC", NOW)).toBe(true);
     for (let k = 0; k < 25; k++) await offer(chain(NOW + k * MINUTE), NOW + k * MINUTE);
     expect([memory.kinds.books.size, memory.kinds.marks.size]).toEqual([1, 5]);
+    expect([due("BTC", NOW + 24 * MINUTE), due("BTC", NOW + 25 * MINUTE), due("ETH", NOW)]).toEqual([false, true, true]);
     await offer(chain(NOW), NOW + 2 * HOUR);
     expect(memory.kinds.books.size).toBe(1);
     // Another tab has written this hour already.

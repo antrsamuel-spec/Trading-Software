@@ -70,12 +70,15 @@ export let recordError: string | null = null;
 const flows = new Map<string, { at: number; score: number | null; hedging: number }>();
 /** The screens that have the trades leave the newest figures here for the next mark. */
 export const noteFlow = (coin: string, at: number, score: number | null, hedging: number): void => { flows.set(coin, { at, score, hedging }); };
+const SLOTS = [["books", HOUR], ["marks", STEP]] as const, slotOf = (now: number, size: number): number => Math.floor(now / size) * size;
+/** Whether this coin's hour or five minutes still have to be written. */
+export const due = (coin: string, now: number): boolean => SLOTS.some(([kind, size]) => slots.get(`${kind}:${coin}`) !== slotOf(now, size));
 /** Called whenever a chain is on hand: writes what is due. Two open tabs do not write the same hour twice. */
 export async function offer(chain: Chain, now: number): Promise<void> {
   // The overview must be fresh: a chain from before a break is not today's.
   if (!store || now - chain.time > 3 * 60_000) return;
-  for (const [kind, size] of [["books", HOUR], ["marks", STEP]] as const) {
-    const slot = Math.floor(now / size) * size, key = `${kind}:${chain.coin}`;
+  for (const [kind, size] of SLOTS) {
+    const slot = slotOf(now, size), key = `${kind}:${chain.coin}`;
     if (slots.get(key) === slot) continue;
     slots.set(key, slot);
     try {
@@ -110,7 +113,7 @@ export function toggleKept(coin: string): void {
 /** Starts and stops the connections of the kept coins. Called once the visitor has agreed to the notice. */
 export function runKept(): void {
   for (const [coin, off] of running) if (!kept().includes(coin)) { off(); running.delete(coin); }
-  for (const coin of kept()) if (!running.has(coin)) { const feed = optionFeed(coin); running.set(coin, feed.subscribe(() => { const c = feed.chain(); if (c) void offer(c, Date.now()); })); }
+  for (const coin of kept()) if (!running.has(coin)) { const feed = optionFeed(coin); running.set(coin, feed.subscribe(() => { const now = Date.now(), c = due(coin, now) ? feed.chain() : null; if (c) void offer(c, now); })); }
 }
 
 // ---- reading ----------------------------------------------------------------------------------------

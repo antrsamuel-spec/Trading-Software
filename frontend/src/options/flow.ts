@@ -72,6 +72,13 @@ export const traded = (m: Measure, trades: readonly OptionTrade[], from: number,
   return HEDGE[m] * v;
 };
 
+/** The price at a moment, from a list of [ms, price], oldest first; null if the list has none from the two minutes before it. */
+export function priceAt(list: readonly (readonly [number, number])[], time: number): number | null {
+  let best: readonly [number, number] | null = null;
+  for (const p of list) { if (p[0] > time) break; best = p; }
+  return best && time - best[0] <= 2 * MINUTE ? best[1] : null;
+}
+
 export interface Hedging { trades: number; move: number; time: number; total: number }
 /**
  * Dollars of the coin that hedging firms had to buy (plus) or sell (minus) between `from` and `now`: for the new trades, for the
@@ -84,17 +91,21 @@ export function hedging(trades: readonly OptionTrade[], book: readonly Open[], b
   return { trades: news, move, time, total: news + move + time };
 }
 
-const PAGE = 1000, KEEP = DAY_MS + 10 * MINUTE, GRACE = 20_000, SILENT_MS = 90_000;
-type Message = { params?: { channel: string; data: RawTrade[] } };
+const PAGE = 1000, KEEP = DAY_MS + 10 * MINUTE, GRACE = 20_000, SILENT_MS = 90_000, OVERLAP = 5000;
+type Message = { id?: number; params?: { channel: string; data: RawTrade[] } };
 
 /** The option trades of one coin: the past day, newest hours first, then live. */
 export class TradeFeed {
   /** Oldest first. */
   trades: OptionTrade[] = [];
-  /** From this moment on nothing is missing. */
-  from = Infinity;
   error: string | null = null;
   lastMessage = 0;
+  /** Between these two moments nothing is missing. */
+  private first = Infinity;
+  private until = 0;
+  /** The exchange has confirmed that it sends every new trade; and what happened before that is loaded too. */
+  private line = false;
+  private whole = false;
   private seen = new Set<string>();
   private listeners = new Set<() => void>();
   private ws: WebSocket | null = null;
@@ -121,22 +132,31 @@ export class TradeFeed {
     return () => { this.listeners.delete(fn); if (!this.listeners.size && !this.stopTimer) this.stopTimer = setTimeout(() => this.stop(), GRACE); };
   }
   silent(): boolean { return this.d.now() - this.lastMessage > SILENT_MS; }
+  /** From this moment on nothing is missing. Infinity while that is not certain: at the start, and after a break until it is filled. */
+  get from(): number { return this.d.now() - this.until > SILENT_MS ? Infinity : this.first; }
   /** True once everything asked for is loaded. */
   get complete(): boolean { return this.from <= this.d.now() - this.reach + MINUTE; }
 
-  /** Loads what is missing: from the last known trade to now after a break, then backwards to 24 hours ago. */
+  /** Loads what is missing: what came since the last certain moment, then backwards as far as a screen asked. */
   private async fill(): Promise<void> {
     if (this.fillTimer) { clearTimeout(this.fillTimer); this.fillTimer = null; }
-    const gen = ++this.gen, now = this.d.now(), last = this.trades[this.trades.length - 1]?.time, start = now - this.reach;
+    const gen = ++this.gen, now = this.d.now(), start = now - this.reach, line = this.line;
+    // After more than a day nothing of what is here is of use.
+    if (this.until < now - DAY_MS) { this.first = Infinity; this.whole = false; }
     try {
-      if (last !== undefined && this.from <= last) await this.load(Math.max(last, start), now, gen);
-      else { this.from = Infinity; }
-      let end = Math.min(this.from, now);
-      for (let hours = 1; end > start && gen === this.gen; hours = Math.min(6, hours * 2)) {
+      if (this.first < Infinity && !this.whole) {
+        await this.load(this.until - OVERLAP, now, gen);
+        if (gen !== this.gen) return;
+        this.until = now;
+        this.whole = line && this.line;
+        this.tell();
+      }
+      for (let end = Math.min(this.first, now), hours = 1; end > start; hours = Math.min(6, hours * 2)) {
         const begin = Math.max(start, end - hours * 60 * MINUTE);
         await this.load(begin, end, gen);
         if (gen !== this.gen) return;
-        this.from = end = begin;
+        if (this.first === Infinity) { this.until = now; this.whole = line && this.line; }
+        this.first = end = begin;
         this.tell();
       }
       this.error = null;
@@ -150,12 +170,12 @@ export class TradeFeed {
     this.tell();
   }
   private async load(from: number, to: number, gen: number): Promise<void> {
-    for (let at = from, n = 0; n < 12 && gen === this.gen; n++) {
-      const r = await deribit<{ trades: RawTrade[]; has_more: boolean }>(`get_last_trades_by_currency_and_time?currency=${this.currency}&kind=option&start_timestamp=${Math.floor(at)}&end_timestamp=${Math.ceil(to)}&count=${PAGE}&sorting=asc`, this.d.fetch);
+    for (let at = Math.floor(from); gen === this.gen;) {
+      const r = await deribit<{ trades: RawTrade[]; has_more: boolean }>(`get_last_trades_by_currency_and_time?currency=${this.currency}&kind=option&start_timestamp=${at}&end_timestamp=${Math.ceil(to)}&count=${PAGE}&sorting=asc`, this.d.fetch), last = r.trades[r.trades.length - 1]?.timestamp;
       if (gen !== this.gen) return;
       this.add(r.trades);
-      if (!r.has_more || !r.trades.length) return;
-      at = r.trades[r.trades.length - 1]!.timestamp;
+      if (!r.has_more || last === undefined) return;
+      at = Math.max(last, at + 1);
     }
   }
   private add(raw: readonly RawTrade[]): void {
@@ -164,7 +184,7 @@ export class TradeFeed {
     const last = this.trades[this.trades.length - 1]?.time ?? -Infinity, sorted = fresh.every((t, k) => t.time >= (k ? fresh[k - 1]!.time : last));
     this.trades = sorted ? [...this.trades, ...fresh] : [...this.trades, ...fresh].sort((a, b) => a.time - b.time);
     const cut = since(this.trades, this.d.now() - KEEP);
-    if (cut > 200) { for (const t of this.trades.slice(0, cut)) this.seen.delete(t.id); this.trades = this.trades.slice(cut); this.from = Math.max(this.from, this.d.now() - KEEP); }
+    if (cut > 200) { for (const t of this.trades.slice(0, cut)) this.seen.delete(t.id); this.trades = this.trades.slice(cut); this.first = Math.max(this.first, this.d.now() - KEEP); }
   }
   private tell(): void { for (const fn of this.listeners) fn(); }
 
@@ -176,34 +196,49 @@ export class TradeFeed {
       if (this.ws !== ws) return;
       this.lastMessage = this.d.now();
       ws.send(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "public/subscribe", params: { channels: [`trades.option.${this.currency}.100ms`] } }));
-      if (this.retries) void this.fill();
-      this.retries = 0;
-      // Minutes without any trade are normal: a question about the time shows that the line is alive.
-      this.beat ??= setInterval(() => { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify({ jsonrpc: "2.0", id: 2, method: "public/get_time", params: {} })); }, 30_000);
+      // Minutes without any trade are normal: a question about the time shows that the line is alive. Without an answer it is replaced.
+      this.beat ??= setInterval(() => {
+        if (this.ws?.readyState !== 1) return;
+        if (this.silent()) { this.hangUp(); this.retry(); } else this.ws.send(JSON.stringify({ jsonrpc: "2.0", id: 2, method: "public/get_time", params: {} }));
+      }, 30_000);
     };
     ws.onmessage = (m) => { if (this.ws === ws) this.onMessage(String(m.data)); };
     ws.onclose = () => { if (this.ws === ws) { this.ws = null; this.retry(); } };
   }
   onMessage(raw: string): void {
+    const m = JSON.parse(raw) as Message;
     this.lastMessage = this.d.now();
-    const p = (JSON.parse(raw) as Message).params;
-    if (!p?.channel.startsWith("trades.")) return;
-    this.add(p.data);
+    // Every trade comes by itself from now on; what happened just before is asked for.
+    if (m.id === 1) { this.line = true; this.retries = 0; void this.fill(); return; }
+    if (this.whole) this.until = this.lastMessage;
+    if (!m.params?.channel.startsWith("trades.")) return;
+    this.add(m.params.data);
     this.tell();
   }
   private retry(): void {
+    this.line = this.whole = false;
     if (this.retryTimer || !this.on) return;
-    this.retryTimer = setTimeout(() => { this.retryTimer = null; if (this.on) this.connect(); }, Math.min(30_000, 1000 * 2 ** this.retries++));
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      if (!this.on) return;
+      this.connect();
+      // As long as there is no line, the trades are asked for about once a minute.
+      if (!this.fillTimer && this.d.now() - this.until > MINUTE) void this.fill();
+    }, Math.min(30_000, 1000 * 2 ** this.retries++));
+  }
+  private hangUp(): void {
+    const ws = this.ws;
+    this.ws = null;
+    if (ws) { ws.onmessage = null; ws.onclose = null; try { ws.close(); } catch { /* already closed */ } }
   }
   private stop(): void {
-    this.on = false; this.gen += 1; this.stopTimer = null; this.reach = 0; this.misses = 0;
+    this.on = this.line = this.whole = false;
+    this.gen += 1; this.stopTimer = null; this.reach = this.misses = this.retries = 0;
     if (this.fillTimer) clearTimeout(this.fillTimer);
     if (this.retryTimer) clearTimeout(this.retryTimer);
     if (this.beat) clearInterval(this.beat);
     this.retryTimer = this.fillTimer = this.beat = null;
-    const ws = this.ws;
-    this.ws = null;
-    if (ws) { ws.onmessage = null; ws.onclose = null; try { ws.close(); } catch { /* already closed */ } }
+    this.hangUp();
   }
 }
 const feeds = new Map<string, TradeFeed>();

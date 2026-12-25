@@ -4,7 +4,8 @@ import { useMemo, useSyncExternalStore } from "react";
 import { candles } from "../live/oneMarket";
 import type { Chain } from "../options/chain";
 import { priceOf, type Levels, type Measure, type Open } from "../options/exposure";
-import { DAY_MS, hedging, leanOf, MINUTE, pressure, since, tradeFeed, type TradeFeed } from "../options/flow";
+import { indexHour } from "../options/feed";
+import { DAY_MS, hedging, leanOf, MINUTE, pressure, priceAt, tradeFeed, type TradeFeed } from "../options/flow";
 import { books, kept, noteFlow, recordError, subscribeKept, toggleKept } from "../options/record";
 import { palette, rgba } from "../theme";
 import { digits, num, signed, strikeText, useChain } from "./optionParts";
@@ -66,23 +67,24 @@ export const RecordProblem = () => (recordError ? <p className="term-note down" 
 /** What matters now, in one row. */
 export function StateStrip({ i, coin, chain, levels, book, now, visible }: { i: number; coin: string; chain: Chain; levels: Levels; book: readonly Open[]; now: number; visible: boolean }) {
   const feed = useTrades(coin, visible, 60 * MINUTE), from = now - 30 * MINUTE, ready = feed.from <= from, d = digits(levels.price), long = levels.total >= 0;
+  // The price 30 minutes ago comes from the exchange's index: the last trade before that can be hours old.
+  const hour = useLoad(visible ? () => indexHour(coin) : null, `index-hour:${coin}`, MINUTE);
   const flow = useMemo(() => {
     if (!ready) return null;
-    const p = pressure(feed.trades, from), first = feed.trades[Math.max(0, since(feed.trades, from) - 1)]?.index ?? levels.price, last = feed.trades[feed.trades.length - 1]?.index ?? first;
-    const h = hedging(feed.trades, book, first, last, from, now);
-    noteFlow(coin, now, p.score, h.total);
+    const p = pressure(feed.trades, from), before = priceAt(hour.data ?? [], from), h = before === null ? null : hedging(feed.trades, book, before, chain.index, from, now);
+    if (h) noteFlow(coin, now, p.score, h.total);
     return { p, h, lean: leanOf(p) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coin, ready, feed.trades, book]);
-  const next = chain.expiries.find((e) => e.time > now), wall = (s: number | undefined) => (s === undefined ? "–" : strikeText(s)), off = (s: number | undefined) => (s === undefined ? "none" : away(s, levels.price)), most = flow && ([["new trades", flow.h.trades], ["the move of the price", flow.h.move], ["the passing of time", flow.h.time]] as const).reduce((a, b) => (Math.abs(b[1]) > Math.abs(a[1]) ? b : a));
+  }, [coin, ready, feed.trades, book, hour.data]);
+  const next = chain.expiries.find((e) => e.time > now), wall = (s: number | undefined) => (s === undefined ? "–" : strikeText(s)), off = (s: number | undefined) => (s === undefined ? "none" : away(s, levels.price)), h = flow?.h ?? null, most = h && ([["new trades", h.trades], ["the move of the price", h.move], ["the passing of time", h.time]] as const).reduce((a, b) => (Math.abs(b[1]) > Math.abs(a[1]) ? b : a)), wait = feed.error ?? hour.error ? "not loaded" : "loading…";
   const tile = (id: string, tone: string, name: string, value: string, sub: string, hint: string) => <div key={id} data-tile={id} className={tone} title={hint}><span>{name}</span><b>{value}</b><small>{sub}</small></div>;
   return (
     <div className="state-strip" id={`state-${i}`} role="group" aria-label="The state of the options now, estimated">
       {tile("state", long ? "up" : "down", "Hedging firms", long ? "Calm the price" : "Drive the price", `${big(levels.total)} $ per 1 % move`, "Long gamma: they sell into a rise and buy into a fall. Short gamma: the other way round.")}
       {tile("flip", "", "Zero gamma", levels.flip === null ? "none within 20 %" : num(levels.flip, d > 1 ? d : 0), levels.flip === null ? "the state changes nowhere near" : `${away(levels.flip, levels.price)} from the price`, "Where the state would change")}
       {tile("walls", "", "Walls", `P ${wall(levels.puts[0])} · C ${wall(levels.calls[0])}`, `puts ${off(levels.puts[0])}, calls ${off(levels.calls[0])}`, "The strikes with the most put gamma (P) and the most call gamma (C)")}
-      {tile("lean", flow?.lean === "rising" ? "up" : flow?.lean === "falling" ? "down" : "", "Option buyers, 30 min", !flow ? "loading…" : flow.p.score === null ? "no trades" : { rising: "Lean to a rise", falling: "Lean to a fall", none: "No clear lean" }[flow.lean], flow?.p.score == null ? "" : `${flow.p.score.toFixed(0)} of 100, ${flow.p.trades} trades`, "Share of the premium that gains when the price rises. FLOW shows the details.")}
-      {tile("hedging", !flow ? "" : flow.h.total >= 0 ? "up" : "down", "Hedging, 30 min", !flow ? "loading…" : `${flow.h.total >= 0 ? "Buying" : "Selling"} ${big(Math.abs(flow.h.total), "")} $`, most ? `mostly for ${most[0]}` : "", `Coins that hedging firms had to buy or sell in the past 30 minutes${flow ? `: for new trades ${big(flow.h.trades)} $, for the move of the price ${big(flow.h.move)} $, because time passed ${big(flow.h.time)} $` : ""}`)}
+      {tile("lean", flow?.lean === "rising" ? "up" : flow?.lean === "falling" ? "down" : "", "Option buyers, 30 min", !flow ? wait : flow.p.score === null ? "no trades" : { rising: "Lean to a rise", falling: "Lean to a fall", none: "No clear lean" }[flow.lean], flow?.p.score == null ? "" : `${flow.p.score.toFixed(0)} of 100, ${flow.p.trades} trades`, "Share of the premium that gains when the price rises. FLOW shows the details.")}
+      {tile("hedging", !h ? "" : h.total >= 0 ? "up" : "down", "Hedging, 30 min", !h ? wait : `${h.total >= 0 ? "Buying" : "Selling"} ${big(Math.abs(h.total), "")} $`, most ? `mostly for ${most[0]}` : "", `Coins that hedging firms had to buy or sell in the past 30 minutes${h ? `: for new trades ${big(h.trades)} $, for the move of the price ${big(h.move)} $, because time passed ${big(h.time)} $` : ""}`)}
       {next && tile("next", "", "Next expiry", span(next.time - now), `${next.label}, 08:00 UTC`, "When the next options end")}
     </div>
   );
