@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q2.6 When regressions lie|When regressio
 **Learn these first:** [[AC Q2.3 Hypothesis tests, p-values and power|Hypothesis tests, p-values and power]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
 > - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
 > - **Stop-loss**: An order that closes a losing trade at a set price.

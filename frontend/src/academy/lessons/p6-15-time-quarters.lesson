@@ -1,0 +1,148 @@
+---
+id: time-quarters
+track: p6
+order: 15
+title: Time quarters: a popular idea, tested
+minutes: 14
+scope: app
+tools: chart
+needs: statistics, process
+summary: Many videos divide the day into four quarters with fixed roles. See the boxes on your chart, count four years of days, and learn why a true number can prove nothing.
+---
+
+# The idea
+
+Often called *quarterly theory*: the day has four quarters of six hours, each of them four quarters of 90 minutes, and every quarter has a role. The first one builds a range, the second one fakes a move, the third makes the real one, and the fourth goes on or turns back.
+
+:::tour chart #readout view=quarters
+Bitcoin on 15-minute candles with the indicator Time quarters. The boxes below the candles are the day, its quarters, and the quarters of those.
+:::
+
+The indicator only draws the time. It does not say that the roles are true. That is your job in this lesson, and it takes one good question.
+
+# A true number that sounds like proof
+
+> "One day in three makes its low in the first quarter. So buy the low of Q1."
+
+The first sentence is correct. We counted: from 26 December 2022 to 24 December 2026, Bitcoin had 1,459 complete days (00:00 to 24:00 UTC). In **33 %** of them the low of the day fell into the first six hours.
+
+Before you believe the second sentence, ask what is missing.
+
+# The missing question
+
+**How often would it happen without any rule?**
+
+So we need a market without rules. We took the same 1,459 days, and for every half hour a coin decided whether it went up or down. The size of the movement at each time of day stays the same. Every pattern in the direction is gone.
+
+:::figure day-quarters
+The real days next to the same days made of coin tosses.
+:::
+
+| The low of the day falls into | Bitcoin | Coin tosses |
+|---|---|---|
+| Q1, 00:00 to 06:00 UTC | 33.1 % | 29.5 % |
+| Q2, 06:00 to 12:00 | 11.0 % | 11.6 % |
+| Q3, 12:00 to 18:00 | 28.2 % | 26.3 % |
+| Q4, 18:00 to 24:00 | 27.6 % | 32.6 % |
+
+The coin makes nearly the same table. The famous "one in three" is there without any theory.
+
+:::deeper Why do lows like the beginning and the end?
+To be the low of the day, a moment in the middle must lie below everything before it **and** below everything after it. The first and the last hours have to beat only one side. For a coin toss with even steps, the first and the last quarter each get a third of all lows, the two in the middle a sixth. This is known as the *arcsine law*.
+
+In real days, the third quarter gets more than a sixth, because trading in New York starts then and the price moves more.
+:::
+
+# Is anything left?
+
+Yes, a little. In the last quarter, Bitcoin had 27.6 % of its lows, the coins 32.6 %. With 1,459 days, chance alone makes such a share wobble by about 1.2 points. Five points are more than that. The same small gap is there in both halves of the period, and in Ether.
+
+So late in the day, moves seem to go on a little less often than coin tosses would. Now the honest part:
+
+1. **Can you see it in time?** That Q1 held the low is known at midnight, not at 06:00.
+2. **Does it pay?** Five days in a hundred, before costs ([[costs]]).
+3. **How many things did we look at?** Four quarters, lows and highs, two coins. Among sixteen numbers, one or two always stand out ([[overfitting]]).
+
+A difference that is real can still be useless. It is a place to start a test, not a trade.
+
+# Count it yourself
+
+:::exercise quarter-lows Where does the low of a coin-toss day fall?
+Write `low_quarter(steps)`. `steps` is an array with one row per day and 48 half-hour changes in each row. Every day starts at price 0. Return for each day the number of the quarter (0, 1, 2 or 3) with the lowest price. If the price never falls below its start, the low is the start itself: quarter 0. Then write `shares(quarters)`: a list with the percentage of days in each of the four quarters.
+~~~starter
+import numpy as np
+
+def low_quarter(steps):
+    steps = np.asarray(steps, dtype=float)
+    path = np.cumsum(steps, axis=1)      # price after each half hour
+    raise NotImplementedError("Replace this line with your code")
+
+def shares(quarters):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def low_quarter(steps):
+    steps = np.asarray(steps, dtype=float)
+    start = np.zeros((len(steps), 1))    # the opening price counts too
+    path = np.concatenate([start, np.cumsum(steps, axis=1)], axis=1)
+    k = path.argmin(axis=1)              # 0 = the start, 1 = after the first half hour ...
+    return np.maximum(k - 1, 0) // 12
+
+def shares(quarters):
+    quarters = np.asarray(quarters)
+    return [100 * float(np.mean(quarters == q)) for q in range(4)]
+~~~check
+import numpy as np
+up = np.ones((1, 48))
+assert low_quarter(up)[0] == 0, "a day that only rises has its low at the start: quarter 0"
+assert low_quarter(-up)[0] == 3, "a day that only falls ends at its low: quarter 3"
+v = np.concatenate([-np.ones(20), np.ones(28)])[None, :]
+assert low_quarter(v)[0] == 1, "lowest after 20 half hours: that is the second quarter, number 1"
+s = shares([0, 0, 1, 3])
+assert [round(x) for x in s] == [50, 25, 0, 25], "two of four days in quarter 0 are 50 %"
+rng = np.random.default_rng(5)
+s = shares(low_quarter(rng.normal(size=(20000, 48))))
+assert abs(sum(s) - 100) < 1e-6, "the four shares should add up to 100"
+assert s[0] > 30 and s[3] > 28 and s[1] < 20 and s[2] < 20, "coins put about a third of the lows at each end of the day"
+~~~
+:::
+
+Change the steps so that hours 24 to 36 are twice as large, and watch the third quarter grow. No rule was added, only noise.
+
+# A recipe for every rule about time
+
+1. **Write the rule so that a computer can decide it.** "Q2 fakes a move": by how much, seen from where, until when?
+2. **Choose the number you will look at** before you see it.
+3. **Build the version without the rule**: coin tosses, or the same rule with its clock shifted by a few hours. If "buy at 09:30" works as well at 11:10, the clock had nothing to do with it.
+4. **Compare**, and write down how many rules you tried.
+5. **Test the winner on days it has never seen** ([[robustness]]).
+
+:::drill lucky
+:::
+
+# Quiz
+
+? "One day in three makes its low in the first six hours." What do you need before this means anything?
+- A faster internet connection
+* The share that chance alone would give
+- More videos about it
+> Coin tosses with the same rhythm give 29 %. The number needs that neighbour.
+
+? Why do the coin-toss days keep the size of each half hour's movement?
+* So that the only thing missing is a pattern in the direction
+- Because coins are heavy
+- To make the test easier to win
+> Then every difference that remains must come from the direction.
+
+? The quarter with the real difference has five points fewer lows than chance. What follows for trading?
+- Buy every day at 18:00
+- The theory with its roles is proven
+* A question for a new test, with rules, costs and new days
+> It is small, it was found by looking, and it says nothing about the roles.
+
+? You shift "buy at the start of Q3" by 80 minutes, and the result is the same. What did you learn?
+- The rule is robust, trade it
+* The exact time does not matter, so the quarter explains nothing
+- The data are wrong
+> A rule about the clock must fail when the clock is wrong.

@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q5.1 Mean–variance portfolios|Mean–v
 **Learn these first:** [[AC Q5.1 Mean–variance portfolios|Mean–variance portfolios]] and [[AC Q2.8 Bayesian inference and shrinkage|Bayesian inference and shrinkage]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
 > - **Spread**: The gap between the highest bid and the lowest ask.
 > - **Volatility**: How much the price moves, in either direction.

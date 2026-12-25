@@ -18,7 +18,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the orderbook|Live 
 | Kind | A tool of this app |
 | Time | about 7 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 2.7 · about the Terminal tab |
-| Demonstrations | 0 on the chart, 2 guided tour stop(s) |
+| Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -30,7 +30,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the orderbook|Live 
 2. Keys
 3. The panels
 4. Moving candles
-5. Check yourself (3 questions)
+5. Check yourself (4 questions)
 
 ## Step 1: Why type instead of click
 
@@ -102,6 +102,28 @@ Panels of the same colour always show the same market. Click Ether in the watchl
 
 **View → Save this view** keeps the arrangement under a name: places and sizes, markets, functions, colours and chart settings. You could save one view for the morning overview and one for watching a single market. Views stay in this browser.
 
+### Ready-made desks
+
+The same menu holds six arrangements that work at once:
+
+| Desk | What it puts side by side |
+|---|---|
+| **Overview** | Your list, a chart, the news and the calendar |
+| **Day trading** | A large chart, the orderbook and the trades |
+| **Options** | Gamma field, strikes, option buyers and the state of the market |
+| **Volatility** | The surface, its past, the option chain and the what-if map |
+| **Economy** | Yield curves, the Fed's way, US figures and the calendar |
+| **World** | The globe, the straits, and US oil and gas |
+
+> [!example] In the app: Terminal tab
+> The *Show me* button opens the Terminal tab and outlines the part described here.
+>
+> Choose a desk under "Ready-made". The market you were looking at stays. "Back to the one before" brings your own arrangement back.
+
+### The clocks
+
+On a wide screen, five clocks beside the menu show the time in New York, London, Tokyo, Hong Kong and Dubai. A pale one means that the sun is down there. A click opens the globe with day and night. They tell the time, not whether an exchange is open ([[AC 1.5 Trading hours and the crypto day|Trading hours and the crypto day]]).
+
 > [!warning] Careful
 > The terminal shows data; it does not tell you what to do, and it cannot send orders.
 
@@ -129,7 +151,16 @@ The newest candle flows to each new price instead of jumping, and so do the volu
 > [!success]- Answer
 > **B. The two panels are not in the same colour group** Only panels of the same colour share their market. Give both the same colour to link them.
 
-**3. You forgot what FUND does. What is the quickest way to find out?**
+**3. You opened the desk "World", and your own four panels are gone. What now?**
+
+- A. Build them again by hand
+- B. View → Back to the one before
+- C. Clear the browser's data
+
+> [!success]- Answer
+> **B. View → Back to the one before** The arrangement you had is kept. Save it as a view if you want to keep it for good.
+
+**4. You forgot what FUND does. What is the quickest way to find out?**
 
 - A. Search the Academy
 - B. Type FUND HELP

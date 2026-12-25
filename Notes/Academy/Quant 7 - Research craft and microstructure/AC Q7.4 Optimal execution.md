@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q7.3 The statistics of order flow|The st
 **Learn these first:** [[AC Q7.2 Price impact|Price impact]] and [[AC Q1.7 Optimisation and the Kelly criterion|Optimisation and the Kelly criterion]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Liquidation**: The exchange closes a trader's position because the deposit is used up.
 > - **Spread**: The gap between the highest bid and the lowest ask.
 > - **Volatility**: How much the price moves, in either direction.

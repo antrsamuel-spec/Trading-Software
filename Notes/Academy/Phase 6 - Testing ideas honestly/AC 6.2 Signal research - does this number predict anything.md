@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 6.1 Where an edge can come from|Where an
 **Learn these first:** [[AC 6.1 Where an edge can come from|Where an edge can come from]] and [[AC 4.2 Trading costs|Trading costs]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **bp (basis point)**: 0.01 %.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **In-sample**: The older data used to choose or build something.
@@ -48,7 +47,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.1 Where an edge can come from|Where an
 9. From a signal to a strategy
 10. Check yourself (6 questions)
 
-## Step 1: Ask before you build
+## Ask before you build
 
 Building and testing a full strategy takes time, and its result mixes many choices: entries, exits, stops, sizing. The **signal lab** (the Research tab) asks a simpler question first:
 
@@ -56,11 +55,11 @@ Building and testing a full strategy takes time, and its result mixes many choic
 
 If the honest answer is "nothing you could trade", you have saved yourself the strategy. If the answer is promising, the lab drafts a strategy for you.
 
-## Step 2: How "next" is measured
+## How "next" is measured
 
 The app decides at a candle's close, enters at the **next** open and leaves at the open after your horizon. That is how the backtester trades too, so there is no peeking.
 
-## Step 3: Step 1: market and window
+## Step 1: market and window
 
 > [!example] In the app: Research tab
 > The *Show me* button opens the Research tab and outlines the part described here.
@@ -71,7 +70,7 @@ The app decides at a candle's close, enters at the **next** open and leaves at t
 - **Shorter candles**: more rows, but smaller moves. The cost stays the same, so short candles have a harder job.
 - Order-flow numbers are limited to 14 whole past days.
 
-## Step 4: Step 2: the signal
+## Step 2: the signal
 
 Pick **one** number with its settings. Write your prediction down before you press the button: "higher values are followed by higher returns" or the opposite. A prediction made afterwards does not count.
 
@@ -80,7 +79,7 @@ Pick **one** number with its settings. Write your prediction down before you pre
 >
 > Step 2: the signal. Type to search, exactly like in the builder.
 
-## Step 5: Step 3: settings
+## Step 3: settings
 
 > [!example] In the app: Research tab
 > The *Show me* button opens the Research tab and outlines the part described here.
@@ -109,7 +108,7 @@ Pick **one** number with its settings. Write your prediction down before you pre
 | 20 | 3.02 |
 | 100 | 3.48 |
 
-## Step 6: The verdict and the table
+## The verdict and the table
 
 > [!example] In the app: Research tab
 > The *Show me* button opens the Research tab and outlines the part described here.
@@ -123,7 +122,7 @@ Pick **one** number with its settings. Write your prediction down before you pre
 
 The app picks the horizon with the largest t **in-sample** as the best one. Looking at several horizons is also a form of trying, so do not trust a result that works at one horizon only.
 
-## Step 7: The charts, in this order
+## The charts, in this order
 
 1. **Buckets.** Best case: a staircase that looks alike in both colours. Only one tall bar in the middle is usually luck.
 2. **Unseen bars next to in-sample bars.** Do they agree? If not, stop.
@@ -134,7 +133,7 @@ The app picks the horizon with the largest t **in-sample** as the best one. Look
 ![[fig-buckets.svg]]
 *Figure: If the same shape appears in-sample and on unseen data, and the spread is bigger than costs, the signal may be worth building on.*
 
-## Step 8: The four verdicts and what to do
+## The four verdicts and what to do
 
 | Verdict | What to do next |
 |---|---|
@@ -154,7 +153,7 @@ The app picks the horizon with the largest t **in-sample** as the best one. Look
 > [!warning] Careful
 > The unseen part is an exam only **once**. If you look at it, change the idea and look again, you are training on it.
 
-## Step 9: From a signal to a strategy
+## From a signal to a strategy
 
 **Use in a strategy** turns a promising signal into a first draft in the Builder. The draft is a start. Read its rules before you test it ([[AC 6.4 The Builder - every button and choice|The Builder: every button and choice]]).
 

@@ -39,3 +39,7 @@ Up: [[Legal Index]] · Group: Finish · Previous: [[LG-34 What never to put on t
 - [ ] Make sure the Vercel project builds with files outside `frontend/` ([[Needs Owner]]).
 - [ ] You no longer need `python run.py` or Tailscale Funnel for the website.
 - [ ] Keep the site free and non-commercial (Binance licence).
+
+## Update 2026-12-25 (D-144)
+
+- [ ] Before the site ever earns money: ask the IMF (copyright@imf.org) for permission to show the ship counts, or remove them ([[LG-46 Options desk and world page - legal check]]).

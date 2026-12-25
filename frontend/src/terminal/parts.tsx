@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { Meta, SymbolInfo } from "../api";
-import { pricePrecision, type Zone } from "../format";
+import { grouped, pricePrecision, type Zone } from "../format";
 import { priceBoard } from "../live/prices";
+import { nextTry } from "../nextTry";
 import { subscribeTerminal, terminal, type Page } from "./store";
 
 export interface ScreenProps { i: number; page: Page; meta: Meta; zone: Zone; visible: boolean; symbol: SymbolInfo | undefined }
@@ -48,8 +49,7 @@ export function Tick({ value, children, className = "" }: { value: number | null
 }
 
 export const priceText = (v: number | null | undefined, s: SymbolInfo | undefined): string => {
-  const d = pricePrecision(s?.tick_size ?? 0.01);
-  return v == null ? "…" : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  return v == null ? "…" : grouped(v, pricePrecision(s?.tick_size ?? 0.01));
 };
 export const pct = (v: number | null | undefined, digits = 2): string => (v == null ? "…" : `${v >= 0 ? "+" : ""}${(v * 100).toFixed(digits)}%`);
 export const side = (v: number | null | undefined): string => (v == null || v === 0 ? "" : v > 0 ? "up" : "down");
@@ -59,17 +59,23 @@ export function LiveState({ live, what }: { live: boolean; what: string }) {
   return <span className={`live-status ${live ? "muted" : "warn"}`} data-state={live ? "live" : "silent"}>{live ? `Live: ${what}` : `Not live: waiting for ${what}`}</span>;
 }
 
-/** Loads something for a page, again every `every` ms. Values of an earlier page are never shown for the new one. */
+/** Loads something for a page, again every `every` ms and sooner after a failure. Values of an earlier page are never shown for the new one. */
 export function useLoad<T>(load: (() => Promise<T>) | null, key: string, every = 0): { data: T | null; error: string | null; ready: boolean } {
   const [got, setGot] = useState<{ key: string; data: T | null; error: string | null }>({ key: "", data: null, error: null });
   useEffect(() => {
     if (!load) return;
-    let live = true;
-    const run = () => load().then((data) => { if (live) setGot({ key, data, error: null }); },
-      (e: unknown) => { if (live) setGot((g) => ({ key, data: g.key === key ? g.data : null, error: e instanceof Error ? e.message : String(e) })); });
+    let live = true, failures = 0, retry = 0;
+    const run = () => load().then((data) => { if (!live) return; failures = 0; window.clearTimeout(retry); setGot({ key, data, error: null }); },
+      (e: unknown) => {
+        if (!live) return;
+        setGot((g) => ({ key, data: g.key === key ? g.data : null, error: e instanceof Error ? e.message : String(e) }));
+        const wait = nextTry(++failures, every);
+        window.clearTimeout(retry);
+        if (wait !== null) retry = window.setTimeout(() => void run(), wait);
+      });
     void run();
     const timer = every ? window.setInterval(() => void run(), every) : null;
-    return () => { live = false; if (timer !== null) window.clearInterval(timer); };
+    return () => { live = false; window.clearTimeout(retry); if (timer !== null) window.clearInterval(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, every, load === null]);
   // `ready`: an answer is there, even if the answer is "none" (null).

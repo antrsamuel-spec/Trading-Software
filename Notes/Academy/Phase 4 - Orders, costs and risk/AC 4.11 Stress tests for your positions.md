@@ -25,13 +25,12 @@ Up: [[Academy Index]] · Previous: [[AC 4.10 News and sudden moves|News and sudd
 **Learn these first:** [[AC 4.5 Leverage, margin and liquidation|Leverage, margin and liquidation]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Bid**: A waiting order to buy.
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Leverage**: Position size divided by the deposit for it.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Liquidation**: The exchange closes a trader's position because the deposit is used up.
 > - **Volatility**: How much the price moves, in either direction.
+> - **Delta of an option**: How many dollars it gains when the coin rises by 1 dollar, and so how many coins hedge it.
 
 ## What you will learn
 

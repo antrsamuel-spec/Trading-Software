@@ -17,7 +17,7 @@ interface Props {
 
 export const MAX_INDICATORS = 8;
 /** Indicators that make no sense twice on one chart. */
-const ONCE: IndicatorKind[] = ["volume", "hvn", "absorption"];
+const ONCE: IndicatorKind[] = ["volume", "hvn", "absorption", "expected", "quarters"];
 
 export function IndicatorMenu({ value, onChange, extras = [], trades = false, visible }: Props) {
   const pid = usePid(), shown = extras.filter((x) => x.on);

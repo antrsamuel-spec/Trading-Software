@@ -1,0 +1,83 @@
+---
+id: currency-strength
+track: e-macro
+order: 6
+title: Which currency is moving?
+minutes: 9
+scope: app
+tools: terminal
+needs: world-economy
+summary: Every exchange rate has two sides. Find out which one moved, and what that does to the price of a coin.
+---
+
+# One price, two currencies
+
+"The euro fell by 2.4 % against the dollar." Did the euro get weak, or the dollar strong? One rate cannot tell. Eight currencies can.
+
+:::tour terminal #fx-matrix run=FX+MATRIX+1M
+Each line is a currency, each column what it is measured against. The strongest stands at the top. Click a cell, and its pair appears in the chart.
+:::
+
+The last column, **Against all**, is the average of the seven changes in the line. It is the currency on its own.
+
+> One month up to 24 December 2026: the dollar rose against **all** seven, by 1.8 % on average. The euro lost 2.4 % against the dollar, but only 0.7 % against the yen, nothing against the pound, and it gained 0.7 % on the franc. So the dollar did most of it, and the euro a little.
+
+# What it does to a coin
+
+Coins are priced in dollars. If the dollar gets stronger, the same coin costs fewer of them.
+
+> Bitcoin falls by 3 % in dollars while the euro falls by 2.4 % against the dollar. In euros: 0.97 ÷ 0.976 − 1 = **−0.6 %**. Someone in Berlin hardly lost anything.
+
+:::drill other-currency
+:::
+
+Before you search for a reason why a coin fell, look at this page. If gold, coins and most currencies fell together by a similar amount, there is one reason, and it is the dollar.
+
+# What moves a currency
+
+| Force | Where to look |
+|---|---|
+| **Interest**: money goes where it earns more | `ECON`, the gap between two countries' rates, `GC BOTH` |
+| **Inflation**: money that loses value faster gets weaker over years | `COUN` |
+| **Fear**: in a crisis many buy dollars, francs and yen | the news |
+| **Goods**: countries that sell oil or ore gain when these get expensive | `ENRG`, `SHIP` |
+
+These pull in different directions. High interest attracts money, but if it is high *because* inflation is high, the gain is eaten up.
+
+:::warn
+The rates are reference rates: one per banking day, set in the afternoon in Frankfurt. For "what happened in the last hour" they are of no use.
+:::
+
+# List or matrix
+
+- **List**: one currency against all others, over five periods, with its low and high of 90 days.
+- **Matrix, rates**: what one of each buys.
+- **Matrix, changes** over a day, a week, a month or three months: the strength table from above.
+
+Compare two periods. Strong over three months and weak over a week can be a pause or a turn. The table cannot say which.
+
+# Quiz
+
+? The franc falls against all seven other currencies. What happened?
+- The seven others got strong for the same reason
+* Something about the franc itself
+- The table is broken
+> If one line is red everywhere, that currency moved.
+
+? A coin rises by 2 % in dollars while the dollar loses 2 % against everything. What did the coin do?
+* Almost nothing: the dollar moved
+- It rose by 4 %
+- It fell
+> Measured in any other currency, the coin stood still.
+
+? A country has high interest and even higher inflation. Is its currency certain to rise?
+- Yes, high interest always wins
+- Yes, as long as the interest rises
+* No: what is left after inflation is negative
+> What counts for lenders is what remains after prices have risen.
+
+? You look for the reason of a jump ten minutes ago. Is this page the right place?
+- Yes, the rates are live
+* No, there is only one rate per banking day
+- Yes, but only for the euro
+> Reference rates are for days and months.

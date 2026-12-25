@@ -53,6 +53,8 @@ Some numbers on screen are shortened. The file holds the longer number where the
 The market data belongs to the exchange, and its licence allows your own, non-commercial use. Ask yourself before you publish a table. The source is written into every file.
 :::
 
+A panel gives you what it shows. For whole years of candles, for funding, options, yields or ship traffic, type `DATA`: it loads a set and saves all of it. [[data-files]] shows how to work with such a file.
+
 # A copy of everything
 
 All you make here lives in this browser: notes, lists, screens, alarms, drawings, positions, strategies, portfolios and your progress in the Academy. If you clear the browser's data, it is gone. Nobody can bring it back, because nobody else has it.

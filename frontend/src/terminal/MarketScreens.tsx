@@ -7,7 +7,7 @@ import { compactUsd } from "../chart/liveHeatmap";
 import { normalizeDays } from "../components/DataSelector";
 import { LinesChart } from "../components/LinesChart";
 import { SeriesChart } from "../components/SeriesChart";
-import { formatClock, formatFull, pricePrecision } from "../format";
+import { formatClock, formatFull, grouped, pricePrecision } from "../format";
 import { allMarkets, type MarketRow } from "../live/allMarkets";
 import { coinOf, supplyOf } from "../live/coinFacts";
 import { liveFeed, type LiveFeed } from "../live/feed";
@@ -289,7 +289,7 @@ export function PriceHistory({ i, page, meta, zone, symbol }: ScreenProps) {
   const rows = useRef<readonly Bar[]>(shown);
   rows.current = shown;
   useEffect(() => { setTable(i, () => (rows.current.length ? exact(rows.current) : null)); return () => setTable(i, null); }, [i]);
-  const volume = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  const volume = (v: number) => grouped(v);
   return (
     <div className="term-screen">
       <div className="term-tools">

@@ -15,7 +15,7 @@ Branch `phase-54-globe-3d`.
 - **Globe** (News page, above the headlines): drag to turn, scroll or +/− to zoom, click a country; countries in the headlines glow; a country list beside it. Files: `frontend/src/news/globe.ts`, `countries.ts`, `world.json`, `frontend/src/components/NewsGlobe.tsx`, `scripts/world_map.mjs`.
 - **3D:** `frontend/src/account/Orbit.tsx` (the earth in black and white; first a sphere of dots, replaced at the owner's request), leaning cards in `StartPage.tsx` and `account.css`, sections that come forward (`App.tsx`).
 - **Chart backgrounds:** `frontend/src/chart/sky.ts`, Appearance step 4, `PriceChart.tsx` (see-through chart over the background).
-- **Texts:** lessons [[AC 4.10 News and sudden moves]] and [[AC E1.1 Layouts, colours and the Academy itself]]; licences (Natural Earth, world-atlas), accessibility, storage; privacy 2.18.
+- **Texts:** lessons [[AC 4.10 News and sudden moves]] and [[AC E3.1 Layouts, colours and the Academy itself]]; licences (Natural Earth, world-atlas), accessibility, storage; privacy 2.18.
 
 ## Verification
 - Frontend tests: 334 passed (5 new in `globe.test.ts`: turning and finding a place, the map data, country rules).

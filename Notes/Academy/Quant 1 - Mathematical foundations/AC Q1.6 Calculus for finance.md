@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q1.5 The laws of averages and the standa
 **Learn these first:** [[AC Q1.1 Returns, compounding and volatility drag|Returns, compounding and volatility drag]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
 > - **Volatility**: How much the price moves, in either direction.
 

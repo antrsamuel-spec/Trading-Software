@@ -25,8 +25,10 @@ Up: [[Academy Index]] · Previous: [[AC Q4.3 Options, payoffs and no-arbitrage|O
 **Learn these first:** [[AC Q4.3 Options, payoffs and no-arbitrage|Options, payoffs and no-arbitrage]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Volatility**: How much the price moves, in either direction.
+> - **Strike**: The fixed price in an option.
+> - **Expiry**: The moment at which an option ends.
+> - **Delta of an option**: How many dollars it gains when the coin rises by 1 dollar, and so how many coins hedge it.
 
 ## What you will learn
 

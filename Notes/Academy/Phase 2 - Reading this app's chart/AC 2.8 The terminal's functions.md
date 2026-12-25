@@ -97,8 +97,11 @@ Binance shows only about 30 days of open interest. **HIST** keeps years of it on
 
 - **N** shows headlines that concern the loaded market or the whole market, **TOP** only the major ones. A story that several newsrooms report appears once, with their names.
 - **ECO** shows upcoming events with a countdown, and `ECO RESULTS` what came out. Hold the mouse over a line to read why it matters.
-- **ECON**, **COUN**, **ECST**, **GC** and **FX** show the economy behind the dates: key rates, inflation, yield curves and currencies. [[AC 2.11 The world economy on one screen|The world economy on one screen]] explains them.
+- **ECON**, **COUN**, **ECST**, **GC**, **WIRP** and **FX** show the economy behind the dates: key rates, inflation, yield curves, expected steps of the Fed and currencies. [[AC 2.11 The world economy on one screen|The world economy on one screen]] explains them.
+- **ENRG**, **GLOB** and **SHIP** show oil and gas, the world on a globe, and the ships in the straits ([[AC E2.8 Straits, ships and pictures from space|Straits, ships and pictures from space]]).
 - **OMON**, **OVME**, **OVDV** and **GV** are about options and volatility ([[AC 2.12 Options in the terminal|Options in the terminal]]), **RISK** tests your own positions ([[AC 4.11 Stress tests for your positions|Stress tests for your positions]]).
+- **GEX**, **GXM**, **GXF**, **GRK**, **FLOW** and **RGM** show what open options make hedging firms do. They have a track of their own, which begins with [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]].
+- **DATA** saves candles, options, yields or ship traffic as a file ([[AC 6.16 Data as files - check it yourself|Data as files: check it yourself]]).
 - **ALRT** lists your price alarms. `BTC ALRT 50000` fills in the price, `BTC ALRT +5%` a distance from the price of now; press **Set alarm** to confirm. Alarms sound only while the page is open.
 
 ## Step 6: Is it live?

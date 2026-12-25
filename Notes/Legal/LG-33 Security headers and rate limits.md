@@ -43,3 +43,7 @@ Nothing. Keep Windows and the app updated, and stop Funnel when you do not need 
 ## Update 2026-11-30 (D-094)
 
 CSP updated for the browser engine: `script-src 'self' 'wasm-unsafe-eval'`, `worker-src 'self'`, `connect-src` limited to the site, Binance and Deribit. Rate limits apply only to the local server; the website has no server to limit.
+
+## Update 2026-12-25 (D-144)
+
+Nine addresses were added to `connect-src` for the world page and the rates. A test (`tests/test_legal.py`) now compares three lists: the addresses in the interface's code, the header and the privacy policy ([[F-100 One address of Binance was missing in the privacy policy|F-100]]).

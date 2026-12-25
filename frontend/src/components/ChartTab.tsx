@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CANDLE_DEMOS, FOOTPRINT_DEMOS, type DemoResult } from "../academy/demos";
 import type { DemoRequest } from "../academy/guide";
 import { LearnLink } from "../academy/LearnLink";
-import { BOOK_PROFILE, CHART_VIEW_HINTS, CHART_VIEWS, type ChartView, type TourView } from "../academy/parse";
+import { BOOK_PROFILE, CHART_VIEW_HINTS, CHART_VIEWS, TOUR_INDICATORS, type ChartView, type TourView } from "../academy/parse";
 import { clearDrawings, drawingsFor, redoDrawing, removeDrawing, selectDrawing, selectedDrawing, subscribeDrawings, undoDrawing } from "../chart/drawings";
 import { TOOL, TOOLS, toolTitle, type Tool } from "../chart/drawTools";
 import { allSetups, saveSetups, loadSetups, type Setup } from "../chart/setups";
@@ -25,7 +25,7 @@ import { LiveScreenPanel } from "./LiveScreenPanel";
 import { LayoutIcon } from "./LayoutIcon";
 import { Grip, Tiles } from "./Tiles";
 import { addTile, evenTiles, reading, removeTile, tilesOf } from "../chart/tiles";
-import type { IndicatorConfig } from "../chart/indicators";
+import { newIndicator, type IndicatorConfig } from "../chart/indicators";
 import { useFootprint } from "../live/useFootprint";
 import { useThemeVersion } from "../theme";
 import { PriceChart } from "./PriceChart";
@@ -161,10 +161,12 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
   useEffect(() => {
     if (!tourView) return;
     const book = tourView.view === "orderbook-profile";
-    const type: ChartType = tourView.view === "orderbook-profile" ? "candles" : tourView.view;
+    const kind = tourView.view in TOUR_INDICATORS ? tourView.view as keyof typeof TOUR_INDICATORS : null;
+    const type: ChartType = tourView.view in CHART_VIEWS ? tourView.view as ChartView : "candles";
     setWs((w) => ({
       ...w, maximized: w.tiles.length > 1 ? 0 : w.maximized,
-      cells: w.cells.map((c, k) => k !== 0 ? c : { ...c, chartType: type, ...(book ? { heatmap: "book" as const } : {}) }),
+      cells: w.cells.map((c, k) => k !== 0 ? c : { ...c, chartType: type, ...(book ? { heatmap: "book" as const } : {}),
+        ...(kind ? { selection: { ...c.selection, symbol: "BTC", source: sourceFor(meta, "BTC", c.selection.source), interval: TOUR_INDICATORS[kind] }, indicators: c.indicators.some((x) => x.kind === kind) ? c.indicators : [...c.indicators, newIndicator(kind, c.indicators)] } : {}) }),
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tourView?.key]);

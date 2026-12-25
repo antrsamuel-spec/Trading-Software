@@ -31,16 +31,21 @@ export interface Greeks {
   vega: number;
   /** Dollars per day that passes. */
   theta: number;
+  /** Change of delta per percentage point of volatility. */
+  vanna: number;
+  /** Change of delta per day that passes. */
+  charm: number;
 }
 
 /** `forward` is the futures price for the expiry, `vol` 0.6 = 60 % a year, `years` the time left. */
 export function greeks(kind: Kind, forward: number, strike: number, vol: number, years: number): Greeks {
   const call = kind === "call", inside = Math.max(0, call ? forward - strike : strike - forward);
-  if (!(years > 0) || !(vol > 0) || !(forward > 0)) return { price: inside, delta: inside > 0 ? (call ? 1 : -1) : 0, gamma: 0, vega: 0, theta: 0 };
+  if (!(years > 0) || !(vol > 0) || !(forward > 0)) return { price: inside, delta: inside > 0 ? (call ? 1 : -1) : 0, gamma: 0, vega: 0, theta: 0, vanna: 0, charm: 0 };
   const root = vol * Math.sqrt(years), d1 = Math.log(forward / strike) / root + root / 2, d2 = d1 - root, s = call ? 1 : -1, n = npdf(d1);
   return {
     price: s * (forward * ncdf(s * d1) - strike * ncdf(s * d2)), delta: s * ncdf(s * d1), gamma: n / (forward * root),
     vega: forward * n * Math.sqrt(years) / 100, theta: -forward * n * vol / (2 * Math.sqrt(years)) / 365,
+    vanna: -n * d2 / vol / 100, charm: n * d2 / (2 * years) / 365,
   };
 }
 export const price = (kind: Kind, forward: number, strike: number, vol: number, years: number): number => greeks(kind, forward, strike, vol, years).price;

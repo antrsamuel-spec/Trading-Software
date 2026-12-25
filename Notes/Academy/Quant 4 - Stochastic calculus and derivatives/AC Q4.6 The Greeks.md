@@ -25,9 +25,12 @@ Up: [[Academy Index]] · Previous: [[AC Q4.5 The Black–Scholes model|The Black
 **Learn these first:** [[AC Q4.5 The Black–Scholes model|The Black–Scholes model]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Open interest**: How many contracts are open right now.
 > - **Volatility**: How much the price moves, in either direction.
+> - **Call, put**: The right to buy (call) or to sell (put) at a fixed price.
+> - **Strike**: The fixed price in an option.
+> - **Expiry**: The moment at which an option ends.
+> - **Delta of an option**: How many dollars it gains when the coin rises by 1 dollar, and so how many coins hedge it.
 
 ## What you will learn
 

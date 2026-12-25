@@ -442,7 +442,7 @@ const rolls: CandleDemo = (input) => {
   return result({
     bands: [{ from: bars[i]!.time, to: bars[i]!.time, tone: "orange" }],
     focus: { from: bars[Math.max(0, i - 25)]!.time, to: bars[Math.min(bars.length - 1, i + 25)]!.time },
-  }, [`${formatFull(bars[i]!.time, input.zone)}: ${latest.text}`, "The orange arrow above the bar is the chart's own roll marker."]);
+  }, [`${formatFull(bars[i]!.time, input.zone)}: ${latest.text}`, "The arrow above the bar is the chart's own roll marker."]);
 };
 
 function roundTripPoints(input: CandleInput, price: number): { points: number; usd: number; detail: string } {
@@ -651,7 +651,7 @@ const maTypes: CandleDemo = (input) => {
     ],
   }, [
     `Purple is the simple average (every one of the last 20 closes counts equally); pink is the exponential average (recent closes count more).`,
-    `Now: SMA ${c.price(s[s.length - 1]!)}, EMA ${c.price(e[e.length - 1]!)}. After a sharp move the orange line turns first: it reacts faster, and also gets fooled more often.`,
+    `Now: SMA ${c.price(s[s.length - 1]!)}, EMA ${c.price(e[e.length - 1]!)}. After a sharp move the exponential one turns first: it reacts faster, and also gets fooled more often.`,
   ]);
 };
 
@@ -928,7 +928,7 @@ const fpDelta: FootprintDemo = (input) => {
     bands: [{ from: bars[maxI]!.time, to: bars[maxI]!.time, tone: "up" }, { from: bars[minI]!.time, to: bars[minI]!.time, tone: "down" }],
   }, [
     `Strongest buying bar: delta ${fmt(bars[maxI]!.delta)} (${formatFull(bars[maxI]!.time, input.zone)}). Strongest selling bar: ${fmt(bars[minI]!.delta)}.`,
-    "The pane under the footprints shows each bar's delta; the orange line below it is cumulative delta, the running total.",
+    "The pane under the footprints shows each bar's delta; the line below it is cumulative delta, the running total.",
     `Over this window the price went ${priceUp ? "up" : "down"} and cumulative delta went ${cdUp ? "up" : "down"}: ` +
       (priceUp === cdUp ? "they agree, aggressive traders pushed in the direction the price moved." : "they disagree (a divergence): the move happened without aggressive traders behind it, often a sign of passive orders doing the work."),
   ]);
@@ -1005,7 +1005,7 @@ const fpPoc: FootprintDemo = (input) => {
     ],
   }, [
     "Purple dots: each bar's point of control, the row where the most volume traded: the price both sides agreed on most.",
-    `${far.length} of ${bars.length} bars closed far from their POC (more than 60% of the bar's range away), marked in orange: the price left the area of agreement before the bar ended.`,
+    `${far.length} of ${bars.length} bars closed far from their POC (more than 60% of the bar's range away), marked with an arrow: the price left the area of agreement before the bar ended.`,
     bars.length ? `Latest POC: ${c.price(bars[bars.length - 1]!.poc)}.` : "",
   ].filter(Boolean));
 };

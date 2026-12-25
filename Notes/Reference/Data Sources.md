@@ -34,6 +34,27 @@ Up: [[Index]]. Decisions: [[D-001 Data sources|D-001]], [[D-011 Yahoo limits enf
 - BTC: ~878 options, ETH: ~762; both calls take under a second. Cached one minute.
 - `ticker` returns Deribit's own gamma, rounded to 5 decimals ([[F-029 Deribit rounds the gamma it publishes|F-029]]); used only for verification.
 
+## Open sources of the terminal (measured 2026-12-25)
+
+All are free and need no key. Terms: [[LG-43 Economic data - legal check|LG-43]], [[LG-46 Options desk and world page - legal check|LG-46]].
+
+| Source | Gives | Good to know |
+|---|---|---|
+| Deribit, trades | Every option trade with the side that started it | Only the last 24 hours, 1,000 per page; Bitcoin has about 6,000 a day |
+| Deribit, volatility index | Hourly and daily for years | 1,000 rows per page |
+| ECB | Yield curves | Answers after 10 seconds to 4 minutes |
+| BIS | Key rates, inflation, debt | Was out of service on 25 December 2026 (error 503); the pages say so |
+| US Treasury | Yields and yields after inflation, every day since 1990 / 2003 | No access from other pages: passed on by this site |
+| New York Fed | Key rate with the Fed's target | The rate of a day comes on the next working day |
+| DBnomics | US growth, prices of private spending | Fresh for these two; for energy it answered with an error |
+| US Bureau of Labor Statistics | Inflation with its parts, jobs, pay | 25 questions a day; ten years ship with the app (`scripts/us_prices.py`) |
+| US Energy Information Administration | Oil and gas by week | Refuses browsers of other pages; ten years ship with the app (`scripts/us_energy.py`), the newest week comes through this site |
+| NASA GIBS | The whole earth from space, one picture a day | Yesterday's picture is complete; about 0.5 MB |
+| NASA EONET, USGS | Open storms, earthquakes from magnitude 4.5 | Minutes to hours old |
+| IMF PortWatch | Ships and tankers in 28 straits by day | Published once a week, corrected later |
+| Fintraffic | Ships in the Baltic Sea | About every minute; about 800 ships |
+| Sentinel-2 | Pictures of a place every two to five days | Files of 280 MB, read in parts; clouds and dark winters hide ports in the north |
+
 ## Yahoo behaviour (measured 2026-11-09, yfinance 1.8.0)
 
 | Behaviour | Observation |

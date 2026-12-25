@@ -1,17 +1,20 @@
 /**
  * Official economic data (D-126), asked by this browser itself: central-bank rates, inflation, debt and currency
  * strength from the BIS, the euro curve from the ECB, reference exchange rates from Frankfurter (the ECB's), US figures
- * from the Bureau of Labor Statistics. US Treasury yields come through this site, because the Treasury does not let
+ * from the Bureau of Labor Statistics and, through DBnomics, the Bureau of Economic Analysis, the Fed's rate from the New York
+ * Fed. US Treasury yields come through this site, because the Treasury does not let
  * other pages read its file.
  */
 import { officialEvents } from "../calendar/events";
-import { DAY, dayOf, joinCurves, readTreasury, type Curve, type Point, type RateDay } from "./measures";
+import { addWeeks, readEnergy, weeksOf, type EnergyFile, type EnergyWeekAnswer, type Weekly } from "./energy";
+import { adjusted, measured, PARTS, type Weights } from "./prices";
+import { DAY, dayOf, joinCurves, readFedRate, readTreasury, type Curve, type Point, type RateDay } from "./measures";
 
 const BIS = "https://stats.bis.org/api/v1/data", ECB = "https://data-api.ecb.europa.eu/service/data", FX = "https://api.frankfurter.dev/v1",
-  BLS = "https://api.bls.gov/publicAPI/v1/timeseries/data";
+  BLS = "https://api.bls.gov/publicAPI/v1/timeseries/data", NYFED = "https://markets.newyorkfed.org/api/rates/unsecured/effr";
 const HOUR = 3_600_000;
 
-async function ask(url: string, who: string): Promise<Response> {
+export async function ask(url: string, who: string): Promise<Response> {
   let r: Response;
   try { r = await fetch(url); } catch { throw new Error(`${who} could not be reached.`); }
   if (r.status === 429) throw new Error(`${who} asks for a pause. Try again in a few minutes.`);
@@ -23,7 +26,7 @@ async function ask(url: string, who: string): Promise<Response> {
 
 const memory = new Map<string, { at: number; data: Promise<unknown> }>();
 /** The same question is asked once per `age`; a failed answer is not kept. */
-function kept<T>(key: string, age: number, load: () => Promise<T>): Promise<T> {
+export function kept<T>(key: string, age: number, load: () => Promise<T>): Promise<T> {
   const have = memory.get(key);
   if (have && Date.now() - have.at < age) return have.data as Promise<T>;
   const data = load();
@@ -83,13 +86,24 @@ export const debtOf = (area: string) => bis(`WS_TC/Q.${area}.G+H.A.M.770.A?lastN
 /** Yearly change of house prices after inflation. */
 export const housesOf = async (area: string) => one(await bis(`WS_SPP/Q.${area}.R.771?lastNObservations=1`, "REF_AREA"), area);
 
+// ---- the Fed's key rate --------------------------------------------------------------------------
+
+/** Middle of the range the Fed aims at, one value per banking day. The New York Fed has it a day later, the BIS often needs a week. */
+export const fedRate = (years: number) => kept(`fed:${years}`, HOUR, async () => {
+  const now = new Date(), day = (d: Date) => d.toISOString().slice(0, 10);
+  const r = await ask(`${NYFED}/search.csv?startDate=${day(new Date(now.getTime() - (years * 365.25 + 7) * DAY * 1000))}&endDate=${day(now)}`, "The New York Fed"), got = readFedRate(await r.text());
+  if (!got.length) throw new Error("The New York Fed sent no key rate.");
+  return got;
+});
+
 // ---- yield curves --------------------------------------------------------------------------------
 
-export async function usCurve(): Promise<Curve> {
-  return kept("treasury", HOUR / 2, async () => {
+/** The US Treasury's yields of this year and the `back` years before; `real`: of its inflation-protected loans. */
+export async function usCurve(back = 1, real = false): Promise<Curve> {
+  return kept(`treasury${real ? "-real" : ""}:${back}`, HOUR / 2, async () => {
     const now = new Date().getUTCFullYear();
-    const years = await Promise.all([now - 1, now].map(async (y) => {
-      const r = await ask(`/feeds/treasury/${y}.csv`, "The US Treasury");
+    const years = await Promise.all(Array.from({ length: back + 1 }, (_, k) => now - back + k).map(async (y) => {
+      const r = await ask(`/feeds/treasury${real ? "-real" : ""}/${y}.csv`, "The US Treasury");
       const text = r.ok ? await r.text() : "";
       // In the first days of January the new file may not exist yet.
       if (!text.startsWith("Date,")) { if (y === now) return null; throw new Error("The US Treasury's yields could not be read."); }
@@ -132,9 +146,12 @@ export function currencies(years: number): Promise<RateDay[]> {
 
 // ---- US figures ----------------------------------------------------------------------------------
 
-export type Release = "cpi" | "jobs" | "ppi";
-export const BLS_SERIES: Record<Release, string[]> = {
+export type Release = "cpi" | "jobs" | "ppi" | "pce" | "gdp";
+type Bureau = "cpi" | "jobs" | "ppi";
+export const BLS_SERIES: Record<Bureau, string[]> = {
   cpi: ["CUUR0000SA0", "CUSR0000SA0", "CUUR0000SA0L1E"], jobs: ["CES0000000001", "LNS14000000", "CES0500000003"], ppi: ["WPUFD4"] };
+/** Growth and the prices of private spending come from the Bureau of Economic Analysis, through DBnomics. */
+const BEA: Record<"pce" | "gdp", string[]> = { pce: ["NIPA-T20804/DPCERG-M", "NIPA-T20804/DPCCRG-M"], gdp: ["NIPA-T10101/A191RL-Q"] };
 
 /** The newest month that must be out by now: the one before the last release of this kind. */
 export function monthDue(release: Release, now: number): number | null {
@@ -151,39 +168,110 @@ export function readBls(body: { status: string; message?: string[]; Results?: { 
   return data.filter((d) => /^M(0[1-9]|1[0-2])$/.test(d.period) && d.value.trim() !== "" && Number.isFinite(Number(d.value)))
     .map((d) => ({ time: dayOf(`${d.year}-${d.period.slice(1)}`), value: Number(d.value) })).sort((a, b) => a.time - b.time);
 }
+const askBls = async (series: string) => readBls(await (await ask(`${BLS}/${series}`, "The US Bureau of Labor Statistics")).json());
+
+type Figures = Record<string, Point[]>;
+interface Shipped { loaded: string; months: string[]; series: Record<string, (number | null)[]>; weights: Weights }
+/** Ten years of figures come with the app (scripts/us_prices.py), so the bureau is asked only for what came out later. */
+const shipped = () => kept("shipped", Infinity, async () => {
+  const file = (await import("./us_figures.json")).default as unknown as Shipped, [year, month] = file.months[0]!.split("-").map(Number) as [number, number];
+  return { loaded: dayOf(file.loaded) * 1000, weights: file.weights, series: Object.fromEntries(Object.entries(file.series).map(([s, values]) => [s, values.flatMap((value, k) => (value === null ? [] : [{ time: Date.UTC(year, month + k, 0, 12) / 1000, value }]))])) as Figures };
+});
+/** Newer numbers replace older ones: the bureau corrects the past. */
+const over = (old: readonly Point[] = [], fresh: readonly Point[] = []): Point[] => (fresh.length ? [...old.filter((p) => p.time < fresh[0]!.time), ...fresh] : [...old]);
+const newestOf = (s: readonly Point[] | undefined): number => s?.[s.length - 1]?.time ?? 0;
 
 /** When a release's figures were loaded from the bureau; its terms ask to name the day. */
-export const loadedAt = (release: Release): number | null => store()[release]?.at ?? null;
+export const loadedAt = (release: Release): number | null => { const own = store()[release]?.at; return own === undefined || release === "pce" || release === "gdp" ? shippedAt : Math.max(own, shippedAt ?? 0); };
+let shippedAt: number | null = null;
 
 const USED_UP = "The US Bureau of Labor Statistics allows 25 questions a day per connection; today's are used up. The app asks again in a while.";
 /** After "used up" nothing is asked for two hours, also after a reload: asking on would break the bureau's rules. */
 const PAUSE = 2 * HOUR;
+const paused = (now: number) => { const p = store().pause; return !!p && now - p.at < PAUSE; };
 const tried: Partial<Record<Release, number>> = {};
-type Figures = Record<string, Point[]>;
-/**
- * One release's series. The bureau answers 25 questions a day, so answers are kept in this browser for three days and
- * asked again early only when a newer month must be out: then at most every 20 minutes, after three hours every six hours.
- */
+/** A new month is looked for at most every 20 minutes, from three hours after its release on every six hours. */
+const patience = (release: Release, now: number) => { const last = officialEvents().filter((e) => e.id.startsWith(`${release}-`) && e.t <= now).pop(); return last && now - last.t < 3 * HOUR ? HOUR / 3 : 6 * HOUR; };
+
+/** Says so when a newer month must be out that could not be loaded. */
+export function lateNote(release: Release, data: Record<string, Point[]> | null | undefined): string | null {
+  if (!data || release === "pce" || release === "gdp") return null;
+  const now = Date.now(), due = monthDue(release, now), newest = Math.min(...BLS_SERIES[release].map((s) => newestOf(data[s])));
+  return due !== null && newest < due && paused(now) ? USED_UP : null;
+}
+
+/** One release's series, oldest first. The bureau is only asked when a month must be out that neither the app nor this browser has. */
 export async function figures(release: Release): Promise<Figures> {
-  const now = Date.now(), have = store()[release], data = have?.data as Figures | undefined;
-  const complete = data && BLS_SERIES[release].every((s) => Array.isArray(data[s]) && data[s]!.length);
-  if (complete && now - have!.at < 72 * HOUR) {
-    const due = monthDue(release, now), newest = Math.min(...BLS_SERIES[release].map((s) => data[s]![data[s]!.length - 1]!.time));
-    const last = officialEvents().filter((e) => e.id.startsWith(`${release}-`) && e.t <= now).pop(), wait = last && now - last.t < 3 * HOUR ? HOUR / 3 : 6 * HOUR;
-    if (due === null || newest >= due || now - Math.max(have!.at, tried[release] ?? 0) < wait) return data;
-  }
-  const pause = store().pause;
-  if (pause && now - pause.at < PAUSE) { if (complete) return data; throw new Error(USED_UP); }
+  if (release === "pce" || release === "gdp") return kept(`bea:${release}`, 6 * HOUR, () => bea(BEA[release]));
+  const now = Date.now(), base = await shipped(), have = store()[release], own = have?.data as Figures | undefined;
+  shippedAt = base.loaded;
+  const data = Object.fromEntries(BLS_SERIES[release].map((s) => [s, over(base.series[s], Array.isArray(own?.[s]) ? own[s] : [])])) as Figures;
+  const due = monthDue(release, now), newest = Math.min(...BLS_SERIES[release].map((s) => newestOf(data[s])));
+  if (due === null || newest >= due || now - Math.max(have?.at ?? 0, tried[release] ?? 0) < patience(release, now) || paused(now)) return data;
   return kept(`bls:${release}`, HOUR / 3, async () => {
     tried[release] = now;
     try {
-      const got = Object.fromEntries(await Promise.all(BLS_SERIES[release].map(async (s) => [s, readBls(await (await ask(`${BLS}/${s}`, "The US Bureau of Labor Statistics")).json())] as const)));
+      const got = Object.fromEntries(await Promise.all(BLS_SERIES[release].map(async (s) => [s, await askBls(s)] as const)));
       save(release, got);
-      return got;
+      return Object.fromEntries(BLS_SERIES[release].map((s) => [s, over(data[s], got[s])]));
     } catch (e) {
       if (e instanceof Error && e.message === USED_UP) save("pause", null);
-      if (complete) return data; // older figures, shown with their month
-      throw e;
+      return data; // older figures, shown with their month
+    }
+  });
+}
+
+/** Series of the Bureau of Economic Analysis: all months or quarters, oldest first. */
+async function bea(series: string[]): Promise<Figures> {
+  const once = () => ask(`https://api.db.nomics.world/v22/series?series_ids=${series.map((s) => `BEA/${s}`).join(",")}&observations=1`, "DBnomics");
+  // When busy it turns questions away for a moment; the second try usually gets through.
+  const r = await once().catch(() => new Promise((then) => setTimeout(then, 4000)).then(once));
+  const got = readDbnomics(await r.json() as DbnomicsAnswer);
+  if (!series.every((s) => got[s.split("/")[1]!]?.length)) throw new Error("DBnomics has no US growth figures at the moment.");
+  return got;
+}
+export interface DbnomicsAnswer { series?: { docs?: { series_code: string; period: string[]; value: (number | string | null)[] }[] } }
+export const readDbnomics = (a: DbnomicsAnswer): Figures => Object.fromEntries((a.series?.docs ?? []).map((d) => [d.series_code, d.period.flatMap((p, k) => { const value = d.value[k], time = dayOf(p); return typeof value === "number" && Number.isFinite(time) ? [{ time, value }] : []; })]));
+
+// ---- oil and gas ---------------------------------------------------------------------------------
+
+/** Weekly US energy figures: ten years come with the app (scripts/us_energy.py), the newest week through this site. */
+export const energy = () => kept("energy", HOUR, async () => {
+  const file = (await import("./us_energy.json")).default as unknown as EnergyFile, own = (store().energy?.data ?? {}) as Weekly, base = addWeeks(readEnergy(file), own);
+  try {
+    const r = await ask("/feeds/energy.json", "The US energy agency");
+    if (!r.ok) throw new Error("The US energy agency's newest week could not be loaded.");
+    const fresh = weeksOf(await r.json() as EnergyWeekAnswer), first = dayOf(file.first) + (Object.values(file.series)[0]!.length - 1) * 7 * DAY;
+    // Weeks that the app does not have yet are remembered, so that none is missing next time.
+    const keep = Object.fromEntries(Object.entries(addWeeks(own, fresh)).map(([s, p]) => [s, p.filter((q) => q.time > first)]).concat(Object.entries(fresh).filter(([s]) => !own[s]).map(([s, p]) => [s, p.filter((q) => q.time > first)])));
+    save("energy", keep);
+    return { weekly: addWeeks(base, fresh), problem: null as string | null };
+  } catch (e) {
+    return { weekly: base, problem: `${e instanceof Error ? e.message : String(e)} Shown is what came with the app.` as string | null };
+  }
+});
+
+// ---- the parts of inflation ----------------------------------------------------------------------
+
+/** What is asked for a new month: first the changes over a year, on another day those over a month. */
+const PART_SERIES = [...PARTS.map((p) => measured(p.id)), ...PARTS.map((p) => adjusted(p.id))];
+/** Of the bureau's 25 questions a day, the seven figures above need up to seven. */
+const PART_QUESTIONS = PARTS.length;
+export interface PriceParts { series: Figures; weights: Weights; loaded: number }
+/** Index numbers of every part of consumer prices, with the headline. */
+export async function priceParts(): Promise<PriceParts> {
+  const now = Date.now(), base = await shipped(), all = await figures("cpi"), have = store().parts, own = (have?.data ?? {}) as Figures;
+  const join = (o: Figures): PriceParts => ({ series: { ...Object.fromEntries(PART_SERIES.map((s) => [s, over(base.series[s], o[s])])), ...all }, weights: base.weights, loaded: Math.max(base.loaded, have?.at ?? 0) });
+  const ready = join(own), month = newestOf(all.CUUR0000SA0), missing = PART_SERIES.filter((s) => newestOf(ready.series[s]) < month).slice(0, PART_QUESTIONS);
+  if (!missing.length || paused(now) || (have && now - have.at < 20 * HOUR)) return ready;
+  return kept("bls:parts", 20 * HOUR, async () => {
+    try {
+      const got = Object.fromEntries(await Promise.all(missing.map(async (s) => [s, (await askBls(s)).filter((p) => p.time > newestOf(base.series[s]) - 400 * DAY)] as const)));
+      save("parts", { ...own, ...got });
+      return join({ ...own, ...got });
+    } catch (e) {
+      if (e instanceof Error && e.message === USED_UP) save("pause", null);
+      return ready;
     }
   });
 }

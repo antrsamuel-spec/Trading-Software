@@ -8,7 +8,8 @@ import { ACK_KEY, useLegal } from "./access";
 
 /**
  * Shown once per terms version: the essentials, including that this browser will contact Binance,
- * Deribit, Bluesky, CoinLore and public statistics offices directly (D-094, D-101, D-125, D-126). Market data loads only after "I understand".
+ * Deribit, Bluesky, CoinLore, public offices, and services for maps, satellite pictures and ships directly (D-094, D-101, D-125, D-126, D-144).
+ * Market data loads only after "I understand".
  */
 export function FirstVisitNotice({ onAccepted }: { onAccepted: () => void }) {
   const { legal, openLegal } = useLegal();
@@ -31,7 +32,8 @@ export function FirstVisitNotice({ onAccepted }: { onAccepted: () => void }) {
           <li><b>High risk.</b> Crypto and leveraged perpetual futures can lose more money than you put in; most traders lose money.</li>
           <li><b>Simulated results.</b> Backtests and similar results are hypothetical and made with hindsight. They do not predict anything.</li>
           <li><b>Runs in your browser.</b> All calculations happen on your device. To get prices, your browser connects directly to
-            Binance and Deribit, for the number of coins in circulation to CoinLore, for economic figures to the BIS, the European Central Bank, Frankfurter and the US Bureau of Labor Statistics, and for headlines to the Bluesky network. They receive your IP address. The site's operator stores only your account: email address and password.</li>
+            Binance and Deribit, for the number of coins in circulation to CoinLore, for economic figures to the BIS, the European Central Bank, Frankfurter, the New York Fed, DBnomics and the US Bureau of Labor Statistics,
+            for headlines to the Bluesky network, and when you open the world map to NASA, the US Geological Survey, the IMF, Fintraffic, Element 84 and Amazon's storage. They receive your IP address. The site's operator stores only your account: email address and password.</li>
         </ul>
         <p className="muted small">
           No cookies, no tracking. By continuing you accept the{" "}

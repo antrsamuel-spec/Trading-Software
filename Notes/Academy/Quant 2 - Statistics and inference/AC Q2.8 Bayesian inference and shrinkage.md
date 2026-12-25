@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q2.7 Multiple testing and data snooping|
 **Learn these first:** [[AC Q2.2 Maximum likelihood|Maximum likelihood]] and [[AC Q1.2 Probability and Bayes' rule|Probability and Bayes' rule]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
 > - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
 > - **Spread**: The gap between the highest bid and the lowest ask.

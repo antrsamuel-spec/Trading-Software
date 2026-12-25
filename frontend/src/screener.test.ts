@@ -109,6 +109,7 @@ describe("searching the news (D-128)", () => {
     expect([found("rate from:wsj", cut), found("rate from:WSJ", japan)]).toEqual([false, true]);
     expect([found('"bank"', cut), found('"bank"', japan)]).toEqual([false, true]);   // "Banks" is another word
     expect(found("reuters", cut)).toBe(true);
+    expect([found("from:official", cut), found("from:official", item("Rates unchanged", "European Central Bank")), found("rates from:ecb", item("Rates unchanged", "European Central Bank"))]).toEqual([false, true, true]);
     expect([emptyQuery(parseNews("  OR ")), emptyQuery(parseNews('"'))]).toEqual([true, true]);
     expect(found("“rate cut”", cut)).toBe(true);
   });
@@ -183,6 +184,8 @@ describe("saving to files (D-128)", () => {
   it("quotes, and never hands a formula to the spreadsheet", () => {
     const t = [{ head: ["a", "b"], rows: [['say "hi", now', "-5"], ["=1+1", "@cmd"], ["-2x50000C", "-0.8%"]] }];
     expect(toCsv(t, ["BTC", "source, licence"])).toBe('a,b\r\n"say ""hi"", now",-5\r\n\'=1+1,\'@cmd\r\n\'-2x50000C,-0.8%\r\n\r\n# BTC\r\n"# source, licence"\r\n');
+    // Tiny numbers stay numbers, texts that look like one do not run as a formula.
+    expect(toCsv([{ head: ["v"], rows: [["-3.2e-58"], ["6.02963199e-61"], ["-1e5+A1"], ["-2+3"]] }], [])).toBe("v\r\n-3.2e-58\r\n6.02963199e-61\r\n'-1e5+A1\r\n'-2+3\r\n\r\n");
     expect(toTabs(t)).toBe("a\tb\nsay \"hi\", now\t-5\n'=1+1\t'@cmd\n'-2x50000C\t-0.8%");
   });
   it("names files so that every system accepts them", () => {

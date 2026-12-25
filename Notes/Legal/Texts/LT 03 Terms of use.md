@@ -30,11 +30,11 @@ Trading crypto-assets and leveraged perpetual futures involves a high risk of lo
 
 ## 4. Simulated results and estimates
 
-Backtests, optimisations, robustness tests, portfolio results and signal tests are hypothetical. They are made with the benefit of hindsight, do not represent real trading and do not predict future results. Estimates such as options gamma levels rely on assumptions that may be wrong. See [[LT 05 Hypothetical performance|Hypothetical performance]].
+Backtests, optimisations, robustness tests, portfolio results and signal tests are hypothetical. They are made with the benefit of hindsight, do not represent real trading and do not predict future results. Estimates such as options gamma levels, hedging amounts or the expected path of a key rate rely on assumptions that may be wrong. See [[LT 05 Hypothetical performance|Hypothetical performance]].
 
 ## 5. Data
 
-Market data is downloaded by **your own browser directly** from third parties ([[LT 08 Data sources|Data sources]]), for your personal, non-commercial research and education. Their terms apply to that use, and you are responsible for complying with them; you may not copy, resell or redistribute the data. Data may be delayed, incomplete or wrong and must not be relied on for trading. Where a provider is not available in your country, its data cannot be loaded.
+Market data is downloaded by **your own browser directly** from third parties ([[LT 08 Data sources|Data sources]]), for your personal, non-commercial research and education. Their terms apply to that use, and you are responsible for complying with them; you may not copy, resell or redistribute the data. Data may be delayed, incomplete or wrong and must not be relied on for trading. Where a provider is not available in your country, its data cannot be loaded. Ship positions, sea lanes and satellite pictures are for information only and must not be used for navigation.
 
 ## 6. Acceptable use
 

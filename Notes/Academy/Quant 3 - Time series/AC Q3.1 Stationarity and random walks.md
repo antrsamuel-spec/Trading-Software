@@ -25,8 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q2.10 Designing an honest test|Designing
 **Learn these first:** [[AC Q2.6 When regressions lie|When regressions lie]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Spread**: The gap between the highest bid and the lowest ask.
 > - **t-statistic**: How large a result is compared with what luck produces.
 > - **Volatility**: How much the price moves, in either direction.

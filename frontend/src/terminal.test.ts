@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SymbolInfo } from "./api";
 import { pricePrecision } from "./format";
+import { nextTry } from "./nextTry";
 import { priceText } from "./terminal/parts";
 import { LESSON_BY_ID } from "./academy/lessons";
 import { AllMarkets } from "./live/allMarkets";
@@ -12,8 +13,10 @@ import { alarmLevel } from "./live/alarms";
 import { foldStories } from "./news/classify";
 import { bySector, sectorOf, summary, type Market } from "./terminal/sectors";
 import { treemap } from "./terminal/treemap";
-import { addList, addPanel, cleanTerminal, closePanel, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setLayout, setPage, terminal, toggleWatch } from "./terminal/store";
+import { addList, addPanel, cleanTerminal, closePanel, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openBefore, openDesk, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setLayout, setPage, terminal, toggleWatch } from "./terminal/store";
 import { fills } from "./chart/tiles";
+import { DESKS } from "./terminal/desks";
+import { presetById } from "./chart/layouts";
 
 const sym = (symbol: string): SymbolInfo => ({ symbol, name: `${symbol} perpetual`, base_asset: symbol, tags: [], binance_symbol: `${symbol}USDT` }) as unknown as SymbolInfo;
 const SYMBOLS = ["BTC", "ETH", "SOL", "W", "HP", "1000PEPE", "ALL"].map(sym);
@@ -41,6 +44,16 @@ describe("very small prices (F-085)", () => {
     expect(priceText(0.0034567, { ...sym("1000PEPE"), tick_size: 0.0000001 })).toBe("0.0034567");
     expect(alarmLevel("-10%", 0.0034567, 0.0000001)).toBe(0.003111);
   });
+});
+
+describe("asking a source again after it failed", () => {
+  const waits = (every: number) => { const out: number[] = []; for (let n = 1; n < 50; n++) { const w = nextTry(n, every); if (w === null) break; out.push(w / 60_000); } return out; };
+  it("tries after a minute, then ever more rarely, and leaves the rest to the usual next time", () => {
+    expect(waits(3_600_000)).toEqual([1, 3, 9, 27]);
+    expect(waits(900_000)).toEqual([1, 3, 9]);
+    expect(waits(60_000)).toEqual([]);
+  });
+  it("does not go on for ever where nothing is asked regularly", () => { expect(waits(0)).toEqual([1, 3, 9, 27]); });
 });
 
 describe("the command line", () => {
@@ -155,6 +168,27 @@ describe("panels", () => {
     expect(terminal().panels[0]!.fn).toBe("W");
     resetTerminalStore();
     expect(terminal().views[0]!.name).toBe("Morning");
+  });
+  it("opens a ready-made desk for the market of the active panel, and goes back", () => {
+    pickSymbol(0, "DOGE");
+    const was = terminal().panels.map((p) => p.fn);
+    openDesk("world");
+    expect(terminal().tiles).toHaveLength(3);
+    expect(terminal().panels.slice(0, 3).map((p) => [p.fn, p.symbol])).toEqual([["GLOB", "DOGE"], ["SHIP", "DOGE"], ["ENRG", "DOGE"]]);
+    openBefore();
+    expect(terminal().panels.map((p) => p.fn)).toEqual(was);
+    openDesk("options");
+    expect(terminal().panels.slice(0, 4).every((p) => p.symbol === "BTC" && p.group === "a")).toBe(true);   // DOGE has no options
+    // From desk to desk, also after a reload, the way back leads to the arrangement of one's own.
+    openDesk("economy"); setPage(0, { arg: "REAL" }); openDesk("chart"); resetTerminalStore(); openBefore();
+    expect(terminal().panels.map((p) => p.fn)).toEqual(was);
+    openBefore();
+    expect(terminal().panels[1]!.fn).toBe("MDM");
+    // A desk that was changed counts as one's own.
+    setPage(1, { fn: "HP" }); openDesk("world"); openBefore();
+    expect(terminal().panels[1]!.fn).toBe("HP");
+    for (const d of DESKS) for (const [fn] of d.pages) expect(FUNCTIONS.some((f) => f.code === fn && !f.tab), `${d.name}: ${fn}`).toBe(true);
+    for (const d of DESKS) expect(d.pages.length).toBe(presetById(d.layout).cells);
   });
   it("repairs anything stored that is unknown", () => {
     expect(cleanTerminal(null)).toEqual(defaultTerminal());

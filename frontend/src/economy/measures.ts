@@ -74,6 +74,16 @@ export function maturity(label: string): Maturity | null {
   return { years: year ? n : n / 12, label: year ? `${n}Y` : `${n}M` };
 }
 
+/** The New York Fed's table of the overnight rate: the middle of the Fed's range on each day, oldest first. */
+export function readFedRate(text: string): Point[] {
+  const [head, ...rows] = text.trim().split(/\r?\n/), names = (head ?? "").split(","), low = names.indexOf("Target Rate From (%)"), high = names.indexOf("Target Rate To (%)");
+  if (low < 0 || high < 0) return [];
+  return rows.flatMap((r) => {
+    const c = r.split(","), d = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(c[0]!), a = Number(c[low]), b = Number(c[high]);
+    return d && c[high] && Number.isFinite(a) && Number.isFinite(b) ? [{ time: dayOf(`${d[3]}-${d[1]}-${d[2]}`), value: (a + b) / 2 }] : [];
+  }).sort((x, y) => x.time - y.time);
+}
+
 /** The US Treasury's file for a year, newest day first in the file. */
 export function readTreasury(text: string): Curve {
   const [head, ...rows] = text.trim().split(/\r?\n/), names = (head ?? "").split(",").slice(1).map((n) => maturity(n.replace(/"/g, "")));

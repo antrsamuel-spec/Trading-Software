@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q8.2 Carry - being paid to hold|Carry: b
 **Learn these first:** [[AC Q8.1 Trend - the oldest documented edge|Trend: the oldest documented edge]] and [[AC Q5.4 Factor models and hedging|Factor models and hedging]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Squeeze**: A very quiet stretch, or traders forced to buy back (the lesson says which).
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.

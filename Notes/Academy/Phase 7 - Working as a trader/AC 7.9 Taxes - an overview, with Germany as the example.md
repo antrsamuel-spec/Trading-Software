@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 7.8 When the exchange is the risk|When t
 **Learn these first:** [[AC 7.8 When the exchange is the risk|When the exchange is the risk]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Perpetual**: A futures contract that never ends.
 

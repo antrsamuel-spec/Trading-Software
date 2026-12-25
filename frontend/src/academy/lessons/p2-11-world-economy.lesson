@@ -22,8 +22,13 @@ So the same few numbers move shares, currencies and coins. You do not have to fo
 | `JAPAN COUN` | One economy on one page |
 | `ECST` | The US figures that move markets most |
 | `GC` | Yield curves: what governments pay for loans |
+| `WIRP` | Where lenders expect the Fed's rate |
 | `EUR FX` | Exchange rates |
+| `ENRG` | Oil and gas in storage, and the price of oil |
+| `GLOB`, `SHIP` | The world with its sea lanes, and the ships in the straits |
 | `ECO RESULTS` | What came out on the last big dates |
+
+This lesson gives you the basics. The elective track *Reading the world economy* takes each page apart, starting with [[us-figures]].
 
 # The key rate: ECON
 
@@ -55,7 +60,7 @@ The codes are forgiving: `COUN JP`, `COUN JAPAN` and `JPY COUN` open the same pa
 
 # US figures: ECST
 
-Three US reports move crypto most often. They come at 8:30 in New York.
+Ten figures from a handful of US reports. Three of the reports move crypto most often: consumer prices, jobs and producer prices. They come at 8:30 in New York.
 
 | Report | What it says | Why it matters |
 |---|---|---|
@@ -63,6 +68,8 @@ Three US reports move crypto most often. They come at 8:30 in New York.
 | **Core** consumer prices | The same without food and energy | Shows the lasting trend |
 | **Jobs report** | New jobs, unemployment, pay | A weak labour market speaks for lower rates |
 | **Producer prices** (PPI) | What companies charge | Can hint at later shop prices |
+| **Private spending** (PCE) | Prices of all that people buy, measured another way | The Fed's goal of 2 % is meant for this one |
+| **Growth** (GDP) | How fast the economy grows | Shows whether high rates begin to hurt |
 
 "Over a year" and "over a month" answer different questions. If prices rose 0.2 % this month, that is a calm month, even if they are still 3.5 % higher than a year ago. The yearly number falls only slowly, because it still contains eleven older months.
 

@@ -25,11 +25,13 @@ Up: [[Academy Index]] · Previous: [[AC Q4.9 Monte Carlo pricing and variance re
 **Learn these first:** [[AC Q4.3 Options, payoffs and no-arbitrage|Options, payoffs and no-arbitrage]] and [[AC Q3.8 Cointegration and pairs|Cointegration and pairs]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Leverage**: Position size divided by the deposit for it.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Liquidation**: The exchange closes a trader's position because the deposit is used up.
 > - **Perpetual**: A futures contract that never ends.
+> - **Expiry**: The moment at which an option ends.
+> - **Delta of an option**: How many dollars it gains when the coin rises by 1 dollar, and so how many coins hedge it.
+> - **Premium**: The price paid for an option.
 
 ## What you will learn
 

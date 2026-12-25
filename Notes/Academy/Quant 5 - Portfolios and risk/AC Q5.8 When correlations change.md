@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q5.7 Leverage, growth and the Kelly port
 **Learn these first:** [[AC Q5.4 Factor models and hedging|Factor models and hedging]] and [[AC Q3.5 Volatility clustering and EWMA|Volatility clustering and EWMA]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Liquidation**: The exchange closes a trader's position because the deposit is used up.
 > - **Volatility**: How much the price moves, in either direction.

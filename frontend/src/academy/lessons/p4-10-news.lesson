@@ -17,6 +17,12 @@ When something big happens, a panel fills the right side of the screen on every 
 - **News**: a newsroom marked a story about markets as breaking, or two newsrooms reported the same event. You see the headline, a short summary and a link.
 - **Sudden price move**: a watched price moved sharply within 60 seconds. No reason is known yet.
 
+| Watched | Alert from |
+|---|---|
+| 8 large coins | 2 % in 60 seconds |
+| 14 stock contracts on Binance | 2.5 % in 60 seconds |
+| 2 index-fund contracts (SPY, QQQ) | 1 % in 60 seconds |
+
 :::tour news #news-list
 The latest headlines, newest first. Choose "Major only" to see what counts as big.
 :::
@@ -39,11 +45,27 @@ The same choice as a list, with the number of headlines per country. It works wi
 
 A headline counts for a country when it names the country, its people, its capital or its central bank: "German", "Berlin" and "Bundesbank" all count for Germany. That is a rule, not understanding, so some headlines land on the wrong country ("Paris Hilton" counts for France). The newsrooms mostly write about a few large countries, so most countries have no headlines at a given moment.
 
-| Watched | Alert from |
-|---|---|
-| 8 large coins | 2 % in 60 seconds |
-| 14 stock contracts on Binance | 2.5 % in 60 seconds |
-| 2 index-fund contracts (SPY, QQQ) | 1 % in 60 seconds |
+**Surface** changes what the globe is painted with: the plain map, yesterday's picture from a satellite, the Earth without clouds, or its lights at night. **Day and night** darkens the half on which the sun is down.
+
+:::tour news #news-look
+The surface of the globe. The satellite takes its picture in strips over a day, so today's is still missing.
+:::
+
+# Who says it: newsrooms and officials
+
+Six authorities post here themselves: the Federal Reserve, the New York Fed, the European Central Bank, the Bundesbank, the European Commission and the International Energy Agency.
+
+:::tour news #news-show
+"Official voices" leaves only those six. In the terminal, the button Official on the page N does the same.
+:::
+
+| | Newsroom | Authority |
+|---|---|---|
+| Speed | Often minutes after the event | Exact on time for planned decisions |
+| What it says | What happened, and what others think of it | What was decided, in careful words |
+| What is missing | The full text | Doubts, and what went wrong |
+
+For a rate decision, read the authority for the wording and the newsroom for the reaction. An official post alone does not open an alert: most of them are speeches and statistics. Together with a newsroom that reports the same event, it does.
 
 # The price is usually first
 
@@ -70,6 +92,7 @@ The headline came about seven minutes after the jump began. The price alarm is b
 | `N ETF OR SEC` | Either word |
 | `N "RATE CUT" -JAPAN` | Exactly this phrase, but nothing about Japan |
 | `N TARIFF FROM:REUTERS` | One newsroom only |
+| `N RATE FROM:OFFICIAL` | Only what central banks and authorities post themselves |
 
 The app starts with the latest few posts of each newsroom. **Look further back** loads 100 older ones from each; press it again for more. How far that reaches depends on how much a newsroom posts: hours for some, weeks for others.
 
@@ -105,6 +128,12 @@ Looking back, the right trade always seems obvious. You remember the one big mov
 - The move will continue
 - A headline is certain to follow
 > There may be no headline at all, and the move can reverse.
+
+? The Fed has just decided. Where do you read the exact wording?
+* In the Fed's own post, under "Official voices"
+- In the headline that arrived first
+- On the globe
+> A headline is somebody's summary. The careful words themselves are the news here.
 
 ? Why can a headline trade look easier afterwards than it was?
 - Headlines are always right

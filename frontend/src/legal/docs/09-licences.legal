@@ -17,11 +17,11 @@ The research engine runs in your browser on **Pyodide** (Mozilla Public License 
 
 ## Map of the world
 
-The globe on the News page draws country borders from **Natural Earth** (public domain, naturalearthdata.com), in the form prepared by the **world-atlas** package, which is licensed under the ISC licence:
+The globes and maps draw country borders from **Natural Earth** (public domain, naturalearthdata.com), in the form prepared by the **world-atlas** package, which is licensed under the ISC licence:
 
 > Copyright 2013-2019 Michael Bostock
 
-Borders and names follow Natural Earth and say nothing about any dispute.
+Borders and names follow Natural Earth and say nothing about any dispute. The sea lanes were calculated by this program on the same map.
 
 ## Fonts
 

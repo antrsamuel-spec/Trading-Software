@@ -1,13 +1,22 @@
+import type { BarPrice } from "lightweight-charts";
 import { describe, expect, it } from "vitest";
 
 import { errorMessage, type FootprintBar } from "./api";
 import { buildGrid, cellColor, compact, imbalances, mergeFactor, mergeRows, tight } from "./footprintGrid";
 import { rollMarkers } from "./chart/markers";
 import { sessionRuns } from "./chart/sessionShade";
-import { formatFull, formatTick, money, parseNumberList, percent, pricePrecision } from "./format";
+import { formatClock, formatFull, formatTick, grouped, money, parseNumberList, percent, pricePrecision, valueFormat, zoneClock } from "./format";
 import { palette, rgb } from "./theme";
 
 describe("time formatting", () => {
+  it("keeps zones, kinds of text, summer and winter apart", () => {
+    const t = Date.UTC(2026, 11, 25, 5, 30, 7) / 1000, zones = ["America/Chicago", "America/New_York", "UTC"] as const, noon = (month: number) => Date.UTC(2026, month, 1, 12) / 1000;
+    for (let again = 0; again < 2; again++) {
+      expect(zones.map((z) => formatFull(t, z))).toEqual(["2026-12-24 23:30 CST", "2026-12-25 00:30 EST", "2026-12-25 05:30 UTC"]);
+      expect(zones.map((z) => [formatClock(t, z), formatClock(t, z, false), formatTick(t, 2, z), formatTick(t, 0, z)].join(" "))).toEqual(["23:30:07 23:30 Dec 24 2026", "00:30:07 00:30 Dec 25 2026", "05:30:07 05:30 Dec 25 2026"]);
+      expect([6, 0].map((m) => formatFull(noon(m), "America/Chicago"))).toEqual(["2026-07-01 07:00 CDT", "2026-01-01 06:00 CST"]);
+    }
+  });
   it("shows Chicago winter time as CST", () => {
     // 2026-01-14 15:00 UTC is 09:00 in Chicago (UTC-6).
     expect(formatFull(Date.UTC(2026, 0, 14, 15, 0) / 1000, "America/Chicago")).toBe("2026-01-14 09:00 CST");
@@ -32,9 +41,30 @@ describe("time formatting", () => {
     expect(formatTick(Date.UTC(2027, 0, 1) / 1000, 0, "America/Chicago")).toBe("2027");
     expect(formatTick(t, 3, "America/Chicago")).toBe("09:00");
   });
+  it("names a daily candle after its own day in every zone, and a shorter one after the day of the zone (F-102)", () => {
+    expect(formatTick(Date.UTC(2026, 11, 24) / 1000, 2, "America/Chicago")).toBe("Dec 24");
+    expect(formatTick(Date.UTC(2026, 11, 24, 6) / 1000, 2, "America/Chicago")).toBe("Dec 24");
+    expect(formatTick(Date.UTC(2026, 11, 24, 5) / 1000, 2, "America/Chicago")).toBe("Dec 23");
+  });
+  it("rounds whole numbers on a chart instead of cutting them off (F-109)", () => {
+    const f = valueFormat(0), write = (v: number) => (f.type === "custom" ? f.formatter(v as BarPrice) : "");
+    expect([3.7, 48.9, -4652.6, -0.2, 0, 12_000].map(write)).toEqual(["4", "49", "−4653", "0", "0", "12000"]);
+    expect(valueFormat(2)).toEqual({ type: "price", precision: 2, minMove: 0.01 });
+  });
+  it("knows the clock of a zone on both sides of a change", () => {
+    const ny = zoneClock("America/New_York"), hours = (y: number, m: number, d: number, h: number) => ny(Date.UTC(y, m, d, h) / 1000) / 3600;
+    expect([hours(2026, 2, 8, 6), hours(2026, 2, 8, 7), hours(2026, 10, 1, 5), hours(2026, 10, 1, 6)]).toEqual([-5, -4, -4, -5]);
+    expect(zoneClock("UTC")(1_700_000_000)).toBe(0);
+  });
 });
 
 describe("number formatting", () => {
+  it("groups thousands like the browser's own function, with formatters that are made once", () => {
+    for (const v of [0, -0.4, 42_793.1, 1e9 + 0.5, 0.0034567, -12_345.678]) for (const d of [0, 1, 2, 5, 7]) {
+      expect(grouped(v, d)).toBe(v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
+      expect(grouped(v, 0, d)).toBe(v.toLocaleString("en-US", { maximumFractionDigits: d }));
+    }
+  });
   it("formats money, percent and missing values", () => {
     expect(money(-1234.5)).toBe("-$1,234.50");
     expect(money(null)).toBe("n/a");

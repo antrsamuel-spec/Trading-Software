@@ -10,7 +10,7 @@ export function cellValue(text: string): string {
   const n = t.replace(/ ?%$/, "%");
   return /^[+-]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?%?$/.test(n) ? n.replace(/,/g, "").replace(/^\+/, "") : /^(…|–)$/.test(t) ? "" : t;
 }
-const NUMBER = /^-?\d+(\.\d+)?%?$/;
+const NUMBER = /^-?\d+(\.\d+)?(e[+-]?\d+)?%?$/;
 /** A text that begins like a formula is marked as text, so that a spreadsheet does not run it. */
 const safe = (v: string) => (/^[=+\-@\t]/.test(v) && !NUMBER.test(v) ? `'${v}` : v);
 const quoted = (v: string) => (/[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);

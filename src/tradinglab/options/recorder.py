@@ -12,6 +12,7 @@ app runs; `scripts/record_gamma.py` records once, for a scheduled task.
 """
 from __future__ import annotations
 
+import json
 import logging
 import threading
 from dataclasses import dataclass
@@ -83,6 +84,29 @@ def load_snapshots(root: Path, currency: str) -> pd.DataFrame:
         frame["hour"] = pd.Timestamp(f"{p.parent.name[5:]}T{p.stem}:00", tz="UTC")
         frames.append(frame)
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=COLUMNS + ["as_of", "spot", "hour"])
+
+
+REACH = 0.4              # strikes within 40 % of the price ...
+AHEAD_MS = 200 * 86400_000  # ... that end within 200 days: about 97 % of all gamma
+
+
+def recorded_times(root: Path, currency: str) -> list[int]:
+    """Start of every recorded hour in milliseconds, oldest first."""
+    files = sorted((root / f"currency={currency}").glob("date=*/*.parquet"))
+    return [int(datetime.fromisoformat(f"{p.parent.name[5:]}T{p.stem}:00+00:00").timestamp() * 1000) for p in files]
+
+
+def books_of_day(root: Path, currency: str, day: str) -> str:
+    """The recorded hours of one UTC day as JSON: per hour the time, the price and [strike, call, iv, expiry, open interest]."""
+    books = []
+    for path in sorted((root / f"currency={currency}" / f"date={day}").glob("*.parquet")):
+        frame = read_parquet_frame(path)
+        spot, stamp = float(frame["spot"].iloc[0]), int(pd.Timestamp(frame["as_of"].iloc[0]).timestamp() * 1000)
+        near = frame[(frame["open_interest"] > 0) & (frame["mark_iv"] > 0) & ((frame["strike"] / spot - 1).abs() <= REACH)
+                     & (frame["expiration_timestamp"] > stamp) & (frame["expiration_timestamp"] - stamp <= AHEAD_MS)]
+        rows = zip(near["strike"], near["option_type"], near["mark_iv"], near["expiration_timestamp"], near["open_interest"])
+        books.append({"time": stamp, "price": spot, "options": [[float(k), int(kind == "call"), round(float(iv) / 100, 5), int(end), float(oi)] for k, kind, iv, end, oi in rows]})
+    return json.dumps({"coin": currency, "day": day, "books": books}, separators=(",", ":"))
 
 
 class GammaRecorder:

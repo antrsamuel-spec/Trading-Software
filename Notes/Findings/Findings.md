@@ -103,3 +103,19 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-091 Binance stamped its statistics early for six weeks\|F-091]] | look-ahead | Files of 1 Oct to 15 Nov 2026 carry the time 5 minutes early; one timing rule for files and live values; resolved |
 | [[F-092 Footprint candles stayed incomplete after the full hour\|F-092]] | orderflow | In the first half hour after a full hour, finished live candles could stay marked incomplete; resolved |
 | [[F-093 The saved file held the sign-in\|F-093]] | security | The file written by SAVE held the sign-in tokens since phase 52; left out now; delete older files; resolved |
+| [[F-094 The quarter of the day explains little\|F-094]] | research | Lows and highs by quarter of the day look almost like coin tosses; the time quarters indicator says nothing about direction |
+| [[F-095 Bitcoin stayed inside the expected range more often than a bell curve\|F-095]] | research | 77.9 % of 1,000 days closed inside one usual move, 5.2 % outside two |
+| [[F-096 Short yields move before the Fed does\|F-096]] | research | The two-year yield moved with the Fed's step 13 of 19 times before it, 7 of 19 on the day; no simple rule for real yields and Bitcoin |
+| [[F-097 Ships in five straits from 2022 to 2026\|F-097]] | data | Suez lost almost half of its ships in 2024, Hormuz four fifths in 2026 |
+| [[F-098 Chrome refuses the second part of a file it is still caching\|F-098]] | browser | Pictures of ports failed at times; these requests now bypass the cache; resolved |
+| [[F-099 Delta of an option was explained as delta of the order flow\|F-099]] | academy | Words with two meanings are now explained by lesson; resolved |
+| [[F-100 One address of Binance was missing in the privacy policy\|F-100]] | legal | data.binance.vision is named now, and a test compares code, header and policy; resolved |
+| [[F-101 The weights of US inflation follow from its index numbers\|F-101]] | data | Calculated to about 0.05 points; a split that does not fit is refused |
+| [[F-102 Days on the charts began at midnight world time\|F-102]] | charts | Dates on the time axis now stand at midnight of the chosen zone, and daily candles carry their own date; resolved |
+| [[F-103 A page waited up to an hour after a source failed\|F-103]] | data | Pages of the terminal ask again after 1, 3, 9 and 27 minutes; resolved |
+| [[F-104 Pages with options stood still for moments\|F-104]] | browser | Formatters are built once, options are prepared once for all prices, refreshes run in small pieces; resolved |
+| [[F-105 Deribit has only about half of the Bitcoin options\|F-105]] | data | Options on a US fund are about as large; the pages say that only Deribit is counted |
+| [[F-106 Option trades of a break could be missing\|F-106]] | data | Every gap is filled from the last certain moment, and until then the pages say that they are loading; resolved |
+| [[F-107 Zero gamma was not always the nearest one\|F-107]] | options | With two changes of sign near the price, the farther one could be shown; now the nearest counts and GEX names the other; resolved |
+| [[F-108 The gamma field forgot what had ended\|F-108]] | options | After an expiry, past hours without a record lost the options that had just ended; they now keep the last known ones; resolved |
+| [[F-109 Small errors that only showed at full size\|F-109]] | charts | Whole numbers were cut off instead of rounded, zero gamma drew a line across the chart when it jumped, sliders stopped early; resolved |

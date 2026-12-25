@@ -25,11 +25,14 @@ Up: [[Academy Index]] · Previous: [[AC 5.8 Positioning - funding, open interest
 **Learn these first:** [[AC 5.8 Positioning - funding, open interest, ratios and DVOL|Positioning: funding, open interest, ratios and DVOL]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Market maker**: A trader who keeps both buy and sell orders waiting and earns the gap between them.
 > - **Open interest**: How many contracts are open right now.
 > - **Tick**: The smallest step a price can move.
 > - **Volatility**: How much the price moves, in either direction.
+> - **Call, put**: The right to buy (call) or to sell (put) at a fixed price.
+> - **Strike**: The fixed price in an option.
+> - **Expiry**: The moment at which an option ends.
+> - **Delta of an option**: How many dollars it gains when the coin rises by 1 dollar, and so how many coins hedge it.
 
 ## What you will learn
 
@@ -37,9 +40,10 @@ Up: [[Academy Index]] · Previous: [[AC 5.8 Positioning - funding, open interest
 2. Why dealers' hedging matters
 3. The levels the app shows
 4. Every control of the gamma panel
-5. Why everything says ESTIMATE
-6. Recording history
-7. Check yourself (3 questions)
+5. More than three lines
+6. Why everything says ESTIMATE
+7. Recording history
+8. Check yourself (3 questions)
 
 ## Step 1: Options in one paragraph
 
@@ -90,20 +94,24 @@ On the Chart tab, open **Settings** in the chart's bar and tick **Gamma levels (
 >
 > If both behave alike, the walls are decoration. Round numbers are a special trap: strikes **are** round numbers, so compare with other round numbers.
 
-## Step 5: Why everything says ESTIMATE
+## Step 5: More than three lines
+
+The levels on the chart are the short version. The terminal has six pages for the long one: every strike (`GEX`), every expiry (`GXM`), the field behind the price with a replay (`GXF`), what time and volatility do (`GRK`), who pays for which options (`FLOW`), and the state of the market (`RGM`). The elective track *Reading the options market* goes through them one by one. It begins with [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]].
+
+## Step 6: Why everything says ESTIMATE
 
 Nobody publishes who actually holds the options. The calculation **assumes** dealers are long calls and short puts, the common public convention. If that is wrong, the signs flip and the levels mean something else. Treat them as a rough map of where open interest is concentrated, never as a signal.
 
 > [!info] How the numbers are calculated
-> - **Data**: Deribit's full public options list for BTC and ETH: every strike and expiry, with open interest and Deribit's mark implied volatility. Other coins have no comparable free options market, so gamma levels exist for Bitcoin and Ether only.
+> - **Data**: Deribit's full public options list for BTC and ETH: every strike and expiry, with open interest and Deribit's mark implied volatility. The levels on the chart exist for Bitcoin and Ether only; the pages of the terminal also cover five smaller coins, which have few options. Options on other exchanges and on funds are not counted. In 2025 and 2026, those on the largest US Bitcoin fund were about as large as Deribit's.
 > - **Gamma**: the Black-Scholes formula with Deribit's mark implied volatility, a zero interest rate and a 365-day year.
 > - **Gamma exposure (GEX)** per option = gamma × open interest × contract size × price² × 1%: the dollar amount of hedging needed for a 1% move. Calls count positive, puts negative (the dealer assumption).
-> - **Zero gamma**: the price where total GEX changes sign, searched within ±20% of the current price with implied volatilities held fixed.
+> - **Zero gamma**: the price where total GEX changes sign, searched within ±20% of the current price with implied volatilities held fixed. If there are several, the nearest counts.
 > - **Expiries**: those within 90 days by default.
 >
 > Deribit rounds the gamma it publishes, so the app's own figures differ slightly from Deribit's display; the project's verification allows for that rounding (finding F-029).
 
-## Step 6: Recording history
+## Step 7: Recording history
 
 Deribit's free data has no history of open interest, so the levels cannot be backtested honestly yet (lesson [[AC 6.12 Order-flow strategies and their limits|Order-flow strategies and their limits]]). While the app runs, it saves an options snapshot once an hour (about 44 KB each). The gamma panel shows how many hours have been recorded. After a few months, those snapshots will make it possible to test whether the levels ever mattered.
 

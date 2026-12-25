@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q5.6 The mathematics of drawdowns|The ma
 **Learn these first:** [[AC Q5.6 The mathematics of drawdowns|The mathematics of drawdowns]] and [[AC Q4.2 Itô's lemma and geometric Brownian motion|Itô's lemma and geometric Brownian motion]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Leverage**: Position size divided by the deposit for it.
 > - **Drawdown**: How far the account has fallen from its highest point.
 > - **Edge**: A reason why your trades should earn money on average, after costs.

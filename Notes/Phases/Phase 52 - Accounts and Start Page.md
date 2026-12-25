@@ -16,7 +16,7 @@ Branch `phase-52-accounts`.
 - **Start page:** Terminal, Charts, Academy.
 - **Code:** `frontend/src/account/` (`auth.ts`, `AccountGate.tsx`, `StartPage.tsx`, `places.ts`), `App.tsx`, `run.py`, `vite.config.ts`, security header.
 - **Legal texts:** privacy policy 2.16, terms 2.4 (the first-visit notice appears once more), overview, browser storage.
-- **Lesson:** [[AC E1.1 Layouts, colours and the Academy itself]].
+- **Lesson:** [[AC E3.1 Layouts, colours and the Academy itself]].
 
 ## Verification
 - `python run.py test`: 870 Python and 325 frontend tests passed. The Python tests inside the browser's engine: 869 passed, 1 skipped.

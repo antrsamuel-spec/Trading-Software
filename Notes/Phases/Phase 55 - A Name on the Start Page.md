@@ -14,7 +14,7 @@ Branch `phase-55-name`.
 ## What was added
 - **Appearance, step 5 "Your name"** (`AppearanceTab.tsx`, field `ap-name`); Preview is now step 6.
 - **Start page:** "Where do you want to go, Ada?" (`greeting()` in `frontend/src/theme.ts`, `StartPage.tsx`).
-- **Texts:** lesson [[AC E1.1 Layouts, colours and the Academy itself]], storage page, privacy 2.19.
+- **Texts:** lesson [[AC E3.1 Layouts, colours and the Academy itself]], storage page, privacy 2.19.
 
 ## Verification
 - 870 Python and 335 frontend tests passed (1 new, for the greeting).

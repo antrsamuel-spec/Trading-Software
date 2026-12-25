@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q2.1 Estimators, bias and efficiency|Est
 **Learn these first:** [[AC Q2.1 Estimators, bias and efficiency|Estimators, bias and efficiency]] and [[AC Q1.7 Optimisation and the Kelly criterion|Optimisation and the Kelly criterion]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
 > - **Volatility**: How much the price moves, in either direction.
 

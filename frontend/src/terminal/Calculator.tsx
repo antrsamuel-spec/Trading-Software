@@ -114,6 +114,8 @@ export function Calculator({ i, page, symbol, visible }: ScreenProps) {
               <div><dt title="How much delta changes when the coin rises by 1 %">Gamma, per 1 %</dt><dd>{signed(g.gamma * spot / 100, 4)} {coin}</dd></div>
               <div><dt title="Gain when volatility rises by one percentage point">Vega, per point</dt><dd>{money(g.vega, "+")}</dd></div>
               <div><dt title="What one day brings or costs when nothing else changes">Theta, per day</dt><dd className={side(g.theta)}>{money(g.theta, "+")}</dd></div>
+              <div><dt title="How delta changes when the volatility rises by one point">Vanna</dt><dd>{signed(g.vanna, 4)}</dd></div>
+              <div><dt title="How delta changes when one day passes">Charm, per day</dt><dd>{signed(g.charm, 4)}</dd></div>
             </dl>
             <XYChart id={`ovme-chart-${i}`} title="Gain and loss by price" profit xText={priceText} yText={(y) => `${Math.abs(y) >= 1e5 ? `${y < 0 ? "−" : ""}${compactAxis(Math.abs(y))}` : signed(y, axisDigits(out, spot), "")} $`}
               marks={[{ x: spot * (1 + sh.price), name: sh.price ? "what if" : "now" }, ...out.even.map((x) => ({ x, name: "break-even" }))]}

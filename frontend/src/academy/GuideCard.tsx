@@ -7,10 +7,11 @@ import { useEffect, useLayoutEffect, useState } from "react";
 
 import { CapIcon } from "../components/Icons";
 import { SHOW } from "../components/Pop";
+import { useTerminal } from "../terminal/parts";
 import { TAB_LABELS } from "./curriculum";
 import { DEMO_INFO } from "./demoInfo";
 import type { DemoResult } from "./demos";
-import type { Lesson, Stop } from "./parse";
+import { tourTarget, type Lesson, type Stop } from "./parse";
 import { Markdown } from "./Markdown";
 
 interface Props {
@@ -31,7 +32,7 @@ export function GuideCard({ lesson, stops, index, result, activeTab, onIndex, on
     try { return localStorage.getItem("academy.guideSide") === "right" ? "right" : "left"; } catch { return "left"; }
   });
   const [minimised, setMinimised] = useState(false);
-  const entry = stops[index];
+  const entry = stops[index], panels = useTerminal();
   const [missing, setMissing] = useState(false);
   useEffect(() => setMinimised(false), [index]);
   useEffect(() => {
@@ -41,7 +42,7 @@ export function GuideCard({ lesson, stops, index, result, activeTab, onIndex, on
   }, [onClose]);
   if (!entry) return null;
   const stop = entry.stop;
-  const title = stop.kind === "chart" ? DEMO_INFO[stop.demo]?.title ?? stop.demo : `${TAB_LABELS[stop.tab] ?? stop.tab} tab`;
+  const title = stop.kind === "chart" ? DEMO_INFO[stop.demo]?.title ?? stop.demo : stop.run ?? `${TAB_LABELS[stop.tab] ?? stop.tab} tab`;
   const moveSide = () => {
     const next = side === "left" ? "right" : "left";
     setSide(next);
@@ -49,7 +50,7 @@ export function GuideCard({ lesson, stops, index, result, activeTab, onIndex, on
   };
   return (
     <>
-      {stop.kind === "tour" && activeTab === stop.tab && <Spotlight target={stop.target} onMissing={setMissing} />}
+      {stop.kind === "tour" && activeTab === stop.tab && <Spotlight target={tourTarget(stop, panels.active)} onMissing={setMissing} />}
       <aside className={`guide ${side}${minimised ? " min" : ""}`} id="guide-card" aria-label="Academy guide">
         <header className="guide-head">
           <span className="guide-icon"><CapIcon size={16} /></span>
@@ -77,7 +78,10 @@ export function GuideCard({ lesson, stops, index, result, activeTab, onIndex, on
               </div>
             )}
             {stop.kind === "tour" && activeTab === stop.tab && missing && (
-              <p className="muted small" id="guide-missing">That part is not on screen yet: it appears once you run this tab (or after the first result).</p>
+              <p className="muted small" id="guide-missing">{stop.run ? <>Loading, or another page is open. Type <code>{stop.run}</code> at the top to get this one back.</> : "That part is not on screen yet: it appears once you run this tab (or after the first result)."}</p>
+            )}
+            {stop.kind === "tour" && stop.run && activeTab === stop.tab && panels.full && panels.tiles.length > 1 && (
+              <p className="muted small">Shown alone in panel {panels.active + 1}. The button ▣ in its title brings the others back.</p>
             )}
             {stop.kind === "tour" && activeTab !== stop.tab && (
               <p className="muted small">You left the {TAB_LABELS[stop.tab]} tab. <button type="button" className="ac-link" onClick={() => onIndex(index)}>Go back</button></p>

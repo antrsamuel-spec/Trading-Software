@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q1.9 Eigenvalues, PCA and correlated sim
 **Learn these first:** [[AC Q1.5 The laws of averages and the standard error|The laws of averages and the standard error]] and [[AC Q1.6 Calculus for finance|Calculus for finance]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Drawdown**: How far the account has fallen from its highest point.
 > - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
 > - **Spread**: The gap between the highest bid and the lowest ask.

@@ -58,6 +58,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 55 - A Name on the Start Page]] | Merged into main |
 | [[Phase 56 - Volume Nodes and Absorption]] | Merged into main |
 | [[Phase 57 - Volume Profile]] | Merged into main |
+| [[Phase 58 - Options Desk and World]] | Merged into main |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -137,6 +138,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-21 S58 | [[2026-12-21 S58 A name on the start page]] | [[PE-S58 Session 58 story]] |
 | 2026-12-21 S59 | [[2026-12-21 S59 Volume nodes, absorption and a review]] | [[PE-S59 Session 59 story]] |
 | 2026-12-21 S60 | [[2026-12-21 S60 Volume profile and absorption numbers]] | [[PE-S60 Session 60 story]] |
+| 2026-12-25 S61 | [[2026-12-25 S61 Options desk, rates and the world]] | [[PE-S61 Session 61 story]] |
 
 ## The app runs in the browser
 

@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 5.3 ATR and Bollinger Bands|ATR and Boll
 **Learn these first:** [[AC 5.1 Trends, ranges and swing points|Trends, ranges and swing points]], [[AC 5.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]] and [[AC 5.3 ATR and Bollinger Bands|ATR and Bollinger Bands]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **ATR**: The average size of recent candles, gaps included.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
@@ -46,13 +45,13 @@ Up: [[Academy Index]] · Previous: [[AC 5.3 ATR and Bollinger Bands|ATR and Boll
 9. Your two-minute card
 10. Check yourself (4 questions)
 
-## Step 1: The same candle means different things
+## The same candle means different things
 
 A large green candle at the bottom of a range, in the middle of a trend, and after a 40 % rise are three different events.
 
 **Context** is everything around the candle. A professional reads it first and the candle last.
 
-## Step 2: Step 1: the big chart
+## Step 1: the big chart
 
 Open the daily or 4-hour chart. Answer:
 
@@ -67,7 +66,7 @@ Open the daily or 4-hour chart. Answer:
 >
 > **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 1D.
 
-## Step 3: Step 2: quiet or wild
+## Step 2: quiet or wild
 
 Compare today's movement with normal. **NATR** (ATR as a percentage of price) makes this comparable over time.
 
@@ -79,17 +78,17 @@ Compare today's movement with normal. **NATR** (ATR as a percentage of price) ma
 
 Low volatility tends to be followed by higher volatility **at some point**. Nobody knows which day, or which way.
 
-## Step 4: Step 3: who is positioned how
+## Step 3: who is positioned how
 
 For Binance coins, look at funding and open interest ([[AC 5.8 Positioning - funding, open interest, ratios and DVOL|Positioning: funding, open interest, ratios and DVOL]]). Is one side crowded? If yes, a move against it can be forced and fast.
 
-## Step 5: Step 4: the clock
+## Step 4: the clock
 
 - **Scheduled news** in the next hours? ([[AC 4.9 The event calendar|The event calendar]])
 - **Hour of the day**: some hours are much busier than others ([[AC 1.5 Trading hours and the crypto day|Trading hours and the crypto day]]).
 - **Weekend**: books are often thinner.
 
-## Step 6: Step 5: the small chart, last
+## Step 5: the small chart, last
 
 Only now look at 15 minutes or 5 minutes. Ask: does the small chart agree with the big one?
 
@@ -102,7 +101,7 @@ Only now look at 15 minutes or 5 minutes. Ask: does the small chart agree with t
 
 Rows 2 and 4 each have **two** readings. You cannot tell which is right at that moment. A trade plan must say what you do in **both** cases.
 
-## Step 7: Four market types
+## Four market types
 
 | Type | Looks like | What tends to fit | What tends to fail |
 |---|---|---|---|
@@ -113,7 +112,7 @@ Rows 2 and 4 each have **two** readings. You cannot tell which is right at that 
 
 "Tends to" is a hypothesis. Measure it on your market before you use it.
 
-## Step 8: Make it a rule
+## Make it a rule
 
 "Looks like a trend" cannot be tested. These can, with Builder indicators:
 
@@ -129,7 +128,7 @@ The numbers are starting points. Every time you change one, count it as a try.
 > [!info] Do filters help?
 > A filter removes trades. If it removes random ones, the average stays the same and you have fewer of them, which makes the result **less** certain. A filter is only worth it if the removed trades were clearly worse, also on unseen data. Always compare "with" and "without", and look at the number of trades in both.
 
-## Step 9: Your two-minute card
+## Your two-minute card
 
 Write this before every session:
 

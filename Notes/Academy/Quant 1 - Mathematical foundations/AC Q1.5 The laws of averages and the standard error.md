@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q1.4 Expectation, variance and correlati
 **Learn these first:** [[AC Q1.4 Expectation, variance and correlation|Expectation, variance and correlation]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
 > - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
 > - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.

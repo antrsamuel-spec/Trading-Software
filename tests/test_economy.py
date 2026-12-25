@@ -1,9 +1,14 @@
-"""US Treasury yields passed on by the server (D-126). No network."""
+"""US Treasury yields and the energy agency's week passed on by the server (D-126, D-144). No network."""
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
 from tradinglab.api.app import create_app
-from tradinglab.api.economy_routes import CACHE_SECONDS, NoSuchYear, TreasuryYields
+from tradinglab.api.economy_routes import CACHE_SECONDS, FIRST_REAL_YEAR, REAL_URL, EnergyWeek, NoSuchYear, TreasuryYields
 from tradinglab.data.errors import ProviderError
 
 NOW = 1_797_422_400.0  # 2026-12-16
@@ -37,6 +42,56 @@ def test_route():
     assert got.status_code == 200 and got.text == CSV and got.headers["content-type"].startswith("text/csv")
     assert client.get("/feeds/treasury/1800.csv").status_code == 404
     assert client.get("/feeds/treasury/abc.csv").status_code == 422
+
+
+def test_real_yields_have_their_own_file_and_first_year():
+    asked = []
+    app = create_app(service=object.__new__(_Service))
+    app.state.treasury_real = TreasuryYields(lambda url: asked.append(url) or CSV, lambda: NOW, REAL_URL, FIRST_REAL_YEAR)
+    client = TestClient(app)
+    assert client.get("/feeds/treasury-real/2026.csv").text == CSV
+    assert "type=daily_treasury_real_yield_curve" in asked[0] and "/2026/all?" in asked[0]
+    assert client.get("/feeds/treasury-real/2002.csv").status_code == 404 and len(asked) == 1
+
+
+
+OIL = ("Release_Date,Date,Description,Sourcekey,Frequency,Value,Units,Suppression_Flag\n"
+       '2026-12-23,2026-12-18,"Weekly U.S. Ending Stocks, excluding SPR",WCESTUS1,Weekly,423309.0,thousand barrels,\n'
+       "2026-12-23,2026-12-18,Weekly U.S. Ending Stocks excluding SPR,WCESTUS1,4-Week,423135.0,thousand barrels,\n"
+       "2026-12-23,2026-12-18,Weekly Percent Utilization,WPULEUS3,Weekly,98.2,percent,\n")
+GAS = ('{"series":[{"name":"east region","data":[["2026-12-18",1]]},'
+       '{"name":"total lower 48 states","data":[["2026-12-18",3655],["2026-12-11",3756],["2025-12-18",3437]]}]}')
+WEEK = {"oil": {"week": "2026-12-18", "released": "2026-12-23", "values": {"WCESTUS1": 423309.0, "WPULEUS3": 98.2}},
+        "gas": {"weeks": {"2026-12-18": 3655.0, "2026-12-11": 3756.0}}}
+
+
+def test_energy_week_is_read_from_both_files_and_kept():
+    asked = []
+    app = create_app(service=object.__new__(_Service))
+    app.state.energy = EnergyWeek(lambda url: asked.append(url) or (OIL if url.endswith(".csv") else GAS), lambda: NOW)
+    client = TestClient(app)
+    assert client.get("/feeds/energy.json").json() == WEEK == client.get("/feeds/energy.json").json()
+    assert len(asked) == 2
+
+
+def test_energy_week_answers_with_one_file_and_refuses_none():
+    def only_gas(url):
+        if url.endswith(".csv"):
+            raise ProviderError("closed")
+        return GAS
+
+    assert EnergyWeek(only_gas, lambda: NOW).now() == {"oil": None, "gas": WEEK["gas"]}
+    with pytest.raises(ProviderError):
+        EnergyWeek(lambda url: "<html>restricted</html>", lambda: NOW).now()
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="the website's version runs in Node")
+def test_the_website_reads_the_same_numbers():
+    module = (Path(__file__).resolve().parent.parent / "frontend" / "api" / "energy.js").as_uri()
+    code = ("let t = ''; process.stdin.on('data', (d) => (t += d)).on('end', async () => { const m = await import(process.argv[1]), i = JSON.parse(t);"
+            " console.log(JSON.stringify({ oil: m.readOil(i.oil), gas: m.readGas(JSON.parse(i.gas)), none: m.readOil('') })); });")
+    run = subprocess.run(["node", "--input-type=module", "-e", code, module], input=json.dumps({"oil": OIL, "gas": GAS}), capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(run.stdout) == {**WEEK, "none": None}
 
 
 class _Service:

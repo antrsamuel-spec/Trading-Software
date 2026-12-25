@@ -47,7 +47,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.6 What a backtest is, and the no-peeki
 7. What a backtest cannot know
 8. Check yourself (4 questions)
 
-## Step 1: Step 3: Stop-loss
+## Step 3: Stop-loss
 
 > [!example] In the app: Backtest tab
 > The *Show me* button opens the Backtest tab and outlines the part described here.
@@ -66,7 +66,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.6 What a backtest is, and the no-peeki
 
 A tight stop gives many small losses and can be hit by noise. A wide stop gives fewer, bigger losses.
 
-## Step 2: Take-profit
+## Take-profit
 
 - **None**: leave by the strategy's rule or by time.
 - **Risk-to-reward (R)**: 2 means twice the stop distance.
@@ -76,19 +76,19 @@ A take-profit can fill only from the candle **after** your entry, while the stop
 
 How targets and win rates belong together: [[AC 4.3 Stops, targets and R|Stops, targets and R]] and [[AC 4.6 Expectancy - what one trade is worth on average|Expectancy: what one trade is worth on average]].
 
-## Step 3: Position size
+## Position size
 
 - **Strategy's quantity**: always the same. Best for judging an idea.
 - **Risk % of equity per trade**: size is chosen so that the stop loses that share. Profits then build on profits, so early luck changes everything after it.
 
 Study ideas with a fixed size. Add risk sizing later.
 
-## Step 4: Exit after bars and daily loss limit
+## Exit after bars and daily loss limit
 
 - **Exit after bars**: closes after N candles. Useful when the Research tab showed an effect that lasts N candles. 0 is off.
 - **Daily loss limit**: closes everything and stops until the next day. It protects a nervous trader and rarely improves a bad strategy. 0 is off.
 
-## Step 5: Step 4: costs
+## Step 4: costs
 
 > [!example] In the app: Backtest tab
 > The *Show me* button opens the Backtest tab and outlines the part described here.
@@ -103,7 +103,7 @@ Study ideas with a fixed size. Add risk sizing later.
 
 One tick on Bitcoin is tiny. In a fast market, real slippage can be many ticks. If doubling it ruins the result, the result was never safe.
 
-## Step 6: The buttons after a run
+## The buttons after a run
 
 | Button | What it does | What it proves |
 |---|---|---|
@@ -115,7 +115,7 @@ One tick on Bitcoin is tiny. In a fast market, real slippage can be many ticks. 
 
 **Look-ahead check passed** means that hiding the future did not change earlier decisions.
 
-## Step 7: What a backtest cannot know
+## What a backtest cannot know
 
 - Your order would have changed the book, especially on small coins.
 - Exchanges stop working at the worst moments.

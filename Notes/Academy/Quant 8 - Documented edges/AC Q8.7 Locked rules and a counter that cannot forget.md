@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/q8-07-locked-rules.lesson
 
 > **In plain words:** How to lock a rule with a fingerprint and a time stamp before the first run, a research log that shows when it was changed, a counter that raises the required t-statistic by itself, and collecting your own history of funding and open interest.
 
-Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|A margin and liquidation simulator]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|A margin and liquidation simulator]] · Next: [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]]
 
 | | |
 |---|---|
@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|
 **Learn these first:** [[AC Q7.7 Research design and the research log|Research design and the research log]], [[AC Q8.1 Trend - the oldest documented edge|Trend: the oldest documented edge]], [[AC Q8.2 Carry - being paid to hold|Carry: being paid to hold]] and [[AC Q8.3 Momentum - winners against losers|Momentum: winners against losers]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Open interest**: How many contracts are open right now.
 > - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
@@ -350,4 +349,4 @@ The results are in lessons [[AC Q8.1 Trend - the oldest documented edge|Trend: t
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|A margin and liquidation simulator]] · Next: [[AC E1.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|A margin and liquidation simulator]] · Next: [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]]

@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 7.7 Your practice plan - from watching t
 **Learn these first:** [[AC 4.5 Leverage, margin and liquidation|Leverage, margin and liquidation]] and [[AC 4.4 Position sizing|Position sizing]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Perpetual**: A futures contract that never ends.
 > - **Stop-loss**: An order that closes a losing trade at a set price.
 

@@ -203,3 +203,21 @@ def test_vercel_sends_the_same_security_headers():
     assert sent == SECURITY_HEADERS
     for block in cfg["headers"][1:]:
         assert {h["key"].lower() for h in block["headers"]} == {"cache-control"}
+
+
+def test_every_address_the_browser_asks_is_allowed_and_disclosed():
+    """A host used in the code must be in the security header, and a host in the header must be named in the privacy policy (D-144)."""
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "frontend" / "src"
+    allowed = re.search(r"connect-src ([^;]+);", SECURITY_HEADERS["content-security-policy"]).group(1).split()
+    hosts = {a.split("://", 1)[1] for a in allowed if "://" in a}
+    links_only = {"bsky.app"}   # opened by the visitor, never asked by the app
+    for f in root.rglob("*.ts"):
+        if f.name.endswith(".test.ts") or "legal" in f.parts:
+            continue
+        for host in re.findall(r"(?:https|wss)://([a-z0-9-]+(?:\.[a-z0-9-]+)+)", f.read_text(encoding="utf-8")):
+            assert host in hosts | links_only, f"{f.name} asks {host}, which the security header does not allow"
+    privacy = (root / "legal" / "docs" / "06-privacy.legal").read_text(encoding="utf-8")
+    for host in hosts - {"*.supabase.co"}:
+        assert host in privacy, f"the privacy policy does not name {host}"

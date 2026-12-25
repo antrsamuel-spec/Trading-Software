@@ -1,7 +1,9 @@
 /** The News globe (D-140): a lit sphere drawn with WebGL 2, no library. A flat world map (country shapes from Natural
  * Earth) is painted once into a texture; for every pixel the shader finds the point of the sphere behind it and reads that
- * map. A second map holds each country's number, so hovering, choosing and "has news" only change a few values. */
+ * map. A second map holds each country's number, so hovering, choosing and "has news" only change a few values.
+ * The world page (D-144) lays satellite pictures over the map and lets the sun set. */
 import { palette, rgb } from "../theme";
+import type { Place } from "../world/earth";
 
 export interface Country { id: string; name: string; rings: number[][] }
 export interface View { lon: number; lat: number; zoom: number }
@@ -28,11 +30,14 @@ export function unproject(x: number, y: number, v: View): { lon: number; lat: nu
 }
 
 /** Where a place appears, relative to the centre in radii (y up); `front` is false when it is on the far side. */
-export function project(lon: number, lat: number, v: View): { x: number; y: number; front: boolean } {
-  const m = rotation(v), cl = Math.cos(lat * RAD);
-  const p = [cl * Math.sin(lon * RAD), Math.sin(lat * RAD), cl * Math.cos(lon * RAD)];
-  const row = (i: number) => m[i]! * p[0]! + m[i + 1]! * p[1]! + m[i + 2]! * p[2]!;
-  return { x: row(0), y: row(3), front: row(6) > 0 };
+export const project = (lon: number, lat: number, v: View): { x: number; y: number; front: boolean } => projector(v)(lon, lat);
+/** The same for many places in one view. */
+export function projector(v: View): (lon: number, lat: number) => { x: number; y: number; front: boolean } {
+  const m = rotation(v);
+  return (lon, lat) => {
+    const cl = Math.cos(lat * RAD), a = cl * Math.sin(lon * RAD), b = Math.sin(lat * RAD), c = cl * Math.cos(lon * RAD);
+    return { x: m[0]! * a + m[1]! * b + m[2]! * c, y: m[3]! * a + m[4]! * b + m[5]! * c, front: m[6]! * a + m[7]! * b + m[8]! * c > 0 };
+  };
 }
 
 /** The middle of a country's largest piece, to turn the globe towards it. */
@@ -54,6 +59,7 @@ precision highp float;
 uniform sampler2D map; uniform highp usampler2D ids; uniform sampler2D news;
 uniform mat3 turn; uniform vec2 centre; uniform float radius; uniform int hover, chosen;
 uniform vec3 accent, glow, hoverInk, gridInk;
+uniform sampler2D photo, lights; uniform float photoOn, gaps, lightsOn, sunOn; uniform vec3 sun;
 out vec4 colour;
 const float PI = 3.14159265;
 void main() {
@@ -76,12 +82,17 @@ void main() {
   float across = max(0.05, sqrt(max(0.0, 1.0 - w.y * w.y)));
   dx.x *= across; dy.x *= across;
   vec3 c = textureGrad(map, uv, dx, dy).rgb;
+  if (photoOn > 0.0) {
+    vec3 p = textureGrad(photo, uv, dx, dy).rgb;
+    // Where a day's picture is black (polar night) the plain map stays.
+    c = mix(c, p, photoOn * mix(1.0, smoothstep(0.012, 0.05, max(p.r, max(p.g, p.b))), gaps));
+  }
   ivec2 size = textureSize(ids, 0);
   int id = int(texelFetch(ids, clamp(ivec2(uv * vec2(size)), ivec2(0), size - 1), 0).r);
   if (id > 0) {
     float heat = texelFetch(news, ivec2(id, 0), 0).r;
-    c = mix(c, accent, heat * 0.5);
-    if (id == chosen) c = mix(c, accent, 0.68);
+    c = mix(c, accent, heat * mix(0.5, 0.2, photoOn));
+    if (id == chosen) c = mix(c, accent, mix(0.68, 0.4, photoOn));
     if (id == hover) c = mix(c, hoverInk, 0.16);
   }
   // Lines every 15 degrees, drawn here rather than into the map so they stay one pixel wide everywhere.
@@ -90,8 +101,15 @@ void main() {
   float grid = max((1.0 - smoothstep(0.0, 1.0, dm / max(fwidth(dm), 1e-4))) * step(abs(latDeg), 75.0),
                    (1.0 - smoothstep(0.0, 1.0, dl / max(fwidth(dl), 1e-4))) * step(abs(latDeg), 76.0));
   c = mix(c, gridInk, grid * 0.07);
-  // Light from the upper left, and a soft rim.
-  float light = 0.58 + 0.42 * max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0);
+  if (sunOn > 0.0) {
+    // Dusk is about 18 degrees wide. City lights shine on the dark side.
+    float day = smoothstep(-0.2, 0.08, dot(w, sun));
+    vec3 dark = c * mix(0.42, 0.16, photoOn);
+    if (lightsOn > 0.0) dark += mix(accent, vec3(1.0, 0.8, 0.5), photoOn) * smoothstep(0.24, 0.8, textureGrad(lights, uv, dx, dy).r) * lightsOn;
+    c = mix(c, mix(dark, c, day), sunOn);
+  }
+  // Light from the upper left, and a soft rim. A picture, or the real sun, needs less of it.
+  float light = mix(0.58 + 0.42 * max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0), 0.8 + 0.2 * n.z, max(photoOn, sunOn));
   c = c * light + glow * pow(1.0 - n.z, 3.0) * 0.45;
   float a = smoothstep(1.0, 1.0 - edge, d);
   colour = vec4(c * a, a);
@@ -118,6 +136,10 @@ export class Globe {
   private loc: Record<string, WebGLUniformLocation | null> = {};
   view: View = { lon: 10, lat: 25, zoom: 1 };
   hover = 0; chosen = 0;
+  /** Where the sun stands overhead; null lights the whole earth. */
+  sun: Place | null = null;
+  private photoTex: WebGLTexture; private lightsTex: WebGLTexture;
+  private photo = { on: 0, to: 0, gaps: 0 }; private lit = 0; private hasLights = false; private night = 0;
 
   /** Throws when the browser has no WebGL 2. */
   /** `mono`: black and white, for the background of the way in and the start page. */
@@ -136,13 +158,17 @@ export class Globe {
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? "program");
     gl.useProgram(p);
-    for (const n of ["map", "ids", "news", "turn", "centre", "radius", "hover", "chosen", "accent", "glow", "hoverInk", "gridInk"]) this.loc[n] = gl.getUniformLocation(p, n);
+    for (const n of ["map", "ids", "news", "turn", "centre", "radius", "hover", "chosen", "accent", "glow", "hoverInk", "gridInk", "photo", "lights", "photoOn", "gaps", "lightsOn", "sunOn", "sun"]) this.loc[n] = gl.getUniformLocation(p, n);
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const at = gl.getAttribLocation(p, "p");
     gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-    this.mapTex = gl.createTexture()!; this.idTex = gl.createTexture()!; this.newsTex = gl.createTexture()!;
+    this.mapTex = gl.createTexture()!; this.idTex = gl.createTexture()!; this.newsTex = gl.createTexture()!; this.photoTex = gl.createTexture()!; this.lightsTex = gl.createTexture()!;
+    for (const [unit, tex] of [[gl.TEXTURE3, this.photoTex], [gl.TEXTURE4, this.lightsTex]] as const) {
+      gl.activeTexture(unit); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    }
     this.paintIds();
     this.paintMap();
     this.setNews(new Map());
@@ -194,9 +220,15 @@ export class Globe {
     ctx.strokeStyle = tone(mix(land, palette.text, this.mono ? 0.25 : 0.38)); ctx.lineWidth = 2.4; ctx.lineJoin = "round";
     for (const country of this.countries) { this.trace(ctx, country); ctx.stroke(); }
     const gl = this.gl;
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.mapTex);
+    this.wrapWorld(gl.TEXTURE0, this.mapTex, c);
+  }
+
+  /** Puts a flat picture of the whole earth where the shader can read it. */
+  private wrapWorld(unit: number, tex: WebGLTexture, picture: HTMLCanvasElement | ImageBitmap): void {
+    const gl = this.gl;
+    gl.activeTexture(unit); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -205,6 +237,21 @@ export class Globe {
     // Near the poles the flat map is squeezed sideways only; sharper there where the browser can.
     const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
     if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number));
+  }
+
+  /** Lays a satellite picture over the map, or takes it off (null). `gaps`: black spots were not photographed. */
+  setPhoto(picture: ImageBitmap | null, gaps = false): void {
+    if (picture) { this.wrapWorld(this.gl.TEXTURE3, this.photoTex, picture); this.photo.gaps = gaps ? 1 : 0; }
+    this.photo.to = picture ? 1 : 0;
+  }
+  /** City lights for the dark side. */
+  setLights(picture: ImageBitmap): void { this.wrapWorld(this.gl.TEXTURE4, this.lightsTex, picture); this.hasLights = true; }
+  /** Fades pictures and night in and out; true while something still changes. */
+  fade(seconds: number, atOnce: boolean): boolean {
+    const k = atOnce ? 1 : Math.min(1, seconds * 6), step = (now: number, to: number) => (Math.abs(to - now) < 0.01 ? to : now + (to - now) * k);
+    const before = this.photo.on + this.lit + this.night;
+    this.photo.on = step(this.photo.on, this.photo.to); this.night = step(this.night, this.sun ? 1 : 0); this.lit = step(this.lit, this.hasLights && this.sun ? 1 : 0);
+    return before !== this.photo.on + this.lit + this.night;
   }
 
   /** How strongly each country lights up: more headlines, brighter (by country number). */
@@ -244,6 +291,9 @@ export class Globe {
     gl.uniformMatrix3fv(this.loc.turn!, false, m);
     gl.uniform2f(this.loc.centre!, w / 2, h / 2);
     gl.uniform1f(this.loc.radius!, r);
+    gl.uniform1i(this.loc.photo!, 3); gl.uniform1i(this.loc.lights!, 4);
+    gl.uniform1f(this.loc.photoOn!, this.photo.on); gl.uniform1f(this.loc.gaps!, this.photo.gaps); gl.uniform1f(this.loc.sunOn!, this.night); gl.uniform1f(this.loc.lightsOn!, this.lit);
+    if (this.sun) { const a = this.sun.lon * RAD, b = this.sun.lat * RAD; gl.uniform3f(this.loc.sun!, Math.cos(b) * Math.sin(a), Math.sin(b), Math.cos(b) * Math.cos(a)); }
     gl.uniform1i(this.loc.hover!, this.hover); gl.uniform1i(this.loc.chosen!, this.chosen);
     const accent = this.mono ? vec(grey(palette.text)) : vec(palette.accent);
     gl.uniform3fv(this.loc.accent!, accent); gl.uniform3fv(this.loc.glow!, this.mono ? vec(grey(palette.muted)) : accent); gl.uniform3fv(this.loc.hoverInk!, vec(palette.text)); gl.uniform3fv(this.loc.gridInk!, vec(palette.text));

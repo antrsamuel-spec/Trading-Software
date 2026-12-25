@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 
 import type { Known } from "./figures";
-import { allRates, figures, type Release } from "./sources";
+import { allRates, fedRate, figures, type Release } from "./sources";
 
-const RELEASES: Release[] = ["cpi", "jobs", "ppi"], EVERY = 5 * 60_000;
+const RELEASES: Release[] = ["cpi", "jobs", "ppi", "pce", "gdp"], EVERY = 5 * 60_000;
 
 export function useResults(active: boolean): { known: Known; errors: string[] } {
   const [known, setKnown] = useState<Known>({ figures: {}, rates: null }), [errors, setErrors] = useState<string[]>([]);
@@ -12,7 +12,8 @@ export function useResults(active: boolean): { known: Known; errors: string[] } 
     if (!active) return;
     let live = true;
     const run = async () => {
-      const [rates, ...parts] = await Promise.allSettled([allRates(), ...RELEASES.map(figures)] as const);
+      // The New York Fed has a new US rate days before the BIS.
+      const [rates, ...parts] = await Promise.allSettled([Promise.all([allRates(), fedRate(1).catch(() => null)]).then(([all, fed]) => (fed ? new Map([...all, ["US", fed]]) : all)), ...RELEASES.map(figures)] as const);
       if (!live) return;
       setKnown((k) => ({ rates: rates.status === "fulfilled" ? rates.value : k.rates,
         figures: Object.fromEntries(RELEASES.map((r, i) => { const p = parts[i]!; return [r, p.status === "fulfilled" ? p.value : k.figures[r]]; })) as Known["figures"] }));

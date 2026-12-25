@@ -7,7 +7,7 @@ import { palette, type TokenKey } from "../theme";
 import { type Absorbed, heavyAbsorption, highVolumeNodes, type Node, volumeByPrice } from "./volumeNodes";
 import type { Profile } from "./volumeProfile";
 
-export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "hvn" | "absorption";
+export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "hvn" | "absorption" | "expected" | "quarters";
 
 export interface ParamDef { key: string; label: string; value: number; min: number; max: number; step?: number; /** Only about looks: left out of the title. */ looks?: boolean }
 
@@ -37,6 +37,10 @@ export const INDICATORS: IndicatorDef[] = [
   { kind: "absorption", label: "Heavy absorption", placement: "overlay", footprintOnly: true,
     description: "Marks finished candles whose low took unusually heavy selling, or whose high took unusually heavy buying, without the price giving way",
     params: [{ key: "strength", label: "× usual", value: 2.5, min: 1.5, max: 10, step: 0.5 }, { key: "before", label: "Compared with", value: 20, min: 10, max: 200, step: 5 }] },
+  { kind: "expected", label: "Expected range", placement: "overlay", params: [],
+    description: "How far options expected the price to move on each day, around its opening price at midnight UTC: one and two usual moves, from Deribit's volatility index at the start of the day. For Bitcoin and Ether, on charts below one day" },
+  { kind: "quarters", label: "Time quarters", placement: "overlay", description: "The day, its four parts of six hours and their four parts of 90 minutes, as boxes below the candles",
+    params: [{ key: "ny", label: "New York day", value: 1, min: 0, max: 1, looks: true }] },
   { kind: "volume", label: "Volume", placement: "pane", description: "Traded volume per bar", params: [] },
   { kind: "rsi", label: "RSI", placement: "pane", description: "Wilder's relative strength index, 0 to 100",
     params: [{ key: "length", label: "Length", value: 14, min: 2, max: 200 }] },
@@ -187,6 +191,10 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
     }
     case "absorption":
       return { lines: [], absorbed: trades ? heavyAbsorption(trades.bars, p.strength!, p.before!, trades.rowSize) : [], precision: priceDigits };
+    // Drawn by chart/dayLayer.ts.
+    case "expected":
+    case "quarters":
+      return { lines: [], precision: priceDigits };
     // Drawn from the footprint's trades, not from the candles.
     case "delta":
       return { lines: [], histogram: { name: "Delta", values: bars.map(() => null), up: bars.map(() => true) }, precision: 2 };

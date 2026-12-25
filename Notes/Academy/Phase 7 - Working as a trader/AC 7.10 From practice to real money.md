@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 7.9 Taxes - an overview, with Germany as
 **Learn these first:** [[AC 7.7 Your practice plan - from watching to proof|Your practice plan: from watching to proof]], [[AC 7.6 The working day of a trader|The working day of a trader]], [[AC 6.11 Robustness - skill, luck or fragile|Robustness: skill, luck or fragile?]], [[AC 7.8 When the exchange is the risk|When the exchange is the risk]] and [[AC 7.9 Taxes - an overview, with Germany as the example|Taxes: an overview, with Germany as the example]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Expectancy**: The average result of one trade after costs.
 > - **Drawdown**: How far the account has fallen from its highest point.
 > - **DSR**: The chance that a result beats the best of many useless tries.

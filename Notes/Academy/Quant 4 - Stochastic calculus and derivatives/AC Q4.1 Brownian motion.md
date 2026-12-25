@@ -25,10 +25,10 @@ Up: [[Academy Index]] · Previous: [[AC Q3.10 Intraday data, realised volatility
 **Learn these first:** [[AC Q1.10 Simulation and numerical methods|Simulation and numerical methods]] and [[AC Q3.1 Stationarity and random walks|Stationarity and random walks]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Liquidation**: The exchange closes a trader's position because the deposit is used up.
 > - **Stop-loss**: An order that closes a losing trade at a set price.
 > - **Volatility**: How much the price moves, in either direction.
+> - **Delta of an option**: How many dollars it gains when the coin rises by 1 dollar, and so how many coins hedge it.
 
 ## What you will learn
 

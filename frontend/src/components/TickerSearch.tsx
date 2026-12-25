@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { SymbolInfo } from "../api";
-import { pricePrecision } from "../format";
+import { grouped, pricePrecision } from "../format";
 import { loadTickers, type Ticker24h } from "../live/tickers24h";
 import { categories, coinName, exactTicker, suggest } from "../tickers";
 
@@ -74,7 +74,7 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
         const d = pricePrecision(s.tick_size);
         return (
           <span className="tk-quote" title="Last price and change over 24 hours (Binance)">
-            <span className="price">{t.price.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}</span>
+            <span className="price">{grouped(t.price, d)}</span>
             <span className={t.change >= 0 ? "up" : "down"}>{t.change >= 0 ? "+" : ""}{(t.change * 100).toFixed(2)}%</span>
           </span>
         );
