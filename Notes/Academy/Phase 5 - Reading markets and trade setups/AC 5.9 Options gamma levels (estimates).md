@@ -103,7 +103,7 @@ The levels on the chart are the short version. The terminal has six pages for th
 Nobody publishes who actually holds the options. The calculation **assumes** dealers are long calls and short puts, the common public convention. If that is wrong, the signs flip and the levels mean something else. Treat them as a rough map of where open interest is concentrated, never as a signal.
 
 > [!info] How the numbers are calculated
-> - **Data**: Deribit's full public options list for BTC and ETH: every strike and expiry, with open interest and Deribit's mark implied volatility. Other coins have no comparable free options market, so gamma levels exist for Bitcoin and Ether only.
+> - **Data**: Deribit's full public options list for BTC and ETH: every strike and expiry, with open interest and Deribit's mark implied volatility. The levels on the chart exist for Bitcoin and Ether only; the pages of the terminal also cover five smaller coins, which have few options. Options on other exchanges and on funds are not counted. In 2025 and 2026, those on the largest US Bitcoin fund were about as large as Deribit's.
 > - **Gamma**: the Black-Scholes formula with Deribit's mark implied volatility, a zero interest rate and a 365-day year.
 > - **Gamma exposure (GEX)** per option = gamma × open interest × contract size × price² × 1%: the dollar amount of hedging needed for a 1% move. Calls count positive, puts negative (the dealer assumption).
 > - **Zero gamma**: the price where total GEX changes sign, searched within ±20% of the current price with implied volatilities held fixed.

@@ -59,6 +59,7 @@ Branch `phase-58-options-desk`.
 
 ## Limits
 - Who holds an option is not public. Everything about hedging is an estimate, and every page says so.
+- Only the options on Deribit are counted, about half of all Bitcoin options ([[F-105 Deribit has only about half of the Bitcoin options|F-105]]).
 - On the website the record of options grows only while the app is open.
 - The live map of ships covers the Baltic Sea only. Counts in straits are some days old.
 - The figures that ship with the app get older. New months and weeks are loaded in the browser, but `scripts/us_prices.py` and `scripts/us_energy.py` should be run now and then ([[Needs Owner]]).

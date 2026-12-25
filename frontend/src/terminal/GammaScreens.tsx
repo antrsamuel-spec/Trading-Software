@@ -196,7 +196,7 @@ function Coins({ i, m, visible, tools }: { i: number; m: Measure; visible: boole
           </tbody>
           <tfoot>{row("All strikes", text.about, (x) => big(x.sum, m === "gross" ? "" : "+"))}</tfoot>
         </table>
-        <Foot i={i}>{text.name} in {text.unit}, for options that end within 90 days, in steps of 2 % from each coin's price. The colours compare the strikes of one coin with each other, not the coins. Click a coin for its strikes. Estimated from the options on Deribit with the usual assumption that firms own the calls and have sold the puts. {text.about}</Foot>
+        <Foot i={i}>{text.name} in {text.unit}, for options that end within 90 days, in steps of 2 % from each coin's price. The colours compare the strikes of one coin with each other, not the coins. Click a coin for its strikes. Estimated from the options on Deribit alone, with the usual assumption that firms own the calls and have sold the puts. {text.about}</Foot>
       </div>
     </div>
   );

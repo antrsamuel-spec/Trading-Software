@@ -160,7 +160,8 @@ function lessonNote(lesson: Lesson, index: number): string {
     "",
   ];
   lesson.steps.forEach((s, i) => {
-    out.push(`## Step ${i + 1}: ${md(s.title)}`, "");
+    // A lesson that counts its own steps keeps its numbers.
+    out.push(`## ${lesson.steps.some((x) => /^Step \d/.test(x.title)) ? "" : `Step ${i + 1}: `}${md(s.title)}`, "");
     for (const b of s.blocks) out.push(block(b, lesson), "");
   });
   if (lesson.quiz.length) {

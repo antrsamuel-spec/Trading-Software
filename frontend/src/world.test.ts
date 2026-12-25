@@ -198,6 +198,8 @@ describe("ships", () => {
     const list = readShips({ features: [where(1), where(2), where(3), where(4), where(5, { timestampExternal: now - 3_600_000 })] }, [who(1, 37), who(2, 35), who(3, 0), who(5, 70)], now);
     expect(list).toEqual([]);
     expect(readShips({ features: [where(1, { sog: 102.3, cog: 360, navStat: 5 })] }, [who(1, 70)], now)[0]).toMatchObject({ speed: null, course: null, moving: false, status: "In port" });
+    // A tanker at 80 knots: its navigation was jammed.
+    expect(readShips({ features: [where(1, { sog: 80.8 })] }, [who(1, 80)], now)[0]!.speed).toBeNull();
     expect(arrivalOf(0)).toBe("");
   });
 });

@@ -49,15 +49,15 @@ Up: [[Academy Index]] · Previous: [[AC 7.10 From practice to real money|From pr
 10. Score yourself
 11. Check yourself (4 questions)
 
-## Step 1: The task
+## The task
 
 Take **one** idea through every tool in this app and write a two-page report. Expect four to six hours over a week. You pass when the work is honest. The idea may well fail.
 
-## Step 2: Step 1: the idea (30 minutes)
+## Step 1: the idea (30 minutes)
 
 Write: who loses, why again, what would prove it wrong. Choose one of your own or a setup from this Academy **with one clear change**.
 
-## Step 3: Step 2: the signal (45 minutes)
+## Step 2: the signal (45 minutes)
 
 > [!example] In the app: Research tab
 > The *Show me* button opens the Research tab and outlines the part described here.
@@ -68,7 +68,7 @@ Report: IC in-sample and unseen, spread against cost, verdict, signals tried.
 
 If it is noise, you may stop here and write the report. A well-documented "no" is a full pass.
 
-## Step 4: Step 3: the rules (45 minutes)
+## Step 3: the rules (45 minutes)
 
 > [!example] In the app: Builder tab
 > The *Show me* button opens the Builder tab and outlines the part described here.
@@ -77,7 +77,7 @@ If it is noise, you may stop here and write the report. A well-documented "no" i
 
 Open three trades on the chart and check that they are what you meant.
 
-## Step 5: Step 4: the backtest (45 minutes)
+## Step 4: the backtest (45 minutes)
 
 > [!example] In the app: Backtest tab
 > The *Show me* button opens the Backtest tab and outlines the part described here.
@@ -86,11 +86,11 @@ Open three trades on the chart and check that they are what you meant.
 
 Report: trades, expectancy in R, profit factor, drawdown, costs paid, result without the best three trades.
 
-## Step 6: Step 5: settings (30 minutes)
+## Step 5: settings (30 minutes)
 
 Two settings, spread-out values, walk-forward. Report the map in words: wide area, or single cell? Count all combinations as tries.
 
-## Step 7: Step 6: robustness (30 minutes)
+## Step 6: robustness (30 minutes)
 
 > [!example] In the app: Robustness tab
 > The *Show me* button opens the Robustness tab and outlines the part described here.
@@ -99,15 +99,15 @@ Two settings, spread-out values, walk-forward. Report the map in words: wide are
 
 Report: DSR, share of losing re-draws, worst 5 % drawdown, double costs.
 
-## Step 8: Step 7: somewhere else (30 minutes)
+## Step 7: somewhere else (30 minutes)
 
 Another coin, unchanged. Then an older period, unchanged.
 
-## Step 9: Step 8: the verdict (45 minutes)
+## Step 8: the verdict (45 minutes)
 
 > **Idea** in one sentence. **Result** in three numbers. **What speaks against it.** **Verdict:** drop, park, or gate 2. **What I learned about my method of working.**
 
-## Step 10: Score yourself
+## Score yourself
 
 | Point | Yes = 1 |
 |---|---|

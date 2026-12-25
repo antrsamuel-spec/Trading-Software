@@ -31,11 +31,11 @@ Up: [[Academy Index]] · Previous: [[AC E2.8 Straits, ships and pictures from sp
 ## What you will learn
 
 1. The pages belong together
-2. Step 1: ships
-3. Step 2: oil
-4. Step 3: prices in the shops
-5. Step 4: interest
-6. Step 5: the dollar and the coins
+2. First, the ships
+3. Then oil
+4. Then prices in the shops
+5. Then interest
+6. And the dollar and the coins?
 7. What the chain is good for
 8. Check yourself (4 questions)
 
@@ -43,7 +43,7 @@ Up: [[Academy Index]] · Previous: [[AC E2.8 Straits, ships and pictures from sp
 
 The lessons before this one looked at one page each. The world does not. 2026 is a good year to practise: something happened at sea, and you can follow it through one page after the other. All numbers here are from the app.
 
-## Step 2: Step 1: ships
+## Step 2: First, the ships
 
 > [!example] In the app: SHIP HORMUZ
 > The *Show me* button opens the Terminal tab, runs `SHIP HORMUZ` and outlines the part described here.
@@ -52,7 +52,7 @@ The lessons before this one looked at one page each. The world does not. 2026 is
 
 In February 2026, 78 ships passed the strait on an average day. In March it was **3**. It stayed below 13 all year.
 
-## Step 3: Step 2: oil
+## Step 3: Then oil
 
 > [!example] In the app: ENRG PRICE
 > The *Show me* button opens the Terminal tab, runs `ENRG PRICE` and outlines the part described here.
@@ -70,7 +70,7 @@ In February 2026, 78 ships passed the strait on an average day. In March it was 
 
 The price rose by 60 % within five weeks. Then the governments opened their reserves. The American one shrank from 415 to 259 million barrels.
 
-## Step 4: Step 3: prices in the shops
+## Step 4: Then prices in the shops
 
 > [!example] In the app: ECST CPI
 > The *Show me* button opens the Terminal tab, runs `ECST CPI` and outlines the part described here.
@@ -79,7 +79,7 @@ The price rose by 60 % within five weeks. Then the governments opened their rese
 
 Consumer prices were 2.4 % higher than a year before in February, 3.3 % in March, 3.8 % in April and **4.2 %** in May. At first nearly all of the rise came from energy. Services followed later, and more slowly.
 
-## Step 5: Step 4: interest
+## Step 5: Then interest
 
 > [!example] In the app: WIRP
 > The *Show me* button opens the Terminal tab, runs `WIRP` and outlines the part described here.
@@ -88,7 +88,7 @@ Consumer prices were 2.4 % higher than a year before in February, 3.3 % in March
 
 A year before, lenders had expected a *cut*. The Fed waited for half a year, as it often does when energy is the reason. It raised its rate on 16 September and on 9 December. Two-year yields, which run ahead, had been rising since April: from 3.5 % in February to 4.4 % in early September.
 
-## Step 6: Step 5: the dollar and the coins
+## Step 6: And the dollar and the coins?
 
 More interest in dollars, and a stronger dollar at the end of the year ([[AC E2.6 Which currency is moving|Which currency is moving?]]). Up to here every link holds. And Bitcoin?
 

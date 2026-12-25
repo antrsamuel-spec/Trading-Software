@@ -47,7 +47,7 @@ export function Energy({ i, page, visible }: ScreenProps) {
               </tr>); })}</tbody>)}
         </table>}
         <p className="muted term-note">{chosen.about} A click on a line shows it above. {gap > 0 && `${gap} week${gap === 1 ? " is" : "s are"} missing before the newest one. `}
-          Oil is published on Wednesdays and gas on Thursdays at 10:30 in New York, later in weeks with a holiday. Weekly figures are estimates from surveys and are corrected later.
+          Oil is published on Wednesdays and gas on Thursdays at 10:30 in New York, later in weeks with a holiday. Weekly figures are estimates from surveys; the monthly ones that follow later are more exact.
           Tankers through the straits: <button type="button" className="link" onClick={() => runIn(i, { symbol: null, fn: FN("SHIP"), arg: "" })}>SHIP</button>. Source: <Source href="https://www.eia.gov">US Energy Information Administration</Source>; changes and averages calculated here.</p>
       </div>
     </div>

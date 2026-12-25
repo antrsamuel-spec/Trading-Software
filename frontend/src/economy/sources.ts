@@ -223,7 +223,9 @@ export async function figures(release: Release): Promise<Figures> {
 
 /** Series of the Bureau of Economic Analysis: all months or quarters, oldest first. */
 async function bea(series: string[]): Promise<Figures> {
-  const r = await ask(`https://api.db.nomics.world/v22/series?series_ids=${series.map((s) => `BEA/${s}`).join(",")}&observations=1`, "DBnomics");
+  const once = () => ask(`https://api.db.nomics.world/v22/series?series_ids=${series.map((s) => `BEA/${s}`).join(",")}&observations=1`, "DBnomics");
+  // When busy it turns questions away for a moment; the second try usually gets through.
+  const r = await once().catch(() => new Promise((then) => setTimeout(then, 4000)).then(once));
   const got = readDbnomics(await r.json() as DbnomicsAnswer);
   if (!series.every((s) => got[s.split("/")[1]!]?.length)) throw new Error("DBnomics has no US growth figures at the moment.");
   return got;

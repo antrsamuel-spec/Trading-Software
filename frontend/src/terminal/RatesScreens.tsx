@@ -145,14 +145,14 @@ export function RatePath({ i, zone, visible }: ScreenProps) {
     <div className="term-screen">
       {[us.error, key.error].filter(Boolean).map((e) => <div key={String(e)} className="banner" role="alert">{e}</div>)}
       <div className="term-scroll">
-        {rate && <dl className="des-facts term-facts" id={`wirp-facts-${i}`}>
-          <div><dt>Key rate (middle of the range)</dt><dd>{rateText(rate.value)}</dd></div>
+        {rate && <div className="facts-box"><dl className="des-facts term-facts" id={`wirp-facts-${i}`}>
+          <div><dt title="The middle of the range that the Fed sets">Key rate</dt><dd>{rateText(rate.value)}</dd></div>
           <div><dt>Last change</dt><dd>{lastChange ? `${signed(lastChange.to - lastChange.from)} since ${dayText(lastChange.time)}` : "none in seven years"}</dd></div>
           <div><dt>A year ago</dt><dd>{before ? `${rateText(before.value)} (${signed(rate.value - before.value)})` : "–"}</dd></div>
           <div><dt>Next decision</dt><dd>{next ? `in ${daysTo(next.time, now)}` : "–"}</dd></div>
           <div><dt>Priced in for it (estimate)</dt><dd>{next ? signed(next.change) : "–"}</dd></div>
-          <div><dt>Furthest from today (estimate)</dt><dd>{low ? `${signed(low.change)} by ${dayText(low.time / 1000)}` : "–"}</dd></div>
-        </dl>}
+          <div><dt title="The decision after which the estimated rate lies furthest from today's">Furthest (estimate)</dt><dd>{low ? `${signed(low.change)} by ${dayText(low.time / 1000)}` : "–"}</dd></div>
+        </dl></div>}
         {lines.length > 0 && <LinesChart id={`wirp-chart-${i}`} title="The Fed's key rate and where Treasury bills see it, percent (ESTIMATE)" lines={lines} zone={zone} dates />}
         {path && path.steps.length > 0 && <table className="term-table" id={`wirp-table-${i}`}>
           <thead><tr><th>Decision</th><th>In</th><th>Rate after it (estimate)</th><th>Against today</th><th>In steps of 0.25</th><th>At this meeting</th></tr></thead>

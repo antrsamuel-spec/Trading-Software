@@ -40,7 +40,7 @@ Up: [[Academy Index]] · Previous: [[AC E1.4 Vanna and charm - when time and vol
 
 ## Step 1: Here, something is observed
 
-The pages before this one rest on a guess about who holds what. `FLOW` rests on trades. For every trade of an option, the exchange reports who started it: the buyer, who took the price asked, or the seller, who took the price offered. It is the same idea as in [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]], only with options.
+The pages before this one rest on a guess about who holds what. `FLOW` rests on trades. For every trade of an option, the exchange reports who started it: the buyer, who paid what sellers asked, or the seller, who took what buyers were bidding. It is the same idea as in [[AC 3.1 Bid, ask and the aggressor|Bid, ask and the aggressor]], only with options.
 
 What is bought and sold here is money: the **premium**, which is the price paid for the option. A thousand cheap lottery tickets weigh less than one option close to the price.
 
@@ -104,7 +104,7 @@ Ask which line moved first. Very often it is the price: it rises, and then calls
 ## Step 6: What is missing
 
 - Trades older than 24 hours cannot be loaded.
-- Only Deribit is covered. For options on Bitcoin and Ether it is by far the largest public market; options on funds in the United States trade elsewhere.
+- Only Deribit is covered. In 2025 and 2026, options on the largest US Bitcoin fund were about as large, and many options on Ether trade on another exchange. What happens there is missing here.
 - The number of trades is small at night and on weekends, and the dial jumps more.
 
 ## Check yourself

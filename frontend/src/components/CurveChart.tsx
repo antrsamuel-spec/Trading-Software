@@ -32,8 +32,8 @@ export function CurveChart({ id, title, lines, bars }: Props) {
   const y = (v: number) => PAD.top + ((y1 - v) / (y1 - y0)) * (HEIGHT - PAD.top - PAD.bottom);
   const grid = Array.from({ length: Math.round((y1 - y0) / step) + 1 }, (_, i) => y0 + i * step);
   // Labels that would touch the one before are left out.
-  let last = -99;
-  const shown = ticks.filter(([years]) => { const ok = x(years) - last > 30; if (ok) last = x(years); return ok; });
+  let last = -99, wide = 0;
+  const shown = ticks.filter(([years, text]) => { const own = text.length * 6.6, ok = x(years) - last > Math.max(30, (own + wide) / 2 + 8); if (ok) { last = x(years); wide = own; } return ok; });
   const move = (e: React.PointerEvent<SVGSVGElement>) => {
     const at = e.clientX - e.currentTarget.getBoundingClientRect().left;
     setHover(ticks.reduce((best, [years]) => (Math.abs(x(years) - at) < Math.abs(x(best) - at) ? years : best), ticks[0]![0]));

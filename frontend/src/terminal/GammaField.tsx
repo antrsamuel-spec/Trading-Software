@@ -131,19 +131,19 @@ export function GammaField({ i, page, zone, visible, symbol }: ScreenProps) {
               <input type="range" aria-label="Moment that is shown" min={0} max={n - 1} value={at} onChange={(e) => { setPlaying(false); const v = Number(e.target.value); setCursor(v >= n - 1 ? null : v); }} />
               <time>{formatFull(data.times[at]!, zone)}</time>
             </div>
-            <dl className="des-facts term-facts" id={`gxf-facts-${i}`}>
+            <div className="facts-box"><dl className="des-facts term-facts" id={`gxf-facts-${i}`}>
               <div><dt>Price</dt><dd>{num(shown, d)} <small className={side(shown - drawn[0]!.open)}>{away(shown, drawn[0]!.open)}</small></dd></div>
               <div><dt title="Lowest and highest price of the time shown">Range</dt><dd>{num(low, whole)} – {num(high, whole)} <small>{((high / low - 1) * 100).toFixed(1)} %</small></dd></div>
               <div><dt>Net gamma</dt><dd>{was(f.total[start], f.total[at], (v) => big(v))}</dd></div>
               <div><dt>Zero gamma</dt><dd>{was(firstFlip, lastFlip, (v) => num(v, whole))}</dd></div>
               <div><dt>Put wall</dt><dd>{was(f.puts[0]![start], f.puts[0]![at], strikeText)}</dd></div>
               <div><dt>Call wall</dt><dd>{was(f.calls[0]![start], f.calls[0]![at], strikeText)}</dd></div>
-            </dl>
+            </dl></div>
             {total[0]!.points.length > 1 && <LinesChart id={`gxf-total-${i}`} title={`Net gamma of all strikes, million ${MEASURE.gamma.unit}`} lines={total} zone={zone} precision={2} level={0} />}
           </>
         )}
         <Foot i={i}><Assumptions coin={coin} />{data && (data.recorded >= n ? "The open options of every hour come from the record. " : data.recorded ? `For ${Math.round(data.recorded / n * 100)} % of this time the open options come from the record, for the rest ${day ? "nothing is known" : "those of now are used with the price and the time of then"}. ` : live ? "Nobody wrote down which options were open earlier, so those of now are used with the price and the time of then. Press Keep recording, and from now on the app writes them down every hour while it is open. " : "")}
-          White candles rose, filled ones fell; they are the perpetual on Binance. Lines: the strikes with the most call and put gamma, thin for the second and third, and the price at which the state changes. {text.about}</Foot>
+          Hollow candles rose, filled ones fell; they are the perpetual on Binance. Lines: the strikes with the most call and put gamma, thin for the second and third, and the price at which the state changes. {text.about}</Foot>
       </div>
     </div>
   );

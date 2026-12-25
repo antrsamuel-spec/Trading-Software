@@ -813,11 +813,18 @@ try {
     check("footprint: a finished candle's volume and delta match Binance's candle", !!own?.complete && Math.abs(own.volume - ref[5]) < 0.01 * ref[5] + 0.01 && Math.abs(own.delta - (2 * ref[9] - ref[5])) < 0.02 * ref[5] + 0.01,
       JSON.stringify({ own: [own?.volume, own?.delta], binance: [Number(ref[5]), 2 * ref[9] - ref[5]] }));
     await until(`new Date().getUTCSeconds() < 45`, 20000); // a new candle moves every candle to the left
-    // Live updates must not reset the view: the bar under the mouse (not the newest) stays in the readout.
+    // Live updates must not reset the view: the bar under the mouse (not the newest) stays in the readout. A finished candle
+    // that arrives meanwhile moves every candle by one place (the age of the data says so): then it is looked at again.
     const box = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); return { x: r.x + r.width * 0.5, y: r.y + r.height * 0.3 }; })()`);
-    const zoomed = await hover(box.x, box.y);
-    await sleep(3000);
-    check("footprint: updates keep the view and the hovered bar", (await text("readout")).split("O ")[0] === zoomed.split("O ")[0], `${zoomed.slice(0, 60)} | ${(await text("readout")).slice(0, 60)}`);
+    const newest = async () => /as of (.+?) \D+staleness/.exec(await text("freshness"))?.[1];
+    let zoomed, later, known;
+    for (let k = 0; k < 3; k++) {
+      known = await newest(); await mouse("mouseMoved", 5, 5); zoomed = await hover(box.x, box.y);
+      await sleep(3000);
+      later = await text("readout");
+      if (later.split("O ")[0] === zoomed.split("O ")[0] || (await newest()) === known) break;
+    }
+    check("footprint: updates keep the view and the hovered bar", later.split("O ")[0] === zoomed.split("O ")[0], `${zoomed.slice(0, 60)} | ${later.slice(0, 60)}`);
     await snap("09-footprint-chart-live");
     await mouse("mouseMoved", 5, 5);
     const poc = async () => Number((await text("readout")).match(/POC ([\d.]+)/)?.[1]);
@@ -3121,7 +3128,24 @@ try {
 }
 // Expected errors: the simulated provider failure, and Chrome's note that Binance's regular ping arrived just after
 // the page had closed that connection. Only the others are reported.
-const unexpected = problems.filter((p) => !/502|Simulated|Bad Gateway|Ping received after close|status of 400 .*\/auth\/v1\/token/.test(p) && !(bisTrouble && /stats\.bis\.org/.test(p)));
+const others = problems.filter((p) => !/502|Simulated|Bad Gateway|Ping received after close|status of 400 .*\/auth\/v1\/token/.test(p) && !(bisTrouble && /stats\.bis\.org/.test(p)));
+// A busy source refuses a question for a moment (429, 503) without the note that this page may read the answer, and the browser
+// calls that an error. If the same question is answered now, with the note, the app asked correctly.
+const origin = new URL(APP).origin, answers = new Map(), unexpected = [];
+const answered = async (url) => {
+  for (let k = 0; k < 6; k++) {
+    const r = await fetch(url, { headers: { Origin: origin } }).catch(() => null), allowed = r?.headers.get("access-control-allow-origin");
+    if (r?.ok) return allowed === "*" || allowed === origin;
+    await sleep(5000);
+  }
+  return false;
+};
+for (const p of others) {
+  const url = /blocked by CORS policy|Failed to load resource/.test(p) ? /https:\/\/[^\s'"]+/.exec(p)?.[0] : undefined;
+  if (!url) { unexpected.push(p); continue; }
+  if (!answers.has(url)) { answers.set(url, await answered(url)); if (answers.get(url)) console.log(`NOTE  refused for a moment, answered now: ${url}`); }
+  if (!answers.get(url)) unexpected.push(p);
+}
 check("no JavaScript or browser errors", unexpected.length === 0, unexpected.map((p) => (p.length > 600 ? `${p.slice(0, 300)} … ${p.slice(-300)}` : p)).join(" ; "));
 const report = results.join("\n");
 console.log(report);

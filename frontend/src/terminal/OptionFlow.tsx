@@ -86,7 +86,7 @@ export function OptionFlowScreen({ i, page, zone, visible }: ScreenProps) {
           ))}</tbody>
         </table>
         {feed.complete && !data.largest.length && <p className="muted term-note">No such trades in this time.</p>}
-        <Foot i={i}>The exchange reports who started each trade, so buying and selling are observed. The dial is the share of the premium that gains when the price rises: calls bought and puts sold. Above 60 the buyers lean to a rise, below 40 to a fall. That says what was paid for, not what will happen: many trades protect something else. What the other side must hedge is an estimate that assumes it hedges every trade at once. In the list, green trades gain when the price rises, red ones when it falls. Only trades of the past 24 hours can be loaded.</Foot>
+        <Foot i={i}>Trades on Deribit only. The exchange reports who started each trade, so buying and selling are observed. The dial is the share of the premium that gains when the price rises: calls bought and puts sold. Above 60 the buyers lean to a rise, below 40 to a fall. That says what was paid for, not what will happen: many trades protect something else. What the other side must hedge is an estimate that assumes it hedges every trade at once. In the list, green trades gain when the price rises, red ones when it falls. Only trades of the past 24 hours can be loaded.</Foot>
       </div>
     </div>
   );

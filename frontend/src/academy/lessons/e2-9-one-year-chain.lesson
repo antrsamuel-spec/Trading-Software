@@ -14,7 +14,7 @@ summary: Follow 2026 through six pages of the app, see how one event travels fro
 
 The lessons before this one looked at one page each. The world does not. 2026 is a good year to practise: something happened at sea, and you can follow it through one page after the other. All numbers here are from the app.
 
-# Step 1: ships
+# First, the ships
 
 :::tour terminal #ship-chart run=SHIP+HORMUZ
 Ships a day through the Strait of Hormuz: the last twelve months, and the twelve before.
@@ -22,7 +22,7 @@ Ships a day through the Strait of Hormuz: the last twelve months, and the twelve
 
 In February 2026, 78 ships passed the strait on an average day. In March it was **3**. It stayed below 13 all year.
 
-# Step 2: oil
+# Then oil
 
 :::tour terminal #enrg-chart run=ENRG+PRICE
 The price of US crude oil by week.
@@ -39,7 +39,7 @@ The price of US crude oil by week.
 
 The price rose by 60 % within five weeks. Then the governments opened their reserves. The American one shrank from 415 to 259 million barrels.
 
-# Step 3: prices in the shops
+# Then prices in the shops
 
 :::tour terminal #ecst-adds run=ECST+CPI
 What each group added to inflation, month by month.
@@ -47,7 +47,7 @@ What each group added to inflation, month by month.
 
 Consumer prices were 2.4 % higher than a year before in February, 3.3 % in March, 3.8 % in April and **4.2 %** in May. At first nearly all of the rise came from energy. Services followed later, and more slowly.
 
-# Step 4: interest
+# Then interest
 
 :::tour terminal #wirp-chart run=WIRP
 The key rate, and where short government loans see it going.
@@ -55,7 +55,7 @@ The key rate, and where short government loans see it going.
 
 A year before, lenders had expected a *cut*. The Fed waited for half a year, as it often does when energy is the reason. It raised its rate on 16 September and on 9 December. Two-year yields, which run ahead, had been rising since April: from 3.5 % in February to 4.4 % in early September.
 
-# Step 5: the dollar and the coins
+# And the dollar and the coins?
 
 More interest in dollars, and a stronger dollar at the end of the year ([[currency-strength]]). Up to here every link holds. And Bitcoin?
 

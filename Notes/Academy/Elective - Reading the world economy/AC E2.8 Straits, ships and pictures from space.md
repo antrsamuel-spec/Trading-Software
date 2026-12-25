@@ -93,7 +93,7 @@ Compare two dates of the same place: Are more ships waiting outside than usual? 
 
 **Draught** is how deep a ship lies in the water. A tanker that arrives shallow and leaves deep has been loaded.
 
-Live positions for the whole world are sold, not given away. The Baltic is free because Finland's traffic agency shares what its stations hear. It is an interesting piece of sea: much of Russia's oil leaves here.
+Live positions for the whole world are mostly sold, not given away. The Baltic is free because Finland's traffic agency shares what its stations hear. It is an interesting piece of sea: much of Russia's oil leaves here.
 
 ## Step 5: Layers of the globe
 

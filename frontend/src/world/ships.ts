@@ -31,7 +31,8 @@ export function readShips(where: Where, who: readonly Who[], now: number): Ship[
   return (where.features ?? []).flatMap((f): Ship[] => {
     const w = known.get(f.mmsi), kind = w ? kindOf(w.shipType) : null, p = f.properties, [lon, lat] = f.geometry.coordinates;
     if (!w || !kind || !Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lat) > 90 || now - p.timestampExternal > 1_800_000) return [];
-    const speed = p.sog < 102 ? p.sog : null, moving = (speed ?? 0) > 0.5, length = w.referencePointA + w.referencePointB;
+    // 102.3 stands for "not sent", and no ship here goes faster than 45 knots: then its satellite navigation was jammed.
+    const speed = p.sog < 45 ? p.sog : null, moving = (speed ?? 0) > 0.5, length = w.referencePointA + w.referencePointB;
     return [{
       mmsi: f.mmsi, name: w.name?.trim() || `Ship ${f.mmsi}`, kind, lon, lat, speed, moving, course: p.heading < 360 ? p.heading : p.cog < 360 ? p.cog : null,
       status: STATUS[p.navStat] ?? (moving ? "Under way" : "Not sent"), length: length || null, draught: w.draught ? w.draught / 10 : null,

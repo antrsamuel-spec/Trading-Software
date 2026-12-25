@@ -146,7 +146,7 @@ function ShipsNow({ i, visible, tabs, word }: Part & { word: string }) {
               <td className="muted">{s.status}</td><td>{s.speed === null ? "–" : `${s.speed.toFixed(1)} kn`}</td><td>{s.destination || "–"}</td><td className="muted">{s.arrival || "–"}</td><td className="muted">{Math.max(0, Math.round((now - s.seen) / MINUTE))} min ago</td>
             </tr>))}</tbody>
         </table>}
-        <p className="muted term-note">Asked for once a minute from the open radio stations of Finland's traffic agency, which hear ships in and around the Baltic Sea, among them the tankers from Russia's Baltic ports. Other seas have no free source. Pleasure craft, the navy and the police are left out.
+        <p className="muted term-note">Asked for once a minute from the open radio stations of Finland's traffic agency, which hear ships in and around the Baltic Sea, among them the tankers from Russia's Baltic ports. For other seas there is no free source that works without an account. Pleasure craft, the navy and the police are left out.
           What a crew types in (destination, arrival, draught) can be old or wrong. Not for navigation. Source: <Source href="https://www.digitraffic.fi/en/marine-traffic/">Fintraffic / digitraffic.fi</Source>, licence <Source href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Source>.</p>
       </div>
     </div>
