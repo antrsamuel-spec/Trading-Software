@@ -5,7 +5,7 @@ import type { DemoResult } from "./academy/demos";
 import { AcademyNavContext, type AcademyNav } from "./academy/guide";
 import { GuideCard } from "./academy/GuideCard";
 import { LESSON_BY_ID } from "./academy/lessons";
-import { lessonStops } from "./academy/parse";
+import { lessonStops, tourTarget } from "./academy/parse";
 import { progress } from "./academy/progress";
 import { AppearanceTab } from "./components/AppearanceTab";
 import { engineReady, connectMarkets, startEngine, useEngineStatus } from "./engine/client";
@@ -36,7 +36,7 @@ import type { RobustnessSeed, Setup } from "./setup";
 import { runKept } from "./options/record";
 import { CommandLine } from "./terminal/CommandLine";
 import { parseCommand } from "./terminal/command";
-import { pickMenu, remember, runIn, terminal } from "./terminal/store";
+import { pickMenu, remember, runIn, showAlone, terminal } from "./terminal/store";
 import { TerminalTab } from "./terminal/TerminalTab";
 import { applyAppearance, loadAppearance, ThemeVersionContext, themeVersion, type Appearance } from "./theme";
 
@@ -105,6 +105,14 @@ export function App() {
   const demo = useMemo(() => (demoKey && guideStop?.kind === "chart" ? { stop: guideStop, key: demoKey } : null), [demoKey, guideStop]);
   // A tour stop may need another chart type on screen: handed over once per visit to the stop.
   const tourView = useMemo(() => (guide && guideStop?.kind === "tour" && guideStop.view ? { key: `${guide.lesson}:${guide.index}`, view: guideStop.view } : null), [guide, guideStop]);
+  // Or a page of the terminal (D-144): opened once per visit to the stop, as soon as the markets are known.
+  const tourRun = guide && guideStop?.kind === "tour" ? guideStop.run : null, tourKey = tourRun ? `${guide!.lesson}:${guide!.index}` : null, symbols = meta?.symbols, known = symbols !== undefined;
+  useEffect(() => {
+    if (!tourKey || !tourRun || !symbols) return;
+    const p = parseCommand(tourRun, symbols);
+    if (p.ok && "command" in p) showAlone(p.command);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourKey, known]);
   const showStop = useCallback((lesson: string, index: number) => {
     const target = LESSON_BY_ID.get(lesson);
     const stop = target ? lessonStops(target)[index]?.stop : undefined;
@@ -126,7 +134,7 @@ export function App() {
   // For scripts/ui_check.mjs: walks through every guided stop. Only opens lessons in this page.
   useEffect(() => {
     (window as unknown as { __academy: unknown }).__academy = { open: academyNav.openLesson, show: showStop,
-      stops: (id: string) => lessonStops(LESSON_BY_ID.get(id)!).map(({ stop }) => ({ kind: stop.kind, target: stop.kind === "tour" ? stop.target : null })) };
+      stops: (id: string) => lessonStops(LESSON_BY_ID.get(id)!).map(({ stop }) => ({ kind: stop.kind, target: stop.kind === "tour" ? tourTarget(stop, terminal().active) : null })) };
   }, [academyNav, showStop]);
   // Legal (D-091): how the server sees this browser, the operator details, and which text is open.
   const [legalInfo, setLegalInfo] = useState<{ access: AccessInfo | null; legal: LegalInfo | null }>({ access: null, legal: null });
@@ -167,7 +175,6 @@ export function App() {
   useEffect(() => { if (consented) runKept(); }, [consented]);
 
   // The command line (D-123). Some functions open a tab; the others run in the terminal's active panel.
-  const symbols = meta?.symbols;
   const runCommand = useCallback((text: string): string | null => {
     if (!symbols) return "The list of markets is still loading.";
     const p = parseCommand(text, symbols), { active } = terminal();

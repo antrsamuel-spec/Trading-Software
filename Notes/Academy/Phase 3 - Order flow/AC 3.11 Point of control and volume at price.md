@@ -57,7 +57,7 @@ The POC is the price both sides were most willing to trade at during that bar: t
 > [!example] On the chart: Points of control
 > **In the app:** this step's *Show on the chart* button opens **BTC** on **5-minute footprint chart** and marks each bar's point of control, and the bars that closed far from where most of their volume traded. A card beside the chart reads out the actual numbers.
 >
-> Every bar's POC is marked with a purple dot. Bars that closed far from their POC (more than 60% of the range away) are marked in orange.
+> Every bar's POC is marked with a purple dot. Bars that closed far from their POC (more than 60% of the range away) carry an arrow.
 >
 > **Without the Academy:** Chart tab → Chart: Footprint, then Load → Symbol BTC → timeframe 5m.
 

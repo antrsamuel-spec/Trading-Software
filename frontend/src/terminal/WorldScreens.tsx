@@ -67,7 +67,7 @@ export function WorldPage({ i, page, visible, zone }: ScreenProps) {
         <Choice label="Surface" value={v.look} options={LOOKS.map((l) => [l.id, l.name])} onPick={(l) => set({ look: l as WorldView["look"], at: v.at })} />
         <label className="muted">Go to <select value={v.place} aria-label="Place" onChange={(e) => set({ place: e.target.value })}>{PLACES.map((p) => <option key={p.word} value={p.word}>{p.name}</option>)}</select></label>
       </div>
-      <div className="term-tools layer-row" role="group" aria-label="What the map shows">
+      <div className="term-tools layer-row" id={`glob-layers-${i}`} role="group" aria-label="What the map shows">
         {LAYERS.filter((l) => v.flat || l.id !== "ship").map((l) => {
           const on = has(l.id), color = l.id === "sun" || l.id === "news" ? null : MARK_COLORS[l.id === "lanes" ? "lane" : l.id]();
           return <button key={l.id} type="button" className="layer" data-layer={l.id} aria-pressed={on} disabled={l.id === "sun" && v.look === "night"} onClick={() => { const next = new Set(v.layers); if (on) next.delete(l.id); else next.add(l.id); set({ layers: next, at: v.at }); }}>
@@ -76,7 +76,7 @@ export function WorldPage({ i, page, visible, zone }: ScreenProps) {
       </div>
       {problems.map((p) => <div key={p} className="banner" role="alert">{p}</div>)}
       <div className="term-scroll">
-        {v.flat ? <WorldMap {...shared} box={box} onView={setSeen} /> : <WorldGlobe {...shared} onCountries={setNames} target={target} />}
+        <div id={`glob-view-${i}`}>{v.flat ? <WorldMap {...shared} box={box} onView={setSeen} /> : <WorldGlobe {...shared} onCountries={setNames} target={target} />}</div>
         {far && <p className="muted term-note">Live ships are only shown for the Baltic Sea around Finland, whose traffic agency shares them with everyone. Other seas have no free source. <button type="button" className="link" onClick={() => set({ place: "BALTIC" })}>Go to the Baltic Sea</button></p>}
         {fleetOn && !far && fleet.data && <p className="ship-key muted term-note">{fleet.data.ships.filter((s) => inBaltic(s)).length} ships now:{(["tanker", "cargo", "passenger", "other"] as const).map((k) => <span key={k}><i style={{ background: SHIP_COLORS[k]() }} />{KINDS[k]} {fleet.data!.ships.filter((s) => s.kind === k).length}</span>)}An arrow is a moving ship, a dot one that lies still. A ship on dry land means that its satellite navigation was jammed or fooled.</p>}
         {at && <Chosen i={i} m={at} zone={zone} flow={flows.data?.find((t) => t.strait.id === at.id)} storm={storming.data?.find((s) => s.id.toLowerCase() === at.id)} quake={shaking.data?.find((q) => q.id.toLowerCase() === at.id)} ship={fleet.data?.ships.find((s) => String(s.mmsi) === at.id)} />}

@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 6.1 Where an edge can come from|Where an
 **Learn these first:** [[AC 6.1 Where an edge can come from|Where an edge can come from]] and [[AC 4.2 Trading costs|Trading costs]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **bp (basis point)**: 0.01 %.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **In-sample**: The older data used to choose or build something.

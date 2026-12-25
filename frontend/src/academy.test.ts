@@ -5,10 +5,11 @@ import { orderedTracks, sortLessons, TAB_LABELS, TRACKS } from "./academy/curric
 import { DEMO_INFO } from "./academy/demoInfo";
 import { atr, CANDLE_DEMOS, ema, FOOTPRINT_DEMOS, imbalanceRuns, rsi, sma, tradingDays } from "./academy/demos";
 import { DRILLS, isRight, readNumber } from "./academy/drills";
-import { GLOSSARY } from "./academy/glossary";
+import { GLOSSARY, wordsIn } from "./academy/glossary";
 import { exportFigure, FIGURES } from "./academy/figures";
 import { EXAMS, LESSON_BY_ID, LESSONS } from "./academy/lessons";
-import { inline, lessonLinks, lessonStops, LessonFormatError, mdBlocks, parseLesson } from "./academy/parse";
+import { parseCommand } from "./terminal/command";
+import { inline, lessonLinks, lessonStops, LessonFormatError, mdBlocks, parseLesson, tourTarget, type TourStop } from "./academy/parse";
 
 const components = import.meta.glob(["./components/*.tsx", "./terminal/*.tsx"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 const allSource = Object.values(components).join("\n");
@@ -54,6 +55,13 @@ describe("academy lessons", () => {
         } else {
           expect(TAB_LABELS[stop.tab], `${l.id}: tab ${stop.tab}`).toBeDefined();
           expect(stop.tab).not.toBe("academy");
+          if (stop.run !== null) {
+            // A page of the terminal (D-144): the command must be understood, and the page must have that part.
+            const p = parseCommand(stop.run, [BTC, { ...BTC, symbol: "ETH", name: "Ether" }]);
+            expect(p.ok && "command" in p && p.command.fn && !p.command.fn.tab, `${l.id}: ${stop.run}`).toBeTruthy();
+            expect(allSource.includes(`\`${stop.target.slice(1)}-\${i}\``), `${l.id}: ${stop.target} not found in the terminal`).toBe(true);
+            continue;
+          }
           // Tour targets are element ids the check script also relies on: they must exist in a component.
           const id = stop.target.replace(/^#/, "");
           expect(allSource.includes(`"${id}"`) || allSource.includes(`("${id}")`), `${l.id}: ${stop.target} not found in components`).toBe(true);
@@ -134,6 +142,8 @@ describe("courses (D-104)", () => {
     }
     expect(readNumber("−1,5 %")).toBe(-1.5);
     expect(readNumber("$60")).toBe(60);
+    expect(readNumber("1,400 thousand $")).toBe(1400);
+    expect(readNumber("-0,125")).toBe(-0.125);
     expect(readNumber("abc")).toBeNull();
     expect(readNumber("")).toBeNull();
   });
@@ -153,10 +163,35 @@ describe("courses (D-104)", () => {
     expect(DRILLS["t-stat"]!.make(zero).answer).toBe(0.2);                // 0.04 ÷ 1 × 5
     expect(DRILLS["partial-exit"]!.make(zero).answer).toBe(-45);          // 30 − 75
     expect(DRILLS["true-range"]!.make(zero).answer).toBe(1);
+    expect(DRILLS["gamma-hedge"]!.make(zero).answer).toBe(-20);           // gamma −20, price −1 %: firms sell along with it
+    expect(DRILLS["option-payout"]!.make(zero).answer).toBe(200);         // 100 × 1 + 100 × 1, thousand dollars
+    expect(DRILLS["vanna-hedge"]!.make(zero).answer).toBe(1);             // −1 × −1
+    expect(DRILLS["charm-wait"]!.make(zero).answer).toBe(30);             // 1000 × 0.03
+    expect(DRILLS["premium-score"]!.make(zero).answer).toBe(50);
+    expect(DRILLS["day-move"]!.make(zero).answer).toBe(1.6);              // 30 ÷ 19.1
+    expect(DRILLS["adds-up"]!.make(zero).answer).toBe(-0.18);             // 3 % of −6
+    expect(DRILLS["yearly-pace"]!.make(zero).answer).toBe(1.2);
+    expect(DRILLS["curve-gap"]!.make(zero).answer).toBe(0);
+    expect(DRILLS["priced-in"]!.make(zero).answer).toBe(1.5);
+    expect(DRILLS["later-rate"]!.make(zero).answer).toBe(2.4);            // 2 × 2.7 − 3.0
+    expect(DRILLS["meeting-odds"]!.make(zero).answer).toBe(4);            // 0.01 ÷ 0.25
+    expect(DRILLS["against-usual"]!.make(zero).answer).toBe(-11.8);       // 335 ÷ 380 − 1
+    expect(DRILLS["other-currency"]!.make(zero).answer).toBe(-5.5);       // 0.94 ÷ 0.995 − 1
+    expect(DRILLS.detour!.make(zero).answer).toBe(9.1);                   // 2400 ÷ 11 ÷ 24
   });
   it("glossary words point at lessons that exist", () => {
     for (const t of GLOSSARY) expect(LESSON_BY_ID.has(t.lesson), t.word).toBe(true);
     expect(new Set(GLOSSARY.map((t) => t.word)).size).toBe(GLOSSARY.length);
+  });
+  it("a word with two meanings is explained with the one of the lesson (D-144)", () => {
+    const words = (id: string) => { const l = LESSON_BY_ID.get(id)!; return wordsIn(l.steps.flatMap((s) => s.blocks.map((b) => ("text" in b ? b.text : ""))).join("\n"), l).map((t) => t.word); };
+    expect(words("strike-map")).toEqual(expect.arrayContaining(["Delta of an option", "Strike", "Expiry", "Vanna"]));
+    expect(words("strike-map")).not.toContain("Delta");
+    expect(words("gamma")).not.toContain("Delta");
+    expect(words("footprint-reading")).toContain("Delta");
+    expect(words("footprint-reading")).not.toContain("Delta of an option");
+    expect(words("q-leverage-growth")).not.toContain("Delta");              // only a formula with Δ
+    expect(words("yield-curve")).toEqual(expect.arrayContaining(["Key rate", "Yield"]));
   });
 });
 
@@ -176,6 +211,13 @@ describe("lesson format", () => {
     expect(tour("backtest #bt-run")).toMatchObject({ view: null });
     expect(() => tour("chart #x view=nothing")).toThrow(/unknown view/);
     expect(() => tour("backtest #x view=candles")).toThrow(/unknown view/);
+  });
+  it("reads the page a tour opens in the terminal (D-144)", () => {
+    const tour = (args: string) => parseLesson(minimal + `# One\n:::tour ${args}\nHere\n:::\n`).steps[0]!.blocks[0]! as TourStop;
+    expect(tour("terminal #gxf-play run=BTC+GXF+3D")).toMatchObject({ run: "BTC GXF 3D", target: "#gxf-play" });
+    expect(tourTarget(tour("terminal #gxf-play run=BTC+GXF+3D"), 2)).toBe("#gxf-play-2");
+    expect(tourTarget(tour("terminal #command-line"), 2)).toBe("#command-line");
+    expect(() => tour("chart #x run=BTC+GEX")).toThrow(/run=/);
   });
   it("rejects broken lessons with the file and line", () => {
     expect(() => parseLesson(minimal + "# One\n:::chart ES 5m\nx\n:::\n", "bad.lesson")).toThrow(LessonFormatError);

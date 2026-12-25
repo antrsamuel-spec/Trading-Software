@@ -151,7 +151,7 @@ It gives the time, the price range, the dollars and coins waiting, the side, and
 Open **Indicators** on a candle or footprint chart and add **Orderbook profile**. The order book then appears behind the candles.
 
 > [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: undefined) and outlines the part described here.
+> The *Show me* button opens the Chart tab and outlines the part described here.
 >
 > The line below the chart says how many minutes were recorded.
 

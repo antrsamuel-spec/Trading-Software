@@ -27,7 +27,6 @@ Up: [[Academy Index]] · Previous: [[AC 3.14 Heavy absorption, and how to judge 
 > [!abstract]- Words used here
 > - **Absorption**: Waiting orders take in heavy aggressive trading, and the price does not move on.
 > - **Aggressive**: Trading right now at a price that is already waiting.
-> - **Ask**: A waiting order to sell.
 > - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Imbalance**: One side is much bigger than the other. In a footprint: at least 3 times.
 > - **Point of control (POC)**: The price row where the most was traded.

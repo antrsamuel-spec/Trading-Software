@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 7.10 From practice to real money|From pr
 **Learn these first:** [[AC 7.10 From practice to real money|From practice to real money]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Expectancy**: The average result of one trade after costs.
 > - **Drawdown**: How far the account has fallen from its highest point.
 > - **DSR**: The chance that a result beats the best of many useless tries.

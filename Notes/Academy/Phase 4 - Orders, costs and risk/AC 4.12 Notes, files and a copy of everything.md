@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 4.11 Stress tests for your positions|Str
 **Learn these first:** [[AC 2.8 The terminal's functions|The terminal's functions]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Open interest**: How many contracts are open right now.
 
@@ -78,6 +77,8 @@ Some numbers on screen are shortened. The file holds the longer number where the
 
 > [!tip] Tip
 > The market data belongs to the exchange, and its licence allows your own, non-commercial use. Ask yourself before you publish a table. The source is written into every file.
+
+A panel gives you what it shows. For whole years of candles, for funding, options, yields or ship traffic, type `DATA`: it loads a set and saves all of it. [[AC 6.16 Data as files - check it yourself|Data as files: check it yourself]] shows how to work with such a file.
 
 ## Step 4: A copy of everything
 

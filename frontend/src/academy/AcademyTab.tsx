@@ -223,8 +223,8 @@ function BlockView({ block, lesson, stopIndex }: { block: Block; lesson: Lesson;
         <div className="ac-demo tour">
           <div className="ac-demo-icon">◎</div>
           <div className="ac-demo-text">
-            <b>In the app · {TAB_LABELS[block.tab] ?? block.tab} tab</b>
-            <span className="muted small">Opens the tab and highlights the part this step is about.</span>
+            <b>In the app · {block.run ? <>Terminal, <kbd>{block.run}</kbd></> : `${TAB_LABELS[block.tab] ?? block.tab} tab`}</b>
+            <span className="muted small">Opens the {block.run ? "page" : "tab"} and highlights the part this step is about.</span>
           </div>
           <button type="button" id={`ac-show-${stopIndex}`} onClick={() => nav.startGuide(lesson.id, stopIndex)}>Show me ▸</button>
         </div>
@@ -296,7 +296,7 @@ function LessonView({ lesson, step, onRoute }: { lesson: Lesson; step: number; o
   const go = (s: number) => onRoute({ lesson: lesson.id, step: s });
   const openNext = () => onRoute(nextLesson ? { lesson: nextLesson.id, step: 0 } : { lesson: null, step: 0 });
   const current = lesson.steps[index];
-  const words = useMemo(() => ["p1", "p2"].includes(lesson.track) ? [] : wordsIn(lesson.steps.flatMap((s) => s.blocks.map((b) => ("text" in b ? b.text : ""))).join("\n"), lesson.id), [lesson]);
+  const words = useMemo(() => ["p1", "p2"].includes(lesson.track) ? [] : wordsIn(lesson.steps.flatMap((s) => s.blocks.map((b) => ("text" in b ? b.text : ""))).join("\n"), lesson), [lesson]);
   const needs = lesson.needs.flatMap((id) => LESSON_BY_ID.get(id) ?? []);
   let stopCursor = stops.findIndex((s) => s.step === index);
   return (

@@ -25,10 +25,10 @@ Up: [[Academy Index]] · Previous: [[AC 4.8 Survival - streaks, ruin and your ow
 **Learn these first:** [[AC 4.1 Orders and how the backtester fills them|Orders and how the backtester fills them]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Perpetual**: A futures contract that never ends.
 > - **Stop-loss**: An order that closes a losing trade at a set price.
+> - **Key rate**: The interest rate that a central bank sets.
 
 ## What you will learn
 

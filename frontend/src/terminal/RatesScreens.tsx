@@ -147,7 +147,7 @@ export function RatePath({ i, zone, visible }: ScreenProps) {
       <div className="term-scroll">
         {rate && <dl className="des-facts term-facts" id={`wirp-facts-${i}`}>
           <div><dt>Key rate (middle of the range)</dt><dd>{rateText(rate.value)}</dd></div>
-          <div><dt>Last change</dt><dd>{lastChange ? `${signed(lastChange.to - lastChange.from)} on ${dayText(lastChange.time)}` : "none in seven years"}</dd></div>
+          <div><dt>Last change</dt><dd>{lastChange ? `${signed(lastChange.to - lastChange.from)} since ${dayText(lastChange.time)}` : "none in seven years"}</dd></div>
           <div><dt>A year ago</dt><dd>{before ? `${rateText(before.value)} (${signed(rate.value - before.value)})` : "–"}</dd></div>
           <div><dt>Next decision</dt><dd>{next ? `in ${daysTo(next.time, now)}` : "–"}</dd></div>
           <div><dt>Priced in for it (estimate)</dt><dd>{next ? signed(next.change) : "–"}</dd></div>

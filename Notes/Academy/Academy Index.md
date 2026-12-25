@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**164 lessons**, about 76.3 hours in all. Open it in the app with the cap icon above the settings gear.
+**182 lessons**, about 79.9 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -134,6 +134,8 @@ Research, Builder, Backtest, Optimize, Robustness and Portfolio: every button, a
 | 6.12 | [[AC 6.12 Order-flow strategies and their limits\|Order-flow strategies and their limits]] | This app | 7 |
 | 6.13 | [[AC 6.13 Combining strategies\|Combining strategies]] | This app | 11 |
 | 6.14 | [[AC 6.14 From idea to evidence - a research routine\|From idea to evidence: a research routine]] | General | 7 |
+| 6.15 | [[AC 6.15 Time quarters - a popular idea, tested\|Time quarters: a popular idea, tested]] | This app | 14 |
+| 6.16 | [[AC 6.16 Data as files - check it yourself\|Data as files: check it yourself]] | This app | 12 |
 
 ### Phase 7 · Working as a trader
 
@@ -290,13 +292,43 @@ Trend, carry and momentum with their evidence and their decay, ranking many coin
 
 ## Electives (optional, by relevance)
 
+### Reading the options market · Highly relevant
+
+Walls, expiries and the gamma field in two and three dimensions, vanna and charm, option flow, the gamma state and expected ranges, each on the page of the app that shows it. Those who sold options have to trade the coin itself to stay safe. Where they must do that, and how much, can be estimated, and tested against what the price did next.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E1.1 | [[AC E1.1 Gamma, strike by strike\|Gamma, strike by strike]] | This app | 13 |
+| E1.2 | [[AC E1.2 Expiries and coins side by side\|Expiries and coins side by side]] | This app | 11 |
+| E1.3 | [[AC E1.3 The gamma field, and the replay of a day\|The gamma field, and the replay of a day]] | This app | 12 |
+| E1.4 | [[AC E1.4 Vanna and charm - when time and volatility move the hedge\|Vanna and charm: when time and volatility move the hedge]] | This app | 13 |
+| E1.5 | [[AC E1.5 Who pays for what - option trades as they happen\|Who pays for what: option trades as they happen]] | This app | 12 |
+| E1.6 | [[AC E1.6 The state of the market, and what could change it\|The state of the market, and what could change it]] | This app | 14 |
+| E1.7 | [[AC E1.7 The expected range on your chart\|The expected range on your chart]] | This app | 10 |
+
+### Reading the world economy · Highly relevant
+
+US figures, inflation taken apart, yield curves, real yields, the path of the key rate, currencies, oil and gas, and the straits all of it has to pass. Interest rates and the dollar move every market, coins included. This track shows where the numbers come from, how they hang together, and where the chain breaks.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E2.1 | [[AC E2.1 Reading a US figure - new, usual, unusual\|Reading a US figure: new, usual, unusual]] | This app | 11 |
+| E2.2 | [[AC E2.2 What inflation is made of\|What inflation is made of]] | This app | 12 |
+| E2.3 | [[AC E2.3 The yield curve in two and three dimensions\|The yield curve in two and three dimensions]] | This app | 13 |
+| E2.4 | [[AC E2.4 What is left after inflation\|What is left after inflation]] | This app | 11 |
+| E2.5 | [[AC E2.5 Where the key rate may go\|Where the key rate may go]] | This app | 13 |
+| E2.6 | [[AC E2.6 Which currency is moving\|Which currency is moving?]] | This app | 9 |
+| E2.7 | [[AC E2.7 Oil and gas - much or little for the season\|Oil and gas: much or little for the season?]] | This app | 10 |
+| E2.8 | [[AC E2.8 Straits, ships and pictures from space\|Straits, ships and pictures from space]] | This app | 13 |
+| E2.9 | [[AC E2.9 One year, one chain - from a strait to the key rate\|One year, one chain: from a strait to the key rate]] | This app | 12 |
+
 ### Make the app yours · Nice to have
 
 Layouts, colour themes and how the Academy itself works. Comfort matters when you spend hours looking at charts.
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E1.1 | [[AC E1.1 Layouts, colours and the Academy itself\|Layouts, colours and the Academy itself]] | This app | 5 |
+| E3.1 | [[AC E3.1 Layouts, colours and the Academy itself\|Layouts, colours and the Academy itself]] | This app | 5 |
 
 ## For whoever edits the lessons
 

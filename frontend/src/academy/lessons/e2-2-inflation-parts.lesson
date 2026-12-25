@@ -1,0 +1,101 @@
+---
+id: inflation-parts
+track: e-macro
+order: 2
+title: What inflation is made of
+minutes: 12
+scope: app
+tools: terminal
+needs: us-figures
+summary: Take the consumer price index apart: weights, changes, and what each part adds. Then see why the same 3.7 % can mean two very different things.
+---
+
+# One number, hundreds of prices
+
+The consumer price index follows a basket: bread, rent, petrol, a haircut. Every part has a **weight**, its share of an average household's spending. What a part adds to inflation is weight times change.
+
+> Energy had about 6.5 % of the weight a year ago, and its prices rose by 13.9 %. 6.5 % of 13.9 = **0.9 points**. Without energy, inflation of 3.7 % would have been below 3.
+
+:::drill adds-up
+:::
+
+A small part can move the total if it moves wildly. A large part moves it even when it creeps.
+
+# The four groups
+
+:::figure inflation-stack
+Services add more than half, although their prices rose far less than those of energy.
+:::
+
+:::tour terminal #ecst-parts run=ECST+CPI
+Every part in the newest month: its weight, the last three months, the year, and what it adds.
+:::
+
+| Group | How it behaves |
+|---|---|
+| **Food** | Follows harvests and transport; people notice it every week |
+| **Energy** | Jumps up and down with the price of oil |
+| **Goods** | Cars, clothing, furniture; much is imported |
+| **Services** | Rent, insurance, doctors, restaurants; follows pay, slow and stubborn |
+
+**Housing** alone is more than a third of the basket. New rents reach the index only when old contracts are renewed, so it lags behind the market by about a year.
+
+# Why everyone talks about the core
+
+*Core* inflation leaves out food and energy. Not because people do not need them, but because they jump: a spike in petrol is often gone after some months, and a central bank can do nothing about it.
+
+What the central bank fears is the stubborn part. So these two cases with the same total are not the same:
+
+| | Case A | Case B |
+|---|---|---|
+| Total | 3.7 % | 3.7 % |
+| Made by | Energy, after a crisis | Services and rent |
+| Likely course | Falls when the price of oil falls | Stays until pay rises less |
+| Pressure to raise rates | Smaller | Larger |
+
+# The picture over time
+
+:::tour terminal #ecst-adds run=ECST+CPI
+Each bar is one month: what the four groups added to inflation over a year. The line is the total.
+:::
+
+Look at the colours, not only at the height. In 2022, goods and energy made much of the bar. Later, services carried most of it. Whoever saw that knew why inflation fell quickly at first, and slowly afterwards.
+
+# Month by month
+
+The small bars at the right show the last 13 monthly changes of each part. They tell you earlier than the yearly figure when something turns.
+
+- 0.17 % a month is about 2 % a year: that is the goal.
+- 0.3 % a month is about 3.7 % a year.
+
+> In November 2026 energy fell by 4.6 % in one month, and all prices together by 0.1 %. Over a year, energy was still 13.9 % more expensive. Both numbers are right, and they point in opposite directions.
+
+:::tip
+On the day of a report, ask in this order: What did the core do over the **month**? Was it services or goods? Only then look at the headline.
+:::
+
+# Quiz
+
+? Clothing is 2.4 % of the basket and rises by 5 %. What does it add?
+* 0.12 points
+- 5 points
+- 2.4 points
+> 2.4 % of 5 = 0.12.
+
+? Inflation is high because of petrol, while services are calm. What is likely?
+- The central bank must act at once
+* It can fall by itself when oil gets cheaper
+- Rents will double
+> Energy jumps both ways. Services are the stubborn part.
+
+? Why does housing in the index follow the market with a delay?
+- The office is slow
+- Houses are not in the basket
+* Most rents change only when a contract is renewed
+> New rents are a small part of all rents at any time.
+
+? Core prices rise by 0.3 % a month. What yearly pace is that?
+- 0.3 %
+* About 3.7 %
+- About 12 %
+> 1.003 multiplied by itself twelve times is 1.0366.

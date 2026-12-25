@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q2.2 Maximum likelihood|Maximum likeliho
 **Learn these first:** [[AC Q2.1 Estimators, bias and efficiency|Estimators, bias and efficiency]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
 > - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
 > - **Spread**: The gap between the highest bid and the lowest ask.

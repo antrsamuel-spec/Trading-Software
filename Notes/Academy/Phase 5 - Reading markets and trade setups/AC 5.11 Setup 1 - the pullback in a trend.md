@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 5.10 The anatomy of a trade setup|The an
 **Learn these first:** [[AC 5.10 The anatomy of a trade setup|The anatomy of a trade setup]], [[AC 5.5 Moving averages and crossovers|Moving averages and crossovers]] and [[AC 5.6 RSI, MACD and momentum|RSI, MACD and momentum]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **ATR**: The average size of recent candles, gaps included.
 > - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Footprint**: A candle that shows what was bought and sold at each price.

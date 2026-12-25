@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 3.11 Point of control and volume at pric
 **Learn these first:** [[AC 3.11 Point of control and volume at price|Point of control and volume at price]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **ATR**: The average size of recent candles, gaps included.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
 > - **Footprint**: A candle that shows what was bought and sold at each price.

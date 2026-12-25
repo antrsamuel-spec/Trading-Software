@@ -147,6 +147,13 @@ export function runIn(i: number, c: Command): void {
   patchTerminal({ active: i, panels: moved.map((p, k) => (k === i ? turn(old, to) : p)) });
 }
 
+/** A lesson opens a page: in the active panel, which is shown alone. The same page again is not a step for "back". */
+export function showAlone(c: Command): void {
+  const s = terminal(), now = s.panels[s.active]!;
+  if (now.fn !== c.fn?.code || now.arg !== c.arg || (c.symbol && now.symbol !== c.symbol)) runIn(s.active, c);
+  patchTerminal({ full: true });
+}
+
 /** Numbered lines of what a panel shows; their numbers can be typed on the command line. */
 const menus = new Map<number, (n: number) => boolean>();
 export function setMenu(i: number, run: ((n: number) => boolean) | null): void { if (run) menus.set(i, run); else menus.delete(i); }

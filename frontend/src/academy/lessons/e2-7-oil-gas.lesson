@@ -1,0 +1,89 @@
+---
+id: oil-gas
+track: e-macro
+order: 7
+title: Oil and gas: much or little for the season?
+minutes: 10
+scope: app
+tools: terminal
+needs: inflation-parts
+summary: Read the weekly figures of what is in storage, compare them with the same week of other years, and notice when a calm number hides something.
+---
+
+# Why oil belongs into a trader's week
+
+Energy is a small part of the basket and moves inflation more than any other ([[inflation-parts]]). Inflation moves the key rate, and the key rate moves everything else. The chain starts in tanks, pipelines and ships, and there are weekly numbers for them.
+
+:::tour terminal #enrg-table run=ENRG
+What the United States have in storage, what flows in a week, and the price of oil. Click a line for its chart.
+:::
+
+# The season hides everything
+
+Gas is stored in summer and burned in winter. "Stocks fell by 101 billion cubic feet in a week" sounds alarming, and it is a normal week in December.
+
+So never compare with last week. Compare with **the same week of other years**:
+
+:::figure season-band
+Falling in winter is normal. Being above the band is the news.
+:::
+
+> On 18 December 2026 there were 3,655 billion cubic feet. In that week of the five years before, it was between 3,264 and 3,562. So: 101 less than a week ago, and still **more than in any of the five years**.
+
+:::drill against-usual
+:::
+
+:::tour terminal #enrg-chart run=ENRG+GAS
+The band is the lowest and the highest of the past five years. The lines are this year and the last.
+:::
+
+# The three things to look at
+
+1. **Against usual**: percent above or below the average of the same week.
+2. **The range**: is it outside of everything seen in five years?
+3. **The direction over several weeks.** One week can be a ship that arrived late.
+
+| Figure | What little of it can mean |
+|---|---|
+| Crude oil | Refineries need more than arrives |
+| Cushing | The place where the US oil price is settled; almost empty tanks there make the price jumpy |
+| Petrol, diesel | Prices at the pump follow, and later inflation |
+| Government reserve | The cushion for a crisis has been used |
+
+# When a calm number hides something
+
+At the end of 2026, crude oil in storage was 0.4 % below usual. All quiet?
+
+> One line below: the government reserve stood at 259 million barrels, 153 million less than a year before and far below everything in five years. The normal tanks were full **because** the reserve had been emptied into them.
+
+One figure is a sentence out of a story. Read the lines around it.
+
+:::tip
+Oil is published on Wednesdays and gas on Thursdays at 10:30 in New York, later in weeks with a holiday. `ECO` counts down to the big dates, and `N FROM:IEA` shows what the International Energy Agency posts.
+:::
+
+# Quiz
+
+? Gas in storage fell last week. It is the middle of January. What do you do first?
+- Buy gas
+* Compare with the same week of other years
+- Look at the price of Bitcoin
+> In winter it falls every week. The question is whether it falls more than usual.
+
+? A figure lies above its five-year band. What does that say?
+* In none of the five years was there so much in this week
+- It will fall soon
+- The figure is wrong
+> It is a fact about the past, not a forecast.
+
+? Commercial stocks look normal while the government reserve fell by a third. What do you conclude?
+- There is plenty of oil
+- The reserve does not matter
+* The normal stocks were refilled from a cushion that is now smaller
+> The calm was bought, and it cannot be bought again as easily.
+
+? Why does a crypto trader look at oil at all?
+- Coins are mined with petrol
+* Energy drives inflation, inflation drives interest rates, and these reach every market
+- Oil companies own most coins
+> It is a long chain, and it starts here.

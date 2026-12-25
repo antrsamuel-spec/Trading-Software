@@ -33,7 +33,11 @@
  *   :::tour backtest #bt-step-risk
  *                               a "Show me in the app" stop: opens the tab, highlights the element
  *   :::tour chart #screen-bars view=livescreen
- *                               the same, after switching the first chart to that chart type
+ *                               the same, after switching the first chart to that chart type; "expected" and
+ *                               "quarters" switch on that indicator, on Bitcoin
+ *   :::tour terminal #gxf run=BTC+GXF+3D
+ *                               runs a command in the terminal's active panel, shown alone; "#gxf" is then
+ *                               the part of that page whose id is "gxf-" and the number of the panel (D-144)
  *   :::exercise some-id Title   a Python exercise run in the browser (D-110); sections inside:
  *     the task in Markdown, then ~~~starter (code the learner starts from), ~~~solution
  *     (never shown before a try) and ~~~check (assert statements; the message is the hint)
@@ -68,6 +72,8 @@ export interface TourStop {
   target: string;
   /** Chart type the first chart is switched to (chart tab only). */
   view: TourView | null;
+  /** Command that opens the page the step is about (terminal only). */
+  run: string | null;
   text: string;
 }
 
@@ -83,7 +89,9 @@ export const CHART_VIEW_HINTS: Record<keyof typeof CHART_VIEWS, string> = {
 export type ChartView = keyof typeof CHART_VIEWS;
 /** The indicator that draws the recorded order book behind the candles; a tour can ask for it. */
 export const BOOK_PROFILE = "Orderbook profile";
-export type TourView = ChartView | "orderbook-profile";
+/** Indicators that a tour can switch on, each with the timeframe on which it is easy to read (D-144). */
+export const TOUR_INDICATORS = { expected: "1h", quarters: "15m" } as const;
+export type TourView = ChartView | "orderbook-profile" | keyof typeof TOUR_INDICATORS;
 
 export type Stop = ChartStop | TourStop;
 
@@ -222,14 +230,18 @@ function makeBlock(header: string, inner: string[], file: string, line: number):
       const [tab, target, ...rest] = args;
       if (!tab || !target) fail(file, line, ":::tour needs a tab and a CSS selector");
       if (!text) fail(file, line, ":::tour needs a caption for the guide");
-      const view = options(rest).view ?? null;
-      if (view !== null && (tab !== "chart" || !(view in CHART_VIEWS || view === "orderbook-profile"))) fail(file, line, `unknown view ${view}`);
-      return { kind: "tour", tab, target, view: view as TourView | null, text };
+      const view = options(rest).view ?? null, run = options(rest).run?.replaceAll("+", " ") ?? null;
+      if (run !== null && (tab !== "terminal" || !/^#[a-z-]+$/.test(target))) fail(file, line, "run= needs the terminal and a plain id");
+      if (view !== null && (tab !== "chart" || !(view in CHART_VIEWS || view in TOUR_INDICATORS || view === "orderbook-profile"))) fail(file, line, `unknown view ${view}`);
+      return { kind: "tour", tab, target, view: view as TourView | null, run, text };
     }
     default:
       return fail(file, line, `unknown block :::${name}`);
   }
 }
+
+/** The element a tour is about. In the terminal, the parts of a page carry the number of their panel. */
+export const tourTarget = (stop: TourStop, panel: number): string => (stop.run === null ? stop.target : `${stop.target}-${panel}`);
 
 function parseQuiz(lines: string[], start: number, file: string): Question[] {
   const questions: Question[] = [];

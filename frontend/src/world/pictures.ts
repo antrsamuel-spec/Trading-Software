@@ -88,7 +88,8 @@ export const scenes = (port: Port): Promise<Scene[]> => kept(`scenes-${port.word
 
 const range = (url: string) => async (from: number, to: number): Promise<ArrayBuffer> => {
   let r: Response;
-  try { r = await fetch(url, { headers: { Range: `bytes=${from}-${to}` } }); } catch { throw new Error("The picture storage could not be reached."); }
+  // Not through the browser's cache: Chrome refuses a second part of a file while the first is still being stored.
+  try { r = await fetch(url, { headers: { Range: `bytes=${from}-${to}` }, cache: "no-store" }); } catch { throw new Error("The picture storage could not be reached."); }
   if (r.status !== 206) throw new Error(`The picture storage answered with an error (${r.status}).`);
   return r.arrayBuffer();
 };

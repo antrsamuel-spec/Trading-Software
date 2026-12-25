@@ -1,0 +1,106 @@
+---
+id: yield-curve
+track: e-macro
+order: 3
+title: The yield curve in two and three dimensions
+minutes: 13
+scope: app
+tools: terminal
+needs: world-economy
+summary: Compare today's curve with earlier ones, tell the four ways it can move, and read years of curves as one landscape.
+---
+
+# Compare, do not just look
+
+[[world-economy]] explains what a yield curve is. A single curve says little, though. What matters is how it moved, and which end did it.
+
+:::tour terminal #gc-curve run=GC+US
+Today's curve with earlier ones. The buttons above switch on the curves of a week, a month, three months and a year ago; the bars below show the change of every length.
+:::
+
+> On 24 December 2026 two years paid 4.85 % and ten years 5.04 %. A year before it was 3.47 % and 4.15 %. Both rose, the short end by 1.38, the long end by 0.89. The gap shrank from 0.68 to **0.19**.
+
+:::drill curve-gap
+:::
+
+# Four ways to move
+
+The gap between long and short can grow or shrink, while yields rise or fall. Each combination has its usual story:
+
+| The gap | Yields | Which end moved more | The usual story |
+|---|---|---|---|
+| grows | fall | The short end fell | Rate cuts are expected, often with worries about the economy |
+| grows | rise | The long end rose | Lenders fear inflation, or large government debts |
+| shrinks | rise | The short end rose | Rate rises are expected |
+| shrinks | fall | The long end fell | Weak growth is expected, money looks for safety |
+
+The example above is the third line: the Fed had raised its rate twice since September, and buyers expected more.
+
+:::deeper What traders call them
+A growing gap is a *steepening*, a shrinking one a *flattening*. *Bull* stands for falling yields, because the prices of existing bonds then rise; *bear* for rising ones. So the third line is a "bear flattening". The words sound grand, but they only say which end moved and where to.
+:::
+
+The short end follows the central bank. The long end follows what people think of the next ten years: inflation, growth, and how much the government borrows.
+
+# Every gap has its own history
+
+The table lists fourteen lengths and six gaps, each with its change over five periods and its place between the low and the high of a year.
+
+:::tour terminal #gc-gap run=GC+US
+Click any line of the table, and this chart shows its past. Arrows mark the days on which the Fed changed its key rate.
+:::
+
+Look at what happens **before** the arrows. We counted the 19 days from 2022 to 2026 on which the Fed changed its rate:
+
+| The two-year yield moved the same way as the step … | |
+|---|---|
+| over the six weeks before | 13 of 19 times |
+| on the day itself | 7 of 19 times |
+
+The market trades what it expects. The day itself brings only the surprise, and that can point the other way.
+
+# The landscape
+
+:::tour terminal #gc-surface run=GC+US+3D
+Two years of curves. From left to right the length of the loan, from the back to the front the days. The front edge is the newest curve.
+:::
+
+How to read it:
+
+1. **The front edge** is today. Follow it from left to right.
+2. **Look along one length** from back to front: that is the history of this yield.
+3. **A fold** that runs across all lengths is a day on which everything moved at once: a report, a decision, a shock.
+
+The button *Six years in 3D* shows how flat the land was in 2021, how the short end rose like a cliff in 2022, and how for a long time it stood higher than the long end.
+
+# Two areas
+
+`GC BOTH` draws the United States and the euro area side by side. When US yields rise and European ones stay, money finds more interest in dollars, and the dollar tends to gain ([[currency-strength]]).
+
+The European curve comes from a slow server of the central bank. The app keeps it after the first time.
+
+# Quiz
+
+? Two-year yields rise by 0.6, ten-year yields by 0.2. What happened to the gap "10 years minus 2 years"?
+- It grew by 0.4
+* It shrank by 0.4
+- It stayed the same
+> The short end rose more, so the difference became smaller.
+
+? Yields rise, and the long end rises most. Which story fits best?
+- Rate cuts are close
+- Investors look for safety
+* Lenders want more for the risk of inflation or of large debts
+> The central bank steers the short end. The long end has its own worries.
+
+? Two-year yields rose for six weeks and hardly moved on the day the Fed raised its rate. Why?
+* The step had been expected and was already in the price
+- The Fed made a mistake
+- Two-year yields have nothing to do with the Fed
+> Prices move with expectations. The day itself brings only the surprise.
+
+? In the landscape, a fold runs across all lengths at one date. What was it?
+- An error of the picture
+* A day on which short and long yields moved together
+- The end of a year
+> A length that moves alone makes a dent, not a fold.

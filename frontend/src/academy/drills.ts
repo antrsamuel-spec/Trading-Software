@@ -21,6 +21,8 @@ export interface DrillInfo {
 
 const int = (rnd: Random, low: number, high: number) => low + Math.floor(rnd() * (high - low + 1));
 const round = (x: number, digits = 2) => Number(x.toFixed(digits)) + 0;   // + 0 turns -0 into 0
+/** With its sign, and a true minus. */
+const plus = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x)}`;
 
 export const DRILLS: Record<string, DrillInfo> = {
   "walk-book": {
@@ -714,6 +716,128 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.011, unit: "", how: `100 × (1 + 1 ÷ ${lev}) ÷ (1 + ${mm / 100}) = ${v}` };
     },
   },
+  // ---- options, rates and the world (D-144)
+  "gamma-hedge": {
+    title: "How much do firms trade on the way?",
+    make: (rnd) => {
+      const gamma = int(rnd, 2, 24) * (rnd() < 0.5 ? -10 : 10), move = int(rnd, 2, 12) * (rnd() < 0.5 ? -0.5 : 0.5), v = round(-gamma * move, 0);
+      return { prompt: `Net gamma is ${plus(gamma)} million $ per 1 % move. The price ${move > 0 ? "rises" : "falls"} by ${Math.abs(move)} %. For how many million dollars do hedging firms buy (plus) or sell (minus) on the way?`,
+        answer: v, tolerance: 0.6, unit: "million $",
+        how: `Size: ${Math.abs(gamma)} × ${Math.abs(move)} = ${Math.abs(v)}. ${gamma > 0 ? "With gamma above zero they trade against the move" : "With gamma below zero they trade along with the move"}, so they ${v > 0 ? "buy" : "sell"}: ${plus(v)}` };
+    },
+  },
+  "option-payout": {
+    title: "What do the options pay out?",
+    make: (rnd) => {
+      const low = int(rnd, 36, 48), gap = int(rnd, 2, 5), price = low + int(rnd, 1, gap - 1), high = low + gap, calls = int(rnd, 1, 9) * 100, puts = int(rnd, 1, 9) * 100, v = calls * (price - low) + puts * (high - price);
+      return { prompt: `At expiry the price is ${price},000. Open are ${calls} calls with strike ${low},000 and ${puts} puts with strike ${high},000, one coin each. What do they pay out together, in thousand dollars?`,
+        answer: v, tolerance: 0.6, unit: "thousand $", how: `Calls: ${calls} × ${price - low} = ${calls * (price - low)}. Puts: ${puts} × ${high - price} = ${puts * (high - price)}. Together ${v}` };
+    },
+  },
+  "vanna-hedge": {
+    title: "Volatility moves: what do firms do?",
+    make: (rnd) => {
+      const vanna = int(rnd, 1, 12) * (rnd() < 0.7 ? -1 : 1), move = int(rnd, 1, 8) * (rnd() < 0.5 ? -1 : 1), v = round(vanna * move, 0);
+      return { prompt: `Vanna is ${plus(vanna)} million $ per point of volatility. Volatility ${move > 0 ? "rises" : "falls"} by ${Math.abs(move)} point${Math.abs(move) === 1 ? "" : "s"}. For how many million dollars do firms buy (plus) or sell (minus)?`,
+        answer: v, tolerance: 0.1, unit: "million $", how: `(${plus(vanna)}) × (${plus(move)}) = ${plus(v)}: they ${v > 0 ? "buy" : "sell"}` };
+    },
+  },
+  "charm-wait": {
+    title: "A day passes: what is bought back?",
+    make: (rnd) => {
+      const n = int(rnd, 2, 12) * 500, from = int(rnd, 20, 40), to = from - int(rnd, 3, 12), v = round(n * (from - to) / 100, 0), two = (x: number) => (x / 100).toFixed(2);
+      return { prompt: `A firm owns ${n} calls above the price and has sold coins short against them. In one quiet day their delta falls from ${two(from)} to ${two(to)}. How many coins does it buy back?`,
+        answer: v, tolerance: 0.6, unit: "coins", how: `${n} × (${two(from)} − ${two(to)}) = ${v}` };
+    },
+  },
+  "premium-score": {
+    title: "Which way does the money lean?",
+    make: (rnd) => {
+      const cb = int(rnd, 2, 40) * 10, ps = int(rnd, 2, 40) * 10, pb = int(rnd, 2, 40) * 10, cs = int(rnd, 2, 40) * 10, all = cb + ps + pb + cs, v = round((100 * (cb + ps)) / all, 0);
+      return { prompt: `In 30 minutes, in thousand dollars: calls bought ${cb}, puts sold ${ps}, puts bought ${pb}, calls sold ${cs}. Where does the dial from 0 to 100 stand? (whole number)`,
+        answer: v, tolerance: 0.6, unit: "", how: `Gains when the price rises: ${cb} + ${ps} = ${cb + ps}. All: ${all}. 100 × ${cb + ps} ÷ ${all} = ${v}` };
+    },
+  },
+  "day-move": {
+    title: "From a year to one day",
+    make: (rnd) => {
+      const vol = int(rnd, 30, 95), v = round(vol / Math.sqrt(365), 1);
+      return { prompt: `Options expect a volatility of ${vol} % a year. How large is one usual move for a day, in percent? (one decimal; the square root of 365 is 19.1)`,
+        answer: v, tolerance: 0.06, unit: "%", how: `${vol} ÷ 19.1 = ${v}` };
+    },
+  },
+  "adds-up": {
+    title: "What does one part add to inflation?",
+    make: (rnd) => {
+      const weight = int(rnd, 3, 60), change = int(rnd, -60, 150) / 10, v = round((weight * change) / 100);
+      return { prompt: `A part is ${weight} % of all spending, and its prices changed by ${plus(change)} % over a year. How many percentage points does it add to inflation? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "points", how: `${weight} % of ${plus(change)} = ${plus(v)}` };
+    },
+  },
+  "yearly-pace": {
+    title: "From a month to a year",
+    make: (rnd) => {
+      const m = int(rnd, 1, 9) / 10, v = round((Math.pow(1 + m / 100, 12) - 1) * 100, 1);
+      return { prompt: `Prices rose by ${m} % this month. If every month were like this one, how much would they rise in a year, in percent? (one decimal)`,
+        answer: v, tolerance: 0.51, unit: "%", how: `${(1 + m / 100).toFixed(3)} multiplied by itself 12 times, minus 1 = ${v} %. The quick way, 12 × ${m} = ${round(12 * m, 1)}, is close enough` };
+    },
+  },
+  "curve-gap": {
+    title: "What did the curve do?",
+    make: (rnd) => {
+      const two = int(rnd, 30, 50) / 10, ten = round(two + int(rnd, -5, 9) / 10, 1), a = int(rnd, -12, 12) / 10, b = int(rnd, -12, 12) / 10, v = round(b - a, 1);
+      return { prompt: `Over a year the 2-year yield went from ${two.toFixed(1)} to ${(two + a).toFixed(1)} %, the 10-year yield from ${ten.toFixed(1)} to ${(ten + b).toFixed(1)} %. By how many points did the gap "10 years minus 2 years" change?`,
+        answer: v, tolerance: 0.06, unit: "points", how: `Before ${plus(round(ten - two, 1))}, now ${plus(round(ten + b - two - a, 1))}: a change of ${plus(v)}. The curve got ${v > 0 ? "steeper" : v < 0 ? "flatter" : "neither steeper nor flatter"}` };
+    },
+  },
+  "priced-in": {
+    title: "What inflation is priced in?",
+    make: (rnd) => {
+      const real = int(rnd, -5, 30) / 10, extra = int(rnd, 15, 30) / 10, plain = round(real + extra, 1);
+      return { prompt: `A ten-year government loan pays ${plain.toFixed(1)} %. The same loan with protection against inflation pays ${plus(real)} % on top of inflation. What yearly inflation is priced in, in percent?`,
+        answer: extra, tolerance: 0.06, unit: "%", how: `${plain.toFixed(1)} − (${plus(real)}) = ${extra.toFixed(1)}` };
+    },
+  },
+  "later-rate": {
+    title: "What do the later months pay?",
+    make: (rnd) => {
+      const first = int(rnd, 300, 500) / 100, second = round(first + int(rnd, -30, 30) / 100), v = round(2 * second - first);
+      return { prompt: `A bill of three months pays ${first.toFixed(2)} % a year, a bill of six months ${second.toFixed(2)} %. What do the second three months pay on their own, in percent a year? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "%", how: `The six months are the average of both halves: 2 × ${second.toFixed(2)} − ${first.toFixed(2)} = ${v.toFixed(2)}` };
+    },
+  },
+  "meeting-odds": {
+    title: "How likely is a step?",
+    make: (rnd) => {
+      const priced = int(rnd, 1, 24) / 100, v = round(priced * 400, 0);
+      return { prompt: `For the next decision ${plus(priced)} is priced in, and only "no change" and "+0.25" seem possible. How likely is the step, in percent?`,
+        answer: v, tolerance: 0.6, unit: "%", how: `${priced.toFixed(2)} ÷ 0.25 = ${v} %` };
+    },
+  },
+  "against-usual": {
+    title: "Much or little for the season?",
+    make: (rnd) => {
+      const usual = int(rnd, 380, 480), now = usual + int(rnd, -45, 45), v = round((now / usual - 1) * 100, 1);
+      return { prompt: `${now} million barrels are in storage. In the same week of the past five years it was ${usual} on average. How far from usual is that, in percent? (one decimal)`,
+        answer: v, tolerance: 0.06, unit: "%", how: `${now} ÷ ${usual} − 1 = ${plus(v)} %` };
+    },
+  },
+  "other-currency": {
+    title: "The same coin in another currency",
+    make: (rnd) => {
+      const coin = int(rnd, -12, 12) / 2, euro = int(rnd, 1, 8) * (rnd() < 0.5 ? -0.5 : 0.5), v = round(((1 + coin / 100) / (1 + euro / 100) - 1) * 100, 1);
+      return { prompt: `A coin changed by ${plus(coin)} % in dollars. In the same time the euro changed by ${plus(euro)} % against the dollar. By how much did the coin change in euros, in percent? (one decimal)`,
+        answer: v, tolerance: 0.21, unit: "%", how: `${(1 + coin / 100).toFixed(3)} ÷ ${(1 + euro / 100).toFixed(3)} − 1 = ${plus(v)} %. The quick way, ${plus(coin)} − (${plus(euro)}) = ${plus(round(coin - euro, 1))}, is close` };
+    },
+  },
+  detour: {
+    title: "How much longer is the way around?",
+    make: (rnd) => {
+      const miles = int(rnd, 24, 50) * 100, speed = int(rnd, 11, 16), v = round(miles / speed / 24, 1);
+      return { prompt: `The way around a closed strait is ${miles} sea miles longer. The tanker sails ${speed} knots, which are sea miles an hour. How many days longer is it on the way? (one decimal)`,
+        answer: v, tolerance: 0.11, unit: "days", how: `${miles} ÷ ${speed} = ${round(miles / speed, 0)} hours, ÷ 24 = ${v} days` };
+    },
+  },
 };
 
 /** Standard normal distribution function (Abramowitz and Stegun 26.2.17, error below 1e-7). */
@@ -726,7 +850,9 @@ export function normCdf(x: number): number {
 
 /** "1,5" and "1.5", a true minus sign and a unit are all accepted. */
 export function readNumber(text: string): number | null {
-  const cleaned = text.replace(/−/g, "-").replace(/[$%\s]|coins?|BTC|times|points|R$/gi, "").replace(",", ".");
+  const bare = text.replace(/−/g, "-").replace(/[$%\s]|coins?|BTC|times|points?|million|thousand|days?|R$/gi, "");
+  // "1,400" is a thousand and more; "1,5" is one and a half.
+  const cleaned = /^[+-]?[1-9]\d{0,2}(,\d{3})+$/.test(bare) ? bare.replaceAll(",", "") : bare.replace(",", ".");
   if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned)) return null;
   return Number(cleaned);
 }

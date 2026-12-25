@@ -25,8 +25,9 @@ Up: [[Academy Index]] · Previous: [[AC Q4.8 Implied volatility and the smile|Im
 **Learn these first:** [[AC Q4.5 The Black–Scholes model|The Black–Scholes model]] and [[AC Q1.10 Simulation and numerical methods|Simulation and numerical methods]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Stop-loss**: An order that closes a losing trade at a set price.
+> - **Expiry**: The moment at which an option ends.
+> - **Delta of an option**: How many dollars it gains when the coin rises by 1 dollar, and so how many coins hedge it.
 
 ## What you will learn
 

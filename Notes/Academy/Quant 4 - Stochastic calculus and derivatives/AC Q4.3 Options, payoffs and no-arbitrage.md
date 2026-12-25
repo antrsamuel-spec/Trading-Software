@@ -27,6 +27,10 @@ Up: [[Academy Index]] · Previous: [[AC Q4.2 Itô's lemma and geometric Brownian
 > [!abstract]- Words used here
 > - **Spread**: The gap between the highest bid and the lowest ask.
 > - **Volatility**: How much the price moves, in either direction.
+> - **Call, put**: The right to buy (call) or to sell (put) at a fixed price.
+> - **Strike**: The fixed price in an option.
+> - **Expiry**: The moment at which an option ends.
+> - **Premium**: The price paid for an option.
 
 ## What you will learn
 

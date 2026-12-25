@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q3.7 Structural breaks and regimes|Struc
 **Learn these first:** [[AC Q3.3 AR, MA and ARMA models|AR, MA and ARMA models]] and [[AC Q2.6 When regressions lie|When regressions lie]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Perpetual**: A futures contract that never ends.
 > - **Spread**: The gap between the highest bid and the lowest ask.

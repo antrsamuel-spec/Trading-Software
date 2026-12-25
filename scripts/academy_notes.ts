@@ -16,7 +16,7 @@ import { DEMO_INFO } from "../frontend/src/academy/demoInfo.ts";
 import { DRILLS } from "../frontend/src/academy/drills.ts";
 import { wordsIn } from "../frontend/src/academy/glossary.ts";
 import { exportFigure, FIGURES } from "../frontend/src/academy/figures.ts";
-import { CHART_VIEWS, inline, lessonStops, parseLesson, type Block, type Lesson } from "../frontend/src/academy/parse.ts";
+import { CHART_VIEWS, inline, lessonStops, parseLesson, TOUR_INDICATORS, type Block, type ChartView, type Lesson } from "../frontend/src/academy/parse.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LESSON_DIR = join(ROOT, "frontend", "src", "academy", "lessons");
@@ -110,12 +110,13 @@ function block(b: Block, lesson: Lesson): string {
         `${b.gamma ? " → tick Gamma levels (estimate)" : ""}.`;
     }
     case "tour":
-      return `> [!example] In the app: ${TAB_LABELS[b.tab]} tab\n> The *Show me* button opens the ${TAB_LABELS[b.tab]} tab${b.view ? ` (Chart: ${CHART_VIEWS[b.view]})` : ""} and outlines the part described here.\n>\n${quote(md(b.text))}`;
+      if (b.run) return `> [!example] In the app: ${b.run}\n> The *Show me* button opens the Terminal tab, runs \`${b.run}\` and outlines the part described here.\n>\n${quote(md(b.text))}`;
+      return `> [!example] In the app: ${TAB_LABELS[b.tab]} tab\n> The *Show me* button opens the ${TAB_LABELS[b.tab]} tab${!b.view ? "" : b.view in CHART_VIEWS ? ` (Chart: ${CHART_VIEWS[b.view as ChartView]})` : b.view in TOUR_INDICATORS ? ` (Bitcoin, with the indicator ${b.view === "expected" ? "Expected range" : "Time quarters"})` : ""} and outlines the part described here.\n>\n${quote(md(b.text))}`;
   }
 }
 
 function words(lesson: Lesson): string[] {
-  const list = wordsIn(lesson.steps.flatMap((s) => s.blocks.map((b) => ("text" in b ? b.text : ""))).join("\n"), lesson.id);
+  const list = wordsIn(lesson.steps.flatMap((s) => s.blocks.map((b) => ("text" in b ? b.text : ""))).join("\n"), lesson);
   return list.length ? ["> [!abstract]- Words used here", ...list.map((w) => `> - **${w.word}**: ${w.meaning}`), ""] : [];
 }
 

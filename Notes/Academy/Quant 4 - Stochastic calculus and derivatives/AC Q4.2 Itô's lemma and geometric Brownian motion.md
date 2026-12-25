@@ -25,8 +25,8 @@ Up: [[Academy Index]] Â· Previous: [[AC Q4.1 Brownian motion|Brownian motion]] Â
 **Learn these first:** [[AC Q4.1 Brownian motion|Brownian motion]] and [[AC Q1.6 Calculus for finance|Calculus for finance]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Volatility**: How much the price moves, in either direction.
+> - **Delta of an option**: How many dollars it gains when the coin rises by 1 dollar, and so how many coins hedge it.
 
 ## What you will learn
 

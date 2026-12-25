@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p6-14-process.lesson
 
 > **In plain words:** A step-by-step routine that uses the app's tools in the right order, and a research journal that keeps you honest.
 
-Up: [[Academy Index]] · Previous: [[AC 6.13 Combining strategies|Combining strategies]] · Next: [[AC 7.1 Your trading plan|Your trading plan]]
+Up: [[Academy Index]] · Previous: [[AC 6.13 Combining strategies|Combining strategies]] · Next: [[AC 6.15 Time quarters - a popular idea, tested|Time quarters: a popular idea, tested]]
 
 | | |
 |---|---|
@@ -114,4 +114,4 @@ Writing down failures matters as much as successes: they stop you re-testing the
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 6.13 Combining strategies|Combining strategies]] · Next: [[AC 7.1 Your trading plan|Your trading plan]]
+Up: [[Academy Index]] · Previous: [[AC 6.13 Combining strategies|Combining strategies]] · Next: [[AC 6.15 Time quarters - a popular idea, tested|Time quarters: a popular idea, tested]]

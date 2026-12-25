@@ -1,0 +1,153 @@
+---
+track: e-options
+drills: gamma-hedge, option-payout, vanna-hedge, charm-wait, premium-score, day-move
+---
+? Why do firms that sell options trade the coin at all?
+- To earn from its rise
+* So that a change in price does not hurt or help them
+- Because the exchange demands it
+> They want to earn from the options, not from the direction.
+
+? A strike shows −4M $ per 1 % move, and the price falls by 1 %. What happens there?
+* Firms sell coins for about 4 million dollars
+- Firms buy coins for about 4 million dollars
+- Nothing before the expiry
+> Below zero, they trade along with the move. In a fall, that means selling.
+
+? The price is 50,000 and zero gamma lies at 48,500. How far away is it?
+- −1.5 %
+* −3 %
+- −6 %
+> 48,500 ÷ 50,000 − 1 = −0.03.
+
+? What does the tag P1 mark?
+* The strike with the most put gamma
+- The first put that was traded today
+- The cheapest put
+> P1 is the put wall, C1 the call wall.
+
+? Which of these is a guess and not a measurement?
+- How many options are open at a strike
+- The time at which they end
+* Whether firms own them or have sold them
+> Open options are published. Who holds them is not.
+
+? Net gamma is +50 million, and +40 million of it ends tomorrow. What is left the day after, if nobody trades?
+- +90 million
+* +10 million
+- +50 million
+> What has ended needs no hedge any more.
+
+? Why does the nearest expiry often count most close to the price?
+- Its options are the most expensive
+* The gamma of an option near its strike grows as the end comes closer
+- It has the most strikes
+> Shortly before the end, a small move decides whether the option is worth something.
+
+? At what time do options on coins end on Deribit?
+- 16:00 in New York
+- Midnight UTC
+* 08:00 UTC
+> Also on weekends. The largest groups end on the last Friday of a month and of a quarter.
+
+? Max pain of an expiry is the price at which …
+* its options together pay out the least
+- most traders lose money on the coin
+- the exchange closes positions
+> It is a sum over all open options of that expiry, nothing more.
+
+? Why are the strikes written in percent when several coins stand side by side?
+- Percent are more exact
+* Coins with very different prices then share one scale
+- Because the options are paid in percent
+> 5 % above the price means the same for a coin at 100 and one at 50,000.
+
+? The price rises from 48,000 to 51,000, and the call wall moves from 50,000 to 52,000 afterwards. What have you learned?
+- The wall pulled the price up
+- The price will stop at 52,000
+* That buyers followed the price; the old wall did not hold it
+> A wall that comes after the move cannot explain it.
+
+? The gamma field says that the open options "of now" were used for yesterday. What is wrong with drawing conclusions from it?
+* Trades made since then are shown as if they had existed yesterday
+- Yesterday's price is unknown
+- Yesterday had no options
+> That is looking ahead. Only a recorded day is real.
+
+? What does "Keep recording" do?
+- It films the screen
+* The app writes down open options and levels while it is open, on any page
+- It buys data from the exchange
+> Nobody gives the past away, so the app collects it from now on.
+
+? The price stands still from Monday to Tuesday. What still changes a firm's hedge?
+- Nothing
+- Only the news
+* The time that passed
+> Charm: with less time left, unlikely options become more unlikely, certain ones more certain.
+
+? Vanna is −6 million $ per point. Volatility falls by 2 points. What do firms do?
+* Buy for about 12 million dollars
+- Sell for about 12 million dollars
+- Buy for about 3 million dollars
+> (−6) × (−2) = +12, and plus means buying.
+
+? What does the what-if map keep unchanged on purpose?
+- The price and the time
+* The open options and the volatility
+- Everything
+> It moves only price and time. New trades and a jump in volatility are missing.
+
+? The dial of the option trades shows 50. What does that mean?
+- Nobody traded
+- The price will not move
+* As much premium was paid for a rise as for a fall
+> The middle is balance, whatever the amounts.
+
+? In which two trades does the starter gain when the price rises?
+* Buying a call and selling a put
+- Buying a call and buying a put
+- Selling a call and buying a put
+> Both sit on the side of the dial that leans to a rise.
+
+? In the same second, a call at 52,000 is bought and one at 56,000 is sold, 200 coins each. What fits best?
+- Two investors with opposite opinions
+* One investor with one plan: a gain up to a limit
+- A mistake
+> Large trades are often parts of one structure.
+
+? Firms drive the price, and volatility is rising. How does the app call this state?
+- Held
+- Free
+* Feeding itself
+> A fall makes firms sell, options get dearer, and firms sell more.
+
+? For the trades of the last 24 hours, the exchange reports which side …
+* started the trade
+- will be right
+- is a private person
+> That is why the second column in the state of the options is worth more than the first.
+
+? A price sits at a strike for the last hours before an expiry. What do you need before you call it "pinned"?
+- A second screenshot
+* The share of other expiries, and of other round prices, at which the same happened
+- A larger chart
+> One case proves nothing. Count, and compare with something that has no reason to hold.
+
+? The volatility index stands at 38. Roughly how large is one usual move for a day?
+- 38 %
+- 0.1 %
+* 2 %
+> 38 ÷ 19.1 = 1.99.
+
+? Bitcoin closed inside one usual move on 78 % of 1,000 days, and beyond two moves on 5 %. What does that describe?
+- Options expect too little
+* Most days are calmer than expected, and wild days are as frequent as in a bell curve
+- Options are always right
+> The bell curve would give 68 % and 5 %.
+
+? How would you test whether walls matter?
+- Look for days on which the price turned at a wall
+- Ask other traders
+* Compare turns at walls with turns at other round prices the same distance away
+> Without the comparison you count what would have happened anyway.

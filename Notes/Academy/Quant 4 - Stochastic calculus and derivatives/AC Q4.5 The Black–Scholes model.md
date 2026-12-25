@@ -25,8 +25,11 @@ Up: [[Academy Index]] · Previous: [[AC Q4.4 The binomial model and risk-neutral
 **Learn these first:** [[AC Q4.4 The binomial model and risk-neutral pricing|The binomial model and risk-neutral pricing]] and [[AC Q4.2 Itô's lemma and geometric Brownian motion|Itô's lemma and geometric Brownian motion]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Volatility**: How much the price moves, in either direction.
+> - **Strike**: The fixed price in an option.
+> - **Expiry**: The moment at which an option ends.
+> - **Delta of an option**: How many dollars it gains when the coin rises by 1 dollar, and so how many coins hedge it.
+> - **Premium**: The price paid for an option.
 
 ## What you will learn
 

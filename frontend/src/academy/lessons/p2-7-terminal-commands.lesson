@@ -79,6 +79,27 @@ Panels of the same colour always show the same market. Click Ether in the watchl
 
 **View → Save this view** keeps the arrangement under a name: places and sizes, markets, functions, colours and chart settings. You could save one view for the morning overview and one for watching a single market. Views stay in this browser.
 
+## Ready-made desks
+
+The same menu holds six arrangements that work at once:
+
+| Desk | What it puts side by side |
+|---|---|
+| **Overview** | Your list, a chart, the news and the calendar |
+| **Day trading** | A large chart, the orderbook and the trades |
+| **Options** | Gamma field, strikes, option buyers and the state of the market |
+| **Volatility** | The surface, its past, the option chain and the what-if map |
+| **Economy** | Yield curves, the Fed's way, US figures and the calendar |
+| **World** | The globe, the straits, and US oil and gas |
+
+:::tour terminal #term-view
+Choose a desk under "Ready-made". The market you were looking at stays. "Back to the one before" brings your own arrangement back.
+:::
+
+## The clocks
+
+On a wide screen, five clocks beside the menu show the time in New York, London, Tokyo, Hong Kong and Dubai. A pale one means that the sun is down there. A click opens the globe with day and night. They tell the time, not whether an exchange is open ([[sessions]]).
+
 :::warn
 The terminal shows data; it does not tell you what to do, and it cannot send orders.
 :::
@@ -100,6 +121,12 @@ The newest candle flows to each new price instead of jumping, and so do the volu
 * The two panels are not in the same colour group
 - The watchlist is not live
 > Only panels of the same colour share their market. Give both the same colour to link them.
+
+? You opened the desk "World", and your own four panels are gone. What now?
+- Build them again by hand
+* View → Back to the one before
+- Clear the browser's data
+> The arrangement you had is kept. Save it as a view if you want to keep it for good.
 
 ? You forgot what FUND does. What is the quickest way to find out?
 - Search the Academy

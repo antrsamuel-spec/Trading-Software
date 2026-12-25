@@ -133,6 +133,8 @@ Look at the sentence below the table. On most days options expect more than come
 
 **Calmer days** says how unusual the present is: 90 % means that nine of ten days in the period were calmer. `BTC GV LENGTH` shows the same for 10 to 180 days side by side. `GV` works for every coin; the expected part needs one with options.
 
+The same expectation, divided into single days, can be drawn on the chart: [[AC E1.7 The expected range on your chart|The expected range on your chart]]. What the firms on the other side of all these options have to do is the subject of [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]] and the lessons after it.
+
 ## Check yourself
 
 **1. You buy a put with strike 40,000 for 1,200. At expiry the coin is at 37,000. What is the result?**

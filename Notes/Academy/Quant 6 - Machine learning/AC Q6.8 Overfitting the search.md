@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q6.7 From predictions to profits|From pr
 **Learn these first:** [[AC Q2.7 Multiple testing and data snooping|Multiple testing and data snooping]] and [[AC Q6.3 Cross-validation for time series|Cross-validation for time series]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **In-sample**: The older data used to choose or build something.
 > - **Sharpe**: Average daily return divided by how much it jumps around, scaled to a year.
 > - **t-statistic**: How large a result is compared with what luck produces.

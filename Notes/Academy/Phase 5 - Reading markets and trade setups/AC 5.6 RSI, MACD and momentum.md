@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 5.5 Moving averages and crossovers|Movin
 **Learn these first:** [[AC 5.5 Moving averages and crossovers|Moving averages and crossovers]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **In-sample**: The older data used to choose or build something.
 
 ## What you will learn

@@ -20,7 +20,7 @@ const CELLS: Record<"calm" | "drive", Record<"steady" | "rising", [string, strin
   calm: { steady: ["Held", "Firms trade against every move and nobody pays more for protection. Usually described as small moves and prices that come back."], rising: ["Held, but tense", "Firms still trade against the moves, while options become more expensive: somebody prepares for something, often a known date."] },
   drive: { steady: ["Free", "Nothing holds the price, and nobody worries yet. A move can grow quickly once it starts."], rising: ["Feeding itself", "Firms trade in the same direction as the price while options become more expensive. Usually described as the state of the largest swings."] },
 };
-const Head = ({ children }: { children: React.ReactNode }) => <h4 className="term-head">{children}</h4>;
+const Head = ({ id, children }: { id?: string; children: React.ReactNode }) => <h4 className="term-head" id={id}>{children}</h4>;
 
 /** What was written down about the past days: marks every five minutes, else levels worked out from the hourly books. */
 async function history(coin: string): Promise<Mark[]> {
@@ -97,7 +97,7 @@ export function GammaRegime({ i, page, zone, visible, symbol }: ScreenProps) {
           <Head>Could the price be held at a strike until the next expiry? {met} of 5 conditions are met</Head>
           <ul className="checks" id={`rgm-checks-${i}`}>{list.map(([v, name, what]) => <li key={name} data-met={v === null ? "unknown" : v}><i aria-hidden="true">{v === null ? "?" : v ? "✓" : "–"}</i><span>{name}</span><b>{what}</b></li>)}</ul>
         </>}
-        <Head>What was written down</Head>
+        <Head id={`rgm-record-${i}`}>What was written down</Head>
         {hourly.total[0]!.points.length > 2 ? <div className="flow-charts"><LinesChart id={`rgm-history-${i}`} title={`Net gamma, million ${MEASURE.gamma.unit}`} lines={hourly.total} zone={zone} precision={1} level={0} /><LinesChart id={`rgm-levels-${i}`} title="Price and zero gamma" lines={hourly.price} zone={zone} precision={whole} /></div>
           : <p className="muted term-note">Nothing yet. The app writes the levels down every five minutes while a page with options is open, or on every page after you press Keep recording.</p>}
         {days && days.length >= 5 ? <><XYChart id={`rgm-days-${i}`} title="Every recorded day: net gamma at its start, and from its low to its high" lines={[{ name: "Days", color: palette.accent, dots: true, points: days.map((x) => ({ x: x.total, y: x.range * 100, name: x.day })) }]} xText={(x) => big(x)} yText={(y) => `${y.toFixed(1)} %`} />

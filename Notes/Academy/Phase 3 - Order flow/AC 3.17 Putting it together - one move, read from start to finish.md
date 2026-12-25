@@ -26,7 +26,6 @@ Up: [[Academy Index]] · Previous: [[AC 3.16 The trade list - speed, size and rh
 
 > [!abstract]- Words used here
 > - **Absorption**: Waiting orders take in heavy aggressive trading, and the price does not move on.
-> - **Ask**: A waiting order to sell.
 > - **Bid**: A waiting order to buy.
 > - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Footprint**: A candle that shows what was bought and sold at each price.

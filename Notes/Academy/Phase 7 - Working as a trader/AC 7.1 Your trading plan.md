@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p7-01-trading-plan.lesson
 
 > **In plain words:** Write the one document that decides for you before the market does, section by section, with a complete example.
 
-Up: [[Academy Index]] · Previous: [[AC 6.14 From idea to evidence - a research routine|From idea to evidence: a research routine]] · Next: [[AC 7.2 One trade from idea to review|One trade from idea to review]]
+Up: [[Academy Index]] · Previous: [[AC 6.16 Data as files - check it yourself|Data as files: check it yourself]] · Next: [[AC 7.2 One trade from idea to review|One trade from idea to review]]
 
 | | |
 |---|---|
@@ -164,4 +164,4 @@ Only outside trading hours, with a date and a reason, and at most once a month. 
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 6.14 From idea to evidence - a research routine|From idea to evidence: a research routine]] · Next: [[AC 7.2 One trade from idea to review|One trade from idea to review]]
+Up: [[Academy Index]] · Previous: [[AC 6.16 Data as files - check it yourself|Data as files: check it yourself]] · Next: [[AC 7.2 One trade from idea to review|One trade from idea to review]]

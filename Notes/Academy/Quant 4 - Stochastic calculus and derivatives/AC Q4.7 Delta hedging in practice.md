@@ -25,12 +25,15 @@ Up: [[Academy Index]] · Previous: [[AC Q4.6 The Greeks|The Greeks]] · Next: [[
 **Learn these first:** [[AC Q4.6 The Greeks|The Greeks]] and [[AC Q1.10 Simulation and numerical methods|Simulation and numerical methods]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Leverage**: Position size divided by the deposit for it.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Liquidation**: The exchange closes a trader's position because the deposit is used up.
 > - **Spread**: The gap between the highest bid and the lowest ask.
 > - **Volatility**: How much the price moves, in either direction.
+> - **Strike**: The fixed price in an option.
+> - **Expiry**: The moment at which an option ends.
+> - **Delta of an option**: How many dollars it gains when the coin rises by 1 dollar, and so how many coins hedge it.
+> - **Premium**: The price paid for an option.
 
 ## What you will learn
 

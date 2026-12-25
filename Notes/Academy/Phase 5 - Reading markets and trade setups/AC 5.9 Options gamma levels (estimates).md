@@ -25,11 +25,14 @@ Up: [[Academy Index]] · Previous: [[AC 5.8 Positioning - funding, open interest
 **Learn these first:** [[AC 5.8 Positioning - funding, open interest, ratios and DVOL|Positioning: funding, open interest, ratios and DVOL]]
 
 > [!abstract]- Words used here
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Market maker**: A trader who keeps both buy and sell orders waiting and earns the gap between them.
 > - **Open interest**: How many contracts are open right now.
 > - **Tick**: The smallest step a price can move.
 > - **Volatility**: How much the price moves, in either direction.
+> - **Call, put**: The right to buy (call) or to sell (put) at a fixed price.
+> - **Strike**: The fixed price in an option.
+> - **Expiry**: The moment at which an option ends.
+> - **Delta of an option**: How many dollars it gains when the coin rises by 1 dollar, and so how many coins hedge it.
 
 ## What you will learn
 
@@ -37,9 +40,10 @@ Up: [[Academy Index]] · Previous: [[AC 5.8 Positioning - funding, open interest
 2. Why dealers' hedging matters
 3. The levels the app shows
 4. Every control of the gamma panel
-5. Why everything says ESTIMATE
-6. Recording history
-7. Check yourself (3 questions)
+5. More than three lines
+6. Why everything says ESTIMATE
+7. Recording history
+8. Check yourself (3 questions)
 
 ## Step 1: Options in one paragraph
 
@@ -90,7 +94,11 @@ On the Chart tab, open **Settings** in the chart's bar and tick **Gamma levels (
 >
 > If both behave alike, the walls are decoration. Round numbers are a special trap: strikes **are** round numbers, so compare with other round numbers.
 
-## Step 5: Why everything says ESTIMATE
+## Step 5: More than three lines
+
+The levels on the chart are the short version. The terminal has six pages for the long one: every strike (`GEX`), every expiry (`GXM`), the field behind the price with a replay (`GXF`), what time and volatility do (`GRK`), who pays for which options (`FLOW`), and the state of the market (`RGM`). The elective track *Reading the options market* goes through them one by one. It begins with [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]].
+
+## Step 6: Why everything says ESTIMATE
 
 Nobody publishes who actually holds the options. The calculation **assumes** dealers are long calls and short puts, the common public convention. If that is wrong, the signs flip and the levels mean something else. Treat them as a rough map of where open interest is concentrated, never as a signal.
 
@@ -103,7 +111,7 @@ Nobody publishes who actually holds the options. The calculation **assumes** dea
 >
 > Deribit rounds the gamma it publishes, so the app's own figures differ slightly from Deribit's display; the project's verification allows for that rounding (finding F-029).
 
-## Step 6: Recording history
+## Step 7: Recording history
 
 Deribit's free data has no history of open interest, so the levels cannot be backtested honestly yet (lesson [[AC 6.12 Order-flow strategies and their limits|Order-flow strategies and their limits]]). While the app runs, it saves an options snapshot once an hour (about 44 KB each). The gamma panel shows how many hours have been recorded. After a few months, those snapshots will make it possible to test whether the levels ever mattered.
 

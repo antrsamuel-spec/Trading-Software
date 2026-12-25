@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC Q5.5 Value at risk and expected shortfal
 **Learn these first:** [[AC Q5.5 Value at risk and expected shortfall|Value at risk and expected shortfall]] and [[AC Q1.10 Simulation and numerical methods|Simulation and numerical methods]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Leverage**: Position size divided by the deposit for it.
 > - **Drawdown**: How far the account has fallen from its highest point.
 > - **Edge**: A reason why your trades should earn money on average, after costs.

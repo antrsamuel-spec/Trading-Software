@@ -29,7 +29,6 @@ Up: [[Academy Index]] · Previous: [[AC Q6.10 Neural networks, honestly|Neural n
 > - **Ask**: A waiting order to sell.
 > - **Bid**: A waiting order to buy.
 > - **bp (basis point)**: 0.01 %.
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
 > - **Spread**: The gap between the highest bid and the lowest ask.
 

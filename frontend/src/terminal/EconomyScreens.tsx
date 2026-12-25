@@ -166,7 +166,7 @@ export function Currencies({ i, page, zone, visible }: ScreenProps) {
         <div className="term-scroll">
           <LinesChart id={`fx-chart-${i}`} title={`How many ${quote} for 1 ${base}`} lines={line} zone={zone} precision={level >= 1000 ? 0 : level >= 10 ? 2 : level >= 0.01 ? 4 : 6} dates />
           {matrix ? (
-            <table className={`term-table corr fx${cells[2] ? " heat" : ""}`}>
+            <table className={`term-table corr fx${cells[2] ? " heat" : ""}`} id={`fx-matrix-${i}`}>
               <thead><tr><th>{cells[2] ? `Change in ${cells[1]} against …` : "1 of … buys"}</th>{MAIN.map((q) => <th key={q}>{q}</th>)}{cells[2] && <th title="Average of its changes against the seven others">Against all</th>}</tr></thead>
               <tbody>{(cells[2] ? ranks.map((r) => r.name) : MAIN).map((b) => <tr key={b} data-strength={cells[2] ? b : undefined}><th scope="row">{b}</th>{MAIN.map((q) => { const v = cells[2] ? change(b, q, cells[2]) : null; return b === q ? <td key={q} className="same" /> : (
                 <td key={q} style={v ? { background: rgba(v > 0 ? palette.up : palette.down, 0.06 + 0.42 * Math.abs(v) / widest) } : undefined}><button type="button" data-pair={`${b}-${q}`} aria-pressed={b === base && q === quote} title={cells[2] ? `Show ${b}/${q}` : `Show ${b}/${q}; ${share(change(b, q, "day"))} in a day`} onClick={() => go(b, q)}>{cells[2] ? share(v) : rate(cross(now, b, q))}</button></td>); })}

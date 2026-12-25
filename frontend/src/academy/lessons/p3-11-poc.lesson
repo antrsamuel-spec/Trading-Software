@@ -25,7 +25,7 @@ The POC is the price both sides were most willing to trade at during that bar: t
 - **Close far below the POC**: the mirror image.
 
 :::chart BTC 5m fp-poc type=footprint
-Every bar's POC is marked with a purple dot. Bars that closed far from their POC (more than 60% of the range away) are marked in orange.
+Every bar's POC is marked with a purple dot. Bars that closed far from their POC (more than 60% of the range away) carry an arrow.
 :::
 
 :::drill poc

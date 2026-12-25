@@ -26,8 +26,12 @@ Up: [[Academy Index]] · Previous: [[AC Q4.7 Delta hedging in practice|Delta hed
 
 > [!abstract]- Words used here
 > - **Bid**: A waiting order to buy.
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Volatility**: How much the price moves, in either direction.
+> - **Call, put**: The right to buy (call) or to sell (put) at a fixed price.
+> - **Strike**: The fixed price in an option.
+> - **Expiry**: The moment at which an option ends.
+> - **Delta of an option**: How many dollars it gains when the coin rises by 1 dollar, and so how many coins hedge it.
+> - **Premium**: The price paid for an option.
 
 ## What you will learn
 

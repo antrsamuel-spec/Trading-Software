@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 5.3 ATR and Bollinger Bands|ATR and Boll
 **Learn these first:** [[AC 5.1 Trends, ranges and swing points|Trends, ranges and swing points]], [[AC 5.2 Support, resistance and prior-day levels|Support, resistance and prior-day levels]] and [[AC 5.3 ATR and Bollinger Bands|ATR and Bollinger Bands]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **ATR**: The average size of recent candles, gaps included.
 > - **Edge**: A reason why your trades should earn money on average, after costs.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.

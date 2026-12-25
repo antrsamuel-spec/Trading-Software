@@ -57,6 +57,10 @@ Write down the call wall and put wall once a day at the same time. A week later,
 If both behave alike, the walls are decoration. Round numbers are a special trap: strikes **are** round numbers, so compare with other round numbers.
 :::
 
+# More than three lines
+
+The levels on the chart are the short version. The terminal has six pages for the long one: every strike (`GEX`), every expiry (`GXM`), the field behind the price with a replay (`GXF`), what time and volatility do (`GRK`), who pays for which options (`FLOW`), and the state of the market (`RGM`). The elective track *Reading the options market* goes through them one by one. It begins with [[strike-map]].
+
 # Why everything says ESTIMATE
 
 Nobody publishes who actually holds the options. The calculation **assumes** dealers are long calls and short puts, the common public convention. If that is wrong, the signs flip and the levels mean something else. Treat them as a rough map of where open interest is concentrated, never as a signal.

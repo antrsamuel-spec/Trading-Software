@@ -27,7 +27,6 @@ Up: [[Academy Index]] · Previous: [[AC Q7.4 Optimal execution|Optimal execution
 > [!abstract]- Words used here
 > - **Ask**: A waiting order to sell.
 > - **Bid**: A waiting order to buy.
-> - **Delta**: Coins bought aggressively minus coins sold aggressively.
 > - **Market maker**: A trader who keeps both buy and sell orders waiting and earns the gap between them.
 > - **Spread**: The gap between the highest bid and the lowest ask.
 

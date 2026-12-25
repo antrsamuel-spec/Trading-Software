@@ -25,7 +25,6 @@ Up: [[Academy Index]] · Previous: [[AC 6.7 The Backtest tab - every setting and
 **Learn these first:** [[AC 6.7 The Backtest tab - every setting and what it changes|The Backtest tab: every setting and what it changes]] and [[AC 4.6 Expectancy - what one trade is worth on average|Expectancy: what one trade is worth on average]]
 
 > [!abstract]- Words used here
-> - **Ask**: A waiting order to sell.
 > - **Drawdown**: How far the account has fallen from its highest point.
 > - **Slippage**: The difference between the price you wanted and the price you got.
 > - **Stop-loss**: An order that closes a losing trade at a set price.
