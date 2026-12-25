@@ -68,7 +68,8 @@ export function Headlines({ i, page, zone, visible, symbol }: ScreenProps) {
   return (
     <div className="term-screen">
       <div className="term-tools">
-        {!top && <label>Search <input value={page.arg} size={22} placeholder={'etf OR "rate cut" -japan'} title={'Words, "a phrase", OR, -without, from:reuters'} aria-label="Search the headlines" onChange={(e) => setPage(i, { arg: e.target.value.slice(0, 80) })} /></label>}
+        {!top && <label>Search <input value={page.arg} size={22} placeholder={'etf OR "rate cut" -japan'} title={'Words, "a phrase", OR, -without, from:reuters, from:official'} aria-label="Search the headlines" onChange={(e) => setPage(i, { arg: e.target.value.slice(0, 80) })} /></label>}
+        {!top && <button type="button" className="btn ghost" data-do="official" aria-pressed={query.from.includes("official")} title="Only what central banks and authorities say themselves" onClick={() => setPage(i, { arg: query.from.includes("official") ? "" : "from:official" })}>Official</button>}
         {searching && <button type="button" className="btn ghost" data-do="alert" aria-pressed={saved.includes(page.arg.trim())} title="Keep this search, and show a notice when a new headline fits" onClick={() => toggleSearch(page.arg)}>{saved.includes(page.arg.trim()) ? "Alert is on" : "Alert me"}</button>}
         {!top && saved.filter((x) => x !== page.arg.trim()).map((x) => <span key={x} className="chip"><button type="button" className="link" onClick={() => setPage(i, { arg: x })}>{x}</button><button type="button" className="term-x" aria-label={`Forget the search ${x}`} onClick={() => toggleSearch(x)}>×</button></span>)}
         <LiveState live={feed.live()} what="headlines from the newsrooms" />

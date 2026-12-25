@@ -1,11 +1,12 @@
-/** Searching headlines (D-128): words, "exact phrases", OR, -without, from:newsroom. And searches that alert. */
+/** Searching headlines (D-128): words, "exact phrases", OR, -without, from:newsroom, from:official. And searches that alert. */
 import type { NewsItem } from "./classify";
+import { OFFICIAL } from "./feed";
 
 interface Term { text: string; exact: boolean; not: boolean }
 export interface NewsQuery { /** Every group must fit; a group fits if one of its terms does. */ all: Term[][]; not: Term[]; from: string[] }
 
 /** Short names people type for a newsroom. */
-const SHORT: Record<string, string> = { ap: "associatedpress", wsj: "wallstreetjournal", ft: "financialtimes", nyt: "newyorktimes", fed: "federalreserve", nbc: "nbcnews" };
+const SHORT: Record<string, string> = { ap: "associatedpress", wsj: "wallstreetjournal", ft: "financialtimes", nyt: "newyorktimes", fed: "federalreserve", nbc: "nbcnews", ecb: "europeancentralbank", iea: "internationalenergyagency", nyfed: "newyorkfed" };
 const plain = (s: string) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[“”„]/g, '"');
 
 export function parseNews(text: string): NewsQuery {
@@ -37,7 +38,7 @@ function has(text: string, t: Term): boolean {
 export function matchesNews(q: NewsQuery, n: Pick<NewsItem, "title" | "summary" | "source">): boolean {
   const text = plain(`${n.title} ${n.summary}`), source = n.source.toLowerCase().replace(/[^a-z0-9]/g, "");
   // The newsroom's name counts as a word too, as it always did.
-  return (!q.from.length || q.from.some((f) => source.includes(f))) && q.all.every((g) => g.some((t) => has(`${text} ${n.source.toLowerCase()}`, t))) && !q.not.some((t) => has(text, t));
+  return (!q.from.length || q.from.some((f) => (f === "official" ? OFFICIAL.has(n.source) : source.includes(f)))) && q.all.every((g) => g.some((t) => has(`${text} ${n.source.toLowerCase()}`, t))) && !q.not.some((t) => has(text, t));
 }
 
 export const SEARCHES_KEY = "news.searches.v1";

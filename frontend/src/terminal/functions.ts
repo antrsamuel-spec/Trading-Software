@@ -127,7 +127,7 @@ export const FUNCTIONS: Fn[] = [
   { code: "ENRG", name: "Oil and gas", group: "Economy", also: ["ENERGY", "OIL", "EIA"], market: false, arg: "CRUDE, CUSHING, PETROL, DIESEL, RESERVE, GAS, PRODUCTION, IMPORTS, EXPORTS, REFINERIES, USE, DEMAND or PRICE", lesson: "world-economy",
     about: "What the United States has in its oil and gas tanks, produces, imports and uses, week by week, against what is usual for the season.",
     how: ["Below the grey band means less than in any of the last five years at this time.", "Falling stocks mean that more is used than comes in; prices often react on Wednesday at 10:30 in New York."] },
-  { code: "N", name: "Market news", group: "News and events", also: ["NEWS", "CN"], market: true, arg: "words to search for, \"a phrase\", OR, -without, from:reuters", lesson: "news",
+  { code: "N", name: "Market news", group: "News and events", also: ["NEWS", "CN"], market: true, arg: "words to search for, \"a phrase\", OR, -without, from:reuters, from:official", lesson: "news",
     about: "Headlines from the newsrooms, live: those that concern the loaded market or the whole market.",
     how: ["N ETF OR SEC searches for either word; N \"rate cut\" -japan for a phrase, without Japan.", "Look further back loads older headlines.", "Alert me keeps the search and tells you when a new headline fits.", "Click a headline to read it at the newsroom."] },
   { code: "TOP", name: "Top news", group: "News and events", also: ["TOPNEWS"], market: false, lesson: "news",

@@ -5,7 +5,7 @@ import { formatFull, type Zone } from "../format";
 import type { NewsItem } from "../news/classify";
 import { foldStories } from "../news/classify";
 import { countByCountry, countryName, mentions } from "../news/countries";
-import { newsFeed, SOURCES } from "../news/feed";
+import { newsFeed, OFFICIAL, SOURCES } from "../news/feed";
 import { moveWatch, WATCHED, type Move } from "../news/moves";
 import { searchFor } from "../news/search";
 import { CalendarTab } from "./CalendarTab";
@@ -52,15 +52,15 @@ export function NewsTab(props: Props) {
 
 function LatestNews({ zone, active, settings, onSettings }: Props) {
   const now = useTick(active);
-  const [show, setShow] = useState<"major" | "market" | "all">("market");
+  const [show, setShow] = useState<"major" | "market" | "official" | "all">("market");
   const feed = newsFeed();
   const live = feed.live();
-  const min = { major: 2, market: 1, all: 0 }[show];
+  const min = { major: 2, market: 1, official: 0, all: 0 }[show];
   // The globe (D-140): headlines per country for the chosen kind of news; a chosen country narrows the list.
   const [naturals, setNaturals] = useState<string[]>([]);
   const [country, setCountry] = useState<string | null>(null);
-  const shown = feed.items.filter((i) => i.level >= min).slice(0, 300);
-  const feedKey = `${feed.items.length}:${feed.items[0]?.id}:${feed.items[feed.items.length - 1]?.id}:${min}`;
+  const shown = feed.items.filter((i) => i.level >= min && (show !== "official" || OFFICIAL.has(i.source))).slice(0, 300);
+  const feedKey = `${feed.items.length}:${feed.items[0]?.id}:${feed.items[feed.items.length - 1]?.id}:${show}`;
   // The feed changes its list in place, so the key says when to count again.
   const counts = useMemo(() => countByCountry(naturals, shown), [feedKey, naturals]);
   const onCountries = useCallback((list: string[]) => setNaturals(list), []);
@@ -70,13 +70,13 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
     <div className="panel" id="news">
       <h2>Latest news <LearnLink lesson="news" /></h2>
       <div id="news-status" className={`live-status${live ? " muted" : " warn"}`} data-state={live ? "live" : "silent"}>
-        {live ? `Live: posts from ${SOURCES.length} newsrooms appear as they are published` : "Not live: new headlines may be missing. Connecting…"}
+        {live ? `Live: posts from ${SOURCES.length - OFFICIAL.size} newsrooms and ${OFFICIAL.size} authorities appear as they are published` : "Not live: new headlines may be missing. Connecting…"}
         {feed.error && ` · last check failed: ${feed.error}`}
       </div>
       <div className="toolbar cal-filter">
         <label>Show
           <select id="news-show" value={show} onChange={(e) => setShow(e.target.value as typeof show)}>
-            <option value="major">Major only</option><option value="market">About markets</option><option value="all">Everything</option>
+            <option value="major">Major only</option><option value="market">About markets</option><option value="official">Official voices</option><option value="all">Everything</option>
           </select>
         </label>
         <label><input id="news-alerts" type="checkbox" checked={settings.alerts} onChange={(e) => onSettings({ ...settings, alerts: e.target.checked })} /> Pop up major news</label>

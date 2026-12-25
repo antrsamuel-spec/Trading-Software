@@ -6,8 +6,8 @@
 import type { FeedDeps } from "../live/feed";
 import { classify, sameStory, type NewsItem } from "./classify";
 
-/** Accounts by permanent id. Each handle is the newsroom's own internet domain (checked 2026-12-02). */
-export const SOURCES: { did: string; name: string }[] = [
+/** Accounts by permanent id. Each handle is the newsroom's or authority's own internet domain (checked 2026-12-02 and 2026-12-25). */
+export const SOURCES: { did: string; name: string; /** A central bank or authority speaking for itself (D-144). */ official?: boolean }[] = [
   { did: "did:plc:jbvnehrrdqoulco4rf5gxg5r", name: "Reuters" },
   { did: "did:plc:uewxgchsjy4kmtu7dcxa77us", name: "Bloomberg" },
   { did: "did:plc:a67zdrt4nl2tv2qojpngogbq", name: "Associated Press" },
@@ -21,9 +21,15 @@ export const SOURCES: { did: string; name: string }[] = [
   { did: "did:plc:yf6hctt2ug3qyfty4in64yob", name: "Politico" },
   { did: "did:plc:azsiq6a5plbpa7ekw7pdrnum", name: "Business Insider" },
   { did: "did:plc:mkvth2qwl7mohbagow7macxl", name: "MarketWatch" },
-  { did: "did:plc:d3vmaxc5ytftnf4gwdwptupg", name: "Federal Reserve" },
+  { did: "did:plc:d3vmaxc5ytftnf4gwdwptupg", name: "Federal Reserve", official: true },
+  { did: "did:plc:xh3dnes3hzkeq5i5m5issbrm", name: "New York Fed", official: true },
+  { did: "did:plc:vi4avkjbr6ja6eyuhhaj5cx5", name: "European Central Bank", official: true },
+  { did: "did:plc:diwjqgxisi76nsnltcxmh4lj", name: "Bundesbank", official: true },
+  { did: "did:plc:oxo226vi7t2btjokm2buusoy", name: "European Commission", official: true },
+  { did: "did:plc:ppavi77mhpt7smqco4zeswop", name: "International Energy Agency", official: true },
   { did: "did:plc:iqoyar2mdkpg6mskhmri3nr6", name: "Decrypt" },
 ];
+export const OFFICIAL: ReadonlySet<string> = new Set(SOURCES.filter((s) => s.official).map((s) => s.name));
 const NAMES = new Map(SOURCES.map((s) => [s.did, s.name]));
 export const STREAM_URLS = ["us-east", "us-west"].map((r) =>
   `wss://jetstream.${r}.bsky.network/xrpc/network.bsky.jetstream.subscribeEvents?kinds=commit&collections=app.bsky.feed.post&${SOURCES.map((s) => `dids=${s.did}`).join("&")}`);

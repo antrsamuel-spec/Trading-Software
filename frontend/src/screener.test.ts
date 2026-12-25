@@ -109,6 +109,7 @@ describe("searching the news (D-128)", () => {
     expect([found("rate from:wsj", cut), found("rate from:WSJ", japan)]).toEqual([false, true]);
     expect([found('"bank"', cut), found('"bank"', japan)]).toEqual([false, true]);   // "Banks" is another word
     expect(found("reuters", cut)).toBe(true);
+    expect([found("from:official", cut), found("from:official", item("Rates unchanged", "European Central Bank")), found("rates from:ecb", item("Rates unchanged", "European Central Bank"))]).toEqual([false, true, true]);
     expect([emptyQuery(parseNews("  OR ")), emptyQuery(parseNews('"'))]).toEqual([true, true]);
     expect(found("“rate cut”", cut)).toBe(true);
   });
