@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import type { Point } from "../api";
 import { keepFitted } from "../chart/keepFitted";
 import { zoneChart } from "../chart/zoneTime";
-import { formatFull, formatTick, type Zone } from "../format";
+import { formatFull, formatTick, valueFormat, type Zone } from "../format";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion } from "../theme";
 
 interface Props {
@@ -49,7 +49,7 @@ export function SeriesChart({ id, title, points, color, zone, invert = false, pr
       topColor: invert ? "rgba(0,0,0,0)" : rgba(color, 0.22),
       bottomColor: invert ? rgba(color, 0.22) : "rgba(0,0,0,0)",
       invertFilledArea: invert,
-      priceFormat: { type: "price", precision, minMove: 10 ** -precision },
+      priceFormat: valueFormat(precision),
     });
   }, [color, invert, precision, themeVersion]);
 

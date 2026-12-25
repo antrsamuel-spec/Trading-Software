@@ -132,6 +132,8 @@ input { font-family: var(--font-mono); font-size: 12px; }
 select:hover, input:hover { border-color: var(--border-strong); }
 select:focus, input:focus { outline: none; border-color: var(--accent-line); box-shadow: 0 0 0 2px var(--accent-soft); }
 input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; padding: 0; }
+/* With the padding of a text field the knob would stop before both ends. */
+input[type="range"] { accent-color: var(--accent); padding: 0; border: 0; }
 option { background: var(--surface); }
 
 /* ---- layout ------------------------------------------------------------------------------ */
@@ -917,7 +919,6 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .what-if p { display: flex; align-items: center; gap: 10px; margin: 0; }
 .what-if .up { color: var(--up); }
 .what-if .down { color: var(--down); }
-.term-screen input[type="range"] { accent-color: var(--accent); }
 .wide-scroll { overflow-x: auto; }
 .term-table.shocks td, .term-table.shocks th { padding: 4px 8px; }
 .day-bars { position: relative; display: flex; margin-top: 22px; align-items: flex-end; gap: 2px; height: 130px; border-bottom: 1px solid var(--border-strong); }
@@ -1049,7 +1050,7 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .field-box canvas:focus-visible { outline: 1px solid var(--accent); }
 .field-box .field-over { position: absolute; inset: 0; pointer-events: none; }
 .replay { display: flex; align-items: center; gap: 10px; margin: 0 12px; }
-.replay input[type="range"] { flex: 1; min-width: 80px; accent-color: var(--accent); }
+.replay input[type="range"] { flex: 1; min-width: 80px; }
 .replay time { min-width: 170px; font: 400 12px var(--font-mono); color: var(--muted); text-align: right; }
 /* Six facts: one row, two of three or three of two, never five and one. */
 .facts-box { container-type: inline-size; }

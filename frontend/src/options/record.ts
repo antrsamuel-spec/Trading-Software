@@ -158,3 +158,12 @@ export function bookAt(list: readonly Book[], time: number): Book | null {
   for (const b of list) { if (b.time <= time) { if (time - b.time <= 3 * HOUR) best = b; } else return best ?? (b.time - time <= HOUR ? b : null); }
   return best;
 }
+/**
+ * The options of a moment that nobody wrote down: those of the next record, or of now. What ended in between is missing there
+ * (expiries are at 08:00 UTC); then the last record before the moment counts, up to a day old (F-108).
+ */
+export function openNear(list: readonly Book[], time: number, now: { time: number; options: readonly Open[] }): readonly Open[] {
+  const next = list.find((b) => b.time > time), day = (t: number) => Math.floor((t - 8 * HOUR) / DAY);
+  const before = day(next?.time ?? now.time) > day(time) ? list.filter((b) => b.time <= time && time - b.time <= DAY).pop() : undefined;
+  return (before ?? next)?.options ?? now.options;
+}

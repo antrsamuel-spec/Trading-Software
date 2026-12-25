@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildChain, type Summary } from "./options/chain";
 import { effect, openOf, owned, type Open } from "./options/exposure";
 import { DAY_MS, drift, hedging, leanOf, MINUTE, pressure, priceAt, readTrade, since, traded, TradeFeed, type OptionTrade, type RawTrade } from "./options/flow";
-import { bookAt, books, due, HOUR, kept, markOf, marks, offer, pack, recordedDays, STEP, toggleKept, unpack, useStore, type Book, type Store } from "./options/record";
+import { bookAt, books, due, HOUR, kept, markOf, marks, offer, openNear, pack, recordedDays, STEP, toggleKept, unpack, useStore, type Book, type Store } from "./options/record";
 
 const bag = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => bag.get(k) ?? null, setItem: (k: string, v: string) => { bag.set(k, v); }, removeItem: (k: string) => { bag.delete(k); } };
@@ -240,6 +240,19 @@ describe("the record of the options", () => {
     const at = (h: number): Book => ({ time: NOW + h * HOUR, price: 1, options: [] }), all = [at(0), at(1), at(8)];
     expect([-2, -0.5, 0.5, 3.9, 5, 7.5, 9].map((h) => { const b = bookAt(all, NOW + h * HOUR); return b ? (b.time - NOW) / HOUR : null; })).toEqual([null, 0, 0, 1, null, 8, 8]);
     expect(STEP).toBe(5 * MINUTE);
+  });
+  it("uses the nearest options that are known for a moment without a record, but none that lack what ended in between", () => {
+    // Expiries are at 08:00 UTC. The options are told apart by their strike.
+    const eight = Date.UTC(2026, 11, 25, 8), at = (h: number, strike: number): Book => ({ time: eight + h * HOUR, price: 1, options: [{ strike, call: true, iv: 0.5, expiry: eight, open: 1 }] });
+    const now = { time: eight + 2 * HOUR, options: at(0, 99).options }, pick = (list: Book[], h: number) => openNear(list, eight + h * HOUR, now)[0]!.strike;
+    // No record at all: the options of now.
+    expect([pick([], -20), pick([], 1)]).toEqual([99, 99]);
+    // One from shortly before the expiry counts for the day before it; after the expiry those of now are nearer.
+    expect([pick([at(-1, 5)], -20), pick([at(-1, 5)], 1.5)]).toEqual([5, 99]);
+    // Written down the evening before, not since: the night still has what ended in the morning.
+    expect([pick([at(-14, 7)], -6), pick([at(-14, 7), at(1, 8)], -6), pick([at(-14, 7), at(1, 8)], 0.5)]).toEqual([7, 7, 8]);
+    // Older than a day is too old.
+    expect(pick([at(-40, 7)], -6)).toBe(99);
   });
   it("remembers which coins are recorded on every screen", () => {
     expect(kept()).toEqual([]);

@@ -1,4 +1,5 @@
 // Display formatting. Data stays in UTC; only these functions convert (D-012).
+import type { PriceFormat } from "lightweight-charts";
 
 export type Zone = "America/Chicago" | "America/New_York" | "UTC" | "local";
 
@@ -112,6 +113,12 @@ export function ratio(value: number | null | undefined, digits = 2): string {
 }
 
 /** "3, 5, 8" -> [3, 5, 8]. Throws with a readable message on anything else. */
+/** How a chart writes its values. Whole numbers are rounded here, because the chart library cuts them off: 3.7 ships a day became "3" (F-109). */
+export function valueFormat(precision: number): PriceFormat {
+  if (precision > 0) return { type: "price", precision, minMove: 10 ** -precision };
+  return { type: "custom", minMove: 1, formatter: (v: number) => { const n = Math.round(Math.abs(v)); return `${v < 0 && n ? "−" : ""}${n}`; } };
+}
+
 export function parseNumberList(text: string): number[] {
   const parts = text.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
   const values = parts.map(Number);

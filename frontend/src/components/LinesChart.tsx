@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 
 import { keepFitted } from "../chart/keepFitted";
 import { zoneChart } from "../chart/zoneTime";
-import { formatDay, formatFull, formatTick, type Zone } from "../format";
+import { formatDay, formatFull, formatTick, valueFormat, type Zone } from "../format";
 import { chartLayout, crosshairColors, palette, useThemeVersion } from "../theme";
 
 export interface Line { name: string; color: string; points: { time: number; value: number }[] }
@@ -42,9 +42,11 @@ export function LinesChart({ id, title, lines, zone, precision = 2, level, dates
 
   useEffect(() => {
     turn.current(dates ? "UTC" : zone);
+    // Where a month finds no room between two years, the library puts a single day: "2021  Jul 2  2022". Over many years that says nothing.
+    const long = () => { const seen = chart.current?.timeScale().getVisibleRange(); return !!seen && (seen.to as number) - (seen.from as number) > 3 * 366 * 86_400; };
     chart.current?.applyOptions({
       localization: { timeFormatter: (time: Time) => (dates ? formatDay(time as number) : formatFull(time as number, zone)) },
-      timeScale: { tickMarkFormatter: (time: Time, type: number) => formatTick(time as number, dates ? Math.min(type, 2) : type, dates ? "UTC" : zone) },
+      timeScale: { tickMarkFormatter: (time: Time, type: number) => (!dates ? formatTick(time as number, type, zone) : type >= 2 && long() ? "" : formatTick(time as number, Math.min(type, 2), "UTC")) },
     });
   }, [zone, dates]);
 
@@ -60,7 +62,7 @@ export function LinesChart({ id, title, lines, zone, precision = 2, level, dates
         series.current[i] = s;
         if (i === 0 && level !== undefined) s.api.createPriceLine({ price: level, color: palette.muted, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: "" });
       }
-      s.api.applyOptions({ color: l.color, priceFormat: { type: "price", precision, minMove: 10 ** -precision } });
+      s.api.applyOptions({ color: l.color, priceFormat: valueFormat(precision) });
       const first = l.points[0]?.time ?? -1, last = l.points[l.points.length - 1];
       if (s.name === l.name && s.first === first && s.length === l.points.length && last) { s.api.update({ time: last.time as UTCTimestamp, value: last.value }); return; }
       s.api.setData(l.points.map((p) => ({ time: p.time as UTCTimestamp, value: p.value })));

@@ -1,14 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { along, ticksOf } from "./components/XYChart";
+import { along, placeNames, ticksOf } from "./components/XYChart";
 import { project } from "./chart/relief";
-import { atmFor, atmVol, buildChain, chanceAbove, expectedMove, expiryLabel, expiryTime, parseName, skewOf, strikeAtDelta, totals, usual, volAt, type Chain, type Summary } from "./options/chain";
+import { atmFor, atmVol, buildChain, chanceAbove, expectedMove, expiryLabel, expiryTime, parseName, skewOf, strikeAtDelta, totals, usual, volAt, type Chain, type Expiry, type Summary } from "./options/chain";
 import { OptionFeed } from "./options/feed";
 import { bands, expectedAndCame, realised } from "./options/history";
 import { build, legGreeks, outcome, profit, quoteOf, readLegs, STRUCTURES, sumGreeks, writeLegs, type Leg, type Quote } from "./options/legs";
 import { greeks, impliedVol, ncdf, price, YEAR_MS } from "./options/pricing";
 import { addPositions, betaOf, cleanPositions, EPISODES, everyDay, exposure, gainOf, moveOf, positions, profitOf, replay, resetPositions, valueAtRisk, volFor, type Held, type Past } from "./options/risk";
 import type { Candle } from "./terminal/compare";
+import { daysLeft } from "./terminal/optionParts";
 
 const bag = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => bag.get(k) ?? null, setItem: (k: string, v: string) => { bag.set(k, v); }, removeItem: (k: string) => { bag.delete(k); } };
@@ -264,6 +265,21 @@ describe("charts over numbers", () => {
     expect(ticksOf(0, 100, 5)).toEqual([0, 20, 40, 60, 80, 100]);
     expect(ticksOf(-1300, 2600, 5)).toEqual([-1000, 0, 1000, 2000]);
     expect([along([{ x: 0, y: 0 }, { x: 10, y: 5 }], 4), along([{ x: 0, y: 0 }, { x: 10, y: 5 }], 11), along([{ x: 1, y: 2 }], 0)]).toEqual([2, null, null]);
+  });
+  it("keeps the names of two lines that stand close together", () => {
+    const how = (...at: [string, number][]) => placeNames(at.map(([name, x]) => ({ name, at: x }))).map((n) => n.anchor);
+    expect(how(["price", 100], ["zero gamma", 300])).toEqual(["middle", "middle"]);
+    expect(how(["price", 200], ["zero gamma", 203])).toEqual(["end", "start"]);
+    expect(how(["price", 200], ["price", 200])).toEqual(["end", "start"]);
+    // The line stands right of the first name, but its own name would begin under it.
+    expect(how(["price", 200], ["zero gamma", 230])).toEqual(["middle", "start"]);
+    // No room at the left edge, and none for a third name.
+    expect(how(["price", 10], ["zero gamma", 60])).toEqual(["start", "start"]);
+    expect(how(["price", 200], ["zero gamma", 203], ["break-even", 210], ["now", 400])).toEqual(["end", "start", null, "middle"]);
+  });
+  it("counts the last hour before an expiry in minutes", () => {
+    const left = (hours: number) => daysLeft({ years: hours / 8760 } as Expiry);
+    expect([left(0.2), left(0), left(1.2), left(23), left(36), left(24 * 30)]).toEqual(["12 min", "0 min", "1 h", "23 h", "1.5 days", "30 days"]);
   });
   it("draw higher values higher and turn around the middle", () => {
     const flat = { turn: 0, tilt: 0 };

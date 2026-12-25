@@ -1,10 +1,11 @@
+import type { BarPrice } from "lightweight-charts";
 import { describe, expect, it } from "vitest";
 
 import { errorMessage, type FootprintBar } from "./api";
 import { buildGrid, cellColor, compact, imbalances, mergeFactor, mergeRows, tight } from "./footprintGrid";
 import { rollMarkers } from "./chart/markers";
 import { sessionRuns } from "./chart/sessionShade";
-import { formatClock, formatFull, formatTick, grouped, money, parseNumberList, percent, pricePrecision, zoneClock } from "./format";
+import { formatClock, formatFull, formatTick, grouped, money, parseNumberList, percent, pricePrecision, valueFormat, zoneClock } from "./format";
 import { palette, rgb } from "./theme";
 
 describe("time formatting", () => {
@@ -44,6 +45,11 @@ describe("time formatting", () => {
     expect(formatTick(Date.UTC(2026, 11, 24) / 1000, 2, "America/Chicago")).toBe("Dec 24");
     expect(formatTick(Date.UTC(2026, 11, 24, 6) / 1000, 2, "America/Chicago")).toBe("Dec 24");
     expect(formatTick(Date.UTC(2026, 11, 24, 5) / 1000, 2, "America/Chicago")).toBe("Dec 23");
+  });
+  it("rounds whole numbers on a chart instead of cutting them off (F-109)", () => {
+    const f = valueFormat(0), write = (v: number) => (f.type === "custom" ? f.formatter(v as BarPrice) : "");
+    expect([3.7, 48.9, -4652.6, -0.2, 0, 12_000].map(write)).toEqual(["4", "49", "−4653", "0", "0", "12000"]);
+    expect(valueFormat(2)).toEqual({ type: "price", precision: 2, minMove: 0.01 });
   });
   it("knows the clock of a zone on both sides of a change", () => {
     const ny = zoneClock("America/New_York"), hours = (y: number, m: number, d: number, h: number) => ny(Date.UTC(y, m, d, h) / 1000) / 3600;

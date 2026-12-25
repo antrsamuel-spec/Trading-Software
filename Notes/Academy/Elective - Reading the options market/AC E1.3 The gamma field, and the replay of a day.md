@@ -26,8 +26,10 @@ Up: [[Academy Index]] · Previous: [[AC E1.2 Expiries and coins side by side|Exp
 
 > [!abstract]- Words used here
 > - **GEX**: Gamma exposure: how many dollars hedgers would have to trade for a 1 % move (an estimate).
+> - **Stop-loss**: An order that closes a losing trade at a set price.
 > - **Call, put**: The right to buy (call) or to sell (put) at a fixed price.
 > - **Strike**: The fixed price in an option.
+> - **Expiry**: The moment at which an option ends.
 > - **Call wall, put wall**: The strikes with the most call gamma and the most put gamma.
 > - **Zero gamma**: The price at which hedging is thought to change from calming to driving.
 
@@ -54,7 +56,7 @@ Up: [[Academy Index]] · Previous: [[AC E1.2 Expiries and coins side by side|Exp
 
 - **Green strip**: hedging calms the price near this strike. **Red strip**: it drives it.
 - **Solid lines**: the call wall and the put wall, thin for the second and third.
-- **Dashed line**: zero gamma.
+- **Dashed line**: zero gamma. Where it stops and goes on at another price, the nearest change of sign jumped there, for example because many options ended.
 
 ## Step 2: Three questions to ask it
 
@@ -85,9 +87,11 @@ Here honesty matters. Nobody publishes which options were open yesterday at noon
 | What you see | How it was made |
 |---|---|
 | **From the record** | The app wrote down the open options every hour. This is what was there |
-| **Without a record** | The options of **now**, with the price and the time of **then** |
+| **Without a record** | The options of the nearest record or of **now**, with the price and the time of **then** |
 
 The second kind makes the past look too good. Whoever bought calls *because* the price reached 50,000 already appears in the morning, when they had not bought anything. That is looking ahead, the mistake from [[AC 6.6 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]].
+
+Something else can be missing: options end every day at 08:00 UTC. If nobody wrote them down before that, the hours before the expiry are drawn without them, although options near their end are often the strongest of all.
 
 > [!tip] Tip
 > Press **Keep recording** today. From then on, the app writes down the open options every hour while it is open, on any page. After some days the list **Day** fills up, and each of those days can be replayed as it was.

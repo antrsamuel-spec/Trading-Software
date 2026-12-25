@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import golden from "./options/gammaGolden.json";
 import { curveOf, effect, flipOf, sum, type Open } from "./options/exposure";
 import { finish, inPieces, type Work } from "./gradual";
-import { fieldSteps, flipNear, mapSteps, within, zeroIn } from "./options/field";
+import { fieldSteps, flipNear, JUMP, mapSteps, within, zeroIn } from "./options/field";
 import { between } from "./terminal/GammaScreens";
 import { big, span } from "./terminal/exposureParts";
 
@@ -43,6 +43,18 @@ describe("the gamma field (D-144)", () => {
     expect(f.total[0]).toBeCloseTo(sum("gamma", BOOK, 100, NOW), 6);
     expect([f.calls[0]![0], f.puts[0]![0]]).toEqual([105, 90]);
     expect(f.peak).toBeGreaterThan(0);
+  });
+  it("knows zero gamma at every moment: steady between two looks, and a jump where it happened (F-109)", () => {
+    // A large strike ends after 24 hours: the level creeps towards it and is somewhere else afterwards.
+    const book = [o(96, false, 40, 900), o(104, true, 40, 900), o(100, false, 1, 800)], moments = Array.from({ length: 34 }, (_, k) => ({ time: NOW + k * 3_600_000, price: 100.2 }));
+    const f = finish(fieldSteps("gamma", moments, (t) => (t === moments[32]!.time ? null : within(book, "ALL", t)))), at = (k: number) => flipNear(within(book, "ALL", moments[k]!.time), 100.2, moments[k]!.time)!;
+    for (let k = 0; k < 34; k++) if (k !== 32) expect(Math.abs(f.flip[k]! / at(k) - 1), `hour ${k}`).toBeLessThan(0.004);
+    expect(f.flip[3]!).toBeCloseTo((at(0) + at(6)) / 2, 9);
+    expect(f.flip[24]! / f.flip[23]!).toBeLessThan(1 - JUMP);
+    // What is unknown stays unknown.
+    expect(f.flip[32]).toBeNull();
+    // Without a level there is none in between either.
+    expect(finish(fieldSteps("gamma", moments.slice(0, 9), () => [o(100, true, 5)])).flip.every((v) => v === null)).toBe(true);
   });
   it("asks what would be at other prices and later, without options that have ended", () => {
     const m = finish(mapSteps("gamma", BOOK, [NOW, NOW + 3 * DAY], [95, 100, 105]));

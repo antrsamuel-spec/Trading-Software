@@ -31,6 +31,23 @@ export function along(points: readonly { x: number; y: number }[], x: number): n
   return a ? a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x) : null;
 }
 
+export interface PlacedName { name: string; at: number; /** Null: there is no room for it, only its line is drawn. */ anchor: "start" | "middle" | "end" | null }
+/** Names of vertical lines, from left to right (`at` in pixels). Of two lines close together one name ends at its line and the other begins at its own. */
+export function placeNames(lines: readonly { name: string; at: number }[]): PlacedName[] {
+  const out: PlacedName[] = [], wide = (name: string) => name.length * 6.8;
+  // Right edge of the last name, and of the one before it.
+  let end = -6, before = -6;
+  for (const { name, at } of lines) {
+    const last = out[out.length - 1];
+    if (at - wide(name) / 2 > end + 6) { before = end; end = at + wide(name) / 2; out.push({ name, at, anchor: "middle" }); continue; }
+    const beside = at > end, aside = !beside && last?.anchor === "middle" && last.at - 4 - wide(last.name) > before + 6;
+    if (aside) last.anchor = "end";
+    if (beside || aside) { before = aside ? last!.at - 4 : end; end = at + 4 + wide(name); }
+    out.push({ name, at, anchor: beside || aside ? "start" : null });
+  }
+  return out;
+}
+
 /** Lines over any number, such as a price or a strike, with the values under the pointer. */
 export function XYChart({ id, title, lines, xText, yText, marks = [], profit = false, zero = false }: Props) {
   const box = useRef<HTMLDivElement>(null), [width, setWidth] = useState(600), [hover, setHover] = useState<number | null>(null);
@@ -54,10 +71,7 @@ export function XYChart({ id, title, lines, xText, yText, marks = [], profit = f
   const path = (points: XYLine["points"]) => points.map((p) => `${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join(" ");
   const main = lines[0], tip = hover === null ? [] : lines.filter((l) => !l.dots).flatMap((l) => { const v = along(l.points, hover); return v === null ? [] : [{ name: l.name, color: l.color, v }]; });
   const dots = lines.filter((l) => l.dots).flatMap((l) => l.points.map((p) => ({ ...p, line: l.name, color: l.color }))), dot = hover === null ? null : dots.reduce<(typeof dots)[number] | null>((b, p) => (Math.abs(x(p.x) - x(hover)) < (b ? Math.abs(x(b.x) - x(hover)) : 14) ? p : b), null);
-  // A name that would cover the one before is left out; its line stays.
-  let last = -999;
-  const shown = marks.filter((m) => m.x >= x0 && m.x <= x1).sort((a, b) => a.x - b.x)
-    .map((m) => { const free = x(m.x) - last > m.name.length * 6.8 + 6; if (free) last = x(m.x); return { ...m, free }; });
+  const shown = placeNames(marks.filter((m) => m.x >= x0 && m.x <= x1).sort((a, b) => a.x - b.x).map((m) => ({ name: m.name, at: x(m.x) })));
   return (
     <figure className="series-chart">
       <figcaption>{title}{lines.length > 1 && <span className="line-names">{lines.map((l) => <span key={l.name}><i style={{ background: l.color }} />{l.name}</span>)}</span>}</figcaption>
@@ -75,7 +89,7 @@ export function XYChart({ id, title, lines, xText, yText, marks = [], profit = f
               </>
             )}
             {zero && <line className="xy-zero" x1={PAD.left} x2={width - PAD.right} y1={y(0)} y2={y(0)} />}
-            {shown.map((m) => <g key={`${m.name}${m.x}`}><line className="curve-cross" x1={x(m.x)} x2={x(m.x)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />{m.free && <text x={x(m.x)} y={14} textAnchor="middle">{m.name}</text>}</g>)}
+            {shown.map((m, k) => <g key={`${m.name}${k}`}><line className="curve-cross" x1={m.at} x2={m.at} y1={PAD.top} y2={HEIGHT - PAD.bottom} />{m.anchor && <text x={m.at + { start: 4, middle: 0, end: -4 }[m.anchor]} y={14} textAnchor={m.anchor}>{m.name}</text>}</g>)}
             {dots.map((p, k) => <circle key={k} style={{ color: p.color }} cx={x(p.x)} cy={y(p.y)} r={p === dot ? 6 : 4.5} />)}
             {[...lines].reverse().filter((l) => !l.dots).map((l) => <polyline key={l.name} style={{ color: l.color }} className={`curve-line${l.dashed ? " dashed" : ""}`} points={path(l.points)} />)}
             {hover !== null && <><line className="curve-cross" x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />{tip.map((t) => <circle key={t.name} style={{ color: t.color }} cx={x(hover)} cy={y(t.v)} r={4} />)}</>}
