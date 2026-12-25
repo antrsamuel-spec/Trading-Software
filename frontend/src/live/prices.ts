@@ -2,13 +2,16 @@
  * Live prices for the top bar and the browser tab (D-107): every trade as it happens, and Binance's mini-ticker
  * (every 2 to 3 seconds) for the change over 24 hours (D-123). One connection for every market shown; it follows the list.
  */
-import { STREAM_HOST, type FeedDeps } from "./feed";
+import { heartbeat, STREAM_HOST, type FeedDeps } from "./feed";
+import { loadTickers } from "./tickers24h";
 
 export interface Quote { price: number; open24h: number; time: number }
 
 export const PRICES_URL = (symbols: string[]) =>
-  `${STREAM_HOST}/market/stream?streams=${symbols.flatMap((s) => [`${s.toLowerCase()}@miniTicker`, `${s.toLowerCase()}@aggTrade`]).join("/")}`;
+  `${STREAM_HOST}/market/stream?streams=${symbols.flatMap((s) => [`${s.toLowerCase()}@miniTicker`, `${s.toLowerCase()}@aggTrade`]).concat(symbols.slice(0, 1).map(heartbeat)).join("/")}`;
 const SILENT_MS = 15_000;
+/** A market nobody trades sends no price: after this long its last one is asked for (F-114). */
+const QUIET_MS = 3000;
 
 export class PriceBoard {
   readonly quotes = new Map<string, Quote>();
@@ -18,6 +21,7 @@ export class PriceBoard {
   private ws: WebSocket | null = null;
   private listeners = new Set<() => void>();
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private quietTimer: ReturnType<typeof setTimeout> | null = null;
   private retries = 0;
   private gen = 0;
   lastMessage = 0;
@@ -48,8 +52,8 @@ export class PriceBoard {
 
   private connect(): void {
     const gen = ++this.gen;
-    if (this.retryTimer) clearTimeout(this.retryTimer);
-    this.retryTimer = null;
+    for (const t of [this.retryTimer, this.quietTimer]) if (t) clearTimeout(t);
+    this.retryTimer = this.quietTimer = null;
     this.close();
     if (!this.wanted.length) return;
     let ws: WebSocket;
@@ -57,6 +61,16 @@ export class PriceBoard {
     this.ws = ws;
     ws.onmessage = (m) => { if (gen === this.gen) { this.retries = 0; this.onMessage(String(m.data)); } };
     ws.onclose = () => { if (gen === this.gen) this.retry(gen); };
+    if (this.wanted.some((s) => !this.quotes.has(s))) this.quietTimer = setTimeout(() => { this.quietTimer = null; void this.fillQuiet(gen); }, QUIET_MS);
+  }
+
+  /** The last price of markets that sent none, stamped 0 so that every later message replaces it. */
+  private async fillQuiet(gen: number): Promise<void> {
+    if (this.wanted.every((s) => this.quotes.has(s))) return;
+    const tickers = await loadTickers(this.d.fetch, this.d.now());
+    if (gen !== this.gen) return;
+    for (const s of this.wanted) { const t = tickers.get(s); if (t && !this.quotes.has(s)) this.quotes.set(s, { price: t.price, open24h: t.price / (1 + t.change), time: 0 }); }
+    for (const fn of this.listeners) fn();
   }
 
   private retry(gen: number): void {
@@ -82,6 +96,7 @@ export class PriceBoard {
       for (const fn of this.listeners) fn();
       return;
     }
+    if (m?.e === "markPriceUpdate") { this.lastMessage = this.d.now(); return; }
     const price = Number(m?.c), open = Number(m?.o);
     if (m?.e !== "24hrMiniTicker" || !m.s || !(price > 0) || !(open > 0)) return;
     this.lastMessage = this.d.now();

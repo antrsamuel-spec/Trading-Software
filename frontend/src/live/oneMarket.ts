@@ -20,15 +20,18 @@ export async function get<T>(path: string): Promise<T> {
 export interface Quote { bid: number; bidSize: number; ask: number; askSize: number; time: number }
 /** Best bid and ask, about 200 changes a second in a busy market; the caller draws as often as it likes. */
 export function bookTicker(binance: string, onQuote: (q: Quote | null) => void): () => void {
-  let ws: WebSocket | null = null, timer: number | null = null, retries = 0, done = false;
+  let ws: WebSocket | null = null, timer: number | null = null, retries = 0, done = false, heard = false;
   const open = () => {
-    timer = null;
+    timer = null; heard = false;
+    // A quiet market sends nothing until its quote changes: the present one is asked for once (F-114).
+    get<{ bidPrice: string; bidQty: string; askPrice: string; askQty: string; time: number }>(`/fapi/v1/ticker/bookTicker?symbol=${binance}`)
+      .then((q) => { if (!heard && !done && Number(q.bidPrice) > 0) onQuote({ bid: Number(q.bidPrice), ask: Number(q.askPrice), bidSize: Number(q.bidQty), askSize: Number(q.askQty), time: q.time }); }).catch(() => { /* the stream will bring it */ });
     ws = new WebSocket(`${STREAM_HOST}/public/stream?streams=${binance.toLowerCase()}@bookTicker`);
     ws.onmessage = (m) => {
       const d = (JSON.parse(String(m.data)) as { data?: Record<string, string | number> }).data;
       const bid = Number(d?.b), ask = Number(d?.a);
       if (!(bid > 0) || !(ask > 0)) return;
-      retries = 0;
+      retries = 0; heard = true;
       onQuote({ bid, ask, bidSize: Number(d!.B), askSize: Number(d!.A), time: Number(d!.E) });
     };
     ws.onclose = () => {

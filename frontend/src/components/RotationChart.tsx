@@ -5,7 +5,7 @@ import { placeLabels } from "../chart/labels";
 import type { Turn } from "../terminal/strength";
 import { palette, rgba, useThemeVersion } from "../theme";
 
-export interface RotationPoint { id: string; name: string; way: Turn[] }
+export interface RotationPoint { id: string; name: string; /** Written at the point instead of the id: a sector has no ticker. */ label?: string; way: Turn[] }
 const PAD = { left: 14, right: 14, top: 20, bottom: 24 };
 /** With more points than this only the market pointed at shows its whole way. */
 export const CROWD = 12;
@@ -24,7 +24,7 @@ export function RotationChart({ id, points, chosen, onPick, height = 420 }: { id
   const crowd = points.length > CROWD, all = points.flatMap((p) => (crowd ? p.way.slice(-2) : p.way)), reach = (k: "x" | "y") => Math.max(1, ...all.map((t) => Math.abs(t[k]))) * 1.08, rx = reach("x"), ry = reach("y");
   const x = (v: number) => PAD.left + (v / rx + 1) / 2 * (width - PAD.left - PAD.right), y = (v: number) => PAD.top + (1 - v / ry) / 2 * (height - PAD.top - PAD.bottom);
   const last = (p: RotationPoint) => p.way[p.way.length - 1]!, lit = hover ?? chosen;
-  const labels = placeLabels(points.map((p) => ({ id: p.id, x: x(last(p).x), y: y(last(p).y), text: p.id })), { left: 0, right: width, top: PAD.top, bottom: height - PAD.bottom });
+  const labels = placeLabels(points.map((p) => ({ id: p.id, x: x(last(p).x), y: y(last(p).y), text: p.label ?? p.id })), { left: 0, right: width, top: PAD.top, bottom: height - PAD.bottom });
   const at = points.find((p) => p.id === hover);
   return (
     <div id={id} ref={box} className="rotation" onPointerLeave={() => setHover(null)}>
@@ -50,7 +50,7 @@ export function RotationChart({ id, points, chosen, onPick, height = 420 }: { id
         })}
         {labels.map((l) => <text key={l.id} className="rotation-name" x={l.x} y={l.y} textAnchor={l.anchor} opacity={lit && l.id !== lit ? 0.3 : 1}>{l.text}</text>)}
       </svg>
-      {at && <div className="curve-tip" style={x(last(at).x) > width / 2 ? { left: 12 } : { right: 12 }}><b>{at.id}</b><span>{at.name}</span>
+      {at && <div className="curve-tip" style={x(last(at).x) > width / 2 ? { left: 12 } : { right: 12 }}><b>{at.label ?? at.id}</b>{!at.label && <span>{at.name}</span>}
         <span>Against the average, 50 days: <b>{last(at).x >= 0 ? "+" : "−"}{Math.abs(last(at).x).toFixed(1)}</b></span><span>Change of that in 10 days: <b>{last(at).y >= 0 ? "+" : "−"}{Math.abs(last(at).y).toFixed(1)}</b></span></div>}
     </div>
   );

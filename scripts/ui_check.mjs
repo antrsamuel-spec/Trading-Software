@@ -1954,7 +1954,7 @@ try {
     check("terminal: the trade list fills and leaves out smaller trades", await ready(3, `p.querySelectorAll("tbody tr").length >= 5`, 40000)
       && await js(`[...document.querySelectorAll("#term-panel-3 tbody tr td:last-child")].every((x) => /[KMB]$/.test(x.textContent))`), (await inPanel(3, "tbody tr")).slice(0, 80));
     await go("MOST DOWN");
-    check("terminal: MOST ranks all markets", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`) && await js(`(() => { const v = [...document.querySelectorAll("#term-panel-3 tbody tr td:nth-child(4)")].map((x) => parseFloat(x.textContent)); return v.every((x, i) => i === 0 || x >= v[i - 1] - 0.3); })()`), (await inPanel(3, "tbody")).slice(0, 80));
+    check("terminal: MOST ranks all markets", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`) && await js(`(() => { const v = [...document.querySelectorAll("#term-panel-3 tbody tr td:nth-child(5)")].map((x) => parseFloat(x.textContent)); return v.length >= 10 && v[0] < 0 && v.every((x, i) => i === 0 || x >= v[i - 1] - 0.3); })()`), (await inPanel(3, "tbody")).slice(0, 80));
     {
     // Phase 40: the world economy (D-126)
     const cells = (sel) => js(`[...document.querySelectorAll("#term-panel-3 ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`);
@@ -2360,6 +2360,9 @@ try {
     check("home market: DES names the exchange, its hours and the last dividend", await ready(3, `/US stock exchanges/.test(p.querySelector("#des-home-2")?.textContent ?? "") && !!p.querySelector("#des-home-2 [data-home]") && /Last dividend\\$0\\.\\d\\d/.test(p.querySelector("#des-home-2").textContent)`, 40000), (await inPanel(3, "#des-home-2")).slice(0, 200));
     const open = await js(`document.querySelector("${p3} #des-home-2 [data-home]").dataset.home`), t = new Date(), wd = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "2-digit", hour12: false }).format(t);
     check("home market: at the weekend it says closed", !/Sat|Sun/.test(wd) || open === "closed", `${open} on ${wd}`);
+    // Nobody may be trading Coca-Cola right now, but the connection is alive: the app must not say otherwise (F-114).
+    const fact = (name) => `parseFloat([...document.querySelectorAll("${p3} .des-facts > div")].find((d) => d.children[0].textContent === "${name}")?.children[1].textContent.replace(/,/g, ""))`;
+    check("quiet market: bid and ask are there although nothing changes", await until(`${fact("Bid")} > 0 && ${fact("Ask")} >= ${fact("Bid")}`, 8000), `${await js(fact("Bid"))} / ${await js(fact("Ask"))}`);
     await big3("124-terminal-stock-page");
     await go("KO FUND"); await ready(3, `p.querySelectorAll("#fund-dividends-2 tbody tr").length >= 2`, 40000);
     const paid = (await rowsOf("#fund-dividends-2 tbody tr")).at(-1) ?? [], real = (await futures("fundingRate?symbol=KOUSDT&limit=1000&startTime=1789300000000&endTime=1789600000000")).sort((a, b) => Number(a.fundingRate) - Number(b.fundingRate))[0];
@@ -2370,7 +2373,11 @@ try {
     const closes = (await rowsOf("tbody tr")).map((r) => num(r[4])), jump = Math.max(...closes.slice(1).map((c, k) => Math.abs(Math.log(closes[k] / c))));
     check("splits: old prices are converted, so no day shows the split as a crash", closes.length >= 40 && jump < 0.5 && Math.max(...closes) < 400, `largest day ${(jump * 100).toFixed(1)}% of ${closes.length} days, highest ${Math.max(...closes)}`);
     await go("SNDK GP 1D"); await ready(3, `!!p.querySelector("canvas")`, 30000); await sleep(2500); await big3("125-terminal-split-chart");
-    await go("KO GP 30M"); await sleep(4000); await big3("126-terminal-closed-hours");
+    await go("KO GP 30M");
+    check("quiet market: the chart of a stock is live", await ready(3, `p.querySelector(".live-badge")?.dataset.state === "live"`, 20000), await inPanel(3, ".live-badge"));
+    await sleep(12_000);
+    check("quiet market: and it still is after twelve seconds", await js(`document.querySelector("${p3} .live-badge")?.dataset.state`) === "live", await inPanel(3, ".live-badge"));
+    await big3("126-terminal-closed-hours");
 
     await go("EQS CHIPS VOL>1M SORT=-CHANGE");
     check("screener: a search among chip makers finds only those", await ready(3, `p.querySelectorAll("tbody tr").length >= 3 && p.querySelector(".eqs-count")?.dataset.open === "0"`, 60000) && (await js(`[...document.querySelectorAll("${p3} tbody th")].map((x) => x.textContent)`)).every((s) => /EQUITY/.test(kindOf.get(`${s}USDT`) ?? "") && s !== "KO"), (await inPanel(3, "tbody")).slice(0, 100));
@@ -2484,12 +2491,12 @@ try {
     check("saving: the price history becomes a file with exact UTC times and its source", /^BTC_HP_1H_.*\.csv$/.test(csv.name) && lines[0] === "time_utc,open,high,low,close,volume" && /^\d{4}-\d\d-\d\dT\d\d:00:00.000Z,[\d.]+,/.test(lines[1]) && /Binance/.test(lines.at(-2)), `${csv.name} ${lines[1]} ${lines.at(-2)}`);
     await go("MOST VOL"); await ready(3, `p.querySelectorAll("tbody tr").length >= 10`);
     const most = await saved(() => menu("csv")), top = most.bytes.toString("utf8").split("\r\n");
-    check("saving: any table can be saved, with full numbers", top.length > 12 && /^\ufeff?#,Market,Last,24 h,Volume,Funding/.test(top[0]) && Number(top[1].split(",")[4]) > 1e8, top.slice(0, 2).join(" / "));
+    check("saving: any table can be saved, with full numbers", top.length > 12 && /^\ufeff?#,Market,Name,Last,24 h,Volume,Funding/.test(top[0]) && Number(top[1].split(",")[5]) > 1e8, top.slice(0, 2).join(" / "));
     await send("Browser.grantPermissions", { permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] });
     await send("Emulation.setFocusEmulationEnabled", { enabled: true });
     await menu("copy"); await sleep(500);
     const clip = await js(`navigator.clipboard.readText().catch((e) => "refused: " + e.message)`);
-    check("saving: a table can be copied for a spreadsheet", /^#\tMarket\tLast/.test(clip), String(clip).slice(0, 80));
+    check("saving: a table can be copied for a spreadsheet", /^#\tMarket\tName\tLast/.test(clip), String(clip).slice(0, 80));
     await go("BTC GP 1H"); await ready(3, `p.querySelectorAll("canvas").length > 2`, 40000); await sleep(2500);
     const png = await saved(() => menu("png")), said = await inPanel(3, ".term-said");
     check("saving: a panel with a chart becomes a picture", png.name.endsWith(".png") && png.bytes.length > 20000 && png.bytes.subarray(1, 4).toString() === "PNG", `${png.name} ${png.bytes.length} bytes ${said}`);
@@ -2571,7 +2578,7 @@ try {
     check("monitor: MOST ranks one sector", await ready(3, `p.querySelectorAll("tbody tr").length >= 2 && [...p.querySelectorAll("tbody th")].some((x) => x.textContent === "DOGE") && ![...p.querySelectorAll("tbody th")].some((x) => x.textContent === "BTC")`), (await inPanel(3, "tbody")).slice(0, 80));
     await go("SECT");
     check("monitor: every market is in exactly one sector", await ready(3, `p.querySelectorAll("tbody tr").length >= 8`)
-      && await js(`(() => { const n = [...document.querySelectorAll("#term-panel-3 tbody tr")].map((r) => Number(r.children[3].textContent.match(/\\/(\\d+)/)[1])); return n[0] > 300 && n.slice(1).reduce((a, b) => a + b, 0) === n[0]; })()`), (await inPanel(3, "tbody")).slice(0, 160));
+      && await js(`(() => { const size = (r) => Number(r.children[3].textContent.match(/\\/(\\d+)/)[1]), sum = (q) => [...document.querySelectorAll("#term-panel-3 tbody " + q)].reduce((a, r) => a + size(r), 0), all = sum('tr[data-sector="ALL"]'); return all > 600 && sum("tr:not(.whole)") === all && sum('tr.whole:not([data-sector="ALL"])') === all; })()`), (await inPanel(3, "tbody")).slice(0, 160));
     await snap("69-terminal-sectors");
     await js(`document.querySelector('#term-panel-3 tr[data-sector="L1"]').click()`);
     await sleep(300);
@@ -2765,9 +2772,9 @@ try {
     }
     await click("ac-home");
   }
-  check("Academy: seven required phases first, then the three electives",
+  check("Academy: seven required phases first, then the four electives",
     (await js(`[...document.querySelectorAll(".ac-track")].slice(0, 7).every((t) => t.classList.contains("core"))`))
-    && (await js(`document.querySelectorAll(".ac-track.elective").length`)) === 3);
+    && (await js(`document.querySelectorAll(".ac-track.elective").length`)) === 4);
   await click("lesson-candles");
   await until(`document.getElementById("academy-lesson")?.dataset.lesson === "candles"`, 5000);
   check("Academy: a lesson opens with steps, a diagram and step navigation",

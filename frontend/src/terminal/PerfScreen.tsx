@@ -61,7 +61,7 @@ export function Performance({ i, page, meta, visible }: ScreenProps) {
   const place = strength(rows.map((r) => r.moves)), value = (k: number): number | null => { const m = rows[k]!.moves; return by === "strength" ? place[k]! : by === "high" ? m.fromHigh : by === "usual" ? m.usual : m.change[by]!; };
   const order = rows.map((_, k) => k).sort((a, b) => { const x = value(a), y = value(b); return x === null ? 1 : y === null ? -1 : down ? y - x : x - y; });
   const turns = useMemo(() => rotation([...series.values()]), [series]), ids = [...series.keys()], byId = new Map(rows.map((r) => [r.id, r]));
-  const points = ids.flatMap((id, k) => (turns[k] && byId.has(id) ? [{ id, name: byId.get(id)!.name, way: turns[k]! }] : [])).sort((a, b) => Math.hypot(b.way[4]!.x, b.way[4]!.y) - Math.hypot(a.way[4]!.x, a.way[4]!.y));
+  const points = ids.flatMap((id, k) => (turns[k] && byId.has(id) ? [{ id, name: byId.get(id)!.name, ...(bySector ? { label: byId.get(id)!.name } : {}), way: turns[k]! }] : [])).sort((a, b) => Math.hypot(b.way[4]!.x, b.way[4]!.y) - Math.hypot(a.way[4]!.x, a.way[4]!.y));
   const pick = (id: string) => { if (bySector) go(id, turning); else { setChosen(id); pickSymbol(i, id); } };
   const head = (id: By, label: string, title: string) => (
     <th key={String(id)} title={title} aria-sort={by === id ? (down ? "descending" : "ascending") : undefined}>
