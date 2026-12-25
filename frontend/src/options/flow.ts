@@ -1,0 +1,200 @@
+/**
+ * Trades of options: the last 24 hours, and live (D-144). The exchange says who started each trade, so the buying and selling
+ * here is observed. What it makes the firms on the other side do is an ESTIMATE: that they hedge every trade at once.
+ */
+import type { FeedDeps } from "../live/feed";
+import { paidInCoin, parseName } from "./chain";
+import { owned, sum, type Measure, type Open } from "./exposure";
+import { deribit, OPTIONS_WS } from "./feed";
+
+export const MINUTE = 60_000, DAY_MS = 86_400_000;
+/** One trade as Deribit reports it. */
+export interface RawTrade { trade_id: string; timestamp: number; instrument_name: string; price: number; index_price: number; direction: "buy" | "sell"; amount: number; iv: number; block_trade_id?: string }
+export interface OptionTrade {
+  id: string; time: number; name: string; strike: number; call: boolean; expiry: number;
+  /** The side that started the trade. */
+  buy: boolean;
+  coins: number;
+  /** Dollars paid for the options. */
+  premium: number;
+  index: number; iv: number;
+  /** Agreed privately and then reported. */
+  block: boolean;
+}
+export function readTrade(coin: string, t: RawTrade): OptionTrade | null {
+  const p = parseName(t.instrument_name);
+  // As in the chain: BTC and ETH only with the options paid in the coin, which are by far the larger family.
+  if (!p || p.coin !== coin || t.instrument_name.includes("_USDC") === paidInCoin(coin) || !(t.amount > 0) || !(t.index_price > 0)) return null;
+  return { id: t.trade_id, time: t.timestamp, name: t.instrument_name, strike: p.strike, call: p.kind === "call", expiry: p.expiry, buy: t.direction === "buy", coins: t.amount,
+    premium: t.price * t.amount * (paidInCoin(coin) ? t.index_price : 1), index: t.index_price, iv: t.iv / 100, block: !!t.block_trade_id };
+}
+
+/** Position of the first trade not before `time`. */
+export function since(trades: readonly OptionTrade[], time: number): number {
+  let a = 0, b = trades.length;
+  while (a < b) { const m = (a + b) >> 1; if (trades[m]!.time < time) a = m + 1; else b = m; }
+  return a;
+}
+
+export interface Pressure { callsBought: number; callsSold: number; putsBought: number; putsSold: number; trades: number; /** 0 to 100: share of the premium that gains when the price rises. Null without trades. */ score: number | null }
+/** Who paid for what between two moments. Calls bought and puts sold gain when the price rises, the other two when it falls. */
+export function pressure(trades: readonly OptionTrade[], from: number, to = Infinity): Pressure {
+  const p: Pressure = { callsBought: 0, callsSold: 0, putsBought: 0, putsSold: 0, trades: 0, score: null };
+  for (let k = since(trades, from); k < trades.length && trades[k]!.time < to; k++) {
+    const t = trades[k]!;
+    p[t.call ? (t.buy ? "callsBought" : "callsSold") : t.buy ? "putsBought" : "putsSold"] += t.premium;
+    p.trades += 1;
+  }
+  const up = p.callsBought + p.putsSold, all = up + p.callsSold + p.putsBought;
+  if (all > 0) p.score = 100 * up / all;
+  return p;
+}
+export type Lean = "rising" | "falling" | "none";
+export const leanOf = (p: Pressure): Lean => (p.score === null || (p.score > 40 && p.score < 60) ? "none" : p.score >= 60 ? "rising" : "falling");
+
+export interface DriftPoint { time: number; calls: number; puts: number; price: number }
+/** Premium bought minus premium sold, added up over time in steps, separately for calls and puts. `time` in seconds, at the end of each step. */
+export function drift(trades: readonly OptionTrade[], from: number, to: number, step: number): DriftPoint[] {
+  const out: DriftPoint[] = [];
+  let k = since(trades, from), calls = 0, puts = 0, price = trades[k]?.index ?? 0;
+  for (let end = Math.ceil(from / step) * step + step; end - step < to; end += step) {
+    for (; k < trades.length && trades[k]!.time < end; k++) { const t = trades[k]!, v = t.buy ? t.premium : -t.premium; if (t.call) calls += v; else puts += v; price = t.index; }
+    out.push({ time: Math.min(end, to) / 1000, calls, puts, price });
+  }
+  return out;
+}
+
+const asOpen = (t: OptionTrade): Open => ({ strike: t.strike, call: t.call, iv: t.iv, expiry: t.expiry, open: t.coins });
+/** What the firms on the other side of these trades have now, in dollars: they sold what was bought, and bought what was sold. */
+export const traded = (m: Measure, trades: readonly OptionTrade[], from: number, price: number, now: number): number => {
+  let v = 0;
+  for (let k = since(trades, from); k < trades.length; k++) { const t = trades[k]!; v += (t.buy ? -1 : 1) * owned(m, asOpen(t), price, now); }
+  return v;
+};
+
+export interface Hedging { trades: number; move: number; time: number; total: number }
+/**
+ * Dollars of the coin that hedging firms had to buy (plus) or sell (minus) between `from` and `now`: for the new trades, for the
+ * move of the price, and because time passed. Everything they do cancels a change of their own delta.
+ */
+export function hedging(trades: readonly OptionTrade[], book: readonly Open[], before: number, price: number, from: number, now: number): Hedging {
+  let news = 0;
+  for (let k = since(trades, from); k < trades.length; k++) { const t = trades[k]!; news += (t.buy ? 1 : -1) * owned("delta", asOpen(t), t.index, t.time); }
+  const gamma = sum("gamma", book, (before + price) / 2, now), move = 0 - gamma * (price / before - 1) * 100, time = 0 - sum("charm", book, price, now) * (now - from) / DAY_MS;
+  return { trades: news, move, time, total: news + move + time };
+}
+
+const PAGE = 1000, KEEP = DAY_MS + 10 * MINUTE, GRACE = 20_000, SILENT_MS = 90_000;
+type Message = { params?: { channel: string; data: RawTrade[] } };
+
+/** The option trades of one coin: the past day, newest hours first, then live. */
+export class TradeFeed {
+  /** Oldest first. */
+  trades: OptionTrade[] = [];
+  /** From this moment on nothing is missing. */
+  from = Infinity;
+  error: string | null = null;
+  lastMessage = 0;
+  private seen = new Set<string>();
+  private listeners = new Set<() => void>();
+  private ws: WebSocket | null = null;
+  private on = false;
+  private gen = 0;
+  private retries = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private stopTimer: ReturnType<typeof setTimeout> | null = null;
+  private beat: ReturnType<typeof setInterval> | null = null;
+
+  constructor(readonly coin: string, private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() }) {}
+  private get currency(): string { return paidInCoin(this.coin) ? this.coin : "USDC"; }
+
+  subscribe(fn: () => void): () => void {
+    this.listeners.add(fn);
+    if (this.stopTimer) { clearTimeout(this.stopTimer); this.stopTimer = null; }
+    if (!this.on) { this.on = true; this.connect(); void this.fill(); }
+    return () => { this.listeners.delete(fn); if (!this.listeners.size && !this.stopTimer) this.stopTimer = setTimeout(() => this.stop(), GRACE); };
+  }
+  silent(): boolean { return this.d.now() - this.lastMessage > SILENT_MS; }
+  /** True once the whole past day is loaded. */
+  get complete(): boolean { return this.from <= this.d.now() - DAY_MS + MINUTE; }
+
+  /** Loads what is missing: from the last known trade to now after a break, then backwards to 24 hours ago. */
+  private async fill(): Promise<void> {
+    const gen = ++this.gen, now = this.d.now(), last = this.trades[this.trades.length - 1]?.time, start = now - DAY_MS;
+    try {
+      if (last !== undefined && this.from <= last) await this.load(Math.max(last, start), now, gen);
+      else { this.from = Infinity; }
+      let end = Math.min(this.from, now);
+      for (let hours = 1; end > start && gen === this.gen; hours = Math.min(6, hours * 2)) {
+        const begin = Math.max(start, end - hours * 60 * MINUTE);
+        await this.load(begin, end, gen);
+        if (gen !== this.gen) return;
+        this.from = end = begin;
+        this.tell();
+      }
+      this.error = null;
+    } catch (e) { if (gen === this.gen) this.error = e instanceof Error ? e.message : String(e); }
+    this.tell();
+  }
+  private async load(from: number, to: number, gen: number): Promise<void> {
+    for (let at = from, n = 0; n < 12 && gen === this.gen; n++) {
+      const r = await deribit<{ trades: RawTrade[]; has_more: boolean }>(`get_last_trades_by_currency_and_time?currency=${this.currency}&kind=option&start_timestamp=${Math.floor(at)}&end_timestamp=${Math.ceil(to)}&count=${PAGE}&sorting=asc`, this.d.fetch);
+      if (gen !== this.gen) return;
+      this.add(r.trades);
+      if (!r.has_more || !r.trades.length) return;
+      at = r.trades[r.trades.length - 1]!.timestamp;
+    }
+  }
+  private add(raw: readonly RawTrade[]): void {
+    const fresh = raw.flatMap((r) => { if (this.seen.has(r.trade_id)) return []; const t = readTrade(this.coin, r); if (!t) return []; this.seen.add(t.id); return [t]; });
+    if (!fresh.length) return;
+    const last = this.trades[this.trades.length - 1]?.time ?? -Infinity, sorted = fresh.every((t, k) => t.time >= (k ? fresh[k - 1]!.time : last));
+    this.trades = sorted ? [...this.trades, ...fresh] : [...this.trades, ...fresh].sort((a, b) => a.time - b.time);
+    const cut = since(this.trades, this.d.now() - KEEP);
+    if (cut > 200) { for (const t of this.trades.slice(0, cut)) this.seen.delete(t.id); this.trades = this.trades.slice(cut); this.from = Math.max(this.from, this.d.now() - KEEP); }
+  }
+  private tell(): void { for (const fn of this.listeners) fn(); }
+
+  private connect(): void {
+    let ws: WebSocket;
+    try { ws = new this.d.WebSocket(OPTIONS_WS); } catch { this.retry(); return; }
+    this.ws = ws;
+    ws.onopen = () => {
+      if (this.ws !== ws) return;
+      this.lastMessage = this.d.now();
+      ws.send(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "public/subscribe", params: { channels: [`trades.option.${this.currency}.100ms`] } }));
+      if (this.retries) void this.fill();
+      this.retries = 0;
+      // Minutes without any trade are normal: a question about the time shows that the line is alive.
+      this.beat ??= setInterval(() => { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify({ jsonrpc: "2.0", id: 2, method: "public/get_time", params: {} })); }, 30_000);
+    };
+    ws.onmessage = (m) => { if (this.ws === ws) this.onMessage(String(m.data)); };
+    ws.onclose = () => { if (this.ws === ws) { this.ws = null; this.retry(); } };
+  }
+  onMessage(raw: string): void {
+    this.lastMessage = this.d.now();
+    const p = (JSON.parse(raw) as Message).params;
+    if (!p?.channel.startsWith("trades.")) return;
+    this.add(p.data);
+    this.tell();
+  }
+  private retry(): void {
+    if (this.retryTimer || !this.on) return;
+    this.retryTimer = setTimeout(() => { this.retryTimer = null; if (this.on) this.connect(); }, Math.min(30_000, 1000 * 2 ** this.retries++));
+  }
+  private stop(): void {
+    this.on = false; this.gen += 1; this.stopTimer = null;
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    if (this.beat) clearInterval(this.beat);
+    this.retryTimer = this.beat = null;
+    const ws = this.ws;
+    this.ws = null;
+    if (ws) { ws.onmessage = null; ws.onclose = null; try { ws.close(); } catch { /* already closed */ } }
+  }
+}
+const feeds = new Map<string, TradeFeed>();
+export function tradeFeed(coin: string): TradeFeed {
+  let f = feeds.get(coin);
+  if (!f) { f = new TradeFeed(coin); feeds.set(coin, f); }
+  return f;
+}

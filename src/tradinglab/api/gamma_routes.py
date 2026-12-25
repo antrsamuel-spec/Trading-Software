@@ -1,16 +1,24 @@
 """Gamma levels endpoint (Phase 4). Every number returned is an ESTIMATE."""
 from __future__ import annotations
 
+import re
+
 from fastapi import APIRouter, Query, Request
+from fastapi.responses import Response
 
 from ..legal import require_data
 from ..contracts import get_contract
-from ..data.errors import OptionsDataNotConfigured
+from ..data.errors import DataError, OptionsDataNotConfigured
 from ..freshness import assess
 from ..options.gamma import ASSUMPTIONS, gamma_levels
-from ..options.recorder import summary
+from ..options.recorder import CURRENCIES, books_of_day, recorded_times, summary
 
 STRIKE_RANGE = 0.25  # strikes within +/-25% of the price are returned for display
+
+
+class NoSuchRecord(DataError):
+    http_status = 404
+    code = "no_such_record"
 
 
 def build_gamma_router() -> APIRouter:
@@ -44,5 +52,20 @@ def build_gamma_router() -> APIRouter:
                           **summary(request.app.state.gamma_root, spec.options_currency).to_dict()},
         })
         return payload
+
+    # The hourly record of this computer for the options screens (D-144). The website has no server and no such file.
+    @router.get("/feeds/option-books/{coin}.json")
+    def recorded(request: Request, coin: str) -> dict:
+        require_data("deribit")
+        if coin not in CURRENCIES:
+            raise NoSuchRecord(f"The server records {' and '.join(CURRENCIES)} only.")
+        return {"coin": coin, "times": recorded_times(request.app.state.gamma_root, coin)}
+
+    @router.get("/feeds/option-books/{coin}/{day}.json")
+    def recorded_day(request: Request, coin: str, day: str) -> Response:
+        require_data("deribit")
+        if coin not in CURRENCIES or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            raise NoSuchRecord("Ask for BTC or ETH and a day such as 2026-12-24.")
+        return Response(books_of_day(request.app.state.gamma_root, coin, day), media_type="application/json")
 
     return router

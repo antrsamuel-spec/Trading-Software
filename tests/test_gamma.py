@@ -1,5 +1,7 @@
 """Phase 4: gamma estimates. Formulas checked against hand calculations; no network."""
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -136,3 +138,32 @@ def test_recorder_saves_one_file_per_hour_and_never_rewrites(tmp_path):
 def test_tests_never_start_the_recorder_and_endpoint_reports_it(tmp_path):
     data = client(tmp_path).get("/api/gamma", params={"symbol": "BTC"}).json()
     assert data["recording"]["active"] is False and data["recording"]["snapshots"] >= 0
+
+
+def test_recorded_hours_are_served_for_the_options_screens(tmp_path):
+    from tradinglab.options.recorder import record_once
+    web, source = client(tmp_path), fake_deribit()[0]
+    root = web.app.state.gamma_root = tmp_path / "record"
+    record_once(source, root, utc(2026, 11, 11, 14, 5), currencies=("BTC",))
+    record_once(source, root, utc(2026, 11, 12, 3, 0), currencies=("BTC",))
+    assert web.get("/feeds/option-books/BTC.json").json() == {"coin": "BTC", "times": [1794405600000, 1794452400000]}
+    day = web.get("/feeds/option-books/BTC/2026-11-11.json").json()
+    assert [b["time"] for b in day["books"]] == [1_794_000_000_000] and day["books"][0]["price"] == 100000.0
+    # strike, call or put, volatility, expiry, open interest
+    assert day["books"][0]["options"] == [[90000.0, 0, 0.55, 1_800_000_000_000, 1000.0], [110000.0, 1, 0.5, 1_800_000_000_000, 800.0]]
+    assert web.get("/feeds/option-books/BTC/2026-11-13.json").json()["books"] == []
+    assert web.get("/feeds/option-books/SOL.json").status_code == 404
+    assert web.get("/feeds/option-books/BTC/yesterday.json").status_code == 404
+
+
+def test_the_browser_and_the_engine_share_one_definition():
+    """frontend/src/options/exposure.ts is tested against the same file (D-144)."""
+    golden = json.loads((Path(__file__).parents[1] / "frontend" / "src" / "options" / "gammaGolden.json").read_text(encoding="utf-8"))
+    rows, expected = golden["options"], golden["expected"]
+    frame = pd.DataFrame({"strike": [float(o["strike"]) for o in rows], "type": ["call" if o["call"] else "put" for o in rows], "iv": [o["iv"] for o in rows],
+                          "years": [(o["expiry"] - golden["now"]) / (365 * 86400_000) for o in rows], "open_interest": [o["open"] for o in rows],
+                          "contract_size": 1.0, "expiry": [str(o["expiry"]) for o in rows]})
+    got = gamma_levels(frame, golden["price"])
+    assert got.total_gex == pytest.approx(expected["total"]) and got.zero_gamma == pytest.approx(expected["flip"])
+    assert (got.call_wall, got.put_wall) == (expected["call_wall"], expected["put_wall"])
+    assert [r["net_gex"] for r in got.by_strike] == pytest.approx([r["net"] for r in expected["by_strike"]])

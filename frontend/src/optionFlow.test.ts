@@ -1,0 +1,141 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { buildChain, type Summary } from "./options/chain";
+import { effect, openOf, owned, type Open } from "./options/exposure";
+import { DAY_MS, drift, hedging, leanOf, MINUTE, pressure, readTrade, since, traded, TradeFeed, type OptionTrade, type RawTrade } from "./options/flow";
+import { bookAt, books, HOUR, kept, markOf, marks, offer, pack, recordedDays, STEP, toggleKept, unpack, useStore, type Book, type Store } from "./options/record";
+
+const bag = new Map<string, string>();
+(globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => bag.get(k) ?? null, setItem: (k: string, v: string) => { bag.set(k, v); }, removeItem: (k: string) => { bag.delete(k); } };
+
+const NOW = Date.UTC(2026, 11, 25, 12), EXPIRY = Date.UTC(2027, 0, 29, 8);
+const raw = (id: number, minutesAgo: number, name: string, direction: "buy" | "sell", amount = 1, price = 0.01): RawTrade =>
+  ({ trade_id: String(id), timestamp: NOW - minutesAgo * MINUTE, instrument_name: name, price, index_price: 50_000, direction, amount, iv: 60 });
+const [CALL, PUT] = ["BTC-29JAN27-52000-C", "BTC-29JAN27-46000-P"];
+const list = (...r: RawTrade[]): OptionTrade[] => r.map((x) => readTrade("BTC", x)!);
+
+describe("trades of options (D-144)", () => {
+  it("reads a trade in dollars and leaves other families out", () => {
+    expect(readTrade("BTC", raw(1, 0, CALL, "buy", 2, 0.03))).toMatchObject({ strike: 52_000, call: true, buy: true, coins: 2, premium: 3000, iv: 0.6, expiry: EXPIRY, block: false });
+    expect([readTrade("BTC", raw(1, 0, "BTC_USDC-29JAN27-52000-C", "buy")), readTrade("ETH", raw(1, 0, CALL, "buy")), readTrade("BTC", raw(1, 0, "BTC-PERPETUAL", "buy"))]).toEqual([null, null, null]);
+    expect(readTrade("SOL", { ...raw(1, 0, "SOL_USDC-29JAN27-120-P", "sell", 10, 4), index_price: 110 })!.premium).toBe(40);
+  });
+  it("weighs who paid: bought calls and sold puts gain when the price rises", () => {
+    const t = list(raw(1, 50, CALL, "buy", 9), raw(2, 20, CALL, "buy", 3), raw(3, 10, PUT, "buy", 1), raw(4, 5, PUT, "sell", 2), raw(5, 1, CALL, "sell", 4)), p = pressure(t, NOW - 30 * MINUTE);
+    expect(p).toEqual({ callsBought: 1500, callsSold: 2000, putsBought: 500, putsSold: 1000, trades: 4, score: 50 });
+    expect([leanOf(p), leanOf(pressure(t, NOW - 60 * MINUTE)), leanOf(pressure(t, NOW - 2 * MINUTE)), pressure(t, NOW + 1).score]).toEqual(["none", "rising", "falling", null]);
+    expect([since(t, 0), since(t, NOW - 10 * MINUTE), since(t, NOW)]).toEqual([0, 2, 5]);
+  });
+  it("adds premium up over time, calls and puts apart", () => {
+    const d = drift(list(raw(1, 9, CALL, "buy", 2), raw(2, 4, CALL, "sell", 1), raw(3, 3, PUT, "buy", 1)), NOW - 10 * MINUTE, NOW, 5 * MINUTE);
+    expect(d.map((x) => [x.time * 1000 - NOW, x.calls, x.puts])).toEqual([[-5 * MINUTE, 1000, 0], [0, 500, 500]]);
+  });
+  it("gives the firms the other side of every trade", () => {
+    const t = list(raw(1, 60, CALL, "buy", 5), raw(2, 30, PUT, "sell", 3)), o = (k: number): Open => ({ strike: t[k]!.strike, call: t[k]!.call, iv: 0.6, expiry: EXPIRY, open: t[k]!.coins });
+    expect(traded("gamma", t, 0, 50_000, NOW)).toBeCloseTo(-owned("gamma", o(0), 50_000, NOW) + owned("gamma", o(1), 50_000, NOW), 6);
+    // Firms sold calls: they are short the coin through them, so their delta is below zero.
+    expect(traded("delta", t.slice(0, 1), 0, 50_000, NOW)).toBeLessThan(0);
+    // The assumption for open options is the opposite: calls owned, puts sold.
+    expect([effect("delta", o(0), 50_000, NOW) > 0, effect("delta", o(1), 50_000, NOW) > 0, effect("gamma", o(1), 50_000, NOW) < 0]).toEqual([true, true, true]);
+  });
+  it("estimates what hedging bought and sold", () => {
+    const calls = list(raw(1, 10, CALL, "buy", 5)), puts = list(raw(2, 10, PUT, "buy", 5)), book: Open[] = [{ strike: 50_000, call: true, iv: 0.6, expiry: EXPIRY, open: 100 }];
+    // Bought calls make the firms buy the coin, bought puts make them sell it.
+    expect(hedging(calls, [], 50_000, 50_000, NOW - 30 * MINUTE, NOW)).toMatchObject({ move: 0, time: 0 });
+    expect([hedging(calls, [], 50_000, 50_000, NOW - 30 * MINUTE, NOW).trades > 0, hedging(puts, [], 50_000, 50_000, NOW - 30 * MINUTE, NOW).trades < 0]).toEqual([true, true]);
+    // Owning calls: they sell into a rise and buy into a fall, by gamma times the move.
+    const up = hedging([], book, 50_000, 50_500, NOW - 30 * MINUTE, NOW), down = hedging([], book, 50_500, 50_000, NOW - 30 * MINUTE, NOW), g = effect("gamma", book[0]!, 50_250, NOW);
+    expect(up.move).toBeCloseTo(-g, 6);
+    expect(down.move).toBeGreaterThan(0);
+  });
+});
+
+class FakeWS { static last: FakeWS; onopen: (() => void) | null = null; onmessage: ((m: { data: string }) => void) | null = null; onclose: (() => void) | null = null; readyState = 1; sent: string[] = [];
+  constructor() { FakeWS.last = this; } send(s: string) { this.sent.push(s); } close() { this.onclose?.(); } }
+
+describe("the feed of option trades", () => {
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW); });
+  afterEach(() => { vi.useRealTimers(); });
+  it("loads the past day newest first, adds live trades once, and fills a gap after a break", async () => {
+    const all = Array.from({ length: 1440 }, (_, k) => raw(k, 1439 - k, k % 2 ? CALL : PUT, "buy")), asked: [number, number][] = [];
+    const answer = (url: string) => { const q = new URL(url).searchParams, a = Number(q.get("start_timestamp")), b = Number(q.get("end_timestamp")), hit = all.filter((t) => t.timestamp >= a && t.timestamp <= b); asked.push([a, b]); return { trades: hit.slice(0, 300), has_more: hit.length > 300 }; };
+    const f = new TradeFeed("BTC", { WebSocket: FakeWS as never, fetch: (async (u: string) => ({ ok: true, status: 200, json: async () => ({ result: answer(u) }) })) as never, now: () => Date.now() });
+    const off = f.subscribe(() => {});
+    await vi.advanceTimersByTimeAsync(50);
+    expect([f.trades.length, f.complete, f.trades.every((t, k, a) => !k || t.time >= a[k - 1]!.time)]).toEqual([1440, true, true]);
+    expect(asked[0]![1]).toBe(NOW);
+    expect(asked[0]![0]).toBe(NOW - HOUR);
+    FakeWS.last.onopen!();
+    expect(FakeWS.last.sent[0]).toContain("trades.option.BTC.100ms");
+    const live = { params: { channel: "trades.option.BTC.100ms", data: [raw(9001, -1, CALL, "sell")] } };
+    FakeWS.last.onmessage!({ data: JSON.stringify(live) });
+    FakeWS.last.onmessage!({ data: JSON.stringify(live) });
+    expect([f.trades.length, f.silent()]).toEqual([1441, false]);
+    // The line breaks; meanwhile one trade happens; after the new connection it is there.
+    FakeWS.last.close();
+    all.push(raw(9002, -2, PUT, "buy"));
+    await vi.advanceTimersByTimeAsync(3 * MINUTE);
+    FakeWS.last.onopen!();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(f.trades[f.trades.length - 1]!.id).toBe("9002");
+    off();
+    await vi.advanceTimersByTimeAsync(30_000);
+  });
+});
+
+class Memory implements Store {
+  kinds = { books: new Map<string, { coin: string; time: number }>(), marks: new Map<string, { coin: string; time: number }>() };
+  private of(kind: "books" | "marks", coin: string) { return [...this.kinds[kind].values()].filter((v) => v.coin === coin).sort((a, b) => a.time - b.time); }
+  async has(kind: "books" | "marks", coin: string, from: number, to: number) { return this.of(kind, coin).some((v) => v.time >= from && v.time <= to); }
+  async put(kind: "books" | "marks", v: { coin: string; time: number }) { this.kinds[kind].set(`${v.coin}:${v.time}`, v); }
+  async range<T>(kind: "books" | "marks", coin: string, from: number, to: number) { return this.of(kind, coin).filter((v) => v.time >= from && v.time <= to) as T[]; }
+  async times(kind: "books" | "marks", coin: string) { return this.of(kind, coin).map((v) => v.time); }
+  async dropBefore(kind: "books" | "marks", coin: string, time: number) { for (const [k, v] of this.kinds[kind]) if (v.coin === coin && v.time <= time) this.kinds[kind].delete(k); }
+}
+const row = (name: string, extra: Partial<Summary> = {}): Summary => ({ instrument_name: name, bid_price: 0.01, ask_price: 0.02, mark_iv: 60, mark_price: 0, open_interest: 10, volume: 1, underlying_price: 50_000, estimated_delivery_price: 50_000, creation_timestamp: NOW, ...extra });
+const ROWS = [30_000, 44_000, 48_000, 50_000, 52_000, 56_000, 90_000].flatMap((k) => [row(`BTC-29JAN27-${k}-C`), row(`BTC-29JAN27-${k}-P`, { open_interest: k === 44_000 ? 80 : 5 })]);
+
+describe("the record of the options", () => {
+  let memory: Memory;
+  beforeEach(() => { memory = new Memory(); useStore(memory); bag.clear(); });
+  const chain = (time: number) => buildChain("BTC", ROWS.map((r) => ({ ...r, creation_timestamp: time })), time)!;
+  it("packs a book and gives it back, without options far from the price", () => {
+    const c = chain(NOW), b: Book = { time: NOW, price: 50_000, options: openOf(c) }, back = unpack(pack("BTC", b));
+    expect([b.options.length, back.options.length]).toEqual([14, 12]);
+    expect(back.options.find((o) => o.strike === 44_000 && !o.call)).toEqual({ strike: 44_000, call: false, iv: expect.closeTo(0.6, 6), expiry: EXPIRY, open: 80 });
+  });
+  it("writes one book an hour and one mark every five minutes, and nothing from an old chain", async () => {
+    for (let k = 0; k < 25; k++) await offer(chain(NOW + k * MINUTE), NOW + k * MINUTE);
+    expect([memory.kinds.books.size, memory.kinds.marks.size]).toEqual([1, 5]);
+    await offer(chain(NOW), NOW + 2 * HOUR);
+    expect(memory.kinds.books.size).toBe(1);
+    // Another tab has written this hour already.
+    useStore(memory);
+    await offer(chain(NOW + 30 * MINUTE), NOW + 30 * MINUTE);
+    expect([memory.kinds.books.size, memory.kinds.marks.size]).toEqual([1, 6]);
+    const m = (await marks("BTC", 0, NOW + HOUR))[0]!, own = markOf((await books("BTC", 0, NOW + HOUR))[0]!);
+    expect(m.put).toBe(44_000);
+    expect(own.total / m.total).toBeCloseTo(1, 1);
+    expect(await recordedDays("BTC")).toEqual([{ day: "2026-12-25", hours: 1 }]);
+  });
+  it("forgets books after 45 days", async () => {
+    await offer(chain(NOW), NOW);
+    await offer(chain(NOW + 46 * DAY_MS / 2), NOW + 46 * DAY_MS / 2);
+    expect(memory.kinds.books.size).toBe(2);
+    const late = NOW + 34 * DAY_MS;
+    await offer(chain(late), late);
+    expect(memory.kinds.books.size).toBe(3);
+  });
+  it("takes the newest book before a moment, or one shortly after", () => {
+    const at = (h: number): Book => ({ time: NOW + h * HOUR, price: 1, options: [] }), all = [at(0), at(1), at(8)];
+    expect([-2, -0.5, 0.5, 3.9, 5, 7.5, 9].map((h) => { const b = bookAt(all, NOW + h * HOUR); return b ? (b.time - NOW) / HOUR : null; })).toEqual([null, 0, 0, 1, null, 8, 8]);
+    expect(STEP).toBe(5 * MINUTE);
+  });
+  it("remembers which coins are recorded on every screen", () => {
+    expect(kept()).toEqual([]);
+    toggleKept("ETH");
+    expect([kept(), bag.get("options.v1")]).toEqual([["ETH"], '{"keep":["ETH"]}']);
+    toggleKept("ETH");
+    expect(kept()).toEqual([]);
+  });
+});

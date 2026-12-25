@@ -31,6 +31,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `alarms.v1` | Your price alarms and whether they play a sound | To check them against live prices while the page is open |
 | `terminal.v1` | The Terminal tab: its panels with their places, sizes, markets, functions and chart settings, your watchlists and their names, views and market screens you saved, and your last 20 commands | To show the terminal as you left it |
 | `economy.v1` | The last US inflation and jobs figures and euro yields you loaded, with the time | These offices allow few requests or answer slowly, so the same figures are not loaded again each time |
+| `options.v1` | The coins whose options you chose to keep recording on every screen | To go on recording on your next visit |
 | `risk.v1` | The positions you typed into RISK or added from the calculator: coin, amount, price paid, and for options kind, strike and expiry | To test them again on your next visit |
 | `notes.v1` | The notes you wrote: text, market, time, and the price at that moment | To show them on your next visit |
 | `news.searches.v1` | News searches for which you pressed "Alert me" | To tell you when a new headline fits |
@@ -44,6 +45,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | Downloaded prices, individual trades and positioning data | So the same day is not downloaded again |
 | Saved strategies and portfolios, including the two included examples | So your work is kept between visits |
 | Years of open interest and funding for the coins you chose to keep in HIST, with the dates already loaded | So you have values that Binance may no longer offer. Deleted when you press "Stop and delete" (funding stays, because the backtests use it) or delete everything below |
+| A record of the options of a coin: once an hour the open interest and volatility of every option near the price, every five minutes the levels that follow from it. Written while an options screen is open, or on every screen if you press "Keep recording" | To show earlier days, which the exchange does not offer. The hourly part is deleted after 45 days, the five-minute part after 400 |
 | Binance's list of markets (refreshed every six hours) | For the ticker search |
 | Order-book snapshots recorded while a chart shows the Orderbook profile (averaged per minute), | To draw it. Recordings older than 7 days are deleted automatically |
 

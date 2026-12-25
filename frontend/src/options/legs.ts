@@ -66,7 +66,7 @@ export const NO_SHIFT: Shift = { price: 0, vol: 0, days: 0 };
 /** One coin's worth of a leg after a change. Volatility stays with the strike. */
 export function legGreeks(l: Leg, q: Quote, s: Shift = NO_SHIFT): Greeks {
   const at = q.forward * (1 + s.price);
-  if (l.kind === "perp") return { price: at, delta: 1, gamma: 0, vega: 0, theta: 0 };
+  if (l.kind === "perp") return { price: at, delta: 1, gamma: 0, vega: 0, theta: 0, vanna: 0, charm: 0 };
   return greeks(l.kind, at, l.strike, Math.max(0.01, q.vol + s.vol), Math.max(0, q.years - s.days / 365));
 }
 export const entryOf = (l: Leg, q: Quote): number => l.entry ?? legGreeks(l, q).price;
@@ -74,7 +74,7 @@ export const entryOf = (l: Leg, q: Quote): number => l.entry ?? legGreeks(l, q).
 export const profit = (legs: readonly Leg[], quotes: readonly Quote[], s: Shift): number =>
   legs.reduce((a, l, i) => a + l.qty * (legGreeks(l, quotes[i]!, s).price - entryOf(l, quotes[i]!)), 0);
 export function sumGreeks(legs: readonly Leg[], quotes: readonly Quote[], s: Shift = NO_SHIFT): Greeks {
-  const t: Greeks = { price: 0, delta: 0, gamma: 0, vega: 0, theta: 0 };
+  const t: Greeks = { price: 0, delta: 0, gamma: 0, vega: 0, theta: 0, vanna: 0, charm: 0 };
   legs.forEach((l, i) => { const g = legGreeks(l, quotes[i]!, s); for (const k of Object.keys(t) as (keyof Greeks)[]) t[k] += l.qty * g[k]; });
   return t;
 }
