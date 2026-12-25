@@ -12,6 +12,7 @@ from .adapters.base import BarAdapter
 from .cache import BarCache, CacheStats, utc_now
 from .continuous import RollRecord, back_adjust
 from ..legal import require_data
+from ..splits import adjust_bars, split_book, split_note
 from .errors import NoDataAvailable, UnknownSource
 from .rolls import front_month_segments
 from .resample import DERIVED, aggregate, split_complete
@@ -117,9 +118,21 @@ class MarketDataService:
 
     def _series(self, adapter: BarAdapter, spec: ContractSpec, interval: str, start: datetime, end: datetime):
         if adapter.provides_continuous:
-            cached = self.cache.get_bars(adapter, adapter.provider_symbol(spec), interval, start, end)
-            return cached.bars, [], list(cached.warnings), cached.stats
+            symbol = adapter.provider_symbol(spec)
+            cached = self.cache.get_bars(adapter, symbol, interval, start, end)
+            bars, notes = self._one_scale(adapter, spec, symbol, interval, cached.bars)
+            return bars, [], list(cached.warnings) + notes, cached.stats
         return self._build_continuous(adapter, spec, interval, start, end)
+
+    def _one_scale(self, adapter: BarAdapter, spec: ContractSpec, symbol: str, interval: str, bars: pd.DataFrame):
+        """Shares can split; the exchange leaves the old candles as they were (D-146)."""
+        if adapter.name != "binance" or spec.session.home is None or bars.empty:
+            return bars, []
+        book, delta = split_book(), interval_delta(interval)
+        book.look(symbol, bars, lambda a, b: self.cache.get_bars(adapter, symbol, "5m", a.to_pydatetime(), b.to_pydatetime()).bars)
+        splits = book.of(symbol)
+        inside = [s for s in splits if bars.index[0] + delta <= s.at <= bars.index[-1]]
+        return adjust_bars(bars, delta, splits), [split_note(s) for s in inside]
 
     def _get_derived(self, symbol: str, interval: str, source: str, start: datetime, end: datetime,
                      include_provisional: bool) -> BarsResult:

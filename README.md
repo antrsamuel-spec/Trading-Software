@@ -1,6 +1,6 @@
 # Trading Research Platform
 
-Charting, backtesting and order-flow footprints for crypto perpetuals (every Binance USD-M perpetual): a Python research engine that runs **inside the browser** (Pyodide, D-092) and a React + TypeScript web interface. The website needs no server of its own; `python run.py` builds and serves the same site locally.
+Charting, backtesting and order-flow footprints for every Binance USD-M perpetual (coins, and the contracts on stocks, funds, metals, energy and currencies): a Python research engine that runs **inside the browser** (Pyodide, D-092) and a React + TypeScript web interface. The website needs no server of its own; `python run.py` builds and serves the same site locally.
 Research and education only. Nothing here is trading advice, and the example strategies make no claim of profitability.
 
 **Status:** Phase 3 (footprints) complete. Start at [[Index]]; for jargon-free explanations see [[Plain English Index]]; open items are in [[Needs Owner]].
@@ -32,9 +32,9 @@ The build downloads the Python runtime for the browser (Pyodide 314.0.2, checked
 
 ## The tabs
 
-- **Picking a coin:** every tab has a ticker search: type letters, a name ("dogecoin") or a theme ("ai", "meme"); it suggests matching and related coins (D-095).
-- **Chart:** candles, volume, freshness badge, data check (crypto trades 24/7, so there is no overnight shading).
-- **Backtest:** run an example strategy with your costs (dollars per contract for CME, a percentage for crypto). Shows metrics, equity and drawdown charts, the trade list with CSV download, and a re-run that proves the result repeats.
+- **Picking a market:** every tab has a ticker search: type letters, a name ("dogecoin", "micron") or a theme ("ai", "chips"); it suggests matching and related markets (D-095, D-145).
+- **Chart:** candles, volume, freshness badge, data check. Coins trade around the clock; for a contract on a stock, metal or currency the hours in which its own exchange is closed are shaded, and prices before a share split are converted (D-145, D-146).
+- **Backtest:** run an example strategy with your costs (dollars per contract for CME, a percentage for perpetuals). Funding payments and dividends are counted (D-146). Shows metrics, equity and drawdown charts, the trade list with CSV download, and a re-run that proves the result repeats.
 - **Optimize:** a parameter sweep with in-sample beside out-of-sample, or walk-forward, always under an overfitting warning.
 - **Legal (scales icon above the cap):** imprint, terms, risk and no-advice statement, hypothetical-performance notice, privacy policy, browser storage, data sources and licences, open-source licences, trademarks, accessibility. Your details go in `config/legal.toml`. Each visitor's browser loads market data directly from Binance and Deribit for their own use, only after they confirm the first-visit notice (D-094).
 - **Academy (cap icon above the gear):** a built-in course: five required phases (market basics, this app's chart, order flow, costs and risk, testing honestly) and optional tracks sorted by relevance. Lessons show their ideas on the live chart and walk through each tab; every lesson is also a full note in `Notes/Academy`.
@@ -46,9 +46,9 @@ The build downloads the Python runtime for the browser (Pyodide 314.0.2, checked
 - **Chart -> Indicators -> Orderbook profile:** the waiting orders behind the candles, brighter where more were waiting, and the current book at the right edge (D-096). Sampled every 10 s while a chart shows it, kept 7 days in the browser. For reading the chart only; backtests do not use it.
 - **Chart -> Heatmap:** draws Binance's order book as it changes: time to the right, price upwards, brighter where more orders wait, with trades as circles and the current book on the right; zoom, pan and contrast. Records from the moment it is opened, kept in memory for the visit only (D-098).
 - **Chart -> Orderbook:** the waiting orders price by price, the trade list and seconds candles (view only). In every candle chart the newest candle moves with every trade.
-- **Calendar:** big dates with a countdown, live prices and the coins they tend to move.
+- **Calendar:** big dates with a countdown, exchange holidays, new and closing contracts, live prices and the markets they tend to move.
 - **Chart -> Gamma levels (estimate):** options gamma levels for BTC and ETH from Deribit's free data: zero gamma, call wall, put wall and a by-strike plot. Every number is an ESTIMATE based on an assumption about who holds the options.
-- **Terminal:** functions behind a command line, up to twelve panels: markets, coins, options (strikes, flow, hedging estimates), rates, inflation, currencies, energy, a world map with ships, notes and files. Type `HELP`. Ready-made desks are under **View** (D-123, D-144).
+- **Terminal:** functions behind a command line, up to twelve panels: markets, sectors and their strength, nights and weekends of stocks, coins, options (strikes, flow, hedging estimates), rates, inflation, currencies, energy, a world map with ships, notes and files. Type `HELP`. Ready-made desks are under **View** (D-123, D-144).
 - **Order-flow strategies:** three example strategies that read buying and selling pressure per bar (stacked imbalance, delta divergence, delta momentum). Picking one switches to whole past days (1 to 14) from Binance's exact trade files.
 - **Research (signal lab):** test whether any indicator predicts returns before building a strategy: buckets, information coefficient by horizon, unseen-data check, trading costs, stability over time, a multiple-testing bar and a plain verdict. "Use in a strategy" turns a signal into a Builder draft.
 - **Positioning data:** funding, open interest, long/short ratios, taker ratio (Binance, every coin) and DVOL implied volatility (Deribit, BTC and ETH), free with years of history, as indicators in the Builder and the lab. Check them with `python scripts/verify_alt_data.py`.

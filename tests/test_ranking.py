@@ -218,6 +218,8 @@ def test_newest_coins_are_added_after_the_list_ends(tmp_path):
     fake = FakeBinance(["AUSDT", "BUSDT"])
     _, data = client(tmp_path, fake, datetime(2025, 8, 5, 12, tzinfo=timezone.utc))
     assert data.candidates(ts("2025-06-01"), ts("2025-08-04")) == ["AUSDT", "BUSDT", "NEWUSDT"]
+    data._recent, data.other_markets = None, lambda: {"NEWUSDT"}        # a contract on a stock is not a coin (D-145)
+    assert data.candidates(ts("2025-06-01"), ts("2025-08-04")) == ["AUSDT", "BUSDT"]
     assert data.last_day() == ts("2025-08-04")
 
 

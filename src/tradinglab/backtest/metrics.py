@@ -1,6 +1,6 @@
 """Performance metrics. Formulas are spelled out so they can be checked by hand.
 
-  net P&L          final equity - initial capital (after commissions and slippage)
+  net P&L          final equity - initial capital (after commissions, slippage and funding payments)
   win rate         trades with net P&L > 0, divided by all trades
   average win      mean net P&L of winning trades (net P&L > 0)
   average loss     mean net P&L of the other trades (net P&L <= 0; break-even
@@ -15,6 +15,8 @@
                    CME, 365 for crypto. Risk-free rate 0. None with fewer than
                    2 days or zero variation.
   time in market   share of bars that closed with a position open
+  funding          payments of a perpetual contract while a position was held, dividends included:
+                   received (+) or paid (-); 0 for markets without such payments
 """
 from __future__ import annotations
 
@@ -52,6 +54,7 @@ class Metrics:
     total_slippage: float
     bars: int
     trading_days: int
+    total_funding: float = 0.0
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -81,7 +84,7 @@ def sharpe_ratio(equity: pd.Series, initial: float, session: SessionSpec, annual
 
 
 def compute_metrics(trades: list[Trade], fills: list[Fill], equity: pd.Series, position: pd.Series,
-                    initial: float, session: SessionSpec, annualization_days: int = 252) -> Metrics:
+                    initial: float, session: SessionSpec, annualization_days: int = 252, funding: float = 0.0) -> Metrics:
     net = [t.net_pnl for t in trades]
     winners = [x for x in net if x > 0]
     losers = [x for x in net if x <= 0]
@@ -106,4 +109,5 @@ def compute_metrics(trades: list[Trade], fills: list[Fill], equity: pd.Series, p
         total_slippage=sum(f.slippage_cost for f in fills),
         bars=len(equity),
         trading_days=len(daily_equity(equity, session)),
+        total_funding=funding,
     )

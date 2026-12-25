@@ -405,6 +405,8 @@ try {
   await click("bt-run");
   const btcRan = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(beforeBtc)}`, 120000);
   check("ETH backtest runs end to end", btcRan && /Trades\d+/.test(await text("bt-metrics")), await text("bt-status"));
+  // Payments of the perpetual count in every test (D-146): the sum of the list is the number above it.
+  check("the backtest counts funding", /Funding[+−-]?\$[\d,.]+/.test(await text("bt-metrics")) && await js(`[...document.querySelectorAll("#tab-panel-backtest th, .panel th")].some((x) => x.textContent === "Funding")`), (await text("bt-metrics")).slice(0, 220));
 
   // ---- risk management, fees reset, and Backtest -> Optimize hand-over ----------------
   await pickTicker("bt-symbol", "btc");
@@ -2244,6 +2246,7 @@ try {
     check("energy: the numbers are plausible, and the newest week came from the agency", n(crude[2]) > 300 && n(crude[2]) < 600 && !(await js(`!!document.querySelector("${p3} .banner")`)), `${crude.join(" | ")} ${await inPanel(3, ".banner")}`);
     await go("ENRG GAS");
     check("energy: a word opens another figure", /Natural gas/.test(await inPanel(3, "#enrg-chart-2") + await js(`document.querySelector("${p3} figcaption").textContent`)));
+    check("energy: the live price of oil and gas stands above the weekly figures", await ready(3, `p.querySelectorAll("#enrg-live-2 [data-market]").length === 3 && /\\d/.test(p.querySelector('#enrg-live-2 [data-market="CL"]').textContent)`, 20000), await inPanel(3, "#enrg-live-2"));
     await big3("106-terminal-energy");
 
     await go("GLOB");
@@ -2306,6 +2309,81 @@ try {
     }
     await setValue("term-view", "before"); await sleep(500);
     check("desks: the arrangement before comes back", (await pages()) === mine, `${await pages()} (was ${mine})`);
+    }
+    {
+    // Phase 59: every market (D-145, D-146). Stocks, metals and currencies next to coins; compared with Binance's own data.
+    const p3 = "#term-panel-3", rowsOf = (sel) => js(`[...document.querySelectorAll(${JSON.stringify(`${p3} ${sel}`)})].map((r) => [...r.children].map((c) => c.textContent))`), num = (t) => parseFloat(String(t).replace(/[,$±+%]/g, "").replace("−", "-"));
+    const big3 = async (name, wait = 1200) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(500); };
+    const futures = (path) => fetch(`https://fapi.binance.com/fapi/v1/${path}`).then((r) => r.json());
+    const kindOf = new Map((await futures("exchangeInfo")).symbols.map((s) => [s.symbol, s.underlyingType]));
+    const near = (a, b, share) => Math.abs(a - b) <= Math.abs(b) * share + 1e-9;
+
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
+    await go("MOST STOCKS");
+    check("stocks: MOST ranks stocks and no coin", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`)
+      && await js(`(() => { const n = [...document.querySelectorAll("${p3} tbody th")].map((x) => x.textContent); return !["BTC", "ETH", "SOL", "XAU"].some((c) => n.includes(c)); })()`), (await inPanel(3, "tbody")).slice(0, 80));
+    const listed = await js(`[...document.querySelectorAll("${p3} tbody th")].map((x) => x.textContent)`);
+    check("stocks: Binance itself calls every one of them a stock or a fund", listed.every((s) => /EQUITY|KR|HK|PREMARKET|INDEX/.test(kindOf.get(`${s}USDT`) ?? kindOf.get(`${s}USDC`) ?? "") && (kindOf.get(`${s}USDT`) ?? "") !== "COIN"), listed.map((s) => `${s} ${kindOf.get(`${s}USDT`)}`).slice(0, 6).join(", "));
+    await go("MAP STOCKS"); await ready(3, `p.querySelectorAll(".market-map [data-market]").length >= 40 && !!p.querySelector('.market-map [data-market="NVDA"]')`);
+    check("stocks: the map shows them by sector", await js(`document.querySelectorAll('${p3} .market-map [data-market]').length`) >= 40 && !(await js(`!!document.querySelector('${p3} .market-map [data-market="BTC"]')`)), String(await js(`document.querySelectorAll('${p3} .market-map [data-market]').length`)));
+    await sleep(700); await big3("120-terminal-map-stocks");
+
+    await go("PERF STOCKS SECTORS");
+    check("strength: PERF shows the sectors, each with its place", await ready(3, `p.querySelectorAll("#perf-table-2 tbody tr").length >= 6 && !p.querySelector("[data-open]")`, 90000), (await inPanel(3, "#perf-table-2 tbody")).slice(0, 80));
+    const places = (await js(`[...document.querySelectorAll("${p3} #perf-table-2 tbody tr")].map((r) => Number(r.querySelector(".strength b")?.textContent))`)).filter((x) => !Number.isNaN(x));
+    check("strength: places go from 0 to 100, the strongest first", places.length >= 5 && places.every((v, k) => v >= 0 && v <= 100 && (!k || v <= places[k - 1])), places.join(" "));
+    await go("PERF STOCKS SECTORS ROTATION");
+    check("strength: who is gaining, drawn with the way of each sector", await ready(3, `p.querySelectorAll("#perf-turn-2 [data-point]").length >= 5`, 60000), await js(`[...document.querySelectorAll("${p3} #perf-turn-2 [data-point]")].map((e) => e.dataset.point).join(" ")`));
+    await big3("121-terminal-rotation");
+    await go("PERF MACRO"); await ready(3, `!!p.querySelector('#perf-table-2 tr[data-market="XAU"]') && !p.querySelector("[data-open]")`, 60000);
+    const gold = (await rowsOf('#perf-table-2 tr[data-market="XAU"]'))[0] ?? [], days = await futures("klines?symbol=XAUUSDT&interval=1d&limit=31"), last = Number(days.at(-1)[4]);
+    const month = last / Number(days[0][1]) - 1, week = last / Number(days.at(-8)[1]) - 1;
+    check("strength: the changes of gold agree with Binance's candles", Math.abs(num(gold[4]) - week * 100) < 0.35 && Math.abs(num(gold[5]) - month * 100) < 0.35, `${gold.slice(0, 7).join(" | ")} against ${(week * 100).toFixed(2)} ${(month * 100).toFixed(2)}`);
+
+    await go("NITE US");
+    check("nights: NITE compares with the last close", await ready(3, `p.querySelectorAll("#nite-table-2 tbody tr").length >= 30 && ![...p.querySelectorAll("#nite-table-2 tbody tr")].slice(0, 25).some((r) => r.children[2].textContent === "…")`, 90000), (await inPanel(3, ".nite-state")).slice(0, 140));
+    const said = (await inPanel(3, ".nite-state")).match(/last close on (\d{4}-\d\d-\d\d) (\d\d:\d\d) (C[DS]T)/), closed = said ? Date.parse(`${said[1]}T${said[2]}:00Z`) + (said[3] === "CDT" ? 5 : 6) * 3_600_000 : NaN;
+    const row = (await rowsOf('#nite-table-2 tr[data-market="NVDA"]'))[0] ?? [], candle = said ? (await futures(`klines?symbol=NVDAUSDT&interval=30m&endTime=${closed - 1}&limit=1`))[0] : null;
+    check("nights: the price at the close is the last one before the exchange shut", !!candle && candle[6] === closed - 1 && near(num(row[2]), Number(candle[4]), 0.0001), `${row.slice(0, 5).join(" | ")} against ${candle?.[4]} at ${said?.slice(1).join(" ")}`);
+    const ny = said && new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" }).format(closed);
+    check("nights: New York closes at 16:00, on half days at 13:00", ny === "16:00" || ny === "13:00", String(ny));
+    await big3("122-terminal-nights");
+    await go("TSLA GAPS");
+    check("nights: GAPS cuts a year into nights and sessions", await ready(3, `p.querySelectorAll(".gaps-table tbody tr").length === 4 && !!p.querySelector("#gaps-dots-2 svg, #gaps-dots-2 canvas")`, 60000), (await inPanel(3, ".gaps-table tbody")).slice(0, 120));
+    const cases = (await rowsOf(".gaps-table tbody tr")).reduce((a, r) => a + num(r[1]), 0), named = Number((await inPanel(3, ".term-tools")).match(/(\d+) nights/)?.[1]);
+    check("nights: every night is in exactly one group", cases === named && cases > 150, `${cases} of ${named}`);
+    await big3("123-terminal-gaps");
+    await go("BTC GAPS");
+    check("nights: a coin is cut at the hours of New York", await ready(3, `p.querySelectorAll(".gaps-table tbody tr").length === 4`, 60000) && /New York|US stock/.test(await inPanel(3, ".term-tools") + await inPanel(3, ".gaps")), (await inPanel(3, ".term-tools")).slice(0, 120));
+
+    await go("KO DES");
+    check("home market: DES names the exchange, its hours and the last dividend", await ready(3, `/US stock exchanges/.test(p.querySelector("#des-home-2")?.textContent ?? "") && !!p.querySelector("#des-home-2 [data-home]") && /Last dividend\\$0\\.\\d\\d/.test(p.querySelector("#des-home-2").textContent)`, 40000), (await inPanel(3, "#des-home-2")).slice(0, 200));
+    const open = await js(`document.querySelector("${p3} #des-home-2 [data-home]").dataset.home`), t = new Date(), wd = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "2-digit", hour12: false }).format(t);
+    check("home market: at the weekend it says closed", !/Sat|Sun/.test(wd) || open === "closed", `${open} on ${wd}`);
+    await big3("124-terminal-stock-page");
+    await go("KO FUND"); await ready(3, `p.querySelectorAll("#fund-dividends-2 tbody tr").length >= 2`, 40000);
+    const paid = (await rowsOf("#fund-dividends-2 tbody tr")).at(-1) ?? [], real = (await futures("fundingRate?symbol=KOUSDT&limit=1000&startTime=1789300000000&endTime=1789600000000")).sort((a, b) => Number(a.fundingRate) - Number(b.fundingRate))[0];
+    check("home market: a dividend is shown as dollars per share, from Binance's payment", !!real && near(num(paid[1]), -Number(real.fundingRate) * Number(real.markPrice), 0.02), `${paid.join(" | ")} against ${real?.fundingRate} of ${real?.markPrice}`);
+    await go("SNDK DES");
+    check("splits: DES names a share split", await ready(3, `/Share split\\s*8 for 1/.test(p.querySelector("#des-home-2")?.textContent ?? "")`, 40000), (await inPanel(3, "#des-home-2")).slice(0, 200));
+    await go("SNDK HP 1D"); await ready(3, `p.querySelectorAll("tbody tr").length >= 40`, 60000);
+    const closes = (await rowsOf("tbody tr")).map((r) => num(r[4])), jump = Math.max(...closes.slice(1).map((c, k) => Math.abs(Math.log(closes[k] / c))));
+    check("splits: old prices are converted, so no day shows the split as a crash", closes.length >= 40 && jump < 0.5 && Math.max(...closes) < 400, `largest day ${(jump * 100).toFixed(1)}% of ${closes.length} days, highest ${Math.max(...closes)}`);
+    await go("SNDK GP 1D"); await ready(3, `!!p.querySelector("canvas")`, 30000); await sleep(2500); await big3("125-terminal-split-chart");
+    await go("KO GP 30M"); await sleep(4000); await big3("126-terminal-closed-hours");
+
+    await go("EQS CHIPS VOL>1M SORT=-CHANGE");
+    check("screener: a search among chip makers finds only those", await ready(3, `p.querySelectorAll("tbody tr").length >= 3 && p.querySelector(".eqs-count")?.dataset.open === "0"`, 60000) && (await js(`[...document.querySelectorAll("${p3} tbody th")].map((x) => x.textContent)`)).every((s) => /EQUITY/.test(kindOf.get(`${s}USDT`) ?? "") && s !== "KO"), (await inPanel(3, "tbody")).slice(0, 100));
+    await go("CORR STOCKS 90D");
+    check("links: CORR of stocks", await ready(3, `p.querySelectorAll("#corr-table-2 button[data-pair]").length >= 56`, 60000), (await inPanel(3, "#corr-table-2 tbody tr")).slice(0, 80));
+    await go("TSLA COMP TSLL 90D"); await ready(3, `p.querySelectorAll("#comp-table-2 tbody tr").length === 2`, 40000);
+    const times = num((await rowsOf("#comp-table-2 tbody tr"))[1]?.[5]);
+    check("leverage: a fund of two times moves about twice as far a day", times > 1.7 && times < 2.3, String(times));
+
+    await go("ECO");
+    check("calendar: holidays and closing times of the exchanges are listed", await ready(3, `/closed all day|close early|stock options end|options and index futures end/.test(p.textContent)`, 40000), (await inPanel(3, "tbody")).slice(0, 160));
+    await go("W STOCKS"); await ready(3, `p.querySelectorAll("tbody tr").length >= 10`, 30000);
+    check("lists: a ready-made list of the busiest stocks can be watched", await js(`document.querySelectorAll("${p3} tbody tr").length`) >= 10, (await inPanel(3, "tbody")).slice(0, 80));
     }
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
     {

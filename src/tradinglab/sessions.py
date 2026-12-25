@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from .contracts import SessionSpec
+from .home_hours import OPEN, home_times
 
 _MONDAY, _THURSDAY, _FRIDAY, _SUNDAY = 0, 3, 4, 6
 _EVENING_OPEN_WEEKDAYS = [_SUNDAY, 0, 1, 2, _THURSDAY]
@@ -117,11 +118,16 @@ def last_market_moment(now: datetime, spec: SessionSpec) -> datetime:
 
 
 def classify_bars(index: pd.DatetimeIndex, spec: SessionSpec) -> pd.DataFrame:
-    """Return session ('rth', 'eth', 'closed', or 'continuous' for 24/7 markets) and trade date."""
+    """Return session ('rth', 'eth', 'closed', or 'continuous' for 24/7 markets) and trade date.
+
+    A 24/7 contract on a stock or a metal is 'rth' while the market it follows is open and 'eth' while it is not
+    (D-145). It can be traded all the time, so it is never 'closed', and its trading day stays the UTC day.
+    """
     local = index.tz_convert(spec.timezone)
     if spec.always_open:
         days = pd.Series(np.asarray(local.tz_localize(None).normalize(), dtype="datetime64[ns]"), index=index)
-        return pd.DataFrame({"session": np.full(len(index), "continuous"), "trading_day": days}, index=index)
+        session = np.full(len(index), "continuous") if spec.home is None else np.where(home_times(index, spec.home).state == OPEN, "rth", "eth")
+        return pd.DataFrame({"session": session, "trading_day": days}, index=index)
     minutes = np.asarray(local.hour) * 60 + np.asarray(local.minute)
     weekday = np.asarray(local.day_of_week)
 

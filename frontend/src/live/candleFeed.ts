@@ -6,6 +6,7 @@
  * A REST call fills the bars between the loaded history and now, again after each reconnection.
  */
 import { STREAM_HOST, type FeedDeps } from "./feed";
+import { convert, type Kline as Row } from "./splits";
 
 export interface LiveBar { time: number; open: number; high: number; low: number; close: number; volume: number; closed: boolean }
 
@@ -137,7 +138,7 @@ export class CandleFeed {
     try {
       const res = await this.d.fetch(KLINES_URL(this.symbol, this.interval, SEED_BARS));
       if (!res.ok) throw new Error(String(res.status));
-      const rows = (await res.json()) as [number, string, string, string, string, string, number][];
+      const rows = convert(this.symbol.toUpperCase(), this.step * 1000, (await res.json()) as Row[]) as [number, string, string, string, string, string, number][];
       if (gen !== this.gen) return;
       const now = this.d.now() - this.delay;
       const newest = this.newest();

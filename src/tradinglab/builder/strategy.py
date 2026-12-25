@@ -28,7 +28,7 @@ def build_data(bars: pd.DataFrame, contract) -> Data:
     of = {c: bars[c].to_numpy(dtype="float64") for c in ORDERFLOW_COLUMNS if c in bars.columns}
     alt = {c: bars[c].to_numpy(dtype="float64") for c in bars.columns if c.startswith("alt_")}
     return Data(index, *(bars[c].to_numpy(dtype="float64", copy=True) for c in ("open", "high", "low", "close", "volume")),
-                timezone=tz, trading_day=day, orderflow=of, alt=alt)
+                timezone=tz, trading_day=day, orderflow=of, alt=alt, home=contract.session.home if contract is not None else None)
 
 
 def operand_values(op: dict, data: Data, cache: dict) -> np.ndarray:

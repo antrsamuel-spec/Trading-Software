@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**182 lessons**, about 79.9 hours in all. Open it in the app with the cap icon above the settings gear.
+**188 lessons**, about 84.5 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -322,13 +322,26 @@ US figures, inflation taken apart, yield curves, real yields, the path of the ke
 | E2.8 | [[AC E2.8 Straits, ships and pictures from space\|Straits, ships and pictures from space]] | This app | 13 |
 | E2.9 | [[AC E2.9 One year, one chain - from a strait to the key rate\|One year, one chain: from a strait to the key rate]] | This app | 12 |
 
+### Shares, gold and oil around the clock · Highly relevant
+
+What a contract on a share really is, nights and weekends, who is strong, leveraged funds, what moves together, and payments inside a test, each with real numbers of the past year. About 260 markets here are not coins. They follow exchanges that close, pay dividends, split and multiply. Whoever knows how can use them and does not mistake their peculiarities for signals.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E3.1 | [[AC E3.1 A contract that never closes on a market that does\|A contract that never closes on a market that does]] | This app | 45 |
+| E3.2 | [[AC E3.2 Nights, weekends and the opening\|Nights, weekends and the opening]] | This app | 55 |
+| E3.3 | [[AC E3.3 Who is strong, and who is gaining\|Who is strong, and who is gaining]] | This app | 50 |
+| E3.4 | [[AC E3.4 Three times a day is not three times a year\|Three times a day is not three times a year]] | General | 45 |
+| E3.5 | [[AC E3.5 One bet or ten What moves together\|One bet or ten? What moves together]] | This app | 45 |
+| E3.6 | [[AC E3.6 Funding, dividends and splits in a test\|Funding, dividends and splits in a test]] | This app | 40 |
+
 ### Make the app yours · Nice to have
 
 Layouts, colour themes and how the Academy itself works. Comfort matters when you spend hours looking at charts.
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E3.1 | [[AC E3.1 Layouts, colours and the Academy itself\|Layouts, colours and the Academy itself]] | This app | 5 |
+| E4.1 | [[AC E4.1 Layouts, colours and the Academy itself\|Layouts, colours and the Academy itself]] | This app | 5 |
 
 ## For whoever edits the lessons
 

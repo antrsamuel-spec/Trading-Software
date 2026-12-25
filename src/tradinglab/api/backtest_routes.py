@@ -20,6 +20,7 @@ from ..backtest.robustness import MAX_RUNS, robustness_report
 from ..backtest.risk import SIZING_MODES, STOP_MODES, TARGET_MODES, RiskConfig
 from ..backtest.report import result_to_dict, sweep_to_dict, trades_to_csv, walk_forward_to_dict
 from ..backtest.lookahead import lookahead_violations
+from ..backtest.payments import attach_payments
 from ..backtest.strategies import BUILDER_PREFIX, STRATEGIES, make_strategy, strategy_class
 from ..builder.store import list_saved
 from ..contracts import get_contract
@@ -172,6 +173,23 @@ def with_alt(app_state, spec, data, bars: pd.DataFrame, interval: str, sources=(
     return data, attach_alt(bars, interval, frames)
 
 
+def with_payments(app_state, spec, data, bars: pd.DataFrame, interval: str, source: str):
+    """Adds the funding payments and dividends of a perpetual contract, so that a test pays and receives them (D-146)."""
+    if source != "binance" or spec.roll is not None or not spec.binance_symbol or bars.empty:
+        return data, bars
+    delta, note = interval_delta(interval), None
+    try:
+        rates, complete = app_state.ranking_data.payments(spec.binance_symbol, bars.index[0], bars.index[-1] + delta)
+    except DataError as exc:
+        return SimpleNamespace(warnings=[*data.warnings, f"The funding payments could not be loaded, so this result leaves them out. ({exc})"],
+                               observed_rolls=data.observed_rolls, back_adjusted=data.back_adjusted), bars
+    if not complete:
+        note = "Not all funding payments of this period could be loaded, so this result counts only a part of them."
+    if note:
+        data = SimpleNamespace(warnings=[*data.warnings, note], observed_rolls=data.observed_rolls, back_adjusted=data.back_adjusted)
+    return data, attach_payments(bars, delta, rates)
+
+
 def _load_any(app_state, request: BacktestRequest, default_days: dict[str, int]):
     if _needs_orderflow(request.strategy):
         spec, data, bars = _load_orderflow(app_state, request)
@@ -180,6 +198,7 @@ def _load_any(app_state, request: BacktestRequest, default_days: dict[str, int])
     sources = _needs_alt(request.strategy)
     if sources:
         data, bars = with_alt(app_state, spec, data, bars, request.interval, sources)
+    data, bars = with_payments(app_state, spec, data, bars, request.interval, request.source)
     return spec, data, bars
 
 

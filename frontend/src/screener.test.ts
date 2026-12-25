@@ -25,6 +25,8 @@ describe("the screener (D-128)", () => {
     expect([screen.sector, screen.sort]).toEqual(["AI", { by: "RSI", down: true }]);
     expect(wrong).toEqual(["BANANA", "CHG7D>"]);
     expect(writeScreen(screen)).toBe("CHG7D>10 VOL>50M RSI<30 FUND<-0.01 SECTOR=AI SORT=-RSI");
+    // A bare sector or class, as MOST, MAP and PERF accept it (D-145).
+    expect(parseScreen("chips vol>1m").screen.sector).toBe("CHIPS"); expect(parseScreen("STOCKS").wrong).toEqual([]);
     for (const t of [writeScreen(screen), ...EXAMPLES.map((e) => e.arg), "VOL>1234567"]) { const p = parseScreen(t); expect(p.wrong).toEqual([]); expect(writeScreen(p.screen)).toBe(t); }
   });
   it("includes the value itself and never takes an unknown number for a small one", () => {

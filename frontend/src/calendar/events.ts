@@ -3,11 +3,13 @@
  * from Binance and Deribit data. Pure functions; the clock is always passed in.
  */
 
-export type EventKind = "fed" | "inflation" | "jobs" | "growth" | "options" | "futures" | "funding" | "listing" | "delisting";
+import { nameOf } from "../assets";
+
+export type EventKind = "fed" | "inflation" | "jobs" | "growth" | "options" | "futures" | "funding" | "listing" | "delisting" | "holiday";
 
 export const KIND_LABELS: Record<EventKind, string> = {
   fed: "Central bank", inflation: "Inflation", jobs: "Jobs", growth: "Growth", options: "Options expiry", futures: "Futures expiry",
-  funding: "Funding", listing: "New market", delisting: "Market closing",
+  funding: "Funding", listing: "New market", delisting: "Market closing", holiday: "Exchange closed",
 };
 
 export interface CalEvent {
@@ -18,7 +20,7 @@ export interface CalEvent {
   kind: EventKind;
   /** 3 = often moves the whole market, 2 = can move prices, 1 = routine */
   importance: 1 | 2 | 3;
-  /** Coins it concerns directly; "market" = the whole crypto market */
+  /** Markets it concerns directly; "market" = the whole crypto market */
   coins: string[] | "market";
   /** What it is and why it can matter */
   why: string;
@@ -146,13 +148,21 @@ export interface ExchangeSymbol { symbol: string; baseAsset: string; quoteAsset:
 /** Binance gives perpetuals without an end date a delivery date in the year 2100. */
 const NO_END = Date.UTC(2099, 0, 1);
 
-/** New markets, markets that will close, and dated futures that end. Crypto only. */
+/** New markets, markets that will close, and dated futures that end. */
 export function exchangeEvents(symbols: readonly ExchangeSymbol[], now: number): CalEvent[] {
   const out: CalEvent[] = [];
   const recent = now - 7 * 86_400_000;
   for (const s of symbols) {
-    if (s.underlyingType !== "COIN") continue;
-    const source = "Binance (live)";
+    const source = "Binance (live)", coin = s.underlyingType === "COIN";
+    if (s.contractType === "TRADIFI_PERPETUAL" && s.quoteAsset === "USDT") {   // a stock, fund, metal, energy or currency (D-145)
+      const name = nameOf(s.baseAsset), title = name === s.baseAsset ? name : `${name} (${s.baseAsset})`;
+      if (s.onboardDate > recent && s.status !== "SETTLING") out.push({ id: `list-${s.symbol}`, t: s.onboardDate, title: `${title}: new contract on Binance`,
+        kind: "listing", importance: 1, coins: [s.baseAsset], source, why: "A contract that follows this price starts trading around the clock. It has no history yet; in its first weeks few people trade it, above all at night and on weekends." });
+      if (s.deliveryDate < NO_END && s.deliveryDate > recent && s.status !== "PENDING_TRADING") out.push({ id: `delist-${s.symbol}`, t: s.deliveryDate, title: `${title}: contract closes on Binance`,
+        kind: "delisting", importance: 2, coins: [s.baseAsset], source, why: "Open positions are closed automatically at this time. What the contract follows goes on trading at its own exchange; sometimes a new contract takes its place." });
+      continue;
+    }
+    if (!coin) continue;
     if (s.contractType === "PERPETUAL" && s.quoteAsset === "USDT") {
       if (s.onboardDate > recent && s.status !== "SETTLING") out.push({ id: `list-${s.symbol}`, t: s.onboardDate, title: `${s.baseAsset}: new perpetual market on Binance`,
         kind: "listing", importance: 2, coins: [s.baseAsset], source, why: "A new market starts trading. The first hours are often wild and hard to trade." });

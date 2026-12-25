@@ -46,11 +46,13 @@ Two functions answer this in seconds: **MAP** and **SECT**.
 >
 > Type MAP and press Enter. The map opens in the active panel.
 
+The map opens with coins. The buttons above it switch to **Stocks**, to **Metals, oil, FX** or to everything at once.
+
 Each tile is one market:
 
 - **Size**: how much was traded in 24 hours. Twice the area means twice the volume.
 - **Colour**: green rose, red fell, and the stronger the colour, the bigger the move. From 8 % on, the colour no longer gets stronger.
-- **Place**: coins of one sector lie together. Tiles move to new places only every 20 seconds, so that you can follow them.
+- **Place**: markets of one sector lie together. Tiles move to new places only every 20 seconds, so that you can follow them.
 
 Click a tile and the linked panels show that market. Click a sector's title to list its markets.
 
@@ -69,17 +71,17 @@ Click a tile and the linked panels show that market. Click a sector's title to l
 
 | Column | What it means |
 |---|---|
-| **Change** | Average of the sector, where coins with more traded volume count more |
-| **Middle coin** | Half of the coins did better than this, half worse |
-| **Rising** | How many coins are higher than 24 hours ago |
+| **Change** | Average of the sector, where markets with more traded volume count more |
+| **Middle one** | Half of the markets did better than this, half worse |
+| **Rising** | How many are higher than 24 hours ago |
 | **Best, Worst** | The two ends of the list; click one to load it |
 
 The two averages are most useful together:
 
-> **Change** +6 %, **Middle coin** −1 %: a few large coins rise and most of the sector does not. The headline "sector up 6 %" would be misleading.
+> **Change** +6 %, **Middle one** −1 %: a few large coins rise and most of the sector does not. The headline "sector up 6 %" would be misleading.
 
 > [!info] Where the sectors come from
-> The exchange sorts coins into categories, and many coins are in several. Here every coin is counted once, in the category that describes it best, so that no volume is counted twice. The order is fixed: a coin that is both a meme coin and a layer 1 counts as a meme coin. Coins without a telling category are under "Other". Reasonable people would sort some coins differently.
+> For coins the exchange has categories, and many coins are in several. Here every coin is counted once, in the category that describes it best, so that no volume is counted twice. The order is fixed: a coin that is both a meme coin and a layer 1 counts as a meme coin. Coins without a telling category are under "Other". Reasonable people would sort some coins differently. Shares, funds and raw materials are sorted by the app's own table.
 
 ## Step 4: Your own lists: W
 
@@ -103,14 +105,14 @@ You can keep several watchlists. In the watchlist's first menu, choose **New lis
 > [!success]- Answer
 > **B. The coin rises with the market, and a little less than it** With nearly everything rising, the market explains the move. The coin even lags behind it.
 
-**2. A sector shows Change +6 % and Middle coin −1 %. What happened?**
+**2. A sector shows Change +6 % and Middle one −1 %. What happened?**
 
 - A. A few large coins rose; most of the sector did not
 - B. Every coin rose about 6 %
 - C. The numbers contradict each other, so one is wrong
 
 > [!success]- Answer
-> **A. A few large coins rose; most of the sector did not** The first average is weighted by volume, so large coins dominate it. The middle coin shows what the typical one did.
+> **A. A few large coins rose; most of the sector did not** The first average is weighted by volume, so large coins dominate it. The middle one shows what the typical coin did.
 
 **3. A tile on the map is bright green. Is the coin rising now?**
 

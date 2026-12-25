@@ -35,7 +35,7 @@ Up: [[Academy Index]] · Next: [[AC 1.2 Ticks, points and what a move is worth|T
 
 Every price on the chart is the result of trades: somebody bought, somebody sold, and they agreed on a price. A **market** is simply the place where those trades happen, and the **chart** is a record of the prices they agreed on over time.
 
-This app works with **perpetual futures on Binance**: more than 500 markets, one for almost every widely traded coin, from Bitcoin and Ether to small, very volatile tokens. You pick one with the ticker search in the toolbar.
+This app works with **perpetual futures on Binance**: more than 750 markets. About 500 follow coins, from Bitcoin and Ether to small, very volatile tokens. The other 260 follow shares such as Nvidia and Tesla, funds such as the one on the S&P 500, gold, silver, oil, gas and four currencies. You pick one with the ticker search in the toolbar.
 
 You never buy the coin itself in these markets. You trade a **contract** whose value moves with it. That is why a small amount of money can control a large position, and why losses can grow just as fast as gains.
 
@@ -53,7 +53,7 @@ People rarely hold a futures contract to its end. They buy and sell it while it 
 >
 > Only a deposit, called **margin**, is needed to hold a contract: a fraction of its full value. That leverage is why position sizing (lesson [[AC 4.4 Position sizing|Position sizing]]) matters so much.
 >
-> This version of the app covers crypto only. The methods it teaches (reading order flow, testing without look-ahead, counting costs) apply to futures markets in the same way.
+> The app does not show the shares, the futures or the options themselves, only Binance's contracts that follow their price. That difference matters above all at night and on weekends: [[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]. The methods it teaches (reading order flow, testing without look-ahead, counting costs) apply everywhere in the same way.
 
 ## Step 3: Perpetual futures: contracts that never expire
 
@@ -66,7 +66,7 @@ What makes crypto perpetuals different from classic futures:
 - They trade **every minute of every day**, including weekends.
 - Quantities can be fractions: 0.001 BTC is a valid trade.
 - Fees are a **percentage** of the trade's value (about 0.05% each way).
-- Binance publishes **every single trade for free**, which is why the footprint charts in this app work for every coin.
+- Binance publishes **every single trade for free**, which is why the footprint charts in this app work for every market.
 
 ## Step 4: Long and short
 
@@ -108,7 +108,7 @@ Type a ticker or a name into the **Symbol** box: "sol" finds Solana, "pepe" find
 
 - A. An expiry date every three months
 - B. No expiry; a funding payment every 8 hours keeps its price near the coin's price
-- C. A fixed dollar value per point for every coin
+- C. A fixed dollar value per point for every market
 
 > [!success]- Answer
 > **B. No expiry; a funding payment every 8 hours keeps its price near the coin's price** Perpetuals never expire, so there are no rolls. Instead, longs and shorts pay each other a funding fee that pulls the contract towards the coin's price.

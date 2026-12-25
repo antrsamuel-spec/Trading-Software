@@ -1,9 +1,10 @@
 /**
- * Ticker search for the crypto-only version (D-095): matches what the user types against the
- * ticker, the coin's name and its category, and suggests related coins from the same categories.
- * Pure functions, so they are tested without a browser.
+ * Ticker search (D-095): matches what the user types against the ticker, the name and the category, and suggests
+ * related markets. Since D-145 also stocks, funds, metals, energy and currencies. Pure functions, tested without a browser.
  */
 import type { SymbolInfo } from "./api";
+import { ALIASES, ASSET_TICKERS, assetOf, isCoin } from "./assets";
+import { groupName, inGroup, sectorOf } from "./terminal/sectors";
 
 /** Coin names, most widely followed first (the order also ranks suggestions). Missing coins still match by ticker. */
 export const COIN_NAMES: [string, string][] = [
@@ -37,15 +38,22 @@ export const COIN_NAMES: [string, string][] = [
 
 const NAME = new Map(COIN_NAMES);
 const RANK = new Map(COIN_NAMES.map(([t], i) => [t, i]));
+/** The best known markets that are not coins, between the large coins and the small ones. */
+const KNOWN = ["XAU", "NVDA", "TSLA", "SPY", "QQQ", "AAPL", "MSFT", "XAG", "CL", "MSTR", "COIN", "GOOGL", "AMZN", "META", "AMD", "PLTR", "BZ", "EURUSD", "NATGAS"];
+const ASSET_RANK = new Map([...KNOWN, ...ASSET_TICKERS.filter((t) => !KNOWN.includes(t))].map((t, i) => [t, i < KNOWN.length ? 20 + i / 100 : 300 + i]));
 /** Categories too broad to make coins "related". */
 const BROAD = new Set(["Alpha", "Crypto", "Pre-Market", "Index"]);
 
+/** The name of a coin, a company, a fund, a metal ... */
 export function coinName(s: SymbolInfo): string {
+  if (!isCoin(s)) return assetOf(s)?.name ?? s.base_asset ?? s.symbol;
   return NAME.get(s.symbol) ?? NAME.get(s.base_asset ?? "") ?? s.base_asset ?? s.symbol;
 }
 
 const strip = (t: string) => t.replace(/^1000+/, "").replace(/^1M/, "");
-const rank = (s: SymbolInfo) => RANK.get(s.symbol) ?? RANK.get(strip(s.symbol)) ?? 10_000;
+const rank = (s: SymbolInfo) => (isCoin(s) ? RANK.get(s.symbol) ?? RANK.get(strip(s.symbol)) : ASSET_RANK.get(s.base_asset ?? s.symbol)) ?? 10_000;
+/** The ticker an everyday word stands for: "gold" is XAU. */
+const meant = (text: string): string | undefined => ALIASES[text.trim().toUpperCase().replace(/\s+/g, "")];
 
 function isSubsequence(q: string, text: string): boolean {
   let i = 0;
@@ -60,8 +68,9 @@ export function score(s: SymbolInfo, q: string): number {
   const ticker = s.symbol.toLowerCase();
   const plain = strip(s.symbol).toLowerCase();
   const name = coinName(s).toLowerCase();
-  const words = name.split(/[\s.-]+/);
+  const words = name.split(/[\s.()-]+/);
   if (ticker === query || plain === query) return 100;
+  if (!isCoin(s) && meant(query) === (s.base_asset ?? s.symbol)) return 98;
   if (name === query) return 96;
   if (plain.startsWith(query) || ticker.startsWith(query)) return 80 - Math.min(20, plain.length - query.length);
   if (words.some((w) => w.startsWith(query))) return 70;
@@ -82,9 +91,9 @@ export interface Suggestions {
 export function suggest(symbols: SymbolInfo[], query: string, limit = 8): Suggestions {
   const q = query.trim();
   if (q.toLowerCase().startsWith("cat:")) {
-    const tag = q.slice(4).toLowerCase();
-    const inTag = symbols.filter((s) => s.tags.some((t) => t.toLowerCase() === tag)).sort((a, b) => rank(a) - rank(b) || a.symbol.localeCompare(b.symbol));
-    return { matches: inTag.slice(0, 40), related: [], relatedBy: [] };
+    const tag = q.slice(4).toLowerCase(), group = GROUPS.find((g) => groupName(g).toLowerCase() === tag);
+    const inTag = symbols.filter((s) => (group ? inGroup(s, group) : s.tags.some((t) => t.toLowerCase() === tag))).sort((a, b) => rank(a) - rank(b) || a.symbol.localeCompare(b.symbol));
+    return { matches: inTag.slice(0, 60), related: [], relatedBy: [] };
   }
   if (!q) {
     return { matches: [...symbols].sort((a, b) => rank(a) - rank(b) || a.symbol.localeCompare(b.symbol)).slice(0, limit), related: [], relatedBy: [] };
@@ -94,8 +103,15 @@ export function suggest(symbols: SymbolInfo[], query: string, limit = 8): Sugges
   const matches = scored.slice(0, limit).map((x) => x.s);
   const top = matches[0];
   if (!top) return { matches, related: [], relatedBy: [] };
-  const tags = top.tags.filter((t) => !BROAD.has(t));
   const shown = new Set(matches.map((m) => m.symbol));
+  if (!isCoin(top)) {
+    // What a leveraged fund follows and the funds that follow a stock come first, then the same sector.
+    const mine = top.base_asset ?? top.symbol, sector = sectorOf(top);
+    const near = (s: SymbolInfo) => (assetOf(top)?.of === (s.base_asset ?? s.symbol) || assetOf(s)?.of === mine ? 0 : sectorOf(s) === sector ? 1 : 2);
+    const others = symbols.filter((s) => !isCoin(s) && !shown.has(s.symbol) && near(s) < 2).sort((a, b) => near(a) - near(b) || rank(a) - rank(b));
+    return { matches, related: others.slice(0, 6), relatedBy: [groupName(sector)] };
+  }
+  const tags = top.tags.filter((t) => !BROAD.has(t));
   const related = symbols
     .filter((s) => !shown.has(s.symbol))
     .map((s) => ({ s, shared: s.tags.filter((t) => tags.includes(t)).length }))
@@ -106,6 +122,10 @@ export function suggest(symbols: SymbolInfo[], query: string, limit = 8): Sugges
   return { matches, related, relatedBy: tags };
 }
 
+/** Sectors offered as buttons in the search, before the categories of the coins. */
+const GROUPS = ["STOCKS", "ETF", "LEVERAGED", "METALS", "ENERGY", "CURRENCY", "CHIPS", "AICO", "CRYPTOCO"];
+export const groupsOf = (symbols: SymbolInfo[]): string[] => GROUPS.filter((g) => symbols.some((s) => inGroup(s, g))).map(groupName);
+
 /** Categories that actually group coins, largest first. */
 export function categories(symbols: SymbolInfo[]): string[] {
   const count = new Map<string, number>();
@@ -115,6 +135,7 @@ export function categories(symbols: SymbolInfo[]): string[] {
 
 /** The exact ticker a typed text names, if any (Enter or leaving the box selects it). */
 export function exactTicker(symbols: SymbolInfo[], text: string): SymbolInfo | undefined {
-  const t = text.trim().toLowerCase();
-  return symbols.find((s) => s.symbol.toLowerCase() === t) ?? symbols.find((s) => strip(s.symbol).toLowerCase() === t);
+  const t = text.trim().toLowerCase(), other = meant(text);
+  return symbols.find((s) => s.symbol.toLowerCase() === t) ?? symbols.find((s) => strip(s.symbol).toLowerCase() === t)
+    ?? (other ? symbols.find((s) => !isCoin(s) && (s.base_asset ?? s.symbol) === other) : undefined);
 }

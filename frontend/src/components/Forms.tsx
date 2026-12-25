@@ -119,7 +119,7 @@ interface CostProps {
 
 /** Fees and slippage: standard values pre-filled, editable, with a reset. */
 export function CostsForm({ meta, symbol, value, standard, onChange, idPrefix }: CostProps) {
-  const percent = meta.symbols.find((s) => s.symbol === symbol)?.commission_model === "percent";
+  const market = meta.symbols.find((s) => s.symbol === symbol), percent = market?.commission_model === "percent", follows = !!market?.home_market;
   const field = (key: keyof Costs, label: string, unit: string, title: string, idName: string) => (
     <label title={title}>
       {label}
@@ -138,6 +138,7 @@ export function CostsForm({ meta, symbol, value, standard, onChange, idPrefix }:
       <button id={`${idPrefix}-reset-costs`} type="button" disabled={!changed} onClick={() => onChange(standard)}>
         Reset to standard
       </button>
+      {percent && <p className="muted small wide-note">Funding payments are added by themselves: the test pays and receives what was really paid at that time{follows ? ", dividends included. The exchange speaks of lower fees for contracts on stocks and raw materials but does not say here how low, so the standard rate is the careful choice" : ""}.</p>}
     </div>
   );
 }

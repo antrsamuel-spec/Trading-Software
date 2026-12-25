@@ -92,6 +92,7 @@ Up: [[Index]] · Decisions: [[D-091 Legal framework and public access|D-091]], [
 - [[LG-44 Live options from Deribit - legal check]] (added 2026-12-16)
 - [[LG-45 Saving data to files - legal check]] (added 2026-12-16)
 - [[LG-46 Options desk and world page - legal check]] (added 2026-12-25)
+- [[LG-47 Contracts on stocks and other markets - legal check]] (added 2026-12-25)
 
 ### Finish
 

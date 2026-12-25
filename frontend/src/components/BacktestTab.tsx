@@ -147,6 +147,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
   };
 
   const trades = useMemo(() => result?.trades.slice(0, MAX_TRADE_ROWS) ?? [], [result]);
+  const funded = !!result?.metrics.total_funding;
   const repro =
     previousFingerprint === null || !result
       ? null
@@ -288,7 +289,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
               <thead>
                 <tr>
                   <th>#</th><th>Side</th><th>Qty</th><th>Entry</th><th>Entry price</th><th>Exit</th>
-                  <th>Exit price</th><th>Bars</th><th>Net P&L</th><th>Exit reason</th>
+                  <th>Exit price</th><th>Bars</th>{funded && <th title="Payments while the position was open: received (+) or paid (−)">Funding</th>}<th>Net P&L</th><th>Exit reason</th>
                 </tr>
               </thead>
               <tbody>
@@ -298,6 +299,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
                     <td>{formatIso(t.entry_time, zone)}</td><td>{t.entry_price.toFixed(2)}</td>
                     <td>{formatIso(t.exit_time, zone)}</td><td>{t.exit_price.toFixed(2)}</td>
                     <td>{t.bars_held}</td>
+                    {funded && <td>{money(t.funding ?? 0)}</td>}
                     <td className={t.net_pnl > 0 ? "up" : "down"}>{money(t.net_pnl)}</td>
                     <td>{t.exit_reason}</td>
                   </tr>

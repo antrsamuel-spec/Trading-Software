@@ -28,6 +28,7 @@ from ..data.schema import interval_delta
 from ..data.cache import utc_now
 from ..browser import IN_BROWSER
 from ..fileio import read_parquet_frame, write_atomic
+from ..splits import adjust_sizes, split_book
 from .sources import DVOL_START, LIVE_METRICS_DAYS, METRICS_START, BinancePositioning, DeribitVolatility, early_stamps
 
 MAX_AGE = {"metrics": pd.Timedelta(minutes=30), "oi": pd.Timedelta(minutes=30), "funding": pd.Timedelta(hours=9), "dvol": pd.Timedelta(hours=3)}
@@ -119,10 +120,15 @@ class AltDataService:
             warnings.append(f"Positioning data starts {METRICS_START}; earlier bars have none.")
         got = [f for f in frames if f is not None and len(f)]
         out = pd.concat(got).sort_index() if got else pd.DataFrame(columns=list(ALT_COLUMNS[:6]))
-        return out[~out.index.duplicated(keep="last")]
+        return adjust_sizes(out[~out.index.duplicated(keep="last")], "alt_oi", split_book().of(symbol))
 
-    def funding(self, symbol: str, start: date, end: date) -> pd.DataFrame:
+    def funding(self, symbol: str, start: date, end: date, dividends: bool = False) -> pd.DataFrame:
+        """Regular payments. Contracts on shares also have special ones for dividends (D-146): only the live endpoint marks
+        them, and it reaches back to the first day of these contracts, so their monthly files are not used."""
         now = self.clock()
+        if dividends:
+            begin = datetime(start.year, start.month, 1, tzinfo=timezone.utc)
+            return self._live_cached(("funding", symbol, begin), lambda: self.positioning.funding_recent(symbol, begin))
         current = _month_start(now.date())
         frames = []
         for m in _months(start, end):
@@ -177,7 +183,7 @@ class AltDataService:
         warnings: list[str] = []
         first, last = (start - timedelta(days=1)).date(), end.date()  # a day of warm-up before the window
         loaders = {"oi": lambda: kept, "metrics": lambda: self.metrics(symbol, first, last, warnings),
-                   "funding": lambda: self.funding(symbol, first, last),
+                   "funding": lambda: self.funding(symbol, first, last, dividends=spec.session.home is not None),
                    "dvol": lambda: self.dvol(spec.options_currency, first, last)}
         unknown = set(sources) - set(loaders)
         if unknown:

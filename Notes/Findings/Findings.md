@@ -119,3 +119,6 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-107 Zero gamma was not always the nearest one\|F-107]] | options | With two changes of sign near the price, the farther one could be shown; now the nearest counts and GEX names the other; resolved |
 | [[F-108 The gamma field forgot what had ended\|F-108]] | options | After an expiry, past hours without a record lost the options that had just ended; they now keep the last known ones; resolved |
 | [[F-109 Small errors that only showed at full size\|F-109]] | charts | Whole numbers were cut off instead of rounded, zero gamma drew a line across the chart when it jumped, sliders stopped early; resolved |
+| [[F-110 The ordinary backtest left funding out\|F-110]] | backtest | A perpetual makes its holders pay each other; ordinary tests ignored it; now every test counts it; resolved |
+| [[F-111 Prices before a share split were not converted\|F-111]] | data | Binance leaves candles before a split unconverted, so a split looked like a crash; converted everywhere; resolved |
+| [[F-112 What a year of stock contracts says about nights, strength and leverage\|F-112]] | research | A year of 261 contracts: nights say nothing about sessions, weekends are not taken back, strength is undecided, leveraged funds keep their promise only for a day |

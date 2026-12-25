@@ -49,6 +49,8 @@ from ..data.errors import DataError
 from ..data.schema import INTERVALS, interval_delta
 from ..data.service import DEFAULT_SOURCE, MarketDataService
 from ..freshness import assess
+from ..home_hours import home_markets
+from ..splits import split_book
 from ..quality import gap_report
 from ..sessions import classify_bars
 from ..settings import MAX_STALENESS_MINUTES, cache_root, web_dist_dir
@@ -109,7 +111,10 @@ def describe_symbol(c) -> dict:
             "has_positioning_data": c.positioning_source is not None,
             "base_asset": c.base_asset or c.symbol, "tags": list(c.tags),
             # The live order-book heatmap connects to Binance's stream for this market (D-098).
-            "binance_symbol": c.binance_symbol}
+            "binance_symbol": c.binance_symbol,
+            # What it follows, the market whose hours matter for it, and its first day (D-145).
+            "underlying": c.underlying, "home_market": c.session.home.id if c.session.home else None,
+            "listed": c.listed.isoformat() if c.listed else None}
 
 
 def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False, interval: str = "") -> list[dict]:
@@ -196,6 +201,8 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
     # Daily candles and funding per coin, only ever added to (D-135).
     app.state.history = HistoryStore(cache_root() / "history")
     app.state.ranking_data = ranking_data or RankingData(app.state.history, clock=app.state.service.clock)
+    app.state.ranking_data.other_markets = lambda: {c.binance_symbol for c in app.state.service.contracts.values()
+                                                    if c.binance_symbol and c.underlying not in (None, "COIN")}
     app.include_router(build_ranking_router())
     # Spot against perpetual (D-136): the same local history.
     app.state.two_leg_data = two_leg_data or TwoLegData(app.state.history, app.state.ranking_data, clock=app.state.service.clock)
@@ -241,6 +248,9 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
             "max_staleness_minutes": MAX_STALENESS_MINUTES,
             "lookback_options": {k: v + (LONG_LOOKBACK.get(k, []) if browser else []) for k, v in LOOKBACK_OPTIONS.items()},
             "default_lookback_days": DEFAULT_LOOKBACK_DAYS,
+            "home_markets": {name: m.to_dict() for name, m in home_markets().items()},
+            # Older prices of these contracts are converted (D-146).
+            "splits": [s.to_dict() for s in split_book().all()], "splits_checked_until": int(split_book().checked_until.timestamp()),
         }
 
     @app.get("/api/bars")

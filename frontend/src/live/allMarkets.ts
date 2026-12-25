@@ -4,6 +4,7 @@
  * moving. Open only while a panel shows it.
  */
 import { STREAM_HOST, type FeedDeps } from "./feed";
+import { convertDay, splitsOf } from "./splits";
 
 export const ALL_URL = `${STREAM_HOST}/market/stream?streams=!ticker@arr/!markPrice@arr`;
 const REST = "https://fapi.binance.com/fapi/v1";
@@ -123,9 +124,13 @@ export class AllMarkets {
   private ticker(s: string, values: unknown[], time: number): void {
     const [price, percent, high, low, volume, trades] = values.map(num);
     if (!price || price < 0 || percent == null) return;
-    const old = this.rows.get(s);
+    const old = this.rows.get(s), row = { price, change: percent / 100, high: high ?? price, low: low ?? price };
+    if (splitsOf(s).length) {   // for a day after a split the exchange compares with the old price (D-146)
+      row.change = price / convertDay(s, price, price / (1 + row.change), time) - 1;
+      row.high = convertDay(s, price, row.high, time); row.low = convertDay(s, price, row.low, time);
+    }
     this.rows.set(s, { mark: old?.mark ?? null, index: old?.index ?? null, funding: old?.funding ?? null, nextFunding: old?.nextFunding ?? null,
-      price, change: percent / 100, high: high ?? price, low: low ?? price, volume: volume ?? 0, trades: trades ?? 0, time });
+      ...row, volume: volume ?? 0, trades: trades ?? 0, time });
   }
 
   private markOf(s: string, values: unknown[]): void {

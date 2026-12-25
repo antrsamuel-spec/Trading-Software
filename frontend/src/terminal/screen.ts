@@ -6,7 +6,7 @@
 import { rsi, sma } from "../academy/demos";
 import type { MarketRow } from "../live/allMarkets";
 import { align, beta, changes, correlation, performance, volatility, yearRange, type Candle } from "./compare";
-import { SECTORS } from "./sectors";
+import { groupNamed } from "./sectors";
 
 const DAY = 86_400;
 
@@ -80,7 +80,7 @@ export const MOST_CONDITIONS = 8;
 
 const SIZE: Record<string, number> = { K: 1e3, M: 1e6, B: 1e9 };
 /** Other words for the same field. */
-const ALSO: Record<string, string> = { CHANGE: "CHG", "24H": "CHG", CHG24H: "CHG", "7D": "CHG7D", "30D": "CHG30D", "90D": "CHG90D", "1Y": "CHG1Y", VOLUME: "VOL", FUNDING: "FUND", VOLATILITY: "VOLA" };
+const ALSO: Record<string, string> = { CLASS: "SECTOR", CHANGE: "CHG", "24H": "CHG", CHG24H: "CHG", "7D": "CHG7D", "30D": "CHG30D", "90D": "CHG90D", "1Y": "CHG1Y", VOLUME: "VOL", FUNDING: "FUND", VOLATILITY: "VOLA" };
 const WORD = /^([A-Z0-9]+)(>=|<=|=|>|<|:)([^\s]*)$/;
 
 /** "CHG7D>10 VOL>50M SECTOR=AI SORT=-RSI". What cannot be read is named, never guessed. */
@@ -88,8 +88,9 @@ export function parseScreen(text: string): { screen: Screen; wrong: string[] } {
   const screen: Screen = { conditions: [], sector: "", sort: null }, wrong: string[] = [];
   const words = text.toUpperCase().replace(/−/g, "-").replace(/\s*(>=|<=|=|>|<|:)\s*/g, "$1").split(/[\s;]+/).filter((w) => w && w !== "AND");
   for (const w of words) {
+    if (groupNamed(w)) { screen.sector = groupNamed(w)!; continue; } // "EQS CHIPS", as on the other pages
     const m = WORD.exec(w), id = m ? ALSO[m[1]!] ?? m[1]! : "", right = m?.[3] ?? "";
-    if (id === "SECTOR" && m![2] !== ">" && m![2] !== "<" && SECTORS.some((s) => s.id === right)) { screen.sector = right; continue; }
+    if (id === "SECTOR" && m![2] !== ">" && m![2] !== "<" && groupNamed(right)) { screen.sector = groupNamed(right)!; continue; }
     if (id === "SORT" && FIELD(ALSO[right.replace(/^-/, "")] ?? right.replace(/^-/, ""))) {
       const by = right.replace(/^-/, "");
       screen.sort = { by: ALSO[by] ?? by, down: right.startsWith("-") };
@@ -119,4 +120,6 @@ export const EXAMPLES: { name: string; arg: string }[] = [
   { name: "Low RSI", arg: "RSI<30 VOL>10M" },
   { name: "Longs pay a lot", arg: "FUND>0.02 VOL>10M" },
   { name: "Goes its own way", arg: "CORR<0.3 VOL>10M" },
+  { name: "Stocks near the high of the year", arg: "HIGH>-3 VOL>1M SECTOR=STOCKS" },
+  { name: "Stocks with far more trading than usual", arg: "RELVOL>2 VOL>1M SECTOR=STOCKS" },
 ];

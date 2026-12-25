@@ -1,4 +1,5 @@
 /** Live parts of the calendar (D-100): prices every second, funding, expiries, market openings and closings. */
+import { allHomes, homeEvents } from "../homeHours";
 import { STREAM_HOST, type FeedDeps } from "../live/feed";
 import { beta, exchangeEvents, fundingEvents, fundingRows, optionEvents, type CalEvent, type ExchangeSymbol, type FundingRow, type OptionSummary,
   type Premium } from "./events";
@@ -31,6 +32,7 @@ export class CalendarFeed {
   readonly errors: Partial<Record<Part, string>> = {};
   private markets: CalEvent[] = [];
   private options = new Map<string, CalEvent[]>();
+  private home: { key: string; list: CalEvent[] } | null = null;
   private coins = new Map<string, string>();
   private listeners = new Set<() => void>();
   private ws: WebSocket | null = null;
@@ -52,7 +54,9 @@ export class CalendarFeed {
   }
 
   events(): CalEvent[] {
-    return [...this.markets, ...[...this.options.values()].flat(), ...fundingEvents(this.funding, this.d.now())];
+    const now = this.d.now(), homes = allHomes(), key = `${Math.floor(now / 3_600_000)}:${homes.length}`;
+    if (this.home?.key !== key) this.home = { key, list: homeEvents(homes, now) };
+    return [...this.markets, ...this.home.list, ...[...this.options.values()].flat(), ...fundingEvents(this.funding, now)];
   }
 
   silent(): boolean { return this.d.now() - this.lastMessage > SILENT_MS; }

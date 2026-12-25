@@ -8,9 +8,9 @@ Web Worker. This module holds the few things that differ from the server:
   thread pool through anyio.to_thread.run_sync; here they run directly. urllib requests are
   served by the browser (pyodide-http), so Binance and Deribit are fetched from the visitor's
   own browser.
-* crypto_contracts(): contracts for every Binance USD-M USDT perpetual, built from Binance's
-  market list (crypto-only browser version, D-093); BTC and ETH keep their curated settings
-  from config/contracts.toml (footprint rows, options for gamma).
+* exchange_contracts(): contracts for every Binance USD-M USDT perpetual, built from Binance's
+  market list (D-093): coins, and since D-145 stocks, funds, metals, energy and currencies; BTC
+  and ETH keep their curated settings from config/contracts.toml (footprint rows, options for gamma).
 * create_browser_app(): the same FastAPI app, with the Binance services only.
 * asgi_request(): calls the app in-process, the way an HTTP server would.
 """
@@ -21,13 +21,17 @@ import math
 import sys
 import time
 from dataclasses import replace
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from .home_hours import home_markets
 
 IN_BROWSER = sys.platform == "emscripten"
 EXCHANGE_INFO_URL = "https://fapi.binance.com/fapi/v1/exchangeInfo"
 PRICES_URL = "https://fapi.binance.com/fapi/v1/ticker/price"
 MARKETS_TTL = 6 * 3600.0
+MARKETS_VERSION = 2
 
 
 def patch_for_browser() -> None:
@@ -66,7 +70,7 @@ def checked_urlopen(inner):
     return urlopen
 
 
-# ---- crypto contracts from Binance's market list --------------------------------------------
+# ---- contracts from Binance's market list ---------------------------------------------------
 
 def _nice_row(price: float, tick: float) -> float:
     """A footprint row of about 2/10,000 of the price, on a 1-2-5 scale, as a whole number of ticks."""
@@ -79,30 +83,59 @@ def _nice_row(price: float, tick: float) -> float:
     return float(f"{ticks * tick:.12g}")
 
 
-def crypto_contracts(exchange_info: dict, prices: dict[str, float], curated: dict) -> dict:
-    """ContractSpec for every TRADING USDT perpetual; curated specs (BTC, ETH) take precedence."""
+# What a contract follows (Binance's "underlyingType") and the market whose hours matter for it (config/home_hours.toml).
+HOME = {"EQUITY": "us_stocks", "HK_EQUITY": "hk_stocks", "KR_EQUITY": "kr_stocks", "TW_EQUITY": "tw_stocks", "CN_EQUITY": "cn_stocks",
+        "COMMODITY": "metals_energy", "FX": "currencies"}
+
+
+def _listed(s: dict) -> date | None:
+    try:
+        return datetime.fromtimestamp(int(s["onboardDate"]) / 1000, tz=timezone.utc).date()
+    except (KeyError, TypeError, ValueError, OSError, OverflowError):
+        return None
+
+
+def exchange_contracts(exchange_info: dict, prices: dict[str, float], curated: dict) -> dict:
+    """ContractSpec for every TRADING perpetual in USDT; curated specs (BTC, ETH) take precedence.
+
+    Contracts on stocks, metals and so on ("TRADIFI_PERPETUAL") that exist only in USDC are taken too; where both
+    exist, the one in USDT is far busier. The fee is the usual one of the coins: Binance says that these contracts
+    cost less, but publishes the rate only on a page a program cannot read, so tests lean to the careful side.
+    """
     from .contracts import ContractSpec
     session = next(iter(curated.values())).session
+    markets = home_markets()
+    symbols = [s for s in exchange_info.get("symbols", []) if s.get("status") == "TRADING"]
+    in_usdt = {s.get("baseAsset") for s in symbols if s.get("quoteAsset") == "USDT" and s.get("contractType") == "TRADIFI_PERPETUAL"}
+
+    def wanted(s: dict) -> bool:
+        if s.get("contractType") == "PERPETUAL":
+            return s.get("quoteAsset") == "USDT"
+        return s.get("contractType") == "TRADIFI_PERPETUAL" and (
+            s.get("quoteAsset") == "USDT" or (s.get("quoteAsset") == "USDC" and s.get("baseAsset") not in in_usdt))
+
     out = {}
-    for s in exchange_info.get("symbols", []):
-        if s.get("contractType") != "PERPETUAL" or s.get("quoteAsset") != "USDT" or s.get("status") != "TRADING":
-            continue
-        filters = {f["filterType"]: f for f in s.get("filters", [])}
+    for s in sorted((x for x in symbols if wanted(x)), key=lambda x: x.get("contractType") != "PERPETUAL"):   # coins first
+        filters = {f["filterType"]: f for f in s.get("filters") or []}
         tick = float(filters.get("PRICE_FILTER", {}).get("tickSize", 0) or 0)
         step = float(filters.get("LOT_SIZE", {}).get("stepSize", 0) or 0)
         if tick <= 0 or step <= 0:
             continue
-        symbol = s["symbol"][:-4] if s["symbol"].endswith("USDT") else s["symbol"]
-        tags = tuple(t for t in s.get("underlyingSubType", []) if t not in ("Crypto",))
+        symbol = s["symbol"][:-4] if s["symbol"].endswith(("USDT", "USDC")) else s["symbol"]
+        if symbol in out:   # a stock with a coin's ticker must not replace the coin
+            symbol += "_STOCK"
+        tags = tuple(t for t in s.get("underlyingSubType") or [] if t not in ("Crypto", "TradFi"))
+        kind = s.get("underlyingType") or "COIN"
+        home = markets.get(HOME.get(kind, ""))
+        facts = {"base_asset": s.get("baseAsset"), "tags": tags, "underlying": kind, "listed": _listed(s)}
         spec = ContractSpec(
             symbol=symbol, name=f"{s.get('baseAsset', symbol)} perpetual (Binance USD-M)", exchange="Binance",
-            tick_size=tick, tick_value=tick, session=session, sources=("binance",), binance_symbol=s["symbol"],
-            quantity_step=step, commission_model="percent", commission_rate_per_side=0.0005, trade_source="binance",
-            footprint_row_size=_nice_row(prices.get(s["symbol"], 0.0), tick), positioning_source="binance",
-            base_asset=s.get("baseAsset"), tags=tags,
+            tick_size=tick, tick_value=tick, session=replace(session, home=home) if home else session, sources=("binance",),
+            binance_symbol=s["symbol"], quantity_step=step, commission_model="percent", commission_rate_per_side=0.0005,
+            trade_source="binance", footprint_row_size=_nice_row(prices.get(s["symbol"], 0.0), tick), positioning_source="binance", **facts,
         )
         if symbol in curated:
-            spec = replace(curated[symbol], base_asset=s.get("baseAsset"), tags=tags)
+            spec = replace(curated[symbol], **facts)
         out[symbol] = spec
     for symbol, spec in curated.items():   # never lose BTC/ETH if Binance's list is incomplete
         out.setdefault(symbol, spec)
@@ -122,7 +155,8 @@ def load_markets(cache_file: Path, now: float | None = None) -> tuple[dict, dict
     if cache_file.exists():
         try:
             cached = json.loads(cache_file.read_text(encoding="utf-8"))
-            if now - cached["fetched"] < MARKETS_TTL:
+            # Lists from before D-145 do not say what a contract follows.
+            if now - cached["fetched"] < MARKETS_TTL and cached.get("version") == MARKETS_VERSION:
                 return cached["info"], cached["prices"]
         except (OSError, ValueError, KeyError):
             pass
@@ -134,17 +168,18 @@ def load_markets(cache_file: Path, now: float | None = None) -> tuple[dict, dict
             cached = json.loads(cache_file.read_text(encoding="utf-8"))
             return cached["info"], cached["prices"]
         raise
-    slim = {"symbols": [{k: s.get(k) for k in ("symbol", "baseAsset", "quoteAsset", "contractType", "status", "underlyingSubType", "filters")}
+    slim = {"symbols": [{k: s.get(k) for k in ("symbol", "baseAsset", "quoteAsset", "contractType", "status", "underlyingType", "underlyingSubType",
+                                               "onboardDate", "filters")}
                         for s in info.get("symbols", [])]}
     cache_file.parent.mkdir(parents=True, exist_ok=True)
-    cache_file.write_text(json.dumps({"fetched": now, "info": slim, "prices": prices}), encoding="utf-8")
+    cache_file.write_text(json.dumps({"version": MARKETS_VERSION, "fetched": now, "info": slim, "prices": prices}), encoding="utf-8")
     return slim, prices
 
 
 # ---- the app ------------------------------------------------------------------------------
 
 def create_browser_app():
-    """The usual FastAPI app with Binance bars and trades (crypto only, D-093).
+    """The usual FastAPI app with Binance bars and trades (D-093).
 
     Starts with the curated contracts (BTC, ETH) and makes no third-party request: the full
     market list is only loaded by connect_markets(), after the visitor has agreed that their
@@ -166,10 +201,10 @@ def create_browser_app():
 
 
 def connect_markets(app) -> int:
-    """Load Binance's list of USDT perpetuals and make every one available. Returns the count."""
+    """Load Binance's list of perpetuals and make every one available. Returns the count."""
     from .settings import cache_root
     info, prices = load_markets(cache_root() / "markets.json")
-    contracts = crypto_contracts(info, prices, app.state.curated)
+    contracts = exchange_contracts(info, prices, app.state.curated)
     app.state.service.contracts.clear()
     app.state.service.contracts.update(contracts)
     return len(contracts)

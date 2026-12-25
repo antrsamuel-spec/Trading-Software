@@ -1,0 +1,133 @@
+# When the markets behind Binance's contracts on stocks, metals, energy and currencies are open (D-145).
+#
+# The contracts trade around the clock, the markets they follow do not. Times are local to `timezone`.
+#   open, close            regular trading
+#   break_start, break_end midday break
+#   pre, after, night      trading before the opening, after the close, and from the evening before (US stocks)
+#   day_start              markets around the clock: a trading day begins at this time the evening before
+#   closed, early          holidays, and days with an early close
+#
+# Sources: holidays and early closes of the stock exchanges come from the open-source calendars of
+# exchange_calendars 4.13.4 (read 2026-12-25). The hours were compared with Binance's own trading schedule for
+# 16 December 2026 to 1 January 2027 (scripts/home_hours.py --check). Korea, Taiwan and China end a few minutes
+# earlier than the exchange's official close: Binance stops following the price when the closing auction begins.
+# Metals, energy and currencies: only Christmas, New Year's Day and (metals, energy) Good Friday are known here;
+# shortened days around other US holidays are not. Binance's schedule ignores their daily pause (17:00 to 18:00) and,
+# on 25 December 2026, still listed 1 January 2027 as open; the futures exchange is closed on New Year's Day.
+# Shanghai's calendar ends with 2026.
+#
+# Renew this file before `covers_to` ends: scripts/home_hours.py --write prints new lists.
+
+[market.us_stocks]
+label = "the US stock exchanges"
+city = "New York"
+timezone = "America/New_York"
+open = "09:30"
+close = "16:00"
+pre = "04:00"
+after = "20:00"
+night = "20:00"
+covers_from = "2019-09-01"
+covers_to = "2027-12-23"
+closed = [
+  "2019-09-02", "2019-11-28", "2019-12-25",
+  "2020-01-01", "2020-01-20", "2020-02-17", "2020-04-10", "2020-05-25", "2020-07-03", "2020-09-07", "2020-11-26", "2020-12-25",
+  "2021-01-01", "2021-01-18", "2021-02-15", "2021-04-02", "2021-05-31", "2021-07-05", "2021-09-06", "2021-11-25", "2021-12-24",
+  "2022-01-17", "2022-02-21", "2022-04-15", "2022-05-30", "2022-06-20", "2022-07-04", "2022-09-05", "2022-11-24", "2022-12-26",
+  "2023-01-02", "2023-01-16", "2023-02-20", "2023-04-07", "2023-05-29", "2023-06-19", "2023-07-04", "2023-09-04", "2023-11-23", "2023-12-25",
+  "2024-01-01", "2024-01-15", "2024-02-19", "2024-03-29", "2024-05-27", "2024-06-19", "2024-07-04", "2024-09-02", "2024-11-28", "2024-12-25",
+  "2025-01-01", "2025-01-09", "2025-01-20", "2025-02-17", "2025-04-18", "2025-05-26", "2025-06-19", "2025-07-04", "2025-09-01", "2025-11-27", "2025-12-25",
+  "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25",
+  "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25",
+]
+early = { "2019-11-29" = "13:00", "2019-12-24" = "13:00", "2020-11-27" = "13:00", "2020-12-24" = "13:00", "2021-11-26" = "13:00", "2022-11-25" = "13:00", "2023-07-03" = "13:00", "2023-11-24" = "13:00", "2024-07-03" = "13:00", "2024-11-29" = "13:00", "2024-12-24" = "13:00", "2025-07-03" = "13:00", "2025-11-28" = "13:00", "2025-12-24" = "13:00", "2026-11-27" = "13:00", "2026-12-24" = "13:00", "2027-11-26" = "13:00" }
+
+[market.hk_stocks]
+label = "the Hong Kong stock exchange"
+city = "Hong Kong"
+timezone = "Asia/Hong_Kong"
+open = "09:30"
+close = "16:00"
+break_start = "12:00"
+break_end = "13:00"
+covers_from = "2025-12-01"
+covers_to = "2027-12-24"
+closed = [
+  "2025-12-25", "2025-12-26",
+  "2026-01-01", "2026-02-17", "2026-02-18", "2026-02-19", "2026-04-03", "2026-04-06", "2026-04-07", "2026-05-01", "2026-05-25", "2026-06-19", "2026-07-01", "2026-10-01", "2026-10-19", "2026-12-25",
+  "2027-01-01", "2027-02-08", "2027-02-09", "2027-03-26", "2027-03-29", "2027-04-05", "2027-05-13", "2027-06-09", "2027-07-01", "2027-09-16", "2027-10-01", "2027-10-08",
+]
+early = { "2025-12-24" = "12:00", "2025-12-31" = "12:00", "2026-02-16" = "12:00", "2026-12-24" = "12:00", "2026-12-31" = "12:00", "2027-02-05" = "12:00", "2027-12-24" = "12:00" }
+
+[market.kr_stocks]
+label = "the Korean stock exchange"
+city = "Seoul"
+timezone = "Asia/Seoul"
+open = "09:00"
+close = "15:20"
+covers_from = "2025-12-01"
+covers_to = "2027-12-24"
+closed = [
+  "2025-12-25", "2025-12-31",
+  "2026-01-01", "2026-02-16", "2026-02-17", "2026-02-18", "2026-03-02", "2026-05-01", "2026-05-05", "2026-05-25", "2026-06-03", "2026-08-17", "2026-09-24", "2026-09-25", "2026-10-05", "2026-10-09", "2026-12-25", "2026-12-31",
+  "2027-01-01", "2027-02-08", "2027-02-09", "2027-03-01", "2027-05-03", "2027-05-05", "2027-05-13", "2027-08-16", "2027-09-14", "2027-09-15", "2027-09-16", "2027-10-04", "2027-10-11",
+]
+
+[market.tw_stocks]
+label = "the Taiwan stock exchange"
+city = "Taipei"
+timezone = "Asia/Taipei"
+open = "09:00"
+close = "13:25"
+covers_from = "2025-12-01"
+covers_to = "2027-12-24"
+closed = [
+  "2025-12-25",
+  "2026-01-01", "2026-02-12", "2026-02-13", "2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-27", "2026-04-03", "2026-04-06", "2026-05-01", "2026-06-19", "2026-09-25", "2026-09-28", "2026-10-09", "2026-10-26", "2026-12-25",
+  "2027-01-01", "2027-02-04", "2027-02-05", "2027-02-08", "2027-02-09", "2027-02-10", "2027-03-01", "2027-04-05", "2027-04-30", "2027-06-09", "2027-09-15", "2027-09-28", "2027-10-11", "2027-10-25",
+]
+
+[market.cn_stocks]
+label = "the Shanghai and Shenzhen stock exchanges"
+city = "Shanghai"
+timezone = "Asia/Shanghai"
+open = "09:30"
+close = "14:57"
+break_start = "11:30"
+break_end = "13:00"
+covers_from = "2025-12-01"
+covers_to = "2026-12-31"
+closed = [
+  "2026-01-01", "2026-01-02", "2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-23", "2026-04-06", "2026-05-01", "2026-05-04", "2026-05-05", "2026-06-19", "2026-09-25", "2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07",
+]
+
+[market.metals_energy]
+label = "the futures exchanges for metals and energy"
+city = "New York"
+timezone = "America/New_York"
+open = "18:00"
+close = "17:00"
+day_start = "18:00"
+covers_from = "2025-12-01"
+covers_to = "2027-12-31"
+closed = [
+  "2025-12-25",
+  "2026-01-01", "2026-04-03", "2026-12-25",
+  "2027-01-01", "2027-03-26",
+]
+early = { "2025-12-24" = "13:45", "2026-12-24" = "13:45" }
+
+[market.currencies]
+label = "the currency market"
+city = "New York"
+timezone = "America/New_York"
+open = "17:00"
+close = "17:00"
+day_start = "17:00"
+covers_from = "2025-12-01"
+covers_to = "2027-12-31"
+closed = [
+  "2025-12-25",
+  "2026-01-01", "2026-12-25",
+  "2027-01-01",
+]

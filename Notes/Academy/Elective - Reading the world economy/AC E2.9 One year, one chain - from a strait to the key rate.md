@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/e2-9-one-year-chain.lesson
 
 > **In plain words:** Follow 2026 through six pages of the app, see how one event travels from ships to interest rates, and where the chain breaks.
 
-Up: [[Academy Index]] · Previous: [[AC E2.8 Straits, ships and pictures from space|Straits, ships and pictures from space]] · Next: [[AC E3.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC E2.8 Straits, ships and pictures from space|Straits, ships and pictures from space]] · Next: [[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]
 
 | | |
 |---|---|
@@ -155,4 +155,4 @@ It rose by a third while yields climbed, reached its high of autumn when they we
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.8 Straits, ships and pictures from space|Straits, ships and pictures from space]] · Next: [[AC E3.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC E2.8 Straits, ships and pictures from space|Straits, ships and pictures from space]] · Next: [[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]

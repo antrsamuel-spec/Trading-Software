@@ -32,6 +32,8 @@ import { belongs, type Place, placeOf } from "./account/places";
 import { StartPage } from "./account/StartPage";
 import { RobustnessTab } from "./components/RobustnessTab";
 import { ZONES, type Zone } from "./format";
+import { setHomes } from "./homeHours";
+import { setSplits } from "./live/splits";
 import type { RobustnessSeed, Setup } from "./setup";
 import { runKept } from "./options/record";
 import { CommandLine } from "./terminal/CommandLine";
@@ -165,6 +167,8 @@ export function App() {
         + "Check the connection; Binance's services are not available in some countries (Legal → Data sources). Bitcoin and Ether remain listed."))
       .then(() => Promise.all([api.meta(), api.strategies()]))
       .then(([m, s]) => {
+        setHomes(m.home_markets);
+        setSplits(m.splits, m.splits_checked_until, new Set(m.symbols.flatMap((s) => (s.home_market && s.binance_symbol ? [s.binance_symbol] : []))));
         setMeta(m);
         setStrategies(s);
       })

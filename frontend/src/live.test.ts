@@ -176,12 +176,13 @@ describe("calendar (D-100)", () => {
     expect(e!.why).toContain("0.50 puts");
   });
 
-  it("finds new and closing crypto markets only", () => {
+  it("finds new and closing markets of every kind", () => {
     const now = Date.UTC(2026, 11, 2), day = 86_400_000, end = Date.UTC(2100, 11, 25);
     const s = (symbol: string, x: object) => ({ symbol, baseAsset: symbol.replace("USDT", ""), quoteAsset: "USDT", contractType: "PERPETUAL", status: "TRADING", underlyingType: "COIN", onboardDate: now - 99 * day, deliveryDate: end, ...x });
     const out = exchangeEvents([s("AUSDT", {}), s("BUSDT", { onboardDate: now + day, status: "PENDING_TRADING" }), s("CUSDT", { deliveryDate: now + day }),
-      s("DUSDT", { onboardDate: now + day, underlyingType: "EQUITY" }), s("BTCUSDT_261225", { contractType: "CURRENT_QUARTER", deliveryDate: now + 23 * day })], now);
-    expect(out.map((e) => [e.kind, e.coins])).toEqual([["listing", ["B"]], ["delisting", ["C"]], ["futures", ["BTC_261225"]]]);
+      s("AAPLUSDT", { onboardDate: now + day, underlyingType: "EQUITY", contractType: "TRADIFI_PERPETUAL" }), s("DUSDT", { onboardDate: now + day, underlyingType: "INDEX" }), s("BTCUSDT_261225", { contractType: "CURRENT_QUARTER", deliveryDate: now + 23 * day })], now);
+    expect(out.map((e) => [e.kind, e.coins])).toEqual([["listing", ["B"]], ["delisting", ["C"]], ["listing", ["AAPL"]], ["futures", ["BTC_261225"]]]);
+    expect(out[2]).toMatchObject({ title: "Apple (AAPL): new contract on Binance", importance: 1 });
   });
 
   it("groups funding by payment time, largest rate first", () => {

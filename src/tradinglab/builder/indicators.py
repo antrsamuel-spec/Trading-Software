@@ -13,11 +13,13 @@ EMA = alpha 2/(period+1), both started from the first value (pandas adjust=False
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Callable
 
 import numpy as np
 import pandas as pd
 
+from ..home_hours import AFTER, NIGHT, OPEN, PRE, HomeMarket, HomeTimes, home_markets, home_times
 from .volume_nodes import rolling_nodes
 
 SOURCES = ("close", "open", "high", "low", "hl2", "hlc3", "ohlc4", "volume")
@@ -35,6 +37,18 @@ class Data:
     trading_day: np.ndarray | None = None      # per-bar trading-day label (session aware)
     orderflow: dict[str, np.ndarray] = field(default_factory=dict)
     alt: dict[str, np.ndarray] = field(default_factory=dict)        # positioning data (Phase 9)
+    home: HomeMarket | None = None                                  # the exchange behind the contract (D-145); None: New York
+
+    @cached_property
+    def home_times(self) -> HomeTimes:
+        """What the home exchange did when each bar opened."""
+        if len(self.index) > 1 and self.step_minutes > 60:
+            raise ValueError("the home exchange's hours need candles of 1 hour or less")
+        return home_times(self.index, self.home or home_markets()["us_stocks"])
+
+    @cached_property
+    def step_minutes(self) -> float:
+        return float(np.median(np.diff(self.index.as_unit("ns").asi8))) / 60e9 if len(self.index) > 1 else 0.0
 
     def source(self, name: str) -> np.ndarray:
         if name in ("close", "open", "high", "low", "volume"):
@@ -777,6 +791,77 @@ register("month", "Month (1-12)", "Time", scale="time")(lambda d: {"value": loca
 @register("bar_of_day", "Bar number within the trading day (0 = first)", "Time", scale="time")
 def _bod(d):
     return {"value": pd.Series(_days(d)).groupby(_days(d), sort=False).cumcount().to_numpy(dtype="float64")}
+
+
+# ---- the home exchange (D-145) ----------------------------------------------------------------
+# Contracts on stocks, metals and currencies trade around the clock, the market they follow does not. For coins the
+# "home exchange" is New York's: its hours matter for coins too. A bar belongs to the time at which it opens.
+HOME = "Home exchange"
+_HOME_NOTE = " The market the contract follows; for coins the New York stock exchange. Needs candles of 1 hour or less."
+
+
+@register("home_state", "Home exchange: open, before, after, night or closed (1 = yes)", HOME,
+          outputs=("open", "before_open", "after_close", "night", "closed"), scale="flag",
+          description="Which part of the day it is." + _HOME_NOTE + " Closed: weekend, holiday or midday break. Before, after and night exist for US stocks only.")
+def _home_state(d):
+    t = d.home_times
+    flags = {"open": t.state == OPEN, "before_open": t.state == PRE, "after_close": t.state == AFTER, "night": t.state == NIGHT}
+    flags["closed"] = ~np.logical_or.reduce(list(flags.values()))
+    return {k: np.where(t.covered, v.astype(float), np.nan) for k, v in flags.items()}
+
+
+@register("home_clock", "Home exchange: minutes since the opening / until the close", HOME, outputs=("since_open", "until_close"), scale="time",
+          description="Empty while it is closed." + _HOME_NOTE)
+def _home_clock(d):
+    t = d.home_times
+    return {"since_open": np.where(t.covered, t.since_open, np.nan), "until_close": np.where(t.covered, t.until_close, np.nan)}
+
+
+def _home_sessions(d) -> dict[str, np.ndarray]:
+    """Prices of the regular sessions as each bar knows them: the last finished one, and the current (or latest) one so far."""
+    t = d.home_times
+    trading = (t.state == OPEN) & t.covered
+    out = {k: np.full(len(d.close), np.nan) for k in ("last_close", "last_open", "open", "high", "low")}
+    rows = np.flatnonzero(trading)
+    if not len(rows):
+        return out
+    frame = pd.DataFrame({"o": d.open[rows], "h": d.high[rows], "l": d.low[rows], "c": d.close[rows]})
+    g = frame.groupby(t.session[rows], sort=False)
+    # A session of which the beginning is missing has no opening price. The first candle that opens after the opening counts.
+    first = np.zeros(len(rows), dtype=bool)
+    first[g.head(1).index] = True
+    whole = pd.Series(np.where(first, t.since_open[rows] < max(d.step_minutes, 1), np.nan)).ffill().to_numpy() > 0
+    out["open"][rows] = np.where(whole, g["o"].transform("first").to_numpy(), np.nan)
+    out["high"][rows], out["low"][rows] = g["h"].cummax().to_numpy(), g["l"].cummin().to_numpy()
+    ends = g["c"].last()
+    begins = pd.Series(out["open"][rows]).groupby(t.session[rows], sort=False).first()
+    out["last_close"][rows] = ends.shift(1).reindex(t.session[rows]).to_numpy()
+    out["last_open"][rows] = begins.shift(1).reindex(t.session[rows]).to_numpy()
+    # While it is closed, the session that ended last is the last finished one.
+    latest = np.maximum.accumulate(np.where(trading, np.arange(len(trading)), -1))
+    away = ~trading & (latest >= 0)
+    out["last_close"][away], out["last_open"][away] = d.close[latest[away]], out["open"][latest[away]]
+    for k in ("open", "high", "low"):
+        out[k][away] = out[k][latest[away]]
+    return out
+
+
+@register("home_levels", "Home exchange: last close, and open / high / low of the latest session", HOME, outputs=("last_close", "open", "high", "low"),
+          description="Prices of the contract during the home exchange's regular hours. The last close is that of the last finished session." + _HOME_NOTE)
+def _home_levels(d):
+    s_ = _home_sessions(d)
+    return {k: s_[k] for k in ("last_close", "open", "high", "low")}
+
+
+@register("home_move", "Home exchange: change since its close, opening gap, last session (%)", HOME, outputs=("since_close", "gap", "last_session"), scale="unbounded",
+          description="since_close: price now against the last close. gap: first price after the opening against the close before, empty while closed. "
+                      "last_session: from open to close of the last finished session." + _HOME_NOTE)
+def _home_move(d):
+    s_ = _home_sessions(d)
+    trading = d.home_times.state == OPEN
+    return {"since_close": (safe_div(d.close, s_["last_close"]) - 1) * 100,
+            "gap": np.where(trading, (safe_div(s_["open"], s_["last_close"]) - 1) * 100, np.nan),
+            "last_session": (safe_div(s_["last_close"], s_["last_open"]) - 1) * 100}
 
 
 # ---- order flow (BTC, ETH) ------------------------------------------------------------------

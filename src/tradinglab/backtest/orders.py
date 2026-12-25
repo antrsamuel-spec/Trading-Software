@@ -88,6 +88,7 @@ class Trade:
     net_pnl: float
     exit_reason: str
     entry_tag: str
+    funding: float = 0.0    # payments of the perpetual contract while it was held: received (+) or paid (-)
 
     def to_dict(self) -> dict:
         return asdict(self)

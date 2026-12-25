@@ -34,6 +34,7 @@ class RankingData:
         self._universe = universe
         self._recent: tuple[float, list[str]] | None = None
         self._funding_calls: deque[float] = deque()
+        self.other_markets: Callable[[], set[str]] = set      # contracts on stocks, metals and so on: not coins (D-145)
 
     @property
     def universe(self) -> dict:
@@ -59,7 +60,7 @@ class RankingData:
     def _largest_now(self) -> list[str]:
         if self._recent is None or self._timer() - self._recent[0] > 3600:
             rows, _ = self._get(f"{FUTURES_API}/fapi/v1/ticker/24hr", {})
-            skip = set(self.universe.get("not_coins", []))
+            skip = set(self.universe.get("not_coins", [])) | self.other_markets()
             rows = [r for r in rows if r["symbol"].endswith("USDT") and r["symbol"].isascii() and r["symbol"] not in skip]
             rows.sort(key=lambda r: -float(r["quoteVolume"]))
             self._recent = (self._timer(), [r["symbol"] for r in rows[:SPARE_COINS]])
@@ -88,6 +89,19 @@ class RankingData:
         frame = pd.DataFrame({"rate": [float(r["fundingRate"]) for r in page]}, index=times)
         reached = end if len(page) < PAGE else utc(times[-1]) + pd.Timedelta(seconds=1)
         self.store.add("funding", symbol, frame, (start, reached))
+
+    def payments(self, symbol: str, start: pd.Timestamp, end: pd.Timestamp, pages: int = 12) -> tuple[pd.Series, bool]:
+        """Every payment of a contract in [start, end), dividends included, and whether all of them are there (D-146).
+        The last ten minutes are left out: a payment appears a little late, and what was asked for once is not asked again."""
+        start, end = utc(start), min(utc(end), utc(self.clock()) - pd.Timedelta(minutes=10))
+        for _ in range(pages):
+            gaps = self.store.missing("funding", symbol, start, end)
+            if not gaps or self._wait() > 0:
+                break
+            self._funding(symbol, *gaps[0])
+        f = self.store.read("funding", symbol).frame
+        rates = f["rate"][(f.index >= start) & (f.index < end)] if len(f) else pd.Series(dtype="float64", index=pd.DatetimeIndex([], tz="UTC"))
+        return rates, not self.store.missing("funding", symbol, start, end)
 
     def _wait(self) -> float:
         """Seconds until the next funding request is allowed."""

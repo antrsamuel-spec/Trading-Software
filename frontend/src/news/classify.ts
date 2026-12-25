@@ -1,4 +1,5 @@
 /** Which headlines count as major market news, and what they may affect (D-101). Rules, not a forecast. */
+import { BUSINESS, MORE_NAMES } from "./names";
 
 export interface NewsItem {
   id: string; source: string; time: number;
@@ -27,15 +28,15 @@ const COMMENTARY = /(\?|\bopinion\b|\banalysis\b|\bexplain(s|er|ed)?\b|\bhow\b|\
 const URGENT = /^\W*(breaking( news)?|just in|alert|urgent|flash)\b\s*[:—–-]/i;
 
 export function classify(title: string, text: string): Pick<NewsItem, "level" | "event" | "affects" | "reason"> {
-  const line = title || text;
-  const named = ENTITIES.filter(([, re]) => re.test(`${title} ${text}`)).map(([c]) => c);
-  const inLine = ENTITIES.some(([, re]) => re.test(line));
-  const macro = MACRO.test(line), crypto = CRYPTO.test(line);
-  if (!macro && !crypto && !inLine) return { level: 0, event: false, affects: [], reason: "" };
-  const affects = macro ? ["market", ...named] : named.length ? named : ["market"];
+  const line = title || text, both = `${title} ${text}`;
+  const fits = (list: [string, RegExp][], s: string) => list.filter(([, re]) => re.test(s)).map(([c]) => c);
+  const main = fits(ENTITIES, both), named = [...main, ...fits(MORE_NAMES, both)], inLine = fits(ENTITIES, line).length > 0;
+  const macro = MACRO.test(line), crypto = CRYPTO.test(line), known = macro || crypto || inLine;
+  if (!known && !(BUSINESS.test(line) && fits(MORE_NAMES, line).length > 0)) return { level: 0, event: false, affects: [], reason: "" };
+  const affects = macro || (crypto && main.length === 0) ? ["market", ...named] : named;
   const event = !COMMENTARY.test(line)
     && ((inLine && !crypto && COMPANY_EVENT.test(line)) || (crypto && CRYPTO_EVENT.test(line)) || (macro && MACRO_EVENT.test(line)));
-  return URGENT.test(text) ? { level: 2, event: true, affects, reason: "the newsroom marked it as breaking" } : { level: 1, event, affects, reason: "" };
+  return known && URGENT.test(text) ? { level: 2, event: true, affects, reason: "the newsroom marked it as breaking" } : { level: 1, event, affects, reason: "" };
 }
 
 const STOP = new Set("the a an of to in on for and or as is are was were its his her their after with at by from has have had been be will says said breaking news just that this it new over amid who than not".split(" "));

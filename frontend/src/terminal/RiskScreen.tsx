@@ -58,11 +58,11 @@ export function Risk({ i, page, meta, visible }: ScreenProps) {
       {problem && <div className="banner" role="alert">{problem}</div>}
       <div className="term-scroll">
         {!list.length ? (
-          <p className="muted term-note">No positions yet. Type a coin and an amount above, or build an option in OVME and press "Add to RISK". Below zero means sold (short). Your positions stay in this browser; nothing is read from an exchange and no orders are sent.</p>
+          <p className="muted term-note">No positions yet. Type a market and an amount above, or build an option in OVME and press "Add to RISK". Below zero means sold (short). Your positions stay in this browser; nothing is read from an exchange and no orders are sent.</p>
         ) : (
           <>
             <table className="term-table" id={`risk-table-${i}`}>
-              <thead><tr><th>Position</th><th>Amount</th><th>Paid</th><th>Now</th><th>Gain</th><th title="Gain when this coin rises by 1 %">Per +1 %</th><th title="How much that number changes after the 1 %">Gamma</th><th title="Gain per point of volatility">Vega</th><th title="Per day">Theta</th><th /></tr></thead>
+              <thead><tr><th>Position</th><th>Amount</th><th>Paid</th><th>Now</th><th>Gain</th><th title="Gain when this market rises by 1 %">Per +1 %</th><th title="How much that number changes after the 1 %">Gamma</th><th title="Gain per point of volatility">Vega</th><th title="Per day">Theta</th><th /></tr></thead>
               <tbody>{rows.map(({ p, q, ended }) => {
                 const h = q && !ended ? { p, q } : null, x = h ? exposure(h) : null, d = digits(q?.forward ?? p.entry), price = h ? (p.entry * p.qty + profitOf(h)) / p.qty : null;
                 return (
@@ -88,7 +88,7 @@ export function Risk({ i, page, meta, visible }: ScreenProps) {
                   {several && <Choice label="Who moves" value={together ? "SAME" : ""} options={[["", "As usual with Bitcoin"], ["SAME", "All the same"]]} onPick={(v) => setTogether(v === "SAME")} />}
                   {!onlyPerps && longest > 0 && <label>Days pass <input type="range" id={`risk-days-${i}`} min={0} max={longest} value={Math.min(days, longest)} onChange={(e) => setDays(Number(e.target.value))} /> <output>{Math.min(days, longest)}</output></label>}
                 </div>
-                {several && !together && !story ? wait("Loading how the coins moved with Bitcoin…") : (
+                {several && !together && !story ? wait("Loading how your markets moved with Bitcoin…") : (
                   <div className="wide-scroll"><table className="term-table shocks" id={`risk-grid-${i}`}>
                     <thead><tr><th>{several && !together ? "Bitcoin" : "Price"}</th>{PRICES.map((m) => <th key={m}>{signed(m * 100)} %</th>)}</tr></thead>
                     <tbody>{(onlyPerps ? [0] : VOLS).map((v) => <tr key={v}><th scope="row">{onlyPerps ? "Gain" : v ? `Volatility ${signed(v * 100)}` : "Volatility as now"}</th>

@@ -838,6 +838,54 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.11, unit: "days", how: `${miles} ÷ ${speed} = ${round(miles / speed, 0)} hours, ÷ 24 = ${v} days` };
     },
   },
+  "dividend-rate": {
+    title: "What does a dividend do to a short position?",
+    make: (rnd) => {
+      const price = int(rnd, 40, 400), pays = int(rnd, 10, 150) / 100, size = int(rnd, 2, 20) * 1000, v = round(size * pays / price);
+      return { prompt: `A share costs $${price} and pays a dividend of $${pays.toFixed(2)}. You are short for ${size} dollars when the dividend is booked. How many dollars do you pay?`,
+        answer: v, tolerance: 0.03, unit: "$", how: `${pays.toFixed(2)} ÷ ${price} = ${round(pays / price * 100, 3)} % of ${size} dollars = $${v}` };
+    },
+  },
+  "split-convert": {
+    title: "Which price belongs on the chart after a split?",
+    make: (rnd) => {
+      const ratio = [2, 3, 4, 5, 8, 10, 20][int(rnd, 0, 6)]!, reverse = rnd() < 0.35, price = reverse ? int(rnd, 10, 90) / 10 : int(rnd, 200, 900), v = round(reverse ? price * ratio : price / ratio, 2);
+      return { prompt: `The day before the split the contract closed at ${price}. ${reverse ? `${ratio} old shares became 1 new one` : `1 old share became ${ratio} new ones`}. Which price is comparable with today's? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "", how: reverse ? `One new share is ${ratio} old ones: ${price} × ${ratio} = ${v}` : `One new share is a ${ratio}th of an old one: ${price} ÷ ${ratio} = ${v}` };
+    },
+  },
+  "night-split": {
+    title: "The night and the session",
+    make: (rnd) => {
+      const close = int(rnd, 80, 300), open = round(close * (1 + int(rnd, -40, 40) / 1000)), end = round(open * (1 + int(rnd, -30, 30) / 1000)), night = rnd() < 0.5, v = round(((night ? open / close : end / open) - 1) * 100, 2);
+      return { prompt: `A contract stood at ${close.toFixed(2)} when its exchange closed, at ${open.toFixed(2)} at the next opening and at ${end.toFixed(2)} at the close after that. How large was the move of the ${night ? "night" : "session"}, in percent? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "%", how: night ? `${open.toFixed(2)} ÷ ${close.toFixed(2)} − 1 = ${plus(v)} %` : `${end.toFixed(2)} ÷ ${open.toFixed(2)} − 1 = ${plus(v)} %` };
+    },
+  },
+  "usual-moves": {
+    title: "How unusual is a move over many days?",
+    make: (rnd) => {
+      const day = int(rnd, 8, 60) / 10, days = [4, 9, 16, 25][int(rnd, 0, 3)]!, times = int(rnd, 5, 30) / 10, move = round(day * Math.sqrt(days) * times, 1), v = round(move / (day * Math.sqrt(days)), 1);
+      return { prompt: `A market usually moves ${day.toFixed(1)} % a day. In ${days} days it rose by ${move.toFixed(1)} %. How many usual moves is that? (one decimal)`,
+        answer: v, tolerance: 0.06, unit: "times", how: `Usual for ${days} days: ${day.toFixed(1)} × √${days} = ${round(day * Math.sqrt(days), 1)} %. ${move.toFixed(1)} ÷ ${round(day * Math.sqrt(days), 1)} = ${v}` };
+    },
+  },
+  "daily-multiple": {
+    title: "Up and down again with a multiple",
+    make: (rnd) => {
+      const r = int(rnd, 2, 12), l = [2, 3, -1, -2][int(rnd, 0, 3)]!, first = rnd() < 0.5 ? 1 : -1, v = round(((1 + first * l * r / 100) * (1 - first * l * r / 100) - 1) * 100, 2);
+      return { prompt: `A stock ${first > 0 ? "rises" : "falls"} by ${r} % on one day and ${first > 0 ? "falls" : "rises"} by ${r} % on the next. A fund makes ${plus(l)} times its move every day. What did the fund do over both days, in percent? (two decimals)`,
+        answer: v, tolerance: 0.011, unit: "%", how: `(1 ${first * l > 0 ? "+" : "−"} ${Math.abs(l * r) / 100}) × (1 ${first * l > 0 ? "−" : "+"} ${Math.abs(l * r) / 100}) − 1 = ${plus(v)} %. The stock itself: ${plus(round(-r * r / 100, 2))} %` };
+    },
+  },
+  "payments-held": {
+    title: "What did holding cost?",
+    make: (rnd) => {
+      const days = int(rnd, 3, 40), rate = int(rnd, 2, 30) / 1000 * (rnd() < 0.3 ? -1 : 1), size = int(rnd, 1, 20) * 1000, long = rnd() < 0.6, v = round((long ? -1 : 1) * size * rate / 100 * days * 3);
+      return { prompt: `You hold a ${long ? "long" : "short"} position of ${size} dollars for ${days} days. Three times a day ${plus(rate)} % is paid. How many dollars did you receive? (minus if you paid)`,
+        answer: v, tolerance: Math.max(0.02, Math.abs(v) * 0.002), unit: "$", how: `${days * 3} payments of ${plus(rate)} % of ${size} dollars: ${round(size * Math.abs(rate) / 100 * days * 3)} dollars, and with ${rate > 0 ? "a positive rate longs pay" : "a negative rate shorts pay"}` };
+    },
+  },
 };
 
 /** Standard normal distribution function (Abramowitz and Stegun 26.2.17, error below 1e-7). */

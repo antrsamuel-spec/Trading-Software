@@ -46,7 +46,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.7 The terminal and its command line|Th
 | **Volume** | Value traded in 24 hours, in dollars |
 | **Funding** | The next payment between longs and shorts. Above zero, longs pay |
 
-**MOST** ranks every perpetual on the exchange by gain, loss, volume or funding: `MOST DOWN`, `MOST VOL`, `MOST FUND`. Add a sector to rank only that part: `MOST UP AI`. The order is refreshed every 3 seconds, the prices at once.
+**MOST** ranks every perpetual on the exchange by gain, loss, volume or funding: `MOST DOWN`, `MOST VOL`, `MOST FUND`. Add a class or a sector to rank only that part: `MOST UP STOCKS`, `MOST UP AI`. The order is refreshed every 3 seconds, the prices at once.
 
 > [!warning] Careful
 > The biggest movers are often tiny markets, where a little money moves the price a lot and getting out is expensive. That is why MOST starts with a smallest volume of 10 million dollars. A coin at the top of the list has **already** moved; the list says nothing about what comes next.

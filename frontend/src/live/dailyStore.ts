@@ -1,16 +1,18 @@
 /**
- * Daily candles of many markets for the screener (D-128). One request per market, a few at a time and at a limited
- * pace: the exchange allows 2,400 points a minute, one request costs 2, and the charts need some too. Kept in memory
- * until the next day begins; nothing is stored.
+ * Something of many markets, loaded at a limited pace: daily candles for the screener (D-128) and the price at the
+ * last close for NITE (D-145). A few requests at a time: the exchange allows 2,400 points a minute, a request for
+ * daily candles costs 2, and the charts need some too. Kept in memory while it is fresh; nothing is stored.
  */
 import type { Candle } from "../terminal/compare";
 import { candles } from "./oneMarket";
 
 const DAYS = 366, AT_ONCE = 4, GAP_MS = 110, REST_MS = 60_000;
-interface Deps { load: (binance: string) => Promise<Candle[]>; now: () => number; wait: (fn: () => void, ms: number) => unknown }
+interface Clock { now: () => number; wait: (fn: () => void, ms: number) => unknown }
+const CLOCK: Clock = { now: () => Date.now(), wait: (fn, ms) => setTimeout(fn, ms) };
+interface Deps extends Clock { load: (binance: string) => Promise<Candle[]> }
 
-export class DailyStore {
-  readonly have = new Map<string, { at: number; candles: Candle[] }>();
+export class PacedStore<T> {
+  readonly have = new Map<string, { at: number; value: T }>();
   /** Markets whose request failed, and why. */
   readonly failed = new Map<string, string>();
   /** The exchange asked for a pause until then. */
@@ -21,17 +23,14 @@ export class DailyStore {
   private next = 0;
   private timer = false;
 
-  constructor(private d: Deps = { load: (b) => candles(b, "1d", DAYS), now: () => Date.now(), wait: (fn, ms) => setTimeout(fn, ms) }) {}
+  /** `load` answers null when there is nothing; `fresh` says whether something loaded at a time still counts. */
+  constructor(private load: (key: string) => Promise<T | null>, private fresh: (at: number, now: number) => boolean, private d: Clock = CLOCK) {}
 
   subscribe(fn: () => void): () => void { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
 
-  /** Candles loaded today (UTC). Finished days do not change any more; the price of now comes from the live feed. */
-  get(binance: string): Candle[] | null {
-    const h = this.have.get(binance);
-    return h && this.fresh(h.at) ? h.candles : null;
-  }
-  private fresh(at: number): boolean {
-    return Math.floor(this.d.now() / 86_400_000) === Math.floor(at / 86_400_000);
+  get(key: string): T | null {
+    const h = this.have.get(key);
+    return h && this.fresh(h.at, this.d.now()) ? h.value : null;
   }
 
   /** The markets a panel needs now, most important first. An empty list ends its wishes. */
@@ -53,7 +52,7 @@ export class DailyStore {
     const b = this.pick()!;
     this.busy.add(b);
     this.next = now + GAP_MS;
-    this.d.load(b).then((c) => { if (c.length) this.have.set(b, { at: this.d.now(), candles: c }); else this.failed.set(b, "no candles"); }, (e: unknown) => {
+    this.load(b).then((value) => { if (value !== null) this.have.set(b, { at: this.d.now(), value }); else this.failed.set(b, "no candles"); }, (e: unknown) => {
       const why = e instanceof Error ? e.message : String(e);
       // A pause is for everybody; this market is asked for again afterwards.
       if (/pause/.test(why)) this.pausedUntil = this.d.now() + REST_MS;
@@ -63,5 +62,20 @@ export class DailyStore {
   }
 }
 
+/** Finished days do not change any more, so candles count until the next day begins (UTC); the price of now comes from the live feed. */
+export class DailyStore extends PacedStore<Candle[]> {
+  constructor(d: Deps = { ...CLOCK, load: (b) => candles(b, "1d", DAYS) }) {
+    super(async (b) => { const c = await d.load(b); return c.length ? c : null; }, (at, now) => Math.floor(now / 86_400_000) === Math.floor(at / 86_400_000), d);
+  }
+}
+
 let shared: DailyStore | null = null;
 export const dailyStore = (): DailyStore => (shared ??= new DailyStore());
+
+/** The price of a contract at a moment that has passed, asked for as "TSLAUSDT@1766782800000": the close of the minute before it. */
+let past: PacedStore<number> | null = null;
+export const momentStore = (): PacedStore<number> => (past ??= new PacedStore<number>(async (key) => {
+  const [binance, at] = key.split("@"), c = await candles(binance!, "1m", 1, Number(at) - 60_000);
+  return c[0]?.close ?? null;
+}, () => true));
+export const moment = (binance: string, at: number): string => `${binance}@${at}`;

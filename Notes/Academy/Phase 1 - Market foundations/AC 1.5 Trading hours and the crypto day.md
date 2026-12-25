@@ -58,6 +58,8 @@ A strategy tested on all hours mixes busy and quiet periods. The builder's **Whe
 > [!info] Sessions on traditional futures
 > Exchanges such as the CME in Chicago do close. US stock-index futures trade from Sunday 17:00 to Friday 16:00 Chicago time with a one-hour break every weekday, and the day splits into **regular trading hours** (08:30–15:00, when the stock market is open and most volume trades) and the thinner **overnight** session. Their trading day starts the evening before, so Monday begins on Sunday evening.
 >
+> Binance's contracts on shares, gold and oil never close, but the exchange behind them does. The chart shades that time, and what happens in it is a subject of its own: [[AC E3.2 Nights, weekends and the opening|Nights, weekends and the opening]].
+>
 > Those rules shaped the earlier, futures-and-crypto version of this app (session shading, holiday calendar). The crypto-only version keeps the code but has no use for it: every crypto bar belongs to one continuous 24/7 market.
 
 ## Step 3: What the freshness badge does for 24/7 markets

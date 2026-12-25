@@ -34,7 +34,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.12 Options in the terminal|Options in 
 
 ## Step 1: A question to the whole market
 
-More than 500 perpetuals trade at the same time. Nobody can look at all of them. A **screener** does it for you: you name conditions, and it lists every market that fits **all** of them.
+More than 750 perpetuals trade at the same time. Nobody can look at all of them. A **screener** does it for you: you name conditions, and it lists every market that fits **all** of them.
 
 `MOST` ranks by one number ([[AC 2.8 The terminal's functions|The terminal's functions]]). `EQS` combines up to eight.
 
@@ -60,7 +60,7 @@ You can also build it with the mouse: **+ Add a condition**, then "at least" or 
 | **CORR, BETA** | How closely, and how far, it moves with Bitcoin |
 | **RANGE, PRICE** | Place in the range of the day (0 to 100), and the price |
 
-Add `SECTOR=AI` for one part of the market, and `SORT=-RELVOL` to see the largest first.
+Add `SECTOR=AI`, `SECTOR=STOCKS` or `SECTOR=CHIPS` for one part of the market, and `SORT=-RELVOL` to see the largest first.
 
 > `HIGH>-5` means at most 5 % below the year's high. A coin at 96 with a high of 100 stands at −4 %, so it fits. A coin at 90 stands at −10 % and does not.
 

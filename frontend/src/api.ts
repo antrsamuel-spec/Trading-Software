@@ -99,6 +99,9 @@ export interface SymbolInfo {
   base_asset?: string;        // crypto: the coin, e.g. "SOL" (D-093)
   tags: string[];             // crypto: Binance's categories, e.g. ["Layer-1"] (D-093)
   binance_symbol?: string | null; // crypto: Binance's name, e.g. "BTCUSDT" (live heatmap, D-098)
+  underlying?: string | null;     // Binance: what it follows: COIN, INDEX, EQUITY, HK_EQUITY, COMMODITY, FX ... (D-145)
+  home_market?: string | null;    // the exchange whose opening hours matter for it, a key of Meta.home_markets
+  listed?: string | null;         // first day of trading, e.g. "2026-01-28"
 }
 
 export interface FootprintLevel {
@@ -186,6 +189,10 @@ export interface Meta {
   max_staleness_minutes: number;
   lookback_options: Record<string, number[]>;
   default_lookback_days: Record<string, number>;
+  home_markets?: Record<string, import("./homeHours").HomeMarket>;
+  /** Share splits known when this version was made (D-146); later ones are recognised in the candles. */
+  splits?: import("./live/splits").Split[];
+  splits_checked_until?: number;
 }
 
 export interface ParamInfo {
@@ -254,6 +261,8 @@ export interface Metrics {
   total_slippage: number;
   bars: number;
   trading_days: number;
+  /** Payments of a perpetual contract while a position was held, dividends included: received (+) or paid (−). */
+  total_funding?: number;
 }
 
 export interface TradeRow {
@@ -269,6 +278,7 @@ export interface TradeRow {
   net_pnl: number;
   exit_reason: string;
   entry_tag: string;
+  funding?: number;
 }
 
 export interface Point {

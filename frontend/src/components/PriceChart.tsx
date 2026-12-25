@@ -33,6 +33,7 @@ import { SessionShade } from "../chart/sessionShade";
 import { continuing, type CandleFeed } from "../live/candleFeed";
 import { compact } from "../footprintGrid";
 import { formatFull, formatTick, grouped, pricePrecision, type Zone } from "../format";
+import { homeOf, sessionAt } from "../homeHours";
 import { usePid } from "../ids";
 import { addDrawing, DrawingLayer, drawingsFor, logicalToTime, timeToLogical, MAX_STROKE, newId, removeDrawing, replaceDrawing, selectDrawing, selectedDrawing,
   subscribeDrawings, type Drawing, type Point } from "../chart/drawings";
@@ -704,7 +705,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       const h = handles.current;
       if (!h || !live.seeded) return;
       const bars: Bar[] = continuing(live.bars, last.time, live.step).map((b) => ({
-        time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, session: last.session, provisional: false,
+        time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, session: last.session === "day" ? last.session : sessionAt(symbol, b.time), provisional: false,
         ...(last.trade_date ? { trade_date: new Date(b.time * 1000).toISOString().slice(0, 10) } : {}) }));
       const newest = bars[bars.length - 1];
       if (!newest) return;
@@ -978,7 +979,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
             <b className={direction}>L {bar.low.toFixed(digits)}</b>
             <b className={direction}>C {bar.close.toFixed(digits)}</b>
             <b className={direction}>V {grouped(bar.volume, 0, 3)}</b>
-            <b className="wide-only">{SESSION_NAMES[bar.session] ?? ""}</b>
+            <b className="wide-only">{homeOf(symbol) && bar.session !== "day" ? (bar.session === "rth" ? "Exchange open" : "Exchange closed") : SESSION_NAMES[bar.session] ?? ""}</b>
             {bar.provisional && <b>PROVISIONAL: still forming, built from completed 5m bars</b>}
             {foot && <b id={pid("fp-readout")} className={foot.delta >= 0 ? "up" : "down"}>Δ {signed(foot.delta)}</b>}
             {foot && <b>POC {(drawnRows?.poc ?? foot.poc).toFixed(digits)}</b>}

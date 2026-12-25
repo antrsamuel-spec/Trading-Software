@@ -11,7 +11,8 @@ const GROUPS: { id: string; label: string; kinds: EventKind[] | null }[] = [
   { id: "all", label: "Everything", kinds: null },
   { id: "economy", label: "Economy", kinds: ["fed", "inflation", "jobs", "growth"] },
   { id: "expiry", label: "Expiries", kinds: ["options", "futures"] },
-  { id: "markets", label: "Opening and closing markets", kinds: ["listing", "delisting"] },
+  { id: "markets", label: "New and closing markets", kinds: ["listing", "delisting"] },
+  { id: "hours", label: "Exchange holidays", kinds: ["holiday"] },
   { id: "funding", label: "Funding", kinds: ["funding"] },
 ];
 
@@ -72,12 +73,12 @@ export function CalendarTab({ zone, active }: { zone: Zone; active: boolean }) {
   const silent = !feed || feed.silent();
   const age = now - SCHEDULE_CHECKED;
   const problems = feed ? Object.entries(feed.errors).map(([part, e]) =>
-    `${{ funding: "Funding rates", options: "Option expiries", markets: "Opening and closing markets", beta: "Coin strength" }[part]}: ${e}`) : [];
+    `${{ funding: "Funding rates", options: "Option expiries", markets: "New and closing markets", beta: "Coin strength" }[part]}: ${e}`) : [];
 
   return (
     <div className="panel" id="calendar">
       <h2>Calendar <LearnLink lesson="calendar" /></h2>
-      <p className="muted">Dates that can move crypto, with a countdown and the coins they are likely to affect. This shows when something happens, not which way prices will go.</p>
+      <p className="muted">Dates that can move markets, with a countdown and the coins, stocks or metals they are likely to affect. This shows when something happens, not which way prices will go.</p>
       <div id="cal-status" className={`live-status${silent ? " warn" : " muted"}`} data-state={silent ? "silent" : "live"}>
         {silent ? (feed?.lastMessage ? "Live prices stopped: the prices below are not current." : "Connecting to live prices…") : "Live: countdowns and prices update every second"}
         {" · "}{["funding rates", "option expiries", "opening and closing markets"].map((name, i) => {
@@ -123,7 +124,7 @@ export function CalendarTab({ zone, active }: { zone: Zone; active: boolean }) {
             <option value={3}>Only the biggest</option><option value={2}>Big and medium</option><option value={1}>All</option>
           </select>
         </label>
-        <label>Coin <input id="cal-coin" value={coin} placeholder="All" size={7} onChange={(e) => setCoin(e.target.value)} /></label>
+        <label>Market <input id="cal-coin" value={coin} placeholder="All" size={7} onChange={(e) => setCoin(e.target.value)} /></label>
         <label>Show
           <select id="cal-days" value={days} onChange={(e) => setDays(Number(e.target.value))}>
             <option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option><option value={400}>All</option>

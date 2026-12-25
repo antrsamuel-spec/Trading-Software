@@ -1,6 +1,7 @@
 """The event loop. See Notes/Reference/Fill Rules.md for the rules in plain words.
 
 For each bar i, in order:
+  0. A funding payment due at the very moment bar i opens is booked on the position held until then.
   1. Orders submitted after bar i-1 closed are tried on bar i:
        a. market orders fill at bar i's open, plus or minus slippage;
        b. the protective stop of the position is checked against bar i;
@@ -19,6 +20,8 @@ Fill rules (pessimistic where OHLC bars can't tell what happened first):
     so the worse outcome is assumed when both levels are inside one bar.
   * A protective stop placed by an entry that filled inside bar i is checked
     against the rest of bar i, assuming the adverse move came after the entry.
+  * A payment later inside bar i (candles longer than an hour) is booked on the position held after the
+    market orders at its open, before stops are checked. See payments.py; bars without these columns have none.
 """
 from __future__ import annotations
 
@@ -34,10 +37,13 @@ from ..contracts import ContractSpec
 from .config import ExecutionConfig
 from .context import ORDERFLOW_COLUMNS, BarView, Context
 from .metrics import Metrics, compute_metrics
+from .payments import AT_OPEN, INSIDE
 from .orders import BUY, LIMIT, MARKET, SELL, STOP, Fill, Order, Trade
 from .strategy import Strategy
 
-ENGINE_VERSION = "1.3.0"  # 1.1: percent commission, session Sharpe; 1.2: risk layer; 1.3: builder prepare hook + definition hash (A-02)
+# 1.1: percent commission, session Sharpe; 1.2: risk layer; 1.3: builder prepare hook + definition hash (A-02);
+# 1.4: funding payments and dividends of perpetual contracts (D-146)
+ENGINE_VERSION = "1.4.0"
 
 
 @dataclass
@@ -92,6 +98,8 @@ class _Book:
         self.position = 0
         self.average = 0.0
         self.entry_commission_per_unit = 0.0  # average commission paid to open each unit held
+        self.funding_per_unit = 0.0           # payments received (+) or paid (-) so far for each unit held
+        self.funding = 0.0                    # all payments of the test
         self.cash = config.initial_capital
         self.stop: float | None = None
         self.episode_start = 0
@@ -104,6 +112,15 @@ class _Book:
         if self.percent_model:
             return quantity * price * self.point_value * self.rate
         return quantity * self.per_contract
+
+    def settle(self, rate: float, price: float) -> None:
+        """A funding payment: with a rate above zero whoever is long pays, whoever is short receives."""
+        if self.position == 0:
+            return
+        each = -float(np.sign(self.position)) * rate * price * self.point_value
+        self.funding_per_unit += each
+        self.funding += each * abs(self.position)
+        self.cash += each * abs(self.position)
 
     def unrealized(self, price: float) -> float:
         return self.position * (price - self.average) * self.point_value
@@ -124,17 +141,18 @@ class _Book:
             self.cash += gross
             # Entry-side commission of the units closed, plus this fill's share for them.
             trade_commission = closing * (self.entry_commission_per_unit + per_unit)
+            funding = closing * self.funding_per_unit
             self.trades.append(Trade(
                 direction="long" if direction > 0 else "short", quantity=closing,
                 entry_time=_iso(self.times[self.episode_start]), entry_price=self.average,
                 exit_time=_iso(self.times[i]), exit_price=price, bars_held=i - self.episode_start,
-                gross_pnl=gross, commission=trade_commission, net_pnl=gross - trade_commission,
-                exit_reason=reason or tag or kind, entry_tag=self.episode_tag,
+                gross_pnl=gross, commission=trade_commission, net_pnl=gross - trade_commission + funding,
+                exit_reason=reason or tag or kind, entry_tag=self.episode_tag, funding=funding,
             ))
             self.position -= direction * closing
             remaining = signed + direction * closing
             if self.position == 0:
-                self.average, self.stop, self.entry_commission_per_unit = 0.0, None, 0.0
+                self.average, self.stop, self.entry_commission_per_unit, self.funding_per_unit = 0.0, None, 0.0, 0.0
         if remaining != 0:
             if self.position == 0:
                 self.episode_start, self.episode_tag = i, tag
@@ -142,6 +160,7 @@ class _Book:
             self.average = (self.average * abs(self.position) + price * abs(remaining)) / total
             self.entry_commission_per_unit = (self.entry_commission_per_unit * abs(self.position)
                                               + per_unit * abs(remaining)) / total
+            self.funding_per_unit *= abs(self.position) / total   # what was added now has not paid anything yet
             self.position += remaining
             if stop_distance is not None:
                 # On the tick grid, rounded away from the entry: the pessimistic side.
@@ -171,13 +190,15 @@ def _check_protective_stop(book: _Book, i: int, o: float, h: float, l: float, sl
         book.fill(i, BUY, -book.position, price, "protective_stop", "protective stop", slip, reason="protective stop")
 
 
-def _execute_bar(book: _Book, orders: list[Order], i: int, o: float, h: float, l: float, slip: float) -> None:
+def _execute_bar(book: _Book, orders: list[Order], i: int, o: float, h: float, l: float, slip: float, rate: float = 0.0) -> None:
     for order in (x for x in orders if x.kind == MARKET):
         quantity = book.allowed_quantity(order)
         if quantity:
             price = o + slip if order.side == BUY else o - slip
             book.fill(i, order.side, quantity, price, MARKET, order.tag, slip, order.stop_distance)
 
+    if rate:
+        book.settle(rate, o)
     _check_protective_stop(book, i, o, h, l, slip)
 
     resting = [x for x in orders if x.kind == STOP] + [x for x in orders if x.kind == LIMIT]
@@ -213,7 +234,7 @@ def risk_settings(strategy: Strategy) -> dict | None:
 def fingerprint(bars: pd.DataFrame, strategy: Strategy, config: ExecutionConfig, trade_start: int, symbol: str) -> str:
     digest = hashlib.sha256()
     digest.update(bars.index.asi8.tobytes())
-    for column in ("open", "high", "low", "close", "volume"):
+    for column in ("open", "high", "low", "close", "volume", *(c for c in (AT_OPEN, INSIDE) if c in bars.columns)):
         # Fixed dtype: the same numbers must hash the same whether they came from a
         # download (maybe int) or the cache (float). Found by a failing test, F-023.
         digest.update(np.ascontiguousarray(bars[column].to_numpy(dtype="float64")).tobytes())
@@ -257,6 +278,9 @@ def run_backtest(bars: pd.DataFrame, strategy: Strategy, spec: ContractSpec, con
         prepare(bars.copy(), spec)
     o, h, l, c, times = arrays["open"], arrays["high"], arrays["low"], arrays["close"], arrays["time"]
 
+    none = np.zeros(n)
+    due_open, due_inside = (bars[c].to_numpy(dtype="float64") if c in bars.columns else none for c in (AT_OPEN, INSIDE))
+
     slip = config.slippage_ticks * spec.tick_size
     book = _Book(spec, config, times)
     equity = np.empty(n)
@@ -265,9 +289,13 @@ def run_backtest(bars: pd.DataFrame, strategy: Strategy, spec: ContractSpec, con
     pending: list[Order] = []
 
     for i in range(n):
+        if due_open[i]:
+            book.settle(due_open[i], o[i])
         if pending:
-            _execute_bar(book, pending, i, o[i], h[i], l[i], slip)
+            _execute_bar(book, pending, i, o[i], h[i], l[i], slip, due_inside[i])
         else:
+            if due_inside[i]:
+                book.settle(due_inside[i], o[i])
             _check_protective_stop(book, i, o[i], h[i], l[i], slip)
         pending = []
 
@@ -297,7 +325,7 @@ def run_backtest(bars: pd.DataFrame, strategy: Strategy, spec: ContractSpec, con
     position_series = pd.Series(position[trade_start:], index=index, name="position")
     window_trades = book.trades  # orders before trade_start were discarded, so all trades are in the window
     metrics = compute_metrics(window_trades, book.fills, equity_series, position_series,
-                              config.initial_capital, spec.session, spec.session.annualization_days)
+                              config.initial_capital, spec.session, spec.session.annualization_days, book.funding)
     return BacktestResult(strategy.name, dict(strategy.params), spec.symbol, config, window_trades, book.fills,
                           equity_series, position_series, decisions, metrics,
                           fingerprint(bars, strategy, config, trade_start, spec.symbol))

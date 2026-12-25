@@ -16,6 +16,7 @@ from ..contracts import get_contract
 from ..data.errors import InvalidRequest
 from ..data.schema import INTERVALS
 from ..legal import require_data
+from ..splits import split_book
 from ..orderflow.heatmap import (BANDS_MAX_DAYS, BANDS_NEW_DAYS_PER_CALL, MAX_CELLS, RETENTION_DAYS, BookRecorder,
                                  DepthBands, band_cells, book_cells, check_window, interval_seconds)
 
@@ -83,7 +84,9 @@ def build_heatmap_router() -> APIRouter:
         if source == "book":
             recorder: BookRecorder = request.app.state.book_recorder
             row = _row(spec, row_size)
-            minutes = recorder.minutes(spec.symbol, max(start, now - timedelta(days=RETENTION_DAYS)), end)
+            # Rows recorded before a share split belong to another scale of prices (D-146).
+            splits = [s.at.to_pydatetime() for s in split_book().of(spec.binance_symbol or "")]
+            minutes = recorder.minutes(spec.symbol, max([start, now - timedelta(days=RETENTION_DAYS), *splits]), end)
             cells = book_cells(minutes, step, row)
             if len(cells["t"]) > MAX_CELLS:
                 raise InvalidRequest("Too much heatmap data for one chart: choose fewer days or a larger timeframe.")
