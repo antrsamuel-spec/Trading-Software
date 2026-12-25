@@ -64,10 +64,10 @@ So we need a market without rules. We took the same 1,459 days, and for every ha
 
 | The low of the day falls into | Bitcoin | Coin tosses |
 |---|---|---|
-| Q1, 00:00 to 06:00 UTC | 33.1 % | 29.4 % |
-| Q2, 06:00 to 12:00 | 11.0 % | 11.5 % |
-| Q3, 12:00 to 18:00 | 28.2 % | 26.7 % |
-| Q4, 18:00 to 24:00 | 27.6 % | 32.4 % |
+| Q1, 00:00 to 06:00 UTC | 33.1 % | 29.5 % |
+| Q2, 06:00 to 12:00 | 11.0 % | 11.6 % |
+| Q3, 12:00 to 18:00 | 28.2 % | 26.3 % |
+| Q4, 18:00 to 24:00 | 27.6 % | 32.6 % |
 
 The coin makes nearly the same table. The famous "one in three" is there without any theory.
 
@@ -78,7 +78,7 @@ The coin makes nearly the same table. The famous "one in three" is there without
 
 ## Step 4: Is anything left?
 
-Yes, a little. In the last quarter, Bitcoin had 27.6 % of its lows, the coins 32.4 %. With 1,459 days, chance alone makes such a share wobble by about 1.2 points. Almost five points are more than that. The same small gap is there in both halves of the period, and in Ether.
+Yes, a little. In the last quarter, Bitcoin had 27.6 % of its lows, the coins 32.6 %. With 1,459 days, chance alone makes such a share wobble by about 1.2 points. Five points are more than that. The same small gap is there in both halves of the period, and in Ether.
 
 So late in the day, moves seem to go on a little less often than coin tosses would. Now the honest part:
 

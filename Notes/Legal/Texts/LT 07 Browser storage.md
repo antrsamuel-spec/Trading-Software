@@ -24,13 +24,13 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `academy.guideSide` | Whether the lesson guide sits on the left or right | To keep your choice |
 | `trials.v1` | The research log: which rules you tested or locked in the Research, Backtest, Optimize, Portfolio and Robustness tabs, when, and the names of your research questions | To count your tries, which sets how strong a result must be, and to show if the log was changed |
 | `research.trials` | Number of signals tested, kept by older versions of the app | Moved into the research log on the next visit, then deleted |
-| `news.v1` | Whether news and price alerts pop up | To keep your choice |
+| `news.v1` | Whether news and price alerts pop up, and how the globe on the News tab looks | To keep your choice |
 | `chart.drawings.v1` | Everything you drew on the charts, per market: its position, colour and style, and any text you typed into it | To show your drawings again on every timeframe |
 | `chart.drawbar.v1` | Where the drawing bar sits, whether it is folded or lies flat, and which tools it shows | To keep the bar as you arranged it |
 | `chart.setups.v1` | Chart setups you saved (timeframe, style, indicators) | To apply them in one click |
 | `alarms.v1` | Your price alarms and whether they play a sound | To check them against live prices while the page is open |
 | `terminal.v1` | The Terminal tab: its panels with their places, sizes, markets, functions and chart settings, your watchlists and their names, views and market screens you saved, and your last 20 commands | To show the terminal as you left it |
-| `economy.v1` | The last US inflation and jobs figures and euro yields you loaded, with the time | These offices allow few requests or answer slowly, so the same figures are not loaded again each time |
+| `economy.v1` | The last US inflation figures with their parts, jobs figures, the newest weeks of US oil and gas and the euro yields you loaded, with the time | These offices allow few requests, answer slowly or show only the newest week, so the same figures are not loaded again each time |
 | `options.v1` | The coins whose options you chose to keep recording on every screen | To go on recording on your next visit |
 | `risk.v1` | The positions you typed into RISK or added from the calculator: coin, amount, price paid, and for options kind, strike and expiry | To test them again on your next visit |
 | `notes.v1` | The notes you wrote: text, market, time, and the price at that moment | To show them on your next visit |

@@ -460,7 +460,7 @@ export const FIGURES: Record<string, Figure> = {
         out += rect(81 + q * 110, 40, 108, 20, "fa", `fill-opacity="${q % 2 ? 0.14 : 0.24}" rx="3"`) + text(135 + q * 110, 54, `Q${q + 1}`, "t", "middle");
         for (let s = 0; s < 4; s++) out += rect(81 + q * 110 + s * 27.5, 66, 26, 20, "fa", `fill-opacity="${s % 2 ? 0.1 : 0.18}" rx="2"`) + text(94 + q * 110 + s * 27.5, 80, String(s + 1), "tm", "middle", 10);
       }
-      const real = [33.1, 11.0, 28.2, 27.6], toss = [29.4, 11.5, 26.7, 32.4];
+      const real = [33.1, 11.0, 28.2, 27.6], toss = [29.5, 11.6, 26.3, 32.6];
       out += text(20, 118, "Days that make their low in this quarter, percent", "tm") + lineEl(80, 244, 520, 244, "sg");
       real.forEach((v, q) => { const x = 92 + q * 110, h = (p: number) => p * 3.1; out += rect(x, 244 - h(v), 40, h(v), "fa", 'rx="3"') + text(x + 20, 238 - h(v), v.toFixed(1), "t", "middle") + rect(x + 44, 244 - h(toss[q]!), 40, h(toss[q]!), "fn", 'fill-opacity="0.7" rx="3"') + text(x + 64, 238 - h(toss[q]!), toss[q]!.toFixed(1), "tm", "middle"); });
       return out + rect(150, 262, 10, 10, "fa", 'rx="2"') + text(166, 271, "Bitcoin, 1,459 days", "tm") + rect(310, 262, 10, 10, "fn", 'fill-opacity="0.7" rx="2"') + text(326, 271, "the same days as coin tosses", "tm");

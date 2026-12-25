@@ -18,7 +18,9 @@ Company names, product names and index names mentioned on this site are trademar
 - Deribit (Deribit FZE)
 - CoinLore (CoinLore, LLC)
 - TradingView and Lightweight Charts (TradingView, Inc.)
-- Vercel (Vercel Inc.)
+- Vercel (Vercel Inc.), Supabase (Supabase, Inc.), Bluesky (Bluesky Social, PBC)
+- Amazon Web Services (Amazon.com, Inc. or its affiliates), Element 84 (Element 84, Inc.), Esri (Environmental Systems Research Institute, Inc.)
+- Names of offices and public bodies, such as NASA, the International Monetary Fund, the Federal Reserve and Copernicus
 - Python (Python Software Foundation); Pyodide (the Pyodide project)
 - Names of coins and tokens, which belong to their respective projects or foundations
 - CME, CME Group, E-mini (CME Group Inc.); S&P 500 (S&P Dow Jones Indices LLC), mentioned in the Academy as background
