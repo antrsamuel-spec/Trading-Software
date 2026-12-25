@@ -52,8 +52,8 @@ Branch `phase-58-options-desk`.
 - `scripts/us_prices.py`, `us_energy.py`, `sea_lanes.py`, `lesson_numbers.py`.
 
 ## Verification
-- still to run
-- **Full `ui_check.mjs`:** still to run
+- Python: 889 tests passed; in the browser engine 887 passed and 2 were skipped, as always there. Interface: 456 tests in 42 files passed, type check clean. Academy notes, legal texts, licence list and file catalog are up to date.
+- **Full `ui_check.mjs`:** 619 passed, 0 failed (25 December 2026, commit `736907e`). The pages `ECON` and `COUN` could not be checked, because the statistics of the BIS were out of service that day; both say so.
 - Gamma numbers of the browser and of the Python engine are equal (`gammaGolden.json`).
 - All 52 guided stops of the new and changed lessons open their page and point at the right part.
 

@@ -22,7 +22,7 @@ The two count different things (open options and trade), and neither is a figure
 
 **Consequence:** the firms behind the other options hedge as well. The amounts in dollars cover only part of the market, and walls that exist elsewhere are missing.
 
-**Fix:** every option page says that other exchanges and funds are not counted. Lessons 5.9, E1.1 and E1.5 explain it.
+**Fix:** GEX, GXM, GXF, GRK, RGM and FLOW say that only Deribit is counted. Lessons 5.9, E1.1 and E1.5 explain it.
 
 **Not possible for now:** counting the rest. Option data of US exchanges is sold.
 
