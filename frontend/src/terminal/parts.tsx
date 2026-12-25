@@ -59,17 +59,28 @@ export function LiveState({ live, what }: { live: boolean; what: string }) {
   return <span className={`live-status ${live ? "muted" : "warn"}`} data-state={live ? "live" : "silent"}>{live ? `Live: ${what}` : `Not live: waiting for ${what}`}</span>;
 }
 
-/** Loads something for a page, again every `every` ms. Values of an earlier page are never shown for the new one. */
+/** How long to wait after the n-th failure in a row (ms): one minute, then three times as long. null: the usual next time comes sooner, or it has been tried often enough. */
+export function nextTry(failures: number, every: number): number | null {
+  const wait = 60_000 * 3 ** (failures - 1);
+  return wait < (every || 60 * 60_000) ? wait : null;
+}
+/** Loads something for a page, again every `every` ms and sooner after a failure. Values of an earlier page are never shown for the new one. */
 export function useLoad<T>(load: (() => Promise<T>) | null, key: string, every = 0): { data: T | null; error: string | null; ready: boolean } {
   const [got, setGot] = useState<{ key: string; data: T | null; error: string | null }>({ key: "", data: null, error: null });
   useEffect(() => {
     if (!load) return;
-    let live = true;
-    const run = () => load().then((data) => { if (live) setGot({ key, data, error: null }); },
-      (e: unknown) => { if (live) setGot((g) => ({ key, data: g.key === key ? g.data : null, error: e instanceof Error ? e.message : String(e) })); });
+    let live = true, failures = 0, retry = 0;
+    const run = () => load().then((data) => { if (!live) return; failures = 0; window.clearTimeout(retry); setGot({ key, data, error: null }); },
+      (e: unknown) => {
+        if (!live) return;
+        setGot((g) => ({ key, data: g.key === key ? g.data : null, error: e instanceof Error ? e.message : String(e) }));
+        const wait = nextTry(++failures, every);
+        window.clearTimeout(retry);
+        if (wait !== null) retry = window.setTimeout(() => void run(), wait);
+      });
     void run();
     const timer = every ? window.setInterval(() => void run(), every) : null;
-    return () => { live = false; if (timer !== null) window.clearInterval(timer); };
+    return () => { live = false; window.clearTimeout(retry); if (timer !== null) window.clearInterval(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, every, load === null]);
   // `ready`: an answer is there, even if the answer is "none" (null).

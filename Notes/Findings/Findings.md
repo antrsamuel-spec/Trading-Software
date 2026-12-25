@@ -112,3 +112,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-100 One address of Binance was missing in the privacy policy\|F-100]] | legal | data.binance.vision is named now, and a test compares code, header and policy; resolved |
 | [[F-101 The weights of US inflation follow from its index numbers\|F-101]] | data | Calculated to about 0.05 points; a split that does not fit is refused |
 | [[F-102 Days on the charts began at midnight world time\|F-102]] | charts | Dates on the time axis now stand at midnight of the chosen zone, and daily candles carry their own date; resolved |
+| [[F-103 A page waited up to an hour after a source failed\|F-103]] | data | Pages of the terminal ask again after 1, 3, 9 and 27 minutes; resolved |

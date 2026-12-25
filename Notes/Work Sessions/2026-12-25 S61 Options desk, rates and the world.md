@@ -12,5 +12,5 @@ Up: [[Index]] · Phase: [[Phase 58 - Options Desk and World]] · Decision: [[D-1
 - The owner sent a video of another product and asked for all of its features in this app's own style, with models in 2D or 3D, lessons and documentation, while asleep.
 - The video was looked at picture by picture; the list of features became the list of work. For each, a free and open source was looked for first.
 - Built in this order: calculations, 3D surface, option pages, indicators, rates, currencies and energy, news, world and ships, files and desks, lessons, legal texts.
-- Findings: [[F-094 The quarter of the day explains little|F-094]] to [[F-102 Days on the charts began at midnight world time|F-102]].
+- Findings: [[F-094 The quarter of the day explains little|F-094]] to [[F-103 A page waited up to an hour after a source failed|F-103]].
 - Browser check: still to run

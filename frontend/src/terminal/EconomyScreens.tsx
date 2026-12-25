@@ -37,7 +37,7 @@ export function World({ i, page, visible }: ScreenProps) {
     <div className="term-screen">
       <div className="term-tools">
         <Choice label="Countries" value={all ? "ALL" : ""} options={[["", "Largest"], ["ALL", "All"]]} onPick={(v) => setPage(i, { arg: v })} />
-        <span className="muted">{newest ? `Rates up to ${dayText(newest)}` : "Loading…"}</span>
+        <span className="muted">{newest ? `Rates up to ${dayText(newest)}` : error ? "" : "Loading…"}</span>
       </div>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">

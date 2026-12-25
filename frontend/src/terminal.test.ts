@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SymbolInfo } from "./api";
 import { pricePrecision } from "./format";
-import { priceText } from "./terminal/parts";
+import { nextTry, priceText } from "./terminal/parts";
 import { LESSON_BY_ID } from "./academy/lessons";
 import { AllMarkets } from "./live/allMarkets";
 import { parseCommand, suggestCommands, timeframe, type Command } from "./terminal/command";
@@ -43,6 +43,16 @@ describe("very small prices (F-085)", () => {
     expect(priceText(0.0034567, { ...sym("1000PEPE"), tick_size: 0.0000001 })).toBe("0.0034567");
     expect(alarmLevel("-10%", 0.0034567, 0.0000001)).toBe(0.003111);
   });
+});
+
+describe("asking a source again after it failed", () => {
+  const waits = (every: number) => { const out: number[] = []; for (let n = 1; n < 50; n++) { const w = nextTry(n, every); if (w === null) break; out.push(w / 60_000); } return out; };
+  it("tries after a minute, then ever more rarely, and leaves the rest to the usual next time", () => {
+    expect(waits(3_600_000)).toEqual([1, 3, 9, 27]);
+    expect(waits(900_000)).toEqual([1, 3, 9]);
+    expect(waits(60_000)).toEqual([]);
+  });
+  it("does not go on for ever where nothing is asked regularly", () => { expect(waits(0)).toEqual([1, 3, 9, 27]); });
 });
 
 describe("the command line", () => {
