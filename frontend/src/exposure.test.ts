@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { byStrike, curveOf, effect, fieldOf, flipOf, levelsOf, maxPain, MEASURES, strikesNear, sum, type Open } from "./options/exposure";
+import { byStrike, curveOf, effect, fieldOf, flipOf, levelsOf, maxPain, MEASURES, strikesNear, sum, sweep, type Open } from "./options/exposure";
 import golden from "./options/gammaGolden.json";
 import { greeks, YEAR_MS } from "./options/pricing";
 
@@ -36,6 +36,14 @@ describe("what open options mean for those who hedge them (D-144)", () => {
   it("counts nothing for options that have ended or have no volatility", () => {
     const o: Open = { strike: 100, call: true, iv: 0.5, expiry: now, open: 5 };
     for (const m of MEASURES) expect([effect(m, o, 100, now), effect(m, { ...o, expiry: now + 1e9, iv: 0 }, 100, now), effect(m, { ...o, expiry: now + 1e9, open: 0 }, 100, now)]).toEqual([0, 0, 0]);
+  });
+  it("gives the same for many prices at once as one by one, for every measure", () => {
+    const soon = options.map((o, k) => (k % 3 ? o : { ...o, expiry: now + 3_600_000 * (1 + (k % 7)) })), prices = Array.from({ length: 41 }, (_, k) => price * (0.6 + 0.02 * k));
+    for (const m of MEASURES) for (const at of [now, now + 2 * 3_600_000]) {
+      const one = prices.map((p) => sum(m, soon, p, at)), all = sweep(m, soon, prices)(at), largest = Math.max(...one.map(Math.abs));
+      expect(largest).toBeGreaterThan(0);
+      one.forEach((v, k) => expect(Math.abs(all[k]! - v) / largest, `${m} at ${prices[k]}`).toBeLessThan(1e-11));
+    }
   });
   it("finds the price at which the options pay out least", () => {
     const at = (strike: number, call: boolean, open: number): Open => ({ strike, call, iv: 0.5, expiry: now + 1e9, open });

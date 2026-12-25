@@ -5,11 +5,12 @@ import { FieldChart, type FieldLine } from "../components/FieldChart";
 import { LinesChart } from "../components/LinesChart";
 import { SurfaceChart, type Mark } from "../components/SurfaceChart";
 import { formatClock, formatFull, formatTick } from "../format";
+import { useGradual } from "../gradual";
 import { candles as loadCandles } from "../live/oneMarket";
 import { priceBoard } from "../live/prices";
 import { expectedMove, hasOptions } from "../options/chain";
 import { effect, MEASURES, openOf, type Measure } from "../options/exposure";
-import { fieldAt, mapOf, within, zeroIn, type Moment } from "../options/field";
+import { fieldSteps, mapSteps, within, zeroIn, type Moment } from "../options/field";
 import { bookAt, books, DAY, HOUR, recordedDays } from "../options/record";
 import { palette, useThemeVersion } from "../theme";
 import type { Candle } from "./compare";
@@ -44,9 +45,10 @@ export function GammaField({ i, page, zone, visible, symbol }: ScreenProps) {
   usePrices(`gxf${i}`, visible && ok && live && market ? [market] : [], visible && ok && live);
   const [cursor, setCursor] = useState<number | null>(null), [playing, setPlaying] = useState(false);
   useEffect(() => { setCursor(null); setPlaying(false); }, [key]);
-  const minute = Math.floor(now / 60_000), hasChain = chain !== null;
-  const data = useMemo(() => {
-    if (!bars.data?.length || !kept.ready || (live && !chain)) return null;
+  const ready = Boolean(bars.data?.length) && kept.ready && (!live || chain !== null);
+  // The chain changes all the time; the field follows once a minute.
+  const data = useGradual(`${key}:${m}:${span}:${ready}`, [bars.data, kept.data, Math.floor(now / 60_000)], function* () {
+    if (!bars.data?.length || !ready) return null;
     // Without a gap: a missing candle would move everything after it.
     const bar = new Map(bars.data.map((c) => [c.time, c])), first = bars.data[0]!.time, count = Math.round((bars.data[bars.data.length - 1]!.time - first) / p.step) + 1, times: number[] = [], moments: Moment[] = [];
     const closes: number[] = [];
@@ -56,12 +58,10 @@ export function GammaField({ i, page, zone, visible, symbol }: ScreenProps) {
     const basis = new Map(list.map((b) => [b, b.price / closeAt(b.time)])), basisNow = today ? price / closes[count - 1]! : 1;
     for (let k = 0; k < count; k++) { const time = Math.min(Date.now(), (first + (k + 1) * p.step) * 1000), b = bookAt(list, time); moments.push({ time, price: closes[k]! * (b ? basis.get(b)! : basisNow) }); }
     let recorded = 0;
-    const field = fieldAt(m, moments, (t) => { const b = bookAt(list, t); if (b) recorded += 1; const open = b?.options ?? today; return open && within(open, SPAN[span]!, t); });
+    const field = yield* fieldSteps(m, moments, (t) => { const b = bookAt(list, t); if (b) recorded += 1; const open = b?.options ?? today; return open && within(open, SPAN[span]!, t); });
     const low = Math.min(...bars.data.map((c) => c.low)), high = Math.max(...bars.data.map((c) => c.high)), room = Math.max((high - low) * 0.35, high * 0.022), range = [low - room, high + room] as const;
     return { times, moments, closes, field, recorded, range, list, today };
-    // The chain changes all the time; the field follows once a minute.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bars.data, kept.data, kept.ready, minute, hasChain, m, span, key]);
+  });
   const quote = live && market ? priceBoard().quotes.get(market)?.price ?? null : null;
   // The last candle moves with every trade.
   const drawn = useMemo((): Candle[] => {
@@ -133,7 +133,7 @@ export function GammaField({ i, page, zone, visible, symbol }: ScreenProps) {
             </div>
             <dl className="des-facts term-facts" id={`gxf-facts-${i}`}>
               <div><dt>Price</dt><dd>{num(shown, d)} <small className={side(shown - drawn[0]!.open)}>{away(shown, drawn[0]!.open)}</small></dd></div>
-              <div><dt>Low to high</dt><dd>{num(low, whole)} – {num(high, whole)} <small>{((high / low - 1) * 100).toFixed(1)} %</small></dd></div>
+              <div><dt title="Lowest and highest price of the time shown">Range</dt><dd>{num(low, whole)} – {num(high, whole)} <small>{((high / low - 1) * 100).toFixed(1)} %</small></dd></div>
               <div><dt>Net gamma</dt><dd>{was(f.total[start], f.total[at], (v) => big(v))}</dd></div>
               <div><dt>Zero gamma</dt><dd>{was(firstFlip, lastFlip, (v) => num(v, whole))}</dd></div>
               <div><dt>Put wall</dt><dd>{was(f.puts[0]![start], f.puts[0]![at], strikeText)}</dd></div>
@@ -157,17 +157,16 @@ const AHEAD: [string, string][] = [["", "Next expiry"], ["3D", "3 days"], ["7D",
 export function GreekMap({ i, page, zone, visible, symbol }: ScreenProps) {
   const coin = page.symbol, ok = hasOptions(coin), market = symbol?.binance_symbol ?? undefined, words = wordsOf(page.arg), m = measureIn(words), solid = words.includes("LAND"), ahead = AHEAD.find(([id]) => id && words.includes(id))?.[0] ?? "", reach = REACH.find(([id]) => id && words.includes(id))?.[0] ?? "", theme = useThemeVersion();
   const { feed, chain, now, price } = useExposure(coin, visible && ok), interval = ahead === "7D" ? "1h" : ahead === "3D" ? "30m" : "15m", step = { "1h": 3600, "30m": 1800, "15m": 900 }[interval]!;
-  const bars = useLoad(visible && ok && market ? () => loadCandles(market, interval, ahead ? 48 : 40) : null, `grk-bars:${coin}:${interval}`, 60_000), minute = Math.floor(now / 60_000), hasChain = chain !== null;
-  const data = useMemo(() => {
+  const bars = useLoad(visible && ok && market ? () => loadCandles(market, interval, ahead ? 48 : 40) : null, `grk-bars:${coin}:${interval}`, 60_000);
+  const data = useGradual(`${coin}:${m}:${ahead}:${reach}:${chain !== null}`, [Math.floor(now / 60_000), bars.data], function* () {
     if (!chain) return null;
     const list = openOf(chain), start = Math.floor(Date.now() / 1000 / step) * step, past = bars.data ?? [], expiry = chain.expiries.find((e) => e.time > Date.now() + 3 * HOUR) ?? chain.expiries[0]!;
     const end = ahead ? start + parseInt(ahead) * 86_400 : expiry.time / 1000, first = past[0]?.time ?? start, count = Math.max(8, Math.round((end - first) / step)), times = Array.from({ length: count }, (_, k) => first + (k + 0.5) * step);
     const e = chain.expiries.find((x) => x.time / 1000 >= end) ?? expiry, usual = Math.max(0.02, Math.min(0.15, 2.4 * expectedMove(e))), share = reach ? parseInt(reach) / 100 : usual, mid = past[past.length - 1]?.close ?? price, basis = price / mid, low = Math.min(mid * (1 - share), ...past.map((c) => c.low * 0.997)), high = Math.max(mid * (1 + share), ...past.map((c) => c.high * 1.003));
-    const prices = Array.from({ length: 57 }, (_, k) => low + (high - low) * k / 56), map = mapOf(m, list, times.map((t) => t * 1000), prices.map((p) => p * basis));
+    const prices = Array.from({ length: 57 }, (_, k) => low + (high - low) * k / 56), map = yield* mapSteps(m, list, times.map((t) => t * 1000), prices.map((p) => p * basis));
     const zero = times.map((time, k) => ({ time, value: zeroIn(map.values, prices, k, mid) }));
     return { times, prices, ...map, zero, start, past, end, mid, list };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [minute, hasChain, bars.data, coin, m, ahead, reach]);
+  });
   const lines = useMemo((): FieldLine[] => (data ? [...(m === "gross" ? [] : [{ name: "Changes its sign", color: palette.accent, points: data.zero, dashed: true }]), { name: "Price now", color: palette.text, points: [{ time: data.start, value: data.mid }, { time: data.times[data.times.length - 1]!, value: data.mid }], dashed: true }] : []), [data, m, theme]);
   const land = useMemo(() => {
     if (!data || !solid) return null;

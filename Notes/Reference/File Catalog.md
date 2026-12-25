@@ -507,9 +507,11 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/sky.ts` | Quiet moving backgrounds behind the price charts ([[D-140 A globe, depth and quiet skies\|D-140]]): a night sky, an aurora, slow constellations and a deep field of stars flying past |
 | `frontend/src/chart/style.ts` | How a candle chart looks ([[D-107 Chart style and live prices\|D-107]]): candle style, price scale, crosshair and grid, per chart |
 | `frontend/src/chart/tiles.ts` | Free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]): rectangles that always fill the whole area, without gaps or overlaps |
+| `frontend/src/chart/useRoom.ts` | The room a drawing has: its width, and a height at which the whole of it is seen without scrolling the panel ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/chart/volumeNodes.ts` | High volume nodes and heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]): two order-flow readings, worked out and drawn on the price pane |
 | `frontend/src/chart/volumeNodesGolden.json` | Expected HVN and absorption values, made by the chart code; the chart and the engine are both tested against it ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
 | `frontend/src/chart/volumeProfile.ts` | Volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]): how much traded at each price, drawn as bars from the chart's left edge with the amount in every row |
+| `frontend/src/chart/zoneTime.ts` | Charts whose days, months and years begin at midnight of the chosen time zone ([[F-102 Days on the charts began at midnight world time\|F-102]]) |
 
 ### Components
 
@@ -584,6 +586,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/footprintLive.test.ts` | Tests: live footprint ([[D-109 Live footprint\|D-109]]) |
 | `frontend/src/glide.test.ts` | Tests: fluid live candles ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
 | `frontend/src/globe.test.ts` | Tests: globe; countries in headlines |
+| `frontend/src/gradual.ts` | Long calculations a few milliseconds at a time, so that prices keep moving on the page meanwhile |
 | `frontend/src/heatmap.test.ts` | Tests: liquidity heatmap ([[D-096 Liquidity heatmap from the order book and Binance's depth archive\|D-096]]) |
 | `frontend/src/layouts.test.ts` | Tests: chart layouts ([[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]]); chart indicators ([[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]]) |
 | `frontend/src/legal.test.ts` | Tests: legal texts |
@@ -592,6 +595,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/logic.test.ts` | Tests: time formatting; number formatting; session shading runs; roll markers; footprint grid; error messages |
 | `frontend/src/main.tsx` | Starts the page and loads the two fonts |
 | `frontend/src/news.test.ts` | Tests: news rules ([[D-101 News tab and alerts\|D-101]]); news feed ([[D-101 News tab and alerts\|D-101]]); sudden moves ([[D-101 News tab and alerts\|D-101]]) |
+| `frontend/src/nextTry.ts` | How long to wait after the n-th failure in a row (ms), wherever the app asks a source again by itself: one minute, then three times as long. null: the usual next time (`every`, 0 = none) comes sooner, or it has been tried often enough |
 | `frontend/src/optionFlow.test.ts` | Tests: trades of options ([[D-144 Options desk, rates and the world\|D-144]]); the feed of option trades; the record of the options |
 | `frontend/src/options.test.ts` | Tests: option prices ([[D-127 Options and stress tests in the browser\|D-127]]); option chain; positions of several options; the live feed; past volatility; stress tests and more |
 | `frontend/src/orderflow.test.ts` | Tests: order-flow selection; builder risk settings (A-01) |
@@ -602,9 +606,10 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/relief.test.ts` | Tests: surfaces in three dimensions ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/research.test.ts` | Tests: signal research |
 | `frontend/src/robustness.test.ts` | Tests: robustness display |
+| `frontend/src/room.test.ts` | Tests: the height of a large drawing in a panel ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/screener.test.ts` | Tests: the screener ([[D-128 Screener, news search, notes and files\|D-128]]); loading many markets; searching the news ([[D-128 Screener, news search, notes and files\|D-128]]); notes ([[D-128 Screener, news search, notes and files\|D-128]]); saving to files ([[D-128 Screener, news search, notes and files\|D-128]]) |
 | `frontend/src/styles.css` | All styles; colours come from theme.ts ([[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]], [[D-087 Layout templates and colour customisation\|D-087]]) |
-| `frontend/src/terminal.test.ts` | Tests: the list of functions ([[D-123 Terminal with a command line\|D-123]]); very small prices ([[F-085 Coins with tiny prices showed zero\|F-085]]); the command line; panels; watchlists ([[D-124 Market monitor and fluid charts\|D-124]]); the market monitor ([[D-124 Market monitor and fluid charts\|D-124]]) and more |
+| `frontend/src/terminal.test.ts` | Tests: the list of functions ([[D-123 Terminal with a command line\|D-123]]); very small prices ([[F-085 Coins with tiny prices showed zero\|F-085]]); asking a source again after it failed; the command line; panels; watchlists ([[D-124 Market monitor and fluid charts\|D-124]]) and more |
 | `frontend/src/tickers.test.ts` | Tests: ticker search |
 | `frontend/src/tiles.test.ts` | Tests: free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]) |
 | `frontend/src/timeframes.test.ts` | Tests: timeframes and live windows |
@@ -612,7 +617,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/trials.ts` | The research log ([[D-134 One research log counts every try\|D-134]]): every different rule tested in Signal lab, Backtest, Optimize, Portfolio and Robustness, per research question |
 | `frontend/src/vite-env.d.ts` | Types of the build tool |
 | `frontend/src/volumeNodes.test.ts` | Tests: high volume nodes ([[D-142 High volume nodes and heavy absorption\|D-142]]); heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]); volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); what happened after a mark ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); chart and builder agree ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
-| `frontend/src/world.test.ts` | Tests: sun and night; world clocks; the flat map; satellite files; sea lanes; straits and more |
+| `frontend/src/world.test.ts` | Tests: sun and night; world clocks; the flat map; pictures of the whole earth; satellite files; sea lanes and more |
+| `frontend/src/zoneTime.test.ts` | Tests: days of a time zone on the charts ([[F-102 Days on the charts began at midnight world time\|F-102]]) |
 
 ### Python
 

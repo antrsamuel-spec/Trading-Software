@@ -32,7 +32,7 @@ import { DayLayer, dayRanges, quartersOf } from "../chart/dayLayer";
 import { SessionShade } from "../chart/sessionShade";
 import { continuing, type CandleFeed } from "../live/candleFeed";
 import { compact } from "../footprintGrid";
-import { formatFull, formatTick, pricePrecision, type Zone } from "../format";
+import { formatFull, formatTick, grouped, pricePrecision, type Zone } from "../format";
 import { usePid } from "../ids";
 import { addDrawing, DrawingLayer, drawingsFor, logicalToTime, timeToLogical, MAX_STROKE, newId, removeDrawing, replaceDrawing, selectDrawing, selectedDrawing,
   subscribeDrawings, type Drawing, type Point } from "../chart/drawings";
@@ -977,7 +977,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
             <b className={direction}>H {bar.high.toFixed(digits)}</b>
             <b className={direction}>L {bar.low.toFixed(digits)}</b>
             <b className={direction}>C {bar.close.toFixed(digits)}</b>
-            <b className={direction}>V {bar.volume.toLocaleString("en-US")}</b>
+            <b className={direction}>V {grouped(bar.volume, 0, 3)}</b>
             <b className="wide-only">{SESSION_NAMES[bar.session] ?? ""}</b>
             {bar.provisional && <b>PROVISIONAL: still forming, built from completed 5m bars</b>}
             {foot && <b id={pid("fp-readout")} className={foot.delta >= 0 ? "up" : "down"}>Δ {signed(foot.delta)}</b>}

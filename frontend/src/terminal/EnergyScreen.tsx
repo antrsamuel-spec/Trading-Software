@@ -7,6 +7,7 @@ import { movesOf } from "../economy/curves";
 import { FLOWS, gapBefore, seasonAt, yearOf, type Flow } from "../economy/energy";
 import { DAY, dayText } from "../economy/measures";
 import { energy } from "../economy/sources";
+import { grouped } from "../format";
 import { COMPARE_COLORS } from "../theme";
 import { HOUR, last, Loading, share, signed, Source } from "./economyParts";
 import { FN } from "./functions";
@@ -20,7 +21,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 /** ENRG: stocks, flows and price of US oil and gas. */
 export function Energy({ i, page, visible }: ScreenProps) {
   const { data, error } = useLoad(visible ? energy : null, "enrg", HOUR), chosen = FLOWS.find((f) => f.id === WORDS[page.arg.trim().toUpperCase()]) ?? FLOWS[0]!;
-  const text = (f: Flow, v: number) => (v / f.per).toLocaleString("en-US", { minimumFractionDigits: f.digits, maximumFractionDigits: f.digits }).replace("-", "−");
+  const text = (f: Flow, v: number) => grouped(v / f.per, f.digits).replace("-", "−");
   const rows = useMemo(() => (data ? FLOWS.flatMap((f) => { const s = data.weekly[f.id] ?? [], m = movesOf(s), p = last(s); return m && p ? [{ f, s, m, p, season: seasonAt(s, p.time) }] : []; }) : []), [data]);
   const year = useMemo(() => (data ? yearOf(data.weekly[chosen.id] ?? []) : null), [data, chosen]);
   const points = useMemo((): BandPoint[] => (year?.rows ?? []).map((r) => ({ x: r.at, name: `Week to ${dayText(r.time)}`, low: r.season?.low ?? null, high: r.season?.high ?? null, mean: r.season?.mean ?? null, now: r.now, before: r.before })), [year]);

@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 
 import type { SymbolInfo } from "../api";
-import { pricePrecision } from "../format";
+import { grouped, pricePrecision } from "../format";
 import { priceBoard } from "../live/prices";
 
 const LARGE = ["BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA"], USUAL = 3;
@@ -50,7 +50,7 @@ export function PriceStrip({ charted, place, symbols, onPick, title }: { charted
         return (
           <button type="button" key={s.symbol} className="price-chip" data-symbol={s.symbol} onClick={() => onPick(s.symbol)}>
             <b>{s.symbol}</b>
-            <span className="price">{q ? q.price.toLocaleString("en-US", { minimumFractionDigits: pricePrecision(s.tick_size), maximumFractionDigits: pricePrecision(s.tick_size) }) : "…"}</span>
+            <span className="price">{q ? grouped(q.price, pricePrecision(s.tick_size)) : "…"}</span>
             {change !== null && <span className={change >= 0 ? "up" : "down"}>{change >= 0 ? "+" : ""}{(change * 100).toFixed(2)}%</span>}
           </button>
         );

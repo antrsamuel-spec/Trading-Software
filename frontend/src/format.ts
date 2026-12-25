@@ -13,21 +13,37 @@ function zoneOption(zone: Zone): string | undefined {
   return zone === "local" ? undefined : zone;
 }
 
-function part(seconds: number, zone: Zone, options: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: zoneOption(zone), hourCycle: "h23", ...options }).format(
-    new Date(seconds * 1000),
-  );
+// Making a formatter takes far longer than using it, and live pages write hundreds of texts a second: each one is made once.
+const KINDS = {
+  day: { year: "numeric", month: "2-digit", day: "2-digit" }, clock: { hour: "2-digit", minute: "2-digit" }, seconds: { hour: "2-digit", minute: "2-digit", second: "2-digit" },
+  year: { year: "numeric" }, month: { month: "short" }, date: { month: "short", day: "numeric" }, zone: { timeZoneName: "short" },
+} satisfies Record<string, Intl.DateTimeFormatOptions>;
+type Kind = keyof typeof KINDS;
+const dates = new Map<string, Intl.DateTimeFormat>(), numbers = new Map<number, Intl.NumberFormat>();
+function formatter(zone: Zone, kind: Kind): Intl.DateTimeFormat {
+  // The computer's own zone can change while the page is open.
+  const key = `${kind}:${zone === "local" ? new Date().getTimezoneOffset() : zone}`;
+  let f = dates.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(kind === "zone" ? "en-US" : "en-CA", { timeZone: zoneOption(zone), ...(kind === "zone" ? {} : { hourCycle: "h23" as const }), ...KINDS[kind] });
+    dates.set(key, f);
+  }
+  return f;
+}
+const part = (seconds: number, zone: Zone, kind: Kind): string => formatter(zone, kind).format(seconds * 1000);
+
+/** "42,793.10": thousands separated, with `least` to `most` decimals. */
+export function grouped(v: number, least = 0, most = least): string {
+  const key = least * 100 + most;
+  let f = numbers.get(key);
+  if (!f) numbers.set(key, f = new Intl.NumberFormat("en-US", { minimumFractionDigits: least, maximumFractionDigits: most }));
+  return f.format(v);
 }
 
 /** "2026-11-09 15:05 CST" in the chosen zone. */
 export function formatFull(seconds: number, zone: Zone): string {
-  const date = part(seconds, zone, { year: "numeric", month: "2-digit", day: "2-digit" });
-  const clock = part(seconds, zone, { hour: "2-digit", minute: "2-digit" });
-  const name =
-    new Intl.DateTimeFormat("en-US", { timeZone: zoneOption(zone), timeZoneName: "short" })
-      .formatToParts(new Date(seconds * 1000))
-      .find((p) => p.type === "timeZoneName")?.value ?? "";
-  return `${date} ${clock} ${name}`.trim();
+  const name = formatter(zone, "zone").formatToParts(seconds * 1000).find((p) => p.type === "timeZoneName")?.value ?? "";
+  return `${part(seconds, zone, "day")} ${part(seconds, zone, "clock")} ${name}`.trim();
 }
 
 /** "2026-12-10", for values that belong to a day. */
@@ -62,15 +78,15 @@ export function zoneClock(zone: Zone): (seconds: number) => number {
 export function formatTick(seconds: number, tickType: number, zone: Zone): string {
   // Daily candles are stamped midnight UTC; in America that is still the evening before (F-080). Shorter candles have days of the zone (F-102).
   const days = seconds % DAY === 0 ? "UTC" : zone;
-  if (tickType === 0) return part(seconds, days, { year: "numeric" });
-  if (tickType === 1) return part(seconds, days, { month: "short" });
-  if (tickType === 2) return part(seconds, days, { month: "short", day: "numeric" });
-  return part(seconds, zone, { hour: "2-digit", minute: "2-digit" });
+  if (tickType === 0) return part(seconds, days, "year");
+  if (tickType === 1) return part(seconds, days, "month");
+  if (tickType === 2) return part(seconds, days, "date");
+  return part(seconds, zone, "clock");
 }
 
 /** "14:05:30" (or "14:05") in the chosen zone, for the live heatmap's time axis. */
 export function formatClock(seconds: number, zone: Zone, withSeconds = true): string {
-  return part(seconds, zone, { hour: "2-digit", minute: "2-digit", ...(withSeconds ? { second: "2-digit" } : {}) });
+  return part(seconds, zone, withSeconds ? "seconds" : "clock");
 }
 
 export function pricePrecision(tick: number): number {
@@ -82,7 +98,7 @@ export function pricePrecision(tick: number): number {
 export function money(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "n/a";
   const sign = value < 0 ? "-" : "";
-  return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${sign}$${grouped(Math.abs(value), 2)}`;
 }
 
 export function percent(value: number | null | undefined, digits = 1): string {

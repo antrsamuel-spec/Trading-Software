@@ -93,7 +93,7 @@ describe("free arrangement of panels (D-130)", () => {
       const inner = t.reduce((n, x) => n + Number(x.x + x.w < 0.9999) + Number(x.y + x.h < 0.9999), 0);
       if (touched.length !== inner || new Set(touched).size !== inner) throw new Error(`lines at step ${i}: ${JSON.stringify(t)}`);
     }
-  });
+  }, 60_000); // About three seconds; a busy computer needs longer than the usual limit of five.
 
   it("broken saved arrangements are refused", () => {
     expect(cleanTiles(JSON.parse(JSON.stringify(four())), 12)).toEqual(four());

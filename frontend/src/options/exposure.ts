@@ -34,6 +34,42 @@ export const HEDGE: Record<Measure, 1 | -1> = { gamma: 1, gross: 1, theta: 1, de
 /** The same with the assumption about who holds what: the firms own the calls and have sold the puts. "gross" leaves it out. */
 export const effect = (m: Measure, o: Open, price: number, now: number): number => HEDGE[m] * (m === "gross" || o.call ? 1 : -1) * owned(m, o, price, now) + 0;
 export const sum = (m: Measure, list: readonly Open[], price: number, now: number): number => { let v = 0; for (const o of list) v += effect(m, o, price, now); return v; };
+/**
+ * sum() for many prices, many times faster: sweep(m, list, prices)(now). A call and a put of one strike and expiry at the same
+ * volatility are one line; what does not depend on the price is worked out once per line; prices at which nothing is left of an
+ * option (eight standard deviations away) are skipped.
+ */
+export function sweep(m: Measure, list: readonly Open[], prices: readonly number[]): (now: number) => Float64Array {
+  const n = prices.length, logs = Float64Array.from(prices, Math.log), lines = new Map<string, { strike: number; iv: number; expiry: number; size: number; puts: number }>();
+  for (const o of list) {
+    if (!(o.iv > 0) || !(o.open > 0)) continue;
+    const id = `${o.expiry} ${o.strike} ${o.iv}`, size = HEDGE[m] * (m === "gross" || o.call ? 1 : -1) * o.open;
+    let l = lines.get(id);
+    if (!l) lines.set(id, l = { strike: Math.log(o.strike), iv: o.iv, expiry: o.expiry, size: 0, puts: 0 });
+    l.size += size;
+    if (!o.call) l.puts += size;
+  }
+  return (now) => {
+    const out = new Float64Array(n);
+    for (const { strike, iv, expiry, size, puts } of lines.values()) {
+      const years = (expiry - now) / YEAR_MS;
+      if (!(years > 0)) continue;
+      const time = Math.sqrt(years), root = iv * time, half = root / 2;
+      if (m === "delta") {
+        for (let k = 0; k < n; k++) { const d1 = (logs[k]! - strike) / root + half; out[k]! += prices[k]! * (size * (d1 > 8 ? 1 : d1 < -8 ? 0 : ncdf(d1)) - puts); }
+        continue;
+      }
+      // Every other measure is the bell curve times a straight line: density * (a + b * d1).
+      const b = m === "vanna" ? -1 / iv / 100 : m === "charm" ? 1 / (2 * years) / 365 : 0;
+      const a = m === "vanna" || m === "charm" ? -b * root : m === "theta" ? -iv / (2 * time) / 365 : 0.01 / root;
+      for (let k = 0; k < n; k++) {
+        const d1 = (logs[k]! - strike) / root + half;
+        if (d1 < 8 && d1 > -8) out[k]! += size * prices[k]! * Math.exp(-d1 * d1 / 2) / ROOT * (a + b * d1);
+      }
+    }
+    return out;
+  };
+}
 
 /** The middle futures price over all options: one price for every expiry, as gamma.py takes it. */
 export function priceOf(c: Chain): number {
@@ -65,7 +101,8 @@ export function byStrike(list: readonly Open[], m: Measure, price: number, now: 
 export interface CurvePoint { price: number; total: number }
 /** Net gamma if the price were somewhere else, from 20 % below to 20 % above. */
 export function curveOf(list: readonly Open[], price: number, now: number, span = 0.2, steps = 161): CurvePoint[] {
-  return Array.from({ length: steps }, (_, k) => { const at = price * (1 - span + 2 * span * k / (steps - 1)); return { price: at, total: sum("gamma", list, at, now) }; });
+  const prices = Array.from({ length: steps }, (_, k) => price * (1 - span + 2 * span * k / (steps - 1))), totals = sweep("gamma", list, prices)(now);
+  return prices.map((at, k) => ({ price: at, total: totals[k]! }));
 }
 /** The price nearest to now at which net gamma changes its sign; null if it does not within the curve. */
 export function flipOf(curve: readonly CurvePoint[], price: number): number | null {

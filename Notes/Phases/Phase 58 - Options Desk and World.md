@@ -39,7 +39,7 @@ Branch `phase-58-options-desk`.
 | `SHIP` | Straits against last week and last year, 18 ports from space, ships now in the Baltic Sea |
 | `DATA` | 18 sets of data as files, put together in the browser |
 
-**Around it:** six authorities among the news sources, five world clocks, six ready-made desks under **View**, satellite picture and night for the News globe. The dates on the charts now stand at midnight of the chosen time zone ([[F-102 Days on the charts began at midnight world time|F-102]]). When a source fails, its page asks again after a minute ([[F-103 A page waited up to an hour after a source failed|F-103]]). Large charts take the height their panel has.
+**Around it:** six authorities among the news sources, five world clocks, six ready-made desks under **View**, satellite picture and night for the News globe. The dates on the charts now stand at midnight of the chosen time zone ([[F-102 Days on the charts began at midnight world time|F-102]]). When a source fails, its page asks again after a minute ([[F-103 A page waited up to an hour after a source failed|F-103]]). Large charts take the height their panel has. Long calculations run in small pieces, so that live prices keep moving ([[F-104 Pages with options stood still for moments|F-104]]).
 
 **Academy:** the elective tracks [[AC E1.1 Gamma, strike by strike|Reading the options market]] and [[AC E2.1 Reading a US figure - new, usual, unusual|Reading the world economy]], lessons on time quarters and on files: 18 lessons, 15 practice tasks, 12 drawings, two final tests.
 

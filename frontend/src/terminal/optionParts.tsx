@@ -1,6 +1,7 @@
 /** Parts and number formats shared by the option and risk screens (D-127). */
 import { useEffect, useState } from "react";
 
+import { grouped } from "../format";
 import { DataCredit } from "../legal/Notices";
 import { OPTION_COINS, type Chain, type Expiry } from "../options/chain";
 import { optionFeed, type OptionFeed } from "../options/feed";
@@ -8,12 +9,12 @@ import { offer } from "../options/record";
 import { useFeed } from "./parts";
 import { loadSymbol } from "./store";
 
-export const num = (v: number, d = 0): string => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+export const num = (v: number, d = 0): string => grouped(v, d);
 /** The sign belongs to the rounded number: no "−0". */
 export const signed = (v: number, d = 0, plus = "+"): string => { const t = num(Math.abs(v), d); return `${/[1-9]/.test(t) ? (v > 0 ? plus : "−") : ""}${t}`; };
 /** Decimals that fit the coin's price. */
 export const digits = (index: number): number => (index > 10_000 ? 1 : index > 500 ? 2 : index > 5 ? 3 : 5);
-export const strikeText = (v: number): string => v.toLocaleString("en-US", { maximumFractionDigits: 6 });
+export const strikeText = (v: number): string => grouped(v, 0, 6);
 export const vol = (v: number | null | undefined): string => (v == null ? "–" : `${(v * 100).toFixed(1)} %`);
 export const points = (v: number | null): string => (v === null ? "–" : signed(v * 100, 1));
 export const money = (v: number, plus = ""): string => { const a = Math.abs(v); return a === Infinity ? "no limit" : `${signed(v, a >= 1000 ? 0 : a >= 0.1 || a === 0 ? 2 : 4, plus)} $`; };

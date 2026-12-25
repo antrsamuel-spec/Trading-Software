@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import golden from "./options/gammaGolden.json";
 import { curveOf, effect, flipOf, sum, type Open } from "./options/exposure";
-import { fieldAt, flipNear, mapOf, within, zeroIn } from "./options/field";
+import { finish, inPieces, type Work } from "./gradual";
+import { fieldSteps, flipNear, mapSteps, within, zeroIn } from "./options/field";
 import { between } from "./terminal/GammaScreens";
 import { big, span } from "./terminal/exposureParts";
 
@@ -26,7 +27,7 @@ describe("the gamma field (D-144)", () => {
     expect(flipNear([o(100, true, 5)], 100, NOW)).toBeNull();
   });
   it("has the strength of every strike at every moment, its sum, and the walls", () => {
-    const moments = [{ time: NOW, price: 100 }, { time: NOW + 3_600_000, price: 104 }, { time: NOW + 7_200_000, price: 101 }], f = fieldAt("gamma", moments, (t) => (t === moments[1]!.time ? null : BOOK), 1);
+    const moments = [{ time: NOW, price: 100 }, { time: NOW + 3_600_000, price: 104 }, { time: NOW + 7_200_000, price: 101 }], f = finish(fieldSteps("gamma", moments, (t) => (t === moments[1]!.time ? null : BOOK), 1));
     expect(f.strikes).toEqual([90, 95, 100, 105, 110]);
     const row = f.strikes.indexOf(105);
     expect(f.values[row]![0]).toBeCloseTo(effect("gamma", BOOK[2]!, 100, NOW), 9);
@@ -37,11 +38,22 @@ describe("the gamma field (D-144)", () => {
     expect(f.peak).toBeGreaterThan(0);
   });
   it("asks what would be at other prices and later, without options that have ended", () => {
-    const m = mapOf("gamma", BOOK, [NOW, NOW + 3 * DAY], [95, 100, 105]);
+    const m = finish(mapSteps("gamma", BOOK, [NOW, NOW + 3 * DAY], [95, 100, 105]));
     expect(m.values[1]![0]).toBeCloseTo(sum("gamma", BOOK, 100, NOW), 9);
     expect(m.values[2]![1]).toBeCloseTo(sum("gamma", BOOK.filter((x) => x.expiry > NOW + 3 * DAY), 105, NOW + 3 * DAY), 9);
     expect(zeroIn([[-1], [1], [3]], [95, 100, 105], 0, 99)).toBeCloseTo(97.5, 9);
     expect(zeroIn([[1], [2]], [95, 100], 0, 99)).toBeNull();
+  });
+  it("works in pieces: the same result, others get their turn meanwhile, and it stops when nobody wants it any more", async () => {
+    function* count(): Work<number> { let sum = 0; for (let k = 0; k < 40; k++) { yield; const until = performance.now() + 1; while (performance.now() < until); sum += k; } return sum; }
+    let turns = 0;
+    const timer = setInterval(() => { turns += 1; }, 1);
+    expect(await inPieces(count(), () => true, 4)).toBe(780);
+    clearInterval(timer);
+    expect(turns).toBeGreaterThan(2);
+    expect(finish(count())).toBe(780);
+    let asked = 0;
+    expect(await inPieces(count(), () => ++asked < 3, 4)).toBeNull();
   });
   it("finds places between strikes, and writes numbers and times shortly", () => {
     expect([between([10, 20, 40], 30), between([10, 20, 40], 10), between([10, 20, 40], 5), between([10, 20, 40], 99)]).toEqual([1.5, 0, 0, 2]);

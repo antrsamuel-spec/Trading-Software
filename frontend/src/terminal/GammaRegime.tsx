@@ -22,10 +22,21 @@ const CELLS: Record<"calm" | "drive", Record<"steady" | "rising", [string, strin
 };
 const Head = ({ id, children }: { id?: string; children: React.ReactNode }) => <h4 className="term-head" id={id}>{children}</h4>;
 
-/** What was written down about the past days: marks every five minutes, else levels worked out from the hourly books. */
+/**
+ * What was written down about the past days: marks every five minutes, else levels worked out from the hourly books. Of those
+ * the newest 170 are used, read day by day: a day is a large file.
+ */
 async function history(coin: string): Promise<Mark[]> {
-  const now = Date.now(), list = await marks(coin, now - 30 * DAY_MS, now), have = new Set(list.map((m) => Math.floor(m.time / HOUR))), more = (await books(coin, now - 40 * DAY_MS, now)).filter((b) => !have.has(Math.floor(b.time / HOUR))).slice(-170);
-  const extra = more.map((b): Mark => { const open = within(b.options, NEAR, b.time); return { time: b.time, price: b.price, total: sum("gamma", open, b.price, b.time), flip: flipNear(open, b.price, b.time), call: null, put: null, vol: null, score: null, hedging: null }; });
+  const now = Date.now(), list = await marks(coin, now - 30 * DAY_MS, now), have = new Set(list.map((m) => Math.floor(m.time / HOUR))), extra: Mark[] = [];
+  for (const { day } of await recordedDays(coin)) {
+    const from = Date.parse(`${day}T00:00:00Z`);
+    if (extra.length >= 170 || from < now - 40 * DAY_MS) break;
+    for (const b of (await books(coin, from, from + DAY_MS - 1)).reverse()) {
+      if (extra.length >= 170 || have.has(Math.floor(b.time / HOUR))) continue;
+      const open = within(b.options, NEAR, b.time);
+      extra.push({ time: b.time, price: b.price, total: sum("gamma", open, b.price, b.time), flip: flipNear(open, b.price, b.time), call: null, put: null, vol: null, score: null, hedging: null });
+    }
+  }
   return [...list, ...extra].sort((a, b) => a.time - b.time);
 }
 /** Net gamma at the start of every recorded day, and how far the price then moved. */
@@ -52,6 +63,8 @@ export function GammaRegime({ i, page, zone, visible, symbol }: ScreenProps) {
       curve: [{ name: "Now", color: palette.accent, points: pointsOf(list, now) }, ...(before ? [{ name: "A day ago", color: palette.muted, points: pointsOf(within(before.options, NEAR, before.time), before.time) }] : []), ...(next ? [{ name: `After ${expiryLabel(next.time)}`, color: COMPARE_COLORS[0]!, points: pointsOf(rest, now), dashed: true }] : [])] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slow, coin, chain !== null, before]);
+  // Seven thousand trades a day and six measures: often enough every 15 seconds.
+  const day = useMemo(() => (trades.complete ? new Map(ROWS.map((m) => [m, traded(m, trades.trades, now - DAY_MS, price, now)])) : null), [slow, coin, trades.complete, chain !== null]); // eslint-disable-line react-hooks/exhaustive-deps
   const hourly = useMemo(() => { const p = past ?? []; return { total: [{ name: "Net gamma", color: palette.accent, points: p.map((m) => ({ time: Math.floor(m.time / 1000), value: m.total / 1e6 })) }], price: [{ name: "Price", color: palette.text, points: p.map((m) => ({ time: Math.floor(m.time / 1000), value: m.price })) }, { name: "Zero gamma", color: palette.accent, points: p.flatMap((m) => (m.flip === null ? [] : [{ time: Math.floor(m.time / 1000), value: m.flip }])) }] }; }, [past]);
   if (!ok) return <NoOptions i={i} coin={coin} />;
   if (!chain || !data) return <Waiting feed={feed} />;
@@ -83,7 +96,7 @@ export function GammaRegime({ i, page, zone, visible, symbol }: ScreenProps) {
         <table className="term-table" id={`rgm-exposure-${i}`}>
           <thead><tr><th>Estimated</th><th>Open options</th><th title="The other side of every trade of the past 24 hours, as it stands now">Trades of 24 hours</th><th>In</th><th>Reading</th></tr></thead>
           <tbody>{ROWS.map((m) => {
-            const open = sum(m, data.list, price, now), fresh = trades.complete ? traded(m, trades.trades, now - DAY_MS, price, now) : null, share = fresh === null || !open ? null : Math.abs(fresh / open);
+            const open = sum(m, data.list, price, now), fresh = day?.get(m) ?? null, share = fresh === null || !open ? null : Math.abs(fresh / open);
             return <tr key={m} data-measure={m}><th scope="row" title={MEASURE[m].about}>{MEASURE[m].name}</th><td className={side(open)}>{big(open)}</td><td className={fresh === null ? "muted" : side(fresh)}>{fresh === null ? (trades.error ? "not loaded" : "loading…") : big(fresh)}</td><td className="muted">{MEASURE[m].unit}</td><td>{open >= 0 ? MEASURE[m].plus : MEASURE[m].minus}{share === null ? "" : share < 0.05 ? ", hardly changed" : (fresh! >= 0) === (open >= 0) ? ", and the trades add to it" : ", but the trades work against it"}</td></tr>;
           })}</tbody>
         </table>

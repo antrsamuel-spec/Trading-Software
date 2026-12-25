@@ -113,3 +113,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-101 The weights of US inflation follow from its index numbers\|F-101]] | data | Calculated to about 0.05 points; a split that does not fit is refused |
 | [[F-102 Days on the charts began at midnight world time\|F-102]] | charts | Dates on the time axis now stand at midnight of the chosen zone, and daily candles carry their own date; resolved |
 | [[F-103 A page waited up to an hour after a source failed\|F-103]] | data | Pages of the terminal ask again after 1, 3, 9 and 27 minutes; resolved |
+| [[F-104 Pages with options stood still for moments\|F-104]] | browser | Formatters are built once, options are prepared once for all prices, refreshes run in small pieces; resolved |

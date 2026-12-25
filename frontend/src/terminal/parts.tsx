@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { Meta, SymbolInfo } from "../api";
-import { pricePrecision, type Zone } from "../format";
+import { grouped, pricePrecision, type Zone } from "../format";
 import { priceBoard } from "../live/prices";
 import { nextTry } from "../nextTry";
 import { subscribeTerminal, terminal, type Page } from "./store";
@@ -49,8 +49,7 @@ export function Tick({ value, children, className = "" }: { value: number | null
 }
 
 export const priceText = (v: number | null | undefined, s: SymbolInfo | undefined): string => {
-  const d = pricePrecision(s?.tick_size ?? 0.01);
-  return v == null ? "…" : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  return v == null ? "…" : grouped(v, pricePrecision(s?.tick_size ?? 0.01));
 };
 export const pct = (v: number | null | undefined, digits = 2): string => (v == null ? "…" : `${v >= 0 ? "+" : ""}${(v * 100).toFixed(digits)}%`);
 export const side = (v: number | null | undefined): string => (v == null || v === 0 ? "" : v > 0 ? "up" : "down");
