@@ -40,12 +40,31 @@ export function formatIso(iso: string, zone: Zone): string {
   return formatFull(Date.parse(iso) / 1000, zone);
 }
 
+const HOUR = 3600, DAY = 86_400;
+/** Seconds to add to world time to get the clock of a zone. Clocks change twice a year, at a full hour: one look per day is enough. */
+export function zoneClock(zone: Zone): (seconds: number) => number {
+  if (zone === "UTC") return () => 0;
+  const clock = new Intl.DateTimeFormat("en-US", { timeZone: zoneOption(zone), hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" });
+  const known = new Map<number, number>();
+  const at = (t: number): number => {
+    let shift = known.get(t);
+    if (shift === undefined) {
+      const p = new Map(clock.formatToParts(new Date(t * 1000)).map((x) => [x.type, Number(x.value)]));
+      shift = Date.UTC(p.get("year")!, p.get("month")! - 1, p.get("day")!, p.get("hour")!, p.get("minute")!) / 1000 - t;
+      known.set(t, shift);
+    }
+    return shift;
+  };
+  return (seconds) => { const day = Math.floor(seconds / DAY) * DAY, shift = at(day); return shift === at(day + DAY) ? shift : at(Math.floor(seconds / HOUR) * HOUR); };
+}
+
 /** Tick label for the time axis. tickType follows lightweight-charts' TickMarkType (0 year .. 4 seconds). */
 export function formatTick(seconds: number, tickType: number, zone: Zone): string {
-  // The chart marks a new month or year at midnight UTC; in America that is still the evening before (F-080).
-  if (tickType === 0) return part(seconds, "UTC", { year: "numeric" });
-  if (tickType === 1) return part(seconds, "UTC", { month: "short" });
-  if (tickType === 2) return part(seconds, zone, { month: "short", day: "numeric" });
+  // Daily candles are stamped midnight UTC; in America that is still the evening before (F-080). Shorter candles have days of the zone (F-102).
+  const days = seconds % DAY === 0 ? "UTC" : zone;
+  if (tickType === 0) return part(seconds, days, { year: "numeric" });
+  if (tickType === 1) return part(seconds, days, { month: "short" });
+  if (tickType === 2) return part(seconds, days, { month: "short", day: "numeric" });
   return part(seconds, zone, { hour: "2-digit", minute: "2-digit" });
 }
 

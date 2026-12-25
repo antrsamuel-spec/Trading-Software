@@ -4,7 +4,7 @@ import { errorMessage, type FootprintBar } from "./api";
 import { buildGrid, cellColor, compact, imbalances, mergeFactor, mergeRows, tight } from "./footprintGrid";
 import { rollMarkers } from "./chart/markers";
 import { sessionRuns } from "./chart/sessionShade";
-import { formatFull, formatTick, money, parseNumberList, percent, pricePrecision } from "./format";
+import { formatFull, formatTick, money, parseNumberList, percent, pricePrecision, zoneClock } from "./format";
 import { palette, rgb } from "./theme";
 
 describe("time formatting", () => {
@@ -31,6 +31,16 @@ describe("time formatting", () => {
     expect(formatTick(Date.UTC(2026, 11, 1) / 1000, 1, "America/Chicago")).toBe("Dec");
     expect(formatTick(Date.UTC(2027, 0, 1) / 1000, 0, "America/Chicago")).toBe("2027");
     expect(formatTick(t, 3, "America/Chicago")).toBe("09:00");
+  });
+  it("names a daily candle after its own day in every zone, and a shorter one after the day of the zone (F-102)", () => {
+    expect(formatTick(Date.UTC(2026, 11, 24) / 1000, 2, "America/Chicago")).toBe("Dec 24");
+    expect(formatTick(Date.UTC(2026, 11, 24, 6) / 1000, 2, "America/Chicago")).toBe("Dec 24");
+    expect(formatTick(Date.UTC(2026, 11, 24, 5) / 1000, 2, "America/Chicago")).toBe("Dec 23");
+  });
+  it("knows the clock of a zone on both sides of a change", () => {
+    const ny = zoneClock("America/New_York"), hours = (y: number, m: number, d: number, h: number) => ny(Date.UTC(y, m, d, h) / 1000) / 3600;
+    expect([hours(2026, 2, 8, 6), hours(2026, 2, 8, 7), hours(2026, 10, 1, 5), hours(2026, 10, 1, 6)]).toEqual([-5, -4, -4, -5]);
+    expect(zoneClock("UTC")(1_700_000_000)).toBe(0);
   });
 });
 

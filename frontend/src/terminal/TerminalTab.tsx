@@ -36,7 +36,7 @@ import { Notes } from "./NotesScreen";
 import { Risk } from "./RiskScreen";
 import { SaveAll, SaveMenu } from "./SaveParts";
 import { Screener } from "./ScreenerScreen";
-import { addPanel, closePanel, deleteView, evenPanels, goBack, GROUP_NAMES, GROUPS, hasBefore, openBefore, openDesk, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
+import { addPanel, closePanel, deleteView, evenPanels, goBack, GROUP_NAMES, GROUPS, openBefore, openDesk, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
 
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   W: Watchlist, MOST: Movers, DES: Description, HP: PriceHistory, FUND: Funding, OI: OpenInterest, QR: TradeList,
@@ -80,7 +80,7 @@ export function TerminalTab({ meta, zone, visible, onRun }: Props) {
             <optgroup label="Ready-made">{DESKS.map((d) => <option key={d.id} value={`desk:${d.id}`} title={d.about}>{d.name}</option>)}</optgroup>
             <optgroup label="This arrangement">
               <option value="save">Save this view…</option>
-              {hasBefore() && <option value="before">Back to the one before</option>}
+              {s.before && <option value="before">Back to the one before</option>}
               {s.views.map((v) => <option key={`d${v.name}`} value={`del:${v.name}`}>Delete "{v.name}"</option>)}
             </optgroup>
           </select>

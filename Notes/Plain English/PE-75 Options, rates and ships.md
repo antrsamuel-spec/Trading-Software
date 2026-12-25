@@ -8,7 +8,7 @@ Up: [[Plain English Index]] · Technical: [[Phase 58 - Options Desk and World]],
 
 > **In plain words:** eleven new pages in the terminal: what open options do to the price, where interest rates may go, how much oil is in storage, and what the earth looks like today, with ships, storms and straits. Each page has a lesson.
 
-**The quickest way in:** open the terminal, press **View** and choose a desk, for example Options or World. Your own arrangement comes back with "The arrangement before".
+**The quickest way in:** open the terminal, press **View** and choose a desk, for example Options or World. Your own arrangement comes back with "Back to the one before", also after you close the app.
 
 | You want to know | Type |
 |---|---|

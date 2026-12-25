@@ -1,8 +1,9 @@
-import { AreaSeries, createChart, type IChartApi, type ISeriesApi, type Time, type UTCTimestamp } from "lightweight-charts";
+import { AreaSeries, type IChartApi, type ISeriesApi, type Time, type UTCTimestamp } from "lightweight-charts";
 import { useEffect, useRef } from "react";
 
 import type { Point } from "../api";
 import { keepFitted } from "../chart/keepFitted";
+import { zoneChart } from "../chart/zoneTime";
 import { formatFull, formatTick, type Zone } from "../format";
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion } from "../theme";
 
@@ -19,14 +20,15 @@ interface Props {
 /** Small time-series chart for equity and drawdown curves. */
 export function SeriesChart({ id, title, points, color, zone, invert = false, precision = 2 }: Props) {
   const container = useRef<HTMLDivElement>(null);
-  const chartRef = useRef<IChartApi | null>(null);
+  const chartRef = useRef<IChartApi | null>(null), turn = useRef<(zone: Zone) => void>(() => {});
   const fitted = useRef<ReturnType<typeof keepFitted> | null>(null);
   const seriesRef = useRef<ISeriesApi<"Area"> | null>(null);
   const themeVersion = useThemeVersion();
 
   useEffect(() => {
     if (!container.current) return;
-    const chart = createChart(container.current, { autoSize: true, timeScale: { timeVisible: true } });
+    const made = zoneChart(container.current, zone, { autoSize: true, timeScale: { timeVisible: true } }), chart = made.chart;
+    turn.current = made.turn;
     seriesRef.current = chart.addSeries(AreaSeries, { lineWidth: 2, priceLineVisible: false });
     chartRef.current = chart;
     fitted.current = keepFitted(chart, container.current);
@@ -36,6 +38,7 @@ export function SeriesChart({ id, title, points, color, zone, invert = false, pr
       seriesRef.current = null;
       chart.remove();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- another zone turns the chart below
   }, []);
 
   // Colours: on first render, when the colour prop changes, and when the theme changes (D-087).
@@ -51,6 +54,7 @@ export function SeriesChart({ id, title, points, color, zone, invert = false, pr
   }, [color, invert, precision, themeVersion]);
 
   useEffect(() => {
+    turn.current(zone);
     chartRef.current?.applyOptions({
       localization: { timeFormatter: (time: Time) => formatFull(time as number, zone) },
       timeScale: { tickMarkFormatter: (time: Time, type: number) => formatTick(time as number, type, zone) },

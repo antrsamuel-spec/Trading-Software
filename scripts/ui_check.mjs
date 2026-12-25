@@ -51,6 +51,9 @@ ws.onmessage = (event) => {
 };
 const hosts = [];
 let consented = false;
+// The statistics of the BIS were out of service for hours on 25 December 2026: asked at the start and again before their pages.
+const bisUp = () => fetch("https://stats.bis.org/api/v1/data/WS_CBPOL/D.US?lastNObservations=1&format=csv").then((r) => r.ok, () => false);
+let bisTrouble = !(await bisUp());
 const send = (method, params = {}) => new Promise((r) => { const id = nextId++; waiting.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
 const js = async (expression) => {
   const m = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
@@ -1058,10 +1061,17 @@ try {
     await setValue("news-show", "all");
     await sleep(300);
     check("news: 'Everything' lists more, newest first, with web links only", await js(`(() => { const r = [...document.querySelectorAll("#news-list .news-row a")]; return r.length >= ${shownNews} && r.every((a) => /^https?:/.test(a.href) && a.target === "_blank"); })()`));
+    await setValue("news-show", "official"); await sleep(300);
+    check("news: official voices are central banks and authorities only", await js(`(() => { const r = [...document.querySelectorAll("#news-list .news-row")]; return r.length > 0 && r.every((x) => /Federal Reserve|New York Fed|European Central Bank|Bundesbank|European Commission|International Energy Agency/.test(x.textContent)); })()`), (await js(`document.querySelector("#news-list .news-row")?.textContent.slice(0, 160)`)) ?? "none");
     await setValue("news-show", "market");
     await snap("12k-news");
     // D-140: the globe. Countries in the headlines can be chosen on it or in the list beside it.
     check("news: the globe is drawn", await until(`document.getElementById("news-globe")?.dataset.state === "ready"`, 30000), await text("news-globe"));
+    // D-144: the globe can wear the satellite picture, and shows where it is night.
+    await setValue("news-look", "today"); await js(`document.getElementById("news-sun").click()`); await sleep(6000);
+    check("news: the globe can show the satellite picture and the night", (await js(`document.getElementById("news-globe").dataset.look`)) === "today" && await js(`document.getElementById("news-sun").checked`));
+    await snap("12k1-news-globe-satellite");
+    await setValue("news-look", "map"); await js(`document.getElementById("news-sun").click()`); await sleep(300);
     const withNews = await js(`[...document.querySelectorAll("#news-country optgroup:first-of-type option")].map((o) => o.value)`);
     if (withNews.length) {
       const before = await js(`document.querySelectorAll("#news-list .news-row").length`);
@@ -1191,7 +1201,7 @@ try {
   check("indicators: volume pane by default, labelled; its figure stands above the chart only", /^Volume$/.test((await paneLabel("volume1"))?.text ?? ""), JSON.stringify(await paneLabel("volume1")));
   await click("indicators-button");
   check("indicators: menu opens with every indicator", (await js(`[...document.querySelectorAll("#indicators-menu [data-add]")].map(b => b.dataset.add).join(",")`))
-    === "book,sma,ema,bb,vwap,hvn,absorption,volume,rsi,macd,atr,stoch");
+    === "book,sma,ema,bb,vwap,hvn,absorption,expected,quarters,volume,rsi,macd,atr,stoch");
   await js(`document.querySelector('#indicators-menu [data-add="rsi"]').click()`);
   await js(`document.querySelector('#indicators-menu [data-add="sma"]').click()`);
   await js(`document.querySelector('#indicators-menu [data-add="macd"]').click()`);
@@ -1227,6 +1237,14 @@ try {
   check("indicators: HVN set to one keeps one, and is offered once", (await nodePrices()).length === 1 && (await js(`document.querySelector('#indicators-menu [data-add="hvn"]').disabled`)), (await nodePrices()).join());
   check("indicators: absorption says it needs a footprint chart", await js(`(() => { const b = document.querySelector('#indicators-menu [data-add="absorption"]'); return b.disabled && /footprint/.test(b.title); })()`));
   await js(`document.querySelector('#indicators-menu [data-indicator="hvn1"] .ind-remove').click()`);
+  // D-144: the range that options expected of each day, and the quarters of the day.
+  await js(`document.querySelector('#indicators-menu [data-add="expected"]').click()`);
+  check("indicators: the expected range names a usual day and counts the days that stayed inside", await until(`/Expected range ± [\\d.]+ % a day · \\d+ of \\d+ days? closed inside/.test(document.getElementById("readout").textContent)`, 60000), await text("readout"));
+  const inkOf = () => js(`(() => { const all = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height); let h = 0; for (const c of all.filter((x) => x.width === all[0].width && x.height === all[0].height)) { const d = c.getContext("2d").getImageData(0, Math.round(c.height * 0.8), c.width, Math.round(c.height * 0.19)).data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && d[i + 2] > 75 && d[i + 2] - d[i + 1] > 25) h++; } return h; })()`), plainInk = await inkOf(); // purple at the foot of the price, in both of its layers
+  await js(`document.querySelector('#indicators-menu [data-add="quarters"]').click()`); await sleep(700);
+  check("indicators: the quarters of the day are drawn, and both are offered once", (await inkOf()) > plainInk + 300 && await js(`["expected", "quarters"].every((k) => document.querySelector('#indicators-menu [data-add="' + k + '"]').disabled)`), `${plainInk} -> ${await inkOf()}`);
+  await snap("12d3-expected-quarters");
+  for (const id of ["expected1", "quarters1"]) await js(`document.querySelector('#indicators-menu [data-indicator="${id}"] .ind-remove').click()`);
   // Change a setting: the RSI length follows.
   await js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="rsi1"] input[data-param="length"]');
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "7"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
@@ -1928,7 +1946,13 @@ try {
     // Phase 40: the world economy (D-126)
     const cells = (sel) => js(`[...document.querySelectorAll("#term-panel-3 ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`);
     const big3 = async (name) => { await js(`document.querySelector('#term-panel-3 [aria-label="Enlarge"]').click()`); await sleep(1200); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
+    // The BIS was out of service for hours on 25 December 2026. Then the pages have to say so, and there is nothing to compare.
+    const bisDown = !(await bisUp()); bisTrouble ||= bisDown;
     await go("ECON");
+    if (bisDown) {
+      console.log("NOTE  ECON and COUN not checked: the statistics of the BIS are out of service");
+      check("economy: ECON says that its source does not answer", await ready(3, `/BIS|Bank for International Settlements/.test(p.querySelector(".banner")?.textContent ?? "")`, 60000), await inPanel(3, ".banner"));
+    } else {
     check("economy: ECON lists the twelve largest economies with rate and inflation", await ready(3, `p.querySelectorAll("tr[data-country]").length === 12 && [...p.querySelectorAll("tr[data-country]")].every((r) => /%/.test(r.children[1].textContent) && /%/.test(r.children[3].textContent) || r.dataset.country === "AR")`, 60000), JSON.stringify((await cells("tr[data-country]")).slice(0, 3)));
     // The exchange rates come from another source and can arrive later than the rates and inflation.
     await ready(3, `/%/.test(p.querySelector('tr[data-country="JP"]')?.children[5].textContent)`, 30000);
@@ -1951,24 +1975,44 @@ try {
     check("economy: a euro country shows the euro's key rate and its own inflation", await ready(3, `/Germany uses the euro/.test(p.textContent) && [...p.querySelectorAll(".des-facts dd")].slice(0, 3).every((d) => /%|[+−]/.test(d.textContent))`, 60000), (await inPanel(3, ".des-facts")).slice(0, 160));
     await go("COUN NOWHERE");
     check("economy: an unknown country is explained", await ready(3, `/No economy here is called "NOWHERE"/i.test(p.textContent)`));
-    await go("ECST");
-    // The labour bureau answers 25 questions a day per connection; several check runs in a row use them up.
-    await ready(3, `/25 questions a day/.test(p.textContent) || [...p.querySelectorAll("tr[data-figure]")].filter((r) => /\\d/.test(r.children[2].textContent)).length === 7`, 60000);
-    const limit = await js(`/25 questions a day/.test(document.getElementById("term-panel-3").textContent)`);
-    if (limit) { console.log("NOTE  US figures not checked: the bureau's 25 questions of today are used up"); check("economy: ECST explains the daily limit and shows no made-up figure", (await cells("tr[data-figure]")).every((r) => r[2] === "–")); }
-    else {
-    check("economy: ECST shows seven US figures", await ready(3, `[...p.querySelectorAll("tr[data-figure]")].filter((r) => /\\d/.test(r.children[2].textContent)).length === 7`, 60000), JSON.stringify((await cells("tr[data-figure]")).map((r) => r.slice(1, 5))));
-    await js(`document.querySelector('#term-panel-3 tr[data-figure="JOBS"]').click()`);
-    check("economy: a click shows a figure's history", await ready(3, `/New jobs in the month, thousands/.test(p.querySelector(".series-chart")?.textContent ?? "")`));
-    await big3("76-terminal-us-figures");
     }
+    const n = (t) => parseFloat(String(t).replace(/,/g, "").replace("−", "-"));
+    await go("ECST");
+    check("economy: ECST shows ten US figures with their usual range", await ready(3, `[...p.querySelectorAll("tr[data-figure]")].filter((r) => /\\d/.test(r.children[2].textContent) && /\\d/.test(r.children[5].textContent)).length === 10`, 60000), JSON.stringify((await cells("tr[data-figure]")).map((r) => r.slice(1, 6))));
+    await js(`document.querySelector('#term-panel-3 tr[data-figure="JOBS"]').click()`);
+    check("economy: a click shows a figure's history and its last twelve values", await ready(3, `/New jobs in the month, thousands/.test(p.querySelector("#ecst-chart-2")?.closest("figure").textContent ?? "") && p.querySelectorAll("#ecst-last-2 tbody tr").length === 12`));
+    await big3("76-terminal-us-figures");
+    await go("ECST CPI");
+    check("economy: inflation is taken apart", await ready(3, `p.querySelectorAll("table[data-parts] tr[data-part]").length >= 14 && !!p.querySelector("#ecst-adds-2 svg")`, 30000), JSON.stringify((await cells("table[data-parts] tr[data-part]")).slice(0, 2)));
+    const parts = await js(`Object.fromEntries([...document.querySelectorAll("#term-panel-3 table[data-parts] tr[data-part]")].map((r) => [r.dataset.part, [r.className, r.children[1].textContent, r.children[8].textContent]]))`);
+    const main = Object.entries(parts).filter(([id, r]) => id !== "ALL" && r[0] === "").map(([, r]) => r);
+    check("economy: the four groups weigh 100 % and add up to the whole", main.length === 4 && Math.abs(main.reduce((x, r) => x + n(r[1]), 0) - 100) < 0.3 && Math.abs(main.reduce((x, r) => x + n(r[2]), 0) - n(parts.ALL[2])) < 0.12, JSON.stringify([main, parts.ALL]));
+    await big3("76b-terminal-inflation");
     await go("GC");
     check("economy: GC draws three curves of US yields", await ready(3, `p.querySelectorAll(".curve-line").length === 3 && p.querySelectorAll('table[data-curve="United States"] tbody tr').length >= 12`, 60000), (await inPanel(3, "table[data-curve] tbody")).slice(0, 160));
     const us = Object.fromEntries((await cells(`table[data-curve] tbody tr`)).map((r) => [r[0], n(r[1])])), gap = n(await js(`document.querySelector("#term-panel-3 [data-gap] b").textContent`));
     check("economy: the gap is the 10-year minus the 2-year yield", Math.abs(Math.abs(us["10Y"] - us["2Y"]) - gap) < 0.006, `${us["10Y"]} ${us["2Y"]} ${gap}`);
     await js(`(() => { const s = document.querySelector("#term-panel-3 .curve-box svg"), r = s.getBoundingClientRect(); s.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: r.left + r.width * 0.6, clientY: r.top + 60 })); })()`); await sleep(200);
-    check("economy: pointing at a curve shows its values", (await js(`document.querySelectorAll("#term-panel-3 .curve-tip span").length`)) === 3);
+    check("economy: pointing at a curve shows its values", (await js(`document.querySelectorAll("#term-panel-3 .curve-tip span").length`)) === 4); // three curves and the change below them
     await big3("77-terminal-yields");
+    await js(`document.querySelector('#term-panel-3 tr[data-length="10Y − 2Y"] button').click()`);
+    check("economy: a click on a line of the table shows its past, with the Fed's steps", await ready(3, `/10Y − 2Y, percentage points; arrows/.test(p.querySelector("#gc-gap-2")?.closest("figure").textContent ?? "") && !!p.querySelector("#gc-gap-2 canvas")`));
+    await go("GC REAL");
+    check("economy: yields after inflation", await ready(3, `/Yield after inflation/.test(p.querySelector("#gc-curve-2")?.closest("figure").textContent ?? "") && !!p.querySelector('tr[data-length="10Y"]')`, 60000));
+    const lengths = async () => Object.fromEntries((await cells("table[data-curve] tr[data-length]")).map((r) => [r[0], n(r[1])])), afterInflation = await lengths();
+    await go("GC INFLATION");
+    await ready(3, `/Inflation priced in/.test(p.querySelector("#gc-curve-2")?.closest("figure").textContent ?? "") && !!p.querySelector('tr[data-length="10Y"]')`, 60000);
+    const priced = await lengths();
+    check("economy: priced-in inflation is the yield minus the yield after inflation", ["5Y", "10Y", "30Y"].every((k) => Math.abs(us[k] - afterInflation[k] - priced[k]) < 0.011), JSON.stringify([us["10Y"], afterInflation["10Y"], priced["10Y"]]));
+    await go("GC 3D");
+    check("economy: two years of curves as a landscape", await ready(3, `(() => { const c = p.querySelector("#gc-surface-2 canvas"); if (!c) return false; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) k++; return k > d.length / 4 * 0.12; })()`, 60000));
+    await big3("77b-terminal-yields-3d");
+    await go("WIRP");
+    check("economy: WIRP estimates the rate after each of the Fed's next decisions", await ready(3, `p.querySelectorAll("#wirp-table-2 tr[data-decision]").length >= 5 && p.querySelectorAll("#wirp-past-2 tbody tr").length === 3 && /ESTIMATE/.test(p.querySelector("#wirp-chart-2")?.closest("figure").textContent ?? "")`, 60000), (await inPanel(3, "#wirp-facts-2")).slice(0, 200));
+    const path = await cells("#wirp-table-2 tr[data-decision]"), key = n((await inPanel(3, "#wirp-facts-2 dd")).replace(/^.*?(\d)/, "$1"));
+    check("economy: rate, change and steps of the estimate fit together", path.every((r, k) => Math.abs(n(r[2]) - key - n(r[3])) < 0.011 && Math.abs(n(r[3]) / 0.25 - n(r[4])) < 0.07 && Math.abs(n(r[5]) - (n(r[2]) - (k ? n(path[k - 1][2]) : key))) < 0.012), JSON.stringify([key, path.slice(0, 2)]));
+    check("economy: WIRP says how far such estimates were off", (await cells("#wirp-past-2 tbody tr")).every((r) => Math.abs(n(r[2]) - n(r[1]) - n(r[3])) < 0.011), JSON.stringify(await cells("#wirp-past-2 tbody tr")));
+    await big3("77c-terminal-rate-path");
     await go("GC BOTH");
     check("economy: GC BOTH adds the euro area", await ready(3, `p.querySelectorAll(".curve-line").length === 2 && !!p.querySelector('table[data-curve="Euro area"]')`, 240000 /* the ECB's server can need minutes */), (await inPanel(3, ".term-scroll")).slice(0, 160));
     await go("EUR JPY FX");
@@ -1978,10 +2022,13 @@ try {
     await js(`[...document.querySelectorAll("#term-panel-3 .term-tools button")].find((b) => b.textContent === "Matrix").click()`);
     check("economy: the matrix has every pair of eight currencies", await ready(3, `p.querySelectorAll("button[data-pair]").length === 56`));
     await big3("78-terminal-currencies");
+    await go("FX MATRIX 1M");
+    check("economy: the strength of eight currencies, the strongest first", await ready(3, `p.querySelectorAll("#fx-matrix-2 tr[data-strength]").length === 8`));
+    const strong = (await cells("#fx-matrix-2 tr[data-strength]")).map((r) => n(r.at(-1)));
+    check("economy: the strengths are sorted and balance out", strong.every((v, k) => !k || v <= strong[k - 1]) && Math.abs(strong.reduce((x, v) => x + v, 0)) < 1, strong.join(" "));
+    await big3("78b-terminal-strength");
     await go("ECO RESULTS");
-    if (!limit) {
     check("economy: ECO lists what came out, not guessing what is missing", await ready(3, `/unemployment: \\d/.test(p.textContent) && /consumer prices, over a year: \\d/.test(p.textContent)`, 60000), (await inPanel(3, "tbody")).slice(0, 400));
-    } else check("economy: ECO RESULTS says that the US figures are missing", await ready(3, `/25 questions a day/.test(p.textContent) && /not in yet/.test(p.textContent)`, 60000));
     await big3("79-terminal-results");
     }
     {
@@ -2080,6 +2127,175 @@ try {
     for (let k = 0; k < 3; k++) { await js(`document.querySelector("${p3} tr[data-position] .term-x")?.click()`); await sleep(150); }
     check("risk: positions can be removed", await ready(3, `/No positions yet/.test(p.textContent)`));
     }
+    {
+    // Phase 58: what open options make hedging firms do (D-144). The same number on two pages, and in the Python engine, must agree.
+    const p3 = "#term-panel-3", cells = (sel) => js(`[...document.querySelectorAll("${p3} ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`);
+    const n = (t) => { const m = /([+−-]?)\s*([\d.,]+)\s*([KMB]?)/.exec(String(t)); return m ? (m[1] && m[1] !== "+" ? -1 : 1) * Number(m[2].replace(/,/g, "")) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[3]] ?? 1) : NaN; };
+    const big3 = async (name, wait = 1500) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
+    const tool = (t) => js(`[...document.querySelectorAll("${p3} .term-tools button")].find((b) => b.textContent === ${JSON.stringify(t)}).click()`);
+    const tile = (id) => js(`[...(document.querySelector("${p3} [data-tile=${id}]")?.children ?? [])].map((c) => c.textContent)`);
+    const drawn = (sel) => js(`(() => { const c = document.querySelector("${p3} ${sel}"); if (!c) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) k++; return k / (d.length / 4); })()`);
+    const picture = (sel) => js(`(() => { const c = document.querySelector("${p3} ${sel}"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 3]) % 1000003; return h; })()`);
+    const near = (a, b, share, floor = 0) => Math.abs(a - b) <= Math.max(Math.abs(b) * share, floor);
+
+    await go("BTC GEX");
+    check("open options: GEX lists the strikes around the price, with six tiles above", await ready(3, `p.querySelectorAll("#gex-2 tr[data-strike]").length >= 15 && p.querySelectorAll(".level-line.now").length === 1 && p.querySelectorAll("[data-tile]").length === 6`, 60000), (await inPanel(3, ".term-screen")).slice(0, 200));
+    const around = await js(`(() => { const rows = [...document.querySelectorAll("${p3} #gex-2 tbody tr")], k = rows.findIndex((r) => r.classList.contains("now")), s = (d) => { let j = k + d; while (rows[j] && !rows[j].dataset.strike) j += d; return Number(rows[j]?.dataset.strike); }; return { above: s(-1), below: s(1), price: rows[k].textContent }; })()`);
+    check("open options: the price stands between the strikes around it", around.above >= n(around.price) && around.below < n(around.price), JSON.stringify(around));
+    // The Python engine asks the exchange itself and uses its own code. GEX opens with the options of 90 days, as the engine does.
+    const python = JSON.parse((await engine("/api/gamma?symbol=BTC&max_days=90")).body), state = await tile("state"), size = python.by_strike.reduce((a, r) => a + Math.abs(r.net_gex), 0);
+    check("open options: net gamma agrees with the Python engine", near(n(state[2]), python.total_gex, 0.08, size * 0.02), `${state.join(" | ")} against ${(python.total_gex / 1e6).toFixed(1)}M`);
+    const flip = await tile("flip");
+    check("open options: zero gamma agrees with the Python engine", python.zero_gamma === null ? /none/.test(flip[1]) : near(n(flip[1]), python.zero_gamma, 0.01), `${flip.join(" | ")} against ${python.zero_gamma}`);
+    check("open options: the state follows the sign of net gamma", (n(state[2]) >= 0) === (state[1] === "Calm the price"), state.join(" | "));
+    check("open options: option buyers and hedging of 30 minutes are worked out", await ready(3, `![...p.querySelectorAll("[data-tile]")].some((t) => /loading/.test(t.textContent))`, 60000), `${(await tile("lean")).join(" | ")} · ${(await tile("hedging")).join(" | ")}`);
+    await big3("96-terminal-gamma-strikes");
+    await go("BTC GEX ALL"); await ready(3, `[...p.querySelectorAll(".term-tools button")].some((b) => b.textContent === "All" && b.getAttribute("aria-pressed") === "true") && p.querySelectorAll("#gex-2 tr[data-strike]").length >= 15`); await sleep(400);
+    const whole = n((await tile("state"))[2]), ladder = new Map((await js(`[...document.querySelectorAll("${p3} #gex-2 tr[data-strike]")].map((r) => [r.dataset.strike, r.children[2].textContent])`)).map(([s, v]) => [s, n(v)]));
+    await go("BTC GEX NEXT VANNA");
+    check("open options: GEX of the next expiry, another measure", await ready(3, `/Vanna/.test(p.querySelector("#gex-2 th.mid")?.textContent ?? "") && p.querySelectorAll("#gex-2 tr[data-strike]").length >= 5`), await inPanel(3, "#gex-2 thead"));
+
+    await go("BTC GXM");
+    check("open options: GXM puts the expiries side by side", await ready(3, `p.querySelectorAll("#gxm-2 thead th").length >= 8 && p.querySelectorAll("#gxm-2 tr[data-strike]").length >= 15`, 30000), await inPanel(3, "#gxm-2 thead"));
+    const all = await js(`[...document.querySelectorAll("${p3} #gxm-2 tr[data-strike]")].map((r) => [r.dataset.strike, (r.children[1].lastChild.textContent)])`), peak = Math.max(...all.map(([, v]) => Math.abs(n(v)) || 0));
+    const both = all.filter(([s]) => ladder.has(s)), off = both.filter(([s, v]) => !near(v === "·" ? 0 : n(v), ladder.get(s), 0.15, peak * 0.03));
+    check("open options: a strike has the same number in GEX and in GXM", both.length >= 12 && off.length === 0, `${both.length} strikes, different: ${off.slice(0, 4).map(([s, v]) => `${s}: ${v} / ${ladder.get(s)}`).join(", ") || "none"}`);
+    const foot = Object.fromEntries((await cells("#gxm-2 tfoot tr")).map((r) => [r[0], r.slice(1)]));
+    check("open options: above and below the price add up to the whole", near(n(foot["Above the price"][0]) + n(foot["Below the price"][0]), whole, 0.12, size * 0.03), `${foot["Above the price"][0]} ${foot["Below the price"][0]} against ${(whole / 1e6).toFixed(1)}M`);
+    check("open options: the expected move grows from expiry to expiry", foot["Expected move"].slice(1).map(n).every((v, k, a) => !k || v > a[k - 1]), foot["Expected move"].join(" "));
+    await big3("97-terminal-gamma-expiries");
+    await go("BTC GXM 3D");
+    check("open options: the expiries as a landscape", await ready(3, `!!p.querySelector("#gxm-surface-2 canvas")`) && (await sleep(500), await drawn("#gxm-surface-2 canvas")) > 0.1);
+    const before = await picture("#gxm-surface-2 canvas");
+    await js(`document.querySelector("${p3} #gxm-surface-2 canvas").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }))`); await sleep(400);
+    check("open options: the landscape turns with the arrow keys", (await picture("#gxm-surface-2 canvas")) !== before);
+    await big3("98-terminal-gamma-landscape");
+    await go("GXM COINS");
+    check("open options: all coins side by side, every price filled in", await ready(3, `p.querySelectorAll("#gxm-coins-2 thead th").length === 8 && ![...p.querySelectorAll("#gxm-coins-2 tbody tr:first-child td")].some((c) => c.textContent === "…")`, 60000), JSON.stringify((await cells("#gxm-coins-2 tbody tr"))[0]));
+    await big3("99-terminal-gamma-coins");
+
+    await go("BTC GXF");
+    check("open options: GXF draws the strikes behind the price", await ready(3, `Number(p.querySelector("#gxf-2 canvas")?.dataset.columns) >= 60 && p.querySelectorAll("#gxf-facts-2 dd").length === 6`, 60000) && (await drawn("#gxf-2 canvas")) > 0.2, JSON.stringify(await cells("#gxf-facts-2 > div")));
+    const moment = () => js(`document.querySelector("${p3} .replay time").textContent`), last = await moment();
+    await js(`(() => { const e = document.querySelector("${p3} .replay input"); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(e, "5"); e.dispatchEvent(new Event("input", { bubbles: true })); })()`); await sleep(300);
+    const early = await moment();
+    await js(`document.getElementById("gxf-play-2").click()`); await sleep(1500);
+    const later = await moment();
+    await js(`document.getElementById("gxf-play-2").click()`);
+    check("open options: a replay moves through the day", early !== last && later !== early, `${last} | ${early} | ${later}`);
+    await big3("100-terminal-gamma-field");
+    await go("BTC GXF 3D");
+    check("open options: the field as a landscape with the price on it", await ready(3, `!!p.querySelector("#gxf-land-2 canvas")`, 60000) && (await sleep(500), await drawn("#gxf-land-2 canvas")) > 0.1);
+    await big3("101-terminal-gamma-field-3d");
+
+    await go("BTC GRK CHARM");
+    check("open options: GRK shows every price and moment until the next expiry", await ready(3, `Number(p.querySelector("#grk-2 canvas")?.dataset.rows) >= 40 && p.querySelectorAll("#grk-table-2 tbody tr").length === 9`, 60000) && (await drawn("#grk-2 canvas")) > 0.4, JSON.stringify((await cells("#grk-table-2 tbody tr")).slice(0, 2)));
+    await big3("102-terminal-what-if");
+    await go("BTC GRK LAND");
+    check("open options: the what-if map as a landscape", await ready(3, `!!p.querySelector("#grk-land-2 canvas")`, 30000) && (await sleep(500), await drawn("#grk-land-2 canvas")) > 0.1);
+    await big3("103-terminal-what-if-3d");
+
+    await go("BTC FLOW");
+    check("open options: FLOW loads the trades of a whole day", await ready(3, `p.querySelectorAll("#flow-windows-2 tr[data-window]").length >= 4 && !/Loading|loading/.test(p.querySelector(".term-tools").textContent) && p.querySelectorAll("#flow-largest-2 tbody tr").length >= 10`, 90000), (await inPanel(3, "#flow-gauge-2 figcaption")));
+    const windows = (await cells("#flow-windows-2 tr[data-window]")).filter((r) => r.length === 8 && r[1] !== "–"), money = (t) => (t === "–" ? 0 : n(t));
+    // The amounts are shown rounded ("2K"): the share must lie between what the smallest and the largest possible amounts give.
+    const slack = (t) => (t === "–" ? 0 : (0.5 / 10 ** ((/\.(\d+)/.exec(t) ?? ["", ""])[1].length)) * ({ K: 1e3, M: 1e6, B: 1e9 }[t.at(-1)] ?? 1));
+    const spans = windows.map((r) => { const up = money(r[2]) + money(r[3]), down = money(r[4]) + money(r[5]), u = slack(r[2]) + slack(r[3]), d = slack(r[4]) + slack(r[5]); return { shown: n(r[1]), from: (100 * (up - u)) / (up - u + down + d) - 0.6, to: (100 * (up + u)) / (up + u + down - d) + 0.6 }; });
+    check("open options: the dial is the share of premium that gains when the price rises", windows.length >= 3 && spans.every((s) => s.shown >= s.from && s.shown <= s.to) && spans.some((s) => s.to - s.from < 4), JSON.stringify(windows.map((r) => r.slice(0, 6))));
+    const largest = (await cells("#flow-largest-2 tbody tr")).map((r) => n(r[3]));
+    check("open options: the largest trades stand first", largest.every((v, k) => !k || v <= largest[k - 1] * 1.05), largest.slice(0, 5).join(" "));
+    check("open options: premium, hedging and price as charts", await js(`["flow-premium-2", "flow-hedge-2", "flow-price-2"].every((id) => !!document.getElementById(id)?.querySelector("canvas"))`));
+    await big3("104-terminal-option-buyers");
+
+    await go("BTC RGM");
+    check("open options: RGM marks one of four states", await ready(3, `p.querySelectorAll("#rgm-states-2 td[data-here]").length === 1 && p.querySelectorAll("#rgm-exposure-2 tr[data-measure]").length === 5 && !/loading/.test(p.querySelector("#rgm-exposure-2").textContent) && p.querySelectorAll("#rgm-expiries-2 tbody tr").length >= 5`, 90000), (await inPanel(3, "#rgm-states-2 td[data-here] b")));
+    const shares = (await cells("#rgm-expiries-2 tbody tr")).map((r) => n(r[2]));
+    check("open options: the shares of the expiries fit into the whole, and five conditions are listed", shares.every((v) => v >= 0 && v <= 100) && shares.reduce((a, b) => a + b, 0) <= 100.5 && (await js(`document.querySelectorAll("${p3} #rgm-checks-2 li[data-met]").length`)) === 5, shares.join(" "));
+    await big3("105-terminal-option-state");
+    await js(`document.getElementById("keep-BTC").click()`); await sleep(300);
+    const kept = await js(`[document.getElementById("keep-BTC").textContent, localStorage.getItem("options.v1")]`);
+    await js(`document.getElementById("keep-BTC").click()`); await sleep(300);
+    check("open options: recording on every page can be switched on and off", /Recording/.test(kept[0]) && /BTC/.test(kept[1] ?? "") && !/BTC/.test(await js(`localStorage.getItem("options.v1") ?? ""`)), JSON.stringify(kept));
+    const record = await js(`new Promise((done) => { const o = indexedDB.open("options-record"); o.onerror = () => done("no database"); o.onsuccess = () => { const db = o.result, names = [...db.objectStoreNames], t = db.transaction(names), out = {}; names.forEach((s) => { t.objectStore(s).count().onsuccess = (e) => { out[s] = e.target.result; }; }); t.oncomplete = () => { db.close(); done(out); }; }; })`);
+    check("open options: the open options of this hour are written down", typeof record === "object" && Object.values(record).some((v) => v >= 1), JSON.stringify(record));
+    }
+    {
+    // Phase 58: oil, the world and ships, data as files, clocks and desks (D-144)
+    const p3 = "#term-panel-3", cells = (sel) => js(`[...document.querySelectorAll("${p3} ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`), n = (t) => parseFloat(String(t).replace(/,/g, "").replace("−", "-"));
+    const big3 = async (name, wait = 1500) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
+    const tap = (sel) => js(`document.querySelector('${p3} ${sel}').click()`), pick = (sel, value) => js(`(() => { const e = document.querySelector('${p3} ${sel}'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(e, ${JSON.stringify(value)}); e.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+    const pixels = (sel) => js(`(() => { const c = document.querySelector("${sel}"); if (!c) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, seen = new Set(); let k = 0; for (let i = 0; i < d.length; i += 16) { if (d[i + 3]) k++; seen.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4)); } return { full: k / (d.length / 16), colours: seen.size }; })()`);
+
+    await go("ENRG");
+    check("energy: ENRG lists stocks, flows and the price of US oil and gas", await ready(3, `p.querySelectorAll("#enrg-table-2 tr[data-flow]").length >= 12 && !!p.querySelector("#enrg-chart-2 svg")`, 60000), JSON.stringify((await cells("#enrg-table-2 tr[data-flow]")).slice(0, 2)));
+    const oil = await cells("#enrg-table-2 tr[data-flow]"), crude = oil.find((r) => r[0] === "Crude oil");
+    check("energy: the numbers are plausible, and the newest week came from the agency", n(crude[2]) > 300 && n(crude[2]) < 600 && !(await js(`!!document.querySelector("${p3} .banner")`)), `${crude.join(" | ")} ${await inPanel(3, ".banner")}`);
+    await go("ENRG GAS");
+    check("energy: a word opens another figure", /Natural gas/.test(await inPanel(3, "#enrg-chart-2") + await js(`document.querySelector("${p3} figcaption").textContent`)));
+    await big3("106-terminal-energy");
+
+    await go("GLOB");
+    check("world: the globe is drawn with its signs", await ready(3, `p.querySelector("#glob-2-globe")?.dataset.state === "ready" && p.querySelectorAll("#glob-layers-2 [data-layer]").length >= 7`, 60000), await js(`document.querySelector("${p3} #glob-2-globe")?.dataset.state`));
+    check("world: storms and earthquakes have arrived", await ready(3, `!!p.querySelector("#glob-storms-2") && !/Loading/.test(p.querySelector("#glob-storms-2").textContent + p.querySelector("#glob-quakes-2").textContent) && p.querySelectorAll("#glob-quakes-2 tr[data-quake]").length >= 1`, 60000), (await inPanel(3, "#glob-storms-2 tbody")).slice(0, 120) + " / " + (await inPanel(3, "#glob-quakes-2 tbody")).slice(0, 120));
+    const sizes = (await cells("#glob-quakes-2 tr[data-quake]")).map((r) => n(r[1]));
+    check("world: the strongest earthquake stands first", sizes.every((v, k) => v >= 4.5 && (!k || v <= sizes[k - 1])), sizes.join(" "));
+    await tap("#glob-quakes-2 tr[data-quake]");
+    check("world: a click shows what is known about an earthquake", await ready(3, `/Depth/.test(p.querySelector("#glob-chosen-2")?.textContent ?? "") && !!p.querySelector('#glob-chosen-2 a[href^="https://earthquake.usgs.gov"]')`), (await inPanel(3, "#glob-chosen-2")).slice(0, 160));
+    const fits = `(() => { const v = p.querySelector(".world-view").getBoundingClientRect(), s = p.querySelector(".world-view").closest(".term-scroll"); return v.height >= 290 && (v.height <= 305 || v.height <= s.clientHeight) && Math.abs(p.querySelector(".globe").getBoundingClientRect().height - v.height) < 2; })()`;
+    check("world: the whole globe fits into its panel", await ready(3, fits, 5000), await js(`JSON.stringify([".world-view", ".globe"].map((s) => Math.round(document.querySelector("${p3} " + s).getBoundingClientRect().height)))`));
+    await go("GLOB SATELLITE");
+    check("world: the globe wears yesterday's satellite picture", await ready(3, `p.querySelector("#glob-2-globe").dataset.look === "today"`), await js(`document.querySelector("${p3} #glob-2-globe").dataset.look`));
+    await sleep(6000); await big3("107-terminal-globe", 3000);
+    await go("GLOB MAP SUEZ @chokepoint1");
+    check("world: the flat map shows a place and its strait", await ready(3, `p.querySelector("#glob-2-map")?.dataset.state === "ready" && /Suez Canal/.test(p.querySelector("#glob-chosen-2")?.textContent ?? "") && /Ships a day/.test(p.querySelector("#glob-chosen-2")?.textContent ?? "")`, 60000), (await inPanel(3, "#glob-chosen-2")).slice(0, 200));
+    await go("GLOB MAP BALTIC");
+    check("world: live ships of the Baltic Sea, counted by type", await ready(3, `/\\d+ ships now/.test(p.querySelector(".ship-key")?.textContent ?? "")`, 60000), await inPanel(3, ".ship-key"));
+    await sleep(1500);
+    const sea = await pixels(`${p3} #glob-2-map canvas:last-of-type`);
+    check("world: the map is drawn", sea.colours > 6, JSON.stringify(sea));
+    await big3("108-terminal-map-ships", 2500);
+
+    await go("SHIP");
+    check("ships: SHIP counts 28 straits", await ready(3, `p.querySelectorAll("#ship-table-2 tr[data-strait]").length === 28 && !!p.querySelector("#ship-chart-2 canvas")`, 60000), JSON.stringify((await cells("#ship-table-2 tr[data-strait]"))[0]));
+    const straits = await cells("#ship-table-2 tr[data-strait]");
+    check("ships: the busiest strait first, and never more tankers than ships", straits.every((r, k) => (!k || n(r[1]) <= n(straits[k - 1][1]) + 0.6) && n(r[4]) <= n(r[1]) + 0.6), straits.slice(0, 3).map((r) => r.join(" ")).join(" / "));
+    await tap('#ship-table-2 tr[data-strait="HORMUZ"]');
+    check("ships: a click shows two years of a strait", await ready(3, `/Strait of Hormuz: ships a day/.test(p.querySelector(".series-chart figcaption").textContent) && /a year ago/.test(p.querySelector("#ship-about-2").textContent)`, 30000), await inPanel(3, "#ship-about-2"));
+    await big3("109-terminal-straits");
+    await go("SHIP PORTS SINGAPORE");
+    const photo = await ready(3, `p.querySelector("#ship-space-2")?.dataset.state === "ready"`, 90000), day = await js(`document.querySelector("${p3} #ship-space-2")?.dataset.day`);
+    check("ships: a port from space, with its day", photo && /^\d{4}-\d\d-\d\d$/.test(day) && (await pixels(`${p3} #ship-space-2 canvas`)).colours > 30, `${day} ${JSON.stringify(await pixels(`${p3} #ship-space-2 canvas`))}`);
+    await tap('[data-do="older"]');
+    check("ships: an older picture of the same port", await ready(3, `p.querySelector("#ship-space-2").dataset.state === "ready" && p.querySelector("#ship-space-2").dataset.day < ${JSON.stringify(day)}`, 90000), await js(`document.querySelector("${p3} #ship-space-2").dataset.day`));
+    await big3("110-terminal-port");
+    await go("SHIP NOW TANKER");
+    check("ships: tankers in the Baltic Sea now, the longest first", await ready(3, `p.querySelectorAll("#ship-now-2 tr[data-ship]").length >= 10`, 60000) && await js(`(() => { const v = [...document.querySelectorAll("${p3} #ship-now-2 tr[data-ship]")].map((r) => parseFloat(r.children[2].textContent) || 0); return v.every((x, k) => !k || x <= v[k - 1]); })()`), await inPanel(3, "#ship-count-2"));
+    await big3("111-terminal-ships-now");
+
+    const savedFile = async (what, ms = 20000) => { const dir = resolve(`${OUT}/downloads`), list = () => readdirSync(dir).filter((f) => !f.endsWith(".crdownload")), before = list(); await what(); for (let t = 0; t < ms; t += 250) { await sleep(250); const f = list().find((x) => !before.includes(x)); if (f) return { name: f, lines: readFileSync(`${dir}/${f}`, "utf8").replace(/^\ufeff/, "").trimEnd().split("\r\n") }; } return { name: "", lines: [] }; };
+    await go("BTC DATA");
+    check("data: DATA offers sets in groups and explains the columns", await ready(3, `p.querySelectorAll("#data-set-2 optgroup").length >= 3 && p.querySelectorAll("#data-set-2 option").length >= 18 && p.querySelectorAll(".data-columns div").length >= 4`), await js(`document.querySelectorAll("${p3} #data-set-2 option").length`));
+    for (const [word, least, head] of [["CANDLES", 500, /^Time,Open,High,Low,Close,/], ["CHAIN", 200, /^Option,Expiry,Strike,/], ["STRAITS", 300, /^Date,Strait,Ships,/]]) {
+      await go(`BTC DATA ${word}`); await sleep(300);
+      if (!(await js(`!!document.querySelector('${p3} [data-do="load"]')`))) { check(`data: ${word} can be loaded`, false, await inPanel(3, ".term-tools")); continue; }
+      await tap('[data-do="load"]');
+      const come = await ready(3, `!!p.querySelector('[data-do="save"]:not([disabled])')`, 90000), count = n((await inPanel(3, "#data-count-2")));
+      const f = come ? await savedFile(() => tap('[data-do="save"]')) : { name: "", lines: [] }, body = f.lines.findIndex((l, k) => k > 0 && l === "") > 0 ? f.lines.findIndex((l, k) => k > 0 && l === "") - 1 : f.lines.length - 1;
+      check(`data: ${word} becomes a file with every line, exact numbers and its source`, come && count >= least && head.test(f.lines[0] ?? "") && f.lines.length > count && f.lines.some((l) => /Source: /.test(l)) && /\.csv$/.test(f.name), `${f.name}: ${count} lines, file ${f.lines.length}; ${f.lines[0]} / ${f.lines[1]} / ${f.lines.at(-1)} ${await inPanel(3, ".banner")} ${body}`);
+    }
+    await big3("112-terminal-data");
+
+    check("clocks: five cities show their own time", await js(`(() => { const zones = { "New York": "America/New_York", London: "Europe/London", Tokyo: "Asia/Tokyo", "Hong Kong": "Asia/Hong_Kong", Dubai: "Asia/Dubai" }; const c = [...document.querySelectorAll("#term-clocks [data-city]")]; return c.length === 5 && c.every((e) => { const now = Date.now(), t = (at) => new Intl.DateTimeFormat("en-GB", { timeZone: zones[e.dataset.city], hour: "2-digit", minute: "2-digit" }).format(at); return [t(now), t(now - 61000)].includes(e.querySelector("b").textContent); }); })()`), await text("term-clocks"));
+    const pages = () => js(`[...document.querySelectorAll(".term-panel")].map((p) => p.dataset.fn).join()`), mine = await pages();
+    for (const [desk, fns] of [["options", "GXF,GEX,FLOW,RGM"], ["economy", "GC,WIRP,ECST,ECO"], ["world", "GLOB,SHIP,ENRG"]]) {
+      await setValue("term-view", `desk:${desk}`); await sleep(desk === "world" ? 9000 : 6000);
+      check(`desks: "${desk}" opens its panels`, (await pages()) === fns, await pages());
+      await snap(`113-desk-${desk}`);
+    }
+    await setValue("term-view", "before"); await sleep(500);
+    check("desks: the arrangement before comes back", (await pages()) === mine, `${await pages()} (was ${mine})`);
+    }
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
     {
     // Phase 43: screener, news search, notes, saving (D-128)
     const p3 = "#term-panel-3", cells = (sel) => js(`[...document.querySelectorAll("${p3} ${sel}")].map((r) => [...r.children].map((c) => c.dataset.v ?? c.textContent))`);
@@ -2361,7 +2577,9 @@ try {
     (await js(`document.getElementById("tab-academy").nextElementSibling?.id`)) === "tab-appearance" && cards >= 40, `${cards} lessons`);
   {
     // Phase 18 (D-103): each guided stop that needs another chart type opens it and outlines a visible button.
-    const masteryIds = ["dom-buttons", "heatmap-buttons", "footprint-buttons", "hvn", "absorption", "tape-mastery", "gamma", "signal-lab", "builder-buttons", "backtest-buttons", "overfitting", "robustness", "portfolios", "trader-routine", "capstone"];
+    const masteryIds = ["dom-buttons", "heatmap-buttons", "footprint-buttons", "hvn", "absorption", "tape-mastery", "gamma", "signal-lab", "builder-buttons", "backtest-buttons", "overfitting", "robustness", "portfolios", "trader-routine", "capstone",
+      "strike-map", "expiry-map", "gamma-field", "vanna-charm", "option-flow", "gamma-state", "expected-range", "time-quarters", "data-files",
+      "us-figures", "inflation-parts", "yield-curve", "real-yields", "rate-path", "currency-strength", "oil-gas", "straits", "one-year-chain"];
     for (const id of masteryIds) {
       await js(`window.__academy.open(${JSON.stringify(id)})`);
       const stops = await js(`window.__academy.stops(${JSON.stringify(id)})`);
@@ -2426,7 +2644,7 @@ try {
     await snap("36-academy-exam");
     await click("ac-home");
     check("Academy: the best result is shown on the home page", (await js(`document.getElementById("exam-p3").parentElement.textContent`)).includes("best"));
-    for (const t of ["p4", "p5", "p6", "p7"]) {
+    for (const t of ["p4", "p5", "p6", "p7", "e-options", "e-macro"]) {
       await click(`exam-${t}`);
       await until(`document.getElementById("academy-exam")?.dataset.track === "${t}"`, 5000);
       const n = await js(`document.querySelectorAll("#academy-exam .ac-question").length`);
@@ -2457,9 +2675,9 @@ try {
     }
     await click("ac-home");
   }
-  check("Academy: seven required phases first, then the elective",
+  check("Academy: seven required phases first, then the three electives",
     (await js(`[...document.querySelectorAll(".ac-track")].slice(0, 7).every((t) => t.classList.contains("core"))`))
-    && (await js(`document.querySelectorAll(".ac-track.elective").length`)) === 1);
+    && (await js(`document.querySelectorAll(".ac-track.elective").length`)) === 3);
   await click("lesson-candles");
   await until(`document.getElementById("academy-lesson")?.dataset.lesson === "candles"`, 5000);
   check("Academy: a lesson opens with steps, a diagram and step navigation",
@@ -2900,7 +3118,7 @@ try {
 }
 // Expected errors: the simulated provider failure, and Chrome's note that Binance's regular ping arrived just after
 // the page had closed that connection. Only the others are reported.
-const unexpected = problems.filter((p) => !/502|Simulated|Bad Gateway|Ping received after close|status of 400 .*\/auth\/v1\/token/.test(p));
+const unexpected = problems.filter((p) => !/502|Simulated|Bad Gateway|Ping received after close|status of 400 .*\/auth\/v1\/token/.test(p) && !(bisTrouble && /stats\.bis\.org/.test(p)));
 check("no JavaScript or browser errors", unexpected.length === 0, unexpected.map((p) => (p.length > 600 ? `${p.slice(0, 300)} … ${p.slice(-300)}` : p)).join(" ; "));
 const report = results.join("\n");
 console.log(report);

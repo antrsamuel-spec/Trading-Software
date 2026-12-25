@@ -1,6 +1,5 @@
 import { type AutoscaleInfo,
   CandlestickSeries,
-  createChart,
   createSeriesMarkers,
   CrosshairMode,
   HistogramSeries,
@@ -47,6 +46,7 @@ import { chartLayout, chartSky, crosshairColors, palette, rgba, useThemeVersion,
 import { showSky, Sky, type SkyId } from "../chart/sky";
 import { formatGex } from "./GammaPanel";
 import { safeUpdate } from "../chart/safeUpdate";
+import { zoneChart } from "../chart/zoneTime";
 
 const provisionalColor = () => rgba(palette.neutral, 0.45);
 const INITIAL_VISIBLE_BARS = 300;
@@ -96,6 +96,8 @@ interface Props {
 
 interface Handles {
   chart: IChartApi;
+  /** Days begin at midnight of another zone. */
+  turn: (zone: Zone) => void;
   candles: ISeriesApi<"Candlestick">;
   shade: SessionShade;
   markers: ISeriesMarkersPluginApi<Time>;
@@ -259,7 +261,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   useEffect(() => {
     if (!container.current) return;
     const el = container.current;
-    const chart = createChart(el, {
+    const { chart, turn } = zoneChart(el, zoneRef.current, {
       autoSize: true,
       ...priceLayout(),
       crosshair: { mode: CrosshairMode.Normal, ...crosshairColors() },
@@ -485,7 +487,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       }, 500);
     });
     const layer = new AnnotationLayer(chart, candles);
-    handles.current = { chart, candles, shade, markers, layer, heat, foot, nodes, days, draw };
+    handles.current = { chart, turn, candles, shade, markers, layer, heat, foot, nodes, days, draw };
 
     // After dragging a pane divider, remember the new heights (and move the pane labels).
     const onUp = () => window.setTimeout(() => {
@@ -531,6 +533,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
 
   // Re-render axis labels when the display zone changes.
   useEffect(() => {
+    handles.current?.turn(zone);
     handles.current?.chart.applyOptions({
       localization: { timeFormatter: (time: Time) => formatFull(time as number, zone) },
       timeScale: { tickMarkFormatter: (time: Time, type: number) => formatTick(time as number, type, zone) },

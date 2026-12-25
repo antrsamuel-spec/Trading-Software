@@ -76,7 +76,7 @@ export function WorldPage({ i, page, visible, zone }: ScreenProps) {
       </div>
       {problems.map((p) => <div key={p} className="banner" role="alert">{p}</div>)}
       <div className="term-scroll">
-        <div id={`glob-view-${i}`}>{v.flat ? <WorldMap {...shared} box={box} onView={setSeen} /> : <WorldGlobe {...shared} onCountries={setNames} target={target} />}</div>
+        <div className="world-view" id={`glob-view-${i}`}>{v.flat ? <WorldMap {...shared} box={box} onView={setSeen} /> : <WorldGlobe {...shared} onCountries={setNames} target={target} />}</div>
         {far && <p className="muted term-note">Live ships are only shown for the Baltic Sea around Finland, whose traffic agency shares them with everyone. Other seas have no free source. <button type="button" className="link" onClick={() => set({ place: "BALTIC" })}>Go to the Baltic Sea</button></p>}
         {fleetOn && !far && fleet.data && <p className="ship-key muted term-note">{fleet.data.ships.filter((s) => inBaltic(s)).length} ships now:{(["tanker", "cargo", "passenger", "other"] as const).map((k) => <span key={k}><i style={{ background: SHIP_COLORS[k]() }} />{KINDS[k]} {fleet.data!.ships.filter((s) => s.kind === k).length}</span>)}An arrow is a moving ship, a dot one that lies still. A ship on dry land means that its satellite navigation was jammed or fooled.</p>}
         {at && <Chosen i={i} m={at} zone={zone} flow={flows.data?.find((t) => t.strait.id === at.id)} storm={storming.data?.find((s) => s.id.toLowerCase() === at.id)} quake={shaking.data?.find((q) => q.id.toLowerCase() === at.id)} ship={fleet.data?.ships.find((s) => String(s.mmsi) === at.id)} />}

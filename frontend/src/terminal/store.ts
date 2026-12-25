@@ -5,7 +5,7 @@
 import { CUSTOM, MAX_PANELS, presetById, savedTiles } from "../chart/layouts";
 import { addTile, evenTiles, reading, removeTile, tilesOf, type Tile } from "../chart/tiles";
 import type { Command } from "./command";
-import { DESKS, marketFor } from "./desks";
+import { DESKS, marketFor, type Desk } from "./desks";
 import { FN, findFn } from "./functions";
 
 export const TERMINAL_KEY = "terminal.v1";
@@ -22,6 +22,7 @@ export interface Panel extends Page {
   chart?: unknown;
 }
 export interface View { name: string; layout: string; tiles: Tile[]; panels: Panel[] }
+type Arrangement = Omit<View, "name">;
 /** A named list of markets. */
 export interface WatchList { name: string; coins: string[] }
 /** A saved question to the screener (EQS). */
@@ -37,6 +38,8 @@ export interface TerminalState {
   /** The active panel is shown alone. */
   full: boolean;
   views: View[];
+  /** What was open before another view was chosen. */
+  before: Arrangement | null;
   recent: string[];
   lists: WatchList[];
   screens: SavedScreen[];
@@ -44,7 +47,7 @@ export interface TerminalState {
 
 const KEEP = 20, MAX_WATCH = 60, MAX_VIEWS = 12, MAX_LISTS = 12, MAX_SCREENS = 20;
 const panel = (fn: string, symbol: string, group: Group, arg = ""): Panel => ({ fn, arg, symbol, group, back: [], forward: [] });
-export const defaultTerminal = (): TerminalState => ({ layout: "4", tiles: tilesOf(presetById("4").tree), active: 1, full: false, views: [], recent: [], screens: [],
+export const defaultTerminal = (): TerminalState => ({ layout: "4", tiles: tilesOf(presetById("4").tree), active: 1, full: false, views: [], before: null, recent: [], screens: [],
   panels: [panel("W", "BTC", "a"), panel("GP", "BTC", "a", "5M"), panel("DES", "BTC", "a"), panel("N", "BTC", "a"), panel("MOST", "BTC", "a"), panel("ECO", "BTC", "a"),
     ...Array.from({ length: MAX_PANELS - 6 }, () => panel("HELP", "BTC", "a"))],
   lists: [{ name: "My list", coins: ["BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "SUI"] }] });
@@ -87,6 +90,7 @@ export function cleanTerminal(raw: unknown): TerminalState {
     active: open(r.active) ? r.active! : open(d.active) ? d.active : tiles[0]!.cell,
     views: (Array.isArray(r.views) ? r.views : []).filter((v): v is View => !!v && !!text(v.name, 40) && typeof v.layout === "string").slice(0, MAX_VIEWS)
       .map((v) => ({ name: v.name, ...savedTiles(v, "4", MAX_PANELS), panels: cleanPanels(v.panels) })),
+    before: r.before && typeof r.before.layout === "string" ? { ...savedTiles(r.before, "4", MAX_PANELS), panels: cleanPanels(r.before.panels) } : null,
     recent: (Array.isArray(r.recent) ? r.recent : []).filter((x): x is string => !!text(x, 80)).slice(0, KEEP),
     screens: (Array.isArray(r.screens) ? r.screens : []).filter((x): x is SavedScreen => !!x && !!text(x.name, 40) && !!text(x.arg, 240)).slice(0, MAX_SCREENS).map((x) => ({ name: x.name, arg: x.arg })),
     lists: cleanLists(r.lists, (r as { watch?: unknown }).watch),
@@ -208,26 +212,25 @@ export function saveView(name: string): void {
   const v: View = { name: n, layout: s.layout, tiles: s.tiles, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
   patchTerminal({ views: [v, ...s.views.filter((x) => x.name !== n)].slice(0, MAX_VIEWS) });
 }
-type Arrangement = Omit<View, "name">;
-/** What was open before another view was chosen; kept until the page closes. */
-let before: Arrangement | null = null;
-export const hasBefore = (): boolean => before !== null;
-function arrange(v: Arrangement): void {
-  const s = terminal();
-  before = { layout: s.layout, tiles: s.tiles, panels: s.panels };
-  patchTerminal({ layout: v.layout, tiles: v.tiles, panels: v.panels, active: reading(v.tiles)[0]!.cell, full: false });
+const tilesFor = (d: Desk): Tile[] => tilesOf(presetById(d.layout).tree);
+/** A ready-made desk with its own pages in their places; what the pages show does not matter. */
+const isDesk = (s: Arrangement): boolean => DESKS.some((d) => JSON.stringify(s.tiles) === JSON.stringify(tilesFor(d)) && d.pages.every(([fn], k) => s.panels[k]!.fn === fn));
+/** Going from desk to desk keeps what was there before the first one: that is the user's own work. `swap`: going back, which can itself be taken back. */
+function arrange(v: Arrangement, swap = false): void {
+  const s = terminal(), now = { layout: s.layout, tiles: s.tiles, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
+  patchTerminal({ layout: v.layout, tiles: v.tiles, panels: v.panels, active: reading(v.tiles)[0]!.cell, full: false, before: swap || !s.before || !isDesk(s) ? now : s.before });
 }
 export function openView(name: string): void {
   const v = terminal().views.find((x) => x.name === name);
   if (v) arrange(v);
 }
-export const openBefore = (): void => { if (before) arrange(before); };
+export const openBefore = (): void => { const { before } = terminal(); if (before) arrange(before, true); };
 /** One of the ready-made desks, for the market of the active panel. */
 export function openDesk(id: string): void {
   const d = DESKS.find((x) => x.id === id), s = terminal();
   if (!d) return;
   const symbol = marketFor(d, s.panels[s.active]!.symbol), rest = defaultTerminal().panels;
-  arrange({ layout: d.layout, tiles: tilesOf(presetById(d.layout).tree), panels: rest.map((p, k) => { const x = d.pages[k]; return x ? panel(x[0], symbol, "a", x[1]) : { ...p, symbol }; }) });
+  arrange({ layout: d.layout, tiles: tilesFor(d), panels: rest.map((p, k) => { const x = d.pages[k]; return x ? panel(x[0], symbol, "a", x[1]) : { ...p, symbol }; }) });
 }
 export const deleteView = (name: string): void => patchTerminal({ views: terminal().views.filter((v) => v.name !== name) });
 /** A screen with the same name is replaced. */

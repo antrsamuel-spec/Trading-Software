@@ -168,6 +168,14 @@ describe("panels", () => {
     expect(terminal().panels.map((p) => p.fn)).toEqual(was);
     openDesk("options");
     expect(terminal().panels.slice(0, 4).every((p) => p.symbol === "BTC" && p.group === "a")).toBe(true);   // DOGE has no options
+    // From desk to desk, also after a reload, the way back leads to the arrangement of one's own.
+    openDesk("economy"); setPage(0, { arg: "REAL" }); openDesk("chart"); resetTerminalStore(); openBefore();
+    expect(terminal().panels.map((p) => p.fn)).toEqual(was);
+    openBefore();
+    expect(terminal().panels[1]!.fn).toBe("MDM");
+    // A desk that was changed counts as one's own.
+    setPage(1, { fn: "HP" }); openDesk("world"); openBefore();
+    expect(terminal().panels[1]!.fn).toBe("HP");
     for (const d of DESKS) for (const [fn] of d.pages) expect(FUNCTIONS.some((f) => f.code === fn && !f.tab), `${d.name}: ${fn}`).toBe(true);
     for (const d of DESKS) expect(d.pages.length).toBe(presetById(d.layout).cells);
   });

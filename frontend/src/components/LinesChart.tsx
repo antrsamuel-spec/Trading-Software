@@ -1,7 +1,8 @@
-import { createChart, createSeriesMarkers, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type ISeriesMarkersPluginApi, type Time, type UTCTimestamp } from "lightweight-charts";
+import { createSeriesMarkers, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type ISeriesMarkersPluginApi, type Time, type UTCTimestamp } from "lightweight-charts";
 import { useEffect, useRef } from "react";
 
 import { keepFitted } from "../chart/keepFitted";
+import { zoneChart } from "../chart/zoneTime";
 import { formatDay, formatFull, formatTick, type Zone } from "../format";
 import { chartLayout, crosshairColors, palette, useThemeVersion } from "../theme";
 
@@ -23,14 +24,16 @@ interface Props {
 /** Several lines on one scale, with their names in the title. Moves of the newest value do not change the zoom. */
 export function LinesChart({ id, title, lines, zone, precision = 2, level, dates = false, marks }: Props) {
   const container = useRef<HTMLDivElement>(null), chart = useRef<IChartApi | null>(null), fitted = useRef<ReturnType<typeof keepFitted> | null>(null);
+  const turn = useRef<(zone: Zone) => void>(() => {});
   const series = useRef<{ api: ISeriesApi<"Line">; name: string; first: number; length: number }[]>([]);
   const themeVersion = useThemeVersion(), pins = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
 
   useEffect(() => {
     if (!container.current) return;
-    chart.current = createChart(container.current, { autoSize: true, timeScale: { timeVisible: true } });
+    ({ chart: chart.current, turn: turn.current } = zoneChart(container.current, dates ? "UTC" : zone, { autoSize: true, timeScale: { timeVisible: true } }));
     fitted.current = keepFitted(chart.current, container.current);
     return () => { fitted.current?.stop(); chart.current?.remove(); chart.current = null; series.current = []; pins.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- another zone turns the chart below
   }, []);
 
   useEffect(() => {
@@ -38,6 +41,7 @@ export function LinesChart({ id, title, lines, zone, precision = 2, level, dates
   }, [themeVersion, dates]);
 
   useEffect(() => {
+    turn.current(dates ? "UTC" : zone);
     chart.current?.applyOptions({
       localization: { timeFormatter: (time: Time) => (dates ? formatDay(time as number) : formatFull(time as number, zone)) },
       timeScale: { tickMarkFormatter: (time: Time, type: number) => formatTick(time as number, dates ? Math.min(type, 2) : type, dates ? "UTC" : zone) },

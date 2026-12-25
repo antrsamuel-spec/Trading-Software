@@ -111,3 +111,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-099 Delta of an option was explained as delta of the order flow\|F-099]] | academy | Words with two meanings are now explained by lesson; resolved |
 | [[F-100 One address of Binance was missing in the privacy policy\|F-100]] | legal | data.binance.vision is named now, and a test compares code, header and policy; resolved |
 | [[F-101 The weights of US inflation follow from its index numbers\|F-101]] | data | Calculated to about 0.05 points; a split that does not fit is refused |
+| [[F-102 Days on the charts began at midnight world time\|F-102]] | charts | Dates on the time axis now stand at midnight of the chosen zone, and daily candles carry their own date; resolved |
