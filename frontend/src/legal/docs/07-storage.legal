@@ -21,7 +21,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `chart.drawbar.v1` | Where the drawing bar sits, whether it is folded or lies flat, and which tools it shows | To keep the bar as you arranged it |
 | `chart.setups.v1` | Chart setups you saved (timeframe, style, indicators) | To apply them in one click |
 | `alarms.v1` | Your price alarms and whether they play a sound | To check them against live prices while the page is open |
-| `terminal.v1` | The Terminal tab: its panels with their places, sizes, markets, functions and chart settings, your watchlists and their names, views and market screens you saved, and your last 20 commands | To show the terminal as you left it |
+| `terminal.v1` | The Terminal tab: its panels with their places, sizes, markets, functions and chart settings (also those you had open before you chose another view), your watchlists and their names, views and market screens you saved, and your last 20 commands | To show the terminal as you left it |
 | `economy.v1` | The last US inflation figures with their parts, jobs figures, the newest weeks of US oil and gas and the euro yields you loaded, with the time | These offices allow few requests, answer slowly or show only the newest week, so the same figures are not loaded again each time |
 | `options.v1` | The coins whose options you chose to keep recording on every screen | To go on recording on your next visit |
 | `risk.v1` | The positions you typed into RISK or added from the calculator: coin, amount, price paid, and for options kind, strike and expiry | To test them again on your next visit |

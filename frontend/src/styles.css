@@ -1052,9 +1052,12 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .replay input[type="range"] { flex: 1; min-width: 80px; accent-color: var(--accent); }
 .replay time { min-width: 170px; font: 400 12px var(--font-mono); color: var(--muted); text-align: right; }
 .term-facts { margin: 6px 12px; }
-.flow-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 6px 12px 0; }
-.flow-top .term-table { flex: 1; width: auto; min-width: 420px; }
-.gauge { flex: none; width: 236px; margin: 0; text-align: center; }
+.flow-top { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 6px 12px 0; }
+.flow-top .term-table { flex: 1; width: auto; min-width: 380px; }
+.flow-top .term-table :is(th, td) { padding: 3px 7px; }
+/* Beside the dial there is no room for the amounts; the charts below have them too. */
+@container (max-width: 840px) { .flow-top .term-table tr > :nth-child(n+3):nth-child(-n+6) { display: none; } }
+.gauge { flex: none; width: 212px; margin: 0; text-align: center; }
 .gauge svg { display: block; width: 100%; }
 .gauge path { fill: none; stroke-width: 9; stroke-linecap: butt; }
 .gauge .gauge-down { stroke: var(--down); }

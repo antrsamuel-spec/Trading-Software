@@ -124,8 +124,8 @@ export function GammaField({ i, page, zone, visible, symbol }: ScreenProps) {
         {!data && !error && market && <p className="muted term-note">Loading the prices and the open options…</p>}
         {data && f && (
           <>
-            {!solid && <FieldChart id={`gxf-${i}`} title={`${coin}: ${text.name.toLowerCase()} of every strike, ${text.unit}`} zone={zone} times={data.times} prices={f.strikes} values={f.values} peak={f.peak} scale={m === "gross" ? "one" : "two"} candles={drawn} lines={lines} range={data.range} priceText={(v) => num(v, d > 1 ? d : 0)} tip={tip} names={text.plus ? [text.plus, text.minus] : undefined} upTo={at} height={440} />}
-            {solid && land && <SurfaceChart id={`gxf-land-${i}`} title={`${coin}: ${text.name.toLowerCase()} of every strike over time, ${text.unit}`} columns={land.columns} rows={land.strikes.map(strikeText)} depth={land.strikes} values={land.values} text={big} scale={m === "gross" ? "one" : "two"} smooth={5} cap={0.985} height={460} path={land.path} marks={land.marks} names={text.plus ? [text.plus, text.minus] : undefined} />}
+            {!solid && <FieldChart id={`gxf-${i}`} title={`${coin}: ${text.name.toLowerCase()} of every strike, ${text.unit}`} zone={zone} times={data.times} prices={f.strikes} values={f.values} peak={f.peak} scale={m === "gross" ? "one" : "two"} candles={drawn} lines={lines} range={data.range} priceText={(v) => num(v, d > 1 ? d : 0)} tip={tip} names={text.plus ? [text.plus, text.minus] : undefined} upTo={at} height={440} below={46} />}
+            {solid && land && <SurfaceChart id={`gxf-land-${i}`} title={`${coin}: ${text.name.toLowerCase()} of every strike over time, ${text.unit}`} columns={land.columns} rows={land.strikes.map(strikeText)} depth={land.strikes} values={land.values} text={big} scale={m === "gross" ? "one" : "two"} smooth={5} cap={0.985} height={460} below={46} path={land.path} marks={land.marks} names={text.plus ? [text.plus, text.minus] : undefined} />}
             <div className="replay">
               <button type="button" className="btn ghost" id={`gxf-play-${i}`} aria-pressed={playing} onClick={() => { if (!playing && (cursor === null || cursor >= n - 1)) setCursor(0); setPlaying(!playing); }}>{playing ? "Pause" : "Replay"}</button>
               <input type="range" aria-label="Moment that is shown" min={0} max={n - 1} value={at} onChange={(e) => { setPlaying(false); const v = Number(e.target.value); setCursor(v >= n - 1 ? null : v); }} />
@@ -143,7 +143,7 @@ export function GammaField({ i, page, zone, visible, symbol }: ScreenProps) {
           </>
         )}
         <Foot i={i}><Assumptions coin={coin} />{data && (data.recorded >= n ? "The open options of every hour come from the record. " : data.recorded ? `For ${Math.round(data.recorded / n * 100)} % of this time the open options come from the record, for the rest ${day ? "nothing is known" : "those of now are used with the price and the time of then"}. ` : live ? "Nobody wrote down which options were open earlier, so those of now are used with the price and the time of then. Press Keep recording, and from now on the app writes them down every hour while it is open. " : "")}
-          White candles rose, filled ones fell. Lines: the strikes with the most call and put gamma, thin for the second and third, and the price at which the state changes. {text.about}</Foot>
+          White candles rose, filled ones fell; they are the perpetual on Binance. Lines: the strikes with the most call and put gamma, thin for the second and third, and the price at which the state changes. {text.about}</Foot>
       </div>
     </div>
   );
@@ -198,7 +198,7 @@ export function GreekMap({ i, page, zone, visible, symbol }: ScreenProps) {
           <thead><tr><th>If the price is</th><th>From now</th><th>Now</th><th title={formatFull(data.times[last]!, zone)}>An hour before the right edge</th></tr></thead>
           <tbody>{[...new Set([56, 49, 42, 35, near, 21, 14, 7, 0])].sort((a, b) => b - a).map((r) => <tr key={r} className={r === near ? "on" : ""}><th scope="row">{num(data.prices[r]!, d)}</th><td>{away(data.prices[r]!, data.mid)}</td><td className={side(column(r))}>{big(column(r))}</td><td className={side(data.values[r]![last]!)}>{big(data.values[r]![last]!)}</td></tr>)}</tbody>
         </table>
-        <Foot i={i}><Assumptions coin={coin} />Left of "now" is the way the price took, right of it the time ahead. Every point of the map asks: if the price were there at that moment and nobody traded another option, what would the options of now make firms do? Volatility stays as it is. {text.about}</Foot>
+        <Foot i={i}><Assumptions coin={coin} />Left of "now" is the way the price took, right of it the time ahead. Every point of the map asks: if the price were there at that moment and nobody traded another option, what would the options of now make firms do? Volatility stays as it is. The candles are the perpetual on Binance. {text.about}</Foot>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { between, bodyOf, dense, frameOf, heightAt, paint, place as spot, START, type Body, type Frame, type Relief, type Spot, type Track, type View } from "../chart/relief";
+import { useRoom } from "../chart/useRoom";
 import { fonts, palette, rgba, useThemeVersion } from "../theme";
 
 export interface Mark { /** Along a row or along a column, counted from zero. */ row?: number; column?: number; name: string; color: string }
@@ -14,7 +15,9 @@ interface Props {
   text: (v: number) => string;
   /** "two": green above zero, red below. */
   scale?: "one" | "two";
-  smooth?: number; cap?: number; height?: number;
+  smooth?: number; cap?: number;
+  /** With plenty of room; a small panel makes it lower. `below`: height of what belongs to it and stands under it. */
+  height?: number; below?: number;
   /** A line across the surface, such as the way of the price: rows and columns from zero, decimals allowed. */
   path?: { name: string; color: string; points: { row: number; column: number }[] };
   marks?: Mark[];
@@ -43,17 +46,10 @@ function paintFlat(g: CanvasRenderingContext2D, values: (number | null)[][], b: 
 }
 
 /** A surface that can be turned by dragging or with the arrow keys (D-144: lit, with lines and names on it). */
-export function SurfaceChart({ id, title, columns, rows, depth, across, values, text, scale = "one", smooth = 1, cap = 1, height = 360, path, marks, names }: Props) {
-  const canvas = useRef<HTMLCanvasElement>(null), [width, setWidth] = useState(600), [view, setView] = useState<View>(START), [at, setAt] = useState<{ r: number; c: number; x: number; y: number } | null>(null);
+export function SurfaceChart({ id, title, columns, rows, depth, across, values, text, scale = "one", smooth = 1, cap = 1, height: wanted = 360, below = 0, path, marks, names }: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null), { width, height } = useRoom(canvas, wanted, 220, below), [view, setView] = useState<View>(START), [at, setAt] = useState<{ r: number; c: number; x: number; y: number } | null>(null);
   const spots = useRef<{ r: number; c: number; x: number; y: number }[]>([]), drag = useRef<{ x: number; y: number; view: View } | null>(null), theme = useThemeVersion();
   const relief = useMemo((): Relief => ({ values, depth, across, scale, smooth, cap }), [values, depth, across, scale, smooth, cap]), body = useMemo(() => bodyOf(relief), [relief]);
-  useEffect(() => {
-    const el = canvas.current?.parentElement;
-    if (!el) return;
-    const o = new ResizeObserver(() => setWidth(Math.max(220, el.clientWidth)));
-    o.observe(el);
-    return () => o.disconnect();
-  }, []);
   useEffect(() => {
     const el = canvas.current, g = el?.getContext("2d");
     if (!el || !g) return;
@@ -76,12 +72,12 @@ export function SurfaceChart({ id, title, columns, rows, depth, across, values, 
     let lastY = Infinity;
     for (const r of [...rows.keys()].sort((a, b) => floor(edge, b).y - floor(edge, a).y)) {
       const p = floor(edge, r);
-      if (r !== front && rows[r] && lastY - p.y > 13) { g.textAlign = outward > 0 ? "left" : "right"; g.fillText(rows[r]!, p.x + outward * 9, p.y + 3); lastY = p.y; }
+      if (r !== front && rows[r] && lastY - p.y > 13) { const w = g.measureText(rows[r]!).width + 2; g.textAlign = outward > 0 ? "left" : "right"; g.fillText(rows[r]!, outward > 0 ? Math.min(p.x + 9, width - w) : Math.max(p.x - 9, w), p.y + 3); lastY = p.y; }
     }
     // The scale of the values, standing at the left corner.
     const pole = ([[0, 0], [n, 0], [0, m], [n, m]] as const).reduce((a, k) => (floor(k[0], k[1]).x < floor(a[0], a[1]).x ? k : a)), post = (v: number) => spot(between(body.x, pole[0]), between(body.y, pole[1]), body.z(v), view, f), steps = body.two ? [-body.high, 0, body.high] : [body.low, (body.low + body.high) / 2, body.high];
     g.textAlign = "right"; g.beginPath(); steps.map(post).forEach((p, k) => (k ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke();
-    if (post(steps[0]!).y - post(steps[2]!).y > 60) for (const v of steps) { const p = post(v); g.beginPath(); g.moveTo(p.x - 4, p.y); g.lineTo(p.x, p.y); g.stroke(); g.fillText(text(v), p.x - 8, p.y); }
+    if (post(steps[0]!).y - post(steps[2]!).y > 60) for (const v of steps) { const p = post(v); g.beginPath(); g.moveTo(p.x - 4, p.y); g.lineTo(p.x, p.y); g.stroke(); g.fillText(text(v), Math.max(p.x - 8, g.measureText(text(v)).width + 2), p.y); }
     const on = (p: { row: number; column: number }) => { const z = heightAt(body, p.row, p.column); return z === null ? null : { x: between(body.x, p.column), y: between(body.y, p.row), z }; };
     const tracks: Track[] = [], tags: { name: string; color: string; x: number; y: number }[] = [];
     for (const k of marks ?? []) {

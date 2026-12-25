@@ -3090,6 +3090,7 @@ try {
   await sleep(150);
   check("Legal: footer link opens the privacy policy", (await js(`document.getElementById("lg-doc").dataset.doc`)) === "privacy"
     && /Art\. 6\(1\)\(f\)/.test(await text("lg-doc")) && /directly/.test(await text("lg-doc")) && /Binance/.test(await text("lg-doc")));
+  const privacyText = await text("lg-doc");
   await click("lg-doc-licences");
   await sleep(150);
   const licenceRows = await js(`document.querySelectorAll("#lg-doc table tbody tr").length`);
@@ -3097,9 +3098,11 @@ try {
   const pageHeaders = await js(`fetch("/").then(r => [r.headers.get("content-security-policy"), r.headers.get("x-frame-options"), r.headers.get("referrer-policy")])`);
   check("security headers on the page", pageHeaders[0]?.includes("frame-ancestors 'none'") && pageHeaders[1] === "DENY" && pageHeaders[2] === "no-referrer",
     JSON.stringify(pageHeaders));
-  const allowed = new Set([new URL(APP).host, `127.0.0.1:${process.env.AUTH_MOCK}`, "fapi.binance.com", "fstream.binance.com", "data.binance.vision", "www.deribit.com", "api.coinlore.net", "stats.bis.org", "data-api.ecb.europa.eu", "api.frankfurter.dev", "api.bls.gov", "public.api.bsky.app", "jetstream.us-east.bsky.network", "jetstream.us-west.bsky.network"]);
-  const contacted = [...new Set(hosts.map((h) => h.host))];
-  check("the page and engine contact only the hosts named in the privacy policy and the CSP", contacted.every((h) => allowed.has(h)), contacted.join(", "));
+  // Both lists come from the app itself: what its header allows, and what the policy tells the reader.
+  const inHeader = new Set((/connect-src ([^;]*)/.exec(pageHeaders[0])?.[1] ?? "").split(" ").filter((x) => x.includes("//")).map((x) => x.split("//")[1]));
+  const contacted = [...new Set(hosts.map((h) => h.host))], own = [new URL(APP).host, `127.0.0.1:${process.env.AUTH_MOCK}`];
+  const unnamed = contacted.filter((h) => !own.includes(h) && !(inHeader.has(h) && privacyText.includes(h)));
+  check("the page and engine contact only the hosts named in the privacy policy and the CSP", inHeader.size > 10 && unnamed.length === 0, `${contacted.length} contacted; not named: ${unnamed.join(", ") || "none"}`);
   await click("lg-doc-storage");
   await sleep(150);
   await click("lg-clear-storage");

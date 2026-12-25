@@ -1,6 +1,7 @@
 /** Strikes over time behind the price: strips for strength, lines for levels, candles in front (D-144). */
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { useRoom } from "../chart/useRoom";
 import { formatClock, formatFull, formatTick, type Zone } from "../format";
 import type { Candle } from "../terminal/compare";
 import { fonts, palette, rgb, rgba, useThemeVersion } from "../theme";
@@ -28,7 +29,10 @@ interface Props {
   priceText: (v: number) => string;
   tip: (row: number, column: number) => React.ReactNode;
   names?: [string, string];
+  /** With plenty of room; a small panel makes it lower. */
   height?: number;
+  /** Height of what belongs to it and stands under it. */
+  below?: number;
   /** Replay: columns after this one stay dark. */
   upTo?: number;
   mark?: { time: number; name: string };
@@ -42,16 +46,9 @@ const fit = (el: HTMLCanvasElement, w: number, h: number): CanvasRenderingContex
 };
 
 /** Prices over time with a field behind them (D-144): how strong something is at every price and every moment. */
-export function FieldChart({ id, title, zone, times, prices, values, peak, scale, solid = false, candles = [], lines = [], range, priceText, tip, names, height = 420, upTo, mark }: Props) {
-  const base = useRef<HTMLCanvasElement>(null), over = useRef<HTMLCanvasElement>(null), drag = useRef<{ y: number; view: readonly [number, number] } | null>(null), [width, setWidth] = useState(600), theme = useThemeVersion();
+export function FieldChart({ id, title, zone, times, prices, values, peak, scale, solid = false, candles = [], lines = [], range, priceText, tip, names, height: wanted = 420, below = 0, upTo, mark }: Props) {
+  const base = useRef<HTMLCanvasElement>(null), over = useRef<HTMLCanvasElement>(null), drag = useRef<{ y: number; view: readonly [number, number] } | null>(null), { width, height } = useRoom(base, wanted, 240, below), theme = useThemeVersion();
   const [own, setOwn] = useState<readonly [number, number] | null>(null), [at, setAt] = useState<{ x: number; y: number } | null>(null), [low, high] = own ?? range;
-  useEffect(() => {
-    const el = base.current?.parentElement;
-    if (!el) return;
-    const o = new ResizeObserver(() => setWidth(Math.max(240, el.clientWidth)));
-    o.observe(el);
-    return () => o.disconnect();
-  }, []);
   const n = times.length, step = n > 1 ? times[1]! - times[0]! : 300, first = (times[0] ?? 0) - step / 2, w = width - PAD.right, h = height - PAD.top - PAD.bottom, last = Math.min(n - 1, upTo ?? n - 1);
   const X = (t: number) => (t - first) / (n * step) * w, Y = (p: number) => PAD.top + (high - p) / (high - low || 1) * h;
 

@@ -89,4 +89,4 @@ export function StateStrip({ i, coin, chain, levels, book, now, visible }: { i: 
 }
 
 /** What every screen of this family rests on. */
-export const Assumptions = ({ coin }: { coin: string }) => <>Estimated from the open options of {coin} on Deribit{paidInCoin(coin) ? ", by far the largest market for them" : ""}. The usual assumption: firms own the calls and have sold the puts. Nobody outside knows who really holds what, and firms do not have to hedge at once. </>;
+export const Assumptions = ({ coin }: { coin: string }) => <>Estimated from the open options of {coin} on Deribit{paidInCoin(coin) ? ", by far the largest market for them" : ""}. The usual assumption: firms own the calls and have sold the puts. Nobody outside knows who really holds what, and firms do not have to hedge at once. The price is the middle one of Deribit's futures, which can lie a little above or below the index. </>;
