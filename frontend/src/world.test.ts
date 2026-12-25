@@ -1,6 +1,7 @@
 // The world page (D-144): sun, flat map, satellite files, straits, ships, storms.
 import { describe, expect, it } from "vitest";
 
+import { clocksAt } from "./components/WorldClocks";
 import worldMap from "./news/world.json";
 import { flatPlace, flatPoint, keepInside, mapX, mapY, NEAREST, placeOf, sunAt, sunHeight, utm, viewOf, windowOf, wrap, zoomAt } from "./world/earth";
 import { readQuakes, readStorms, stormClass } from "./world/events";
@@ -26,6 +27,18 @@ describe("sun and night", () => {
     expect(sunHeight({ lon: wrap(sun.lon + 180), lat: -sun.lat }, sun)).toBeCloseTo(-1, 9);
     expect(sunHeight({ lon: 139.7, lat: 35.7 }, sun)).toBeGreaterThan(0.3);    // noon in Tokyo
     expect(sunHeight({ lon: -74, lat: 40.7 }, sun)).toBeLessThan(-0.5);        // ten in the evening in New York
+  });
+});
+
+describe("world clocks", () => {
+  it("shows local time, also across summer time, and where the sun is down", () => {
+    const at3 = clocksAt(at("2026-12-25T03:00:00Z")), of = (l: ReturnType<typeof clocksAt>, n: string) => l.find((c) => c.name === n)!;
+    expect([of(at3, "New York").time, of(at3, "London").time, of(at3, "Tokyo").time]).toEqual(["22:00", "03:00", "12:00"]);
+    expect([of(at3, "New York").sun, of(at3, "London").sun, of(at3, "Tokyo").sun]).toEqual([false, false, true]);
+    expect(of(at3, "New York").day).toMatch(/^Thursday,? 24 December$/);
+    expect(of(clocksAt(at("2026-07-01T12:00:00Z")), "New York").time).toBe("08:00");
+    // Sunrise in London on 21 June is at 03:43 UTC.
+    expect([of(clocksAt(at("2026-06-21T03:35:00Z")), "London").sun, of(clocksAt(at("2026-06-21T03:51:00Z")), "London").sun]).toEqual([false, true]);
   });
 });
 

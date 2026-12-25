@@ -7,7 +7,7 @@ import { STREAM_HOST } from "./feed";
 
 const API = "https://fapi.binance.com";
 
-async function get<T>(path: string): Promise<T> {
+export async function get<T>(path: string): Promise<T> {
   let r: Response;
   try { r = await fetch(`${API}${path}`); } catch { throw new Error("Binance could not be reached. Check the connection."); }
   if (r.status === 429 || r.status === 418) throw new Error("Binance asks for a pause (too many requests). It is tried again later.");

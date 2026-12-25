@@ -7,15 +7,18 @@ import { CUSTOM, LAYOUT_PRESETS, MAX_PANELS } from "../chart/layouts";
 import { Guard } from "../components/Guard";
 import { LayoutIcon } from "../components/LayoutIcon";
 import { Grip, Tiles } from "../components/Tiles";
+import { WorldClocks } from "../components/WorldClocks";
 import type { Zone } from "../format";
 import { coinName } from "../tickers";
 import { GROUP_COLORS } from "../theme";
 import { Compare, Correlations } from "./CompareScreens";
+import { DataPage } from "./DataScreen";
 import { CountryPage, Currencies, World } from "./EconomyScreens";
 import { Energy } from "./EnergyScreen";
 import { UsFigures } from "./FigureScreens";
 import { RatePath, YieldCurves } from "./RatesScreens";
 import { Calculator } from "./Calculator";
+import { DESKS } from "./desks";
 import { FN } from "./functions";
 import { GammaField, GreekMap } from "./GammaField";
 import { GammaRegime } from "./GammaRegime";
@@ -33,7 +36,7 @@ import { Notes } from "./NotesScreen";
 import { Risk } from "./RiskScreen";
 import { SaveAll, SaveMenu } from "./SaveParts";
 import { Screener } from "./ScreenerScreen";
-import { addPanel, closePanel, deleteView, evenPanels, goBack, GROUP_NAMES, GROUPS, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
+import { addPanel, closePanel, deleteView, evenPanels, goBack, GROUP_NAMES, GROUPS, hasBefore, openBefore, openDesk, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
 
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   W: Watchlist, MOST: Movers, DES: Description, HP: PriceHistory, FUND: Funding, OI: OpenInterest, QR: TradeList,
@@ -42,7 +45,7 @@ const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   OMON: OptionChain, OVME: Calculator, OVDV: VolSurface, GV: VolHistory, GEX: GammaLadder, GXM: GammaMatrix, GXF: GammaField, GRK: GreekMap, FLOW: OptionFlowScreen, RGM: GammaRegime, RISK: Risk,
   GP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen,
   N: Headlines, TOP: Headlines, ECO: EconomicCalendar, ALRT: Alarms,
-  EQS: Screener, NOTE: Notes, SAVE: SaveAll, HIST: OwnHistory,
+  EQS: Screener, NOTE: Notes, SAVE: SaveAll, DATA: DataPage, HIST: OwnHistory,
 };
 
 interface Props { meta: Meta; zone: Zone; visible: boolean; onRun: (command: string) => void }
@@ -68,15 +71,22 @@ export function TerminalTab({ meta, zone, visible, onRun }: Props) {
             const v = e.target.value;
             if (v === "save") { const name = window.prompt("Name for this view:", "My view"); if (name) saveView(name); }
             else if (v.startsWith("del:")) deleteView(v.slice(4));
+            else if (v === "before") openBefore();
+            else if (v.startsWith("desk:")) openDesk(v.slice(5));
             else openView(v.slice(5));
           }}>
             <option value="" disabled>Choose…</option>
-            {s.views.map((v) => <option key={v.name} value={`open:${v.name}`}>{v.name}</option>)}
-            <option value="save">Save this view…</option>
-            {s.views.map((v) => <option key={`d${v.name}`} value={`del:${v.name}`}>Delete "{v.name}"</option>)}
+            {s.views.length > 0 && <optgroup label="Your views">{s.views.map((v) => <option key={v.name} value={`open:${v.name}`}>{v.name}</option>)}</optgroup>}
+            <optgroup label="Ready-made">{DESKS.map((d) => <option key={d.id} value={`desk:${d.id}`} title={d.about}>{d.name}</option>)}</optgroup>
+            <optgroup label="This arrangement">
+              <option value="save">Save this view…</option>
+              {hasBefore() && <option value="before">Back to the one before</option>}
+              {s.views.map((v) => <option key={`d${v.name}`} value={`del:${v.name}`}>Delete "{v.name}"</option>)}
+            </optgroup>
           </select>
         </label>
         <span className="grow" />
+        {visible && <WorldClocks onOpen={() => onRun("GLOB")} />}
         <button type="button" className="btn ghost" id="term-help" onClick={() => onRun("HELP")}>All functions</button>
         <LearnLink lesson="terminal-commands" />
       </div>

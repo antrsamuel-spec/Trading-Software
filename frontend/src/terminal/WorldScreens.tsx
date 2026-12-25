@@ -86,13 +86,15 @@ export function WorldPage({ i, page, visible, zone }: ScreenProps) {
             <thead><tr><th>Storms now</th><th>Wind</th><th>Strength</th><th>Last report</th></tr></thead>
             <tbody>{(storming.data ?? []).map((s) => <tr key={s.id} className={`pick${v.at === s.id.toLowerCase() ? " on" : ""}`} data-storm={s.id} onClick={() => set({ at: s.id.toLowerCase(), place: "" })}>
               <th scope="row"><button type="button" className="link">{s.name}</button></th><td>{s.knots === null ? "–" : `${Math.round(s.knots * 1.852)} km/h`}</td><td className="muted">{stormClass(s.knots)}</td><td className="muted">{formatFull(s.time / 1000, zone)}</td></tr>)}
-              {storming.ready && !storming.data?.length && <tr><td colSpan={4} className="muted">No tropical storm is reported right now.</td></tr>}</tbody>
+              {!storming.ready && <tr><td colSpan={4} className="muted">Loading…</td></tr>}
+              {storming.ready && !storming.data?.length && !storming.error && <tr><td colSpan={4} className="muted">No tropical storm is reported right now.</td></tr>}</tbody>
           </table>}
           {has("quake") && <table className="term-table" id={`glob-quakes-${i}`}>
             <thead><tr><th>Strongest earthquakes, 7 days</th><th>Magnitude</th><th>Depth</th><th>When</th></tr></thead>
             <tbody>{(shaking.data ?? []).slice(0, 8).map((q) => <tr key={q.id} className={`pick${v.at === q.id.toLowerCase() ? " on" : ""}`} data-quake={q.id} onClick={() => set({ at: q.id.toLowerCase(), place: "" })}>
               <th scope="row"><button type="button" className="link">{q.name}</button></th><td><b>{q.size.toFixed(1)}</b></td><td>{Math.round(q.depth)} km</td><td className="muted">{formatFull(q.time / 1000, zone)}</td></tr>)}
-              {shaking.ready && !shaking.data?.length && <tr><td colSpan={4} className="muted">None of magnitude 5 or more.</td></tr>}</tbody>
+              {!shaking.ready && <tr><td colSpan={4} className="muted">Loading…</td></tr>}
+              {shaking.ready && !shaking.data?.length && !shaking.error && <tr><td colSpan={4} className="muted">None of magnitude 5 or more.</td></tr>}</tbody>
           </table>}
         </div>}
         <p className="muted term-note">{look.about}{look.id === "today" ? ` (${dayText(Date.parse(`${pictureDay(Date.now())}T12:00:00Z`) / 1000)}, world time; where the sun did not rise there is no picture)` : ""}.

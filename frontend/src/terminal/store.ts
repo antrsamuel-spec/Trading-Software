@@ -5,6 +5,7 @@
 import { CUSTOM, MAX_PANELS, presetById, savedTiles } from "../chart/layouts";
 import { addTile, evenTiles, reading, removeTile, tilesOf, type Tile } from "../chart/tiles";
 import type { Command } from "./command";
+import { DESKS, marketFor } from "./desks";
 import { FN, findFn } from "./functions";
 
 export const TERMINAL_KEY = "terminal.v1";
@@ -200,9 +201,26 @@ export function saveView(name: string): void {
   const v: View = { name: n, layout: s.layout, tiles: s.tiles, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
   patchTerminal({ views: [v, ...s.views.filter((x) => x.name !== n)].slice(0, MAX_VIEWS) });
 }
+type Arrangement = Omit<View, "name">;
+/** What was open before another view was chosen; kept until the page closes. */
+let before: Arrangement | null = null;
+export const hasBefore = (): boolean => before !== null;
+function arrange(v: Arrangement): void {
+  const s = terminal();
+  before = { layout: s.layout, tiles: s.tiles, panels: s.panels };
+  patchTerminal({ layout: v.layout, tiles: v.tiles, panels: v.panels, active: reading(v.tiles)[0]!.cell, full: false });
+}
 export function openView(name: string): void {
   const v = terminal().views.find((x) => x.name === name);
-  if (v) patchTerminal({ layout: v.layout, tiles: v.tiles, panels: v.panels, active: reading(v.tiles)[0]!.cell, full: false });
+  if (v) arrange(v);
+}
+export const openBefore = (): void => { if (before) arrange(before); };
+/** One of the ready-made desks, for the market of the active panel. */
+export function openDesk(id: string): void {
+  const d = DESKS.find((x) => x.id === id), s = terminal();
+  if (!d) return;
+  const symbol = marketFor(d, s.panels[s.active]!.symbol), rest = defaultTerminal().panels;
+  arrange({ layout: d.layout, tiles: tilesOf(presetById(d.layout).tree), panels: rest.map((p, k) => { const x = d.pages[k]; return x ? panel(x[0], symbol, "a", x[1]) : { ...p, symbol }; }) });
 }
 export const deleteView = (name: string): void => patchTerminal({ views: terminal().views.filter((v) => v.name !== name) });
 /** A screen with the same name is replaced. */

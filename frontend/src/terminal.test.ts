@@ -12,8 +12,10 @@ import { alarmLevel } from "./live/alarms";
 import { foldStories } from "./news/classify";
 import { bySector, sectorOf, summary, type Market } from "./terminal/sectors";
 import { treemap } from "./terminal/treemap";
-import { addList, addPanel, cleanTerminal, closePanel, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setLayout, setPage, terminal, toggleWatch } from "./terminal/store";
+import { addList, addPanel, cleanTerminal, closePanel, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openBefore, openDesk, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setLayout, setPage, terminal, toggleWatch } from "./terminal/store";
 import { fills } from "./chart/tiles";
+import { DESKS } from "./terminal/desks";
+import { presetById } from "./chart/layouts";
 
 const sym = (symbol: string): SymbolInfo => ({ symbol, name: `${symbol} perpetual`, base_asset: symbol, tags: [], binance_symbol: `${symbol}USDT` }) as unknown as SymbolInfo;
 const SYMBOLS = ["BTC", "ETH", "SOL", "W", "HP", "1000PEPE", "ALL"].map(sym);
@@ -155,6 +157,19 @@ describe("panels", () => {
     expect(terminal().panels[0]!.fn).toBe("W");
     resetTerminalStore();
     expect(terminal().views[0]!.name).toBe("Morning");
+  });
+  it("opens a ready-made desk for the market of the active panel, and goes back", () => {
+    pickSymbol(0, "DOGE");
+    const was = terminal().panels.map((p) => p.fn);
+    openDesk("world");
+    expect(terminal().tiles).toHaveLength(3);
+    expect(terminal().panels.slice(0, 3).map((p) => [p.fn, p.symbol])).toEqual([["GLOB", "DOGE"], ["SHIP", "DOGE"], ["ENRG", "DOGE"]]);
+    openBefore();
+    expect(terminal().panels.map((p) => p.fn)).toEqual(was);
+    openDesk("options");
+    expect(terminal().panels.slice(0, 4).every((p) => p.symbol === "BTC" && p.group === "a")).toBe(true);   // DOGE has no options
+    for (const d of DESKS) for (const [fn] of d.pages) expect(FUNCTIONS.some((f) => f.code === fn && !f.tab), `${d.name}: ${fn}`).toBe(true);
+    for (const d of DESKS) expect(d.pages.length).toBe(presetById(d.layout).cells);
   });
   it("repairs anything stored that is unknown", () => {
     expect(cleanTerminal(null)).toEqual(defaultTerminal());
