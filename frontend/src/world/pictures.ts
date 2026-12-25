@@ -33,8 +33,18 @@ async function bitmap(url: string): Promise<ImageBitmap> {
   if (!(r.headers.get("Content-Type") ?? "").startsWith("image/")) throw new Error("NASA's picture service has no picture for this place right now.");
   return createImageBitmap(await r.blob());
 }
-/** Pictures of the whole earth are kept for the visit; parts of the flat map are not. */
-export const globePicture = (look: Look, width: number): Promise<ImageBitmap> => kept(`gibs-${look.id}-${width}`, 3 * HOUR, () => bitmap(globeUrl(look, Date.now(), width)));
+const whole = new Map<string, { day: string; data: Promise<ImageBitmap> }>();
+/** The day a surface shows, "" for those that are always the same: when it changes, a new picture is due. */
+export const dayOfLook = (id: string | undefined, now: number): string => (id === "today" ? pictureDay(now) : "");
+/** Pictures of the whole earth are kept for the visit, the daily one until the next day's; parts of the flat map are not. */
+export function globePicture(look: Look, width: number): Promise<ImageBitmap> {
+  const key = `${look.id}-${width}`, now = Date.now(), day = dayOfLook(look.id, now), have = whole.get(key);
+  if (have?.day === day) return have.data;
+  const data = bitmap(globeUrl(look, now, width));
+  whole.set(key, { day, data });
+  data.catch(() => { if (whole.get(key)?.data === data) whole.delete(key); });
+  return data;
+}
 export const mapPicture = (look: Look, box: { x0: number; y0: number; x1: number; y1: number }, width: number, height: number): Promise<ImageBitmap> => bitmap(mapUrl(look, Date.now(), box, width, height));
 
 // ---- ports from space ---------------------------------------------------------------------------

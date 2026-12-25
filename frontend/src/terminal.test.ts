@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SymbolInfo } from "./api";
 import { pricePrecision } from "./format";
-import { nextTry, priceText } from "./terminal/parts";
+import { nextTry } from "./nextTry";
+import { priceText } from "./terminal/parts";
 import { LESSON_BY_ID } from "./academy/lessons";
 import { AllMarkets } from "./live/allMarkets";
 import { parseCommand, suggestCommands, timeframe, type Command } from "./terminal/command";

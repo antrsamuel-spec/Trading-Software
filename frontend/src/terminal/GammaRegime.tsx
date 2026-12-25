@@ -56,7 +56,7 @@ export function GammaRegime({ i, page, zone, visible, symbol }: ScreenProps) {
   if (!ok) return <NoOptions i={i} coin={coin} />;
   if (!chain || !data) return <Waiting feed={feed} />;
   const d = digits(price), whole = d > 1 ? d : 0, calm = data.total >= 0, iv = atmFor(chain, 30 / 365), marked = past?.filter((m) => m.vol !== null && m.time < now - 20 * HOUR && m.time > now - 28 * HOUR)[0]?.vol ?? null;
-  const change = index && index.length > 12 ? index[index.length - 1]!.value - index[0]!.value : iv !== null && marked !== null ? (iv - marked) * 100 : null, rising = change !== null && change > 1;
+  const change = index && index.length > 12 ? index[index.length - 1]!.value - index[Math.max(0, index.length - 25)]!.value : iv !== null && marked !== null ? (iv - marked) * 100 : null, rising = change !== null && change > 1;
   const returns = quarter && quarter.length > 50 ? quarter.slice(1).map((c, k) => Math.log(c.close / quarter[k]!.close)) : null, moved = returns ? Math.sqrt(returns.reduce((a, r) => a + r * r, 0) / returns.length * 35_040) : null;
   const first = data.expiries[0], top = first?.top ?? null, list: [boolean | null, string, string][] = first ? [
     [first.time - now < DAY_MS, "Less than a day is left", span(first.time - now)],
@@ -84,7 +84,7 @@ export function GammaRegime({ i, page, zone, visible, symbol }: ScreenProps) {
           <thead><tr><th>Estimated</th><th>Open options</th><th title="The other side of every trade of the past 24 hours, as it stands now">Trades of 24 hours</th><th>In</th><th>Reading</th></tr></thead>
           <tbody>{ROWS.map((m) => {
             const open = sum(m, data.list, price, now), fresh = trades.complete ? traded(m, trades.trades, now - DAY_MS, price, now) : null, share = fresh === null || !open ? null : Math.abs(fresh / open);
-            return <tr key={m} data-measure={m}><th scope="row" title={MEASURE[m].about}>{MEASURE[m].name}</th><td className={side(open)}>{big(open)}</td><td className={fresh === null ? "muted" : side(fresh)}>{fresh === null ? "loading…" : big(fresh)}</td><td className="muted">{MEASURE[m].unit}</td><td>{open >= 0 ? MEASURE[m].plus : MEASURE[m].minus}{share === null ? "" : share < 0.05 ? ", hardly changed" : (fresh! >= 0) === (open >= 0) ? ", and the trades add to it" : ", but the trades work against it"}</td></tr>;
+            return <tr key={m} data-measure={m}><th scope="row" title={MEASURE[m].about}>{MEASURE[m].name}</th><td className={side(open)}>{big(open)}</td><td className={fresh === null ? "muted" : side(fresh)}>{fresh === null ? (trades.error ? "not loaded" : "loading…") : big(fresh)}</td><td className="muted">{MEASURE[m].unit}</td><td>{open >= 0 ? MEASURE[m].plus : MEASURE[m].minus}{share === null ? "" : share < 0.05 ? ", hardly changed" : (fresh! >= 0) === (open >= 0) ? ", and the trades add to it" : ", but the trades work against it"}</td></tr>;
           })}</tbody>
         </table>
         <Head>The next expiries</Head>

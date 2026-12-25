@@ -13,4 +13,5 @@ Up: [[Index]] · Phase: [[Phase 58 - Options Desk and World]] · Decision: [[D-1
 - The video was looked at picture by picture; the list of features became the list of work. For each, a free and open source was looked for first.
 - Built in this order: calculations, 3D surface, option pages, indicators, rates, currencies and energy, news, world and ships, files and desks, lessons, legal texts.
 - Findings: [[F-094 The quarter of the day explains little|F-094]] to [[F-103 A page waited up to an hour after a source failed|F-103]].
+- At the end the new code was read once more from the start. That found four small faults, all corrected: sources that were not asked again ([[F-103 A page waited up to an hour after a source failed|F-103]]), a satellite picture that would have kept yesterday's look under today's date on a page left open, tiny negative numbers saved as text in the files of DATA, and a change of volatility "in a day" that covered 26 hours.
 - Browser check: still to run

@@ -5,10 +5,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { countryName } from "../news/countries";
 import { centreOf, type Country, Globe, MAX_ZOOM, MIN_ZOOM, projector } from "../news/globe";
 import { calm } from "../chart/glide";
+import { nextTry } from "../nextTry";
 import { useThemeVersion } from "../theme";
 import { drawScenery, markAt, type Lane, type Mark, type Project } from "../world/draw";
 import { sunAt, type Place } from "../world/earth";
-import { globePicture, lookOf, type LookId } from "../world/pictures";
+import { dayOfLook, globePicture, lookOf, type LookId } from "../world/pictures";
 
 export interface WorldProps {
   /** "news" for the News page; anything else where several can be open. */
@@ -189,18 +190,25 @@ export function WorldGlobe({ id, counts, chosen, onChoose, onCountries, look = "
   useEffect(() => { wake.current(); }, [marks, lanes, mark]);
   useEffect(() => { if (place) { target.current = { ...place }; touched.current = performance.now(); wake.current(); } }, [place]);
 
-  // The satellite picture: a small one first, a fine one when the globe is large on the screen.
+  // The satellite picture: a small one first, a fine one when the globe is large on the screen. A page that stays open gets the next day's.
+  const day = dayOfLook(look, Date.now());
   useEffect(() => {
     const g = globe.current, l = lookOf(look), area = box.current;
     if (!g || !area) return;
     setTrouble("");
     if (!l.layer) { g.setPhoto(null); wake.current(); return; }
-    let gone = false, timer = 0;
+    let gone = false, timer = 0, misses = 0;
     const show = (width: number) => globePicture(l, width).then((p) => { if (gone || globe.current !== g) return false; g.setPhoto(p, l.id === "today"); wake.current(); return true; });
     const refine = () => { const r = area.getBoundingClientRect(); if (g.radius(r.width, r.height) * (window.devicePixelRatio || 1) > 480) show(4096).catch(() => { /* the small one stays */ }); else timer = window.setTimeout(refine, 1500); };
-    show(2048).then((ok) => { if (ok) refine(); }, (e: unknown) => { if (!gone) setTrouble(e instanceof Error ? e.message : "The picture could not be loaded."); });
+    const load = (): void => void show(2048).then((ok) => { if (ok) { setTrouble(""); refine(); } }, (e: unknown) => {
+      if (gone) return;
+      setTrouble(e instanceof Error ? e.message : "The picture could not be loaded.");
+      const wait = nextTry(++misses);
+      if (wait !== null) timer = window.setTimeout(load, wait);
+    });
+    load();
     return () => { gone = true; window.clearTimeout(timer); };
-  }, [look, countries]);
+  }, [look, day, countries]);
   // Day and night: the sun moves a quarter of a degree a minute.
   useEffect(() => {
     const g = globe.current;

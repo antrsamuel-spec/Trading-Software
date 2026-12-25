@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Meta, SymbolInfo } from "../api";
 import { pricePrecision, type Zone } from "../format";
 import { priceBoard } from "../live/prices";
+import { nextTry } from "../nextTry";
 import { subscribeTerminal, terminal, type Page } from "./store";
 
 export interface ScreenProps { i: number; page: Page; meta: Meta; zone: Zone; visible: boolean; symbol: SymbolInfo | undefined }
@@ -59,11 +60,6 @@ export function LiveState({ live, what }: { live: boolean; what: string }) {
   return <span className={`live-status ${live ? "muted" : "warn"}`} data-state={live ? "live" : "silent"}>{live ? `Live: ${what}` : `Not live: waiting for ${what}`}</span>;
 }
 
-/** How long to wait after the n-th failure in a row (ms): one minute, then three times as long. null: the usual next time comes sooner, or it has been tried often enough. */
-export function nextTry(failures: number, every: number): number | null {
-  const wait = 60_000 * 3 ** (failures - 1);
-  return wait < (every || 60 * 60_000) ? wait : null;
-}
 /** Loads something for a page, again every `every` ms and sooner after a failure. Values of an earlier page are never shown for the new one. */
 export function useLoad<T>(load: (() => Promise<T>) | null, key: string, every = 0): { data: T | null; error: string | null; ready: boolean } {
   const [got, setGot] = useState<{ key: string; data: T | null; error: string | null }>({ key: "", data: null, error: null });

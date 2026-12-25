@@ -81,6 +81,31 @@ describe("the feed of option trades", () => {
     off();
     await vi.advanceTimersByTimeAsync(30_000);
   });
+  it("asks again by itself after a failure, and goes on from what it already has", async () => {
+    const all = Array.from({ length: 1440 }, (_, k) => raw(k, 1439 - k, CALL, "buy")), asked: number[] = [];
+    let calls = 0, down = false;
+    const f = new TradeFeed("BTC", { WebSocket: FakeWS as never, now: () => Date.now(), fetch: (async (u: string) => {
+      calls += 1;
+      if (down) throw new TypeError("Failed to fetch");
+      const q = new URL(u).searchParams, a = Number(q.get("start_timestamp")), b = Number(q.get("end_timestamp"));
+      asked.push(b);
+      if (asked.length === 2) down = true; // two parts arrive, then the line is gone
+      return { ok: true, status: 200, json: async () => ({ result: { trades: all.filter((t) => t.timestamp >= a && t.timestamp <= b), has_more: false } }) };
+    }) as never });
+    const off = f.subscribe(() => {});
+    await vi.advanceTimersByTimeAsync(50);
+    expect([f.error !== null, f.complete, f.trades.length]).toEqual([true, false, 181]);
+    await vi.advanceTimersByTimeAsync(46_000); // tried after 15 and after 45 seconds
+    expect([calls, f.trades.length]).toEqual([5, 181]);
+    down = false;
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect([f.error, f.complete, f.trades.length]).toEqual([null, true, 1439]); // the oldest is more than a day old by now
+    off();
+    await vi.advanceTimersByTimeAsync(30_000);
+    const after = calls;
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    expect(calls).toBe(after);
+  });
 });
 
 class Memory implements Store {

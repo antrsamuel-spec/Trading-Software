@@ -136,7 +136,7 @@ export const DATASETS: Dataset[] = [
       return { head: ["Time", "Calls $", "Puts $", "Hedging $", "Price of the coin"], rows: drift(all, now - DAY, now, 300_000).map((d) => [stamp(d.time * 1000), Math.round(d.calls), Math.round(d.puts), Math.round(d.hedge), d.price]) };
     } },
   { word: "BOOKS", name: "Recorded option books", group: "Options", coin: true, days: [1, 3, 7], source: OWN,
-    about: "Open interest and volatility of every option near the price, once an hour, as far as this app was open (GXF, \"Keep a record\").",
+    about: "Open interest and volatility of every option near the price, once an hour, as far as this app was open (GXF, \"Keep recording\").",
     columns: [T, ["Open", "Coins open"], ["Volatility %", "A year"]],
     load: async (w) => ({ head: ["Time", "Price", "Expiry", "Strike", "Type", "Open", "Volatility %"], rows: (await books(w.coin, w.from, w.to)).flatMap((b) => b.options.map((o): Cell[] => [stamp(b.time), b.price, stamp(o.expiry), o.strike, o.call ? "call" : "put", round(o.open, 4), round(o.iv * 100, 2)])) }) },
   { word: "LEVELS", name: "Recorded levels", group: "Options", coin: true, days: [1, 7, 30, 90, 365], source: OWN,

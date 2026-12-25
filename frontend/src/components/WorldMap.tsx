@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 
 import { countryName } from "../news/countries";
 import type { Country } from "../news/globe";
+import { nextTry } from "../nextTry";
 import { mix, palette, rgba, useThemeVersion } from "../theme";
 import { drawScenery, markAt, type Project } from "../world/draw";
 import { flatPlace, flatPoint, keepInside, mapX, mapY, metresPerPixel, placeOf, sunAt, sunHeight, viewOf, windowOf, zoomAt, type FlatView } from "../world/earth";
-import { lookOf, mapPicture } from "../world/pictures";
+import { dayOfLook, lookOf, mapPicture } from "../world/pictures";
 import { loadWorld, type WorldProps } from "./WorldGlobe";
 
 type Box = readonly [number, number, number, number];
@@ -66,7 +67,7 @@ export function WorldMap({ id, counts, chosen, onChoose, look = "map", sun = fal
   useEffect(() => {
     const el = canvas.current, host = area.current, ctx = el?.getContext("2d");
     if (!el || !host || !ctx || !shapes) return;
-    let frame = 0, rest = 0, asked = 0, over = false;
+    let frame = 0, rest = 0, asked = 0, misses = 0, over = false;
     const size = () => { const r = host.getBoundingClientRect(); return { w: r.width, h: r.height }; };
     const start = size();
     if (start.w > 0 && !view.current) view.current = viewOf(now.current.box, start.w, start.h);
@@ -120,8 +121,13 @@ export function WorldMap({ id, counts, chosen, onChoose, look = "map", sun = fal
         const all = held.current, widest = all.reduce<Held | null>((a, p) => (!a || p.x1 - p.x0 > a.x1 - a.x0 ? p : a), null);
         for (const p of all) if (p !== widest) p.bmp.close();
         held.current = [...(widest ? [widest] : []), { ...part, bmp }];
-        setTrouble(""); wake.current(false);
-      }, (e: unknown) => { if (me === asked) setTrouble(e instanceof Error ? e.message : "The picture could not be loaded."); });
+        misses = 0; setTrouble(""); wake.current(false);
+      }, (e: unknown) => {
+        if (me !== asked) return;
+        setTrouble(e instanceof Error ? e.message : "The picture could not be loaded.");
+        const wait = nextTry(++misses);
+        if (wait !== null) { window.clearTimeout(rest); rest = window.setTimeout(settle, wait); }
+      });
     };
     wake.current = (moved = true) => {
       if (!frame) frame = requestAnimationFrame(draw);
@@ -173,7 +179,8 @@ export function WorldMap({ id, counts, chosen, onChoose, look = "map", sun = fal
     };
   }, [shapes]);
 
-  useEffect(() => { for (const p of held.current) p.bmp.close(); held.current = []; setTrouble(""); wake.current(); }, [look]);
+  const day = dayOfLook(look, Date.now());
+  useEffect(() => { for (const p of held.current) p.bmp.close(); held.current = []; setTrouble(""); wake.current(); }, [look, day]);
   useEffect(() => { wake.current(false); }, [counts, chosen, marks, lanes, mark, themeVersion]);
   useEffect(() => {
     const set = () => { night.current = sun ? nightOf(Date.now()) : null; wake.current(false); };

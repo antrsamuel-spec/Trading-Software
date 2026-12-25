@@ -1,12 +1,12 @@
 // The world page (D-144): sun, flat map, satellite files, straits, ships, storms.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { clocksAt } from "./components/WorldClocks";
 import worldMap from "./news/world.json";
 import { flatPlace, flatPoint, keepInside, mapX, mapY, NEAREST, placeOf, sunAt, sunHeight, utm, viewOf, windowOf, wrap, zoomAt } from "./world/earth";
 import { readQuakes, readStorms, stormClass } from "./world/events";
 import lanes from "./world/lanes.json";
-import { brighten, globeUrl, lookOf, mapUrl, pictureDay, PORTS, readScenes } from "./world/pictures";
+import { brighten, globePicture, globeUrl, lookOf, mapUrl, pictureDay, PORTS, readScenes } from "./world/pictures";
 import { arrivalOf, readShips } from "./world/ships";
 import { dayBefore, smooth, STRAITS, traffic, type DayRow } from "./world/straits";
 import { readLevels, readWindow, weightOf } from "./world/tiff";
@@ -66,6 +66,25 @@ describe("the flat map", () => {
     expect(pictureDay(at("2026-12-25T09:00:00Z"))).toBe("2026-12-24");
     expect(globeUrl(lookOf("today"), at("2026-12-25T09:00:00Z"), 2048)).toContain("&WIDTH=2048&HEIGHT=1024&TIME=2026-12-24&CRS=EPSG:4326&BBOX=-90,-180,90,180");
     expect(mapUrl(lookOf("clear"), 0, { x0: 0, y0: 0, x1: 0.5, y1: 0.5 }, 100, 100)).toContain("BBOX=-20037508,0,0,20037508");
+  });
+});
+
+describe("pictures of the whole earth", () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  it("are loaded once, the daily one again on the next day, and a failed one is asked for again", async () => {
+    const asked: string[] = [];
+    let down = true;
+    vi.useFakeTimers(); vi.setSystemTime(at("2026-12-25T07:00:00Z"));
+    vi.stubGlobal("createImageBitmap", async () => ({ n: asked.length }));
+    vi.stubGlobal("fetch", async (u: string) => { asked.push(/TIME=([\d-]+)/.exec(u)?.[1] ?? "always"); if (down) throw new TypeError("Failed to fetch"); return new Response("x", { headers: { "Content-Type": "image/jpeg" } }); });
+    await expect(globePicture(lookOf("today"), 64)).rejects.toThrow("could not be reached");
+    down = false;
+    const first = await globePicture(lookOf("today"), 64), night = await globePicture(lookOf("night"), 64);
+    expect(await globePicture(lookOf("today"), 64)).toBe(first);
+    vi.setSystemTime(at("2026-12-25T09:00:00Z"));
+    expect(await globePicture(lookOf("today"), 64)).not.toBe(first);
+    expect(await globePicture(lookOf("night"), 64)).toBe(night);
+    expect(asked).toEqual(["2026-12-23", "2026-12-23", "always", "2026-12-24"]);
   });
 });
 

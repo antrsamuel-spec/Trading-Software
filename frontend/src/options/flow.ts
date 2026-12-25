@@ -101,6 +101,8 @@ export class TradeFeed {
   private on = false;
   private gen = 0;
   private retries = 0;
+  private misses = 0;
+  private fillTimer: ReturnType<typeof setTimeout> | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private stopTimer: ReturnType<typeof setTimeout> | null = null;
   private beat: ReturnType<typeof setInterval> | null = null;
@@ -124,6 +126,7 @@ export class TradeFeed {
 
   /** Loads what is missing: from the last known trade to now after a break, then backwards to 24 hours ago. */
   private async fill(): Promise<void> {
+    if (this.fillTimer) { clearTimeout(this.fillTimer); this.fillTimer = null; }
     const gen = ++this.gen, now = this.d.now(), last = this.trades[this.trades.length - 1]?.time, start = now - this.reach;
     try {
       if (last !== undefined && this.from <= last) await this.load(Math.max(last, start), now, gen);
@@ -137,7 +140,13 @@ export class TradeFeed {
         this.tell();
       }
       this.error = null;
-    } catch (e) { if (gen === this.gen) this.error = e instanceof Error ? e.message : String(e); }
+      this.misses = 0;
+    } catch (e) {
+      if (gen !== this.gen) return;
+      this.error = e instanceof Error ? e.message : String(e);
+      // What is loaded stays; the next try goes on from there.
+      if (this.on) this.fillTimer = setTimeout(() => void this.fill(), Math.min(10 * MINUTE, 15_000 * 2 ** this.misses++));
+    }
     this.tell();
   }
   private async load(from: number, to: number, gen: number): Promise<void> {
@@ -187,10 +196,11 @@ export class TradeFeed {
     this.retryTimer = setTimeout(() => { this.retryTimer = null; if (this.on) this.connect(); }, Math.min(30_000, 1000 * 2 ** this.retries++));
   }
   private stop(): void {
-    this.on = false; this.gen += 1; this.stopTimer = null; this.reach = 0;
+    this.on = false; this.gen += 1; this.stopTimer = null; this.reach = 0; this.misses = 0;
+    if (this.fillTimer) clearTimeout(this.fillTimer);
     if (this.retryTimer) clearTimeout(this.retryTimer);
     if (this.beat) clearInterval(this.beat);
-    this.retryTimer = this.beat = null;
+    this.retryTimer = this.fillTimer = this.beat = null;
     const ws = this.ws;
     this.ws = null;
     if (ws) { ws.onmessage = null; ws.onclose = null; try { ws.close(); } catch { /* already closed */ } }
