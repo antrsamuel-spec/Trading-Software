@@ -20,6 +20,7 @@ Up: [[Legal Index]] · Decision: [[D-126 World economy from official sources|D-1
 - **Privacy:** four new recipients of the IP address: BIS (Switzerland), ECB (Germany), Frankfurter, BLS (USA). Named in the notice, the privacy policy (2.10) and the data sources. The Treasury gets no visitor's address, because the site's host fetches the file.
 - **Storage:** `economy.v1` keeps US figures and euro yields; on the storage page.
 - **The notice appears again** for everyone (terms 2.3).
+- **Since 25 December 2026:** the BLS figures of ten years come with the app, and more offices were added: [[LG-46 Options desk and world page - legal check|LG-46]].
 - **If the site ever charges money:** the BIS does not allow an extra charge for its statistics.
 - **Not chosen:** World Bank, because its API terms ask for agreements with the users of a service.
 

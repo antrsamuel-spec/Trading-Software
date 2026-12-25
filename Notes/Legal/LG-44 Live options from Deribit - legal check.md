@@ -13,6 +13,7 @@ Up: [[Legal Index]] · Decision: [[D-127 Options and stress tests in the browser
 - **Fair use:** Deribit's usage policy prefers WebSocket subscriptions, which the app uses, and is stricter with requests without an account (an address may be blocked when there are too many). The app uses one connection and few requests. The policy says nothing about displaying or passing on data; that stays an open question.
 - **What the app asks:** one connection per coin on screen, one overview every 30 seconds, live bids and offers only for options on screen (at most 200 per screen). It closes 20 seconds after you leave.
 - **Privacy:** the same recipient as before, now with a continuous connection; privacy policy 2.11 says so. The notice names Deribit already, so it does not appear again.
+- **Since 25 December 2026:** the app also asks for the trades of the last 24 hours and keeps its own record of the options in the visitor's browser ([[LG-46 Options desk and world page - legal check|LG-46]]).
 - **Storage:** `risk.v1` keeps the positions you typed in. They are sent to nobody; on the storage page.
 - **No advice:** structures are described by what they do, never recommended; "chance" is explained as a price, not a forecast.
 

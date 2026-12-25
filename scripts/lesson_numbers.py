@@ -7,7 +7,7 @@ quarters: in which quarter of the day do the high and the low fall, against the 
 range:    how often did a day close inside the range that options expected before it began
 rates:    the two-year yield before and on the days of a Fed step; real yields and Bitcoin year by year
 straits:  ships a day through five straits, by year, and through Hormuz by month
-The days end with END, so that the result stays the same. Findings F-094 to F-096 hold it.
+The days end with END, so that the result stays the same. Findings F-094 to F-097 hold it.
 """
 from __future__ import annotations
 

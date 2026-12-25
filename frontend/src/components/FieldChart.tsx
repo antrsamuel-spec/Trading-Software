@@ -1,3 +1,4 @@
+/** Strikes over time behind the price: strips for strength, lines for levels, candles in front (D-144). */
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { formatClock, formatFull, formatTick, type Zone } from "../format";

@@ -34,11 +34,14 @@ BY_HAND = {
     "frontend/src/chart/safeUpdate.ts": "Adds a live value to a chart; a value older than the last one is skipped instead of raising an error (F-076)",
     "frontend/src/components/DrawCatalogue.tsx": "The list of all drawing tools, to choose what the bar shows (D-122)", "frontend/src/components/DrawingOptions.tsx": "Colour, width, text and delete for a chosen drawing (D-122)",
     "frontend/src/chart/volumeNodesGolden.json": "Expected HVN and absorption values, made by the chart code; the chart and the engine are both tested against it (D-142)",
+    "frontend/src/economy/us_figures.json": "Ten years of US prices, jobs and pay with the calculated weights of the parts (D-144): US Bureau of Labor Statistics, made by scripts/us_prices.py",
+    "frontend/src/economy/us_energy.json": "Ten years of weekly US oil and gas figures (D-144): US Energy Information Administration, made by scripts/us_energy.py",
+    "frontend/src/world/lanes.json": "The sea lanes of the world page (D-144): calculated by scripts/sea_lanes.py, not measured traffic",
     "frontend/src/options/gammaGolden.json": "Expected gamma numbers, made by the Python engine; the options screens and the engine are both tested against it (D-144)",
     "frontend/src/live/footprintGolden.json": "Expected footprint numbers for the tests, made by the Python engine",
     "strategies/example-rsi-pullback.json": "Example strategy of the builder; it only tests the engine", "strategies/example-squeeze-breakout.json": "Example strategy of the builder; it only tests the engine",
 }
-GROUPS = [("Academy lessons and tests", "frontend/src/academy/"), ("Terminal", "frontend/src/terminal/"), ("Options and risk", "frontend/src/options/"), ("World economy", "frontend/src/economy/"),
+GROUPS = [("Academy lessons and tests", "frontend/src/academy/"), ("Terminal", "frontend/src/terminal/"), ("Options and risk", "frontend/src/options/"), ("World economy", "frontend/src/economy/"), ("World map and ships", "frontend/src/world/"),
           ("Live data", "frontend/src/live/"), ("News", "frontend/src/news/"), ("Charts", "frontend/src/chart/"), ("Components", "frontend/src/components/"), ("Legal texts", "frontend/src/legal/"),
           ("Interface, other", "frontend/"), ("Python", "src/"), ("Python tests", "tests/"), ("Scripts", "scripts/"), ("Other", "")]
 

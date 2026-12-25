@@ -1,3 +1,4 @@
+/** Bars made of parts, with the sum as a line (D-144). */
 import { useEffect, useRef, useState } from "react";
 
 import { ticksOf } from "./XYChart";

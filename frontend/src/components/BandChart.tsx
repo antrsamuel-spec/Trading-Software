@@ -1,3 +1,4 @@
+/** One year of a weekly figure against what is usual for the season (D-144). */
 import { useEffect, useRef, useState } from "react";
 
 import { ticksOf } from "./XYChart";
