@@ -58,7 +58,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 55 - A Name on the Start Page]] | Merged into main |
 | [[Phase 56 - Volume Nodes and Absorption]] | Merged into main |
 | [[Phase 57 - Volume Profile]] | Merged into main |
-| [[Phase 58 - Options Desk and World]] | Built on branch `phase-58-options-desk`; waits for the owner's yes |
+| [[Phase 58 - Options Desk and World]] | Merged into main |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |

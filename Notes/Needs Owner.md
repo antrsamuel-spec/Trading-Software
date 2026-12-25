@@ -54,7 +54,7 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 - [x] **Review and merge `phase-54-globe-3d`** ([[Phase 54 - Globe, 3D and Chart Backgrounds]]): News globe, start page, Appearance step 4.
 - [x] **Review and merge `phase-56-volume-nodes`** ([[Phase 56 - Volume Nodes and Absorption]]): merged at the owner's request once the checks passed.
 - [x] **Review and merge `phase-57-volume-profile`** ([[Phase 57 - Volume Profile]]): approved by the owner, merged after the checks passed.
-- [ ] **Review and merge `phase-58-options-desk`** ([[Phase 58 - Options Desk and World]]). Try it: Terminal, **View**, Options; then `BTC GXF 3D`, `WIRP`, `GLOB`, `SHIP`.
+- [x] **Review and merge `phase-58-options-desk`** (merged 2026-12-25) ([[Phase 58 - Options Desk and World]]). Try it: Terminal, **View**, Options; then `BTC GXF 3D`, `WIRP`, `GLOB`, `SHIP`.
 - [ ] **Every few weeks:** run `python scripts/us_prices.py` and `python scripts/us_energy.py` with the project's Python and push the two files ([[D-144 Options desk, rates and the world|D-144]]). Without it the pages still work, but they load more and may miss weeks. It could also be done by itself; say so if you want that.
 - [ ] **Before the site ever earns money:** ask the IMF for permission to show the ship counts ([[LG-46 Options desk and world page - legal check|LG-46]]).
 - [ ] **Delete files made with SAVE on 20 or 21 December 2026** and sign out once in that browser ([[F-093 The saved file held the sign-in|F-093]]).
