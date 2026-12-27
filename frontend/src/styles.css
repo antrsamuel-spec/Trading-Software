@@ -1142,3 +1142,26 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .des-what + .tk-tags { margin-left: 8px; }
 .des-near .link { padding: 0; margin-right: 10px; border: 0; background: none; font: 600 12.5px var(--font-mono); color: var(--accent); cursor: pointer; }
 .fund h4 { margin: 16px 12px 4px; }
+
+/* ---- edge lab (D-147, D-148) ------------------------------------------------------------- */
+.lab-box { width: 100%; }
+.lab-held { fill: var(--accent); opacity: 0.05; }
+.band.wide { opacity: 0.09; }
+.lab-mark { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 3; }
+.curve-box .lab-mark-name { fill: var(--text); }
+.lab-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 14px; align-items: start; }
+.lab-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px 18px; align-items: start; }
+.lab-groups table { width: 100%; }
+.lab-groups .faint { opacity: 0.55; }
+.whisker { position: relative; display: block; width: 120px; height: 14px; }
+.whisker .zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--border-strong); }
+.whisker .range { position: absolute; top: 6px; height: 2px; background: var(--muted); }
+.whisker .dot { position: absolute; top: 3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--muted); }
+.whisker .dot.up { background: var(--up); }
+.whisker .dot.down { background: var(--down); }
+.term-table.seas td { padding: 0; text-align: center; border: 1px solid var(--surface); }
+.term-table.seas td, .term-table.seas td button { font: 400 11px var(--font-mono); height: 24px; }
+.term-table.seas td button { width: 100%; padding: 0 2px; background: none; border: 0; color: inherit; cursor: pointer; }
+.term-table.seas td.clear { box-shadow: inset 0 0 0 1.5px var(--text); }
+.term-table.seas td.open { opacity: 0.6; font-style: italic; }
+.term-table.seas .total th, .term-table.seas .total td { border-top: 1px solid var(--border-strong); }

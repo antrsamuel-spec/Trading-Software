@@ -6,7 +6,7 @@ import { zoneChart } from "../chart/zoneTime";
 import { formatDay, formatFull, formatTick, valueFormat, type Zone } from "../format";
 import { chartLayout, crosshairColors, palette, useThemeVersion } from "../theme";
 
-export interface Line { name: string; color: string; points: { time: number; value: number }[] }
+export interface Line { /** Empty: drawn, but not in the legend. */ name: string; color: string; points: { time: number; value: number }[] }
 interface Props {
   id: string;
   title: string;
@@ -81,7 +81,7 @@ export function LinesChart({ id, title, lines, zone, precision = 2, level, dates
 
   return (
     <figure className="series-chart">
-      <figcaption>{title}{lines.length > 1 && <span className="line-names">{lines.map((l) => <span key={l.name}><i style={{ background: l.color }} />{l.name}</span>)}</span>}</figcaption>
+      <figcaption>{title}{lines.length > 1 && <span className="line-names">{lines.filter((l) => l.name).map((l) => <span key={l.name}><i style={{ background: l.color }} />{l.name}</span>)}</span>}</figcaption>
       <div id={id} className="series-canvas" ref={container} />
     </figure>
   );

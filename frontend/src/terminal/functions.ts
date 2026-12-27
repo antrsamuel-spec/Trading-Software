@@ -2,8 +2,8 @@
  * Every function of the terminal (D-123): one list for the command line, the panels, the help pages and the
  * Academy. A function is typed after a market ("BTC GP") and opens in the active panel; some open a tab instead.
  */
-export type FnGroup = "Markets" | "One market" | "Charts" | "Live trading activity" | "Options and risk" | "Economy" | "News and events" | "Research tools" | "Terminal";
-export const FN_GROUPS: FnGroup[] = ["Markets", "One market", "Charts", "Live trading activity", "Options and risk", "Economy", "News and events", "Research tools", "Terminal"];
+export type FnGroup = "Markets" | "One market" | "Looking for an edge" | "Charts" | "Live trading activity" | "Options and risk" | "Economy" | "News and events" | "Research tools" | "Terminal";
+export const FN_GROUPS: FnGroup[] = ["Markets", "One market", "Looking for an edge", "Charts", "Live trading activity", "Options and risk", "Economy", "News and events", "Research tools", "Terminal"];
 
 export interface Fn {
   code: string;
@@ -15,6 +15,8 @@ export interface Fn {
   market: boolean;
   /** Opens this tab of the app instead of a panel. */
   tab?: string;
+  /** The part of that tab. */
+  part?: string;
   /** What it shows, in plain words (help page). */
   about: string;
   /** How to use it, one line each. */
@@ -160,7 +162,23 @@ export const FUNCTIONS: Fn[] = [
     about: "Years of open interest and funding, kept on your computer, added to while the app is open and never overwritten.",
     how: ["Press Keep once for each coin. The first load takes a few minutes while this panel is open, and longer in the background.", "Tests with open interest on 1h candles or longer use it and can then go back to 2020.", "The CSV buttons save a copy outside the browser."] },
   { code: "CHARTS", name: "Chart tab", group: "Research tools", also: ["GRAPHS"], market: true, tab: "chart", about: "The full Chart tab with up to eight charts, the drawing bar and gamma levels.", how: [] },
-  { code: "SIG", name: "Signal research", group: "Research tools", also: ["RESEARCH"], market: false, tab: "research", about: "Tests whether a signal predicts anything.", how: [] },
+  { code: "SEAS", name: "Hours, weekdays and months", group: "Looking for an edge", also: ["SEASON", "SEASONS", "SEASONALITY", "HOURS"], market: true, arg: "SIZE or VOLUME, 1Y, 2Y or 3Y, or MONTHS", lesson: "edge-seasons",
+    about: "What a market did in every hour of the week and in every month, how large the moves were, and whether the pattern came back in the second half of the time.",
+    how: ["BTC SEAS SIZE shows when it moves, whichever way.", "Click an hour to test it with costs.", "Direction by the hour is mostly luck; the size of the moves is not."] },
+  { code: "LEAD", name: "Who moves first", group: "Looking for an edge", also: ["LAG", "LEADLAG", "LEADS"], market: true, arg: "another market, and 1M, 5M or 1H", lesson: "edge-lead",
+    about: "Which markets moved a moment earlier than this one, and which followed it, with the errors of the figures and what is left after costs.",
+    how: ["SOL LEAD compares it with the busiest markets of its kind.", "SOL LEAD BTC shows the link for every delay of up to ten candles.", "Beyond 3 errors it is hardly luck."] },
+  { code: "LIKE", name: "Times that looked like this one", group: "Looking for an edge", also: ["SIMILAR", "ANALOG", "PATTERNS"], market: true, arg: "5M, 1H, 4H or 1D, and 24, 48 or 96 candles", lesson: "edge-like",
+    about: "The stretches of the past whose shape was most like the last candles, what followed them, and how often this method was right.",
+    how: ["BTC LIKE 1D 24 compares the last 24 days with every stretch since the first day.", "Read how good the method was before you read the lines."] },
+  { code: "PAIR", name: "Two markets that belong together", group: "Looking for an edge", also: ["PAIRS", "SPREAD", "COINTEGRATION"], market: true, arg: "another market, and HOURS or DAYS", lesson: "edge-pairs",
+    about: "Whether the distance between two markets comes back to its middle, how fast, whether that lasted in the unseen part, and what trading it would have left.",
+    how: ["ETH PAIR tests it against the busiest markets of its kind.", "ETH PAIR BTC DAYS shows the distance of the two over three years.", "Moving alike is not belonging together."] },
+  { code: "WHEN", name: "What followed a condition", group: "Looking for an edge", also: ["EVENT", "EVENTS"], market: false, tab: "research", part: "condition", lesson: "edge-events",
+    about: "Any condition, such as an RSI below 30 or a new high: every time it was true, what followed, and how often chance does the same.", how: [] },
+  { code: "SCAN", name: "Many ideas at once", group: "Looking for an edge", also: ["IDEAS", "EDGES"], market: false, tab: "research", part: "ideas", lesson: "edge-scan",
+    about: "Over a hundred known ideas on the same prices, next to what the best ones of pure luck look like.", how: [] },
+  { code: "SIG", name: "Signal research", group: "Research tools", also: ["RESEARCH", "MEASURE"], market: false, tab: "research", part: "measure", about: "Tests whether one number, such as funding, says anything about the next move.", how: [] },
   { code: "BLD", name: "Strategy builder", group: "Research tools", also: ["BUILDER", "BUILD"], market: false, tab: "builder", about: "Build your own strategy without code.", how: [] },
   { code: "BTST", name: "Backtest", group: "Research tools", also: ["BACKTEST", "BT"], market: false, tab: "backtest", about: "Test a strategy on past data.", how: [] },
   { code: "OPT", name: "Optimize", group: "Research tools", also: ["OPTIMIZE"], market: false, tab: "optimize", about: "Compare settings, in-sample and unseen.", how: [] },

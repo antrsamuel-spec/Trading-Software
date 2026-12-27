@@ -33,7 +33,7 @@ export function ResultBar({ id, t, rule, dataEnd, zone }: { id: string; t: numbe
 }
 
 const WORDS: Record<Kind, string> = { question: "New question", lock: "Locked", signal: "Signal lab", backtest: "Backtest", optimize: "Optimize", portfolio: "Portfolio",
-  ranking: "Ranking", carry: "Two legs", elsewhere: "Set by hand" };
+  ranking: "Ranking", carry: "Two legs", condition: "Condition", scan: "Many ideas", elsewhere: "Set by hand" };
 const SHOWN = 200;
 
 export function ResearchLog({ zone }: { zone: Zone }) {

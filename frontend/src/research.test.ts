@@ -20,7 +20,7 @@ describe("signal research", () => {
     const d = signalToDefinition(catalogue, feature, "Funding", [-0.01, 0, 0.01, 0.02], -0.04, 12);
     expect(d.long_entry.rules[0]).toMatchObject({ op: "lt", right: { value: -0.01 } });
     expect(d.short_entry.rules[0]).toMatchObject({ op: "gt", right: { value: 0.02 } });
-    expect(d.risk.max_bars_in_trade).toBe(12);
+    expect(d.risk.max_bars_in_trade).toBe(11);   // decided after 11 candles, filled at the next open: held for 12 (F-113)
   });
   it("a positive IC buys the HIGH bucket", () => {
     const d = signalToDefinition(catalogue, feature, "Funding", [1, 2], 0.05, 3);

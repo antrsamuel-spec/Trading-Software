@@ -1,5 +1,5 @@
 /**
- * The research log (D-134): every different rule tested in Signal lab, Backtest, Optimize, Portfolio and Robustness,
+ * The research log (D-134): every different rule tested in the Research tab, Backtest, Optimize, Portfolio and Robustness,
  * per research question. Each row holds the hash of the row before it, so a removed or changed row shows.
  * The number of different rules sets how good a result must be. Kept in this browser only.
  */
@@ -10,7 +10,7 @@ import type { Setup } from "./setup";
 export const TRIALS_KEY = "trials.v1";
 const OLD_KEY = "research.trials";
 
-export type Kind = "question" | "lock" | "signal" | "backtest" | "optimize" | "portfolio" | "ranking" | "carry" | "elsewhere";
+export type Kind = "question" | "lock" | "signal" | "backtest" | "optimize" | "portfolio" | "ranking" | "carry" | "condition" | "scan" | "elsewhere";
 /** `rules`: fingerprints; `n`: for "elsewhere", how many rules were tried outside the log. */
 export interface Row { at: number; kind: Kind; text: string; rules: string[]; n: number; prev: string; hash: string }
 
@@ -111,7 +111,7 @@ export function sharpeT(sharpe: number | null, start: string, end: string): numb
 }
 
 // ---- The log ---------------------------------------------------------------------------------------------------------
-const KINDS: Kind[] = ["question", "lock", "signal", "backtest", "optimize", "portfolio", "ranking", "carry", "elsewhere"];
+const KINDS: Kind[] = ["question", "lock", "signal", "backtest", "optimize", "portfolio", "ranking", "carry", "condition", "scan", "elsewhere"];
 const rowHash = (r: Omit<Row, "hash">): string => sha256(r.prev + canonical([r.at, r.kind, r.text, r.rules, r.n]));
 export function chain(log: readonly Row[], row: Omit<Row, "prev" | "hash">): Row[] {
   const full = { ...row, prev: log[log.length - 1]?.hash ?? "" };

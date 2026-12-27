@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export interface XYLine { name: string; color: string; points: { x: number; y: number; name?: string }[]; dashed?: boolean; /** Single points instead of a line. */ dots?: boolean }
+export interface XYLine { /** Empty: drawn, but neither in the legend nor under the pointer (one of many alike). */ name: string; color: string; points: { x: number; y: number; name?: string }[]; dashed?: boolean; /** Single points instead of a line. */ dots?: boolean }
 interface Props {
   id: string; title: string; lines: XYLine[];
   xText: (x: number) => string; yText: (y: number) => string;
@@ -69,12 +69,12 @@ export function XYChart({ id, title, lines, xText, yText, marks = [], profit = f
     setHover(at >= x0 && at <= x1 ? at : null);
   };
   const path = (points: XYLine["points"]) => points.map((p) => `${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join(" ");
-  const main = lines[0], tip = hover === null ? [] : lines.filter((l) => !l.dots).flatMap((l) => { const v = along(l.points, hover); return v === null ? [] : [{ name: l.name, color: l.color, v }]; });
+  const main = lines[0], tip = hover === null ? [] : lines.filter((l) => !l.dots && l.name).flatMap((l) => { const v = along(l.points, hover); return v === null ? [] : [{ name: l.name, color: l.color, v }]; });
   const dots = lines.filter((l) => l.dots).flatMap((l) => l.points.map((p) => ({ ...p, line: l.name, color: l.color }))), dot = hover === null ? null : dots.reduce<(typeof dots)[number] | null>((b, p) => (Math.abs(x(p.x) - x(hover)) < (b ? Math.abs(x(b.x) - x(hover)) : 14) ? p : b), null);
   const shown = placeNames(marks.filter((m) => m.x >= x0 && m.x <= x1).sort((a, b) => a.x - b.x).map((m) => ({ name: m.name, at: x(m.x) })));
   return (
     <figure className="series-chart">
-      <figcaption>{title}{lines.length > 1 && <span className="line-names">{lines.map((l) => <span key={l.name}><i style={{ background: l.color }} />{l.name}</span>)}</span>}</figcaption>
+      <figcaption>{title}{lines.length > 1 && <span className="line-names">{lines.filter((l) => l.name).map((l) => <span key={l.name}><i style={{ background: l.color }} />{l.name}</span>)}</span>}</figcaption>
       <div id={id} ref={box} className="curve-box">
         {all.length > 1 && (
           <svg width={width} height={HEIGHT} role="img" aria-label={title} onPointerMove={move} onPointerLeave={() => setHover(null)}>
@@ -91,7 +91,7 @@ export function XYChart({ id, title, lines, xText, yText, marks = [], profit = f
             {zero && <line className="xy-zero" x1={PAD.left} x2={width - PAD.right} y1={y(0)} y2={y(0)} />}
             {shown.map((m, k) => <g key={`${m.name}${k}`}><line className="curve-cross" x1={m.at} x2={m.at} y1={PAD.top} y2={HEIGHT - PAD.bottom} />{m.anchor && <text x={m.at + { start: 4, middle: 0, end: -4 }[m.anchor]} y={14} textAnchor={m.anchor}>{m.name}</text>}</g>)}
             {dots.map((p, k) => <circle key={k} style={{ color: p.color }} cx={x(p.x)} cy={y(p.y)} r={p === dot ? 6 : 4.5} />)}
-            {[...lines].reverse().filter((l) => !l.dots).map((l) => <polyline key={l.name} style={{ color: l.color }} className={`curve-line${l.dashed ? " dashed" : ""}`} points={path(l.points)} />)}
+            {[...lines].reverse().filter((l) => !l.dots).map((l, k) => <polyline key={k} style={{ color: l.color }} className={`curve-line${l.dashed ? " dashed" : ""}`} points={path(l.points)} />)}
             {hover !== null && <><line className="curve-cross" x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />{tip.map((t) => <circle key={t.name} style={{ color: t.color }} cx={x(hover)} cy={y(t.v)} r={4} />)}</>}
           </svg>
         )}

@@ -886,6 +886,87 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: Math.max(0.02, Math.abs(v) * 0.002), unit: "$", how: `${days * 3} payments of ${plus(rate)} % of ${size} dollars: ${round(size * Math.abs(rate) / 100 * days * 3)} dollars, and with ${rate > 0 ? "a positive rate longs pay" : "a negative rate shorts pay"}` };
     },
   },
+  "edge-cases": {
+    title: "How many of them count?",
+    make: (rnd) => {
+      const h = int(rnd, 2, 6), at = [...new Set(Array.from({ length: 8 }, () => int(rnd, 1, 30)))].sort((a, b) => a - b), used: number[] = [];
+      for (const t of at) if (!used.length || t >= used[used.length - 1]! + h + 1) used.push(t);
+      return { prompt: `The condition is true at the close of candles ${at.join(", ")}. You hold for ${h} candles and never two positions at once. How many cases count?`,
+        answer: used.length, tolerance: 0, unit: "cases", how: `After a case at candle t the next one can be decided at candle t + ${h} + 1 at the earliest. These count: ${used.join(", ")}` };
+    },
+  },
+  "edge-net": {
+    title: "What is left of it?",
+    make: (rnd) => {
+      const move = int(rnd, 5, 80) / 100, any = int(rnd, -10, 20) / 100, fee = int(rnd, 2, 5) / 100, slip = int(rnd, 1, 3) / 100, up = rnd() < 0.6, v = round(move - 2 * (fee + slip));
+      return { prompt: `After your ${up ? "signal to buy" : "signal to sell short"} the price ${up ? "rose" : "fell"} by ${move} % on average, after any moment it changed by ${plus(any)} %. Every order costs a fee of ${fee} % and slippage of ${slip} %. How many percent are left per trade?`,
+        answer: v, tolerance: 0.0051, unit: "%", how: `${move} − 2 × (${fee} + ${slip}) = ${plus(v)} %. The move after any moment tells you what the signal is worth, not what you earn` };
+    },
+  },
+  "lucky-ideas": {
+    title: "How likely is a lucky hit?",
+    make: (rnd) => {
+      const n = int(rnd, 3, 60), v = round((1 - 0.95 ** n) * 100, 1);
+      return { prompt: `You test ${n} ideas that are all worthless and have nothing to do with each other. Each passes the test by luck 5 times in 100. How likely is it, in percent, that at least one passes?`,
+        answer: v, tolerance: 0.6, unit: "%", how: `1 − 0.95^${n} = ${v} %` };
+    },
+  },
+  "power-cases": {
+    title: "How many cases do you need?",
+    make: (rnd) => {
+      const s = int(rnd, 10, 60) / 10, e = int(rnd, 2, 12) / 10, v = Math.round((2.8 * s / e) ** 2);
+      return { prompt: `The result of a trade spreads by ${s} %. How many independent cases do you need until an edge of ${e} % per trade shows four times out of five? (use 1.96 + 0.84 = 2.8)`,
+        answer: v, tolerance: 4, unit: "cases", how: `(2.8 × ${s} ÷ ${e})² = ${v.toLocaleString("en-US")}` };
+    },
+  },
+  "fdr-share": {
+    title: "How much of the list is luck?",
+    make: (rnd) => {
+      const k = int(rnd, 2, 12) * 10, place = int(rnd, 1, 6), p = int(rnd, 1, 12) * place / 10_000, v = round(Math.min(1, p * k / place) * 100, 1);
+      return { prompt: `You tested ${k} ideas. The one in place ${place} has a chance of ${round(p * 100, 3)} % of being luck on its own. If you take all ideas down to this one, how many percent of them would you expect to be luck?`,
+        answer: v, tolerance: 0.11, unit: "%", how: `${round(p * 100, 3)} % × ${k} ÷ ${place} = ${v} %` };
+    },
+  },
+  "season-best": {
+    title: "A month that never fails",
+    make: (rnd) => {
+      const n = int(rnd, 3, 9), v = round((1 - (1 - 2 / 2 ** n) ** 12) * 100, 1);
+      return { prompt: `A market has existed for ${n} full years, and every month rises or falls like a thrown coin. How likely is it, in percent, that at least one of the twelve months went the same way in all ${n} years?`,
+        answer: v, tolerance: 0.6, unit: "%", how: `One month: 2 ÷ 2^${n} = ${round(200 / 2 ** n, 2)} %. Twelve months: 1 − (1 − 2 ÷ 2^${n})^12 = ${v} %` };
+    },
+  },
+  "link-error": {
+    title: "How many errors is that?",
+    make: (rnd) => {
+      const n = int(rnd, 4, 100) * 100, link = int(rnd, 10, 90) / 1000, v = round(link * Math.sqrt(n), 1);
+      return { prompt: `The change of A is linked with the next change of B by ${link}, measured over ${n.toLocaleString("en-US")} candles. How many standard errors is that?`,
+        answer: v, tolerance: 0.11, unit: "errors", how: `The error is 1 ÷ √${n} = ${round(1 / Math.sqrt(n), 4)}. ${link} ÷ ${round(1 / Math.sqrt(n), 4)} = ${v}${v >= 3 ? ": more than three, worth a closer look" : ": less than three, not clear"}` };
+    },
+  },
+  "like-luck": {
+    title: "How often can luck be right?",
+    make: (rnd) => {
+      const n = int(rnd, 3, 60) ** 2, v = round(50 + 164.5 * 0.5 / Math.sqrt(n), 1);
+      return { prompt: `A method names the direction ${n.toLocaleString("en-US")} times and knows nothing. In 95 of 100 rounds it is right in at most how many percent? (50 + 1.645 × 50 ÷ √n)`,
+        answer: v, tolerance: 0.11, unit: "%", how: `50 + 82.25 ÷ √${n} = ${v} %` };
+    },
+  },
+  "pair-half-way": {
+    title: "When is half of it gone?",
+    make: (rnd) => {
+      const r = int(rnd, 5, 120) / 10, day = rnd() < 0.5, v = round(Math.log(0.5) / Math.log(1 - r / 100), 1);
+      return { prompt: `A distance shrinks by ${r} % per ${day ? "day" : "hour"}. After how many ${day ? "days" : "hours"} is half of it gone?`,
+        answer: v, tolerance: Math.max(0.11, v * 0.01), unit: day ? "days" : "hours", how: `ln 0.5 ÷ ln(1 − ${round(r / 100, 3)}) = ${v}` };
+    },
+  },
+  "pair-legs": {
+    title: "What did the pair earn?",
+    make: (rnd) => {
+      const w = int(rnd, 4, 18) / 10, a = int(rnd, -40, 40) / 10, b = int(rnd, -40, 40) / 10, dear = rnd() < 0.5, s = dear ? -1 : 1, v = round(s * (1000 * a / 100 - 1000 * w * b / 100));
+      return { prompt: `The weight is ${w} and A is ${dear ? "dear" : "cheap"}, so you ${dear ? "sell" : "buy"} A for 1,000 dollars and ${dear ? "buy" : "sell"} B for ${(1000 * w).toLocaleString("en-US")} dollars. Then A changes by ${plus(a)} % and B by ${plus(b)} %. What is the result in dollars, before costs?`,
+        answer: v, tolerance: 0.06, unit: "$", how: `A: ${plus(round(s * 10 * a))} dollars, B: ${plus(round(-s * 10 * w * b))} dollars, together ${plus(v)}` };
+    },
+  },
 };
 
 /** Standard normal distribution function (Abramowitz and Stegun 26.2.17, error below 1e-7). */
@@ -898,7 +979,7 @@ export function normCdf(x: number): number {
 
 /** "1,5" and "1.5", a true minus sign and a unit are all accepted. */
 export function readNumber(text: string): number | null {
-  const bare = text.replace(/−/g, "-").replace(/[$%\s]|coins?|BTC|times|points?|million|thousand|days?|R$/gi, "");
+  const bare = text.replace(/−/g, "-").replace(/[$%\s]|coins?|BTC|times|cases?|errors?|points?|million|thousand|days?|hours?|R$/gi, "");
   // "1,400" is a thousand and more; "1,5" is one and a half.
   const cleaned = /^[+-]?[1-9]\d{0,2}(,\d{3})+$/.test(bare) ? bare.replaceAll(",", "") : bare.replace(",", ".");
   if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned)) return null;

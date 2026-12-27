@@ -1,5 +1,6 @@
 // Typed client for the engine's API. Shapes mirror src/tradinglab/api/*.py.
 import { engineFetch, type EngineResponse } from "./engine/client";
+import type { EventsResponse, Idea, ScanResponse } from "./lab";
 
 export type Session = "rth" | "eth" | "closed" | "continuous" | "day";
 
@@ -645,6 +646,11 @@ export const api = {
   historyDaily: (symbol: string) => request<{ oi: Point[]; funding: Point[] }>(`/api/history/daily?${new URLSearchParams({ symbol })}`),
   historyCsv: async (symbol: string, kind: "oi" | "funding") => (await engineFetch(`/api/history/csv?${new URLSearchParams({ symbol, kind })}`)).text(),
   signal: (body: unknown) => request<SignalResponse>("/api/signal", post(body)),
+  events: (body: unknown) => request<EventsResponse>("/api/events", post(body)),
+  scan: (body: unknown) => request<ScanResponse>("/api/scan", post(body)),
+  scanIdeas: () => request<{ groups: string[]; ideas: Idea[] }>("/api/scan/ideas"),
+  /** Loads the candles and payments of one market into this browser, for a test over many. */
+  studyLoad: (body: DataSelection) => request<{ symbol: string; bars: number }>("/api/study/load", post(body)),
   robustness: (body: RobustnessRequest) => request<RobustnessResponse>("/api/robustness", post(body)),
   gamma: (symbol: string, maxDays: number) =>
     request<GammaResponse>(`/api/gamma?${new URLSearchParams({ symbol, max_days: String(maxDays) })}`),

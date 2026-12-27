@@ -116,25 +116,26 @@ function RuleRow({ id, rule, onChange, onRemove, catalogue, options }: {
   );
 }
 
-function SectionEditor({ k, value, onChange, catalogue, options, emptyText }: {
-  k: SectionKey; value: Section; onChange: (s: Section) => void; catalogue: Catalogue; options: ReturnType<typeof comboOptions>; emptyText: string;
+/** The rules of one section. `id`: "bd-long_entry" in the Builder, "ev-when" in the condition lab. */
+export function SectionEditor({ id, value, onChange, catalogue, options, emptyText }: {
+  id: string; value: Section; onChange: (s: Section) => void; catalogue: Catalogue; options: ReturnType<typeof comboOptions>; emptyText: string;
 }) {
   return (
-    <div className="section-rules" id={`bd-${k}`}>
+    <div className="section-rules" id={id}>
       <label className="mini">
         Combine rules
-        <select id={`bd-${k}-mode`} value={value.mode} onChange={(e) => onChange({ ...value, mode: e.target.value as "all" | "any" })}>
+        <select id={`${id}-mode`} value={value.mode} onChange={(e) => onChange({ ...value, mode: e.target.value as "all" | "any" })}>
           <option value="all">ALL must be true</option>
           <option value="any">ANY one is enough</option>
         </select>
       </label>
       {value.rules.length === 0 && <p className="muted small">{emptyText}</p>}
       {value.rules.map((rule, i) => (
-        <RuleRow key={i} id={`bd-${k}-${i}`} rule={rule} catalogue={catalogue} options={options}
+        <RuleRow key={i} id={`${id}-${i}`} rule={rule} catalogue={catalogue} options={options}
           onChange={(r) => onChange({ ...value, rules: value.rules.map((x, j) => (j === i ? r : x)) })}
           onRemove={() => onChange({ ...value, rules: value.rules.filter((_, j) => j !== i) })} />
       ))}
-      <button type="button" id={`bd-${k}-add`} onClick={() => onChange({ ...value, rules: [...value.rules, newRule(catalogue)] })}>
+      <button type="button" id={`${id}-add`} onClick={() => onChange({ ...value, rules: [...value.rules, newRule(catalogue)] })}>
         + Add rule
       </button>
     </div>
@@ -252,7 +253,7 @@ export function BuilderTab({ meta, strategies, onSaved, onBacktest, onOptimize, 
   };
 
   const section = (k: SectionKey, emptyText: string) => (
-    <SectionEditor k={k} value={defn[k]} onChange={(s) => set(k, s)} catalogue={catalogue} options={options} emptyText={emptyText} />
+    <SectionEditor id={`bd-${k}`} value={defn[k]} onChange={(s) => set(k, s)} catalogue={catalogue} options={options} emptyText={emptyText} />
   );
 
   return (
