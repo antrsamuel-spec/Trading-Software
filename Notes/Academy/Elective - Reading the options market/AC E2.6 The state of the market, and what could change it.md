@@ -6,23 +6,23 @@ minutes: 14
 source: frontend/src/academy/lessons/e1-6-gamma-state.lesson
 ---
 
-# E1.6 The state of the market, and what could change it
+# E2.6 The state of the market, and what could change it
 
 > **In plain words:** Read the gamma curve, the four states, the next expiries and the conditions for a held price, and keep your own statistics.
 
-Up: [[Academy Index]] · Previous: [[AC E1.5 Who pays for what - option trades as they happen|Who pays for what: option trades as they happen]] · Next: [[AC E1.7 The expected range on your chart|The expected range on your chart]]
+Up: [[Academy Index]] · Previous: [[AC E2.5 Who pays for what - option trades as they happen|Who pays for what: option trades as they happen]] · Next: [[AC E2.7 The expected range on your chart|The expected range on your chart]]
 
 | | |
 |---|---|
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 14 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.6 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.6 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E1.3 The gamma field, and the replay of a day|The gamma field, and the replay of a day]], [[AC E1.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]] and [[AC E1.5 Who pays for what - option trades as they happen|Who pays for what: option trades as they happen]]
+**Learn these first:** [[AC E2.3 The gamma field, and the replay of a day|The gamma field, and the replay of a day]], [[AC E2.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]] and [[AC E2.5 Who pays for what - option trades as they happen|Who pays for what: option trades as they happen]]
 
 > [!abstract]- Words used here
 > - **Volatility**: How much the price moves, in either direction.
@@ -161,4 +161,4 @@ And if it does become clear, ask once more: driving gamma mostly appears when th
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.5 Who pays for what - option trades as they happen|Who pays for what: option trades as they happen]] · Next: [[AC E1.7 The expected range on your chart|The expected range on your chart]]
+Up: [[Academy Index]] · Previous: [[AC E2.5 Who pays for what - option trades as they happen|Who pays for what: option trades as they happen]] · Next: [[AC E2.7 The expected range on your chart|The expected range on your chart]]

@@ -16,7 +16,7 @@ const MODES: { id: ResearchMode; label: string; lesson: string; about: string }[
   { id: "measure", label: "One measure", lesson: "signal-lab", about: "" },
 ];
 /** Which part an element belongs to, so that a guided tour can show it. */
-export const researchModeOf = (target: string): ResearchMode => (target.startsWith("ev-") ? "condition" : target.startsWith("sc-") ? "ideas" : "measure");
+export const researchModeOf = (target: string): ResearchMode => (/^#?ev-/.test(target) ? "condition" : /^#?sc-/.test(target) ? "ideas" : "measure");
 
 export function ResearchModes({ target, open, ...props }: ComponentProps<typeof ResearchTab> & { target: string | null; /** a command asked for one part */ open: { mode: ResearchMode; key: number } | null }) {
   const [mode, setMode] = useState<ResearchMode>("condition"), m = MODES.find((x) => x.id === mode)!, [seed, setSeed] = useState<ConditionSeed | null>(null);

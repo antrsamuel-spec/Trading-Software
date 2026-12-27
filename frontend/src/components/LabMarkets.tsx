@@ -1,4 +1,6 @@
 /** Further markets for a test in the edge lab (D-147): the more markets show the same thing, the less it is luck in one of them. */
+import { BULK_LIMIT, budget } from "../live/budget";
+import { INTERVAL_S } from "../live/candleFeed";
 import { api, type DataSelection, type Meta } from "../api";
 import { CLASSES } from "../assets";
 import { loadTickers, type Ticker24h } from "../live/tickers24h";
@@ -38,6 +40,10 @@ export function FurtherMarkets({ id, meta, value, onChange }: { id: string; meta
 export async function loadMarkets(markets: string[], selection: DataSelection, show: (text: string, share: number) => void, cancelled: () => boolean): Promise<boolean> {
   for (const [k, symbol] of markets.entries()) {
     show(`Candles and payments of ${symbol}: market ${k + 1} of ${markets.length}`, k / markets.length);
+    // Binance allows only so much a minute (F-117): a long list waits here for a moment.
+    const points = 10 * Math.ceil((selection.days * 86_400) / (INTERVAL_S[selection.interval] ?? 3600) / 1500);
+    if (budget.used() + points > BULK_LIMIT) show(`Waiting a moment for Binance's limit, then ${symbol}: market ${k + 1} of ${markets.length}`, k / markets.length);
+    await budget.room(points).catch(() => null);
     await api.studyLoad({ ...selection, symbol }).catch(() => null); // a market that fails is named by the test itself
     if (cancelled()) return false;
   }

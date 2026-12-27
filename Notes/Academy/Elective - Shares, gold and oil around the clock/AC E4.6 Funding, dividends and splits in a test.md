@@ -6,23 +6,23 @@ minutes: 40
 source: frontend/src/academy/lessons/e3-6-test-payments.lesson
 ---
 
-# E3.6 Funding, dividends and splits in a test
+# E4.6 Funding, dividends and splits in a test
 
 > **In plain words:** A backtest that forgets what was paid between traders is wrong by several percent a year, and most wrong for the strategies that look best. How the app books every payment, where you see it, and how to check it by hand.
 
-Up: [[Academy Index]] · Previous: [[AC E3.5 One bet or ten What moves together|One bet or ten? What moves together]] · Next: [[AC E4.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC E4.5 One bet or ten What moves together|One bet or ten? What moves together]] · Next: [[AC E5.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
 
 | | |
 |---|---|
 | Path | Shares, gold and oil around the clock · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 40 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E3.6 · about the Backtest and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E4.6 · about the Backtest and Builder tabs |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]], [[AC 6.8 Reading backtest results|Reading backtest results]] and [[AC Q8.2 Carry - being paid to hold|Carry: being paid to hold]]
+**Learn these first:** [[AC E4.1 A contract that never closes on a market that does|A contract that never closes on a market that does]], [[AC 6.8 Reading backtest results|Reading backtest results]] and [[AC Q8.2 Carry - being paid to hold|Carry: being paid to hold]]
 
 > [!abstract]- Words used here
 > - **Leverage**: Position size divided by the deposit for it.
@@ -144,7 +144,7 @@ The other way round, a long rule on shares looks slightly too bad without them. 
 
 ## Step 7: Splits
 
-If a test read the raw candles of a share across a split, it would see a fall of 87.5 % in one candle. A trend rule would report the trade of its life. The app converts older prices and sizes first, and writes a line about it under the result ([[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]).
+If a test read the raw candles of a share across a split, it would see a fall of 87.5 % in one candle. A trend rule would report the trade of its life. The app converts older prices and sizes first, and writes a line about it under the result ([[AC E4.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]).
 
 > [!warning] Careful
 > If you test with files from elsewhere, look at the largest single candle first. A jump by a round ratio (2, 3, 4, 5, 8, 10, 20) after a pause is a split, and every indicator around it is wrong.
@@ -272,4 +272,4 @@ Trust grows from checking one trade by hand. Take a trade of any backtest on Bit
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E3.5 One bet or ten What moves together|One bet or ten? What moves together]] · Next: [[AC E4.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]
+Up: [[Academy Index]] · Previous: [[AC E4.5 One bet or ten What moves together|One bet or ten? What moves together]] · Next: [[AC E5.1 Layouts, colours and the Academy itself|Layouts, colours and the Academy itself]]

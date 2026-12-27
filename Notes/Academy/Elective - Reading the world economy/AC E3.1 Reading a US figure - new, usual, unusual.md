@@ -6,18 +6,18 @@ minutes: 11
 source: frontend/src/academy/lessons/e2-1-us-figures.lesson
 ---
 
-# E2.1 Reading a US figure: new, usual, unusual
+# E3.1 Reading a US figure: new, usual, unusual
 
 > **In plain words:** Put one number next to four others, see at once whether it is unusual, and know which figure answers which question.
 
-Up: [[Academy Index]] · Previous: [[AC E1.7 The expected range on your chart|The expected range on your chart]] · Next: [[AC E2.2 What inflation is made of|What inflation is made of]]
+Up: [[Academy Index]] · Previous: [[AC E2.7 The expected range on your chart|The expected range on your chart]] · Next: [[AC E3.2 What inflation is made of|What inflation is made of]]
 
 | | |
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 11 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.1 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.1 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -88,7 +88,7 @@ This is called the *base effect*. The remedy: look at the monthly changes too.
 
 | Question | Figure | Note |
 |---|---|---|
-| Do prices rise faster? | Consumer prices, and their core | Core leaves out food and energy ([[AC E2.2 What inflation is made of\|What inflation is made of]]) |
+| Do prices rise faster? | Consumer prices, and their core | Core leaves out food and energy ([[AC E3.2 What inflation is made of\|What inflation is made of]]) |
 | What does the central bank look at? | Prices of private spending (PCE) | The Fed's own goal of 2 % is meant for this one |
 | Is more to come? | Producer prices | What companies pay each other |
 | Do people have work? | New jobs, unemployment | Jobs are revised twice |
@@ -146,4 +146,4 @@ So never build a story on one month. Three months in the same direction are a tr
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.7 The expected range on your chart|The expected range on your chart]] · Next: [[AC E2.2 What inflation is made of|What inflation is made of]]
+Up: [[Academy Index]] · Previous: [[AC E2.7 The expected range on your chart|The expected range on your chart]] · Next: [[AC E3.2 What inflation is made of|What inflation is made of]]

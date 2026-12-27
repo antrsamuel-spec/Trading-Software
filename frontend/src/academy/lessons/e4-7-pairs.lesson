@@ -68,7 +68,7 @@ You were wrong about A, and it did not matter. What counted was that B rose by m
 :::drill pair-legs
 :::
 
-:::tour terminal #pair-z run=PAIR+ETH
+:::tour terminal #pair-z run=BTC+PAIR+ETH
 **The distance in deviations.** Zero is the average of the last week (168 hours). Beyond the lines at 2 the two are unusually far apart. That alone is no reason to trade; first read the sentence above it.
 :::
 
@@ -136,7 +136,7 @@ From top to bottom the lead gets weaker, and from top to bottom the distances ge
 
 **4. For hedging.** You hold a coin and fear the next days. The weight tells you how much of Bitcoin to sell against it. The link need not last for months for that, only for days.
 
-:::tour terminal #pair-tests run=PAIR+ETH
+:::tour terminal #pair-tests run=BTC+PAIR+ETH
 **What the way back would have paid.** Left the first part, right the unseen part. If the right side is missing or red while the left is green, you see the usual story of a pair.
 :::
 

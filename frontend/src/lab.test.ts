@@ -98,6 +98,6 @@ describe("many ideas", () => {
     expect(scanWords(out(6, 0)).text).toContain("about 5, and in one of twenty worlds of pure luck 11 or more");
   });
   it("knows which part a guided tour points at", () => {
-    expect([researchModeOf("ev-verdict"), researchModeOf("sc-luck"), researchModeOf("rs-verdict")]).toEqual(["condition", "ideas", "measure"]);
+    expect([researchModeOf("#ev-verdict"), researchModeOf("sc-luck"), researchModeOf("rs-verdict")]).toEqual(["condition", "ideas", "measure"]);
   });
 });

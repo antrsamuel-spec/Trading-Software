@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from "react";
 
+import { banEnd, budget, costOf, FULL_LIMIT } from "../live/budget";
 import type { EngineMessage, EngineReply } from "./protocol";
 
 export interface EngineStatus {
@@ -27,6 +28,8 @@ function setStatus(next: EngineStatus) {
 }
 
 let stopped = false;
+const rest = (seconds: number, refuse: boolean) => worker?.postMessage({ type: "rest", seconds, refuse } satisfies EngineMessage);
+budget.onClose((until) => rest(Math.ceil((until - Date.now()) / 1000), true));
 
 function ensureWorker(): Worker {
   if (worker) return worker;
@@ -38,7 +41,11 @@ function ensureWorker(): Worker {
       if (msg.type === "progress") setStatus({ state: "starting", stage: msg.stage, detail: msg.detail });
       else if (msg.type === "ready") { setStatus({ state: "ready", stage: "ready", detail: "" }); resolve(); }
       else if (msg.type === "failed") { setStatus({ state: "failed", stage: "failed", detail: "", error: msg.error }); reject(new Error(msg.error)); }
-      else if ("id" in msg) { waiting.get(msg.id)?.(msg); waiting.delete(msg.id); }
+      else if (msg.type === "asked") {
+        budget.add(costOf(msg.url) ?? 0);
+        if (msg.refused !== undefined && costOf(msg.url) !== null) budget.close(banEnd(msg.refused, Date.now()));
+        else if (budget.used() > FULL_LIMIT) rest(20, false);
+      } else if ("id" in msg) { waiting.get(msg.id)?.(msg); waiting.delete(msg.id); }
     };
   });
   readyPromise.catch(() => {});

@@ -6,23 +6,23 @@ minutes: 55
 source: frontend/src/academy/lessons/e3-2-closed-exchange.lesson
 ---
 
-# E3.2 Nights, weekends and the opening
+# E4.2 Nights, weekends and the opening
 
 > **In plain words:** Split every day into the night and the session, read NITE and GAPS, see what one year of 200 contracts says about gaps and weekends, and turn a hunch about the opening into a test that can fail.
 
-Up: [[Academy Index]] · Previous: [[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]] · Next: [[AC E3.3 Who is strong, and who is gaining|Who is strong, and who is gaining]]
+Up: [[Academy Index]] · Previous: [[AC E4.1 A contract that never closes on a market that does|A contract that never closes on a market that does]] · Next: [[AC E4.3 Who is strong, and who is gaining|Who is strong, and who is gaining]]
 
 | | |
 |---|---|
 | Path | Shares, gold and oil around the clock · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E3.2 · about the Terminal, Builder and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E4.2 · about the Terminal, Builder and Backtest tabs |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]], [[AC 6.9 The statistics you need|The statistics you need]] and [[AC 6.10 Optimizing without fooling yourself|Optimizing without fooling yourself]]
+**Learn these first:** [[AC E4.1 A contract that never closes on a market that does|A contract that never closes on a market that does]], [[AC 6.9 The statistics you need|The statistics you need]] and [[AC 6.10 Optimizing without fooling yourself|Optimizing without fooling yourself]]
 
 > [!abstract]- Words used here
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
@@ -66,7 +66,7 @@ Why should the two behave differently? Because different things happen in them, 
 |---|---|---|
 | **News** | Company results come after the close or before the opening; Asia and Europe are awake | US figures, speeches |
 | **Who trades** | Few, often private traders | Funds, banks, market makers |
-| **Can the price be checked?** | No ([[AC E3.1 A contract that never closes on a market that does\|A contract that never closes on a market that does]]) | Yes, every second |
+| **Can the price be checked?** | No ([[AC E4.1 A contract that never closes on a market that does\|A contract that never closes on a market that does]]) | Yes, every second |
 | **Orders in the book** | Thin | Deep |
 
 ## Step 2: What a year looked like
@@ -218,7 +218,7 @@ Suppose GAPS shows, for some market, that sessions often take back large nights.
 | Trap | How to notice it |
 |---|---|
 | **Dividends** read as nightly losses | GAPS adds them back; home-made tables often do not |
-| **Splits** read as crashes | A gap of a round ratio after a pause ([[AC E3.1 A contract that never closes on a market that does\|A contract that never closes on a market that does]]) |
+| **Splits** read as crashes | A gap of a round ratio after a pause ([[AC E4.1 A contract that never closes on a market that does\|A contract that never closes on a market that does]]) |
 | **One night counted 200 times** | Group by date before you average |
 | **Closing time** | A half day before Christmas ends at 13:00 in New York; clocks change on different days in Europe and the USA |
 | **The index before May 2026** | It stood still at night. Weekend moves of that time cannot be compared with later ones |
@@ -303,4 +303,4 @@ Suppose GAPS shows, for some market, that sessions often take back large nights.
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]] · Next: [[AC E3.3 Who is strong, and who is gaining|Who is strong, and who is gaining]]
+Up: [[Academy Index]] · Previous: [[AC E4.1 A contract that never closes on a market that does|A contract that never closes on a market that does]] · Next: [[AC E4.3 Who is strong, and who is gaining|Who is strong, and who is gaining]]

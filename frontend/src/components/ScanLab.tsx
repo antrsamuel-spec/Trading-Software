@@ -66,7 +66,7 @@ export function ScanLab({ meta, zone, ideas, onLook }: Props) {
           <label key={g} className="check" title={possible(g) ? "" : g === "Positioning" ? "For Bitcoin and Ether alone: funding, open interest and long/short figures" : "For stocks, metals and currencies with candles of 1 hour or less"}>
             <input type="checkbox" data-group={g} disabled={!possible(g)} checked={chosen.includes(g)} onChange={(e) => setOff(e.target.checked ? off.filter((x) => x !== g) : [...off, g])} /> {g} <span className="muted">{ideas.filter((i) => i.group === g).length}</span></label>))}</div>
       </Step>
-      <Step n={3} title="What to measure" hint="Every holding time more doubles the number of tests, and with it the luck." id="sc-step-settings">
+      <Step n={3} title="What to measure" hint="Every further holding time adds as many tests again, and more chances for luck." id="sc-step-settings">
         <div className="param-row">
           <label>Holding times (candles, up to 3)<input id="sc-holds" list="sc-hold-list" value={holds} size={12} onChange={(e) => setHolds(e.target.value)} /><datalist id="sc-hold-list">{HOLDS.map((h) => <option key={h} value={h} />)}</datalist></label>
           {selection.interval !== "1d" && <label title="Compared with the same hour, only what the idea adds is left. The clock times then show nothing by design.">Compared with

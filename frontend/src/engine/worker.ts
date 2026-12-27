@@ -36,6 +36,21 @@ let idleTimer: ReturnType<typeof setTimeout> | null = null;
 let busy = 0;
 
 const post = (msg: EngineReply) => self.postMessage(msg);
+
+// Every request of the engine is reported to the page, which counts for both (F-117). The engine asks one after the other.
+{
+  const address = new WeakMap<XMLHttpRequest, string>(), { open, send } = XMLHttpRequest.prototype;
+  XMLHttpRequest.prototype.open = function (this: XMLHttpRequest, ...a: unknown[]) { address.set(this, String(a[1])); return (open as (...x: unknown[]) => void).apply(this, a); } as typeof open;
+  XMLHttpRequest.prototype.send = function (this: XMLHttpRequest, body?: XMLHttpRequestBodyInit | null) {
+    const done = () => {
+      let refused: string | undefined;
+      if (this.status === 418 || this.status === 429) refused = this.response instanceof ArrayBuffer ? new TextDecoder().decode(this.response) : String(this.response ?? "");
+      post({ type: "asked", url: address.get(this) ?? "", refused });
+    };
+    this.addEventListener("loadend", done, { once: true });
+    send.call(this, body);
+  };
+}
 const progress = (stage: string, detail = "") => post({ type: "progress", stage, detail });
 
 function syncfs(populate: boolean): Promise<void> {
@@ -103,12 +118,16 @@ os.environ["TRADING_RECORD_GAMMA"] = "0"
 sys.dont_write_bytecode = True
 sys.path.insert(0, "/engine/src")
 from tradinglab.browser import patch_for_browser, create_browser_app, asgi_request, connect_markets, background_step as _step
+from tradinglab.data import binance_http
 patch_for_browser()
 app = create_browser_app()
 
 async def handle(method, url, body, headers_json):
     status, headers, data = await asgi_request(app, method, url, body.encode() if body else b"", json.loads(headers_json))
     return json.dumps({"status": status, "headers": headers, "body": data.decode("utf-8", "replace")})
+
+def rest(seconds, refuse):
+    binance_http.pause(seconds, refuse)
 
 def connect():
     return connect_markets(app)
@@ -134,6 +153,7 @@ self.onmessage = async (event: MessageEvent<EngineMessage>) => {
   } catch {
     return;
   }
+  if (msg.type === "rest") { py!.globals.get("rest")(msg.seconds, msg.refuse); return; }
   if (msg.type === "connect") {
     try {
       busy++;

@@ -53,7 +53,7 @@ People rarely hold a futures contract to its end. They buy and sell it while it 
 >
 > Only a deposit, called **margin**, is needed to hold a contract: a fraction of its full value. That leverage is why position sizing (lesson [[AC 4.4 Position sizing|Position sizing]]) matters so much.
 >
-> The app does not show the shares, the futures or the options themselves, only Binance's contracts that follow their price. That difference matters above all at night and on weekends: [[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]. The methods it teaches (reading order flow, testing without look-ahead, counting costs) apply everywhere in the same way.
+> The app does not show the shares, the futures or the options themselves, only Binance's contracts that follow their price. That difference matters above all at night and on weekends: [[AC E4.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]. The methods it teaches (reading order flow, testing without look-ahead, counting costs) apply everywhere in the same way.
 
 ## Step 3: Perpetual futures: contracts that never expire
 

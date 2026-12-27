@@ -6,18 +6,18 @@ minutes: 13
 source: frontend/src/academy/lessons/e2-3-yield-curve.lesson
 ---
 
-# E2.3 The yield curve in two and three dimensions
+# E3.3 The yield curve in two and three dimensions
 
 > **In plain words:** Compare today's curve with earlier ones, tell the four ways it can move, and read years of curves as one landscape.
 
-Up: [[Academy Index]] · Previous: [[AC E2.2 What inflation is made of|What inflation is made of]] · Next: [[AC E2.4 What is left after inflation|What is left after inflation]]
+Up: [[Academy Index]] · Previous: [[AC E3.2 What inflation is made of|What inflation is made of]] · Next: [[AC E3.4 What is left after inflation|What is left after inflation]]
 
 | | |
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 13 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.3 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.3 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -104,7 +104,7 @@ The button *Six years in 3D* shows how flat the land was in 2021, how the short 
 
 ## Step 5: Two areas
 
-`GC BOTH` draws the United States and the euro area side by side. When US yields rise and European ones stay, money finds more interest in dollars, and the dollar tends to gain ([[AC E2.6 Which currency is moving|Which currency is moving?]]).
+`GC BOTH` draws the United States and the euro area side by side. When US yields rise and European ones stay, money finds more interest in dollars, and the dollar tends to gain ([[AC E3.6 Which currency is moving|Which currency is moving?]]).
 
 The European curve comes from a slow server of the central bank. The app keeps it after the first time.
 
@@ -148,4 +148,4 @@ The European curve comes from a slow server of the central bank. The app keeps i
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.2 What inflation is made of|What inflation is made of]] · Next: [[AC E2.4 What is left after inflation|What is left after inflation]]
+Up: [[Academy Index]] · Previous: [[AC E3.2 What inflation is made of|What inflation is made of]] · Next: [[AC E3.4 What is left after inflation|What is left after inflation]]

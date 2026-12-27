@@ -6,18 +6,18 @@ minutes: 10
 source: frontend/src/academy/lessons/e1-7-expected-range.lesson
 ---
 
-# E1.7 The expected range on your chart
+# E2.7 The expected range on your chart
 
 > **In plain words:** Turn the volatility of options into a range for one day, see how often Bitcoin really stayed inside, and use it for sizes, not for signals.
 
-Up: [[Academy Index]] · Previous: [[AC E1.6 The state of the market, and what could change it|The state of the market, and what could change it]] · Next: [[AC E2.1 Reading a US figure - new, usual, unusual|Reading a US figure: new, usual, unusual]]
+Up: [[Academy Index]] · Previous: [[AC E2.6 The state of the market, and what could change it|The state of the market, and what could change it]] · Next: [[AC E3.1 Reading a US figure - new, usual, unusual|Reading a US figure: new, usual, unusual]]
 
 | | |
 |---|---|
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 10 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.7 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.7 · about the Chart tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -134,4 +134,4 @@ Three things to take from this:
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.6 The state of the market, and what could change it|The state of the market, and what could change it]] · Next: [[AC E2.1 Reading a US figure - new, usual, unusual|Reading a US figure: new, usual, unusual]]
+Up: [[Academy Index]] · Previous: [[AC E2.6 The state of the market, and what could change it|The state of the market, and what could change it]] · Next: [[AC E3.1 Reading a US figure - new, usual, unusual|Reading a US figure: new, usual, unusual]]

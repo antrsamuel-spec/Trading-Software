@@ -6,23 +6,23 @@ minutes: 11
 source: frontend/src/academy/lessons/e2-4-real-yields.lesson
 ---
 
-# E2.4 What is left after inflation
+# E3.4 What is left after inflation
 
 > **In plain words:** Split a yield into its two parts, find out which one moved, and see why the rest after inflation competes with gold and coins.
 
-Up: [[Academy Index]] · Previous: [[AC E2.3 The yield curve in two and three dimensions|The yield curve in two and three dimensions]] · Next: [[AC E2.5 Where the key rate may go|Where the key rate may go]]
+Up: [[Academy Index]] · Previous: [[AC E3.3 The yield curve in two and three dimensions|The yield curve in two and three dimensions]] · Next: [[AC E3.5 Where the key rate may go|Where the key rate may go]]
 
 | | |
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 11 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.4 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.4 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E2.3 The yield curve in two and three dimensions|The yield curve in two and three dimensions]]
+**Learn these first:** [[AC E3.3 The yield curve in two and three dimensions|The yield curve in two and three dimensions]]
 
 > [!abstract]- Words used here
 > - **Yield**: What a loan to a government pays per year, in percent.
@@ -142,4 +142,4 @@ Twice the headwind was strong, and three times something else was stronger. It i
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.3 The yield curve in two and three dimensions|The yield curve in two and three dimensions]] · Next: [[AC E2.5 Where the key rate may go|Where the key rate may go]]
+Up: [[Academy Index]] · Previous: [[AC E3.3 The yield curve in two and three dimensions|The yield curve in two and three dimensions]] · Next: [[AC E3.5 Where the key rate may go|Where the key rate may go]]

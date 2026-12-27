@@ -813,7 +813,7 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .term-table tr.big td { font-weight: 600; background: var(--warn-soft); }
 .term-table .up, .des .up, .term-tools .up { color: var(--up); }
 .term-table .down, .des .down, .term-tools .down { color: var(--down); }
-.th-sort { padding: 0; border: 0; font: inherit; color: inherit; }
+.th-sort { padding: 0; border: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; }
 .term-x { padding: 0 4px; border: 0; color: var(--faint); }
 .term-note { margin: 8px 12px; font-size: 12px; }
 .term-screen.term-scroll .term-note { margin: 8px 0; }
@@ -1150,7 +1150,9 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .lab-mark { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 3; }
 .curve-box .lab-mark-name { fill: var(--text); }
 .lab-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 14px; align-items: start; }
-.lab-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px 18px; align-items: start; }
+.lab-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 12px 18px; align-items: start; }
+#ev-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { .lab-groups table { display: block; overflow-x: auto; } #ev-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .lab-groups table { width: 100%; }
 .lab-groups .faint { opacity: 0.55; }
 .whisker { position: relative; display: block; width: 120px; height: 14px; }
@@ -1159,6 +1161,8 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .whisker .dot { position: absolute; top: 3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--muted); }
 .whisker .dot.up { background: var(--up); }
 .whisker .dot.down { background: var(--down); }
+.edge-head { margin: 14px 8px 4px; font-size: 12px; }
+.term-table.seas thead th:not(:first-child) { text-align: center; }
 .term-table.seas td { padding: 0; text-align: center; border: 1px solid var(--surface); }
 .term-table.seas td, .term-table.seas td button { font: 400 11px var(--font-mono); height: 24px; }
 .term-table.seas td button { width: 100%; padding: 0 2px; background: none; border: 0; color: inherit; cursor: pointer; }

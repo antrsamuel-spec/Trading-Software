@@ -6,23 +6,23 @@ minutes: 13
 source: frontend/src/academy/lessons/e1-4-vanna-charm.lesson
 ---
 
-# E1.4 Vanna and charm: when time and volatility move the hedge
+# E2.4 Vanna and charm: when time and volatility move the hedge
 
 > **In plain words:** Two reasons why firms buy or sell although the price stands still, and a map that shows them for every price and moment ahead.
 
-Up: [[Academy Index]] · Previous: [[AC E1.3 The gamma field, and the replay of a day|The gamma field, and the replay of a day]] · Next: [[AC E1.5 Who pays for what - option trades as they happen|Who pays for what: option trades as they happen]]
+Up: [[Academy Index]] · Previous: [[AC E2.3 The gamma field, and the replay of a day|The gamma field, and the replay of a day]] · Next: [[AC E2.5 Who pays for what - option trades as they happen|Who pays for what: option trades as they happen]]
 
 | | |
 |---|---|
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 13 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.4 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.4 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]]
+**Learn these first:** [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]
 
 > [!abstract]- Words used here
 > - **Volatility**: How much the price moves, in either direction.
@@ -103,7 +103,7 @@ The dashed line marks where the sign changes. The table below the map gives the 
 
 - **Nobody trades another option.** In reality every hour brings new ones.
 - **Volatility stays as it is.** In a real crash it jumps, and vanna and gamma act together.
-- **Who owns what** is still the assumption from [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]]. If it is wrong, buying becomes selling.
+- **Who owns what** is still the assumption from [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]. If it is wrong, buying becomes selling.
 
 So the map shows forces that are already loaded, not where the price will go.
 
@@ -165,4 +165,4 @@ So the map shows forces that are already loaded, not where the price will go.
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.3 The gamma field, and the replay of a day|The gamma field, and the replay of a day]] · Next: [[AC E1.5 Who pays for what - option trades as they happen|Who pays for what: option trades as they happen]]
+Up: [[Academy Index]] · Previous: [[AC E2.3 The gamma field, and the replay of a day|The gamma field, and the replay of a day]] · Next: [[AC E2.5 Who pays for what - option trades as they happen|Who pays for what: option trades as they happen]]

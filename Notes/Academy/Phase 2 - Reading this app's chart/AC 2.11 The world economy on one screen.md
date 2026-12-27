@@ -53,7 +53,7 @@ So the same few numbers move shares, currencies and coins. You do not have to fo
 | `GLOB`, `SHIP` | The world with its sea lanes, and the ships in the straits |
 | `ECO RESULTS` | What came out on the last big dates |
 
-This lesson gives you the basics. The elective track *Reading the world economy* takes each page apart, starting with [[AC E2.1 Reading a US figure - new, usual, unusual|Reading a US figure: new, usual, unusual]].
+This lesson gives you the basics. The elective track *Reading the world economy* takes each page apart, starting with [[AC E3.1 Reading a US figure - new, usual, unusual|Reading a US figure: new, usual, unusual]].
 
 ## Step 2: The key rate: ECON
 

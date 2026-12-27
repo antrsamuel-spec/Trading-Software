@@ -6,23 +6,23 @@ minutes: 45
 source: frontend/src/academy/lessons/e3-4-daily-multiple.lesson
 ---
 
-# E3.4 Three times a day is not three times a year
+# E4.4 Three times a day is not three times a year
 
 > **In plain words:** Funds such as TSLL, SOXL and SQQQ multiply the move of a single day. See why that turns into something else over weeks, calculate the loss from ups and downs, check it against real pairs, and learn what these funds must trade every evening.
 
-Up: [[Academy Index]] · Previous: [[AC E3.3 Who is strong, and who is gaining|Who is strong, and who is gaining]] · Next: [[AC E3.5 One bet or ten What moves together|One bet or ten? What moves together]]
+Up: [[Academy Index]] · Previous: [[AC E4.3 Who is strong, and who is gaining|Who is strong, and who is gaining]] · Next: [[AC E4.5 One bet or ten What moves together|One bet or ten? What moves together]]
 
 | | |
 |---|---|
 | Path | Shares, gold and oil around the clock · optional · highly relevant |
 | Kind | General trading knowledge |
 | Time | about 45 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E3.4 · about the Terminal and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E4.4 · about the Terminal and Backtest tabs |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]], [[AC Q1.1 Returns, compounding and volatility drag|Returns, compounding and volatility drag]] and [[AC 5.3 ATR and Bollinger Bands|ATR and Bollinger Bands]]
+**Learn these first:** [[AC E4.1 A contract that never closes on a market that does|A contract that never closes on a market that does]], [[AC Q1.1 Returns, compounding and volatility drag|Returns, compounding and volatility drag]] and [[AC 5.3 ATR and Bollinger Bands|ATR and Bollinger Bands]]
 
 > [!abstract]- Words used here
 > - **Leverage**: Position size divided by the deposit for it.
@@ -185,7 +185,7 @@ The contract adds its own leverage. Five times on SQQQ is five times minus three
 
 > The Nasdaq fund rises by 2 %. SQQQ falls by about 6 %. With five times leverage that is **−30 %** of your deposit, in one ordinary day.
 
-Funding is paid on the full size, and few trade these contracts at night ([[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]). Their price can then stand far from three times anything.
+Funding is paid on the full size, and few trade these contracts at night ([[AC E4.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]). Their price can then stand far from three times anything.
 
 ## Step 8: "Then I simply sell both"
 
@@ -298,4 +298,4 @@ In the language of [[AC Q4.6 The Greeks|The Greeks]] it is a bet **against** lar
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E3.3 Who is strong, and who is gaining|Who is strong, and who is gaining]] · Next: [[AC E3.5 One bet or ten What moves together|One bet or ten? What moves together]]
+Up: [[Academy Index]] · Previous: [[AC E4.3 Who is strong, and who is gaining|Who is strong, and who is gaining]] · Next: [[AC E4.5 One bet or ten What moves together|One bet or ten? What moves together]]

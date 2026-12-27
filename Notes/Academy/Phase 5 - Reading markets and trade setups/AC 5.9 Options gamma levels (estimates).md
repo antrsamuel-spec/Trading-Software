@@ -96,7 +96,7 @@ On the Chart tab, open **Settings** in the chart's bar and tick **Gamma levels (
 
 ## Step 5: More than three lines
 
-The levels on the chart are the short version. The terminal has six pages for the long one: every strike (`GEX`), every expiry (`GXM`), the field behind the price with a replay (`GXF`), what time and volatility do (`GRK`), who pays for which options (`FLOW`), and the state of the market (`RGM`). The elective track *Reading the options market* goes through them one by one. It begins with [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]].
+The levels on the chart are the short version. The terminal has six pages for the long one: every strike (`GEX`), every expiry (`GXM`), the field behind the price with a replay (`GXF`), what time and volatility do (`GRK`), who pays for which options (`FLOW`), and the state of the market (`RGM`). The elective track *Reading the options market* goes through them one by one. It begins with [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]].
 
 ## Step 6: Why everything says ESTIMATE
 

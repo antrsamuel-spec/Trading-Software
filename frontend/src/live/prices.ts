@@ -2,6 +2,7 @@
  * Live prices for the top bar and the browser tab (D-107): every trade as it happens, and Binance's mini-ticker
  * (every 2 to 3 seconds) for the change over 24 hours (D-123). One connection for every market shown; it follows the list.
  */
+import { meteredFetch } from "./budget";
 import { heartbeat, STREAM_HOST, type FeedDeps } from "./feed";
 import { loadTickers } from "./tickers24h";
 
@@ -26,7 +27,7 @@ export class PriceBoard {
   private gen = 0;
   lastMessage = 0;
 
-  constructor(private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() }) {}
+  constructor(private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: meteredFetch, now: () => Date.now() }) {}
 
   /** Binance symbols such as BTCUSDT for one user of the board; connects again only when the combined list changes. */
   watch(symbols: string[], owner = "strip"): void {

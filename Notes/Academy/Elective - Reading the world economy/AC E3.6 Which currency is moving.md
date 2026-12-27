@@ -6,18 +6,18 @@ minutes: 9
 source: frontend/src/academy/lessons/e2-6-currency-strength.lesson
 ---
 
-# E2.6 Which currency is moving?
+# E3.6 Which currency is moving?
 
 > **In plain words:** Every exchange rate has two sides. Find out which one moved, and what that does to the price of a coin.
 
-Up: [[Academy Index]] · Previous: [[AC E2.5 Where the key rate may go|Where the key rate may go]] · Next: [[AC E2.7 Oil and gas - much or little for the season|Oil and gas: much or little for the season?]]
+Up: [[Academy Index]] · Previous: [[AC E3.5 Where the key rate may go|Where the key rate may go]] · Next: [[AC E3.7 Oil and gas - much or little for the season|Oil and gas: much or little for the season?]]
 
 | | |
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.6 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.6 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -121,4 +121,4 @@ Compare two periods. Strong over three months and weak over a week can be a paus
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.5 Where the key rate may go|Where the key rate may go]] · Next: [[AC E2.7 Oil and gas - much or little for the season|Oil and gas: much or little for the season?]]
+Up: [[Academy Index]] · Previous: [[AC E3.5 Where the key rate may go|Where the key rate may go]] · Next: [[AC E3.7 Oil and gas - much or little for the season|Oil and gas: much or little for the season?]]

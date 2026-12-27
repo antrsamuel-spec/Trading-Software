@@ -6,23 +6,23 @@ minutes: 13
 source: frontend/src/academy/lessons/e2-8-straits.lesson
 ---
 
-# E2.8 Straits, ships and pictures from space
+# E3.8 Straits, ships and pictures from space
 
 > **In plain words:** Find the few narrow places that world trade must pass, count the ships, and look at ports with your own eyes.
 
-Up: [[Academy Index]] · Previous: [[AC E2.7 Oil and gas - much or little for the season|Oil and gas: much or little for the season?]] · Next: [[AC E2.9 One year, one chain - from a strait to the key rate|One year, one chain: from a strait to the key rate]]
+Up: [[Academy Index]] · Previous: [[AC E3.7 Oil and gas - much or little for the season|Oil and gas: much or little for the season?]] · Next: [[AC E3.9 One year, one chain - from a strait to the key rate|One year, one chain: from a strait to the key rate]]
 
 | | |
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 13 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.8 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.8 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 5 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E2.7 Oil and gas - much or little for the season|Oil and gas: much or little for the season?]]
+**Learn these first:** [[AC E3.7 Oil and gas - much or little for the season|Oil and gas: much or little for the season?]]
 
 ## What you will learn
 
@@ -151,4 +151,4 @@ Live positions for the whole world are mostly sold, not given away. The Baltic i
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.7 Oil and gas - much or little for the season|Oil and gas: much or little for the season?]] · Next: [[AC E2.9 One year, one chain - from a strait to the key rate|One year, one chain: from a strait to the key rate]]
+Up: [[Academy Index]] · Previous: [[AC E3.7 Oil and gas - much or little for the season|Oil and gas: much or little for the season?]] · Next: [[AC E3.9 One year, one chain - from a strait to the key rate|One year, one chain: from a strait to the key rate]]

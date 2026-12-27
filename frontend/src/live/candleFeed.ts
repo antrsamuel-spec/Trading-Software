@@ -6,6 +6,7 @@
  * Its mark price comes every second even when nobody trades, as with a stock at night: that keeps the badge honest (F-114).
  * A REST call fills the bars between the loaded history and now, again after each reconnection.
  */
+import { meteredFetch } from "./budget";
 import { heartbeat, STREAM_HOST, type FeedDeps } from "./feed";
 import { convert, type Kline as Row } from "./splits";
 
@@ -26,7 +27,7 @@ export const SILENT_MS = 10_000;
 interface Kline { t: number; o: string; h: string; l: string; c: string; v: string; x: boolean }
 interface Msg { e: string; E: number; k?: Kline; p?: string; q?: string; T?: number }
 
-const deps = (): FeedDeps => ({ WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() });
+const deps = (): FeedDeps => ({ WebSocket: globalThis.WebSocket, fetch: meteredFetch, now: () => Date.now() });
 
 export class CandleFeed {
   /** Ascending; the last one is still forming unless `closed`. */

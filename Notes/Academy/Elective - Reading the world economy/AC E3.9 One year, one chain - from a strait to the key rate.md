@@ -6,23 +6,23 @@ minutes: 12
 source: frontend/src/academy/lessons/e2-9-one-year-chain.lesson
 ---
 
-# E2.9 One year, one chain: from a strait to the key rate
+# E3.9 One year, one chain: from a strait to the key rate
 
 > **In plain words:** Follow 2026 through six pages of the app, see how one event travels from ships to interest rates, and where the chain breaks.
 
-Up: [[Academy Index]] · Previous: [[AC E2.8 Straits, ships and pictures from space|Straits, ships and pictures from space]] · Next: [[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]
+Up: [[Academy Index]] · Previous: [[AC E3.8 Straits, ships and pictures from space|Straits, ships and pictures from space]] · Next: [[AC E4.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]
 
 | | |
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 12 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.9 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.9 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E2.1 Reading a US figure - new, usual, unusual|Reading a US figure: new, usual, unusual]], [[AC E2.2 What inflation is made of|What inflation is made of]], [[AC E2.5 Where the key rate may go|Where the key rate may go]], [[AC E2.7 Oil and gas - much or little for the season|Oil and gas: much or little for the season?]] and [[AC E2.8 Straits, ships and pictures from space|Straits, ships and pictures from space]]
+**Learn these first:** [[AC E3.1 Reading a US figure - new, usual, unusual|Reading a US figure: new, usual, unusual]], [[AC E3.2 What inflation is made of|What inflation is made of]], [[AC E3.5 Where the key rate may go|Where the key rate may go]], [[AC E3.7 Oil and gas - much or little for the season|Oil and gas: much or little for the season?]] and [[AC E3.8 Straits, ships and pictures from space|Straits, ships and pictures from space]]
 
 > [!abstract]- Words used here
 > - **Key rate**: The interest rate that a central bank sets.
@@ -90,7 +90,7 @@ A year before, lenders had expected a *cut*. The Fed waited for half a year, as 
 
 ## Step 6: And the dollar and the coins?
 
-More interest in dollars, and a stronger dollar at the end of the year ([[AC E2.6 Which currency is moving|Which currency is moving?]]). Up to here every link holds. And Bitcoin?
+More interest in dollars, and a stronger dollar at the end of the year ([[AC E3.6 Which currency is moving|Which currency is moving?]]). Up to here every link holds. And Bitcoin?
 
 | Date in 2026 | Bitcoin | Two-year yield |
 |---|---|---|
@@ -155,4 +155,4 @@ It rose by a third while yields climbed, reached its high of autumn when they we
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.8 Straits, ships and pictures from space|Straits, ships and pictures from space]] · Next: [[AC E3.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]
+Up: [[Academy Index]] · Previous: [[AC E3.8 Straits, ships and pictures from space|Straits, ships and pictures from space]] · Next: [[AC E4.1 A contract that never closes on a market that does|A contract that never closes on a market that does]]

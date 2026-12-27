@@ -6,18 +6,18 @@ minutes: 13
 source: frontend/src/academy/lessons/e1-1-strike-map.lesson
 ---
 
-# E1.1 Gamma, strike by strike
+# E2.1 Gamma, strike by strike
 
 > **In plain words:** Read the ladder of strikes: who is at stake where, the walls, zero gamma, and the row that sums up the state of the market.
 
-Up: [[Academy Index]] · Previous: [[AC Q8.7 Locked rules and a counter that cannot forget|Locked rules and a counter that cannot forget]] · Next: [[AC E1.2 Expiries and coins side by side|Expiries and coins side by side]]
+Up: [[Academy Index]] · Previous: [[AC E1.7 Two markets that belong together|Two markets that belong together]] · Next: [[AC E2.2 Expiries and coins side by side|Expiries and coins side by side]]
 
 | | |
 |---|---|
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 13 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.1 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.1 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -107,7 +107,7 @@ Six fields sum the page up. You meet the same row wherever options are the topic
 | Hedging firms | Do they calm the price or drive it? |
 | Zero gamma | At which price would that change? |
 | Walls | Where are the largest put and call strikes? |
-| Option buyers, 30 min | What is being paid for right now? ([[AC E1.5 Who pays for what - option trades as they happen\|Who pays for what: option trades as they happen]]) |
+| Option buyers, 30 min | What is being paid for right now? ([[AC E2.5 Who pays for what - option trades as they happen\|Who pays for what: option trades as they happen]]) |
 | Hedging, 30 min | How much did firms have to buy or sell? |
 | Next expiry | When does the next group of options disappear? |
 
@@ -126,7 +126,7 @@ The second group changes the question:
 | **Charm** | What they trade per day because time passes |
 | **Theta** | What the options bring or cost them per day |
 
-Vanna and charm have a lesson of their own: [[AC E1.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]].
+Vanna and charm have a lesson of their own: [[AC E2.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]].
 
 > [!tip] Tip
 > Start with **Size**. It rests on the open options alone, which are published. Then switch to Gamma, which adds the assumption. Where Size is small, the sign hardly matters.
@@ -189,4 +189,4 @@ Vanna and charm have a lesson of their own: [[AC E1.4 Vanna and charm - when tim
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q8.7 Locked rules and a counter that cannot forget|Locked rules and a counter that cannot forget]] · Next: [[AC E1.2 Expiries and coins side by side|Expiries and coins side by side]]
+Up: [[Academy Index]] · Previous: [[AC E1.7 Two markets that belong together|Two markets that belong together]] · Next: [[AC E2.2 Expiries and coins side by side|Expiries and coins side by side]]

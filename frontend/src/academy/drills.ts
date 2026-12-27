@@ -919,6 +919,14 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 4, unit: "cases", how: `(2.8 × ${s} ÷ ${e})² = ${v.toLocaleString("en-US")}` };
     },
   },
+  "edge-year": {
+    title: "A year of a small advantage",
+    make: (rnd) => {
+      const left = int(rnd, 4, 30) / 100, spread = int(rnd, 20, 60) / 10, root = int(rnd, 10, 35), v = round(left / spread * root, 2);
+      return { prompt: `A rule leaves ${left} % per trade, the results spread by ${spread} %, and there are ${root * root} independent trades a year. What is the year's result divided by its usual swing?`,
+        answer: v, tolerance: 0.02, unit: "", how: `${left} ÷ ${spread} × √${root * root} = ${v}` };
+    },
+  },
   "fdr-share": {
     title: "How much of the list is luck?",
     make: (rnd) => {

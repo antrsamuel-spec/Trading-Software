@@ -121,7 +121,7 @@ One tick on Bitcoin is tiny. In a fast market, real slippage can be many ticks. 
 - A candle shows four prices and not the path between them.
 - You chose the idea after seeing the past.
 - There is no liquidation and no leverage limit ([[AC 4.5 Leverage, margin and liquidation|Leverage, margin and liquidation]]).
-- **Funding** is charged and credited at the moment it was paid, on the position held then, and dividends of shares too ([[AC E3.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]). If the payments could not be loaded, a warning says so and the result leaves them out.
+- **Funding** is charged and credited at the moment it was paid, on the position held then, and dividends of shares too ([[AC E4.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]). If the payments could not be loaded, a warning says so and the result leaves them out.
 
 ## Check yourself
 

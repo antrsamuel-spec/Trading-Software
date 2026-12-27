@@ -3329,6 +3329,33 @@ try {
   await click("first-visit-ok");
   await click("tab-chart");
   check("markets load again after confirming", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000));
+  // Binance cannot be reached when the app starts, and comes back later (F-116): no reload may be needed.
+  {
+    const raw = (sessionId, method, params = {}) => ws.send(JSON.stringify({ id: nextId++, sessionId, method, params })), sessions = [], away = ["*binance*"];
+    let blocked = away;
+    ws.addEventListener("message", (event) => {
+      const m = JSON.parse(event.data);
+      if (m.method !== "Target.attachedToTarget") return;
+      const s = m.params.sessionId;
+      sessions.push(s); raw(s, "Network.enable"); raw(s, "Network.setBlockedURLs", { urls: blocked }); raw(s, "Runtime.runIfWaitingForDebugger");
+    });
+    const before = problems.length;
+    await click("tab-legal"); await sleep(500); await click("lg-doc-storage"); await sleep(300); await click("lg-clear-storage"); await sleep(1500);
+    await send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
+    await send("Network.setBlockedURLs", { urls: away });
+    await send("Page.reload");
+    if (process.env.AUTH_MOCK) await signInAs("me@example.com", "three other words");
+    await until(`!!document.getElementById("first-visit")`, 240000);
+    await click("first-visit-ok");
+    const told = await until(`document.body.textContent.includes("the app keeps trying")`, 120000);
+    check("without Binance the app says so and that it keeps trying", told);
+    await snap("99-no-connection");
+    blocked = []; await send("Network.setBlockedURLs", { urls: [] }); for (const s of sessions) raw(s, "Network.setBlockedURLs", { urls: [] });
+    check("when Binance is back the market list and the chart arrive without a reload", await until(`!document.body.textContent.includes("the app keeps trying")`, 120000)
+      && (await click("tab-chart"), await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000)));
+    await send("Target.setAutoAttach", { autoAttach: false, waitForDebuggerOnStart: false, flatten: true });
+    problems.splice(before); // the blocked requests are the point of this check
+  }
 } catch (error) {
   check("checker ran to the end", false, error.message);
 }

@@ -6,23 +6,23 @@ minutes: 10
 source: frontend/src/academy/lessons/e2-7-oil-gas.lesson
 ---
 
-# E2.7 Oil and gas: much or little for the season?
+# E3.7 Oil and gas: much or little for the season?
 
 > **In plain words:** Read the weekly figures of what is in storage, compare them with the same week of other years, and notice when a calm number hides something.
 
-Up: [[Academy Index]] · Previous: [[AC E2.6 Which currency is moving|Which currency is moving?]] · Next: [[AC E2.8 Straits, ships and pictures from space|Straits, ships and pictures from space]]
+Up: [[Academy Index]] · Previous: [[AC E3.6 Which currency is moving|Which currency is moving?]] · Next: [[AC E3.8 Straits, ships and pictures from space|Straits, ships and pictures from space]]
 
 | | |
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 10 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.7 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.7 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E2.2 What inflation is made of|What inflation is made of]]
+**Learn these first:** [[AC E3.2 What inflation is made of|What inflation is made of]]
 
 > [!abstract]- Words used here
 > - **Key rate**: The interest rate that a central bank sets.
@@ -37,7 +37,7 @@ Up: [[Academy Index]] · Previous: [[AC E2.6 Which currency is moving|Which curr
 
 ## Step 1: Why oil belongs into a trader's week
 
-Energy is a small part of the basket and moves inflation more than any other ([[AC E2.2 What inflation is made of|What inflation is made of]]). Inflation moves the key rate, and the key rate moves everything else. The chain starts in tanks, pipelines and ships, and there are weekly numbers for them.
+Energy is a small part of the basket and moves inflation more than any other ([[AC E3.2 What inflation is made of|What inflation is made of]]). Inflation moves the key rate, and the key rate moves everything else. The chain starts in tanks, pipelines and ships, and there are weekly numbers for them.
 
 > [!example] In the app: ENRG
 > The *Show me* button opens the Terminal tab, runs `ENRG` and outlines the part described here.
@@ -127,4 +127,4 @@ One figure is a sentence out of a story. Read the lines around it.
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.6 Which currency is moving|Which currency is moving?]] · Next: [[AC E2.8 Straits, ships and pictures from space|Straits, ships and pictures from space]]
+Up: [[Academy Index]] · Previous: [[AC E3.6 Which currency is moving|Which currency is moving?]] · Next: [[AC E3.8 Straits, ships and pictures from space|Straits, ships and pictures from space]]

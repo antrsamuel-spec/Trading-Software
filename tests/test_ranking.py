@@ -190,6 +190,7 @@ def client(tmp_path, fake, clock):
 
 def test_loading_in_steps_then_running(tmp_path, monkeypatch):
     monkeypatch.setattr(binance_http, "_paused_until", 0.0)
+    monkeypatch.setattr(binance_http, "_refused_until", 0.0)
     fake = FakeBinance([f"{c}USDT" for c in "ABCDEFGH"])
     c, data = client(tmp_path, fake, datetime(2025, 6, 20, 12, tzinfo=timezone.utc))
     body = {"universe": 8, "picks": 2, "days": 120, "lookback": 21}

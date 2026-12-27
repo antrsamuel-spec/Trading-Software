@@ -6,18 +6,18 @@ minutes: 50
 source: frontend/src/academy/lessons/e3-3-strength.lesson
 ---
 
-# E3.3 Who is strong, and who is gaining
+# E4.3 Who is strong, and who is gaining
 
 > **In plain words:** Compare gold, Nvidia and a meme coin fairly by measuring moves in usual days, read every column of PERF and the map of who is gaining, and learn what a century of research says about strength, including where it fails.
 
-Up: [[Academy Index]] · Previous: [[AC E3.2 Nights, weekends and the opening|Nights, weekends and the opening]] · Next: [[AC E3.4 Three times a day is not three times a year|Three times a day is not three times a year]]
+Up: [[Academy Index]] · Previous: [[AC E4.2 Nights, weekends and the opening|Nights, weekends and the opening]] · Next: [[AC E4.4 Three times a day is not three times a year|Three times a day is not three times a year]]
 
 | | |
 |---|---|
 | Path | Shares, gold and oil around the clock · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 50 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E3.3 · about the Terminal and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E4.3 · about the Terminal and Backtest tabs |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -208,10 +208,10 @@ For coins the app has six years of data, also of those that disappeared. The Bac
 
 ## Step 7: What fools you
 
-- **The same thing twice.** TSLL is Tesla times two, SOXL is chips times three. In a list with both, one move fills two places. Take out the leveraged funds, or look at them alone ([[AC E3.4 Three times a day is not three times a year|Three times a day is not three times a year]]).
+- **The same thing twice.** TSLL is Tesla times two, SOXL is chips times three. In a list with both, one move fills two places. Take out the leveraged funds, or look at them alone ([[AC E4.4 Three times a day is not three times a year|Three times a day is not three times a year]]).
 - **Young markets.** A contract that began 40 days ago has no 90-day place. It is ranked by the rest, which is less reliable.
 - **Starting points.** "Up 30 % in 90 days" can come from one day 88 days ago. The little chart in the last column shows it at once.
-- **The dollar.** Everything here is priced in dollars. If gold, the euro and coins all rise by a similar amount, one thing fell: the dollar ([[AC E2.6 Which currency is moving|Which currency is moving?]]).
+- **The dollar.** Everything here is priced in dollars. If gold, the euro and coins all rise by a similar amount, one thing fell: the dollar ([[AC E3.6 Which currency is moving|Which currency is moving?]]).
 - **Believing the map.** It describes the past 60 days. Nothing in it knows about tomorrow.
 
 ## Step 8: Work it by hand
@@ -302,4 +302,4 @@ For coins the app has six years of data, also of those that disappeared. The Bac
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E3.2 Nights, weekends and the opening|Nights, weekends and the opening]] · Next: [[AC E3.4 Three times a day is not three times a year|Three times a day is not three times a year]]
+Up: [[Academy Index]] · Previous: [[AC E4.2 Nights, weekends and the opening|Nights, weekends and the opening]] · Next: [[AC E4.4 Three times a day is not three times a year|Three times a day is not three times a year]]

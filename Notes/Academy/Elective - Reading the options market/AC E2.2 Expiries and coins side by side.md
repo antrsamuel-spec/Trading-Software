@@ -6,23 +6,23 @@ minutes: 11
 source: frontend/src/academy/lessons/e1-2-expiry-map.lesson
 ---
 
-# E1.2 Expiries and coins side by side
+# E2.2 Expiries and coins side by side
 
 > **In plain words:** See which gamma ends when, what max pain means and what it does not, and compare the coins with each other.
 
-Up: [[Academy Index]] · Previous: [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]] · Next: [[AC E1.3 The gamma field, and the replay of a day|The gamma field, and the replay of a day]]
+Up: [[Academy Index]] · Previous: [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]] · Next: [[AC E2.3 The gamma field, and the replay of a day|The gamma field, and the replay of a day]]
 
 | | |
 |---|---|
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 11 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.2 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.2 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]]
+**Learn these first:** [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]
 
 > [!abstract]- Words used here
 > - **Call, put**: The right to buy (call) or to sell (put) at a fixed price.
@@ -42,7 +42,7 @@ Up: [[Academy Index]] · Previous: [[AC E1.1 Gamma, strike by strike|Gamma, stri
 
 ## Step 1: One column for every expiry
 
-The ladder of [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]] adds all options up. That hides something: they do not end together. `GXM` gives every expiry its own column.
+The ladder of [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]] adds all options up. That hides something: they do not end together. `GXM` gives every expiry its own column.
 
 > [!example] In the app: BTC GXM
 > The *Show me* button opens the Terminal tab, runs `BTC GXM` and outlines the part described here.
@@ -64,7 +64,7 @@ An option that has ended needs no hedge. After a large expiry the map looks diff
 
 > Net gamma is +40 million, and +30 million of it belongs to tomorrow's expiry. After 08:00 UTC, +10 million is left. If gamma was holding the price, three quarters of the hold is gone.
 
-That is why traders look at the days *around* large expiries: quiet before, looser after. It is a description many people give, not a law. [[AC E1.6 The state of the market, and what could change it|The state of the market, and what could change it]] shows how to keep count.
+That is why traders look at the days *around* large expiries: quiet before, looser after. It is a description many people give, not a law. [[AC E2.6 The state of the market, and what could change it|The state of the market, and what could change it]] shows how to keep count.
 
 ## Step 3: Max pain
 
@@ -143,4 +143,4 @@ The landscape answers one question faster than the table: does the weight lie in
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]] · Next: [[AC E1.3 The gamma field, and the replay of a day|The gamma field, and the replay of a day]]
+Up: [[Academy Index]] · Previous: [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]] · Next: [[AC E2.3 The gamma field, and the replay of a day|The gamma field, and the replay of a day]]

@@ -6,23 +6,23 @@ minutes: 45
 source: frontend/src/academy/lessons/e3-5-one-bet-or-ten.lesson
 ---
 
-# E3.5 One bet or ten? What moves together
+# E4.5 One bet or ten? What moves together
 
 > **In plain words:** Coins, chip makers, gold and the euro in one table: find out which positions are really the same bet, take the common move out of a price, and see what is left that only this market did.
 
-Up: [[Academy Index]] · Previous: [[AC E3.4 Three times a day is not three times a year|Three times a day is not three times a year]] · Next: [[AC E3.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]
+Up: [[Academy Index]] · Previous: [[AC E4.4 Three times a day is not three times a year|Three times a day is not three times a year]] · Next: [[AC E4.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]
 
 | | |
 |---|---|
 | Path | Shares, gold and oil around the clock · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 45 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E3.5 · about the Terminal and Portfolio tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E4.5 · about the Terminal and Portfolio tabs |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E3.3 Who is strong, and who is gaining|Who is strong, and who is gaining]], [[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]] and [[AC Q2.5 Linear regression|Linear regression]]
+**Learn these first:** [[AC E4.3 Who is strong, and who is gaining|Who is strong, and who is gaining]], [[AC 2.10 Know the coin, and compare it|Know the coin, and compare it]] and [[AC Q2.5 Linear regression|Linear regression]]
 
 > [!abstract]- Words used here
 > - **Leverage**: Position size divided by the deposit for it.
@@ -251,4 +251,4 @@ Three habits follow:
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E3.4 Three times a day is not three times a year|Three times a day is not three times a year]] · Next: [[AC E3.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]
+Up: [[Academy Index]] · Previous: [[AC E4.4 Three times a day is not three times a year|Three times a day is not three times a year]] · Next: [[AC E4.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]

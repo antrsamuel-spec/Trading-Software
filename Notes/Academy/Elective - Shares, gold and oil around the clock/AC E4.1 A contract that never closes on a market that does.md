@@ -6,18 +6,18 @@ minutes: 45
 source: frontend/src/academy/lessons/e3-1-home-market.lesson
 ---
 
-# E3.1 A contract that never closes on a market that does
+# E4.1 A contract that never closes on a market that does
 
 > **In plain words:** What you hold when you trade Nvidia, gold or the euro on a crypto exchange: where the price comes from by day and by night, who pays dividends, what a split does, and what can go wrong.
 
-Up: [[Academy Index]] · Previous: [[AC E2.9 One year, one chain - from a strait to the key rate|One year, one chain: from a strait to the key rate]] · Next: [[AC E3.2 Nights, weekends and the opening|Nights, weekends and the opening]]
+Up: [[Academy Index]] · Previous: [[AC E3.9 One year, one chain - from a strait to the key rate|One year, one chain: from a strait to the key rate]] · Next: [[AC E4.2 Nights, weekends and the opening|Nights, weekends and the opening]]
 
 | | |
 |---|---|
 | Path | Shares, gold and oil around the clock · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 45 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E3.1 · about the Terminal and Chart tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E4.1 · about the Terminal and Chart tabs |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -81,7 +81,7 @@ Now it is Saturday. The stock exchange is closed, and there is no price anywhere
 Read that slowly, because it matters. By day an outside price keeps the contract honest: whoever pushes it 2 % too high loses money to traders who compare. At night the contract is compared **with an average of itself**. If a few traders push it up on a Sunday, the index follows them.
 
 > [!warning] Careful
-> A move at night is not wrong, but nobody outside has checked it. Treat it as an opinion of the few people who are awake, and read [[AC E3.2 Nights, weekends and the opening|Nights, weekends and the opening]] for how often that opinion was right.
+> A move at night is not wrong, but nobody outside has checked it. Treat it as an opinion of the few people who are awake, and read [[AC E4.2 Nights, weekends and the opening|Nights, weekends and the opening]] for how often that opinion was right.
 
 ## Step 3: Funding on a share
 
@@ -173,7 +173,7 @@ On the chart, the shaded stretches are the hours in which the exchange is closed
 | **Gold, silver, currencies** | Trade around the clock from Sunday evening to Friday evening; closed only on weekends and for one hour a day |
 | **Oil, gas, copper** | The index follows futures contracts that expire. When it moves on to the next month, the price can shift without news ([[AC 2.3 Perpetuals versus expiring futures\|Perpetuals versus expiring futures]]) |
 | **Hong Kong shares with a number**, such as HK0700 | Quoted in Hong Kong dollars but paid out one to one in dollars. A move from 500 to 510 earns 10 dollars, not 10 Hong Kong dollars |
-| **Leveraged funds** (TSLL, SOXL, SQQQ …) | Two or three times the move of **one day**. Over weeks that is something else: [[AC E3.4 Three times a day is not three times a year\|Three times a day is not three times a year]] |
+| **Leveraged funds** (TSLL, SOXL, SQQQ …) | Two or three times the move of **one day**. Over weeks that is something else: [[AC E4.4 Three times a day is not three times a year\|Three times a day is not three times a year]] |
 | **Not on an exchange yet** (OpenAI …) | No outside price at all, by day or by night. The contract is only what its traders believe |
 | **Seoul, Taipei, Hong Kong, Shanghai** | Open while America sleeps, some with a break at midday |
 
@@ -182,7 +182,7 @@ On the chart, the shaded stretches are the hours in which the exchange is closed
 What these facts are good for, and what they are not:
 
 - **As a filter.** A signal that fires on a Sunday in a market with one percent of its usual trade is a different animal. In the Builder, the group **Home exchange** has measures for it: is the exchange open, how many minutes since it opened, how far is the price from the last close.
-- **As a cost.** Holding a coin long costs several percent a year in funding; holding a share contract costs little, and the dividend comes back to you. A trend rule that only just failed on coins because of funding may look different here. Test it, with payments counted ([[AC E3.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]).
+- **As a cost.** Holding a coin long costs several percent a year in funding; holding a share contract costs little, and the dividend comes back to you. A trend rule that only just failed on coins because of funding may look different here. Test it, with payments counted ([[AC E4.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]).
 - **Not as free money.** "The contract is 1 % above Friday's close, so it must fall back" is a guess. You cannot buy the share on a Sunday to lock in the difference. Whoever sells the contract carries the whole risk until Monday.
 
 > [!example] Exercise: One scale, and the money that was paid
@@ -294,4 +294,4 @@ What these facts are good for, and what they are not:
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.9 One year, one chain - from a strait to the key rate|One year, one chain: from a strait to the key rate]] · Next: [[AC E3.2 Nights, weekends and the opening|Nights, weekends and the opening]]
+Up: [[Academy Index]] · Previous: [[AC E3.9 One year, one chain - from a strait to the key rate|One year, one chain: from a strait to the key rate]] · Next: [[AC E4.2 Nights, weekends and the opening|Nights, weekends and the opening]]

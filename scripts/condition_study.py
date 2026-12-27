@@ -145,7 +145,8 @@ def plain(loaded: list[Loaded], section: dict, hold: int) -> str:
     board = Board(loaded).use(section)
     cases = board.cases(hold, "every")
     moves = np.concatenate([r[c] for r, c in zip(board.returns(hold), cases)])
-    days = {str(board.grid[i])[:10] for k, c in enumerate(cases) for i in board.at[k][c]}
+    moves = moves[np.isfinite(moves)]                  # the newest case may still be running
+    days = {str(board.grid[i])[:10] for c in cases for i in np.flatnonzero(c)}
     return f"the usual formula: t {moves.mean() / moves.std(ddof=1) * len(moves) ** 0.5:+.2f} from {len(moves)} cases, which lie on {len(days)} days"
 
 

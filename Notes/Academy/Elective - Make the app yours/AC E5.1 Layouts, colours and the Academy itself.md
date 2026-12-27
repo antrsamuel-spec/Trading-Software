@@ -6,18 +6,18 @@ minutes: 5
 source: frontend/src/academy/lessons/e9-1-workspace.lesson
 ---
 
-# E4.1 Layouts, colours and the Academy itself
+# E5.1 Layouts, colours and the Academy itself
 
 > **In plain words:** Arrange the app the way you like it, change every colour, and get the most out of the Academy's demonstrations and tours.
 
-Up: [[Academy Index]] · Previous: [[AC E3.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]
+Up: [[Academy Index]] · Previous: [[AC E4.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]
 
 | | |
 |---|---|
 | Path | Make the app yours · optional · nice to have |
 | Kind | A tool of this app |
 | Time | about 5 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E4.1 · about the Appearance and Academy tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E5.1 · about the Appearance and Academy tabs |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -132,4 +132,4 @@ Step 5 takes your name. The start page then asks **Where do you want to go, …?
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E3.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]
+Up: [[Academy Index]] · Previous: [[AC E4.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]

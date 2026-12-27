@@ -6,23 +6,23 @@ minutes: 12
 source: frontend/src/academy/lessons/e1-3-gamma-field.lesson
 ---
 
-# E1.3 The gamma field, and the replay of a day
+# E2.3 The gamma field, and the replay of a day
 
 > **In plain words:** Watch the strikes light up behind the price, replay a day step by step, and know which part of the past is real.
 
-Up: [[Academy Index]] · Previous: [[AC E1.2 Expiries and coins side by side|Expiries and coins side by side]] · Next: [[AC E1.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]]
+Up: [[Academy Index]] · Previous: [[AC E2.2 Expiries and coins side by side|Expiries and coins side by side]] · Next: [[AC E2.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]]
 
 | | |
 |---|---|
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 12 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.3 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.3 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]]
+**Learn these first:** [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]
 
 > [!abstract]- Words used here
 > - **GEX**: Gamma exposure: how many dollars hedgers would have to trade for a 1 % move (an estimate).
@@ -145,4 +145,4 @@ Something else can be missing: options end every day at 08:00 UTC. If nobody wro
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.2 Expiries and coins side by side|Expiries and coins side by side]] · Next: [[AC E1.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]]
+Up: [[Academy Index]] · Previous: [[AC E2.2 Expiries and coins side by side|Expiries and coins side by side]] · Next: [[AC E2.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]]

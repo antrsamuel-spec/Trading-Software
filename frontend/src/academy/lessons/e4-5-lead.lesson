@@ -80,7 +80,7 @@ Now the test that matters to a trader. Take only the largest 5 % of Bitcoin's mo
 
 (In brackets: two standard errors. Luck alone usually stays within them.) Everything happens in the same candle. When you see the jump, the answer has already been given. Buying and selling costs about 0.12 %, so for the minute there is nothing at all, and for the hour nothing that this data could prove.
 
-:::tour terminal #lead-follow run=LEAD+ETH
+:::tour terminal #lead-follow run=BTC+LEAD+ETH
 **The table that decides.** *The other, same candle* is what you missed. *The other, next candle* is what you could have had. The last column takes the costs away.
 :::
 
@@ -95,7 +95,7 @@ Now the test that matters to a trader. Take only the largest 5 % of Bitcoin's mo
 | 252 to 263 | about 2 million $ | 0.029 | 0 of 12 | 1.3 % | +0.137 % | +0.006 % |
 | 377 to 388 | about 1 million $ | **0.050** | **2 of 12** | 2.2 % | +0.146 % | +0.007 % |
 
-The quieter the coin, the more it *seems* to lag. The number grows steadily, exactly as the third reason says: more minutes without a trade, more old prices. Two coins even pass the test, HIVE with 0.116 (6 errors) and TST with 0.087.
+The quieter the coin, the more it *seems* to lag. The number grows steadily, exactly as the third reason says: more minutes without a trade, more old prices. Two coins even pass the test, HIVE with 0.116 (6 errors) and TST with 0.087. Two days later we also looked at the twelve quietest of all, with 5 % of the minutes without a trade: there **10 of 12** passed, and still only 0.024 % was left in the next minute.
 
 And what is left for you there? Between **0.004 and 0.016 %** in the next minute. Costs are ten times that, and in a coin with one million dollars a day they are higher than usual: the gap between buying and selling price alone is often larger than 0.05 %.
 

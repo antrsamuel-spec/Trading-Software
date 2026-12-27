@@ -6,23 +6,23 @@ minutes: 12
 source: frontend/src/academy/lessons/e1-5-option-flow.lesson
 ---
 
-# E1.5 Who pays for what: option trades as they happen
+# E2.5 Who pays for what: option trades as they happen
 
 > **In plain words:** Read the dial, the premium lines and the largest trades, and know why "calls were bought" is not the same as "it will rise".
 
-Up: [[Academy Index]] · Previous: [[AC E1.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]] · Next: [[AC E1.6 The state of the market, and what could change it|The state of the market, and what could change it]]
+Up: [[Academy Index]] · Previous: [[AC E2.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]] · Next: [[AC E2.6 The state of the market, and what could change it|The state of the market, and what could change it]]
 
 | | |
 |---|---|
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 12 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.5 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.5 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]]
+**Learn these first:** [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]
 
 > [!abstract]- Words used here
 > - **Aggressive**: Trading right now at a price that is already waiting.
@@ -147,4 +147,4 @@ Ask which line moved first. Very often it is the price: it rises, and then calls
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]] · Next: [[AC E1.6 The state of the market, and what could change it|The state of the market, and what could change it]]
+Up: [[Academy Index]] · Previous: [[AC E2.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]] · Next: [[AC E2.6 The state of the market, and what could change it|The state of the market, and what could change it]]

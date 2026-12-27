@@ -1,4 +1,5 @@
 /** Live parts of the calendar (D-100): prices every second, funding, expiries, market openings and closings. */
+import { meteredFetch } from "../live/budget";
 import { allHomes, homeEvents } from "../homeHours";
 import { STREAM_HOST, type FeedDeps } from "../live/feed";
 import { beta, exchangeEvents, fundingEvents, fundingRows, optionEvents, type CalEvent, type ExchangeSymbol, type FundingRow, type OptionSummary,
@@ -20,7 +21,7 @@ export interface Quote { price: number; open24: number; funding: number; nextFun
 export interface Reaction { coin: string; m5: number | null; m60: number | null }
 
 type Part = "funding" | "options" | "markets" | "beta";
-const defaults = (): FeedDeps => ({ WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() });
+const defaults = (): FeedDeps => ({ WebSocket: globalThis.WebSocket, fetch: meteredFetch, now: () => Date.now() });
 
 export class CalendarFeed {
   readonly quotes = new Map<string, Quote>();

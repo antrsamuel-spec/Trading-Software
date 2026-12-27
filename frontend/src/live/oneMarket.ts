@@ -3,6 +3,7 @@
  * funding payments and the share of long accounts. Straight from the exchange's public data, nothing is stored.
  */
 import type { Candle } from "../terminal/compare";
+import { budget, meteredFetch } from "./budget";
 import { INTERVAL_S } from "./candleFeed";
 import { STREAM_HOST } from "./feed";
 import { factorAt, oneScale, type Kline } from "./splits";
@@ -11,8 +12,7 @@ const API = "https://fapi.binance.com";
 
 export async function get<T>(path: string): Promise<T> {
   let r: Response;
-  try { r = await fetch(`${API}${path}`); } catch { throw new Error("Binance could not be reached. Check the connection."); }
-  if (r.status === 429 || r.status === 418) throw new Error("Binance asks for a pause (too many requests). It is tried again later.");
+  try { r = await meteredFetch(`${API}${path}`); } catch { budget.check(); throw new Error("Binance could not be reached. Check the connection."); }
   if (!r.ok) throw new Error(`Binance answered with an error (${r.status}).`);
   return await r.json() as T;
 }

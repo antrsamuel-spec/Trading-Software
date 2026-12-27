@@ -10,6 +10,7 @@
  * Only created by the chart after the first-visit notice was confirmed (the Chart tab needs the market
  * list, which loads after it, D-094).
  */
+import { meteredFetch } from "./budget";
 import { HeatStore, niceRow } from "./heatStore";
 import { LocalBook, type DepthEvent, type DepthSnapshot } from "./orderBook";
 import type { Trade } from "./tape";
@@ -58,7 +59,7 @@ export interface FeedDeps {
   now: () => number;
 }
 
-const defaultDeps = (): FeedDeps => ({ WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() });
+const defaultDeps = (): FeedDeps => ({ WebSocket: globalThis.WebSocket, fetch: meteredFetch, now: () => Date.now() });
 
 export class LiveFeed {
   readonly book = new LocalBook();

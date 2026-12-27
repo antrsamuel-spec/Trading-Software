@@ -72,6 +72,7 @@ def no_network(monkeypatch):
     async def nothing(urls):
         pass
     monkeypatch.setattr(binance_http, "_paused_until", 0.0)
+    monkeypatch.setattr(binance_http, "_refused_until", 0.0)
     monkeypatch.setattr(binance_http, "prefetch", nothing)
 
 

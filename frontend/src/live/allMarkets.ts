@@ -3,6 +3,7 @@
  * the watchlist, the rankings and the description page. One request each fills the list, one connection keeps it
  * moving. Open only while a panel shows it.
  */
+import { meteredFetch } from "./budget";
 import { STREAM_HOST, type FeedDeps } from "./feed";
 import { convertDay, splitsOf } from "./splits";
 
@@ -42,7 +43,7 @@ export class AllMarkets {
   private gen = 0;
   private running = false;
 
-  constructor(private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() }) {}
+  constructor(private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: meteredFetch, now: () => Date.now() }) {}
 
   subscribe(fn: () => void): () => void {
     this.listeners.add(fn);

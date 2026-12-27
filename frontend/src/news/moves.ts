@@ -2,6 +2,7 @@
  * Sudden price moves (D-101): prices often jump minutes before the first headline (F-073), so a jump is an alert of its
  * own. Binance's ticker stream, about one price per second for coins, stock contracts and index-fund contracts.
  */
+import { meteredFetch } from "../live/budget";
 import { STREAM_HOST, type FeedDeps } from "../live/feed";
 
 export const COINS = ["BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK"];
@@ -31,7 +32,7 @@ export class MoveWatch {
   private retries = 0;
   private gen = 0;
 
-  constructor(private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() }) {}
+  constructor(private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: meteredFetch, now: () => Date.now() }) {}
 
   onMove(fn: (m: Move) => void): () => void {
     this.listeners.add(fn);

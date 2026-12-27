@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -24,6 +25,7 @@ DATA_ARCHIVE = "https://data.binance.vision"
 WEIGHT_PAUSE_ABOVE = 1800
 IN_BROWSER = sys.platform == "emscripten"  # waiting there would freeze every chart (F-074)
 _paused_until = 0.0
+_refused_until = 0.0        # a ban: asking during it makes it longer (F-117)
 USER_AGENT = "market-data-client/1.0"
 
 # (url, params) -> (decoded JSON, response headers)
@@ -41,10 +43,24 @@ def _explain(status: int, url: str) -> str:
     return f"Binance returned HTTP {status} for {url}."
 
 
-def pause(seconds: float) -> None:
-    """Background work rests until then."""
-    global _paused_until
+def pause(seconds: float, refuse: bool = False) -> None:
+    """Background work rests until then. With `refuse` nothing at all is asked, because Binance has closed the door."""
+    global _paused_until, _refused_until
     _paused_until = max(_paused_until, time.monotonic() + seconds)
+    if refuse:
+        _refused_until = max(_refused_until, time.monotonic() + seconds)
+
+
+def _refusal(exc) -> float:
+    """How long a refusal lasts, in seconds. A web page may not read Retry-After, but the answer names the moment."""
+    header = exc.headers.get("Retry-After") if exc.headers else None
+    if header:
+        return float(header)
+    try:
+        end = re.search(rb"until (\d{13})", exc.read() or b"")
+    except (OSError, ValueError):
+        end = None
+    return max(1.0, int(end.group(1)) / 1000 - time.time()) if end else 60.0
 
 
 def paused() -> bool:
@@ -53,6 +69,8 @@ def paused() -> bool:
 
 def get_json(url: str, params: dict, retries: int = 3) -> tuple[object, dict]:
     full = f"{url}?{urllib.parse.urlencode(params)}" if params else url
+    if IN_BROWSER and time.monotonic() < _refused_until:
+        raise ProviderError(_explain(429, url))
     for attempt in range(retries):
         request = urllib.request.Request(full, headers={"User-Agent": USER_AGENT})
         try:
@@ -67,7 +85,7 @@ def get_json(url: str, params: dict, retries: int = 3) -> tuple[object, dict]:
             return body, headers
         except urllib.error.HTTPError as exc:
             if exc.code in (418, 429) and IN_BROWSER:
-                pause(int(exc.headers.get("Retry-After", "60")))
+                pause(_refusal(exc), refuse=True)
             elif exc.code == 429 and attempt + 1 < retries:
                 time.sleep(int(exc.headers.get("Retry-After", "30")))
                 continue

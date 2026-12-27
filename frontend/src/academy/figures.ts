@@ -602,6 +602,19 @@ export const FIGURES: Record<string, Figure> = {
       return out + text(x(2.5), 222, "strength |z| of the best one; the number is the middle case", "tm", "middle", 10);
     })()),
   },
+  "journey-tests": {
+    title: "New high of 200 candles, held for 12 hours",
+    svg: svg(262, (() => {
+      const x = (v: number) => 250 + (v + 0.4) * 190;
+      let out = [-0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8, 1].map((v) => lineEl(x(v), 26, x(v), 212, "sg", `stroke-opacity="${v === 0 ? 1 : 0.4}"`) + text(x(v), 228, `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${Math.abs(v).toFixed(1)} %`, "tm", "middle", 10)).join("");
+      out += lineEl(x(0.12), 26, x(0.12), 212, "so", 'stroke-dasharray="4 4" stroke-width="1.5"') + text(x(0.12) + 5, 20, "costs, about 0.12 %", "t", "start", 10);
+      ([["2023/24: found here", 0.524, 0.209, "sn", "fn"], ["2024/25", 0.199, 0.24, "sa", "fa"], ["2025/26", 0.29, 0.234, "sa", "fa"], ["Exam A: twenty fresh coins", 0.226, 0.153, "sa", "fa"], ["Exam B: three earlier years", 0.387, 0.161, "sa", "fa"]] as const).forEach(([name, v, e, line, dot], r) => {
+        const y = 46 + r * 36;
+        out += text(166, y + 4, name, "t", "end") + lineEl(x(v - 1.96 * e), y, x(v + 1.96 * e), y, line, 'stroke-width="5" stroke-linecap="round" stroke-opacity="0.45"') + `<circle cx="${x(v).toFixed(1)}" cy="${y}" r="5" class="${dot}"/>` + text(x(v + 1.96 * e) + 10, y + 4, `+${v.toFixed(2)}`, "t", "start");
+      });
+      return out + text(x(0.3), 250, "difference from any other moment, per case", "tm", "middle", 10);
+    })()),
+  },
   "season-halves": {
     title: "Bitcoin, 24 hours of the day: does the first half say anything about the second?",
     svg: svg(284, (() => {

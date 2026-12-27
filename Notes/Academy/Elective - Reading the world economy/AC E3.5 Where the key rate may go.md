@@ -6,23 +6,23 @@ minutes: 13
 source: frontend/src/academy/lessons/e2-5-rate-path.lesson
 ---
 
-# E2.5 Where the key rate may go
+# E3.5 Where the key rate may go
 
 > **In plain words:** Read expected rate steps out of short government loans, turn them into chances, and check how wrong the same method was before.
 
-Up: [[Academy Index]] · Previous: [[AC E2.4 What is left after inflation|What is left after inflation]] · Next: [[AC E2.6 Which currency is moving|Which currency is moving?]]
+Up: [[Academy Index]] · Previous: [[AC E3.4 What is left after inflation|What is left after inflation]] · Next: [[AC E3.6 Which currency is moving|Which currency is moving?]]
 
 | | |
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 13 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.5 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.5 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC E2.3 The yield curve in two and three dimensions|The yield curve in two and three dimensions]]
+**Learn these first:** [[AC E3.3 The yield curve in two and three dimensions|The yield curve in two and three dimensions]]
 
 > [!abstract]- Words used here
 > - **Key rate**: The interest rate that a central bank sets.
@@ -83,7 +83,7 @@ A method that shows its forecasts should also show its mistakes. The page takes 
 | 6 months before | 4.00 % | 4.13 % | +0.13 |
 | 1 year before | 3.37 % | 4.13 % | **+0.76** |
 
-A year ago, the market expected a cut. Instead, the Fed raised its rate twice. The estimate was wrong by **three whole steps**, and nobody had been stupid: in between, oil had become much more expensive ([[AC E2.9 One year, one chain - from a strait to the key rate|One year, one chain: from a strait to the key rate]]).
+A year ago, the market expected a cut. Instead, the Fed raised its rate twice. The estimate was wrong by **three whole steps**, and nobody had been stupid: in between, oil had become much more expensive ([[AC E3.9 One year, one chain - from a strait to the key rate|One year, one chain: from a strait to the key rate]]).
 
 So read the path as "what is believed today", never as "what will be".
 
@@ -143,4 +143,4 @@ What is expected is already in the price. Only the difference moves it:
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E2.4 What is left after inflation|What is left after inflation]] · Next: [[AC E2.6 Which currency is moving|Which currency is moving?]]
+Up: [[Academy Index]] · Previous: [[AC E3.4 What is left after inflation|What is left after inflation]] · Next: [[AC E3.6 Which currency is moving|Which currency is moving?]]
