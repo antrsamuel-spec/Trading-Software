@@ -15,5 +15,5 @@ Up: [[Index]] · Phase: [[Phase 59 - Every Market]] · Decisions: [[D-145 Every 
 - Two faults came to light that concern all markets: tests left funding out ([[F-110 The ordinary backtest left funding out|F-110]]) and split shares looked like crashes ([[F-111 Prices before a share split were not converted|F-111]]).
 - A study over all 261 contracts answers the questions that beginners ask about nights, weekends, strength and leverage ([[F-112 What a year of stock contracts says about nights, strength and leverage|F-112]]). Its numbers are in the lessons.
 - The lessons got a new, longer format, and ten older ones were corrected.
-- TESTS
-- Browser check: RESULT
+- Python 981 passed, in the browser's engine 979 passed and 2 skipped, interface 484 passed in 44 files.
+- Browser check: 642 checks passed, 5 failed on 25 December 2026. Four fell into a break of this computer's internet connection (name not resolved); the fifth looked in the second in which a new minute began, and the check now waits. All five passed when repeated on 27 December 2026. The statistics service of the BIS was down, so ECON and COUN could not be checked.

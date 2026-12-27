@@ -41,10 +41,10 @@ Branch `phase-59-every-market`. First part of a programme of five phases (59 to 
 - `scripts/home_hours.py`, `find_splits.py`, `market_study.py`: renew the tables, repeat the study.
 
 ## Verification
-- TESTS
-- **Full `ui_check.mjs`:** RESULT
+- Python 981 passed, in the browser's engine 979 passed and 2 skipped, interface 484 passed in 44 files.
+- **Full `ui_check.mjs`:** 642 checks passed, 5 failed on 25 December 2026. Four fell into a break of this computer's internet connection (name not resolved); the fifth looked in the second in which a new minute began, and the check now waits. All five passed when repeated on 27 December 2026. The statistics service of the BIS was down, so ECON and COUN could not be checked.
 - The hours were compared with Binance's own schedule of two weeks: Korea, Taiwan, China, Hong Kong and currencies agree to the minute; the two differences (New Year's Day of metals, the first night of the US stocks in the list) are explained in the file.
-- Findings: [[F-110 The ordinary backtest left funding out|F-110]], [[F-111 Prices before a share split were not converted|F-111]], [[F-112 What a year of stock contracts says about nights, strength and leverage|F-112]].
+- Findings: [[F-110 The ordinary backtest left funding out|F-110]], [[F-111 Prices before a share split were not converted|F-111]], [[F-112 What a year of stock contracts says about nights, strength and leverage|F-112]], [[F-114 A quiet market was called not live|F-114]].
 
 ## Limits
 - Shanghai's calendar ends on 31 December 2026, the others at the end of 2027 ([[Needs Owner]]).

@@ -815,7 +815,7 @@ try {
     }
     check("footprint: a finished candle's volume and delta match Binance's candle", !!own?.complete && Math.abs(own.volume - ref[5]) < 0.01 * ref[5] + 0.01 && Math.abs(own.delta - (2 * ref[9] - ref[5])) < 0.02 * ref[5] + 0.01,
       JSON.stringify({ own: [own?.volume, own?.delta], binance: [Number(ref[5]), 2 * ref[9] - ref[5]] }));
-    await until(`new Date().getUTCSeconds() < 45`, 20000); // a new candle moves every candle to the left
+    await until(`new Date().getUTCSeconds() > 12 && new Date().getUTCSeconds() < 45`, 32000); // a new candle moves every candle to the left; the footprint adds it a few seconds after the data's age says so
     // Live updates must not reset the view: the bar under the mouse (not the newest) stays in the readout. A finished candle
     // that arrives meanwhile moves every candle by one place (the age of the data says so): then it is looked at again.
     const box = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); return { x: r.x + r.width * 0.5, y: r.y + r.height * 0.3 }; })()`);
