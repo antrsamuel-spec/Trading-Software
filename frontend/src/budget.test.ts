@@ -22,6 +22,17 @@ describe("what the page may still ask Binance (F-117)", () => {
     expect(t.now).toBeGreaterThan(2 * 60_000 - 1);       // 4,000 points at 1,400 a minute
     expect(t.now).toBeLessThan(4 * 60_000);
   });
+  it("says while it is holding a load back", async () => {
+    const t = { now: 0 }, seen: boolean[] = [];
+    const b: Budget = new Budget(() => t.now, async (ms) => { seen.push(b.waiting); t.now += ms; });
+    await b.take(10);
+    expect(seen).toEqual([]);
+    b.add(BULK_LIMIT);
+    await b.take(10);
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every(Boolean)).toBe(true);
+    expect(b.waiting).toBe(false);
+  });
   it("keeps a reserve for prices and small requests", async () => {
     const { t, b } = clock();
     b.add(BULK_LIMIT);

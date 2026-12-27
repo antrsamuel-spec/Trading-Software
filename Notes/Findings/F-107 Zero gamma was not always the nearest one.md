@@ -7,7 +7,7 @@ tags: [finding]
 
 # F-107: Zero gamma was not always the nearest one
 
-Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Assumptions: [[D-053 Gamma model and its assumptions|D-053]] · Lesson: [[AC E1.1 Gamma, strike by strike]]
+Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Assumptions: [[D-053 Gamma model and its assumptions|D-053]] · Lesson: [[AC E2.1 Gamma, strike by strike]]
 
 > **In plain words:** zero gamma is the price at which hedging would change from calming to driving. Shortly before a large expiry there are two such prices, and the app sometimes showed the one that was a little farther away. Now it shows the nearer one and names the other.
 

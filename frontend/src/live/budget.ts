@@ -36,8 +36,11 @@ export class Budget {
   private until = 0;
   private turn: Promise<void> = Promise.resolve();
   private heard = new Set<(until: number) => void>();
+  private held = 0;
   constructor(private now: () => number = Date.now, private wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {}
 
+  /** A load is being held back right now: the page says why it takes long. */
+  get waiting(): boolean { return this.held > 0; }
   /** Points of the last minute. */
   used(): number {
     const from = this.now() - MINUTE;
@@ -49,15 +52,21 @@ export class Budget {
   /** Told when a pause begins, so that the engine rests as well. */
   onClose(f: (until: number) => void): void { this.heard.add(f); }
   check(): void {
-    if (this.until > this.now()) throw new Error(`Binance asks for a pause until ${new Date(this.until).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} (too many requests from this connection). Live prices go on.`);
+    if (this.until > this.now()) throw new Error(`Binance asks for a pause until ${new Date(this.until).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} (too many requests from this connection). What is already live keeps updating.`);
   }
 
   private async free(points: number, limit: number): Promise<void> {
-    for (;;) {
-      this.check();
-      const used = this.used();
-      if (used === 0 || used + points <= limit) return;
-      await this.wait(Math.max(100, Math.min(2000, this.spent[0]![0] + MINUTE - this.now())));
+    let waited = false;
+    try {
+      for (;;) {
+        this.check();
+        const used = this.used();
+        if (used === 0 || used + points <= limit) return;
+        if (!waited) { waited = true; this.held += 1; }
+        await this.wait(Math.max(100, Math.min(2000, this.spent[0]![0] + MINUTE - this.now())));
+      }
+    } finally {
+      if (waited) this.held -= 1;
     }
   }
   /** Waits until the points are free and books them. Large loads wait in a row, one behind the other. */

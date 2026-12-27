@@ -178,12 +178,12 @@ export function BuilderTab({ meta, strategies, onSaved, onBacktest, onOptimize, 
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : String(e)));
   }, []);
 
-  // A draft sent from the signal lab (not saved until you press Save).
+  // A draft sent from the signal or condition lab (not saved until you press Save); its description names which.
   useEffect(() => {
     if (!seed) return;
     setDefn(structuredClone(seed.definition));
     setSlug(null); setSummary(null); setTunableCount(null);
-    setStatus("Draft from the signal lab: review the rules, then save.");
+    setStatus(`${/^Draft from the (signal|condition) lab/.exec(seed.definition.description ?? "")?.[0] ?? "Draft"}: review the rules, then save.`);
   }, [seed]);
 
   const orderflow = catalogue && defn ? usesOrderflow(defn, catalogue) : false;

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import re
 import sys
 import time
@@ -43,6 +44,12 @@ def _explain(status: int, url: str) -> str:
     return f"Binance returned HTTP {status} for {url}."
 
 
+def _pause_text() -> str:
+    """What the reader of a web page is told during a refusal: how long, not to try another time window."""
+    minutes = max(1, math.ceil((_refused_until - time.monotonic()) / 60))
+    return f"Binance asks for a pause of about {minutes} minute{'' if minutes == 1 else 's'} (too many requests from this connection). What is already live keeps updating."
+
+
 def pause(seconds: float, refuse: bool = False) -> None:
     """Background work rests until then. With `refuse` nothing at all is asked, because Binance has closed the door."""
     global _paused_until, _refused_until
@@ -70,7 +77,7 @@ def paused() -> bool:
 def get_json(url: str, params: dict, retries: int = 3) -> tuple[object, dict]:
     full = f"{url}?{urllib.parse.urlencode(params)}" if params else url
     if IN_BROWSER and time.monotonic() < _refused_until:
-        raise ProviderError(_explain(429, url))
+        raise ProviderError(_pause_text())
     for attempt in range(retries):
         request = urllib.request.Request(full, headers={"User-Agent": USER_AGENT})
         try:
@@ -86,6 +93,7 @@ def get_json(url: str, params: dict, retries: int = 3) -> tuple[object, dict]:
         except urllib.error.HTTPError as exc:
             if exc.code in (418, 429) and IN_BROWSER:
                 pause(_refusal(exc), refuse=True)
+                raise ProviderError(_pause_text()) from exc
             elif exc.code == 429 and attempt + 1 < retries:
                 time.sleep(int(exc.headers.get("Retry-After", "30")))
                 continue

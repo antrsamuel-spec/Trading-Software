@@ -60,6 +60,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 57 - Volume Profile]] | Merged into main |
 | [[Phase 58 - Options Desk and World]] | Merged into main |
 | [[Phase 59 - Every Market]] | Built and checked, waiting for the owner's yes |
+| [[Phase 60 - Edge Lab]] | Built and checked, waiting for the owner's yes |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -141,6 +142,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-21 S60 | [[2026-12-21 S60 Volume profile and absorption numbers]] | [[PE-S60 Session 60 story]] |
 | 2026-12-25 S61 | [[2026-12-25 S61 Options desk, rates and the world]] | [[PE-S61 Session 61 story]] |
 | 2026-12-25 S62 | [[2026-12-25 S62 Every market]] | [[PE-S62 Session 62 story]] |
+| 2026-12-25 S63 | [[2026-12-25 S63 Edge lab]] | [[PE-S63 Session 63 story]] |
 
 ## The app runs in the browser
 

@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/e1-1-strike-map.lesson
 
 > **In plain words:** Read the ladder of strikes: who is at stake where, the walls, zero gamma, and the row that sums up the state of the market.
 
-Up: [[Academy Index]] · Previous: [[AC E1.7 Two markets that belong together|Two markets that belong together]] · Next: [[AC E2.2 Expiries and coins side by side|Expiries and coins side by side]]
+Up: [[Academy Index]] · Previous: [[AC E1.8 One idea, from the first look to the last test|One idea, from the first look to the last test]] · Next: [[AC E2.2 Expiries and coins side by side|Expiries and coins side by side]]
 
 | | |
 |---|---|
@@ -189,4 +189,4 @@ Vanna and charm have a lesson of their own: [[AC E2.4 Vanna and charm - when tim
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.7 Two markets that belong together|Two markets that belong together]] · Next: [[AC E2.2 Expiries and coins side by side|Expiries and coins side by side]]
+Up: [[Academy Index]] · Previous: [[AC E1.8 One idea, from the first look to the last test|One idea, from the first look to the last test]] · Next: [[AC E2.2 Expiries and coins side by side|Expiries and coins side by side]]

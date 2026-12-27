@@ -7,7 +7,7 @@ tags: [finding]
 
 # F-097: Ships in five straits from 2022 to 2026
 
-Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Lesson: [[AC E2.8 Straits, ships and pictures from space]]
+Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Lesson: [[AC E3.8 Straits, ships and pictures from space]]
 
 > **In plain words:** two of the most important sea routes have lost most of their ships in recent years: the Red Sea since 2024 and the Strait of Hormuz since March 2026.
 

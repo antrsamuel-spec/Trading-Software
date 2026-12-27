@@ -2800,7 +2800,7 @@ try {
       for (let k = 0; k < stops.length; k++) {
         if (stops[k].kind !== "tour") continue;
         await js(`window.__academy.show(${JSON.stringify(id)}, ${k})`);
-        const ok = await until(`(() => { const e = document.querySelector(${JSON.stringify(stops[k].target)}), s = document.getElementById("spotlight"); return !!e && e.getBoundingClientRect().width > 0 && !!s; })()`, 25000);
+        const ok = await until(`(() => { const e = document.querySelector(${JSON.stringify(stops[k].target)}), s = document.getElementById("spotlight"); return !!e && e.getBoundingClientRect().width > 0 && !!s; })()`, id.startsWith("edge-") ? 90000 : 25000);   // large loads may wait their turn (F-117)
         if (!ok) missed.push(stops[k].target);
       }
       check(`Academy: every guided stop of "${id}" opens its chart and finds its control`, stops.length > 0 && missed.length === 0, `${stops.length} stops; missing: ${missed.join(" ") || "none"}`);

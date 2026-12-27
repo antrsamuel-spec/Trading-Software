@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**195 lessons**, about 89.8 hours in all. Open it in the app with the cap icon above the settings gear.
+**196 lessons**, about 90.6 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -305,6 +305,7 @@ What followed a condition, how much of it is luck, 129 ideas at once, hours and 
 | E1.5 | [[AC E1.5 Who moves first\|Who moves first?]] | This app | 40 |
 | E1.6 | [[AC E1.6 It looks just like last March\|It looks just like last March]] | This app | 40 |
 | E1.7 | [[AC E1.7 Two markets that belong together\|Two markets that belong together]] | This app | 50 |
+| E1.8 | [[AC E1.8 One idea, from the first look to the last test\|One idea, from the first look to the last test]] | This app | 50 |
 
 ### Reading the options market · Highly relevant
 

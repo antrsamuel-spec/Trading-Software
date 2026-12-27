@@ -7,7 +7,7 @@ tags: [finding]
 
 # F-096: Short yields move before the Fed does
 
-Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Lessons: [[AC E2.5 Where the key rate may go]], [[AC E2.4 What is left after inflation]]
+Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Lessons: [[AC E3.5 Where the key rate may go]], [[AC E3.4 What is left after inflation]]
 
 > **In plain words:** on the day of a rate decision the two-year yield went in the same direction as the step only 7 of 19 times. Before it, 13 times. And there is no simple rule between real yields and Bitcoin.
 

@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/e4-7-pairs.lesson
 
 > **In plain words:** Buy the cheap one, sell the dear one, wait. How to find two markets that really belong together, how such a trade is calculated, and why only 3 of 82 beautiful pairs were still pairs a few weeks later.
 
-Up: [[Academy Index]] · Previous: [[AC E1.6 It looks just like last March|It looks just like last March]] · Next: [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]
+Up: [[Academy Index]] · Previous: [[AC E1.6 It looks just like last March|It looks just like last March]] · Next: [[AC E1.8 One idea, from the first look to the last test|One idea, from the first look to the last test]]
 
 | | |
 |---|---|
@@ -106,8 +106,8 @@ You were wrong about A, and it did not matter. What counted was that B rose by m
 > [!question] Practice: What did the pair earn?
 > In the app this gives a new task with new numbers each time.
 
-> [!example] In the app: PAIR ETH
-> The *Show me* button opens the Terminal tab, runs `PAIR ETH` and outlines the part described here.
+> [!example] In the app: BTC PAIR ETH
+> The *Show me* button opens the Terminal tab, runs `BTC PAIR ETH` and outlines the part described here.
 >
 > **The distance in deviations.** Zero is the average of the last week (168 hours). Beyond the lines at 2 the two are unusually far apart. That alone is no reason to trade; first read the sentence above it.
 
@@ -173,8 +173,8 @@ From top to bottom the lead gets weaker, and from top to bottom the distances ge
 
 **4. For hedging.** You hold a coin and fear the next days. The weight tells you how much of Bitcoin to sell against it. The link need not last for months for that, only for days.
 
-> [!example] In the app: PAIR ETH
-> The *Show me* button opens the Terminal tab, runs `PAIR ETH` and outlines the part described here.
+> [!example] In the app: BTC PAIR ETH
+> The *Show me* button opens the Terminal tab, runs `BTC PAIR ETH` and outlines the part described here.
 >
 > **What the way back would have paid.** Left the first part, right the unseen part. If the right side is missing or red while the left is green, you see the usual story of a pair.
 
@@ -309,4 +309,4 @@ From top to bottom the lead gets weaker, and from top to bottom the distances ge
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.6 It looks just like last March|It looks just like last March]] · Next: [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]
+Up: [[Academy Index]] · Previous: [[AC E1.6 It looks just like last March|It looks just like last March]] · Next: [[AC E1.8 One idea, from the first look to the last test|One idea, from the first look to the last test]]

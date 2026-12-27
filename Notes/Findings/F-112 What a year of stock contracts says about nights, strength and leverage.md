@@ -7,7 +7,7 @@ tags: [finding, research]
 
 # F-112: What a year of stock contracts says about nights, strength and leverage
 
-Index: [[Findings]] · Phase: [[Phase 59 - Every Market]] · Script: `scripts/market_study.py` · Used in: [[AC E3.2 Nights, weekends and the opening]], [[AC E3.3 Who is strong, and who is gaining]], [[AC E3.4 Three times a day is not three times a year]], [[AC E3.5 One bet or ten What moves together]]
+Index: [[Findings]] · Phase: [[Phase 59 - Every Market]] · Script: `scripts/market_study.py` · Used in: [[AC E4.2 Nights, weekends and the opening]], [[AC E4.3 Who is strong, and who is gaining]], [[AC E4.4 Three times a day is not three times a year]], [[AC E4.5 One bet or ten What moves together]]
 
 > **In plain words:** we measured popular sayings with all 261 contracts. "Gaps get filled": no sign of it. "Weekend moves are taken back": no. "Buy the strongest": too early to say. "Three times the fund, three times the profit": clearly wrong over weeks.
 

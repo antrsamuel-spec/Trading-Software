@@ -8,7 +8,7 @@ source: frontend/src/academy/lessons/e4-6-like.lesson
 
 # E1.6 It looks just like last March
 
-> **In plain words:** Old charts laid over new ones convince everybody. How to search for similar times without cheating, what 14,019 honest tries gave, why every pattern has a twin, and the one thing such a search is good for.
+> **In plain words:** Old charts laid over new ones convince everybody. How to search for similar times without cheating, what 14,628 honest tries gave, why every pattern has a twin, and the one thing such a search is good for.
 
 Up: [[Academy Index]] · Previous: [[AC E1.5 Who moves first|Who moves first?]] · Next: [[AC E1.7 Two markets that belong together|Two markets that belong together]]
 
@@ -97,11 +97,11 @@ We let it do this for twelve coins and stretches of 24, 48 and 96 candles:
 |---|---|---|---|---|
 | 1 hour | 7,272 | **49.8 %** | 48.7 % | +0.01 % |
 | 4 hours | 5,448 | **51.8 %** | 47.2 % | +0.06 % |
-| 1 day (6 coins) | 1,299 | **48.6 %** | 47.4 % | +0.06 % |
+| 1 day (6 coins) | 1,908 | **51.5 %** | 47.3 % | +1.3 % |
 
-14,019 tries, and the result is a coin. Costs are about 0.12 %.
+14,628 tries, and the result is a coin. Costs are about 0.12 %. The +1.3 % on daily candles looks large, but these tries last 12 to 48 days, in which coins easily move by 20 or 30 %; right in 51.5 % of the cases is what counts.
 
-In 5 of the 90 combinations the method was better than luck usually gets. Is there something? Luck alone gives 4 or 5 of 90. The best looking was Solana on daily candles, right in 68 % — of 28 tries.
+In 5 of the 90 combinations the method was better than luck usually gets. Is there something? Luck alone gives 4 or 5 of 90.
 
 > [!example] In the app: LIKE
 > The *Show me* button opens the Terminal tab, runs `LIKE` and outlines the part described here.
@@ -119,9 +119,9 @@ Take the hourly changes of Bitcoin and shuffle them like cards. Every change is 
 
 | Stretch | Best twin, real Bitcoin | Best twin, shuffled Bitcoin |
 |---|---|---|
-| 24 candles | 0.173 | 0.173 |
-| 48 candles | 0.182 | 0.184 |
-| 96 candles | 0.183 | 0.195 |
+| 24 candles | 0.173 | 0.171 |
+| 48 candles | 0.182 | 0.186 |
+| 96 candles | 0.183 | 0.190 |
 
 (Average distance in shape; the same for Ether and Solana.) **Shuffled prices have twins that are as good as the real ones**, or very nearly. In 10,000 old stretches there is always one that fits. The picture that convinced you proves only that the archive is large.
 
@@ -147,10 +147,11 @@ The direction is worth nothing. But look at the **range** of the twenty lines, f
 
 | Candles | Tries | Ended inside the range | An exact range has |
 |---|---|---|---|
-| 1 hour | 2,424 | **90.3 %** | 90.5 % |
-| 4 hours | 1,968 | **92.1 %** | 90.5 % |
+| 1 hour | 7,272 | **91.2 %** | 90.5 % |
+| 4 hours | 5,448 | **91.6 %** | 90.5 % |
+| 1 day | 1,908 | **91.0 %** | 90.4 % |
 
-And in the inner half of the lines it ended in 43.4 % of the cases (exact: 42.9 %). That is as good as it gets. So the page can tell you honestly:
+That is as good as it gets. So the page can tell you honestly:
 
 > I do not know where the price will be tomorrow. But nine times out of ten it was inside this range.
 
@@ -229,7 +230,7 @@ The curve in the second check and the one in the third look equally wild. The me
 ## Step 11: In short
 
 - Similar pictures are easy to find, also in prices that were shuffled like cards.
-- In 14,019 honest tries on twelve coins the direction was right as often as a coin.
+- In 14,628 honest tries on twelve coins the direction was right as often as a coin.
 - The range of the twenty is honest: about nine out of ten ended inside. Use it for stops and targets.
 - Whoever shows you one twin should show you the others too, and how often the method was right.
 
@@ -242,7 +243,7 @@ The curve in the second check and the one in the third look equally wild. The me
 - C. That the same traders are active
 
 > [!success]- Answer
-> **B. That the archive is large: shuffled prices have equally good twins** For 48 candles the best twin was 0.182 away in real prices and 0.184 in shuffled ones.
+> **B. That the archive is large: shuffled prices have equally good twins** For 48 candles the best twin was 0.182 away in real prices and 0.186 in shuffled ones.
 
 **2. How does the page test its own method?**
 
@@ -269,7 +270,7 @@ The curve in the second check and the one in the third look equally wild. The me
 - C. For nothing at all
 
 > [!success]- Answer
-> **B. To see how far it usually goes in that time** The range contained the real end in 90.3 % of the tries.
+> **B. To see how far it usually goes in that time** The range contained the real end in 91 to 92 % of the tries.
 
 **5. Why can nearest neighbours predict a pendulum but not a share?**
 

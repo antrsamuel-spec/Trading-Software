@@ -1155,6 +1155,13 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 @media (max-width: 760px) { .lab-groups table { display: block; overflow-x: auto; } #ev-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .lab-groups table { width: 100%; }
 .lab-groups .faint { opacity: 0.55; }
+/* The table of many ideas fits a laptop screen: names and column heads wrap, names are plain links. */
+#sc-table th { white-space: normal; }
+#sc-table thead th { vertical-align: bottom; }
+#sc-table thead .th-sort { text-align: right; }
+#sc-table button.link { padding: 0; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+#sc-table button.link:hover { color: var(--accent); }
+#sc-table tbody th { min-width: 190px; }
 .whisker { position: relative; display: block; width: 120px; height: 14px; }
 .whisker .zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--border-strong); }
 .whisker .range { position: absolute; top: 6px; height: 2px; background: var(--muted); }

@@ -7,6 +7,7 @@ import { LinesChart } from "../components/LinesChart";
 import { XYChart } from "../components/XYChart";
 import { formatDay, formatFull, percent, zoneClock, type Zone } from "../format";
 import { openCondition } from "../lab";
+import { budget } from "../live/budget";
 import { candles } from "../live/oneMarket";
 import { loadTickers } from "../live/tickers24h";
 import { coinName, exactTicker } from "../tickers";
@@ -42,6 +43,13 @@ const zoneName = (zone: Zone) => ({ UTC: "world time (UTC)", "America/New_York":
 // ---- SEAS -----------------------------------------------------------------------------------------------------------------------
 const YEARS = [["1Y", "1 year", 365], ["2Y", "2 years", 730], ["3Y", "3 years", 1095]] as const;
 type Shown = "MOVE" | "SIZE" | "VOLUME";
+/** "Loading …", with the reason when the request meter is holding the load back (F-117). */
+function Loading({ what }: { what: string }) {
+  const [held, setHeld] = useState(budget.waiting);
+  useEffect(() => { const t = window.setInterval(() => setHeld(budget.waiting), 500); return () => window.clearInterval(t); }, []);
+  return <p className="muted term-note">Loading {what}…{held ? " It is waiting its turn, because Binance limits how much may be asked per minute. This can take a minute." : ""}</p>;
+}
+
 export function SeasonsScreen({ i, page, symbol, zone, visible }: ScreenProps) {
   const w = words(page.arg), months = w.includes("MONTHS"), shown: Shown = w.includes("SIZE") ? "SIZE" : w.includes("VOLUME") ? "VOLUME" : "MOVE", span = YEARS.find((y) => w.includes(y[0])) ?? YEARS[0], binance = symbol?.binance_symbol ?? null;
   const go = (m: boolean, s: Shown, y: string) => setPage(i, { arg: [m ? "MONTHS" : "", m || s === "MOVE" ? "" : s, m || y === "1Y" ? "" : y].filter(Boolean).join(" ") });
@@ -56,7 +64,7 @@ export function SeasonsScreen({ i, page, symbol, zone, visible }: ScreenProps) {
       </div>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
-        {!data && !error && <p className="muted term-note">Loading {months ? "daily candles since the first day" : `hourly candles of up to ${span[1]}`}…</p>}
+        {!data && !error && <Loading what={months ? "daily candles since the first day" : `hourly candles of up to ${span[1]}`} />}
         {data && (months ? <MonthsTable i={i} data={data} symbol={symbol} /> : <HoursGrid i={i} data={data} shown={shown} symbol={symbol} zone={zone} interval="1h" />)}
       </div>
     </div>
@@ -154,7 +162,7 @@ export function Lead({ i, page, meta, symbol, visible }: ScreenProps) {
       <div className="term-tools"><Choice label="Candles" value={pace[0]} items={PACES.map((p) => [p[0], p[0].toLowerCase()] as const)} onPick={(v) => go(other?.symbol ?? "", v)} /><PickSecond id={`lead-with-${i}`} meta={meta} value={other} self={symbol.symbol} onPick={(s) => go(s, pace[0])} /><span className="muted">{pace[1]}</span></div>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
-        {!data && !error && <p className="muted term-note">Loading {other ? "both markets" : `${OTHERS + 1} markets`}…</p>}
+        {!data && !error && <Loading what={other ? "both markets" : `${OTHERS + 1} markets`} />}
         {data && !other && <>
           <table id={`lead-table-${i}`} className="term-table">
             <thead><tr><th>Market</th><th className="wide name-col">Name</th><th title="Correlation of the changes in the same candle: 1 is the same move">Together</th><th title={`Correlation of its move with the move of ${symbol.symbol} one candle later`}>It moves first</th><th title={`Correlation of the move of ${symbol.symbol} with its move one candle later`}>{symbol.symbol} moves first</th><th title="Difference of the two, in its standard errors. Beyond 3 it is hardly luck, also with a dozen markets">Clear?</th></tr></thead>
@@ -205,7 +213,7 @@ export function Like({ i, page, symbol, zone, visible }: ScreenProps) {
       <div className="term-tools"><Choice label="Candles" value={base[0]} items={BASES.map((b) => [b[0], { "5M": "5m", "1H": "1h", "4H": "4h", "1D": "1D" }[b[0]]] as const)} onPick={(v) => go(v, String(length))} /><Choice label="Length" value={String(length)} items={LENGTHS.map((l) => [l as string, `${l} candles`] as const)} onPick={(v) => go(base[0], v)} /><span className="muted">out of {base[3]}</span></div>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
-        {!data && !error && <p className="muted term-note">Loading candles…</p>}
+        {!data && !error && <Loading what="candles" />}
         {data && !found && <p className="muted term-note">Too young for this search.</p>}
         {found && data && list.length > 0 && <>
           <p className="term-note" id={`like-verdict-${i}`} data-right={r?.right ?? ""} data-chance={r?.chance ?? ""}>After the {list.length} stretches most like the last {length} candles the price was higher {up} times out of {list.length} ({ahead} candles later).{" "}
@@ -237,7 +245,7 @@ export function Pair({ i, page, meta, symbol, zone, visible }: ScreenProps) {
       <div className="term-tools"><Choice label="Candles" value={term[0]} items={TERMS.map((t) => [t[0], t[1]] as const)} onPick={(v) => go(other?.symbol ?? "", v)} /><PickSecond id={`pair-with-${i}`} meta={meta} value={other} self={symbol.symbol} onPick={(s) => go(s, term[0])} /></div>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
-        {!data && !error && <p className="muted term-note">Loading {other ? "both markets" : `${OTHERS + 1} markets`}…</p>}
+        {!data && !error && <Loading what={other ? "both markets" : `${OTHERS + 1} markets`} />}
         {data && !other && <>
           <p className="term-note" id={`pair-verdict-${i}`} data-good={good}>{good ? <><b>{good} of {views.length}</b> markets belonged together with {symbol.symbol} in the first 60% of the time. By luck it would be about {(views.length * 0.05).toFixed(1)}, sometimes {luckyAtMost(views.length, 0.05)}.</> : <>None of these {views.length} markets belonged together with {symbol.symbol} in the first 60% of the time.</>} {good > 0 && `${views.filter(({ v }) => (v.first?.t ?? 0) < BELONG && (v.rest?.t ?? 0) < RETURNS).length} of them still did in the unseen rest.`}</p>
           <table id={`pair-table-${i}`} className="term-table">

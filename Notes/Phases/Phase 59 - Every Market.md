@@ -31,7 +31,7 @@ Branch `phase-59-every-market`. First part of a programme of five phases (59 to 
 
 **Builder, Backtest, Optimize, Robustness, Portfolio:** funding and dividends count ([[F-110 The ordinary backtest left funding out|F-110]]). Four new measures in the group "Home exchange": open or closed, minutes since the opening and until the close, levels of the last session, move since the close and opening gap.
 
-**Academy:** new elective track with six long lessons ([[AC E3.1 A contract that never closes on a market that does|E3.1]] to [[AC E3.6 Funding, dividends and splits in a test|E3.6]]), five drawings, six practice tasks, six Python exercises. Ten older lessons were corrected where they said "coins only".
+**Academy:** new elective track with six long lessons ([[AC E4.1 A contract that never closes on a market that does|E4.1]] to [[AC E4.6 Funding, dividends and splits in a test|E4.6]]), five drawings, six practice tasks, six Python exercises. Ten older lessons were corrected where they said "coins only".
 
 ## Where the code is
 - `config/home_hours.toml`, `src/tradinglab/home_hours.py`, `frontend/src/homeHours.ts`: hours and holidays.

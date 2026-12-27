@@ -7,7 +7,7 @@ tags: [finding]
 
 # F-108: The gamma field forgot what had ended
 
-Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Decision: [[D-053 Gamma model and its assumptions|D-053]] · Lesson: [[AC E1.3 The gamma field, and the replay of a day]]
+Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Decision: [[D-053 Gamma model and its assumptions|D-053]] · Lesson: [[AC E2.3 The gamma field, and the replay of a day]]
 
 > **In plain words:** options end every morning. The picture of the past day was drawn with the options that are open now, so what had just ended was missing from yesterday as well. Now the past keeps what was open then, as far as the app knows it.
 

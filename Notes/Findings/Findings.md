@@ -122,4 +122,8 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-110 The ordinary backtest left funding out\|F-110]] | backtest | A perpetual makes its holders pay each other; ordinary tests ignored it; now every test counts it; resolved |
 | [[F-111 Prices before a share split were not converted\|F-111]] | data | Binance leaves candles before a split unconverted, so a split looked like a crash; converted everywhere; resolved |
 | [[F-112 What a year of stock contracts says about nights, strength and leverage\|F-112]] | research | A year of 261 contracts: nights say nothing about sessions, weekends are not taken back, strength is undecided, leveraged funds keep their promise only for a day |
+| [[F-113 The draft of the signal lab held one candle too long\|F-113]] | builder | The strategy drafted from a measured signal lasted one candle longer than the measurement; resolved |
 | [[F-114 A quiet market was called not live\|F-114]] | ui | A share nobody trades at night was shown as not live; every connection now carries a heartbeat; resolved |
+| [[F-115 What our own tests of known ideas say\|F-115]] | research | Famous ideas put through the laboratory: most do nothing, a few earn less than they cost; the size of moves repeats, the direction does not |
+| [[F-116 No second try after a missed start\|F-116]] | ui | Without internet at the start the list of markets stayed at two coins until a reload; the app now keeps trying; resolved |
+| [[F-117 Too many requests and no brake\|F-117]] | data | Quick clicking could lock the app out at Binance for minutes; page and engine now share one meter and keep silent during a ban; resolved |
