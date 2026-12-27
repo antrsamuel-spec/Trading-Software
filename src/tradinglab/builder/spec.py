@@ -22,7 +22,7 @@ import hashlib
 import json
 
 from ..backtest.risk import RiskConfig
-from .indicators import CATALOGUE, SOURCES
+from .indicators import CATALOGUE, MARKET_NAME, SOURCES
 
 SECTIONS = {"filters": "f", "long_entry": "le", "short_entry": "se", "long_exit": "lx", "short_exit": "sx"}
 SECTION_LABELS = {"filters": "When to trade (filters)", "long_entry": "Long entry", "short_entry": "Short entry",
@@ -79,6 +79,9 @@ def _check_operand(op: dict, where: str) -> None:
         if p.kind == "source":
             if v not in SOURCES:
                 raise ValueError(f"{where}: {ind.label} source must be one of {', '.join(SOURCES)}")
+        elif p.kind == "market":
+            if not isinstance(v, str) or not MARKET_NAME.fullmatch(v):
+                raise ValueError(f"{where}: {ind.label} needs the name of a market, for example BTC")
         elif not isinstance(v, (int, float)) or not p.minimum <= v <= p.maximum:
             raise ValueError(f"{where}: {ind.label} {p.name} must be between {p.minimum:g} and {p.maximum:g}")
         elif p.kind == "int" and float(v) != int(v):
@@ -155,6 +158,13 @@ def uses_alt(defn: dict) -> frozenset[str]:
                      if op and op.get("kind") == "indicator" for src in CATALOGUE[op["id"]].alt)
 
 
+def uses_markets(defn: dict) -> frozenset[str]:
+    """The further markets a definition looks at (D-150)."""
+    return frozenset(str(op.get("params", {}).get("market", "BTC")) for section in SECTIONS for rule in defn[section]["rules"]
+                     for op in (rule.get("left"), rule.get("right"), rule.get("right2"))
+                     if op and op.get("kind") == "indicator" and CATALOGUE[op["id"]].other)
+
+
 def uses_orderflow(defn: dict) -> bool:
     for section in SECTIONS:
         for rule in defn[section]["rules"]:
@@ -183,7 +193,7 @@ def tunables(defn: dict) -> list[dict]:
                     continue
                 ind = CATALOGUE[op["id"]]
                 for p in ind.params:
-                    if p.kind == "source":
+                    if p.kind in ("source", "market"):
                         continue
                     out.append({"name": f"{base}.{p.name}", "kind": p.kind, "value": float(op.get("params", {}).get(p.name, p.default)),
                                 "minimum": p.minimum, "maximum": p.maximum, "description": f"{where}: {ind.label} {p.name}"})
@@ -242,7 +252,7 @@ def apply_overrides(defn: dict, params: dict) -> dict:
         else:
             ind = CATALOGUE[op["id"]]
             p = next((x for x in ind.params if x.name == rest[1]), None)
-            if p is None or p.kind == "source":
+            if p is None or p.kind in ("source", "market"):
                 raise ValueError(f"unknown setting {name!r}")
             op.setdefault("params", {})[p.name] = int(round(value)) if p.kind == "int" else float(value)
     return validate(out)

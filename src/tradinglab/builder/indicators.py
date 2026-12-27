@@ -16,6 +16,8 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Callable
 
+import re
+
 import numpy as np
 import pandas as pd
 
@@ -38,6 +40,7 @@ class Data:
     orderflow: dict[str, np.ndarray] = field(default_factory=dict)
     alt: dict[str, np.ndarray] = field(default_factory=dict)        # positioning data (Phase 9)
     home: HomeMarket | None = None                                  # the exchange behind the contract (D-145); None: New York
+    others: dict[str, np.ndarray] = field(default_factory=dict)     # closing prices of further markets, by name (D-150)
 
     @cached_property
     def home_times(self) -> HomeTimes:
@@ -64,7 +67,7 @@ class Data:
 
 @dataclass(frozen=True)
 class P:
-    """A parameter: kind 'int', 'float' or 'source'."""
+    """A parameter: kind 'int', 'float', 'source' or 'market' (the name of another market, D-150)."""
     name: str
     kind: str
     default: float | str
@@ -89,16 +92,19 @@ class Indicator:
     description: str = ""
     orderflow: bool = False
     alt: tuple[str, ...] = ()   # positioning sources it needs: metrics, funding, dvol
+    other: bool = False         # it looks at another market, named by its "market" setting
 
     def to_dict(self) -> dict:
         return {"id": self.id, "label": self.label, "category": self.category, "scale": self.scale,
                 "params": [p.to_dict() for p in self.params], "outputs": list(self.outputs),
-                "description": self.description, "orderflow": self.orderflow, "alt": bool(self.alt)}
+                "description": self.description, "orderflow": self.orderflow, "alt": bool(self.alt), "other": self.other}
 
 
 CATALOGUE: dict[str, Indicator] = {}
 
 SRC = P("source", "source", "close", label="source")
+MARKET = P("market", "market", "BTC", label="market")
+MARKET_NAME = re.compile(r"[A-Z0-9]{1,20}")
 
 
 def per(default=14, lo=1, hi=1000, name="period"):
@@ -109,9 +115,9 @@ def num(name, default, lo, hi):
     return P(name, "float", default, lo, hi)
 
 
-def register(id, label, category, params=(), outputs=("value",), scale="price", description="", orderflow=False, alt=()):
+def register(id, label, category, params=(), outputs=("value",), scale="price", description="", orderflow=False, alt=(), other=False):
     def wrap(fn):
-        CATALOGUE[id] = Indicator(id, label, category, tuple(params), tuple(outputs), scale, fn, description, orderflow, alt)
+        CATALOGUE[id] = Indicator(id, label, category, tuple(params), tuple(outputs), scale, fn, description, orderflow, alt, other)
         return fn
     return wrap
 
@@ -978,6 +984,9 @@ def compute(indicator_id: str, data: Data, params: dict) -> dict[str, np.ndarray
         if p.kind == "source":
             if value not in SOURCES:
                 raise ValueError(f"{ind.label}: source must be one of {', '.join(SOURCES)}")
+        elif p.kind == "market":
+            if not isinstance(value, str) or not MARKET_NAME.fullmatch(value):
+                raise ValueError(f"{ind.label}: name a market, for example BTC")
         else:
             value = float(value)
             if not p.minimum <= value <= p.maximum:
@@ -987,6 +996,47 @@ def compute(indicator_id: str, data: Data, params: dict) -> dict[str, np.ndarray
         clean[p.name] = value
     out = ind.fn(data, **clean)
     return {k: np.asarray(v, dtype="float64") for k, v in out.items()}
+
+
+# ---- another market (D-150) ------------------------------------------------------------------
+OTHER = "Another market"
+
+
+def _other(d: Data, market: str) -> np.ndarray:
+    values = d.others.get(market)
+    if values is None:
+        raise ValueError(f"The candles of {market} were not loaded.")
+    return values
+
+
+def _change(x, n):
+    return (safe_div(x, shift(x, n)) - 1) * 100
+
+
+def _other_link(d, market, period):
+    own, theirs = s(_change(d.close, 1)), s(_change(_other(d, market), 1))
+    out = own.rolling(int(period), min_periods=int(period)).corr(theirs).to_numpy()
+    return {"value": np.where(np.abs(out) <= 1 + 1e-9, out, np.nan)}
+
+
+def _other_distance(d, market, period):
+    ratio = np.log(safe_div(d.close, _other(d, market)))
+    return {"value": safe_div(ratio - sma(ratio, period), stdev(ratio, period))}
+
+
+register("other_change", "Another market: change % over N bars", OTHER, [MARKET, per(12)], scale="unbounded", other=True,
+         description="What the named market did, for rules such as: Bitcoin rose first.")(
+    lambda d, market, period: {"value": _change(_other(d, market), int(period))})
+register("other_above", "Another market: % above its average of N bars", OTHER, [MARKET, per(200, 2, 5000)], scale="unbounded", other=True,
+         description="Above zero: the named market is above its own average, for example only buy while Bitcoin is.")(
+    lambda d, market, period: {"value": (safe_div(_other(d, market), sma(_other(d, market), period)) - 1) * 100})
+register("other_strength", "Ahead of another market: % over N bars", OTHER, [MARKET, per(24)], scale="unbounded", other=True,
+         description="This market's change minus the named market's change. Above zero: this one is the stronger.")(
+    lambda d, market, period: {"value": _change(d.close, int(period)) - _change(_other(d, market), int(period))})
+register("other_link", "Link with another market (-1 to 1, over N bars)", OTHER, [MARKET, per(100, 10, 5000)], scale="oscillator", other=True,
+         description="Correlation of the changes per candle. Near 1: they move together.")(_other_link)
+register("other_distance", "Distance from another market (deviations, over N bars)", OTHER, [MARKET, per(100, 10, 5000)], scale="unbounded", other=True,
+         description="How unusual the price of this market measured in the other one is, in standard deviations.")(_other_distance)
 
 
 def choice_count() -> int:

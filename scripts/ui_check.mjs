@@ -2504,6 +2504,22 @@ try {
     const firstIdea = ideas60[0]?.[1] ?? "?"; await js(`document.querySelector("#sc-table tbody tr button").click()`);
     check("many ideas: a click opens the idea on its own", await until(`document.getElementById("rs-mode-condition").getAttribute("aria-pressed") === "true" && document.getElementById("ev-hold").value === "12"`, 10000), firstIdea);
     check("research log: every idea of the scan is counted", Number(await js(`document.getElementById("ev-trials").value`)) >= ideas60.length, await js(`document.getElementById("ev-trials").value`));
+    // Another market as a measure (D-150): ETH after Bitcoin rose more than 1 % in an hour. The newest case is looked up in Bitcoin's own candles.
+    await click("tab-research"); await click("rs-mode-condition"); await click("ev-new-question"); await pickTicker("ev-symbol", "eth"); await sleep(200); await setValue("ev-interval", "1h"); await sleep(200); await setValue("ev-range", "365"); await setValue("ev-hold", "12"); await sleep(200);
+    const combo61 = async (id, query, value) => {
+      await js(`(() => { const el = document.getElementById(${JSON.stringify(id)}); el.focus(); el.click(); })()`); await sleep(150); await setValue(id, query); await sleep(250);
+      await js(`document.querySelector(${JSON.stringify(`#${id}-list [data-value="${value}"]`)})?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }))`); await sleep(300);
+    };
+    await combo61("ev-when-0-left-ind", "another market change", "other_change|value");
+    await setValue("ev-when-0-left-p-period", "1"); await setValue("ev-when-0-left-p-market", "btc"); await setValue("ev-when-0-op", "gt"); await sleep(150); await setValue("ev-when-0-right-kind", "value"); await sleep(150); await setValue("ev-when-0-right-value", "1"); await sleep(200);
+    check("another market: the rule names it in capitals and offers the names", (await js(`document.getElementById("ev-when-0-left-p-market")?.value`)) === "BTC" && (await js(`document.querySelectorAll("#market-names option").length`)) > 300, await js(`document.getElementById("ev-when-0-left-p-market")?.value`));
+    await click("ev-run");
+    const done61 = await until(`!!document.getElementById("ev-results") && !document.getElementById("ev-run").disabled && (document.getElementById("ev-results").textContent || "").includes("ETH")`, 240000);
+    const case61 = done61 ? await js(`(() => { const r = document.querySelector("#ev-cases tbody tr"); return r ? [...r.children].map((c) => c.textContent) : []; })()`) : [];
+    const entry61 = Date.parse(`${(case61[0] ?? "").slice(0, 16).replace(" ", "T")}:00Z`) / 1000, before = btcHours.get(entry61 - 3600), prior = btcHours.get(entry61 - 7200);
+    check("another market: the newest case follows a real Bitcoin rise of more than 1 % in Binance's candles", !!before && !!prior && (before.c / prior.c - 1) * 100 > 1, `${case61.slice(0, 3).join(" | ")}; Bitcoin ${before && prior ? ((before.c / prior.c - 1) * 100).toFixed(3) : "?"}% in the hour before the entry`);
+    await snap("144-another-market");
+
     await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
     if (zoneBefore) await setValue("timezone", zoneBefore);
     }

@@ -45,6 +45,7 @@ def market(n=400, seed=5):
     bars["alt_funding"] = rng.normal(0.0001, 0.00005, n); bars["alt_funding_hours"] = 8.0
     bars["alt_dvol"] = np.abs(walk(50, 0.3))
     bars.iloc[100:120, bars.columns.get_loc("alt_oi")] = np.nan
+    bars["other:BTC"] = walk(5_000, 3)   # another market that a rule looks at (D-150)
     return bars
 
 

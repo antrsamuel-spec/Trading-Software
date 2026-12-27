@@ -34,6 +34,7 @@ class Strategy:
     parameters: tuple[Param, ...] = ()
     needs_orderflow: bool = False   # True: needs exact trade data (BTC, ETH), see orderflow/features.py
     needs_alt: frozenset = frozenset()   # positioning sources needed (BTC, ETH): metrics, funding, dvol
+    needs_markets: frozenset = frozenset()   # further markets whose candles a rule looks at (D-150)
 
     def __init__(self, **params):
         self.params = self.validate(params)

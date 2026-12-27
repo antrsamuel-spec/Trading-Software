@@ -18,7 +18,7 @@ from ..backtest.orders import BUY, SELL, Order, market, stop
 from ..backtest.strategy import Param, Strategy
 from ..sessions import classify_bars
 from .indicators import Data, compute, rma, true_range
-from .spec import CATALOGUE, OPERATORS, SECTIONS, apply_overrides, digest, tunables, uses_alt, uses_orderflow, validate
+from .spec import CATALOGUE, OPERATORS, SECTIONS, apply_overrides, digest, tunables, uses_alt, uses_markets, uses_orderflow, validate
 
 
 def build_data(bars: pd.DataFrame, contract) -> Data:
@@ -27,8 +27,9 @@ def build_data(bars: pd.DataFrame, contract) -> Data:
     tz = contract.session.timezone if contract is not None else "UTC"
     of = {c: bars[c].to_numpy(dtype="float64") for c in ORDERFLOW_COLUMNS if c in bars.columns}
     alt = {c: bars[c].to_numpy(dtype="float64") for c in bars.columns if c.startswith("alt_")}
+    others = {c[len("other:"):]: bars[c].to_numpy(dtype="float64") for c in bars.columns if c.startswith("other:")}
     return Data(index, *(bars[c].to_numpy(dtype="float64", copy=True) for c in ("open", "high", "low", "close", "volume")),
-                timezone=tz, trading_day=day, orderflow=of, alt=alt, home=contract.session.home if contract is not None else None)
+                timezone=tz, trading_day=day, orderflow=of, alt=alt, home=contract.session.home if contract is not None else None, others=others)
 
 
 def operand_values(op: dict, data: Data, cache: dict) -> np.ndarray:
@@ -217,6 +218,6 @@ def make_builder_class(slug: str, definition: dict) -> type[BuilderStrategy]:
     return type(f"Builder_{slug}", (BuilderStrategy,), {
         "name": f"builder:{slug}", "label": f"{defn['name']} (builder)", "slug": slug,
         "description": defn["description"] or "Made in the strategy builder. Not a recommendation; no claim of profitability.",
-        "parameters": params, "definition": defn, "needs_orderflow": uses_orderflow(defn), "needs_alt": uses_alt(defn),
+        "parameters": params, "definition": defn, "needs_orderflow": uses_orderflow(defn), "needs_alt": uses_alt(defn), "needs_markets": uses_markets(defn),
         "describe": classmethod(lambda cls: {**BuilderStrategy.describe.__func__(cls), "risk": defn["risk"]}),
     })

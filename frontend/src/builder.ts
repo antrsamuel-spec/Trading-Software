@@ -2,7 +2,7 @@
 
 export interface IndicatorParam {
   name: string;
-  kind: "int" | "float" | "source";
+  kind: "int" | "float" | "source" | "market";
   default: number | string;
   minimum: number;
   maximum: number;
@@ -18,6 +18,7 @@ export interface IndicatorInfo {
   outputs: string[];
   description: string;
   orderflow: boolean;
+  other?: boolean;   // looks at another market (D-150)
   alt?: boolean;
 }
 

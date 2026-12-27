@@ -42,6 +42,7 @@ import { parseCommand } from "./terminal/command";
 import { pickMenu, remember, runIn, showAlone, terminal } from "./terminal/store";
 import { TerminalTab } from "./terminal/TerminalTab";
 import { applyAppearance, loadAppearance, ThemeVersionContext, themeVersion, type Appearance } from "./theme";
+import { coinName } from "./tickers";
 
 type Tab = "terminal" | "chart" | "news" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "legal" | "academy" | "appearance";
 
@@ -261,6 +262,8 @@ export function App() {
       )}
       {/* "arriving": a shown section comes forward out of a little depth (D-140). */}
       <div className="main arriving">
+      {/* Names that the rule editors offer where a rule looks at another market (D-150). */}
+      {meta && <datalist id="market-names">{meta.symbols.map((x) => <option key={x.symbol} value={x.symbol}>{coinName(x)}</option>)}</datalist>}
       {!tab && <StartPage name={appearance.name} onGo={setTab} onAppearance={() => setTab("appearance")} />}
       <header className="topbar" hidden={!tab}>
         <h1 className="sr-only">{current?.label}</h1>

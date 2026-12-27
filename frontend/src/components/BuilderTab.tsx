@@ -61,13 +61,16 @@ export function OperandEditor({ id, value, onChange, catalogue, options }: {
               onChange(iid === value.id ? { ...value, output } : { ...base, offset: value.offset ?? 0, mult: value.mult ?? 1 });
             }} />
           {ind.params.map((p) => (
-            <label key={p.name} className="mini" title={`${p.label}${p.kind !== "source" ? ` (${p.minimum}–${p.maximum})` : ""}`}>
+            <label key={p.name} className="mini" title={p.kind === "market" ? "The other market, for example BTC" : `${p.label}${p.kind !== "source" ? ` (${p.minimum}–${p.maximum})` : ""}`}>
               {p.label}
               {p.kind === "source" ? (
                 <select id={`${id}-p-${p.name}`} value={String(value.params?.[p.name] ?? p.default)}
                   onChange={(e) => onChange({ ...value, params: { ...value.params, [p.name]: e.target.value } })}>
                   {catalogue.sources.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
+              ) : p.kind === "market" ? (
+                <input id={`${id}-p-${p.name}`} list="market-names" size={7} autoComplete="off" spellCheck={false} value={String(value.params?.[p.name] ?? p.default)}
+                  onChange={(e) => onChange({ ...value, params: { ...value.params, [p.name]: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "") } })} />
               ) : (
                 <NumField id={`${id}-p-${p.name}`} value={Number(value.params?.[p.name] ?? p.default)} size={4}
                   onChange={(v) => onChange({ ...value, params: { ...value.params, [p.name]: v } })} />

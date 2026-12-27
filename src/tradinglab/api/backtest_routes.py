@@ -190,6 +190,40 @@ def with_payments(app_state, spec, data, bars: pd.DataFrame, interval: str, sour
     return data, attach_payments(bars, delta, rates)
 
 
+def with_markets(app_state, data, bars: pd.DataFrame, request: BacktestRequest, names, default_days: dict[str, int]):
+    """The closing prices of further markets that a rule looks at, next to the candles (D-150). Same source, same length of
+    candle and same window, so each price is known when the candle closes, like the market's own."""
+    if bars.empty or not names:
+        return data, bars
+    out, notes, delta = bars.copy(), [], interval_delta(request.interval)
+    for name in sorted(names):
+        if name == request.symbol.upper():
+            out[f"other:{name}"] = out["close"]
+            continue
+        window = request.model_copy(update={"symbol": name, "days": None, "start": bars.index[0].to_pydatetime(),
+                                            "end": (bars.index[-1] + delta).to_pydatetime()})
+        try:
+            _, _, theirs = _load(app_state.service, window, default_days[request.interval])
+        except DataError as exc:
+            raise InvalidRequest(f"A rule looks at {name}, and its candles could not be loaded. ({exc})") from exc
+        column = theirs["close"].reindex(out.index)
+        missing = int(column.isna().sum())
+        if missing:
+            notes.append(f"{name} has no candle for {missing} of these {len(out)}; a rule that looks at it is not true there.")
+        out[f"other:{name}"] = column.astype("float64")
+    if notes:
+        data = SimpleNamespace(warnings=[*data.warnings, *notes], observed_rolls=getattr(data, "observed_rolls", []),
+                               back_adjusted=getattr(data, "back_adjusted", True))
+    return data, out
+
+
+def _needs_markets(name: str) -> frozenset:
+    try:
+        return frozenset(strategy_class(name).needs_markets)
+    except (ValueError, DataError):
+        return frozenset()
+
+
 def _load_any(app_state, request: BacktestRequest, default_days: dict[str, int]):
     if _needs_orderflow(request.strategy):
         spec, data, bars = _load_orderflow(app_state, request)
@@ -198,6 +232,7 @@ def _load_any(app_state, request: BacktestRequest, default_days: dict[str, int])
     sources = _needs_alt(request.strategy)
     if sources:
         data, bars = with_alt(app_state, spec, data, bars, request.interval, sources)
+    data, bars = with_markets(app_state, data, bars, request, _needs_markets(request.strategy), default_days)
     data, bars = with_payments(app_state, spec, data, bars, request.interval, request.source)
     return spec, data, bars
 

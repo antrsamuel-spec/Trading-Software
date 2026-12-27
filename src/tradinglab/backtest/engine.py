@@ -234,7 +234,8 @@ def risk_settings(strategy: Strategy) -> dict | None:
 def fingerprint(bars: pd.DataFrame, strategy: Strategy, config: ExecutionConfig, trade_start: int, symbol: str) -> str:
     digest = hashlib.sha256()
     digest.update(bars.index.asi8.tobytes())
-    for column in ("open", "high", "low", "close", "volume", *(c for c in (AT_OPEN, INSIDE) if c in bars.columns)):
+    for column in ("open", "high", "low", "close", "volume", *(c for c in (AT_OPEN, INSIDE) if c in bars.columns),
+                   *sorted(c for c in bars.columns if c.startswith("other:"))):
         # Fixed dtype: the same numbers must hash the same whether they came from a
         # download (maybe int) or the cache (float). Found by a failing test, F-023.
         digest.update(np.ascontiguousarray(bars[column].to_numpy(dtype="float64")).tobytes())

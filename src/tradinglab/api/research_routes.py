@@ -7,14 +7,14 @@ from fastapi import APIRouter, Request
 from pydantic import Field
 
 from ..builder.indicators import CATALOGUE
-from ..builder.spec import _check_operand, empty_definition, uses_alt, uses_orderflow
+from ..builder.spec import _check_operand, empty_definition, uses_alt, uses_markets, uses_orderflow
 from ..data.errors import DataError, InvalidRequest
 from ..data.schema import interval_delta
 from ..research.events import MAX_HOLD, MAX_MARKETS, Loaded, check_section, study
 from ..research.ideas import GROUPS, IDEAS
 from ..research.scan import scan
 from ..research.signal import DEFAULT_HORIZONS, analyse
-from .backtest_routes import BacktestRequest, _config, _load, _load_orderflow, _warnings, with_alt, with_payments
+from .backtest_routes import BacktestRequest, _config, _load, _load_orderflow, _warnings, with_alt, with_markets, with_payments
 
 
 class SignalRequest(BacktestRequest):
@@ -45,7 +45,7 @@ class ScanRequest(StudyRequest):
     positioning: bool = False
 
 
-def load_markets(state, body: StudyRequest, default_days: dict[str, int], orderflow: bool, alt) -> tuple[list[Loaded], list[str]]:
+def load_markets(state, body: StudyRequest, default_days: dict[str, int], orderflow: bool, alt, others=()) -> tuple[list[Loaded], list[str]]:
     """The candles of every market with its payments. A further market that cannot be loaded is left out and named."""
     names = list(dict.fromkeys([body.symbol, *body.symbols]))
     loaded, notes = [], []
@@ -55,6 +55,7 @@ def load_markets(state, body: StudyRequest, default_days: dict[str, int], orderf
             spec, data, bars = _load_orderflow(state, one) if orderflow else _load(state.service, one, default_days[body.interval])
             if alt:
                 data, bars = with_alt(state, spec, data, bars, body.interval, alt)
+            data, bars = with_markets(state, data, bars, one, others, default_days)
             data, bars = with_payments(state, spec, data, bars, body.interval, body.source)
         except DataError as exc:
             if name == body.symbol:
@@ -91,6 +92,8 @@ def build_research_router(default_days: dict[str, int]) -> APIRouter:
             spec, data, bars = _load(state.service, body, default_days[body.interval])
         if ind.alt:
             data, bars = with_alt(state, spec, data, bars, body.interval, ind.alt)
+        if ind.other:
+            data, bars = with_markets(state, data, bars, body, {str(body.feature.get("params", {}).get("market", "BTC"))}, default_days)
         config = _config(state.execution_config, body)
         try:
             out = analyse(bars, body.feature, spec, config, body.horizons, body.buckets, body.oos_fraction, body.trials)
@@ -109,7 +112,7 @@ def build_research_router(default_days: dict[str, int]) -> APIRouter:
         except ValueError as exc:
             raise InvalidRequest(str(exc)) from None
         needs = {**empty_definition(), "long_entry": section}
-        loaded, notes = load_markets(request.app.state, body, default_days, uses_orderflow(needs), uses_alt(needs))
+        loaded, notes = load_markets(request.app.state, body, default_days, uses_orderflow(needs), uses_alt(needs), uses_markets(needs))
         try:
             out = study(loaded, section, body.hold, direction=body.direction, compare=body.compare, count=body.count, oos_fraction=body.oos_fraction, trials=body.trials)
         except ValueError as exc:
