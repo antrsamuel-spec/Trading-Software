@@ -22,7 +22,9 @@
 
 Full browser check, 28 December: 726 passed, 1 failed (it expected the old logo); that check passes after the fix.
 
-## Built, on local branches (not pushed)
+## Done (live): data recorder, settings boxes, frame layout, chart tabs
+
+On the owner's yes, merged into `main` (`b326bfa`), pushed and deployed; the live site serves the new build and its sign-in page loads. Nothing behind the sign-in was checked on the live site.
 
 | Item | What | Checked by |
 |---|---|---|
@@ -37,7 +39,7 @@ Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.
-2. A yes to push. Saved data gains optional fields and one new key (`chart.tabs.v1`); nothing is rewritten.
+2. Decide whether a quiet news feed should still count as "Stopped" after 3 minutes.
 3. A 72-hour run of the recorder on their computer.
 
 ## Not done
