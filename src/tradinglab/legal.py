@@ -56,7 +56,7 @@ WRITE_ROUTES = (("PUT", "/api/builder/strategies"), ("DELETE", "/api/builder/str
 SECURITY_HEADERS = {
     "content-security-policy": ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
                                 "img-src 'self' data:; font-src 'self' data:; "
-                                "connect-src 'self' https://fapi.binance.com wss://fstream.binance.com https://data.binance.vision https://www.deribit.com wss://www.deribit.com https://api.coinlore.net https://stats.bis.org https://data-api.ecb.europa.eu https://api.frankfurter.dev https://api.bls.gov"
+                                "connect-src 'self' https://fapi.binance.com wss://fstream.binance.com https://data.binance.vision https://data-api.binance.vision https://www.deribit.com wss://www.deribit.com https://api.coinlore.net https://stats.bis.org https://data-api.ecb.europa.eu https://api.frankfurter.dev https://publicreporting.cftc.gov https://api.bls.gov"
                                 # Rates, growth, maps, pictures from space, straits and ships (D-144).
                                 " https://markets.newyorkfed.org https://api.db.nomics.world https://gibs.earthdata.nasa.gov https://eonet.gsfc.nasa.gov https://earthquake.usgs.gov"
                                 " https://services9.arcgis.com https://meri.digitraffic.fi https://earth-search.aws.element84.com https://sentinel-cogs.s3.us-west-2.amazonaws.com"

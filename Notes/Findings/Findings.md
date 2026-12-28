@@ -127,3 +127,5 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-115 What our own tests of known ideas say\|F-115]] | research | Famous ideas put through the laboratory: most do nothing, a few earn less than they cost; the size of moves repeats, the direction does not |
 | [[F-116 No second try after a missed start\|F-116]] | ui | Without internet at the start the list of markets stayed at two coins until a reload; the app now keeps trying; resolved |
 | [[F-117 Too many requests and no brake\|F-117]] | data | Quick clicking could lock the app out at Binance for minutes; page and engine now share one meter and keep silent during a ban; resolved |
+| [[F-118 What our tests of outside numbers say\|F-118]] | research | Futures positions, the spot market and Bitcoin as a second market: none predicted prices by itself; informational |
+| [[F-119 A missing spot market looked like a broken connection\|F-119]] | data | A market without spot would have shown a connection error; found before publishing; resolved |

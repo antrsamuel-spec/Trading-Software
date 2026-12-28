@@ -608,6 +608,11 @@ export interface BandsHeatmap extends HeatmapBase {
 
 export type HeatmapResponse = BookHeatmap | BandsHeatmap;
 
+/** CFTC positions (D-151): net position of each group in percent of all open contracts; `published` in seconds. */
+export interface CotMarket { name: string; title: string; kind: "financial" | "commodity" }
+export interface CotRow { report: string; published: number; oi: number | null; spec: number | null; inst: number | null; dealer: number | null; small: number | null; spec_chg: number | null; spec_z: number | null }
+export interface CotReports extends CotMarket { rows: CotRow[] }
+
 export const api = {
   meta: () => request<Meta>("/api/meta"),
   legal: () => request<LegalInfo>("/api/legal"),
@@ -649,6 +654,8 @@ export const api = {
   events: (body: unknown) => request<EventsResponse>("/api/events", post(body)),
   scan: (body: unknown) => request<ScanResponse>("/api/scan", post(body)),
   scanIdeas: () => request<{ groups: string[]; ideas: Idea[] }>("/api/scan/ideas"),
+  cotMarkets: () => request<{ markets: CotMarket[] }>("/api/cot"),
+  cot: (name: string) => request<CotReports>(`/api/cot/${encodeURIComponent(name)}`),
   /** Loads the candles and payments of one market into this browser, for a test over many. */
   studyLoad: (body: DataSelection) => request<{ symbol: string; bars: number }>("/api/study/load", post(body)),
   robustness: (body: RobustnessRequest) => request<RobustnessResponse>("/api/robustness", post(body)),

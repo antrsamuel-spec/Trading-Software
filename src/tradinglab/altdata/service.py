@@ -29,6 +29,7 @@ from ..data.cache import utc_now
 from ..browser import IN_BROWSER
 from ..fileio import read_parquet_frame, write_atomic
 from ..splits import adjust_sizes, split_book
+from . import cftc, spot
 from .sources import DVOL_START, LIVE_METRICS_DAYS, METRICS_START, BinancePositioning, DeribitVolatility, early_stamps
 
 MAX_AGE = {"metrics": pd.Timedelta(minutes=30), "oi": pd.Timedelta(minutes=30), "funding": pd.Timedelta(hours=9), "dvol": pd.Timedelta(hours=3)}
@@ -159,6 +160,16 @@ class AltDataService:
             frames.append(f)
         return pd.concat(frames).sort_index() if frames else pd.DataFrame(columns=["alt_dvol"])
 
+    def cot(self, name: str) -> pd.DataFrame:
+        """The CFTC reports of one market, indexed by the moment each became public (D-151)."""
+        cftc.market(name)
+        return self._live_cached(("cot", name), lambda: cftc.load(name))
+
+    def spot(self, contract: str, interval: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
+        """Spot candles beside the contract's (D-152), kept in memory for five minutes."""
+        require_data("binance")
+        return self._live_cached(("spot", contract, interval, start, end), lambda: spot.load(contract, interval, start, end))
+
     # ---- public ---------------------------------------------------------------------------
     def frames(self, spec: ContractSpec, start: datetime, end: datetime,
                sources=("metrics", "funding", "dvol"), interval: str | None = None) -> tuple[dict[str, pd.DataFrame], list[str]]:
@@ -193,6 +204,23 @@ class AltDataService:
         for name in sources:  # licensed data stays with the owner on the public site (D-091)
             require_data("deribit" if name == "dvol" else "binance")
         return {name: loaders[name]() for name in loaders if name in sources}, warnings
+
+
+COT_MAX_AGE = pd.Timedelta(days=16)     # a report that is older than this says nothing about now
+COT_FIELDS = ("spec", "inst", "dealer", "small", "spec_chg", "spec_z")
+
+
+def attach_cot(bars: pd.DataFrame, interval: str, name: str, frame: pd.DataFrame) -> pd.DataFrame:
+    """Columns cot:NAME:field: for each bar the latest report that was public strictly before the bar closed."""
+    out = bars.copy()
+    closes = pd.DataFrame({"t": (out.index + interval_delta(interval)).as_unit("ns")})
+    right = frame.reset_index().rename(columns={"known_at": "t"})
+    if len(right):
+        right["t"] = pd.to_datetime(right["t"], utc=True).dt.as_unit("ns")
+        merged = pd.merge_asof(closes, right.sort_values("t"), on="t", direction="backward", allow_exact_matches=False, tolerance=COT_MAX_AGE)
+    for column in COT_FIELDS:
+        out[f"cot:{name}:{column}"] = merged[column].to_numpy(dtype="float64") if len(right) else float("nan")
+    return out
 
 
 def attach(bars: pd.DataFrame, interval: str, frames: dict[str, pd.DataFrame]) -> pd.DataFrame:

@@ -41,6 +41,8 @@ class Data:
     alt: dict[str, np.ndarray] = field(default_factory=dict)        # positioning data (Phase 9)
     home: HomeMarket | None = None                                  # the exchange behind the contract (D-145); None: New York
     others: dict[str, np.ndarray] = field(default_factory=dict)     # closing prices of further markets, by name (D-150)
+    cot: dict[str, np.ndarray] = field(default_factory=dict)        # CFTC positions as published, keys "BTC:spec" (D-151)
+    spot: dict[str, np.ndarray] = field(default_factory=dict)       # the spot market: close, volume, buy (D-152)
 
     @cached_property
     def home_times(self) -> HomeTimes:
@@ -93,11 +95,13 @@ class Indicator:
     orderflow: bool = False
     alt: tuple[str, ...] = ()   # positioning sources it needs: metrics, funding, dvol
     other: bool = False         # it looks at another market, named by its "market" setting
+    cot: bool = False           # it looks at the CFTC report of the market named by its "market" setting
+    spot: bool = False          # it needs the spot candles of the market itself
 
     def to_dict(self) -> dict:
         return {"id": self.id, "label": self.label, "category": self.category, "scale": self.scale,
                 "params": [p.to_dict() for p in self.params], "outputs": list(self.outputs),
-                "description": self.description, "orderflow": self.orderflow, "alt": bool(self.alt), "other": self.other}
+                "description": self.description, "orderflow": self.orderflow, "alt": bool(self.alt), "other": self.other, "cot": self.cot, "spot": self.spot}
 
 
 CATALOGUE: dict[str, Indicator] = {}
@@ -115,9 +119,9 @@ def num(name, default, lo, hi):
     return P(name, "float", default, lo, hi)
 
 
-def register(id, label, category, params=(), outputs=("value",), scale="price", description="", orderflow=False, alt=(), other=False):
+def register(id, label, category, params=(), outputs=("value",), scale="price", description="", orderflow=False, alt=(), other=False, cot=False, spot=False):
     def wrap(fn):
-        CATALOGUE[id] = Indicator(id, label, category, tuple(params), tuple(outputs), scale, fn, description, orderflow, alt, other)
+        CATALOGUE[id] = Indicator(id, label, category, tuple(params), tuple(outputs), scale, fn, description, orderflow, alt, other, cot, spot)
         return fn
     return wrap
 
@@ -1037,6 +1041,62 @@ register("other_link", "Link with another market (-1 to 1, over N bars)", OTHER,
          description="Correlation of the changes per candle. Near 1: they move together.")(_other_link)
 register("other_distance", "Distance from another market (deviations, over N bars)", OTHER, [MARKET, per(100, 10, 5000)], scale="unbounded", other=True,
          description="How unusual the price of this market measured in the other one is, in standard deviations.")(_other_distance)
+
+
+# ---- who holds the futures: CFTC reports (D-151) -----------------------------------------------
+COT = "Futures positioning (CFTC)"
+
+
+def _cot(d: Data, market: str, column: str) -> np.ndarray:
+    values = d.cot.get(f"{market}:{column}")
+    if values is None:
+        raise ValueError(f"The CFTC report of {market} was not loaded.")
+    return values
+
+
+for _id, _label, _column, _text in (
+        ("cot_spec", "Funds: net position, % of open contracts", "spec",
+         "Hedge funds (commodities: managed money). Above zero: more long than short. Weekly report, used from its publication on."),
+        ("cot_inst", "Asset managers or swap dealers: net %", "inst", "Asset managers in financial futures, swap dealers in commodities."),
+        ("cot_dealer", "Dealers or producers: net %", "dealer", "Banks and dealers in financial futures, producers and merchants in commodities."),
+        ("cot_small", "Small traders: net %", "small", "Positions too small to be reported one by one."),
+        ("cot_spec_change", "Funds: change of the net % since the report before", "spec_chg", "Are the funds adding or taking off?"),
+        ("cot_spec_z", "Funds: how unusual, in deviations of the last year", "spec_z", "Above 2 or below -2: far from what was usual in the last 12 months.")):
+    register(_id, _label, COT, [MARKET], scale="unbounded", cot=True, description=_text)(
+        lambda d, market, _c=_column: {"value": _cot(d, market, _c)})
+
+
+# ---- the spot market next to the contract (D-152) ----------------------------------------------
+SPOT = "Spot market (Binance)"
+
+
+def _spot(d: Data, column: str) -> np.ndarray:
+    values = d.spot.get(column)
+    if values is None:
+        raise ValueError("The spot candles were not loaded.")
+    return values
+
+
+def _premium(d):
+    return (safe_div(d.close, _spot(d, "close")) - 1) * 100
+
+
+def _summed(x, n):
+    return s(x).rolling(int(n), min_periods=int(n)).sum().to_numpy()
+
+
+register("spot_premium", "Contract above spot, %", SPOT, scale="unbounded", spot=True,
+         description="Above zero: the perpetual contract is dearer than the coin itself, its buyers are the more eager ones.")(
+    lambda d: {"value": _premium(d)})
+register("spot_premium_z", "Contract above spot: how unusual, over N bars", SPOT, [per(168, 10, 5000)], scale="unbounded", spot=True,
+         description="Above 2 or below -2: the gap between contract and spot is far from what was usual.")(
+    lambda d, period: {"value": safe_div(_premium(d) - sma(_premium(d), period), stdev(_premium(d), period))})
+register("spot_volume_share", "Spot's share of all trading, % over N bars", SPOT, [per(24)], scale="oscillator", spot=True,
+         description="How much of the trading in spot and contract together was done on the spot market.")(
+    lambda d, period: {"value": 100 * safe_div(_summed(_spot(d, "volume"), period), _summed(_spot(d, "volume") + d.volume, period))})
+register("spot_buy_share", "Spot: share bought by takers, % over N bars", SPOT, [per(24)], scale="oscillator", spot=True,
+         description="Above 50: more of the spot trading was started by buyers than by sellers.")(
+    lambda d, period: {"value": 100 * safe_div(_summed(_spot(d, "buy"), period), _summed(_spot(d, "volume"), period))})
 
 
 def choice_count() -> int:

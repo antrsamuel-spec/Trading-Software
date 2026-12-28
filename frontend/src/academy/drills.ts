@@ -927,6 +927,30 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.02, unit: "", how: `${left} ÷ ${spread} × √${root * root} = ${v}` };
     },
   },
+  "other-strength": {
+    title: "Which one was stronger?",
+    make: (rnd) => {
+      const own = int(rnd, -90, 120) / 10, other = int(rnd, -60, 80) / 10, v = round(own - other, 1);
+      return { prompt: `Over the last 24 candles your coin changed by ${plus(own)} % and Bitcoin by ${plus(other)} %. What does "Ahead of another market" show?`,
+        answer: v, tolerance: 0.051, unit: "%", how: `${plus(own)} − (${plus(other)}) = ${plus(v)} %. Above zero your coin was the stronger one, even if both fell` };
+    },
+  },
+  "cot-net": {
+    title: "How long are they?",
+    make: (rnd) => {
+      const open = int(rnd, 20, 60) * 1000, long = int(rnd, 2, 12) * 1000, short = int(rnd, 2, 12) * 1000, v = round((long - short) / open * 100, 1);
+      return { prompt: `The funds are ${long.toLocaleString("en-US")} contracts long and ${short.toLocaleString("en-US")} short. ${open.toLocaleString("en-US")} contracts are open. What is their net in percent of the open contracts?`,
+        answer: v, tolerance: 0.051, unit: "%", how: `(${long.toLocaleString("en-US")} − ${short.toLocaleString("en-US")}) ÷ ${open.toLocaleString("en-US")} × 100 = ${plus(v)} %` };
+    },
+  },
+  "spot-gap": {
+    title: "Dear or cheap?",
+    make: (rnd) => {
+      const spot = int(rnd, 200, 900) / 10, gap = (rnd() < 0.5 ? -1 : 1) * int(rnd, 2, 40) / 100, contract = round(spot * (1 + gap / 100), 4), v = round((contract / spot - 1) * 100, 3);
+      return { prompt: `The coin costs ${spot} on the spot market and ${contract} as a perpetual contract. How large is the gap in percent? (below zero if the contract is cheaper)`,
+        answer: v, tolerance: 0.006, unit: "%", how: `(${contract} ÷ ${spot} − 1) × 100 = ${plus(v)} %` };
+    },
+  },
   "fdr-share": {
     title: "How much of the list is luck?",
     make: (rnd) => {

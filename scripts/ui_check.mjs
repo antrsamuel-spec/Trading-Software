@@ -2521,6 +2521,42 @@ try {
     await snap("144-another-market");
 
     await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
+    // Phase 61: who holds the futures (D-151) and the spot market (D-152), against the regulator's and Binance's own numbers.
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
+    await go("BTC COT");
+    const cot61 = await ready(3, `(p.querySelector("#cot-verdict-2")?.dataset.spec ?? "") !== ""`, 90000);
+    const report61 = (await fetch("https://publicreporting.cftc.gov/resource/gpe5-46if.json?cftc_contract_market_code=133741&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=1").then((x) => x.json()))[0];
+    const net61 = 100 * (Number(report61.lev_money_positions_long) - Number(report61.lev_money_positions_short)) / Number(report61.open_interest_all);
+    const shown61 = cot61 ? Number(await js(`document.querySelector("${p3} #cot-verdict-2").dataset.spec`)) : NaN, said61 = await inPanel(3, "#cot-verdict-2");
+    check("COT: the funds' net position agrees with the CFTC's newest report", cot61 && Math.abs(shown61 - net61) < 0.001 && said61.includes(String(report61.report_date_as_yyyy_mm_dd).slice(0, 10)), `${shown61.toFixed(3)} against ${net61.toFixed(3)}; ${said61.slice(0, 200)}`);
+    await big3("145-terminal-cot");
+    await go("BTC COT ALL");
+    const all61 = await ready(3, `p.querySelectorAll("#cot-all-2 tbody tr").length >= 19`, 120000), unusual61 = (await rowsOf("#cot-all-2 tbody tr")).map((r) => Math.abs(num(r[5])) || 0);
+    check("COT: every market with a report, the most unusual first", all61 && unusual61.length === 19 && unusual61.every((v, k) => !k || v <= unusual61[k - 1] + 0.051), `${unusual61.length} markets, first ${unusual61.slice(0, 3).join(" ")}`);
+    await big3("146-terminal-cot-all");
+    await go("BTC COT"); await ready(3, `!!p.querySelector("#cot-test-2 button")`, 60000);
+    await js(`document.querySelector('${p3} #cot-test-2 [data-test="long"]').click()`);
+    check("COT: a button puts the question into the laboratory", await until(`document.getElementById("ev-when-0-left-p-market")?.value === "BTC" && document.getElementById("ev-hold")?.value === "5" && document.getElementById("ev-interval")?.value === "1d"`, 20000), await js(`document.getElementById("ev-hold")?.value`));
+    await click("ev-run"); await sleep(1000);
+    const run61 = await until(`(document.getElementById("ev-results")?.textContent ?? "").includes("BTC") && !document.getElementById("ev-run").disabled`, 240000);
+    check("COT: the question can be run with the CFTC's reports", run61 && !(await js(`!!document.querySelector("#ev-error, .lab [role=alert]")`)), (await js(`document.getElementById("ev-results")?.textContent ?? ""`)).slice(0, 200));
+    await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
+    await go("BTC SPOT");
+    const spot61 = await ready(3, `(p.querySelector("#spot-verdict-2")?.dataset.premium ?? "") !== ""`, 90000);
+    const shownSpot = spot61 ? await js(`(() => { const d = document.querySelector("${p3} #spot-verdict-2").dataset; return [Number(d.premium), Number(d.share)]; })()`) : [NaN, NaN];
+    const rawOf = async (base) => new Map((await fetch(`${base}?symbol=BTCUSDT&interval=1h&limit=30`).then((x) => x.json())).filter((r) => Number(r[6]) < Date.now()).map((r) => [Number(r[0]), { c: Number(r[4]), v: Number(r[7]) }]));
+    const perp61 = await rawOf("https://fapi.binance.com/fapi/v1/klines"), coin61 = await rawOf("https://data-api.binance.vision/api/v3/klines");
+    const times61 = [...perp61.keys()].filter((k) => coin61.has(k)).sort((a, b) => a - b);
+    // The newest closed hour, or the one before if an hour ended since the page was loaded.
+    const mine61 = [0, 1].map((back) => { const w = times61.slice(times61.length - 24 - back, times61.length - back), last = w.at(-1), s = w.reduce((a, k) => a + coin61.get(k).v, 0), f = w.reduce((a, k) => a + perp61.get(k).v, 0); return [(perp61.get(last).c / coin61.get(last).c - 1) * 100, 100 * s / (s + f)]; });
+    check("SPOT: the gap and spot's share agree with Binance's candles of both markets", spot61 && mine61.some(([gap, share]) => Math.abs(gap - shownSpot[0]) < 1e-6 && Math.abs(share - shownSpot[1]) < 1e-6), `page ${shownSpot.map((v) => v.toFixed(4)).join(" ")}, here ${mine61[0].map((v) => v.toFixed(4)).join(" ")}`);
+    await big3("147-terminal-spot");
+    await go("BTC SPOT 1D");
+    check("SPOT: days instead of hours", await ready(3, `p.querySelector('[data-choice="1D"]').getAttribute("aria-pressed") === "true" && (p.querySelector("#spot-verdict-2")?.textContent ?? "").includes("week")`, 60000), (await inPanel(3, "#spot-verdict-2")).slice(0, 160));
+    await go("TSLA SPOT");
+    check("SPOT: a market without a spot market says so", await ready(3, `(p.textContent ?? "").includes("has no spot market")`, 60000), "TSLA");
+    await go("BTC SPOT"); await ready(3, `!!p.querySelector("#spot-verdict-2")`, 60000);
     if (zoneBefore) await setValue("timezone", zoneBefore);
     }
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
@@ -2808,7 +2844,7 @@ try {
     const masteryIds = ["dom-buttons", "heatmap-buttons", "footprint-buttons", "hvn", "absorption", "tape-mastery", "gamma", "signal-lab", "builder-buttons", "backtest-buttons", "overfitting", "robustness", "portfolios", "trader-routine", "capstone",
       "strike-map", "expiry-map", "gamma-field", "vanna-charm", "option-flow", "gamma-state", "expected-range", "time-quarters", "data-files",
       "us-figures", "inflation-parts", "yield-curve", "real-yields", "rate-path", "currency-strength", "oil-gas", "straits", "one-year-chain",
-      "edge-events", "edge-luck", "edge-scan", "edge-seasons", "edge-lead", "edge-like", "edge-pairs", "edge-journey"];
+      "edge-events", "edge-luck", "edge-scan", "edge-seasons", "edge-lead", "edge-like", "edge-pairs", "edge-journey", "edge-other", "edge-cot", "edge-spot"];
     for (const id of masteryIds) {
       await js(`window.__academy.open(${JSON.stringify(id)})`);
       const stops = await js(`window.__academy.stops(${JSON.stringify(id)})`);

@@ -35,6 +35,8 @@ class Strategy:
     needs_orderflow: bool = False   # True: needs exact trade data (BTC, ETH), see orderflow/features.py
     needs_alt: frozenset = frozenset()   # positioning sources needed (BTC, ETH): metrics, funding, dvol
     needs_markets: frozenset = frozenset()   # further markets whose candles a rule looks at (D-150)
+    needs_cot: frozenset = frozenset()   # markets whose CFTC report a rule looks at (D-151)
+    needs_spot: bool = False   # a rule looks at the spot market (D-152)
 
     def __init__(self, **params):
         self.params = self.validate(params)

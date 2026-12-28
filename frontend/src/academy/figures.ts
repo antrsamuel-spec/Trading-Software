@@ -655,6 +655,37 @@ export const FIGURES: Record<string, Figure> = {
       return out + text(494, y(lines[19]![24]![1]) + 4, "the post", "t", "start", 10) + text(494, mean[24]![1] + 4, "average", "t", "start", 10) + text(280, 238, "drawn with random numbers", "tm", "middle", 10);
     })()),
   },
+  "other-same": {
+    title: "Most of the answer comes in the same candle",
+    svg: svg(210, (() => {
+      const base = 158, y = (v: number) => base - v * 128, bar = (x: number, v: number, cls: string) => rect(x, Math.min(y(v), base), 90, Math.max(2, Math.abs(y(v) - base)), cls, 'rx="3"');
+      return lineEl(40, base, 520, base, "sg") + bar(110, 0.88, "fo") + bar(350, -0.014, "fo") + text(155, y(0.88) - 8, "0.88", "t", "middle", 13) + text(395, base - 10, "−0.014", "t", "middle", 13)
+        + text(155, 178, "same minute", "t", "middle") + text(395, 178, "one minute later", "t", "middle") + text(280, 202, "Bitcoin and Ether, how alike their changes are (measured in “Who moves first?”)", "tm", "middle", 10);
+    })()),
+  },
+  "cot-delay": {
+    title: "What a test may know, and when",
+    svg: svg(196, (() => {
+      const x = (d: number) => 60 + d * 68, days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      let out = rect(x(1), 66, x(4) - x(1), 36, "fo", 'opacity="0.18"') + lineEl(40, 102, 530, 102, "sg");
+      out += days.map((d, k) => lineEl(x(k), 97, x(k), 107, "sg") + text(x(k), 122, d, "tm", "middle")).join("");
+      out += `<circle cx="${x(1)}" cy="102" r="5" class="fa"/><circle cx="${x(4)}" cy="102" r="5" class="fo"/>` + lineEl(x(1), 56, x(1), 97, "sa", 'stroke-width="1.5"') + lineEl(x(4), 40, x(4), 97, "so", 'stroke-width="1.5"');
+      out += text(x(1), 50, "positions counted", "t", "middle") + text(x(4), 34, "published 15:30 New York", "t", "middle") + text((x(1) + x(4)) / 2, 89, "nobody outside knows", "tm", "middle", 10);
+      return out + text(280, 156, "In the autumn of 2025: counted 30 September, published 19 November.", "t", "middle") + text(280, 180, "A test uses each report only from the day it appeared.", "tm", "middle", 10);
+    })()),
+  },
+  "spot-two": {
+    title: "Two prices for one coin",
+    svg: svg(226, (() => {
+      const next = noise(31), x = (k: number) => 40 + k * 8, spot: [number, number][] = [], contract: [number, number][] = [];
+      let p = 0, g = 0; const gaps: number[] = [];
+      for (let k = 0; k <= 60; k++) { p += (next() - 0.48) * 0.9; g = 0.86 * g + (next() - 0.47) * 0.9; const y = 120 - p * 9; spot.push([x(k), y]); contract.push([x(k), y - g * 13]); gaps.push(g); }
+      const at = gaps.indexOf(Math.max(...gaps));
+      let out = path(spot, "sa", 'stroke-width="2.2"') + path(contract, "so", 'stroke-width="2.2"') + lineEl(x(at), contract[at]![1], x(at), spot[at]![1], "st", 'stroke-width="1.5" stroke-dasharray="3 3"');
+      out += text(x(at), contract[at]![1] - 8, "the gap: longs pay funding", "t", "middle");
+      return out + legend(48, 206, [["sa", "coin (spot)"], ["so", "perpetual contract"]]) + text(530, 206, "drawn with random numbers", "tm", "end", 10);
+    })()),
+  },
   "pair-gap": {
     title: "The distance of a pair, before and after it was chosen",
     svg: svg(248, (() => {

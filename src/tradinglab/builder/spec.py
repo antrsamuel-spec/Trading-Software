@@ -158,11 +158,26 @@ def uses_alt(defn: dict) -> frozenset[str]:
                      if op and op.get("kind") == "indicator" for src in CATALOGUE[op["id"]].alt)
 
 
-def uses_markets(defn: dict) -> frozenset[str]:
-    """The further markets a definition looks at (D-150)."""
+def _named(defn: dict, flag: str) -> frozenset[str]:
     return frozenset(str(op.get("params", {}).get("market", "BTC")) for section in SECTIONS for rule in defn[section]["rules"]
                      for op in (rule.get("left"), rule.get("right"), rule.get("right2"))
-                     if op and op.get("kind") == "indicator" and CATALOGUE[op["id"]].other)
+                     if op and op.get("kind") == "indicator" and getattr(CATALOGUE[op["id"]], flag))
+
+
+def uses_markets(defn: dict) -> frozenset[str]:
+    """The further markets a definition looks at (D-150)."""
+    return _named(defn, "other")
+
+
+def uses_cot(defn: dict) -> frozenset[str]:
+    """The markets whose CFTC report a definition looks at (D-151)."""
+    return _named(defn, "cot")
+
+
+def uses_spot(defn: dict) -> bool:
+    """Whether a definition looks at the spot market (D-152)."""
+    return any(op and op.get("kind") == "indicator" and CATALOGUE[op["id"]].spot for section in SECTIONS
+               for rule in defn[section]["rules"] for op in (rule.get("left"), rule.get("right"), rule.get("right2")))
 
 
 def uses_orderflow(defn: dict) -> bool:

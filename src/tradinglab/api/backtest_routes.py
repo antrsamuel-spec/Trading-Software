@@ -28,7 +28,7 @@ from ..data.errors import DataError, InvalidRequest, NotFound
 from ..data.schema import interval_delta
 from ..data.service import DEFAULT_SOURCE, MarketDataService
 from ..freshness import assess
-from ..altdata.service import attach as attach_alt
+from ..altdata.service import attach as attach_alt, attach_cot
 from ..orderflow.features import MAX_ORDERFLOW_DAYS, load_orderflow_bars, orderflow_days
 from ..quality import gap_report
 
@@ -217,11 +217,53 @@ def with_markets(app_state, data, bars: pd.DataFrame, request: BacktestRequest, 
     return data, out
 
 
-def _needs_markets(name: str) -> frozenset:
+def with_cot(app_state, data, bars: pd.DataFrame, interval: str, names):
+    """The CFTC positions that a rule looks at, each from the moment the report was public (D-151)."""
+    if bars.empty or not names:
+        return data, bars
+    notes = []
+    for name in sorted(names):
+        frame = app_state.alt_service.cot(name)
+        bars = attach_cot(bars, interval, name, frame)
+        missing = int(bars[f"cot:{name}:spec"].isna().sum())
+        if missing:
+            notes.append(f"For {missing} of these {len(bars)} candles there is no CFTC report of {name} younger than 16 days "
+                         "(reports are used from 2023); a rule that looks at it is not true there.")
+    if notes:
+        data = SimpleNamespace(warnings=[*data.warnings, *notes], observed_rolls=getattr(data, "observed_rolls", []),
+                               back_adjusted=getattr(data, "back_adjusted", True))
+    return data, bars
+
+
+def with_spot(app_state, spec, data, bars: pd.DataFrame, interval: str, source: str):
+    """The spot candles of the same market next to the contract's (D-152)."""
+    if bars.empty:
+        return data, bars
+    if source != "binance" or not spec.binance_symbol or spec.session.home is not None:
+        raise InvalidRequest(f"A rule looks at the spot market, and {spec.symbol} has none here: it is offered for coins on Binance.")
+    theirs = app_state.alt_service.spot(spec.binance_symbol, interval, bars.index[0], bars.index[-1] + interval_delta(interval))
+    out = bars.copy()
+    for column in ("close", "volume", "buy"):
+        out[f"spot:{column}"] = theirs[column].reindex(out.index).astype("float64")
+    missing = int(out["spot:close"].isna().sum())
+    if missing:
+        data = SimpleNamespace(warnings=[*data.warnings, f"There is no spot candle for {missing} of these {len(out)}; a rule that looks at spot is not true there."],
+                               observed_rolls=getattr(data, "observed_rolls", []), back_adjusted=getattr(data, "back_adjusted", True))
+    return data, out
+
+
+def _needs(name: str, what: str) -> frozenset:
     try:
-        return frozenset(strategy_class(name).needs_markets)
+        return frozenset(getattr(strategy_class(name), what))
     except (ValueError, DataError):
         return frozenset()
+
+
+def _needs_spot(name: str) -> bool:
+    try:
+        return strategy_class(name).needs_spot
+    except (ValueError, DataError):
+        return False
 
 
 def _load_any(app_state, request: BacktestRequest, default_days: dict[str, int]):
@@ -232,7 +274,10 @@ def _load_any(app_state, request: BacktestRequest, default_days: dict[str, int])
     sources = _needs_alt(request.strategy)
     if sources:
         data, bars = with_alt(app_state, spec, data, bars, request.interval, sources)
-    data, bars = with_markets(app_state, data, bars, request, _needs_markets(request.strategy), default_days)
+    data, bars = with_markets(app_state, data, bars, request, _needs(request.strategy, "needs_markets"), default_days)
+    data, bars = with_cot(app_state, data, bars, request.interval, _needs(request.strategy, "needs_cot"))
+    if _needs_spot(request.strategy):
+        data, bars = with_spot(app_state, spec, data, bars, request.interval, request.source)
     data, bars = with_payments(app_state, spec, data, bars, request.interval, request.source)
     return spec, data, bars
 

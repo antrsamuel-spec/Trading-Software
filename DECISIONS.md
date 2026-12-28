@@ -153,3 +153,6 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-147 One condition, every case\|D-147]] | Any condition can be tested on its own: every case, against any moment, after costs, with luck measured by sliding the pattern of cases along the prices, and an unseen part | Owner request |
 | [[D-148 Many ideas at once and what luck shows\|D-148]] | 129 known ideas are tested at once, and the page shows what the best of as many useless ones would look like | [[F-115 What our own tests of known ideas say\|F-115]] |
 | [[D-149 Hours, leaders, similar times and pairs\|D-149]] | Four pages (SEAS, LEAD, LIKE, PAIR) that first say how well their own method has worked | Owner request |
+| [[D-150 Another market as a measure\|D-150]] | A rule can read a second market, at the close of the same candle | Edge programme |
+| [[D-151 Futures positions count from their publication\|D-151]] | CFTC positions are used from the day they were published, delays listed by hand | Reading the future would be easy otherwise |
+| [[D-152 The spot market next to the contract\|D-152]] | Spot candles from Binance's public market-data address: gap, share and buyers | Edge programme |

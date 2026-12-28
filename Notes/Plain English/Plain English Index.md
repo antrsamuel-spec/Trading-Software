@@ -98,6 +98,7 @@ Read them in order the first time; each one is short.
 - [[PE-S61 Session 61 story]]: how much of the world is open (25 Dec 2026)
 - [[PE-S62 Session 62 story]]: a third of the markets had been left out (25 Dec 2026)
 - [[PE-S63 Session 63 story]]: a laboratory instead of signals (25 Dec 2026)
+- [[PE-S64 Session 64 story]]: looking outside the chart (28 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
@@ -149,6 +150,7 @@ Read them in order the first time; each one is short.
 - [[PE-75 Options, rates and ships]]
 - [[PE-76 Stocks, gold and oil around the clock]]
 - [[PE-77 Finding out whether an idea works]]
+- [[PE-78 Looking outside the chart]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

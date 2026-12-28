@@ -214,6 +214,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/academy/lessons/e3-5-one-bet-or-ten.lesson` | [[AC E4.5 One bet or ten What moves together]] |
 | `frontend/src/academy/lessons/e3-6-test-payments.lesson` | [[AC E4.6 Funding, dividends and splits in a test]] |
 | `frontend/src/academy/lessons/e4-1-events.lesson` | [[AC E1.1 What followed every time]] |
+| `frontend/src/academy/lessons/e4-10-positions.lesson` | [[AC E1.10 Who holds the futures]] |
+| `frontend/src/academy/lessons/e4-11-spot.lesson` | [[AC E1.11 Spot and contract]] |
 | `frontend/src/academy/lessons/e4-2-luck.lesson` | [[AC E1.2 How much of it is luck]] |
 | `frontend/src/academy/lessons/e4-3-scan.lesson` | [[AC E1.3 Testing 129 ideas at once]] |
 | `frontend/src/academy/lessons/e4-4-seasons.lesson` | [[AC E1.4 Hours, weekdays, months]] |
@@ -221,6 +223,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/academy/lessons/e4-6-like.lesson` | [[AC E1.6 It looks just like last March]] |
 | `frontend/src/academy/lessons/e4-7-pairs.lesson` | [[AC E1.7 Two markets that belong together]] |
 | `frontend/src/academy/lessons/e4-8-journey.lesson` | [[AC E1.8 One idea, from the first look to the last test]] |
+| `frontend/src/academy/lessons/e4-9-other.lesson` | [[AC E1.9 Another market as a condition]] |
 | `frontend/src/academy/lessons/e9-1-workspace.lesson` | [[AC E5.1 Layouts, colours and the Academy itself]] |
 | `frontend/src/academy/lessons/p1-1-markets.lesson` | [[AC 1.1 What you are trading]] |
 | `frontend/src/academy/lessons/p1-2-ticks.lesson` | [[AC 1.2 Ticks, points and what a move is worth]] |
@@ -395,6 +398,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/Calculator.tsx` | OVME ([[D-127 Options and stress tests in the browser\|D-127]]): price, Greeks and profit of one option or of several together, and what happens if the market changes |
 | `frontend/src/terminal/CommandLine.tsx` | The command line under the top bar ([[D-123 Terminal with a command line\|D-123]]): on every tab, for every market and function |
 | `frontend/src/terminal/CompareScreens.tsx` | Markets next to each other ([[D-125 Coin pages and comparisons\|D-125]]): COMP, several coins on one scale, and CORR, how closely a list moves together |
+| `frontend/src/terminal/CotScreen.tsx` | COT: who holds the futures ([[D-151 Futures positions count from their publication\|D-151]]) |
 | `frontend/src/terminal/DataScreen.tsx` | DATA ([[D-144 Options desk, rates and the world\|D-144]]): choose a set of data, look at it, save it as a file for a spreadsheet |
 | `frontend/src/terminal/EconomyScreens.tsx` | The world economy ([[D-126 World economy from official sources\|D-126]]): ECON all countries, COUN one, FX currencies |
 | `frontend/src/terminal/EdgeScreens.tsx` | Pages that look for an edge ([[D-149 Hours, leaders, similar times and pairs\|D-149]]): SEAS (hours, weekdays, months), LEAD (who moves first), LIKE (times that looked like this one) and PAIR (two markets that belong together) |
@@ -419,6 +423,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/SaveParts.tsx` | Taking things with you ([[D-128 Screener, news search, notes and files\|D-128]]): the save menu in every panel's title, and SAVE, everything you made as one file |
 | `frontend/src/terminal/ScreenerScreen.tsx` | EQS ([[D-128 Screener, news search, notes and files\|D-128]]): every market that fits your conditions, live |
 | `frontend/src/terminal/ShippingScreen.tsx` | SHIP ([[D-144 Options desk, rates and the world\|D-144]]): traffic through the world's straits, ports seen from space, and the ships in the Baltic Sea now |
+| `frontend/src/terminal/SpotScreen.tsx` | SPOT: the spot market next to the perpetual contract ([[D-152 The spot market next to the contract\|D-152]]) |
 | `frontend/src/terminal/TerminalTab.tsx` | The Terminal tab ([[D-123 Terminal with a command line\|D-123]]): panels that can be moved and resized freely ([[D-130 Panels and charts in a free arrangement\|D-130]]), each showing one function for one market |
 | `frontend/src/terminal/WorldScreens.tsx` | GLOB ([[D-144 Options desk, rates and the world\|D-144]]): the world on one page: satellite pictures, day and night, sea lanes, straits, storms, earthquakes, ships |
 | `frontend/src/terminal/backup.ts` | Everything you made in this app as one file, and back ([[D-128 Screener, news search, notes and files\|D-128]]): settings, lists, notes, alarms, drawings, positions, progress in the Academy, strategies and portfolios |
@@ -640,6 +645,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/optionFlow.test.ts` | Tests: trades of options ([[D-144 Options desk, rates and the world\|D-144]]); the feed of option trades; the record of the options |
 | `frontend/src/options.test.ts` | Tests: option prices ([[D-127 Options and stress tests in the browser\|D-127]]); option chain; positions of several options; the live feed; past volatility; stress tests and more |
 | `frontend/src/orderflow.test.ts` | Tests: order-flow selection; builder risk settings (A-01) |
+| `frontend/src/outside.test.ts` | Tests: spot against the contract ([[D-152 The spot market next to the contract\|D-152]]); who holds the futures ([[D-151 Futures positions count from their publication\|D-151]]) |
 | `frontend/src/portfolio.test.ts` | Tests: portfolio display |
 | `frontend/src/proTools.test.ts` | Tests: market search prices ([[D-108 Drawings alarms shortcuts setups\|D-108]]); drawings ([[D-108 Drawings alarms shortcuts setups\|D-108]]); price alarms ([[D-108 Drawings alarms shortcuts setups\|D-108]]); chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]); one price connection for several users ([[D-108 Drawings alarms shortcuts setups\|D-108]]) |
 | `frontend/src/quant.test.ts` | Tests: quant track formulas and exercises ([[D-110 Quant track with Python exercises\|D-110]]) |
@@ -669,6 +675,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/tradinglab/__init__.py` | Futures trading research platform |
 | `src/tradinglab/altdata/__init__.py` | Alternative data (Phase 9): free crypto positioning and volatility data, aligned without look-ahead |
 | `src/tradinglab/altdata/archive.py` | Your own long history of open interest and funding ([[D-137 Your own long history\|D-137]]) |
+| `src/tradinglab/altdata/cftc.py` | Who holds the futures: the Commitments of Traders reports of the US regulator CFTC ([[D-151 Futures positions count from their publication\|D-151]]) |
+| `src/tradinglab/altdata/spot.py` | The spot market next to the perpetual contract ([[D-152 The spot market next to the contract\|D-152]]): what people buy, beside what they bet on with borrowed money |
 | `src/tradinglab/api/__init__.py` | HTTP API and static web UI |
 | `src/tradinglab/api/economy_routes.py` | US Treasury yields (Phase 40, [[D-126 World economy from official sources\|D-126]]) and US oil and gas (Phase 58, [[D-144 Options desk, rates and the world\|D-144]]) for the terminal |
 | `src/tradinglab/api/history_routes.py` | Your own long history of open interest and funding ([[D-137 Your own long history\|D-137]]): which coins are kept, loading, and reading them |
@@ -701,6 +709,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/data/binance_schedule.json` | Binance's own trading schedule of two weeks in December 2026, to test the opening hours against ([[D-145 Every market, and the exchange behind it\|D-145]]) |
 | `tests/test_academy_exercises.py` | Every Academy Python exercise ([[D-110 Quant track with Python exercises\|D-110]]) is checked here, with the same rules as the browser's lab: the solution passes its checks, the starter code does not (an exercise that is solved before the learner types is no exercise), ids are unique, and the checks fini |
 | `tests/test_background_loading.py` | [[F-074 Live chart checks fail on main too\|F-074]]: background loading works in short slices, and HTTP errors are never read as data |
+| `tests/test_cftc.py` | CFTC positions ([[D-151 Futures positions count from their publication\|D-151]]): a report may only be used from the moment it was public |
 | `tests/test_economy.py` | US Treasury yields and the energy agency's week passed on by the server ([[D-126 World economy from official sources\|D-126]], [[D-144 Options desk, rates and the world\|D-144]]) |
 | `tests/test_events.py` | What followed after a condition ([[D-147 One condition, every case\|D-147]]): the cases are the trades of a backtest, and the measure of luck is right |
 | `tests/test_fileio.py` | [[F-054 Two requests writing the same file could crash on Windows\|F-054]]: concurrent writers of the same file must not crash on Windows |
@@ -708,6 +717,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/test_home_hours.py` | Phase 59 ([[D-145 Every market, and the exchange behind it\|D-145]]): when the exchange behind a contract is open, the new markets, and the Builder's measures about them |
 | `tests/test_legal.py` | Public access rules, legal settings and security headers ([[D-091 Legal framework and public access\|D-091]], Notes/Legal LG-32, LG-33) |
 | `tests/test_local_history.py` | The user's own long history of open interest and funding ([[D-137 Your own long history\|D-137]]) |
+| `tests/test_other_markets.py` | Another market as a measure ([[D-150 Another market as a measure\|D-150]]): it is loaded over the same window, known at the same close, and checked for look-ahead |
 | `tests/test_payments.py` | Funding payments and dividends inside a backtest ([[D-146 Splits and payments count everywhere\|D-146]]) |
 | `tests/test_ranking.py` | Ranking backtest and the add-only local history behind it ([[D-135 Ranking backtest over the largest coins\|D-135]]) |
 | `tests/test_scan.py` | Many ideas at once, and what luck alone would have shown ([[D-148 Many ideas at once and what luck shows\|D-148]]) |
@@ -727,6 +737,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `scripts/home_hours.py` | Checks and renews the opening hours in config/home_hours.toml ([[D-145 Every market, and the exchange behind it\|D-145]]). python scripts/home_hours.py --check # minute by minute against Binance's own schedule of the coming days python scripts/home_hours.py --write 2028 # prints a year's holidays and early clos |
 | `scripts/lesson_numbers.py` | Recompute the numbers that the lessons of phase 58 quote ([[D-144 Options desk, rates and the world\|D-144]]), from the sources themselves. python scripts/lesson_numbers.py # everything, about a minute python scripts/lesson_numbers.py quarters # or one of: quarters, range, rates, straits quarters: in whi |
 | `scripts/market_study.py` | What the contracts on stocks, metals and energy did so far: the numbers that the lessons of phase 59 quote ([[D-145 Every market, and the exchange behind it\|D-145]]). python scripts/market_study.py fetch <folder> # half-hour candles and funding of every contract, about two minutes python scripts/market_study.p |
+| `scripts/outside_study.py` | What the measures from outside the market's own candles showed: the numbers that the lessons of phase 61 quote ([[D-150 Another market as a measure\|D-150]] to [[D-152 The spot market next to the contract\|D-152]]). python scripts/outside_study.py fetch <folder> # two years of hours of twelve coins with their spot candles, about ten minutes pyth |
 | `scripts/ranking_universe.py` | Writes config/ranking_universe.json: which coins were among the largest in each month, also those delisted since ([[D-135 Ranking backtest over the largest coins\|D-135]]). python scripts/ranking_universe.py <folder> # the folder made by `scripts/edge_study.py fetch` The ranking backtest needs this list becaus |
 | `scripts/sea_lanes.py` | Calculate the sea lanes drawn on the globe ([[D-144 Options desk, rates and the world\|D-144]]): the shortest way by water between large ports, through the straits. python scripts/sea_lanes.py # writes frontend/src/world/lanes.json The lanes are our own calculation on the app's own world map (Natural Ear |
 | `scripts/us_energy.py` | Loads the weekly history of US oil and gas that ships with the app: python scripts/us_energy.py ([[D-144 Options desk, rates and the world\|D-144]]) The source is the bulk download of the US Energy Information Administration (about 60 MB, made for programs; public domain) |

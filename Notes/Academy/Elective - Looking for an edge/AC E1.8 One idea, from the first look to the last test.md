@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/e4-8-journey.lesson
 
 > **In plain words:** We take one real idea all the way. The rules for passing were written down before the last data was loaded. One test failed, one passed. What you do then is the actual craft.
 
-Up: [[Academy Index]] · Previous: [[AC E1.7 Two markets that belong together|Two markets that belong together]] · Next: [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]
+Up: [[Academy Index]] · Previous: [[AC E1.7 Two markets that belong together|Two markets that belong together]] · Next: [[AC E1.9 Another market as a condition|Another market as a condition]]
 
 | | |
 |---|---|
@@ -312,4 +312,4 @@ The future is the only exam whose answers nobody has seen, you included.
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.7 Two markets that belong together|Two markets that belong together]] · Next: [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]
+Up: [[Academy Index]] · Previous: [[AC E1.7 Two markets that belong together|Two markets that belong together]] · Next: [[AC E1.9 Another market as a condition|Another market as a condition]]

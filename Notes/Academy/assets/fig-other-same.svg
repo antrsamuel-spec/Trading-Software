@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 210" role="img"><style>
+text{font-family:ui-monospace,Consolas,monospace}
+.t{fill:#9aa0a8}.tm{fill:#7c8089}
+.fu{fill:#0ecb81}.fd{fill:#f6465d}.fa{fill:#9b7cf6}.fo{fill:#f7931a}.fn{fill:#8a8d94}.fs{fill:#2a2d35}
+.su{stroke:#0ecb81;fill:none}.sd{stroke:#f6465d;fill:none}.sa{stroke:#9b7cf6;fill:none}.so{stroke:#f7931a;fill:none}
+.sn{stroke:#8a8d94;fill:none}.sg{stroke:#5a5e66;fill:none}.st{stroke:#9aa0a8;fill:none}
+</style><line x1="40" y1="158" x2="520" y2="158" class="sg" /><rect x="110" y="45.36" width="90" height="112.64" class="fo" rx="3"/><rect x="350" y="158" width="90" height="2" class="fo" rx="3"/><text x="155" y="37.36" class="t" text-anchor="middle" font-size="13">0.88</text><text x="395" y="148" class="t" text-anchor="middle" font-size="13">−0.014</text><text x="155" y="178" class="t" text-anchor="middle" font-size="11">same minute</text><text x="395" y="178" class="t" text-anchor="middle" font-size="11">one minute later</text><text x="280" y="202" class="tm" text-anchor="middle" font-size="10">Bitcoin and Ether, how alike their changes are (measured in “Who moves first?”)</text></svg>

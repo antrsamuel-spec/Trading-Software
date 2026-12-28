@@ -1,0 +1,173 @@
+---
+id: edge-cot
+track: e-edge
+order: 10
+title: Who holds the futures
+minutes: 45
+scope: app
+tools: terminal, research
+needs: edge-luck
+summary: Every few days the US regulator publishes how long or short funds, asset managers, dealers and producers are. How to read it, why the day of publication decides everything in a test, what a short position often really is, and what our tests found.
+---
+
+# A list of who holds what
+
+Every futures contract has a buyer and a seller. Large traders in the US have to report their positions to the regulator, the **CFTC** (Commodity Futures Trading Commission). It adds them up by kind of trader and publishes the sums: the **Commitments of Traders** report.
+
+The app shows it on the page `COT`, for coins traded at the exchange in Chicago (Bitcoin, Ether, Solana, XRP), for stock indexes, currencies, the US government bond, metals and energy.
+
+:::tour terminal #cot-verdict run=BTC+COT
+**The newest report in one sentence.** How long or short the funds are, the change since the report before, the day it became public, and how unusual that is for them.
+:::
+
+| Group | In financial futures | In commodities |
+|---|---|---|
+| Speculators | **Hedge funds** | **Funds** (managed money) |
+| Institutions | Asset managers | Swap dealers |
+| Trade | Banks and dealers | **Producers and merchants** |
+| Rest | Small traders | Small traders |
+
+The number shown is **net**: long minus short, in percent of all open contracts.
+
+$$ \text{net \%} = \frac{\text{long} - \text{short}}{\text{open contracts}} \times 100 $$
+
+:::drill cot-net
+:::
+
+Because every long is somebody's short, the nets of all groups together make zero. When one group is very long, somebody else is very short. There is no report that says "the market is long".
+
+# A short position is not always a bet
+
+The funds are often heavily **short** Bitcoin futures. That sounds like a bet on a fall. Much of it is not: a fund buys Bitcoin itself (or shares of a fund that holds it) and sells the future against it. The future is a little dearer than the coin, and that difference is the profit. Whether the price rises or falls hardly matters to them. It is called a **carry** or **basis** trade.
+
+So a large short position of funds can mean that the carry pays well, not that anyone expects lower prices. Producers of oil or gold are short for a similar reason: they sell today what they will dig up tomorrow.
+
+:::tour terminal #cot-chart run=BTC+COT
+**The history.** Look for the change, not the level: a group that is always short says little by being short.
+:::
+
+# The day that matters
+
+A report shows the positions of one day and is published days later, at 15:30 in New York. For years that was the positions of a **Tuesday**, public on the **Friday** after it. Since late 2026 there are two reports a week: of Monday (public on Wednesday) and of Wednesday (public on Friday).
+
+A test that uses the report on the day of the positions reads the future. The difference is three days, and three days are enough to turn nothing into a wonderful result.
+
+It gets worse. In the autumn of 2025 the US government was closed for six weeks, and the report of 30 September appeared on **19 November**, fifty days later. Every report of those weeks was late. The app therefore stamps each report with the day it really appeared, from the regulator's own announcements, and uses it from then on. Around holidays it waits two business days longer than the rule, to be safe. Reports from before 2023 are not used, because their publication days were not checked.
+
+:::figure cot-delay
+What a test may know, and when. The positions are of Tuesday; the market learns them on Friday.
+:::
+
+:::exercise report-known Only what was public
+A report is a pair `(public, value)`: the day it was published and the number in it. Days are whole numbers. Write `known(day, reports)`: the value of the **latest report published before** `day`, or `None` if there is none. A report published on `day` itself does not count: it appears in the afternoon, and you decide at the start of that day.
+~~~starter
+def known(day, reports):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def known(day, reports):
+    seen = [(public, value) for public, value in reports if public < day]
+    return max(seen)[1] if seen else None
+~~~check
+reports = [(5, 1.0), (12, 2.0), (33, 3.0), (34, 4.0)]
+assert known(5, reports) is None, "on the day of publication it is not known yet"
+assert known(6, reports) == 1.0, "the day after, the first report may be used"
+assert known(12, reports) == 1.0, "the second one appears on day 12, so it is not yet known at its start"
+assert known(20, reports) == 2.0, "a late report changes nothing until it is out"
+assert known(35, reports) == 4.0, "the latest of the published ones counts"
+assert known(100, list(reversed(reports))) == 4.0, "the order of the list must not matter"
+~~~
+:::
+
+# Unusual, compared with what?
+
+A net of +30 % is ordinary for one market and extreme for another. The page therefore compares with the group's own last twelve months:
+
+$$ z = \frac{\text{net now} - \text{average of the last year}}{\text{spread of the last year}} $$
+
+Above 1.5 or below −1.5 the page calls it unusual. The table of all markets is sorted by it.
+
+:::tour terminal #cot-all run=COT+ALL
+**All markets at once.** The most unusual first. Click one for its history.
+:::
+
+# What we tested
+
+The questions were written down before loading: the four coins with a report, daily candles of three years to 25 December 2026, each coin with its own report, bought or sold at the opening after the report was public and held five days.
+
+| Coin | Condition | Cases | Difference to any moment | Chance does this | Unseen part, after costs |
+|---|---|---|---|---|---|
+| BTC | funds unusually long | 44 | −0.842 % | 28 in 100 | −1.769 % |
+| BTC | funds unusually short | 28 | −0.809 % | 42 in 100 | – |
+| BTC | funds added over 5 points | 29 | −0.255 % | 80 in 100 | −0.759 % |
+| BTC | funds took off over 5 points | 30 | +0.416 % | 63 in 100 | −0.758 % |
+| ETH | funds unusually long | 27 | −0.405 % | 75 in 100 | −0.165 % |
+| ETH | funds unusually short | 20 | +1.270 % | 48 in 100 | – |
+| ETH | funds added over 5 points | 75 | −0.343 % | 66 in 100 | −0.565 % |
+| ETH | funds took off over 5 points | 69 | +1.150 % | 14 in 100 | +2.185 % |
+| SOL | funds unusually long | 14 | −0.234 % | 95 in 100 | −0.988 % |
+| SOL | funds unusually short | 2 | +1.872 % | 67 in 100 | +0.977 % |
+| SOL | funds added over 5 points | 22 | −0.358 % | 83 in 100 | −0.722 % |
+| SOL | funds took off over 5 points | 23 | +4.462 % | 1 in 100 | +3.472 % |
+| XRP | funds unusually long | 25 | −1.147 % | 48 in 100 | −2.798 % |
+| XRP | funds unusually short | 0 | – | – | – |
+| XRP | funds added over 5 points | 20 | +0.978 % | 67 in 100 | −0.374 % |
+| XRP | funds took off over 5 points | 20 | +0.398 % | 86 in 100 | −0.679 % |
+
+A case is a day on which the condition was true; after a case, no new one begins while its five days still run. The reports of Solana and XRP begin in July 2025.
+
+**Nothing passed.** Most rows have too few cases to say anything, and the app says so itself. One row looks wonderful: after the funds in Solana took off more than 5 points, the price did 4.5 % better than usual in five days, which chance reaches only about 1 time in 100. Look at what it rests on: **14 reports**, of one coin, in less than a year and a half. We also asked 16 questions, and with that many, one result this rare turns up by luck about one time in six. The same condition was positive for the other three coins too, but none of them clearly, and coins that move together are not four witnesses. Write it down and test it again in a year. It is not worth money today.
+
+# How to use it
+
+1. As a **background**: who would be hurt by a sharp move, and is anybody left to add to the trend?
+2. As a **filter**, tested like any other: "only while the funds are not unusually long".
+3. Not as a timing signal. A report every few days cannot say at what hour.
+
+:::warn
+With one report a week, three years are about 150 reports, and unusual ones come in streaks of several weeks. A handful of such streaks decides the whole result. That is far too little to be sure of anything.
+:::
+
+# Questions to check yourself
+
+1. Funds are 4,000 contracts long and 10,000 short, with 30,000 open. What is their net in percent?
+2. The positions are of Tuesday 10 March. From when may a test use them?
+3. Why can the funds be very short Bitcoin futures although they expect nothing to fall?
+
+:::deeper Answers
+1. (4,000 − 10,000) / 30,000 = **−20 %**.
+2. From Friday 13 March after 15:30 New York time (later if a holiday or a disruption delayed it).
+3. Because they hold the coin itself against the future and earn the difference in price.
+:::
+
+# In short
+
+- The CFTC publishes, days later, how long or short funds, institutions, dealers or producers and small traders are.
+- A net position is long minus short in percent of all open contracts. All groups together make zero.
+- A large short of funds is often one half of a carry trade, not a forecast.
+- A test may use a report only from the day it was published. Unusual reports are few, so results are uncertain.
+
+# Quiz
+
+? The report shows the positions of a Tuesday. From when may a test use it?
+- From that Tuesday's close
+- From the next morning
+* From its publication, usually the Friday afternoon, later after holidays or disruptions
+> Using it earlier reads the future.
+
+? Funds are very short Bitcoin futures. What can that mean besides "they expect a fall"?
+* They hold Bitcoin against it and earn the difference between future and coin
+- They have run out of money
+- The exchange forces them to
+> That is the carry trade. Its profit does not depend on the direction.
+
+? A net of +30 % is found in two markets. Is it equally unusual in both?
+- Yes, percent are percent
+* No: it must be compared with what is usual for that group in that market
+- Only if the open interest is the same
+> The page measures it in spreads of the group's own last year.
+
+? Why can a test of weekly reports rarely be sure of anything?
+- The reports are often wrong
+- The regulator changes old reports every month
+* There are few reports and unusual ones come in streaks, so there are only a handful of independent cases
+> A few streaks decide the whole result.

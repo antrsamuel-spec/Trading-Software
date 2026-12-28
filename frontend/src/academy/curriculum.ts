@@ -64,7 +64,7 @@ export const TRACKS: Track[] = [
     blurb: "Trend, carry and momentum with their evidence and their decay, ranking many coins at once, hedged two-leg trades with funding and margin, and rules locked before the test.",
     why: "You do not have to guess with indicators. A few effects have been documented for decades; this part shows what is left of them, how to code them and how to test them without fooling yourself." },
   { id: "e-edge", kind: "elective", order: 1, relevance: 5, title: "Looking for an edge",
-    blurb: "What followed a condition, how much of it is luck, 129 ideas at once, hours and months, who moves first, similar times, pairs, and one idea followed from the first look to the last test. With the results of our own runs, the bad ones included.",
+    blurb: "What followed a condition, how much of it is luck, 129 ideas at once, hours and months, who moves first, similar times, pairs, another market, futures positions, the spot market, and one idea followed from the first look to the last test. With the results of our own runs, the bad ones included.",
     why: "Everybody can find a rule that worked. This track shows how to find out whether it was more than luck, whether it pays its costs, and whether it was still there afterwards. Most ideas end on the way, and you will see where." },
   { id: "e-options", kind: "elective", order: 1, relevance: 4, title: "Reading the options market",
     blurb: "Walls, expiries and the gamma field in two and three dimensions, vanna and charm, option flow, the gamma state and expected ranges, each on the page of the app that shows it.",

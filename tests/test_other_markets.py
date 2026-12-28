@@ -90,3 +90,22 @@ def test_the_condition_lab_takes_another_market(tmp_path):
     out = client(tmp_path).post("/api/events", json=body)
     assert out.status_code == 200, out.text
     assert out.json()["cases_total"] > 10
+
+
+def test_a_rule_on_cftc_positions_runs_and_the_page_gets_the_reports(tmp_path, monkeypatch):
+    from tradinglab.altdata import cftc
+    from test_cftc import rows
+    weekly = [{**r, "report_date_as_yyyy_mm_dd": f"{pd.Timestamp('2026-01-13') - pd.Timedelta(weeks=59 - k):%Y-%m-%d}"} for k, r in enumerate(rows())]
+    monkeypatch.setattr(cftc, "load", lambda name: cftc.table(weekly, "financial"))
+    d = rising_other()
+    d["long_entry"]["rules"] = [{"left": {"kind": "indicator", "id": "cot_spec", "params": {"market": "BTC"}}, "op": "lt", "right": {"kind": "value", "value": 100}}]
+    d["long_exit"]["rules"] = []
+    d["long_entry"]["rules"] += rising_other()["long_entry"]["rules"]
+    c = client(tmp_path)
+    out = run(c, d)
+    assert out.status_code == 200, out.text
+    assert out.json()["metrics"]["trades"] > 0 and out.json()["lookahead_check"]["passed"]
+    page = c.get("/api/cot/BTC").json()
+    assert page["title"] == "Bitcoin (CME)" and len(page["rows"]) == 60 and page["rows"][-1]["published"] > 0
+    assert c.get("/api/cot/DOGE").status_code == 400
+    assert len(c.get("/api/cot").json()["markets"]) == len(cftc.MARKETS)

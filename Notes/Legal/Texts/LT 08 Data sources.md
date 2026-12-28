@@ -26,6 +26,7 @@ The site does not create or store market data. It passes on only public files of
 | **US Department of the Treasury** | Yields of US government bonds, also after inflation. This site's host fetches the public files for you | Public domain |
 | **Federal Reserve Bank of New York** | The Fed's key rate (the target range published with the Effective Federal Funds Rate) | Subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the rate by this site, does not sanction or endorse any particular republication, and has no liability for your use |
 | **DBnomics** (db.nomics.world) | Passes on growth and the prices of private spending of the US Bureau of Economic Analysis | Free access; the figures themselves are public domain |
+| **US Commodity Futures Trading Commission (CFTC)** | Commitments of Traders: how long or short each group of traders is in futures, since 2023 | Public domain; the CFTC asks to be named as the source and does not endorse this site |
 | **US Energy Information Administration (EIA)** | Oil and gas in storage, production, trade and use, by week. Ten years come with the program, this site's host fetches the newest week for you | Public domain |
 | **NASA** (GIBS, EONET) | Satellite pictures of the earth, lights at night, open storms | Free to use; NASA asks to be named and does not endorse this site |
 | **US Geological Survey** | Earthquakes from magnitude 4.5 of the past seven days | Public domain |
