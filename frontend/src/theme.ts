@@ -68,7 +68,7 @@ export const LAYOUTS: LayoutTemplate[] = [
 ];
 
 /** `sky`: the moving background behind price charts (D-140), "none" for the plain colour. `name`: how the start page greets you (D-141). */
-export interface Appearance { layout: string; preset: string; overrides: Partial<Palette>; sky?: string; name?: string; size?: number }
+export interface Appearance { layout: string; preset: string; overrides: Partial<Palette>; sky?: string; name?: string; size?: number; order?: string[] }
 /** How large the frame around the content is drawn, percent. Charts keep their own text size (their "Background and text" box). */
 export const UI_SIZE = { min: 70, max: 130, step: 5 };
 const uiSize = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? Math.min(UI_SIZE.max, Math.max(UI_SIZE.min, v)) : 100);
@@ -182,7 +182,7 @@ export function applyAppearance(a: Appearance, persist = true): void {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...a, v: 3 })); } catch { /* private window: not remembered */ }
   }
   // Typing a name changes no colour, so the charts are not redrawn for it.
-  const look = JSON.stringify({ ...a, name: undefined });
+  const look = JSON.stringify({ ...a, name: undefined, order: undefined });
   if (look === applied) return;
   applied = look;
   Object.assign(palette, resolvePalette(a));
@@ -209,7 +209,8 @@ export function loadAppearance(): Appearance {
     // Before the Frame layout, "ribbon" was the default and was stored as a choice: it moves once.
     const layout = !parsed.layout || (saved < 3 && parsed.layout === "ribbon") ? "frame" : parsed.layout;
     const chosenSky = (SKY_IDS as readonly string[]).includes(parsed.sky ?? "") ? parsed.sky! : "none";
-    return { layout, size: uiSize(parsed.size), preset: old ? "obsidian" : parsed.preset ?? "obsidian", overrides, sky: chosenSky,
+    const order = Array.isArray(parsed.order) ? parsed.order.filter((x): x is string => typeof x === "string").slice(0, 40) : [];
+    return { ...(order.length ? { order } : {}), layout, size: uiSize(parsed.size), preset: old ? "obsidian" : parsed.preset ?? "obsidian", overrides, sky: chosenSky,
       name: typeof parsed.name === "string" ? parsed.name.slice(0, NAME_LENGTH) : "" };
   } catch {
     return DEFAULT_APPEARANCE;

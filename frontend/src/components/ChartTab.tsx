@@ -15,7 +15,7 @@ import { palette } from "../theme";
 import { LookBoxes, type LookStart } from "./LookBoxes";
 import { CANDLE_STYLES, SCALES, type CandleStyle, type ChartStyle, type PriceScaleKind } from "../chart/style";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
-import { CUSTOM, defaultCell, LAYOUT_PRESETS, MAX_CHARTS, loadWorkspace, presetById, saveWorkspace,
+import { CUSTOM, defaultCell, LAYOUT_PRESETS, MAX_CHARTS, cleanWorkspace, loadWorkspace, presetById, saveWorkspace,
   type CellSettings, type ChartType, type Workspace } from "../chart/layouts";
 import { formatIso, type Zone } from "../format";
 import { IdPrefix, usePid } from "../ids";
@@ -33,6 +33,8 @@ import { Grip, Tiles } from "./Tiles";
 import { addTile, evenTiles, reading, removeTile, tilesOf } from "../chart/tiles";
 import { newIndicator, type IndicatorConfig } from "../chart/indicators";
 import { useFootprint } from "../live/useFootprint";
+import { addTab, closeTab, duplicateTab, loadTabs, moveTab, renameTab, reopenTab, saveTabs, switchTab, type Switched, type TabsState } from "../chart/workspaceTabs";
+import { WorkspaceTabs } from "./WorkspaceTabs";
 import { footColor, footprintChartModel, splitLook } from "../chart/footprintSettings";
 import { useThemeVersion } from "../theme";
 import { PriceChart } from "./PriceChart";
@@ -88,6 +90,8 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
   const defaults = useMemo(() => defaultCells(meta, initialSymbol ?? defaultSymbol(meta)), [meta, initialSymbol]);
   const [ws, setWs] = useState<Workspace>(() => loadWorkspace(defaults));
   const open = ws.tiles.map((t) => t.cell).sort((a, b) => a - b), multi = open.length > 1;
+  /** The chart tabs (D-173); the one on screen is `ws`. */
+  const [tabs, setTabs] = useState<TabsState>(() => loadTabs(defaults));
   /** The chart that keyboard shortcuts act on: the last one clicked (D-108). */
   const [active, setActive] = useState(0);
   const [help, setHelp] = useState(false);
@@ -148,6 +152,7 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
   }, []);
 
   useEffect(() => saveWorkspace(ws), [ws]);
+  useEffect(() => saveTabs(tabs), [tabs]);
 
   // A saved market that no longer exists (delisted coin) falls back to the default market.
   useEffect(() => {
@@ -223,8 +228,20 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
     }
     return { ...w, layout: CUSTOM, tiles, cells, maximized: null };
   });
+  const show = (next: Switched) => { setTabs(next.state); setWs(next.ws); setTool("none"); selectDrawing(null); };
+  const newTab = () => {
+    const blank = cleanWorkspace(null, defaults);
+    show(addTab(tabs, ws, { ...blank, cells: blank.cells.map((c, k) => (k === 0 ? ws.cells[activeCell]! : c)) }));
+  };
+  const tabStrip = (
+    <WorkspaceTabs state={tabs} onSwitch={(id) => show(switchTab(tabs, id, ws, defaults))} onAdd={newTab}
+      onDuplicate={(id) => show(duplicateTab(tabs, id, ws, defaults))} onClose={(id) => show(closeTab(tabs, id, ws, defaults))}
+      onReopen={() => show(reopenTab(tabs, ws, defaults))} onRename={(id, name) => setTabs(renameTab(tabs, id, name))}
+      onMove={(id, to) => setTabs(moveTab(tabs, id, to))} />
+  );
+  // A chart is built anew when its tab changes, so nothing of one tab's chart stays on another's.
   const renderCell = (i: number) => (
-    <IdPrefix.Provider key={i} value={cellPrefix(i)}>
+    <IdPrefix.Provider key={`${tabs.active}:${i}`} value={cellPrefix(i)}>
       <ChartPanel active={i === activeCell} onActivate={() => setActive(i)} meta={meta} zone={zone} visible={visible} index={i} settings={ws.cells[i]!}
         onSettings={(patch) => updateCell(i, patch)}
         onLookAll={(look) => ws.cells.forEach((cell, k) => updateCell(k, { style: { ...cell.style, look } }))}
@@ -241,6 +258,7 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
   const framed = document.documentElement.dataset.layout === "frame" && !!slot;
   const layoutBar = (
       <div className="layout-bar" id="chart-layout-bar">
+        {!framed && tabStrip}
         <span className="muted">Layout</span>
         <div className="layout-picker" id="chart-layout-picker" role="radiogroup" aria-label="Chart layout">
           {LAYOUT_PRESETS.map((p) => (
@@ -272,9 +290,11 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
 
   return (
     <div className="chart-tab">
-      {!framed ? layoutBar : visible && createPortal(
+      {!framed ? layoutBar : visible && createPortal(<>
+        {tabStrip}
         <Pop id="chart-layout-menu" panelId="chart-layout-panel" name="Chart layout" keep visible={visible} label="Layout"
-          title="Arrange the charts, add one, and see the keyboard shortcuts">{layoutBar}</Pop>, slot)}
+          title="Arrange the charts, add one, and see the keyboard shortcuts">{layoutBar}</Pop>
+      </>, slot)}
       {help && <ShortcutHelp intervals={meta.intervals} onClose={() => setHelp(false)} />}
       {visible && anyCandles && <DrawingOptions markets={candleMarkets} />}
       {/* The drawing bar sits beside the charts until it is dragged out (D-132). */}

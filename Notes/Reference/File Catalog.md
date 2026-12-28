@@ -574,6 +574,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/volumeNodes.ts` | High volume nodes and heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]): two order-flow readings, worked out and drawn on the price pane |
 | `frontend/src/chart/volumeNodesGolden.json` | Expected HVN and absorption values, made by the chart code; the chart and the engine are both tested against it ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
 | `frontend/src/chart/volumeProfile.ts` | Volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]], [[D-161 A volume profile indicator, and profiles on the side you choose\|D-161]]): how much traded at each price, drawn as bars from the left or the right edge of the chart, with the amount in every row |
+| `frontend/src/chart/workspaceTabs.ts` | Chart tabs ([[D-173 Chart tabs and a movable rail\|D-173]]): several named arrangements of charts |
 | `frontend/src/chart/zoneTime.ts` | Charts whose days, months and years begin at midnight of the chosen time zone ([[F-102 Days on the charts began at midnight world time\|F-102]]) |
 
 ### Components
@@ -611,6 +612,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/SurfaceChart.tsx` | Volatility surface that can be turned ([[D-127 Options and stress tests in the browser\|D-127]]) |
 | `frontend/src/components/Tiles.tsx` | Panels that can be moved and resized freely ([[D-130 Panels and charts in a free arrangement\|D-130]]), used by the Chart tab and the Terminal |
 | `frontend/src/components/TwoLegBacktest.tsx` | Backtest of a hedged trade ([[D-136 Spot and perpetual as one position\|D-136]]): buy the coin, short its perpetual, collect the funding |
+| `frontend/src/components/WorkspaceTabs.tsx` | The chart tabs ([[D-173 Chart tabs and a movable rail\|D-173]]): choose, add, rename (double-click), drag into order, duplicate, close and bring back |
 | `frontend/src/components/WorldClocks.tsx` | Local time in the large trading cities ([[D-144 Options desk, rates and the world\|D-144]]), bright by day and faint once the sun is down there |
 | `frontend/src/components/WorldGlobe.tsx` | The globe above the headlines ([[D-140 A globe, depth and quiet skies\|D-140]]) and on the world page ([[D-144 Options desk, rates and the world\|D-144]]): turn it, zoom it, click a country |
 | `frontend/src/components/WorldMap.tsx` | The same world laid flat ([[D-144 Options desk, rates and the world\|D-144]]): drag to move, scroll to zoom, down to 60 metres to a pixel |
@@ -696,6 +698,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/ranking.test.ts` | Tests: ranking backtest form; two-leg backtest form |
 | `frontend/src/referencePrice.test.ts` | Tests: the reference price of the hedging screens |
 | `frontend/src/relief.test.ts` | Tests: surfaces in three dimensions ([[D-144 Options desk, rates and the world\|D-144]]) |
+| `frontend/src/reorder.ts` | Dragging things into another order ([[D-173 Chart tabs and a movable rail\|D-173]]): the pure moves, and pointer handlers that leave ordinary clicks alone |
 | `frontend/src/research.test.ts` | Tests: signal research |
 | `frontend/src/robustness.test.ts` | Tests: robustness display |
 | `frontend/src/room.test.ts` | Tests: the height of a large drawing in a panel ([[D-144 Options desk, rates and the world\|D-144]]) |
@@ -710,6 +713,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/vite-env.d.ts` | Types of the build tool |
 | `frontend/src/volumeNodes.test.ts` | Tests: high volume nodes ([[D-142 High volume nodes and heavy absorption\|D-142]]); heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]); volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); what happened after a mark ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); chart and builder agree ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
 | `frontend/src/volumeProfileView.test.ts` | Tests: volume profile |
+| `frontend/src/workspaceTabs.test.ts` | Tests: chart tabs |
 | `frontend/src/world.test.ts` | Tests: sun and night; world clocks; the flat map; pictures of the whole earth; satellite files; sea lanes and more |
 | `frontend/src/zoneTime.test.ts` | Tests: days of a time zone on the charts ([[F-102 Days on the charts began at midnight world time\|F-102]]) |
 

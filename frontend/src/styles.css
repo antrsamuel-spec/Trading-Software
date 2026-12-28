@@ -1258,3 +1258,19 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 .topbar-tools:empty { display: none; }
 #chart-layout-panel .layout-bar { flex-wrap: wrap; height: auto; padding: 6px; border: 0; background: none; white-space: normal; max-width: 360px; }
 #chart-layout-panel .layout-bar > .grow, #chart-layout-panel .layout-hint { display: none; }
+
+/* Chart tabs (D-173) */
+.ws-tabs { display: flex; align-items: center; gap: 2px; min-width: 0; max-width: 46vw; overflow-x: auto; scrollbar-width: none; }
+.ws-tab { display: flex; align-items: center; flex: none; height: var(--ctl); border-radius: var(--radius); color: var(--muted); touch-action: none; }
+.ws-tab.active { background: var(--accent-soft); color: var(--accent); }
+.ws-tab button, .ws-add { height: 100%; padding: 0 9px; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.ws-tab .ws-close { padding: 0 6px 0 0; }
+.ws-add { flex: none; height: var(--ctl); color: var(--muted); }
+.ws-add:hover:not(:disabled), .ws-tab button:hover { color: var(--text); }
+.ws-tabs input { height: var(--ctl); }
+.dragging { opacity: 0.5; cursor: grabbing; }
+.tab-menu { position: fixed; z-index: 95; display: flex; flex-direction: column; min-width: 160px; padding: 4px 0; background: var(--raised); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: 0 10px 30px var(--shadow); }
+.tab-menu button { padding: 6px 12px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tab-menu button:hover:not(:disabled) { background: var(--surface); color: var(--accent); }
+.tab-menu button:disabled { color: var(--faint); cursor: default; }
+@media (max-width: 760px) { .ws-tabs { max-width: 100%; } }

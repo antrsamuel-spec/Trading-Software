@@ -1,3 +1,4 @@
+import { moved, ordered, useReorder } from "./reorder";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AcademyTab, type AcademyRoute } from "./academy/AcademyTab";
@@ -224,6 +225,18 @@ export function App() {
   useEffect(() => { if (tab === "terminal") setTerminalUsed(true); if (tab === "chart") setChartUsed(true); }, [tab]);
 
   const current = TABS.find((x) => x.id === tab);
+  // The sections can be dragged into another order (D-173); Legal and Appearance stay at the end.
+  const fixed = (id: Tab) => id === "legal" || id === "appearance";
+  const inPlace = TABS.filter((t) => belongs(t.id, place));
+  const movable = ordered(inPlace.filter((t) => !fixed(t.id)).map((t) => t.id), appearance.order);
+  const listed = [...movable.map((id) => inPlace.find((t) => t.id === id)!), ...inPlace.filter((t) => fixed(t.id))];
+  const shiftSection = (id: string, to: number) => {
+    // The order covers every section, so moving one in one place keeps the others' places.
+    const all = ordered(TABS.filter((t) => !fixed(t.id)).map((t) => t.id), appearance.order);
+    const target = movable[Math.max(0, Math.min(movable.length - 1, to))]!;
+    changeAppearance({ ...appearance, order: moved(all, all.indexOf(id as Tab), all.indexOf(target)) });
+  };
+  const dragSection = useReorder("section", (id, over) => { if (movable.includes(over as Tab)) shiftSection(id, movable.indexOf(over as Tab)); });
   const nav = (
     <nav className="tabs" role="tablist" aria-orientation={appearance.layout === "tabs" ? "horizontal" : "vertical"}>
       <button type="button" id="go-start" title="Start page: choose Terminal, Charts or Academy" onClick={() => setTab(null)}>
@@ -231,7 +244,7 @@ export function App() {
         <span>Start</span>
         <span className="tab-hint">Terminal, Charts or Academy</span>
       </button>
-      {TABS.filter((t) => belongs(t.id, place)).map((t) => (
+      {listed.map((t) => (
         <button
           key={t.id}
           id={`tab-${t.id}`}
@@ -239,8 +252,13 @@ export function App() {
           role="tab"
           className={t.id === "appearance" ? "settings" : t.id === "academy" ? "academy" : t.id === "legal" ? "legal" : undefined}
           aria-selected={tab === t.id}
-          title={`${t.label}: ${t.hint}`}
+          title={fixed(t.id) ? `${t.label}: ${t.hint}` : `${t.label}: ${t.hint} (drag to move)`}
           onClick={() => setTab(t.id)}
+          {...(fixed(t.id) ? {} : dragSection(t.id))}
+          onKeyDown={(e) => {
+            const step = e.altKey && !fixed(t.id) ? ({ ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 } as Record<string, number>)[e.key] : undefined;
+            if (step) { e.preventDefault(); shiftSection(t.id, movable.indexOf(t.id) + step); }
+          }}
         >
           {ICONS[t.id]}
           <span>{t.label}</span>
