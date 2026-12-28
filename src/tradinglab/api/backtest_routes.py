@@ -435,7 +435,7 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
         result = request.app.state.results.get(fingerprint)
         if result is None:
             raise NotFound("That backtest is no longer in memory (only the last 20 are kept). Run it again.")
-        filename = f"trades_{result.symbol}_{result.strategy}_{fingerprint[:8]}.csv"
+        filename = f"OBRIUM_trades_{result.symbol}_{result.strategy}_{fingerprint[:8]}.csv"
         return PlainTextResponse(trades_to_csv(result.trades), media_type="text/csv",
                                  headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 

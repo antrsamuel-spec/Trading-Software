@@ -155,8 +155,8 @@ def prepare_frontend_workspace() -> tuple[str, Path]:
 
 
 def account_settings() -> dict[str, str]:
-    """Where people sign in (D-138), from the environment or .env. The secret key is never passed on."""
-    out, names = {}, ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY")
+    """Where people sign in (D-138) and the imprint (D-159), from the environment or .env. The secret key is never passed on."""
+    out, names = {}, ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "IMPRINT_NAME", "IMPRINT_ADDRESS", "IMPRINT_EMAIL", "IMPRINT_COUNTRY", "IMPRINT_RESPONSIBLE")
     if (ROOT / ".env").exists():
         for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
             name, _, value = line.partition("=")
@@ -193,7 +193,9 @@ def child_environment(web_dist: Path | None = None) -> dict[str, str]:
     env["PYTHONPATH"] = str(ROOT / "src")
     # Keeps __pycache__ folders out of the OneDrive-synced vault.
     env["PYTHONPYCACHEPREFIX"] = str(data_home() / "pycache")
-    env["SUPABASE_URL"] = account_settings().get("SUPABASE_URL", "")
+    settings = account_settings()
+    env["SUPABASE_URL"] = settings.get("SUPABASE_URL", "")
+    env.update({k: v for k, v in settings.items() if k.startswith("IMPRINT_")})
     env["TRADING_WEB_DIST"] = str(web_dist or (data_home() / "web-dist-missing"))
     return env
 

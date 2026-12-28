@@ -11,6 +11,9 @@ dist/
 # Generated before each build (D-092): Pyodide runtime, engine bundle, engine source copy
 frontend/public/pyodide/
 frontend/public/engine/
+frontend/public/icon.svg
+frontend/public/manifest.webmanifest
+frontend/public/og.png
 frontend/engine-src/
 
 # Keys (never commit)

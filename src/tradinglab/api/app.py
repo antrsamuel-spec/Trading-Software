@@ -173,7 +173,7 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
         for rec in recorder:
             rec.stop()
 
-    app = FastAPI(title="Trading Research Platform", version=__version__, lifespan=lifespan)
+    app = FastAPI(title="OBRIUM", version=__version__, lifespan=lifespan)
     app.add_middleware(PublicAccessMiddleware, settings=settings, code=access_code, enforce=bool(public_access))
     app.state.legal = settings
     app.state.gamma_root = cache_root() / "gamma_snapshots"

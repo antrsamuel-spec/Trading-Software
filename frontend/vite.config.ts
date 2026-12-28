@@ -7,9 +7,12 @@ const address = (process.env.SUPABASE_URL ?? "").trim();
 const account = { url: address ? new URL(address).origin : "", key: (process.env.SUPABASE_PUBLISHABLE_KEY ?? "").trim() };
 if (account.key && !account.key.startsWith("sb_publishable_")) throw new Error("SUPABASE_PUBLISHABLE_KEY must be the publishable key (sb_publishable_...). A secret key would be readable by every visitor.");
 
+// The social preview needs a full address. Vercel names its own; elsewhere the path alone is left.
+const site = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "";
+
 // The production build is served by FastAPI. `npm run dev` proxies API calls to it.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), { name: "site-address", transformIndexHtml: (html: string) => html.replaceAll("__SITE__", site) }],
   define: { __ACCOUNT__: JSON.stringify(account) },
   // The engine worker (D-092) loads Pyodide with a dynamic import, so it is built as an ES module.
   worker: { format: "es" },

@@ -42,7 +42,7 @@ async function downloadCsv(fingerprint: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `trades-${fingerprint.slice(0, 12)}.csv`;
+  a.download = `OBRIUM_trades-${fingerprint.slice(0, 12)}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

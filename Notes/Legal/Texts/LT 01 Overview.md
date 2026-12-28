@@ -12,7 +12,7 @@ Up: [[Legal Texts Index]] · Next: [[LT 02 Imprint|Imprint]]
 
 *The exact text visitors see in the app's Legal tab. Values in «» come from `config/legal.toml`. Edit the source file, then run `node scripts/legal_texts.ts`.*
 
-**Trading Research** is a free research and education tool for crypto markets, published privately by «name from config/legal.toml». It shows charts, tests trading ideas on past data and teaches how markets work.
+**OBRIUM** is a free research and education tool for crypto markets, published privately by «name from config/legal.toml». It shows charts, tests trading ideas on past data and teaches how markets work.
 
 - **No advice.** Nothing here is investment advice or a recommendation to buy or sell anything. See [[LT 04 Risk and no advice|Risk and no advice]].
 - **High risk.** Leveraged perpetual futures, on coins as well as on stocks and raw materials, can lose more than you put in. Most traders lose money.

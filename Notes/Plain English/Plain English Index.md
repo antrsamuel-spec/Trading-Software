@@ -158,6 +158,7 @@ Read them in order the first time; each one is short.
 - [[PE-79 Money, mood and attention]]
 - [[PE-80 Following an idea through]]
 - [[PE-81 Lessons that show their counting]]
+- [[PE-82 A new name, and the address kept private]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

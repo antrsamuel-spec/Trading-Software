@@ -16,7 +16,7 @@ Version «versions.terms», last updated «versions.updated». By using this sit
 
 ## 1. What this site is
 
-Trading Research (the "site") is a free research and education tool for crypto markets, published privately by «name from config/legal.toml» ("I", "me"). The whole program runs in your browser. It displays market data, simulates trading strategies on past data ("backtests") and contains educational lessons (the "Academy"). The site does not execute trades, hold money, open trading accounts or connect to any broker.
+OBRIUM (the "site") is a free research and education tool for crypto markets, published privately by «name from config/legal.toml» ("I", "me"). The whole program runs in your browser. It displays market data, simulates trading strategies on past data ("backtests") and contains educational lessons (the "Academy"). The site does not execute trades, hold money, open trading accounts or connect to any broker.
 
 **Your account.** To use the app you create a free account. Use an email address that belongs to you, choose a password you use nowhere else, and keep it to yourself. You can have the account deleted at any time by writing to «email from config/legal.toml». I may close an account that breaks section 6.
 

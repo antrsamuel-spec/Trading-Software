@@ -43,7 +43,7 @@ function Entrance({ recovering }: { recovering: boolean }) {
         ) : (
           <main className="gate-main">
             <Orbit />
-            <div className="gate-brand"><BrandMark /><h1>Trading Research</h1></div>
+            <div className="gate-brand"><BrandMark /><h1>OBRIUM</h1></div>
             {recovering ? <NewPassword /> : <SignInForm openLegal={setDoc} />}
           </main>
         )}

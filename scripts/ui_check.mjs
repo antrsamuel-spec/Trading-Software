@@ -363,7 +363,7 @@ try {
   let csv = "";
   for (let i = 0; i < 40 && !csv; i++) {
     await sleep(250);
-    const file = readdirSync(`${OUT}/downloads`).find((f) => f.startsWith("trades-") && f.endsWith(".csv"));
+    const file = readdirSync(`${OUT}/downloads`).find((f) => f.startsWith("OBRIUM_trades-") && f.endsWith(".csv"));
     if (file) csv = readFileSync(`${OUT}/downloads/${file}`, "utf-8");
   }
   check("CSV export downloads the trade list as a file", csv.startsWith("direction,quantity,entry_time") && (csv.trim().split("\n").length === tradeRows + 1 || csv.trim().split("\n").length > 500), csv.split("\n")[0]);
@@ -1511,7 +1511,7 @@ try {
     check("live prices: a charted market is not shown a second time in the top bar", !(await js(`!!document.querySelector('#price-strip [data-symbol="${onChart}"]')`)), `${onChart} | ${strip}`);
     const t1 = await js(`document.title`);
     await sleep(4000);
-    check("live prices: the browser tab shows the first chart's price", /^[A-Z0-9]+ [\d.]+ · Trading Research$/.test(t1), t1);
+    check("live prices: the browser tab shows the first chart's price", /^[A-Z0-9]+ [\d.]+ · OBRIUM$/.test(t1), t1);
     await js(`document.querySelector('#price-strip [data-symbol="${other}"]').click()`);
     check("live prices: clicking a price charts that market", await until(`(document.getElementById("readout")?.textContent || "").startsWith("${other}")`, 60000), await text("readout"));
     await pickTicker("symbol", "btc");
@@ -2736,7 +2736,7 @@ try {
     const menu = async (kind) => { await click("term-save-3"); await sleep(200); await js(`document.querySelector('.term-menu-pop [data-save="${kind}"]').click()`); };
     await go("BTC HP 1H"); await ready(3, `p.querySelectorAll("tbody tr").length > 50`, 40000);
     const csv = await saved(() => menu("csv")), lines = csv.bytes.toString("utf8").replace(/^\ufeff/, "").split("\r\n");
-    check("saving: the price history becomes a file with exact UTC times and its source", /^BTC_HP_1H_.*\.csv$/.test(csv.name) && lines[0] === "time_utc,open,high,low,close,volume" && /^\d{4}-\d\d-\d\dT\d\d:00:00.000Z,[\d.]+,/.test(lines[1]) && /Binance/.test(lines.at(-2)), `${csv.name} ${lines[1]} ${lines.at(-2)}`);
+    check("saving: the price history becomes a file with exact UTC times and its source", /^OBRIUM_BTC_HP_1H_.*\.csv$/.test(csv.name) && lines[0] === "time_utc,open,high,low,close,volume" && /^\d{4}-\d\d-\d\dT\d\d:00:00.000Z,[\d.]+,/.test(lines[1]) && /Binance/.test(lines.at(-2)), `${csv.name} ${lines[1]} ${lines.at(-2)}`);
     await go("MOST VOL"); await ready(3, `p.querySelectorAll("tbody tr").length >= 10`);
     const most = await saved(() => menu("csv")), top = most.bytes.toString("utf8").split("\r\n");
     check("saving: any table can be saved, with full numbers", top.length > 12 && /^\ufeff?#,Market,Name,Last,24 h,Volume,Funding/.test(top[0]) && Number(top[1].split(",")[5]) > 1e8, top.slice(0, 2).join(" / "));

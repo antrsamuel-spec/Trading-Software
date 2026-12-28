@@ -162,3 +162,5 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-156 A locked test counts only what came after it\|D-156]] | Only cases after the lock count, direction fixed | Edge programme |
 | [[D-157 The trade journal counts in R and stays in the browser\|D-157]] | Journal in R, typed by hand, kept in the browser | Edge programme |
 | [[D-158 A claim a lesson repeats is counted first\|D-158]] | Sayings that data can check are counted before a lesson repeats them | Edge programme |
+| [[D-159 The imprint comes from the environment\|D-159]] | Name and address come from environment variables, not the public repository | OBRIUM brief | Active |
+| [[D-160 The app is called OBRIUM\|D-160]] | The app is called OBRIUM | Owner request | Active |

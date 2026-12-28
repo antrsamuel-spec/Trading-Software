@@ -2,7 +2,7 @@
 import type { PointerEvent } from "react";
 
 import { calm } from "../chart/glide";
-import { ICONS } from "../components/Icons";
+import { BrandMark, ICONS } from "../components/Icons";
 import { greeting } from "../theme";
 import { signOut, useSession } from "./auth";
 import { Orbit } from "./Orbit";
@@ -27,6 +27,7 @@ export function StartPage({ name, onGo, onAppearance }: { name?: string; onGo: (
   return (
     <section className="start" id="start" aria-labelledby="start-title">
       <Orbit />
+      <div className="start-brand"><BrandMark /><b>OBRIUM</b></div>
       <h1 id="start-title">{greeting(name)}</h1>
       <div className="start-places">
         {PLACES.map((p) => (
