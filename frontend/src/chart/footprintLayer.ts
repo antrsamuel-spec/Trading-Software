@@ -5,8 +5,10 @@
 import type { IChartApi, IPrimitivePaneRenderer, IPrimitivePaneView, ISeriesApi, ISeriesPrimitive, SeriesAttachedParameter, SeriesType, Time } from "lightweight-charts";
 
 import type { FootprintBar } from "../api";
-import { cellColor, compact, imbalances, type MergedBar, mergeFactor, mergeRows, tight } from "../footprintGrid";
-import { fonts, palette } from "../theme";
+import { cellColor, compact, imbalances, type MergedBar, mergeFactor, mergeRows, runs, tight } from "../footprintGrid";
+import { fonts, palette, rgba } from "../theme";
+import { footprintModel } from "./footprintSettings";
+import type { Look, Value } from "./look";
 import type { Ohlc } from "./style";
 
 type DrawTarget = Parameters<IPrimitivePaneRenderer["draw"]>[0];
@@ -17,10 +19,10 @@ export const CELLS_FROM_PX = 14, TEXT_FROM_PX = 24;
 export const OPEN_BAR_PX = 58;
 /** Rows are combined on screen until one is at least this tall (CSS pixels), so a number fits in it. */
 export const ROW_PX = 10;
-/** Smallest and largest number size (CSS pixels). */
-const FONT_MIN = 6.5, FONT_FULL = 8.5, FONT_MAX = 11;
+/** Above this number size the full numbers are written; smaller, they are shortened (CSS pixels). */
+const FONT_FULL = 8.5;
 /** Which numbers the cells hold: sold × bought, only the delta of each row (narrow candles), or none. */
-export type Numbers = "both" | "delta" | "none";
+export type Numbers = "both" | "delta" | "total" | "none";
 
 export class FootprintLayer implements ISeriesPrimitive<Time> {
   private chart: IChartApi | null = null;
@@ -36,6 +38,7 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
   private maxTotal = 0;
   private maxFor = -1;
   private numbers: Numbers = "none";
+  private look: Look = {};
 
   /** `indexOf` gives a bar's place on the time axis; `onRows` hears the row size and the numbers shown when zooming changes them. */
   constructor(private readonly indexOf: (time: number) => number | undefined, private readonly onRows: (size: number, numbers: Numbers) => void = () => {}) {
@@ -61,11 +64,19 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
     this.requestUpdate?.();
   }
 
+  /** What the footprint's boxes say (D-171). */
+  setLook(look: Look): void {
+    this.look = look;
+    this.requestUpdate?.();
+  }
+
+  private opt<T extends Value>(key: string): T { return footprintModel.value(this.look, key) as T; }
+
   /** The forming candle as it glides: its thin candle beside the cells moves with it. */
   setTip(tip: Ohlc | null): void { this.tip = tip; }
 
   /** True when bars are wide enough for cells. */
-  opened(): boolean { return (this.chart?.timeScale().options().barSpacing ?? 0) >= CELLS_FROM_PX; }
+  opened(): boolean { return (this.chart?.timeScale().options().barSpacing ?? 0) >= this.opt<number>("foot.fromPx"); }
 
   /** The price range of one row as drawn now. */
   shownRowSize(): number { return this.rowSize * this.factor; }
@@ -91,13 +102,13 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
     const chart = this.chart, series = this.series;
     if (!chart || !series || !this.bars.length) return;
     const scale = chart.timeScale(), spacing = scale.options().barSpacing, range = scale.getVisibleLogicalRange();
-    if (spacing < CELLS_FROM_PX || !range) return;
+    if (spacing < this.opt<number>("foot.fromPx") || !range) return;
     const y = (price: number) => series.priceToCoordinate(price);
 
     // Rows as tall as a number needs: combine 1, 2, 5, 10 ... rows on screen.
     const ref = this.bars[this.bars.length - 1]!.close, a0 = y(ref + this.rowSize), b0 = y(ref);
     if (a0 === null || b0 === null) return;
-    const factor = mergeFactor(Math.abs(b0 - a0), ROW_PX);
+    const factor = mergeFactor(Math.abs(b0 - a0), this.opt<number>("foot.rowPx"));
     if (factor !== this.factor) { this.factor = factor; this.merged = new WeakMap(); this.onRows(this.shownRowSize(), this.numbers); }
     const size = this.shownRowSize(), rowPx = Math.abs(b0 - a0) * factor, maxTotal = this.busiest();
 
@@ -110,7 +121,11 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
     }
 
     target.useBitmapCoordinateSpace(({ context: ctx, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
-      const half = spacing * 0.48, candleCss = Math.max(2, Math.min(5, spacing * 0.07)), cellCss = 2 * half - candleCss - 2;
+      const candleShown = this.opt<boolean>("foot.candleShow");
+      const half = spacing * 0.48, candleCss = candleShown ? Math.max(2, Math.min(this.opt<number>("foot.candleWidth"), spacing * 0.07)) : 0;
+      const cellCss = 2 * half - candleCss - 2;
+      const content = this.opt<string>("foot.content"), length = this.opt<string>("foot.format");
+      const fontMin = this.opt<number>("foot.fontMin"), fontMax = Math.max(fontMin, this.opt<number>("foot.fontMax"));
       // One number size for every visible candle, as large as the row and the longest number allow. Like professional
       // platforms: sold × bought when it fits, shorter numbers when the full ones do not, and only the delta of each row
       // when the candle is too narrow for two numbers. A digit of the monospaced font is `digit` wide per pixel of size.
@@ -122,27 +137,48 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
         for (const v of visible) for (const l of v.rows.levels) for (const t of texts(l)) longest = Math.max(longest, t.length);
         return longest;
       };
-      const fit = (room: number, longest: number) => Math.min(FONT_MAX, rowPx - 2, room / (digit * longest));
+      const fit = (room: number, longest: number) => Math.min(fontMax, rowPx - 2, room / (digit * longest));
       const pairRoom = cellCss / 2 - narrowGap - margin, signed = (v: number) => (v > 0 ? "+" : "") + tight(v);
       let format: ((v: number) => string) | null = null, numbers: Numbers = "none", font = 0, longest = 1;
-      if (spacing >= TEXT_FROM_PX) {
-        if ((font = fit(pairRoom, (longest = longestOf((l) => [compact(l.bid), compact(l.ask)])))) >= FONT_FULL) [format, numbers] = [compact, "both"];
-        else if ((font = fit(pairRoom, (longest = longestOf((l) => [tight(l.bid), tight(l.ask)])))) >= FONT_MIN) [format, numbers] = [tight, "both"];
-        else if ((font = fit(cellCss - 2 * margin, (longest = longestOf((l) => [signed(l.delta)])))) >= FONT_MIN) [format, numbers] = [signed, "delta"];
+      // The longer wording of a number is tried first, then the shorter one, as far as the chosen length allows.
+      const wordings = (long: (v: number) => string, short: (v: number) => string) =>
+        length === "full" ? [[long, fontMin] as const] : length === "short" ? [[short, fontMin] as const]
+          : [[long, Math.max(fontMin, Math.min(FONT_FULL, fontMax))] as const, [short, fontMin] as const];
+      const attempt = (room: number, texts: (f: (v: number) => string) => (l: MergedBar["levels"][number]) => string[], long: (v: number) => string, short: (v: number) => string, kind: Numbers) => {
+        for (const [f, least] of wordings(long, short)) {
+          const size = fit(room, (longest = longestOf(texts(f))));
+          if (size >= least) { [format, numbers, font] = [f, kind, size]; return true; }
+        }
+        return false;
+      };
+      if (spacing >= this.opt<number>("foot.textFromPx") && content !== "off") {
+        const pair = () => attempt(pairRoom, (f) => (l) => [f(l.bid), f(l.ask)], compact, tight, "both");
+        const one = (kind: "delta" | "total") => attempt(cellCss - 2 * margin, (f) => (l) => [kind === "delta" ? f(l.delta) : f(l.total)],
+          kind === "delta" ? (v) => (v > 0 ? "+" : "") + compact(v) : compact, kind === "delta" ? signed : tight, kind);
+        if (content === "delta" || content === "total") one(content);
+        else if (!pair() && content === "auto") attempt(cellCss - 2 * margin, () => (l) => [signed(l.delta)], signed, signed, "delta");
       }
       if (numbers !== this.numbers) { this.numbers = numbers; this.onRows(size, numbers); }
       // With room to spare the two numbers sit either side of a "×"; otherwise just a small gap.
-      const wideGap = font * digit * 0.5 + 3, times = numbers === "both" && pairRoom + narrowGap - longest * digit * font >= wideGap;
+      const wideGap = font * digit * 0.5 + 3, times = this.opt<boolean>("foot.times") && (numbers as Numbers) === "both" && pairRoom + narrowGap - longest * digit * font >= wideGap;
       const gapCss = times ? wideGap : narrowGap;
       // Numbers need calm cells; without numbers the colour carries everything.
-      const tint = format ? 0.5 : 1.6;
+      const colorBy = this.opt<string>("foot.colorBy"), tint = (format ? 0.5 : 1.6) * (this.opt<number>("foot.strength") / 100);
+      const own = (key: string, themed: string) => this.opt<string>(key) || themed;
+      const up = own("foot.up", palette.up), down = own("foot.down", palette.down);
+      const colours = { up, down, neutral: own("foot.neutral", palette.neutral) };
+      const balanced = this.opt<number>("foot.balanced") / 100, textColour = own("foot.textColor", palette.text);
+      const imbShow = this.opt<boolean>("foot.imb"), ratio = this.opt<number>("foot.imbRatio"), imbBold = this.opt<boolean>("foot.imbBold");
+      const imbBuy = own("foot.imbBuy", palette.up), imbSell = own("foot.imbSell", palette.down), imbFill = this.opt<boolean>("foot.imbFill");
+      const stack = Number(this.opt<string>("foot.imbStack")) || 0, imbLeast = maxTotal * (this.opt<number>("foot.imbMin") / 100);
+      const written = maxTotal * (this.opt<number>("foot.minShare") / 100);
       // For the check script: what is drawn (number size in CSS pixels, which numbers, rows combined, bar width).
       chart.chartElement().dataset.footprint = `${font.toFixed(1)} ${numbers}${format === tight ? "-short" : ""} ${factor} ${spacing.toFixed(0)}`;
       ctx.textBaseline = "middle";
 
       for (const { bar, centre, rows } of visible) {
         const left = Math.round((centre - half) * hr), right = Math.round((centre + half) * hr);
-        const candleWidth = Math.max(2, Math.round(candleCss * hr)), x0 = left + candleWidth + Math.round(2 * hr), width = right - x0;
+        const candleWidth = candleShown ? Math.max(2, Math.round(candleCss * hr)) : 0, x0 = left + candleWidth + Math.round(2 * hr), width = right - x0;
         const now: Ohlc = this.tip?.time === bar.time ? this.tip : bar;
 
         // The candle underneath gives way to the cells.
@@ -151,20 +187,27 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
         ctx.fillStyle = palette.surface;
         ctx.fillRect(left - 1, Math.round(top * vr) - 1, right - left + 2, Math.round((floor - top) * vr) + 2);
 
-        const flags = numbers === "both" ? imbalances(rows.levels, size) : [];
+        const flags = imbShow ? imbalances(rows.levels, size, ratio).map((f, i) => ({ buy: f.buy && rows.levels[i]!.ask >= imbLeast, sell: f.sell && rows.levels[i]!.bid >= imbLeast })) : [];
+        const stacked = stack ? { buy: runs(rows.levels, size, flags.map((f) => f.buy), stack), sell: runs(rows.levels, size, flags.map((f) => f.sell), stack) } : null;
         rows.levels.forEach((level, i) => {
           const a = y(level.price + size), b = y(level.price);
           if (a === null || b === null) return;
           const y0 = Math.round(a * vr) + 1, height = Math.max(1, Math.round(b * vr) - y0);
-          ctx.fillStyle = cellColor({ ...level, isPoc: false }, maxTotal, tint);
-          ctx.fillRect(x0, y0, width, height);
-          if (level.price === rows.poc) {
-            const line = Math.max(1, Math.round(1.5 * hr));
-            ctx.strokeStyle = palette.accent;
+          if (colorBy !== "none") {
+            ctx.fillStyle = cellColor({ ...level, isPoc: false }, maxTotal, tint, colours, colorBy === "volume" ? Infinity : balanced);
+            ctx.fillRect(x0, y0, width, height);
+          }
+          // Stacked imbalances: a bar at the buyers' (right) or sellers' (left) edge of the cells.
+          const bar3 = Math.max(2, Math.round(3 * hr));
+          if (stacked?.buy[i]) { ctx.fillStyle = imbBuy; ctx.fillRect(x0 + width - bar3, y0, bar3, height); }
+          if (stacked?.sell[i]) { ctx.fillStyle = imbSell; ctx.fillRect(x0, y0, bar3, height); }
+          if (level.price === rows.poc && this.opt<boolean>("foot.pocShow")) {
+            const line = Math.max(1, Math.round(this.opt<number>("foot.pocWidth") * hr));
+            ctx.strokeStyle = own("foot.pocColor", palette.accent);
             ctx.lineWidth = line;
             ctx.strokeRect(x0 + line / 2, y0 + line / 2, width - line, Math.max(1, height - line));
           }
-          if (!format) return;
+          if (!format || level.total < written) return;
           const middle = x0 + width / 2, line = y0 + height / 2, gap = gapCss * hr;
           const write = (text: string, x: number, align: CanvasTextAlign, strong: boolean, colour: string) => {
             ctx.font = `${strong ? 700 : 500} ${Math.round(font * vr)}px ${fonts.mono}`;
@@ -172,17 +215,19 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
             ctx.textAlign = align;
             ctx.fillText(text, x, line);
           };
-          if (numbers === "delta") { write(format(level.delta), middle, "center", false, palette.text); return; }
-          const flag = flags[i]!;
-          write(format(level.bid), middle - gap, "right", flag.sell, flag.sell ? palette.down : palette.text);
-          write(format(level.ask), middle + gap, "left", flag.buy, flag.buy ? palette.up : palette.text);
+          if (numbers !== "both") { write(format(numbers === "delta" ? level.delta : level.total), middle, "center", false, textColour); return; }
+          const flag = flags[i] ?? { buy: false, sell: false };
+          if (imbFill) for (const [on, colour, from] of [[flag.sell, imbSell, x0], [flag.buy, imbBuy, middle]] as const)
+            if (on) { ctx.fillStyle = rgba(colour, 0.35); ctx.fillRect(from, y0, width / 2, height); }
+          write(format(level.bid), middle - gap, "right", flag.sell && imbBold, flag.sell ? imbSell : textColour);
+          write(format(level.ask), middle + gap, "left", flag.buy && imbBold, flag.buy ? imbBuy : textColour);
           if (times) write("×", middle, "center", false, palette.muted);
         });
 
         // Thin candle at the left edge: wick high-low, body open-close.
         const high = y(now.high), low = y(now.low), open = y(now.open), close = y(now.close);
-        if (high === null || low === null || open === null || close === null) continue;
-        ctx.fillStyle = now.close >= now.open ? palette.up : palette.down;
+        if (!candleShown || high === null || low === null || open === null || close === null) continue;
+        ctx.fillStyle = now.close >= now.open ? up : down;
         const wick = Math.max(1, Math.round(hr));
         ctx.fillRect(left + Math.round((candleWidth - wick) / 2), Math.round(high * vr), wick, Math.max(1, Math.round((low - high) * vr)));
         ctx.fillRect(left, Math.round(Math.min(open, close) * vr), candleWidth, Math.max(1, Math.round(Math.abs(close - open) * vr)));

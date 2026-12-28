@@ -10,6 +10,7 @@ Asked for on 28 December 2026: change every single thing, its look and how it wo
 |---|---|---|
 | C1 | Price chart look: name in the background, candle body, border, wick, width, background, axis text, grid lines, crosshair, last-price line, price and time scales; use on all charts | built |
 | C2 | Each indicator in its own box: colour, thickness, line style, levels, and how it is calculated (source price, average type, lengths) | built |
-| C3 | Footprint, order book, heatmap, volume profile: what is counted, filters, imbalance rules, colour ramps, numbers and text | next |
-| C4 | Workspace: add, rename, reorder and drag tabs; place charts and tools freely; save and switch workspaces | |
+| C3 | Footprint, order book behind the price, live heatmap: what is shown, filters, imbalance rules, colour ramps, numbers and text (volume profile is an indicator, C2) | built |
+| Frame | A thin frame around the content as the default, and an interface-size slider | built |
+| C4 | Workspace: add, rename, reorder and drag tabs; place charts and tools freely; save and switch workspaces | next |
 | C5 | Everything else: table columns, fonts, sizes and spacing, the top bar, keyboard shortcuts, named templates, export and import | |

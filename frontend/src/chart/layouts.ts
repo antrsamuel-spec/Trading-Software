@@ -3,7 +3,10 @@ import { cleanStyle, DEFAULT_STYLE, type ChartStyle } from "./style";
 import type { DataSelection } from "../api";
 import type { HeatmapMode } from "../components/HeatmapPanel";
 import { BAR_MODES } from "../live/tape";
+import { footprintModel } from "./footprintSettings";
+import { heatModel } from "./heatSettings";
 import { cleanIndicatorStyle } from "./indicatorSettings";
+import type { Look } from "./look";
 import { cleanParams, DEF, DEFAULT_INDICATORS, type IndicatorConfig } from "./indicators";
 import { cleanTiles, tilesOf, type SplitNode, type Tile } from "./tiles";
 
@@ -48,12 +51,14 @@ export interface CellSettings {
   footprint: FootprintSettings;
 }
 
-export interface FootprintSettings { rowSize: number; delta: boolean; cumdelta: boolean }
+export interface FootprintSettings { rowSize: number; delta: boolean; cumdelta: boolean; look?: Look }
 export const DEFAULT_FOOTPRINT: FootprintSettings = { rowSize: 0, delta: true, cumdelta: true };
 
 export function cleanFootprint(raw: unknown): FootprintSettings {
   const r = (raw ?? {}) as Partial<FootprintSettings>;
-  return { rowSize: typeof r.rowSize === "number" && r.rowSize > 0 && Number.isFinite(r.rowSize) ? r.rowSize : 0, delta: r.delta !== false, cumdelta: r.cumdelta !== false };
+  const look = footprintModel.clean(r.look);
+  return { rowSize: typeof r.rowSize === "number" && r.rowSize > 0 && Number.isFinite(r.rowSize) ? r.rowSize : 0, delta: r.delta !== false, cumdelta: r.cumdelta !== false,
+    ...(Object.keys(look).length ? { look } : {}) };
 }
 
 export interface ScreenSettings {
@@ -87,6 +92,8 @@ export interface LiveSettings {
   /** Price rows grouped by this many base rows */
   group: number;
   trades: boolean;
+  /** What the heatmap's boxes say (D-171) */
+  look?: Look;
 }
 
 export const LIVE_GROUPS = [1, 2, 5, 10, 25] as const;
@@ -94,7 +101,9 @@ export const DEFAULT_LIVE: LiveSettings = { contrast: 1, group: 1, trades: true 
 
 export function cleanLive(raw: unknown): LiveSettings {
   const r = (raw ?? {}) as Partial<LiveSettings>;
+  const look = heatModel.clean(r.look);
   return {
+    ...(Object.keys(look).length ? { look } : {}),
     contrast: typeof r.contrast === "number" && Number.isFinite(r.contrast) ? Math.min(4, Math.max(0.25, r.contrast)) : DEFAULT_LIVE.contrast,
     group: (LIVE_GROUPS as readonly number[]).includes(r.group as number) ? (r.group as number) : DEFAULT_LIVE.group,
     trades: typeof r.trades === "boolean" ? r.trades : DEFAULT_LIVE.trades,

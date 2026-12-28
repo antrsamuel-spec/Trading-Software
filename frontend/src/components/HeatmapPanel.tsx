@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ApiError, api, type BookSample, type HeatmapResponse, type HeatmapSource } from "../api";
 import { formatFull, type Zone } from "../format";
 import { heatCells, heatColor, type HeatBar, type HeatCell } from "../chart/heatmapLayer";
+import type { Look } from "../chart/look";
 import { formatGex } from "./GammaPanel";
 import { usePid } from "../ids";
 
@@ -96,7 +97,7 @@ export function useHeatmap(symbol: string, interval: string, mode: HeatmapMode, 
 }
 
 /** Status, colour key, notes and credit under the chart. */
-export function HeatmapStatus({ mode, state, zone }: { mode: HeatmapMode; state: HeatmapState; zone: Zone }) {
+export function HeatmapStatus({ mode, state, zone, look }: { mode: HeatmapMode; state: HeatmapState; zone: Zone; look?: Look }) {
   const pid = usePid();
   if (mode === "off") return null;
   const { data, sample, error, cells } = state;
@@ -116,7 +117,7 @@ export function HeatmapStatus({ mode, state, zone }: { mode: HeatmapMode; state:
     <div id={pid("heatmap-info")} className="footer heatmap-info" title={data?.notes.join(" ")}>
       <span className="heat-key" title="Colour key: thin to thick resting liquidity">
         <span className="muted">Thin</span>
-        {[0.1, 0.3, 0.5, 0.7, 0.85, 1].map((x) => <i key={x} style={{ background: heatColor(x) }} />)}
+        {[0.1, 0.3, 0.5, 0.7, 0.85, 1].map((x) => <i key={x} style={{ background: heatColor(x, look) }} />)}
         <span className="muted">Thick</span>
       </span>
       <span id={pid("heatmap-status")}>{status}</span>

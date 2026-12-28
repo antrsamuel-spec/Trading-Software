@@ -557,7 +557,9 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/drawbar.ts` | The floating drawing bar ([[D-121 Chart names and one floating drawing bar\|D-121]]): one bar for every chart of the Chart tab |
 | `frontend/src/chart/drawings.ts` | Drawings on the candle chart ([[D-108 Drawings alarms shortcuts setups\|D-108]], [[D-121 Chart names and one floating drawing bar\|D-121]], [[D-122 Clickable drawings and a tool catalogue\|D-122]]): storage, selection, undo, and the layer that paints them |
 | `frontend/src/chart/flow.ts` | Where footprint data is missing (OBRIUM item 3): lines break there, and the candles are hatched |
+| `frontend/src/chart/footprintSettings.ts` | The footprint's boxes ([[D-171 Footprint and heatmap have their own boxes\|D-171]]): which cells are drawn, what is written in them, what counts as an imbalance and how they are coloured |
 | `frontend/src/chart/glide.ts` | Fluid live charts ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
+| `frontend/src/chart/heatSettings.ts` | The live heatmap's boxes ([[D-171 Footprint and heatmap have their own boxes\|D-171]]): what counts as bright, the colours, the quotes, the trades, the book and the opening view |
 | `frontend/src/chart/indicatorSettings.ts` | The boxes of each indicator ([[D-170 Each indicator has its own boxes for calculation and drawing\|D-170]]), made from its parameters and what it draws: how it is calculated, its shape, one box for every line, the histogram and the levels |
 | `frontend/src/chart/keepFitted.ts` | Shows the whole history of a small chart, and keeps showing it when the chart gets a new size ([[D-142 High volume nodes and heavy absorption\|D-142]]): the chart library keeps the bar width instead, which left half of an enlarged panel empty |
 | `frontend/src/chart/labels.ts` | Names beside points without covering each other ([[D-145 Every market, and the exchange behind it\|D-145]]) |
@@ -662,6 +664,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/field.test.ts` | Tests: the gamma field ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/flowLine.test.ts` | Tests: lines over footprint bars |
 | `frontend/src/footprintLive.test.ts` | Tests: live footprint ([[D-109 Live footprint\|D-109]]) |
+| `frontend/src/footprintSettings.test.ts` | Tests: footprint and heatmap settings |
 | `frontend/src/forward.test.ts` | Locked tests: which candles count, what is kept and what the words say |
 | `frontend/src/forward.ts` | Locked tests ([[D-156 A locked test counts only what came after it\|D-156]]): a condition, its direction and the moment they were fixed |
 | `frontend/src/glide.test.ts` | Tests: fluid live candles ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |

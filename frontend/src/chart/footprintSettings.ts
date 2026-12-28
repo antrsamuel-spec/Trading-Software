@@ -1,0 +1,51 @@
+/** The footprint's boxes (D-171): which cells are drawn, what is written in them, what counts as an imbalance and how they are coloured. */
+import type { Palette } from "../theme";
+import { LOOK, makeModel, type Field, type Look, type Section } from "./look";
+
+const color = (key: string, label: string): Field => ({ key, label, type: "color", def: "" });
+const toggle = (key: string, label: string, def = true, help?: string): Field => ({ key, label, type: "toggle", def, ...(help ? { help } : {}) });
+const number = (key: string, label: string, def: number, min: number, max: number, step = 1, help?: string): Field => ({ key, label, type: "number", def, min, max, step, ...(help ? { help } : {}) });
+const select = (key: string, label: string, def: string, options: [string, string][], help?: string): Field => ({ key, label, type: "select", def, options, ...(help ? { help } : {}) });
+
+export const FOOTPRINT: Section = { id: "foot", title: "Footprint", fields: [], sections: [
+  { id: "foot.cells", title: "When cells appear", fields: [
+    number("foot.fromPx", "Cells from, points wide", 14, 8, 60, 1, "Narrower than this, a candle stays an ordinary candle"),
+    number("foot.textFromPx", "Numbers from, points wide", 24, 12, 120),
+    number("foot.rowPx", "Smallest row height", 10, 6, 40, 1, "Price rows are added together until one is this tall")] },
+  { id: "foot.numbers", title: "Numbers", fields: [
+    select("foot.content", "Written", "auto", [["auto", "Sold × bought, delta when narrow"], ["both", "Sold × bought"], ["delta", "Delta"], ["total", "Total volume"], ["off", "Nothing"]]),
+    select("foot.format", "Length", "auto", [["auto", "Shorten when narrow"], ["full", "Always full"], ["short", "Always short"]]),
+    number("foot.minShare", "Hide rows under %", 0, 0, 50, 1, "Rows with less than this share of the busiest row carry no number"),
+    number("foot.fontMin", "Smallest size", 6.5, 5, 12, 0.5), number("foot.fontMax", "Largest size", 11, 7, 18, 0.5),
+    toggle("foot.times", "× between the two"), color("foot.textColor", "Colour")] },
+  { id: "foot.imbalance", title: "Imbalances", fields: [
+    toggle("foot.imb", "Mark them", true, "Bought against sold one row lower, and the reverse"),
+    number("foot.imbRatio", "At least × times", 3, 1.5, 10, 0.5),
+    number("foot.imbMin", "Ignore rows under %", 0, 0, 50, 1, "Share of the busiest row a volume needs to count"),
+    select("foot.imbStack", "Stacked: rows in a row", "off", [["off", "Not marked"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"]], "A bar beside neighbouring rows imbalanced the same way"),
+    toggle("foot.imbBold", "Bold number"), toggle("foot.imbFill", "Fill behind the number", false), color("foot.imbBuy", "Buyers"), color("foot.imbSell", "Sellers")] },
+  { id: "foot.poc", title: "Busiest price of a candle", fields: [toggle("foot.pocShow", "Frame it"), color("foot.pocColor", "Colour"), number("foot.pocWidth", "Thickness", 1.5, 0.5, 4, 0.5)] },
+  { id: "foot.colors", title: "Cell colours", fields: [
+    select("foot.colorBy", "Coloured by", "delta", [["delta", "Who was aggressive"], ["volume", "Volume only"], ["none", "No colour"]]),
+    color("foot.up", "Buyers"), color("foot.down", "Sellers"), color("foot.neutral", "Balanced or volume"),
+    number("foot.strength", "Strength %", 100, 20, 300, 10), number("foot.balanced", "Balanced below %", 5, 0, 50, 1, "Delta below this share of a row's volume counts as balanced")] },
+  { id: "foot.candle", title: "Small candle beside the cells", fields: [toggle("foot.candleShow", "Show"), number("foot.candleWidth", "Widest, points", 5, 2, 14)] },
+] };
+
+export const footprintModel = makeModel([FOOTPRINT]);
+/** A footprint chart's boxes: its own and everything every chart has. */
+export const footprintChartModel = makeModel([FOOTPRINT, ...LOOK]);
+
+/** Splits what the boxes of a footprint chart hold into the chart's look and the footprint's. */
+export function splitLook(all: Look): { look: Look; foot: Look } {
+  const look: Look = {}, foot: Look = {};
+  for (const [k, v] of Object.entries(all)) (k.startsWith("foot.") ? foot : look)[k] = v;
+  return { look, foot };
+}
+
+export function footColor(key: string, p: Palette): string {
+  if (key === "foot.up" || key === "foot.imbBuy") return p.up;
+  if (key === "foot.down" || key === "foot.imbSell") return p.down;
+  if (key === "foot.neutral") return p.neutral;
+  return key === "foot.pocColor" ? p.accent : p.text;
+}

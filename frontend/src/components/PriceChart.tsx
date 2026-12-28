@@ -45,7 +45,7 @@ import { TOOL, type DrawKind, type Tool } from "../chart/drawTools";
 import { calm, CandleGlide, handsOn, PointGlide, ScaleGlide, slideIn } from "../chart/glide";
 import { addAlarm, removeAlarm, subscribeAlarms, waitingAlarms } from "../live/alarms";
 import { barColour, drawnStyle, levelStyle, lineCount } from "../chart/indicatorSettings";
-import { lookOptions, sectionAt } from "../chart/look";
+import { type Look, lookOptions, sectionAt } from "../chart/look";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
 import { dvol } from "../options/feed";
 import { chartLayout, chartSky, crosshairColors, fonts, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
@@ -67,6 +67,8 @@ export interface FootprintView {
   rowSize: number;
   /** Called with the first bar on screen while cells are shown. */
   need: (from: number) => void;
+  /** What the footprint's boxes say (D-171). */
+  look?: Look;
 }
 
 interface Props {
@@ -139,6 +141,7 @@ function watermarkOptions(style: ChartStyle) {
 
 /** Theme colours first, then what was chosen for this chart (D-168). A moving background stays visible. */
 function applyLook(h: Handles, style: ChartStyle) {
+  h.heat.setLook(style.look ?? {});
   const own = lookOptions(style.look ?? {}, palette), { layout, grid, ...rest } = own.chart;
   const { background, ...text } = layout;
   h.chart.applyOptions({ ...rest, layout: { ...text, ...(chartSky() === "none" ? { background } : {}) },
@@ -662,11 +665,12 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const h = handles.current;
     if (!h) return;
     h.layer.highlight.strong = cells;
+    h.foot.setLook(footprint?.look ?? {});
     h.foot.setData(footprint?.bars ?? [], footprint?.rowSize ?? 1);
     // Candles of the loaded window without trades (still loading, or never loaded) are hatched (OBRIUM item 3).
     const from = footprint?.base ? Date.parse(footprint.base.window.start) / 1000 : Infinity;
     h.hatch.set(cells && footprint ? missingTimes((payload?.bars ?? []).filter((b) => b.time >= from).map((b) => b.time), footprint.bars) : []);
-  }, [footprint?.bars, footprint?.base, footprint?.rowSize, cells, payload, themeVersion]);
+  }, [footprint?.bars, footprint?.base, footprint?.rowSize, footprint?.look, cells, payload, themeVersion]);
 
   // Indicator data and colours: on new data, new parameters and theme changes (colours are read now, D-087).
   useEffect(() => {

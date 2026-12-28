@@ -13,6 +13,7 @@ import type {
 
 import type { BookSample, HeatmapResponse } from "../api";
 import { mix, palette, rgba } from "../theme";
+import { lookValue, type Look, type Value } from "./look";
 
 type DrawTarget = Parameters<IPrimitivePaneRenderer["draw"]>[0];
 
@@ -68,10 +69,10 @@ export function heatScale(cells: readonly HeatCell[], quantile = 0.97): number {
 
 /** 0..1 -> colour: faint accent for thin liquidity, stronger accent for thick, lightened towards the text colour
  * at the very top. Kept translucent (at most 45 %) so the candles stay readable on top of it. */
-export function heatColor(x: number): string {
-  const v = Math.max(0, Math.min(1, x));
-  const base = v < 0.75 ? palette.accent : mix(palette.accent, palette.text, ((v - 0.75) / 0.25) * 0.45);
-  return rgba(base, 0.04 + 0.41 * v);
+export function heatColor(x: number, look: Look = {}): string {
+  const v = Math.max(0, Math.min(1, x)), own = (lookValue(look, "book.color") as string) || palette.accent;
+  const base = v < 0.75 ? own : mix(own, palette.text, ((v - 0.75) / 0.25) * 0.45);
+  return rgba(base, Math.min(0.95, (0.04 + 0.41 * v) * ((lookValue(look, "book.strength") as number) / 100)));
 }
 
 /** How long the current-book profile stays on screen without a new snapshot. */
@@ -86,6 +87,17 @@ export class HeatmapLayer implements ISeriesPrimitive<Time> {
   private times: number[] = [];
   private scale = 1;
   private sample: BookSample | null = null;
+  private look: Look = {};
+  private cells: readonly HeatCell[] = [];
+
+  /** What the chart's boxes say about the order book behind the price. */
+  setLook(look: Look): void {
+    this.look = look;
+    this.scale = heatScale(this.cells, this.opt<number>("book.clip") / 100);
+    this.requestUpdate?.();
+  }
+
+  private opt<T extends Value>(key: string): T { return lookValue(this.look, key) as T; }
 
   constructor() {
     const renderer: IPrimitivePaneRenderer = { draw: (target) => this.draw(target) };
@@ -118,7 +130,8 @@ export class HeatmapLayer implements ISeriesPrimitive<Time> {
       if (list) list.push(c); else this.byTime.set(c.t, [c]);
     }
     this.times = [...times];
-    this.scale = heatScale(cells);
+    this.cells = cells;
+    this.scale = heatScale(cells, this.opt<number>("book.clip") / 100);
     this.requestUpdate?.();
   }
 
@@ -154,7 +167,7 @@ export class HeatmapLayer implements ISeriesPrimitive<Time> {
     if (origin === null || next === null) return;
     const half = (next - origin) / 2;
     target.useBitmapCoordinateSpace(({ context, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
-      if (range && this.byTime.size) {
+      if (range && this.byTime.size && this.opt<boolean>("book.cells")) {
         const first = Math.max(0, Math.floor(range.from) - 1), last = Math.min(this.times.length - 1, Math.ceil(range.to) + 1);
         for (let i = first; i <= last; i++) {
           const cells = this.byTime.get(this.times[i]!);
@@ -167,7 +180,7 @@ export class HeatmapLayer implements ISeriesPrimitive<Time> {
             if (yTop === null || yBottom === null) continue;
             const y0 = Math.round(yTop * vr), y1 = Math.max(Math.round(yBottom * vr), y0 + 1);
             if (y1 < 0 || y0 > bitmapSize.height) continue;
-            context.fillStyle = heatColor(Math.sqrt(c.density / this.scale));
+            context.fillStyle = heatColor(Math.sqrt(c.density / this.scale), this.look);
             context.fillRect(x0, y0, Math.max(1, x1 - x0), y1 - y0);
           }
         }
@@ -179,21 +192,21 @@ export class HeatmapLayer implements ISeriesPrimitive<Time> {
   /** Current book: bars from the right edge, length by quantity (bids in the buyers' colour, asks in the sellers'). */
   private drawProfile(context: CanvasRenderingContext2D, width: number, height: number, hr: number, vr: number): void {
     const s = this.sample, series = this.series;
-    if (!s || !series || Date.now() - Date.parse(s.as_of) > PROFILE_MAX_AGE_MS) return;
+    if (!s || !series || !this.opt<boolean>("book.now") || Date.now() - Date.parse(s.as_of) > PROFILE_MAX_AGE_MS) return;
     const rows: [number, number, string][] = [
       ...s.bids.map(([p, q]) => [p, q, palette.up] as [number, number, string]),
       ...s.asks.map(([p, q]) => [p, q, palette.down] as [number, number, string]),
     ];
     const most = Math.max(...rows.map((r) => r[1]), 0);
     if (most <= 0) return;
-    const maxWidth = 90 * hr;
+    const maxWidth = this.opt<number>("book.width") * hr;
     for (const [p, q, colour] of rows) {
       const yTop = series.priceToCoordinate(p + s.row_size), yBottom = series.priceToCoordinate(p);
       if (yTop === null || yBottom === null) continue;
       const y0 = Math.round(yTop * vr), y1 = Math.max(Math.round(yBottom * vr) - 1, y0 + 1);
       if (y1 < 0 || y0 > height) continue;
       const w = Math.max(1, Math.round((q / most) * maxWidth));
-      context.fillStyle = rgba(colour, 0.55);
+      context.fillStyle = rgba(colour, this.opt<number>("book.opacity") / 100);
       context.fillRect(width - w, y0, w, y1 - y0);
     }
   }

@@ -50,6 +50,11 @@ export const LOOK: Section[] = [
     { id: "crosshair.labelBox", title: "Axis labels", fields: [color("crosshair.labelColor", "Background")] },
   ] },
   { id: "priceLine", title: "Line at the last price", fields: [toggle("priceLine.show", "Show the line"), toggle("priceLine.label", "Show the price on the axis"), ...line("priceLine.line", "dashed")] },
+  { id: "book", title: "Order book behind the price", fields: [], sections: [
+    { id: "book.cellsBox", title: "Recorded cells", fields: [toggle("book.cells", "Show"), color("book.color", "Colour"), number("book.strength", "Strength %", 100, 20, 220, 10),
+      number("book.clip", "Full colour at percentile", 97, 70, 100)] },
+    { id: "book.nowBox", title: "Book now, at the right edge", fields: [toggle("book.now", "Show"), number("book.width", "Width", 90, 30, 300, 10), number("book.opacity", "Strength %", 55, 10, 100, 5)] },
+  ] },
   { id: "scales", title: "Price and time scales", fields: [], sections: [
     { id: "scales.roomBox", title: "Room around the candles", fields: [number("scales.marginTop", "Above %", 10, 0, 45), number("scales.marginBottom", "Below %", 8, 0, 45)] },
     { id: "scales.behaviourBox", title: "Behaviour", fields: [toggle("scales.invert", "Upside down", false, "Falling prices go up: a check on your own bias"),

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { CANDLE_DEMOS, FOOTPRINT_DEMOS, type DemoResult } from "../academy/demos";
 import type { DemoRequest } from "../academy/guide";
@@ -32,6 +33,7 @@ import { Grip, Tiles } from "./Tiles";
 import { addTile, evenTiles, reading, removeTile, tilesOf } from "../chart/tiles";
 import { newIndicator, type IndicatorConfig } from "../chart/indicators";
 import { useFootprint } from "../live/useFootprint";
+import { footColor, footprintChartModel, splitLook } from "../chart/footprintSettings";
 import { useThemeVersion } from "../theme";
 import { PriceChart } from "./PriceChart";
 import { Guard } from "./Guard";
@@ -232,8 +234,12 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
     </IdPrefix.Provider>
   );
 
-  return (
-    <div className="chart-tab">
+  // In the Frame layout the layout row is one button in the top bar, so the charts get its height (D-172).
+  useThemeVersion();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => { setSlot(document.getElementById("topbar-tools")); }, []);
+  const framed = document.documentElement.dataset.layout === "frame" && !!slot;
+  const layoutBar = (
       <div className="layout-bar" id="chart-layout-bar">
         <span className="muted">Layout</span>
         <div className="layout-picker" id="chart-layout-picker" role="radiogroup" aria-label="Chart layout">
@@ -262,6 +268,13 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
           onClick={() => setHelp(!help)}>Shortcuts</button>
         <LearnLink lesson="chart-layouts" />
       </div>
+  );
+
+  return (
+    <div className="chart-tab">
+      {!framed ? layoutBar : visible && createPortal(
+        <Pop id="chart-layout-menu" panelId="chart-layout-panel" name="Chart layout" keep visible={visible} label="Layout"
+          title="Arrange the charts, add one, and see the keyboard shortcuts">{layoutBar}</Pop>, slot)}
       {help && <ShortcutHelp intervals={meta.intervals} onClose={() => setHelp(false)} />}
       {visible && anyCandles && <DrawingOptions markets={candleMarkets} />}
       {/* The drawing bar sits beside the charts until it is dragged out (D-132). */}
@@ -413,8 +426,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
   const symbolInfo = meta.symbols.find((s) => s.symbol === selection.symbol);
   const foot = useFootprint({ on: isFootprint && visible, spec: symbolInfo, interval: selection.interval, rowSize: fp.rowSize,
     candles: shown?.bars ?? null, stream: !demo });
-  const footView = useMemo(() => (isFootprint ? { bars: foot.bars, base: foot.data, rowSize: foot.rowSize ?? 1, need: foot.need } : null),
-    [isFootprint, foot.bars, foot.data, foot.rowSize, foot.need]);
+  const footView = useMemo(() => (isFootprint ? { bars: foot.bars, base: foot.data, rowSize: foot.rowSize ?? 1, need: foot.need, ...(fp.look ? { look: fp.look } : {}) } : null),
+    [isFootprint, foot.bars, foot.data, foot.rowSize, foot.need, fp.look]);
 
   const demoResult = useMemo(() => {
     if (demo?.stop.type === "footprint") {
@@ -527,8 +540,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         <Pop id={pid("settings")} panelId={pid("chart-settings")} name={`Settings of chart ${index + 1}`} keep visible={visible} title="Everything else this chart can do"
           label={<><span className="long">Settings</span><span className="short" aria-hidden="true">⋯</span></>}>
           <div className="pop-grid" ref={settingsSlot}>
-            <button type="button" id={pid("customise")} className="btn" title="Every setting of this chart, each in its own small box. A right click on the chart opens the box of what you click."
-              onClick={(e) => setLooking({ section: null, x: e.clientX, y: e.clientY })}>Customise every detail…</button>
+            {candles && <button type="button" id={pid("customise")} className="btn" title="Every setting of this chart, each in its own small box. A right click on the chart opens the box of what you click."
+              onClick={(e) => setLooking({ section: null, x: e.clientX, y: e.clientY })}>Customise every detail…</button>}
             {candles && <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} part="history" />}
             {isFootprint && (
               <label title="Price step of one row. Empty: chosen to fit the timeframe.">
@@ -610,8 +623,13 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       {tuning && tuned && visible && <LookBoxes model={tuned.model} look={tuned.values} title={indicatorTitle(tuningOf!)} start={tuning} name={`${selection.symbol} ${selection.interval}`}
         themeColor={(key) => indicatorColor(tuningOf!, key, palette, "accent")} onClose={closeTuning}
         onChange={(values) => onSettings({ indicators: indicators.map((c) => (c.id === tuning.id ? withValues(c, values) : c)) })} />}
-      {looking && visible && <LookBoxes model={lookModel} themeColor={(key) => themeColor(key, palette)} look={style.look ?? {}} start={looking} name={`${selection.symbol} ${selection.interval}`} onClose={closeLooking}
+      {looking && visible && !isFootprint && <LookBoxes model={lookModel} themeColor={(key) => themeColor(key, palette)} look={style.look ?? {}} start={looking} name={`${selection.symbol} ${selection.interval}`} onClose={closeLooking}
         onChange={(look) => setStyle({ look })} {...(onLookAll ? { onAll: onLookAll } : {})} />}
+      {/* A footprint chart has the footprint's boxes first, then every chart's; "all charts" hands on only the latter. */}
+      {looking && visible && isFootprint && <LookBoxes model={footprintChartModel} themeColor={(key) => (key.startsWith("foot.") ? footColor(key, palette) : themeColor(key, palette))}
+        look={{ ...style.look, ...fp.look }} start={looking} name={`${selection.symbol} ${selection.interval}`} onClose={closeLooking}
+        onChange={(all) => { const { look, foot } = splitLook(all); onSettings({ style: { ...style, look }, footprint: { ...fp, look: foot } }); }}
+        {...(onLookAll ? { onAll: (all: Look) => onLookAll(splitLook(all).look) } : {})} />}
       <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}`}>
       <PriceChart
         payload={shown}
@@ -628,7 +646,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         paneSizes={paneSizes}
         onPaneSizes={(sizes) => onSettings({ paneSizes: { ...paneSizes, ...sizes } })}
         chartStyle={isFootprint ? plain : style}
-        onLook={(section, x, y) => setLooking({ section, x, y })}
+        onLook={(section, x, y) => setLooking({ section: isFootprint && section !== "scales" ? "foot" : section, x, y })}
         onIndicator={tune}
         fitKey={fitKey}
         tool={tool}
@@ -638,7 +656,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       {tool !== "none" && (
         <div className="draw-hint muted" id={pid("draw-hint")}>{toolTitle(TOOL[tool])}. Works in any candle chart. Esc to stop.</div>
       )}
-      <HeatmapStatus mode={heatMode} state={heat} zone={zone} />
+      <HeatmapStatus mode={heatMode} state={heat} zone={zone} {...(style.look ? { look: style.look } : {})} />
       {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
       {/* A line under the chart only when there is something to say about this chart (D-132). */}
       {(isFootprint || !alwaysOpen || provisional) && <div className="footer">

@@ -10,7 +10,7 @@ describe("what can be changed on a chart", () => {
     const keys = lookFields().map((f) => f.key);
     expect(new Set(keys).size).toBe(keys.length);
     expect(keys.length).toBeGreaterThan(40);
-    expect(LOOK.map((s) => s.id)).toEqual(["watermark", "candles", "background", "grid", "crosshair", "priceLine", "scales"]);
+    expect(LOOK.map((s) => s.id)).toEqual(["watermark", "candles", "background", "grid", "crosshair", "priceLine", "book", "scales"]);
   });
 
   it("shows OBRIUM in white behind the candles, and in the text colour on a light background", () => {

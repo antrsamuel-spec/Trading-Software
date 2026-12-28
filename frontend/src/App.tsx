@@ -270,6 +270,8 @@ export function App() {
         <h1 className="sr-only">{current?.label}</h1>
         {appearance.layout === "tabs" && nav}
         {consented && meta && <CommandLine symbols={meta.symbols} inTerminal={tab === "terminal"} onRun={runCommand} />}
+        {/* A section's own buttons, where the layout puts them in this bar (D-172). */}
+        <span id="topbar-tools" className="topbar-tools" />
         <span className="grow" />
         {consented && meta && <PriceStrip charted={charted} place={tab === "chart" || tab === "terminal" ? tab : "other"} symbols={meta.symbols} title="OBRIUM"
           onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}

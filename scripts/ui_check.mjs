@@ -1538,7 +1538,7 @@ try {
   await until(`!!document.getElementById("appearance-reset")`, 10000);
   await click("appearance-reset");
   await sleep(300);
-  check("restore all defaults", (await cssVar("--accent")) === "#9b7cf6" && (await js(`document.documentElement.dataset.layout`)) === "ribbon"
+  check("restore all defaults", (await cssVar("--accent")) === "#9b7cf6" && (await js(`document.documentElement.dataset.layout`)) === "frame"
     && (await cssVar("--bg")) === "#0b0a10", `${await cssVar("--accent")} ${await cssVar("--bg")} ${await js(`document.documentElement.dataset.layout`)}`);
 
   // ---- Phase 21: chart style and live prices (D-107) -----------------------------------------
@@ -3574,6 +3574,35 @@ try {
       && (await click("tab-chart"), await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000)));
     await send("Target.setAutoAttach", { autoAttach: false, waitForDebuggerOnStart: false, flatten: true });
     problems.splice(before); // the blocked requests are the point of this check
+  }
+  // Footprint and heatmap boxes (D-171), the thin frame and the interface size (D-172).
+  {
+    const rc = async (sel) => { const [x, y] = await js(`(() => { const b = document.querySelector("${sel}").getBoundingClientRect(); return [b.left + b.width * 0.4, b.top + b.height * 0.3]; })()`); for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "right", clickCount: 1 }); await sleep(600); };
+    const boxes = () => js(`[...document.querySelectorAll(".look-box")].map((b) => b.dataset.box).join()`);
+    const part = async (id) => { await js(`document.querySelector('.look-box [data-part="${id}"]')?.click()`); await sleep(300); };
+    const closeAll = async () => { await js(`document.querySelector(".look-box header button")?.click()`); await sleep(300); };
+    const rail = () => js(`Math.round(document.querySelector(".ribbon")?.getBoundingClientRect().width ?? 0)`);
+    await click("tab-chart"); await sleep(2000);
+    check("the frame layout puts a thin rail at the side and the layout row into the top bar",
+      (await js(`document.documentElement.dataset.layout`)) === "frame" && (await rail()) === 40 && (await js(`!!document.querySelector("#topbar-tools #chart-layout-menu")`)), `${await rail()}`);
+    await setValue("chart-type", "footprint"); await sleep(9000);
+    await rc("#chart"); const foot = await boxes();
+    await part("foot.numbers"); await setValue("look-foot-content", "total"); await sleep(800);
+    const drawn = await js(`document.querySelector("[data-footprint]")?.dataset.footprint ?? "none"`);
+    check("a right click on a footprint opens its boxes, and the numbers follow them", foot === "foot" && / total /.test(drawn), `${foot} | ${drawn}`);
+    await setValue("look-foot-content", "auto"); await closeAll();
+    await setValue("chart-type", "liveheat"); await sleep(8000);
+    await rc("#live-heatmap"); const heat = await boxes();
+    await part("heat.colors"); await setValue("look-heat-ramp", "fire"); await sleep(800);
+    check("a right click on the heatmap opens its boxes, and its colour key follows the ramp",
+      heat === "all" && (await js(`document.querySelector(".live-key").style.background`)).includes("28, 10, 5"), `${heat}`);
+    await setValue("look-heat-ramp", "theme"); await closeAll();
+    await setValue("chart-type", "candles"); await sleep(2000);
+    await click("tab-appearance"); await setValue("ap-size", 130); await sleep(600);
+    const large = await rail();
+    await setValue("ap-size", 100); await sleep(600);
+    check("the interface size makes the frame larger and back", large === 52 && (await rail()) === 40, `${large} ${await rail()}`);
+    await click("tab-chart"); await sleep(1000);
   }
 } catch (error) {
   check("checker ran to the end", false, error.message);
