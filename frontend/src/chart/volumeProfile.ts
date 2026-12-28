@@ -1,5 +1,9 @@
-/** Volume profile (D-143): how much traded at each price, drawn as bars from the chart's left edge with the amount in every row.
- * The rows are those of the high volume nodes, joined on screen until a number fits, as in the footprint (D-139). */
+/** Volume profile (D-143, D-161): how much traded at each price, drawn as bars from the left or the right edge of the chart, with
+ * the amount in every row. It serves the high volume nodes and the Volume profile indicator; rows are joined on screen until a
+ * number fits, as in the footprint (D-139). */
+import type { IChartApi, IPrimitivePaneRenderer, IPrimitivePaneView, ISeriesApi, ISeriesPrimitive, SeriesAttachedParameter, SeriesType, Time } from "lightweight-charts";
+
+import type { FootprintBar } from "../api";
 import { compact } from "../footprintGrid";
 import { fonts, palette, rgba } from "../theme";
 
@@ -8,11 +12,11 @@ export interface Profile { first: number; step: number; volume: number[] }
 /** One row as drawn. `area`: inside the value area. `tag`: point of control, value area high or low. */
 export interface ProfileRow { from: number; to: number; volume: number; share: number; area: boolean; tag: "" | "POC" | "VAH" | "VAL" }
 
-/** Share of the volume that makes the value area, and the smallest height of a row that carries a number. */
+/** Usual share of the volume that makes the value area, and the smallest height of a row that carries a number. */
 const VALUE_AREA = 0.7, NUMBER_HEIGHT = 13;
 
 /** Joins `by` neighbouring rows (at round prices) and finds the point of control and the value area among the joined rows. */
-export function profileRows(p: Profile, by: number): ProfileRow[] {
+export function profileRows(p: Profile, by: number, valueArea = VALUE_AREA): ProfileRow[] {
   const start = Math.floor(p.first / by), rows: ProfileRow[] = [], total = p.volume.reduce((a, b) => a + b, 0);
   if (!(total > 0)) return [];
   p.volume.forEach((v, k) => {
@@ -21,10 +25,10 @@ export function profileRows(p: Profile, by: number): ProfileRow[] {
     rows[n]!.volume += v;
   });
   for (const r of rows) r.share = r.volume / total;
-  // From the point of control outwards, always towards the busier neighbour, until 70 % of the volume is inside.
+  // From the point of control outwards, always towards the busier neighbour, until the value area holds its share.
   const poc = rows.reduce((best, r, i) => (r.volume > rows[best]!.volume ? i : best), 0);
   let low = poc, high = poc, inside = rows[poc]!.volume;
-  while (inside < VALUE_AREA * total && (low > 0 || high < rows.length - 1)) {
+  while (inside < valueArea * total - 1e-9 && (low > 0 || high < rows.length - 1)) {
     const down = rows[low - 1]?.volume ?? -1, up = rows[high + 1]?.volume ?? -1;
     if (up >= down) inside += rows[++high]!.volume; else inside += rows[--low]!.volume;
   }
@@ -42,20 +46,24 @@ export function joined(height: number): number {
 type Y = (price: number) => number | null;
 interface Paint { ctx: CanvasRenderingContext2D; width: number; height: number; hr: number; vr: number }
 
-/** The bars, behind the candles. `width` is the longest bar's share of the chart; `busy` says whether a price lies in a high volume node. */
-export function drawBars({ ctx, width, hr, vr }: Paint, rows: readonly ProfileRow[], y: Y, share: number, busy: (price: number) => boolean): void {
-  const most = Math.max(...rows.map((r) => r.volume)), long = Math.min(width * share, 420 * hr);
+/** The longest bar, in the units of `width`: a share of the chart, at most 420 pixels. */
+export const longest = (width: number, share: number, ratio = 1): number => Math.min(width * share, 420 * ratio);
+
+/** The bars, behind the candles. `share` is the longest bar's part of the chart; `busy` says whether a price lies in a high volume node. */
+export function drawBars({ ctx, width, hr, vr }: Paint, rows: readonly ProfileRow[], y: Y, share: number, busy: (price: number) => boolean, right: boolean, opacity = 1): void {
+  const most = Math.max(...rows.map((r) => r.volume)), long = longest(width, share, hr);
   for (const r of rows) {
     const top = y(r.to), floor = y(r.from);
     if (top === null || floor === null || r.volume <= 0) continue;
     const y0 = Math.round(top * vr), h = Math.max(1, Math.round(floor * vr) - y0 - Math.max(1, Math.round(vr)));
-    ctx.fillStyle = r.tag === "POC" ? rgba(palette.accent, 0.75) : busy((r.from + r.to) / 2) ? rgba(palette.accent, 0.5) : rgba(palette.muted, r.area ? 0.38 : 0.2);
-    ctx.fillRect(0, y0, Math.max(1, Math.round(long * (r.volume / most))), h);
+    ctx.fillStyle = r.tag === "POC" ? rgba(palette.accent, 0.75 * opacity) : busy((r.from + r.to) / 2) ? rgba(palette.accent, 0.5 * opacity) : rgba(palette.muted, (r.area ? 0.38 : 0.2) * opacity);
+    const length = Math.max(1, Math.round(long * (r.volume / most)));
+    ctx.fillRect(right ? width - length : 0, y0, length, h);
   }
 }
 
 /** The amounts, above the candles so that they stay readable; rows under the readout stay without one. */
-export function drawAmounts({ ctx, height, hr, vr }: Paint, rows: readonly ProfileRow[], y: Y, clear: number): void {
+export function drawAmounts({ ctx, width, height, hr, vr }: Paint, rows: readonly ProfileRow[], y: Y, clear: number, right: boolean): void {
   ctx.font = `500 ${Math.round(9.5 * vr)}px ${fonts.mono}`;
   ctx.textAlign = "left"; ctx.textBaseline = "middle";
   for (const r of rows) {
@@ -63,10 +71,133 @@ export function drawAmounts({ ctx, height, hr, vr }: Paint, rows: readonly Profi
     if (top === null || floor === null || r.volume <= 0 || floor - top < NUMBER_HEIGHT - 2) continue;
     const middle = (top + floor) / 2;
     if (middle < clear || (middle + 6) * vr > height) continue;
-    const text = `${compact(r.volume)}${r.tag && ` ${r.tag}`}`, x = 4 * hr, w = ctx.measureText(text).width;
+    const text = `${compact(r.volume)}${r.tag && ` ${r.tag}`}`, w = ctx.measureText(text).width, x = right ? width - 4 * hr - w : 4 * hr;
     ctx.fillStyle = rgba(palette.surface, 0.6);
     ctx.fillRect(x - 2 * hr, (middle - 5.5) * vr, w + 4 * hr, 11 * vr);
     ctx.fillStyle = r.area ? palette.text : palette.muted;
     ctx.fillText(text, x, middle * vr);
+  }
+}
+
+// ---- The Volume profile indicator (D-161) ------------------------------------------------------------
+
+/** Ranges, in the order of the indicator's choices. */
+export const ON_SCREEN = 0, LAST = 1, TODAY = 2, WEEK = 3;
+export type ProfileSettings = Record<string, number>;
+interface VBar { time: number; high: number; low: number; volume: number }
+export interface Summary { profile: Profile | null; used: number; /** The loaded candles start after the day or week did. */ partial: boolean; /** Candles whose rows came from real trades. */ traded: number; poc: number; vah: number; val: number }
+
+/** The next step of 1, 2 or 5 times a power of ten at or above `x`. */
+export function niceStep(x: number): number {
+  const ten = 10 ** Math.floor(Math.log10(x));
+  return [1, 2, 5, 10].map((m) => m * ten).find((s) => s >= x * (1 - 1e-9))!;
+}
+
+/** Volume per price row. A candle says how much traded but not at which price, so its volume is spread evenly from low to high;
+ * candles with a footprint use their real rows instead. Row k covers [first + k, first + k + 1) × step. */
+export function spreadByPrice(used: readonly VBar[], rows: number, exact?: ReadonlyMap<number, FootprintBar>, rowSize = 0): Profile | null {
+  let low = Infinity, high = -Infinity;
+  for (const b of used) { low = Math.min(low, b.low); high = Math.max(high, b.high); }
+  if (!(high > low)) return null;
+  const step = niceStep((high - low) / rows), first = Math.floor(low / step + 1e-9), volume = new Array<number>(Math.floor(high / step + 1e-9) - first + 1).fill(0);
+  /** Spreads `v` evenly over the prices lo to hi. */
+  const spread = (lo: number, hi: number, v: number) => {
+    const a = Math.max(0, lo / step - first), b = Math.min(volume.length, hi / step - first);
+    if (b - a < 1e-9) { volume[Math.min(volume.length - 1, Math.max(0, Math.floor(a + 1e-9)))]! += v; return; }
+    for (let k = Math.floor(a); k < b; k++) volume[k]! += (v * (Math.min(b, k + 1) - Math.max(a, k))) / (b - a);
+  };
+  for (const b of used) {
+    const real = rowSize > 0 ? exact?.get(b.time) : undefined;
+    if (real?.levels.length) for (const l of real.levels) spread(Math.max(l.price, b.low), Math.min(l.price + rowSize, b.high), l.total);
+    else spread(b.low, b.high, b.volume);
+  }
+  return { first, step, volume };
+}
+
+/** The profile of the chosen range. `view`: the candles on screen, as places on the time axis (only for "on screen"). */
+export function profileOf(bars: readonly VBar[], set: ProfileSettings, view: { from: number; to: number } | null, exact?: ReadonlyMap<number, FootprintBar>, rowSize = 0): Summary {
+  let used: readonly VBar[] = bars, partial = false;
+  const newest = bars[bars.length - 1]?.time ?? 0, day = newest - (newest % 86_400), start = set.range === WEEK ? day - ((new Date(day * 1000).getUTCDay() + 6) % 7) * 86_400 : day;
+  if (set.range === ON_SCREEN && view) used = bars.slice(Math.max(0, Math.round(view.from)), Math.max(0, Math.round(view.to) + 1));
+  else if (set.range === LAST) used = bars.slice(-set.candles!);
+  else if (set.range === TODAY || set.range === WEEK) { used = bars.filter((b) => b.time >= start); partial = (bars[0]?.time ?? 0) > start; }
+  const profile = spreadByPrice(used, set.rows!, exact, rowSize), rows = profile ? profileRows(profile, 1, set.area! / 100) : [];
+  const area = rows.filter((r) => r.area), poc = rows.find((r) => r.tag === "POC");
+  return { profile, used: used.length, partial, traded: rowSize > 0 && exact ? used.filter((b) => exact.get(b.time)?.levels.length).length : 0,
+    poc: poc ? (poc.from + poc.to) / 2 : NaN, vah: area.length ? area[area.length - 1]!.to : NaN, val: area.length ? area[0]!.from : NaN };
+}
+
+export interface ProfileData { bars: readonly VBar[]; settings: ProfileSettings; exact?: ReadonlyMap<number, FootprintBar>; rowSize: number }
+
+/** The Volume profile indicator on the price pane. It follows the view, so it is worked out when drawn. */
+export class VolumeProfileLayer implements ISeriesPrimitive<Time> {
+  private chart: IChartApi | null = null;
+  private series: ISeriesApi<SeriesType> | null = null;
+  private requestUpdate: (() => void) | null = null;
+  private data: ProfileData | null = null;
+  private made: { key: string; summary: Summary; by: number; rows: ProfileRow[] } | null = null;
+  private version = 0;
+  private told = "";
+  private readonly views: IPrimitivePaneView[];
+  /** Told the summary whenever it changes, for the readout. */
+  onSummary: (s: Summary | null) => void = () => {};
+
+  constructor() {
+    const back: IPrimitivePaneRenderer = { draw: (t) => this.paint(t, false) }, front: IPrimitivePaneRenderer = { draw: (t) => this.paint(t, true) };
+    this.views = [{ zOrder: () => "bottom", renderer: () => back }, { zOrder: () => "top", renderer: () => front }];
+  }
+
+  attached(param: SeriesAttachedParameter<Time>): void { this.chart = param.chart; this.series = param.series; this.requestUpdate = param.requestUpdate; }
+  detached(): void { this.chart = null; this.series = null; this.requestUpdate = null; }
+  paneViews(): readonly IPrimitivePaneView[] { return this.views; }
+  updateAllViews(): void {}
+  set(data: ProfileData | null): void {
+    this.data = data; this.version += 1; this.made = null;
+    if (!data) this.tell(null);
+    this.requestUpdate?.();
+  }
+  /** The row at a price, as drawn. */
+  rowAt(price: number): ProfileRow | undefined { return this.made?.rows.find((r) => price >= r.from && price < r.to); }
+
+  private tell(s: Summary | null): void {
+    const key = s ? `${s.used} ${s.partial} ${s.traded} ${s.poc} ${s.vah} ${s.val}` : "";
+    if (key !== this.told) { this.told = key; window.setTimeout(() => this.onSummary(s), 0); }
+  }
+
+  private current(): { summary: Summary; rows: ProfileRow[] } | null {
+    const d = this.data, series = this.series, view = this.chart?.timeScale().getVisibleLogicalRange() ?? null;
+    if (!d || !series) return null;
+    const key = `${this.version} ${d.settings.range === ON_SCREEN && view ? `${Math.round(view.from)} ${Math.round(view.to)}` : ""}`;
+    if (this.made?.key !== key) this.made = { key, summary: profileOf(d.bars, d.settings, view, d.exact, d.rowSize), by: 0, rows: [] };
+    const made = this.made, p = made.summary.profile;
+    this.tell(made.summary);
+    if (!p) return null;
+    const a = series.priceToCoordinate(p.first * p.step), b = series.priceToCoordinate((p.first + p.volume.length) * p.step);
+    if (a == null || b == null || a <= b) return null;
+    // With numbers the rows are joined until a number fits; without them they stay as fine as chosen.
+    const by = d.settings.numbers ? joined((a - b) / p.volume.length) : 1;
+    if (by !== made.by) { made.by = by; made.rows = profileRows(p, by, d.settings.area! / 100); }
+    return made;
+  }
+
+  private paint(target: Parameters<IPrimitivePaneRenderer["draw"]>[0], front: boolean): void {
+    const made = this.current(), series = this.series;
+    if (!made || !series || !this.data) return;
+    const set = this.data.settings, right = set.side === 1, y = (price: number) => series.priceToCoordinate(price);
+    target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
+      const paint = { ctx, width: bitmapSize.width, height: bitmapSize.height, hr, vr };
+      ctx.save();
+      if (!front) {
+        drawBars(paint, made.rows, y, set.width! / 100, () => false, right, set.opacity! / 100);
+        const levels = set.lines === 0 ? [] : set.lines === 1 ? [made.summary.poc] : [made.summary.poc, made.summary.vah, made.summary.val];
+        levels.forEach((price, i) => {
+          const at = y(price);
+          if (at === null || !Number.isFinite(price)) return;
+          ctx.fillStyle = i === 0 ? rgba(palette.accent, 0.8) : rgba(palette.muted, 0.7);
+          for (let x = 0; x < bitmapSize.width; x += (i === 0 ? 10 : 6) * hr) ctx.fillRect(x, Math.round(at * vr), (i === 0 ? 6 : 2) * hr, Math.max(1, Math.round(vr)));
+        });
+      } else if (set.numbers) drawAmounts(paint, made.rows, y, 32, right);
+      ctx.restore();
+    });
   }
 }

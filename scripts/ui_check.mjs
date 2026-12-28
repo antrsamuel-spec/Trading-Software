@@ -1222,7 +1222,7 @@ try {
   check("indicators: volume pane by default, labelled; its figure stands above the chart only", /^Volume$/.test((await paneLabel("volume1"))?.text ?? ""), JSON.stringify(await paneLabel("volume1")));
   await click("indicators-button");
   check("indicators: menu opens with every indicator", (await js(`[...document.querySelectorAll("#indicators-menu [data-add]")].map(b => b.dataset.add).join(",")`))
-    === "book,sma,ema,bb,vwap,hvn,absorption,expected,quarters,volume,rsi,macd,atr,stoch");
+    === "book,sma,ema,bb,vwap,vp,hvn,absorption,expected,quarters,volume,rsi,macd,atr,stoch");
   await js(`document.querySelector('#indicators-menu [data-add="rsi"]').click()`);
   await js(`document.querySelector('#indicators-menu [data-add="sma"]').click()`);
   await js(`document.querySelector('#indicators-menu [data-add="macd"]').click()`);
@@ -1232,6 +1232,27 @@ try {
   check("indicators: MACD pane shows MACD / signal / histogram", /^MACD 12, 26, 9 -?[\d.]+ \/ -?[\d.]+ \/ -?[\d.]+$/.test((await paneLabel("macd1"))?.text ?? ""),
     JSON.stringify(await paneLabel("macd1")));
   check("indicators: SMA drawn on the price with its value in the readout", /SMA 20 [\d.]+/.test(await text("readout")), await text("readout"));
+  // D-161: the Volume profile indicator: its range, its side and the room it keeps beside the candles.
+  {
+    await js(`document.querySelector('#indicators-menu [data-add="vp"]').click()`);
+    const told = async () => { const m = /Volume profile POC ([\d.]+) · value area ([\d.]+)–([\d.]+) · (\d+) candles/.exec(await text("readout")); return m ? { poc: +m[1], val: +m[2], vah: +m[3], candles: +m[4] } : null; };
+    await until(`/Volume profile POC/.test(document.getElementById("readout").textContent)`, 5000);
+    const seen = await told();
+    check("volume profile: the readout gives the point of control inside the value area", !!seen && seen.val <= seen.poc && seen.poc <= seen.vah, JSON.stringify(seen));
+    const setTo = (key, v) => js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="vp1"] [data-param="${key}"]'); const proto = el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, "value").set.call(el, "${v}"); el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); })()`);
+    // How many pixels of the strip at each edge differ from the strip as it was: the bars come and go there.
+    const strip = (right) => js(`(() => { const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0], w = Math.round(c.width * 0.05); return Array.from(c.getContext("2d").getImageData(${right} ? c.width - w : 0, Math.round(c.height * 0.1), w, Math.round(c.height * 0.8)).data.filter((_, i) => i % 4 === 2)); })()`);
+    const differ = (a, b) => a.filter((x, i) => Math.abs(x - b[i]) > 8).length;
+    await sleep(700); const rightOn = await strip(true), leftOff = await strip(false);
+    await setTo("side", 0); await sleep(900);
+    const toLeft = differ(leftOff, await strip(false)), goneRight = differ(rightOn, await strip(true));
+    check("volume profile: stands on the right at first, and on the left when asked", toLeft > 500 && goneRight > 500, `${toLeft} pixels changed on the left, ${goneRight} on the right`);
+    await setTo("side", 1); await setTo("range", 1); await setTo("candles", 100); await sleep(900);
+    check("volume profile: Last candles counts that many", (await told())?.candles === 100, JSON.stringify(await told()));
+    check("volume profile: offered once", await js(`document.querySelector('#indicators-menu [data-add="vp"]').disabled`));
+    await snap("12d1-volume-profile");
+    await js(`document.querySelector('#indicators-menu [data-indicator="vp1"] .ind-remove').click()`); await sleep(500);
+  }
   // D-142: high volume nodes on the price; absorption needs a footprint's trades.
   await js(`document.querySelector('#indicators-menu [data-add="hvn"]').click()`);
   const nodePrices = async () => ((await text("readout")).match(/HVN \d+, \d+ (?:[\d.]+(?: \/ )?)+/)?.[0] ?? "").split(" ").slice(3).filter((x) => x !== "/").map(Number);
@@ -1247,7 +1268,7 @@ try {
     for (let y = r.y + 40; y < r.y + r.h * 0.5; y += 6) { await mouse("mouseMoved", r.x, y); await sleep(60); const m = /· ([\d.]+[kMB]?) at ([\d.]+)–([\d.]+), ([\d.]+)%/.exec(await text("readout")); if (m) rows.set(m[2], { low: Number(m[2]), high: Number(m[3]), share: Number(m[4]) }); }
     const list = [...rows.values()].sort((a, b) => a.low - b.low), sum = list.reduce((a, b) => a + b.share, 0);
     check("indicators: the volume profile names the volume of every price row, and the rows do not overlap", list.length >= 5 && sum <= 101 && list.every((x, i) => x.high > x.low && (i === 0 || x.low >= list[i - 1].high - 1e-6)), `${list.length} rows, ${sum.toFixed(1)}% together`);
-    const bars = () => js(`(() => { const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0], d = c.getContext("2d").getImageData(0, Math.round(c.height * 0.1), Math.round(c.width * 0.04), Math.round(c.height * 0.8)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i + 1] + 30 && d[i + 2] > 90) n++; return n; })()`);
+    const bars = () => js(`(() => { const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0], d = c.getContext("2d").getImageData(Math.round(c.width * 0.96), Math.round(c.height * 0.1), Math.round(c.width * 0.04), Math.round(c.height * 0.8)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i + 1] + 30 && d[i + 2] > 90) n++; return n; })()`);
     const profile = (v) => js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="hvn1"] input[data-param="profile"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "${v}"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
     const on = await bars(); await profile(0); await sleep(700); const off = await bars(); await profile(20); await sleep(500);
     check("indicators: the profile's bars are drawn, and 0 hides them", on > off + 500, `${on} -> ${off} purple pixels`);

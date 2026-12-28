@@ -26,6 +26,7 @@ import { HeatmapLayer, type HeatCell } from "../chart/heatmapLayer";
 import { cleanParams, computeIndicator, DEF, DEFAULT_INDICATORS, indicatorTitle, overlayColour, type IndicatorConfig,
   type IndicatorOutput } from "../chart/indicators";
 import { brokenAfter, type Node, VolumeNodeLayer } from "../chart/volumeNodes";
+import { type Summary, VolumeProfileLayer } from "../chart/volumeProfile";
 import { AbsorptionCard } from "./AbsorptionCard";
 import { rollMarkers } from "../chart/markers";
 import { DayLayer, dayRanges, quartersOf } from "../chart/dayLayer";
@@ -106,6 +107,7 @@ interface Handles {
   heat: HeatmapLayer;
   foot: FootprintLayer;
   nodes: VolumeNodeLayer;
+  vp: VolumeProfileLayer;
   days: DayLayer;
   draw: DrawingLayer;
 }
@@ -219,6 +221,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   tradesRef.current = trades;
   /** A volume profile is on: the readout names the row under the mouse. */
   const profileRef = useRef(false);
+  const [vpSummary, setVpSummary] = useState<Summary | null>(null);
+  const [scaleWidth, setScaleWidth] = useState(0);
   const [hoverPrice, setHoverPrice] = useState<number | null>(null);
   const [hovered, setHovered] = useState<Bar | null>(null);
   const [hoverCell, setHoverCell] = useState<HeatCell | null>(null);
@@ -287,6 +291,10 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     candles.attachPrimitive(foot);
     const nodes = new VolumeNodeLayer((time) => indexByTime.current.get(time), (time) => barsByTime.current.get(time));
     candles.attachPrimitive(nodes);
+    const vp = new VolumeProfileLayer();
+    candles.attachPrimitive(vp);
+    vp.onSummary = setVpSummary;
+    chart.timeScale().subscribeSizeChange((width) => setScaleWidth(width));
     const days = new DayLayer();
     candles.attachPrimitive(days);
     const markers = createSeriesMarkers(candles, []);
@@ -488,7 +496,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       }, 500);
     });
     const layer = new AnnotationLayer(chart, candles);
-    handles.current = { chart, turn, candles, shade, markers, layer, heat, foot, nodes, days, draw };
+    handles.current = { chart, turn, candles, shade, markers, layer, heat, foot, nodes, vp, days, draw };
 
     // After dragging a pane divider, remember the new heights (and move the pane labels).
     const onUp = () => window.setTimeout(() => {
@@ -794,8 +802,27 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const nodesOf = indicators.find((c) => c.kind === "hvn"), absorptionOf = indicators.find((c) => c.kind === "absorption");
   const newestOut = (id: string) => (live && payload === livePayload.current && liveOutputs?.get(id)) || outputs.get(id);
   const nodesOut = nodesOf && newestOut(nodesOf.id), nodes = nodesOut?.nodes || NO_NODES, profile = nodesOut?.profile ?? null, profileWidth = nodesOut?.width ?? 0;
-  profileRef.current = !!profile && profileWidth > 0;
-  useEffect(() => { handles.current?.nodes.setNodes(nodes, profile, profileWidth); }, [nodes, profile, profileWidth, themeVersion]);
+  // The Volume profile indicator (D-161). Where both profiles would sit on the same side, the one of the nodes is left out.
+  const vpOf = indicators.find((c) => c.kind === "vp"), vpData = (vpOf && newestOut(vpOf.id)?.volumeProfile) || null, look = nodesOut?.look;
+  const nodeBars = profile && profileWidth > 0 && !(vpData && (vpData.settings.side === 1) === look?.right) ? profileWidth : 0;
+  profileRef.current = nodeBars > 0 || !!vpData;
+  useEffect(() => { handles.current?.nodes.setNodes(nodes, profile, nodeBars, look); }, [nodes, profile, nodeBars, look?.right, look?.numbers, look?.opacity, themeVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { handles.current?.vp.set(vpData); }, [vpData, themeVersion]);
+  // A profile on the right gets room of its own: the newest candle stands to the left of it, not under it.
+  const room = Math.max(vpData?.settings.side === 1 ? vpData.settings.width! / 100 : 0, nodeBars > 0 && look?.right ? nodeBars : 0), hadRoom = useRef(0);
+  useEffect(() => {
+    const had = hadRoom.current;
+    const timer = window.setTimeout(() => {
+      const scale = handles.current?.chart.timeScale(), view = scale?.getVisibleLogicalRange(), count = payload?.bars.length ?? 0;
+      if (!scale || !view || !count || view.to < count - 1) return;   // somebody is looking at older candles: leave the view
+      hadRoom.current = room;
+      if (!room && !had) return;
+      // Held in pixels, so zooming keeps the gap as wide as the profile; a new width of the chart works it out again.
+      const bar = scale.width() / Math.max(1, view.to - view.from);
+      scale.applyOptions({ rightOffsetPixels: Math.round(room ? room * scale.width() + bar : 5 * bar) });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [room, scaleWidth, payload?.symbol, payload?.interval, cells]); // eslint-disable-line react-hooks/exhaustive-deps
   // Only finished candles are marked, so the marks are worked out again only when one finishes or older ones arrive.
   const finished = absorptionOf && trades ? trades.bars.reduce((n, b) => n + (b.complete ? 1 : 0), 0) : 0;
   const absorbed = useMemo(() => (absorptionOf && tradesRef.current ? computeIndicator(absorptionOf, [], "5m", true, 2, tradesRef.current).absorbed! : []),
@@ -954,6 +981,12 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       if (!inDay) return "on charts below one day only";
       const r = [...ranges].reverse().find((x) => !bar || x.from <= bar.time), over = ranges.filter((x) => x.inside !== null);
       return r ? `± ${(r.move * 100).toFixed(2)} % a day${over.length ? ` · ${over.filter((x) => x.inside).length} of ${over.length} days closed inside` : ""}` : vols ? "–" : "loading…";
+    }
+    if (c.kind === "vp") {
+      const s = vpSummary, r = hoverPrice !== null ? handles.current?.vp.rowAt(hoverPrice) : undefined;
+      if (!s?.profile) return "no candles in this range";
+      const from = !s.traded ? "estimated from candles" : s.traded === s.used ? "from trades" : `${s.traded} of ${s.used} candles from trades`;
+      return `POC ${s.poc.toFixed(digits)} · value area ${s.val.toFixed(digits)}–${s.vah.toFixed(digits)} · ${s.used} candles, ${from}${s.partial ? " · loaded candles only" : ""}${r ? ` · ${compact(r.volume)} at ${r.from.toFixed(digits)}–${r.to.toFixed(digits)}, ${(r.share * 100).toFixed(1)}%` : ""}`;
     }
     if (c.kind === "hvn") {
       const r = hoverPrice !== null ? handles.current?.nodes.rowAt(hoverPrice) : undefined;

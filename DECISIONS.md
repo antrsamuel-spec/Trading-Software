@@ -164,3 +164,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-158 A claim a lesson repeats is counted first\|D-158]] | Sayings that data can check are counted before a lesson repeats them | Edge programme |
 | [[D-159 The imprint comes from the environment\|D-159]] | Name and address come from environment variables, not the public repository | OBRIUM brief | Active |
 | [[D-160 The app is called OBRIUM\|D-160]] | The app is called OBRIUM | Owner request | Active |
+| [[D-161 A volume profile indicator, and profiles on the side you choose\|D-161]] | A volume profile indicator, and profiles on the side you choose | Owner request | Active |

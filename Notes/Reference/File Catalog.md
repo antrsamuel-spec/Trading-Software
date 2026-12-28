@@ -565,7 +565,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/useRoom.ts` | The room a drawing has: its width, and a height at which the whole of it is seen without scrolling the panel ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/chart/volumeNodes.ts` | High volume nodes and heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]): two order-flow readings, worked out and drawn on the price pane |
 | `frontend/src/chart/volumeNodesGolden.json` | Expected HVN and absorption values, made by the chart code; the chart and the engine are both tested against it ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
-| `frontend/src/chart/volumeProfile.ts` | Volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]): how much traded at each price, drawn as bars from the chart's left edge with the amount in every row |
+| `frontend/src/chart/volumeProfile.ts` | Volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]], [[D-161 A volume profile indicator, and profiles on the side you choose\|D-161]]): how much traded at each price, drawn as bars from the left or the right edge of the chart, with the amount in every row |
 | `frontend/src/chart/zoneTime.ts` | Charts whose days, months and years begin at midnight of the chosen time zone ([[F-102 Days on the charts began at midnight world time\|F-102]]) |
 
 ### Components
@@ -691,6 +691,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/trials.ts` | The research log ([[D-134 One research log counts every try\|D-134]]): every different rule tested in the Research tab, Backtest, Optimize, Portfolio and Robustness, per research question |
 | `frontend/src/vite-env.d.ts` | Types of the build tool |
 | `frontend/src/volumeNodes.test.ts` | Tests: high volume nodes ([[D-142 High volume nodes and heavy absorption\|D-142]]); heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]); volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); what happened after a mark ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); chart and builder agree ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
+| `frontend/src/volumeProfileView.test.ts` | Tests: volume profile |
 | `frontend/src/world.test.ts` | Tests: sun and night; world clocks; the flat map; pictures of the whole earth; satellite files; sea lanes and more |
 | `frontend/src/zoneTime.test.ts` | Tests: days of a time zone on the charts ([[F-102 Days on the charts began at midnight world time\|F-102]]) |
 

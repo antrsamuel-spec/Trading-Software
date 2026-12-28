@@ -7,7 +7,7 @@ import type { IChartApi, IPrimitivePaneRenderer, IPrimitivePaneView, ISeriesApi,
 import type { FootprintBar } from "../api";
 import { compact } from "../footprintGrid";
 import { fonts, palette, rgba } from "../theme";
-import { drawAmounts, drawBars, joined, profileRows, type Profile, type ProfileRow } from "./volumeProfile";
+import { drawAmounts, drawBars, joined, longest, profileRows, spreadByPrice, type Profile, type ProfileRow } from "./volumeProfile";
 
 type DrawTarget = Parameters<IPrimitivePaneRenderer["draw"]>[0];
 interface VBar { time: number; high: number; low: number; volume: number }
@@ -20,31 +20,9 @@ const ROWS = 120;
 /** A node's peak is at least this many times the average row; its area reaches while rows hold this share of the peak. */
 const PEAK_OVER_AVERAGE = 1.25, AREA_SHARE = 0.75;
 
-/** The next step of 1, 2 or 5 times a power of ten at or above `x`. */
-function niceStep(x: number): number {
-  const ten = 10 ** Math.floor(Math.log10(x));
-  return [1, 2, 5, 10].map((m) => m * ten).find((s) => s >= x * (1 - 1e-9))!;
-}
-
 /** Volume per price row over the last `count` candles. Row k covers [first + k, first + k + 1) × step. */
 export function volumeByPrice(bars: readonly VBar[], count: number, exact?: ReadonlyMap<number, FootprintBar>, rowSize = 0): Profile | null {
-  const used = bars.slice(-count);
-  let low = Infinity, high = -Infinity;
-  for (const b of used) { low = Math.min(low, b.low); high = Math.max(high, b.high); }
-  if (!(high > low)) return null;
-  const step = niceStep((high - low) / ROWS), first = Math.floor(low / step + 1e-9), volume = new Array<number>(Math.floor(high / step + 1e-9) - first + 1).fill(0);
-  /** Spreads `v` evenly over the prices lo to hi. */
-  const spread = (lo: number, hi: number, v: number) => {
-    const a = Math.max(0, lo / step - first), b = Math.min(volume.length, hi / step - first);
-    if (b - a < 1e-9) { volume[Math.min(volume.length - 1, Math.max(0, Math.floor(a + 1e-9)))]! += v; return; }
-    for (let k = Math.floor(a); k < b; k++) volume[k]! += (v * (Math.min(b, k + 1) - Math.max(a, k))) / (b - a);
-  };
-  for (const b of used) {
-    const rows = rowSize > 0 ? exact?.get(b.time) : undefined;
-    if (rows?.levels.length) for (const l of rows.levels) spread(Math.max(l.price, b.low), Math.min(l.price + rowSize, b.high), l.total);
-    else spread(b.low, b.high, b.volume);
-  }
-  return { first, step, volume };
+  return spreadByPrice(bars.slice(-count), ROWS, exact, rowSize);
 }
 
 /** The strongest `most` nodes of the last `count` candles, highest price first. */
@@ -128,6 +106,7 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
   private marks: readonly (Absorbed & { broken?: boolean })[] = [];
   private profile: Profile | null = null;
   private share = 0;
+  private look = { right: true, numbers: true, opacity: 1 };
   private rows: { by: number; list: ProfileRow[] } = { by: 0, list: [] };
   private readonly views: IPrimitivePaneView[];
 
@@ -143,7 +122,7 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
   updateAllViews(): void {}
 
   /** `share`: the longest bar of the profile as a part of the chart's width; 0 leaves the profile out. */
-  setNodes(nodes: readonly Node[], profile: Profile | null = null, share = 0): void { this.nodes = nodes; this.profile = share > 0 ? profile : null; this.share = share; this.rows = { by: 0, list: [] }; this.requestUpdate?.(); }
+  setNodes(nodes: readonly Node[], profile: Profile | null = null, share = 0, look = this.look): void { this.nodes = nodes; this.profile = share > 0 ? profile : null; this.share = share; this.look = look; this.rows = { by: 0, list: [] }; this.requestUpdate?.(); }
   /** The profile's row at a price, as drawn. */
   rowAt(price: number): ProfileRow | undefined { return this.rowsNow().find((r) => price >= r.from && price < r.to); }
   setMarks(marks: readonly (Absorbed & { broken?: boolean })[]): void { this.marks = marks; this.requestUpdate?.(); }
@@ -161,14 +140,14 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
     const rows = this.rowsNow(), series = this.series;
     if (!rows.length || !series) return;
     target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) =>
-      drawBars({ ctx, width: bitmapSize.width, height: bitmapSize.height, hr, vr }, rows, (p) => series.priceToCoordinate(p), this.share, (p) => this.nodes.some((n) => p >= n.from && p <= n.to)));
+      drawBars({ ctx, width: bitmapSize.width, height: bitmapSize.height, hr, vr }, rows, (p) => series.priceToCoordinate(p), this.share, (p) => this.nodes.some((n) => p >= n.from && p <= n.to), this.look.right, this.look.opacity));
   }
 
   private drawNumbers(target: DrawTarget): void {
     const rows = this.rowsNow(), series = this.series;
-    if (!rows.length || !series) return;
+    if (!rows.length || !series || !this.look.numbers) return;
     target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) =>
-      drawAmounts({ ctx, width: bitmapSize.width, height: bitmapSize.height, hr, vr }, rows, (p) => series.priceToCoordinate(p), 32));
+      drawAmounts({ ctx, width: bitmapSize.width, height: bitmapSize.height, hr, vr }, rows, (p) => series.priceToCoordinate(p), 32, this.look.right));
   }
 
   private drawNodes(target: DrawTarget): void {
@@ -202,7 +181,7 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
       for (const n of this.nodes) {
         const middle = series.priceToCoordinate(n.peak);
         if (middle === null || middle < 0 || middle * vr > bitmapSize.height) continue;
-        const text = `HVN ${compact(n.volume)} ${(n.share * 100).toFixed(0)}%`, x = bitmapSize.width - Math.round(8 * hr), y = Math.round((middle < 44 ? Math.max(middle + 9, 36) : middle - 8) * vr), w = ctx.measureText(text).width, pad = 3 * hr;
+        const text = `HVN ${compact(n.volume)} ${(n.share * 100).toFixed(0)}%`, x = bitmapSize.width - Math.round(8 * hr) - (this.profile && this.look.right ? Math.round(longest(bitmapSize.width, this.share, hr)) : 0), y = Math.round((middle < 44 ? Math.max(middle + 9, 36) : middle - 8) * vr), w = ctx.measureText(text).width, pad = 3 * hr;
         ctx.fillStyle = rgba(palette.surface, 0.75);
         ctx.fillRect(x - w - pad, y - 7 * vr, w + 2 * pad, 14 * vr);
         ctx.fillStyle = palette.text;

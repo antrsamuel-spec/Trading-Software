@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**202 lessons**, about 99 hours in all. Open it in the app with the cap icon above the settings gear.
+**202 lessons**, about 99.1 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -68,7 +68,7 @@ The orderbook, heatmaps, footprints and the trade list: how each works, every bu
 | 3.9 | [[AC 3.9 Delta and cumulative delta\|Delta and cumulative delta]] | General | 6 |
 | 3.10 | [[AC 3.10 Imbalances and stacked imbalances\|Imbalances and stacked imbalances]] | General | 7 |
 | 3.11 | [[AC 3.11 Point of control and volume at price\|Point of control and volume at price]] | General | 5 |
-| 3.12 | [[AC 3.12 HVN and the volume profile\|HVN and the volume profile]] | General | 14 |
+| 3.12 | [[AC 3.12 HVN and the volume profile\|HVN and the volume profile]] | General | 18 |
 | 3.13 | [[AC 3.13 The footprint - every button and number\|The footprint: every button and number]] | This app | 12 |
 | 3.14 | [[AC 3.14 Heavy absorption, and how to judge it\|Heavy absorption, and how to judge it]] | General | 14 |
 | 3.15 | [[AC 3.15 Footprint patterns, and how to test each one\|Footprint patterns, and how to test each one]] | General | 13 |
