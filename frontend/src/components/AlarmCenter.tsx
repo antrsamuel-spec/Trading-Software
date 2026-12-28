@@ -8,6 +8,8 @@ import type { SymbolInfo } from "../api";
 import { formatFull, pricePrecision, type Zone } from "../format";
 import { alarmState, checkAlarms, chime, clearFired, removeAlarm, setSound, subscribeAlarms, type Alarm } from "../live/alarms";
 import { priceBoard } from "../live/prices";
+import type { Fired } from "../live/watch";
+import { ConditionAlerts, useConditionAlerts } from "./ConditionAlerts";
 
 export function useAlarms(): ReturnType<typeof alarmState> {
   const [, redraw] = useState(0);
@@ -19,10 +21,13 @@ export function AlarmCenter({ symbols, zone, onPick }: { symbols: SymbolInfo[]; 
   const { alarms, sound } = useAlarms();
   const [open, setOpen] = useState(false);
   const [notices, setNotices] = useState<Alarm[]>([]);
+  const [told, setTold] = useState<Fired[]>([]);
+  const conditions = useConditionAlerts(symbols, (f) => setTold((n) => [...n, ...f].slice(-4)));
   const box = useRef<HTMLDivElement>(null);
   const info = (s: string) => symbols.find((x) => x.symbol === s);
   const fmt = (a: Alarm) => a.price.toFixed(pricePrecision(info(a.symbol)?.tick_size ?? 0.01));
   const waiting = alarms.filter((a) => a.fired === null);
+  const armed = waiting.length + conditions.state.rules.filter((a) => (a.expires === null || a.expires > Date.now()) && !(a.repeat === "once" && a.memory.fired !== null)).length;
   const watchKey = [...new Set(waiting.map((a) => a.symbol))].sort().join();
 
   // Live prices of every market with a waiting alarm.
@@ -54,10 +59,10 @@ export function AlarmCenter({ symbols, zone, onPick }: { symbols: SymbolInfo[]; 
 
   return (
     <div className="alarm-center" ref={box}>
-      <button type="button" id="alarm-bell" className={`btn ghost alarm-bell${waiting.length ? " on" : ""}`} aria-expanded={open}
-        title="Price alarms" onClick={() => setOpen(!open)}>
+      <button type="button" id="alarm-bell" className={`btn ghost alarm-bell${armed ? " on" : ""}`} aria-expanded={open}
+        title="Price alarms and condition alerts" onClick={() => setOpen(!open)}>
         <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5v3L2 11.5h12L12.5 9V6A4.5 4.5 0 0 0 8 1.5ZM6.2 13a1.8 1.8 0 0 0 3.6 0" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
-        {waiting.length > 0 && <span id="alarm-count">{waiting.length}</span>}
+        {armed > 0 && <span id="alarm-count">{armed}</span>}
       </button>
       {open && (
         <div className="alarm-panel" id="alarm-panel">
@@ -78,10 +83,17 @@ export function AlarmCenter({ symbols, zone, onPick }: { symbols: SymbolInfo[]; 
           </ul>
           {alarms.some((a) => a.fired) && <button type="button" className="btn ghost" id="alarm-clear" onClick={clearFired}>Remove reached alarms</button>}
           <p className="muted small">Alarms are checked only while this page is open. Not a trading signal.</p>
+          <ConditionAlerts {...conditions} symbols={symbols} zone={zone} onPick={(s) => { onPick(s); setOpen(false); }} />
         </div>
       )}
-      {notices.length > 0 && (
+      {notices.length + told.length > 0 && (
         <div className="alarm-toasts" role="status" id="alarm-toasts">
+          {told.map((f) => (
+            <div key={`${f.rule}-${f.time}`} className="alarm-toast">
+              <b>{f.symbol}</b> {f.text}
+              <button type="button" className="btn ghost" aria-label="Close" onClick={() => setTold((n) => n.filter((x) => x !== f))}>×</button>
+            </div>
+          ))}
           {notices.map((a) => (
             <div key={a.id} className="alarm-toast">
               <b>{a.symbol}</b> reached {fmt(a)}

@@ -36,6 +36,10 @@ On the owner's yes, merged into `main` (`b326bfa`), pushed and deployed; the liv
 
 Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed; the news feed counted as stopped after 3 quiet minutes, open; a count of order book pixels that depends on the market).
 
+## In progress
+
+- Item 7 (D-174, D-175), branch `item-7-condition-alerts`, not pushed: usable in the bell's panel for price, move, indicator, volume, large trade, book imbalance, headline and calendar; checked in Chrome with live data. Open: funding, open interest, cumulative delta, liquidations, strategy signals, and tests on recorded market data. Full browser check, 29 December: 734 passed, 1 failed (the new footprint check did not wait for the trades to load; it now waits, and passed twice run on its own).
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.

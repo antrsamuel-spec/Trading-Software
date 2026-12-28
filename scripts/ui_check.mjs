@@ -3585,11 +3585,11 @@ try {
     await click("tab-chart"); await sleep(2000);
     check("the frame layout puts a thin rail at the side and the layout row into the top bar",
       (await js(`document.documentElement.dataset.layout`)) === "frame" && (await rail()) === 40 && (await js(`!!document.querySelector("#topbar-tools #chart-layout-menu")`)), `${await rail()}`);
-    await setValue("chart-type", "footprint"); await sleep(9000);
+    await setValue("chart-type", "footprint"); await until(`!!document.querySelector("[data-footprint]")`, 90000); await sleep(1000);
     await rc("#chart"); const foot = await boxes();
     await part("foot.numbers"); await setValue("look-foot-content", "total"); await sleep(800);
     const drawn = await js(`document.querySelector("[data-footprint]")?.dataset.footprint ?? "none"`);
-    check("a right click on a footprint opens its boxes, and the numbers follow them", foot === "foot" && / total /.test(drawn), `${foot} | ${drawn}`);
+    check("a right click on a footprint opens its boxes, and the numbers follow them", foot === "foot" && / total /.test(drawn), `${foot} | ${drawn} | ${await js(`document.getElementById("chart-cell")?.textContent.slice(-300)`)}`);
     await setValue("look-foot-content", "auto"); await closeAll();
     await setValue("chart-type", "liveheat"); await sleep(8000);
     await rc("#live-heatmap"); const heat = await boxes();
@@ -3603,6 +3603,21 @@ try {
     await setValue("ap-size", 100); await sleep(600);
     check("the interface size makes the frame larger and back", large === 52 && (await rail()) === 40, `${large} ${await rail()}`);
     await click("tab-chart"); await sleep(1000);
+  }
+  // Chart tabs (D-173) and condition alerts (D-175).
+  {
+    await click("tab-chart"); await sleep(1500);
+    const tabs = () => js(`[...document.querySelectorAll("#chart-tabs [role=tab]")].map((b) => b.textContent + (b.getAttribute("aria-selected") === "true" ? "*" : "")).join("|")`);
+    const before = await tabs();
+    await click("chart-tab-add"); await sleep(1500); const added = await tabs();
+    await js(`document.querySelector("#chart-tabs .ws-close").click()`); await sleep(1500); const closed = await tabs();
+    check("a chart tab can be added and closed, and offered back", added.split("|").length === before.split("|").length + 1 && closed === before && (await js(`!!document.getElementById("chart-tab-reopen")`)), `${before} / ${added} / ${closed}`);
+    await click("alarm-bell"); await click("alert-new"); await sleep(300);
+    const pick = async (selector, value) => { await js(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); const proto = el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, "value").set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); })()`); await sleep(250); };
+    await pick("#alert-form select[data-kind]", "trade"); await pick("#alert-form fieldset input[type=number]", "1000"); await pick("#alert-repeat", "once"); await click("alert-save");
+    const fired = await until(`!!document.querySelector("#alert-log li")`, 60000);
+    check("a condition alert fires on live data, once, and says so", fired && (await js(`document.querySelectorAll("#alert-log li").length`)) === 1 && /trade of/.test(await js(`document.getElementById("alarm-toasts")?.textContent ?? ""`)), await js(`document.getElementById("condition-alerts")?.textContent.slice(0, 200)`));
+    await js(`document.querySelector("#condition-alerts .alert-rules li button[title=Remove]").click()`); await click("alarm-bell");
   }
 } catch (error) {
   check("checker ran to the end", false, error.message);
