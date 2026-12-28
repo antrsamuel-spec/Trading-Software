@@ -3,7 +3,7 @@ id: yield-curve
 track: e-macro
 order: 3
 title: The yield curve in two and three dimensions
-minutes: 13
+minutes: 24
 scope: app
 tools: terminal
 needs: world-economy
@@ -78,6 +78,51 @@ The button *Six years in 3D* shows how flat the land was in 2021, how the short 
 `GC BOTH` draws the United States and the euro area side by side. When US yields rise and European ones stay, money finds more interest in dollars, and the dollar tends to gain ([[currency-strength]]).
 
 The European curve comes from a slow server of the central bank. The app keeps it after the first time.
+
+# Name the move
+
+The four moves can be decided by a rule, so no story has to be chosen first:
+
+:::exercise curve-move Which of the four moves?
+Write `move(short_before, long_before, short_now, long_now)` in percent. Return a tuple of two words. The first is `"steeper"` if the gap long minus short grew, `"flatter"` if it shrank, `"same"` otherwise. The second is `"up"` if the average of both yields rose, `"down"` if it fell, `"level"` otherwise. Compare with a tolerance of 0.001.
+~~~starter
+def move(short_before, long_before, short_now, long_now):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def move(short_before, long_before, short_now, long_now):
+    gap = (long_now - short_now) - (long_before - short_before)
+    level = (long_now + short_now) / 2 - (long_before + short_before) / 2
+    word = lambda x, up, down, same: up if x > 0.001 else down if x < -0.001 else same
+    return word(gap, "steeper", "flatter", "same"), word(level, "up", "down", "level")
+~~~check
+assert move(3.47, 4.15, 4.85, 5.04) == ("flatter", "up"), "the year to December 2026"
+assert move(4.0, 4.5, 3.0, 4.3) == ("steeper", "down"), "the short end fell a lot"
+assert move(3.0, 4.0, 3.0, 4.5) == ("steeper", "up"), "the long end rose alone"
+assert move(3.0, 4.0, 3.5, 4.5) == ("same", "up"), "both rose by the same"
+~~~
+:::
+
+# Inverted: what it has meant
+
+A curve on which two years pay **more** than ten is called inverted. The gap was below zero for more than two years from 2022 to 2024, the longest such stretch in decades. Before most US recessions of the last fifty years the curve had inverted, often a year or more ahead. That is a handful of cases, with very different waiting times, and not every inversion was followed by a recession. It is worth knowing; it is no timing tool.
+
+# Questions to check yourself
+
+1. Two years fall by 0.8, ten years by 0.2. Which move?
+2. The Fed raised its rate and two-year yields **fell** on the day. What does that suggest?
+3. Why is "the curve inverted, so sell" a weak rule?
+
+:::deeper Answers
+1. The gap grows and yields fall: cuts are expected.
+2. The step was smaller, or the words about the future softer, than what had been priced in.
+3. Few cases, long and uneven delays, and prices often rose meanwhile.
+:::
+
+# In short
+
+- Which end moved tells the usual story.
+- Short yields follow the central bank, long ones the outlook.
+- Days of decisions bring only the surprise.
 
 # Quiz
 

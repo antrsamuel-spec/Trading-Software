@@ -3,7 +3,7 @@ id: straits
 track: e-macro
 order: 8
 title: Straits, ships and pictures from space
-minutes: 13
+minutes: 24
 scope: app
 tools: terminal
 needs: oil-gas
@@ -81,6 +81,59 @@ Each button switches something on or off: day and night, sea lanes, straits, sto
 - Signals can be **jammed**: ships then appear on land or in circles at an airport.
 - **Small numbers jump.** From 2 to 5 ships is "+150 %".
 - The counts are published once a week, and corrected later. This is no tool for the next hour.
+
+# Small numbers, large percentages
+
+A check before every excitement about a strait:
+
+:::exercise strait-change A change worth reporting?
+Write `change(now, before, fewest=10)`: the change in percent from `before` to `now`, as a number, or the text `"too few ships"` if `before` is below `fewest`, and `None` if `before` is 0.
+~~~starter
+def change(now, before, fewest=10):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def change(now, before, fewest=10):
+    if before == 0:
+        return None
+    if before < fewest:
+        return "too few ships"
+    return (now / before - 1) * 100
+~~~check
+assert change(3, 78) < -95, "Hormuz from 78 ships to 3"
+assert change(10, 3) == "too few ships", "from 3 to 10 is +233 % and means little"
+assert change(5, 0) is None, "no percentage from zero"
+assert abs(change(88, 49) - 79.59) < 0.01, "the way around the Cape"
+~~~
+:::
+
+# A test you can do yourself
+
+The claim "when a strait closes, oil rises" can be checked without the app guessing:
+
+1. Load the straits with `DATA` and list every week in which a large strait lost more than 30 % of its ships against the year before.
+2. Count each disruption once, not every week of it.
+3. Note the oil price one, four and thirteen weeks later, and the same for weeks without a disruption.
+4. Say beforehand what result would make you drop the idea.
+
+Such events are rare, so expect only a handful of cases. The honest answer may well be "too few to say", which is worth knowing before betting on it.
+
+# Questions to check yourself
+
+1. A strait's count fell by 40 % and the neighbouring route rose. What happened?
+2. Ships appear in circles on land. What is this?
+3. Why is weekly ship data no tool for trading the next hour?
+
+:::deeper Answers
+1. Ships took the other way; trade went on, only longer.
+2. Jammed or faked signals.
+3. It is published once a week and corrected later, long after prices moved.
+:::
+
+# In short
+
+- A few straits carry much of world trade.
+- Compare with a year ago and with the other routes.
+- Count the ships before quoting a percentage.
 
 # Quiz
 

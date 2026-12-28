@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: real-yields
 path: optional
-minutes: 11
+minutes: 24
 source: frontend/src/academy/lessons/e2-4-real-yields.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.3 The yield curve in two and three di
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 11 minutes |
+| Time | about 24 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E3.4 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
@@ -34,7 +34,10 @@ Up: [[Academy Index]] · Previous: [[AC E3.3 The yield curve in two and three di
 2. The inflation in between
 3. Which part moved?
 4. Why gold and coins are watched together with it
-5. Check yourself (4 questions)
+5. Month by month: together, not ahead
+6. Questions to check yourself
+7. In short
+8. Check yourself (4 questions)
 
 ## Step 1: Two loans, one difference
 
@@ -101,6 +104,50 @@ Twice the headwind was strong, and three times something else was stronger. It i
 
 > [!warning] Careful
 > "Real yields up, so Bitcoin down" would have been wrong for all of 2024. Two fitting years are easy to remember, three others easy to forget. Before you use a relation, count ([[AC 6.14 From idea to evidence - a research routine|From idea to evidence: a research routine]]).
+
+## Step 5: Month by month: together, not ahead
+
+A year-by-year table is short. So we took every month from 2022 to November 2026 and compared the change of the ten-year real yield with Bitcoin's change, **in the same month** and **in the month after**.
+
+| Real yield in a month | Months | Bitcoin in the same month | Bitcoin in the month after |
+|---|---|---|---|
+| Rose | 32 | −1.4 % on average, fell in 17 | +4.8 %, fell in 13 |
+| Fell | 27 | +5.2 %, fell in 10 | −2.1 %, fell in 14 |
+
+In the same month the story fits: rising real yields went with weaker Bitcoin (a link of −0.28). One month later the sign turned (+0.23), and either number could be chance with 59 months. **A relation that holds at the same time is no forecast.** When you read "Bitcoin fell because yields rose", ask whether anyone could have known the yields before.
+
+> [!example] Exercise: Together or ahead?
+> Write `averages(driver, returns, lag)`. Both lists have one value per month. For each month `i`, pair `driver[i]` with `returns[i + lag]`, as far as it exists. Return `(up, down)`: the average return where the driver rose (above 0) and where it did not. Give `None` for an empty group.
+>
+> Start from:
+> ```python
+> def averages(driver, returns, lag):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def averages(driver, returns, lag):
+>     pairs = [(driver[i], returns[i + lag]) for i in range(len(driver)) if i + lag < len(returns)]
+>     mean = lambda xs: sum(xs) / len(xs) if xs else None
+>     return mean([r for d, r in pairs if d > 0]), mean([r for d, r in pairs if d <= 0])
+> ```
+
+## Step 6: Questions to check yourself
+
+1. Why can a strong same-month link be useless for trading?
+2. A ten-year loan pays 5.0 %, the protected one 2.9 %. What inflation is priced in?
+3. What would you need before believing a next-month relation?
+
+> [!info] Answers
+> 1. You learn the driver only as the month ends, when the price has moved too.
+> 2. **2.1 % a year.**
+> 3. A rule fixed beforehand, many more months, and a test on months after it ([[AC E1.14 After the test, lock it and wait|After the test, lock it and wait]]).
+
+## Step 7: In short
+
+- Real yield = ordinary yield minus priced-in inflation.
+- Gold and coins pay nothing, so a high real yield competes with them.
+- In 2022 to 2026 the link showed within a month, not from one month to the next.
 
 ## Check yourself
 

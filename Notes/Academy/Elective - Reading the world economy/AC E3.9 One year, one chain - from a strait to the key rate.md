@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: one-year-chain
 path: optional
-minutes: 12
+minutes: 26
 source: frontend/src/academy/lessons/e2-9-one-year-chain.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.8 Straits, ships and pictures from sp
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 12 minutes |
+| Time | about 26 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E3.9 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
@@ -37,7 +37,10 @@ Up: [[Academy Index]] · Previous: [[AC E3.8 Straits, ships and pictures from sp
 5. Then interest
 6. And the dollar and the coins?
 7. What the chain is good for
-8. Check yourself (4 questions)
+8. Find the delay yourself
+9. Questions to check yourself
+10. In short
+11. Check yourself (4 questions)
 
 ## Step 1: The pages belong together
 
@@ -114,6 +117,49 @@ It rose by a third while yields climbed, reached its high of autumn when they we
 
 > [!info] Was it really the strait?
 > The order in time fits: first ships, then oil, then prices, then rates. That is not proof. Other things happened in the same year, and we chose this example *because* it fits so well. A fair test would list all large drops in traffic since 2019 and count how often oil followed. `DATA` has the straits as a file ([[AC 6.16 Data as files - check it yourself|Data as files: check it yourself]]).
+
+## Step 8: Find the delay yourself
+
+"Oil moves first, prices in the shops follow." With two monthly series you can ask by how many months:
+
+> [!example] Exercise: By how many months does it follow?
+> Write `best_lag(first, second, most)`. For each lag from 0 to `most`, pair `first[i]` with `second[i + lag]` and compute the correlation. Return the lag with the highest correlation. All series are long enough.
+>
+> Start from:
+> ```python
+> def best_lag(first, second, most):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> import numpy as np
+>
+> def best_lag(first, second, most):
+>     def corr(lag):
+>         a = np.array(first[:len(first) - lag], dtype=float)
+>         b = np.array(second[lag:], dtype=float)
+>         return np.corrcoef(a, b)[0, 1]
+>     return max(range(most + 1), key=corr)
+> ```
+
+Look at the last line of the check: **with pure noise, a best lag comes out too.** Whoever tries thirteen delays and reports the best has searched ([[AC E1.2 How much of it is luck|How much of it is luck?]]). Name the delay you expect first, then test that one.
+
+## Step 9: Questions to check yourself
+
+1. Why did the Fed wait half a year?
+2. You find that coins follow oil "after 11 weeks". What do you ask?
+3. Which link of the chain was weakest in 2026?
+
+> [!info] Answers
+> 1. Energy jumps often pass; it waited to see whether other prices followed.
+> 2. How many delays were tried, and whether it holds in other years.
+> 3. The last one: from rates to Bitcoin.
+
+## Step 10: In short
+
+- One event can travel from ships to rates over months.
+- Each link has its own expectation; surprise moves prices.
+- A delay found by searching is a guess until it holds on new data.
 
 ## Check yourself
 

@@ -101,6 +101,7 @@ Read them in order the first time; each one is short.
 - [[PE-S64 Session 64 story]]: looking outside the chart (28 Dec 2026)
 - [[PE-S65 Session 65 story]]: money, mood and attention (28 Dec 2026)
 - [[PE-S66 Session 66 story]]: following an idea through (28 Dec 2026)
+- [[PE-S67 Session 67 story]]: lessons that count (28 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
@@ -155,6 +156,7 @@ Read them in order the first time; each one is short.
 - [[PE-78 Looking outside the chart]]
 - [[PE-79 Money, mood and attention]]
 - [[PE-80 Following an idea through]]
+- [[PE-81 Lessons that show their counting]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

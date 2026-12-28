@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: strike-map
 path: optional
-minutes: 13
+minutes: 30
 source: frontend/src/academy/lessons/e1-1-strike-map.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E1.14 After the test, lock it and wait|A
 |---|---|
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 13 minutes |
+| Time | about 30 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E2.1 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
@@ -26,6 +26,7 @@ Up: [[Academy Index]] · Previous: [[AC E1.14 After the test, lock it and wait|A
 
 > [!abstract]- Words used here
 > - **GEX**: Gamma exposure: how many dollars hedgers would have to trade for a 1 % move (an estimate).
+> - **Stop-loss**: An order that closes a losing trade at a set price.
 > - **Volatility**: How much the price moves, in either direction.
 > - **Call, put**: The right to buy (call) or to sell (put) at a fixed price.
 > - **Strike**: The fixed price in an option.
@@ -43,7 +44,11 @@ Up: [[Academy Index]] · Previous: [[AC E1.14 After the test, lock it and wait|A
 3. Zero gamma
 4. The row at the top
 5. Which options, which question
-6. Check yourself (5 questions)
+6. A wall, worked through
+7. Do round prices stop the price?
+8. Questions to check yourself
+9. In short
+10. Check yourself (5 questions)
 
 ## Step 1: From three lines to every strike
 
@@ -139,6 +144,74 @@ Vanna and charm have a lesson of their own: [[AC E2.4 Vanna and charm - when tim
 > Calls count as plus and puts as minus: the firms are assumed to own the calls and to have sold the puts. The habit comes from stock indexes, where funds sell calls for income and buy puts as protection. With coins, many people *buy* calls, so the assumption stands on weaker legs here. Nobody publishes who holds what.
 >
 > The column **1 hour** compares with the options that were open an hour ago, if the app wrote them down (**Keep recording**). If it did not, only the change from price and time is shown, marked with a star.
+
+## Step 6: A wall, worked through
+
+The morning's ladder around a price of 49,700 might read like this:
+
+| Strike | From calls | From puts | Together |
+|---|---|---|---|
+| 46,000 | +1.1M | −9.4M | **−8.3M** |
+| 48,000 | +2.0M | −6.1M | **−4.1M** |
+| 50,000 | +14.8M | −3.0M | **+11.8M** |
+| 52,000 | +10.3M | −0.6M | **+9.7M** |
+
+The call wall is 50,000: the largest number on the call side. The put wall is 46,000. All four rows together are +9.1M, so for every percent that the price moves, firms trade about 9 million dollars against it, counting these strikes.
+
+What that means in coins: at 49,700 dollars, 9.1 million are about **183 Bitcoin** per percent. Set it beside what usually trades: Bitcoin futures on the largest exchange alone turn over billions of dollars on an ordinary day. A hedge of some millions is a small stream in that river; a few hundred million, pushed through in minutes, is not.
+
+> [!example] Exercise: Walls and net gamma from a ladder
+> Write `read_ladder(rows)`. Each row is `(strike, call_gamma, put_gamma)` in dollars per 1 % move; calls are positive, puts negative. Return `(net, call_wall, put_wall)`: the sum of everything, the strike with the largest call number and the strike with the most negative put number. For an empty list return `(0, None, None)`.
+>
+> Start from:
+> ```python
+> def read_ladder(rows):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def read_ladder(rows):
+>     if not rows:
+>         return 0, None, None
+>     net = sum(c + p for _, c, p in rows)
+>     call_wall = max(rows, key=lambda r: r[1])[0]
+>     put_wall = min(rows, key=lambda r: r[2])[0]
+>     return net, call_wall, put_wall
+> ```
+
+## Step 7: Do round prices stop the price?
+
+Walls stand at round strikes. If round prices alone held the price, the walls would need no options to explain them. Walls of the past cannot be tested, because nobody publishes which options were open. Round prices can.
+
+We took every day from 2022 to 25 December 2026 and asked how often the high or the low of the day lay within 0.1 % of a round price. Then we asked the same for 19 grids of prices moved away from the round ones.
+
+| Grid | Near the round prices | Near the 19 moved grids |
+|---|---|---|
+| Bitcoin, every 1,000 | **9.5 %** | 10.2 to 13.4 % |
+| Bitcoin, every 5,000 | 2.1 % | 1.7 to 3.2 % |
+| Ether, every 100 | 4.3 % | 4.2 to 6.0 % |
+
+Days did **not** end their runs at round prices more often. On the finest Bitcoin grid it was the other way round: fewer highs and lows there than at any of the moved grids. One possible reason is that orders waiting at a round price push the price a little past it. The test shows the count, not the reason.
+
+So when the price turns at a wall, do not count the round number as support for it.
+
+## Step 8: Questions to check yourself
+
+1. Calls show +4M and puts −10M at one strike. What do firms do when the price rises by 1 %?
+2. Net gamma is +200M, and the price falls 3 % in an hour. About how much do firms buy?
+3. The price turns exactly at the call wall. What would you need before calling the wall the reason?
+
+> [!info] Answers
+> 1. Together −6M: they trade along with the move and **buy** about 6 million dollars.
+> 2. 200 × 3 = **600 million** dollars, if all of them adjust at once.
+> 3. Many such cases, compared with strikes that have little gamma, decided beforehand. One turn proves nothing.
+
+## Step 9: In short
+
+- One line of the ladder is money that firms trade per 1 % move at one strike.
+- Calls count as plus and puts as minus by assumption, not by knowledge.
+- Walls are the largest strikes; zero gamma is where the sum changes sign.
+- Round prices on their own did not stop daily runs in our count.
 
 ## Check yourself
 

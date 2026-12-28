@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: rate-path
 path: optional
-minutes: 13
+minutes: 28
 source: frontend/src/academy/lessons/e2-5-rate-path.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.4 What is left after inflation|What i
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 13 minutes |
+| Time | about 28 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E3.5 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
@@ -26,6 +26,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.4 What is left after inflation|What i
 
 > [!abstract]- Words used here
 > - **Key rate**: The interest rate that a central bank sets.
+> - **Percentage point**: The difference between two percentages: from 3 % to 4 % is one point.
 > - **Yield**: What a loan to a government pays per year, in percent.
 
 ## What you will learn
@@ -34,7 +35,10 @@ Up: [[Academy Index]] · Previous: [[AC E3.4 What is left after inflation|What i
 2. The page
 3. How good is such an estimate?
 4. Why it matters for prices
-5. Check yourself (4 questions)
+5. The same method, every month
+6. Questions to check yourself
+7. In short
+8. Check yourself (4 questions)
 
 ## Step 1: The answer is hidden in short loans
 
@@ -102,6 +106,54 @@ What is expected is already in the price. Only the difference moves it:
 > - Professionals use futures on the key rate, which are cleaner. Their prices are sold, not given away, so the app does not have them.
 >
 > That is why every number on the page is marked as an **estimate**.
+
+## Step 5: The same method, every month
+
+Three examples are a small record. We repeated the calculation at **every month end from 2022 on**, with the yields of that day, and compared with the average policy rate that followed. As a yardstick: the guess "the rate stays where it is today".
+
+| Looking at | Month ends checked | From yields, off by | "Stays as today", off by | Yields closer in |
+|---|---|---|---|---|
+| Months 3 to 6 ahead | 53 | **0.25 points** | 0.57 | 33 of 53 |
+| Months 6 to 12 ahead | 47 | **0.58 points** | 1.10 | 37 of 47 |
+
+The yields were about twice as close as the lazy guess, and still often a whole step or two off. Six to twelve months ahead they leaned too low by 0.46 on average, mainly because nobody expected the speed of 2022. Month ends overlap, so these are far fewer independent cases than they look.
+
+> [!example] Exercise: The later rate and its chance
+> Write `later(short_yield, short_months, long_yield, long_months)`: the average rate expected for the months after the short loan ends, `(long*L - short*S) / (L - S)`. Then `step_chance(expected, today, step=0.25)`: the change divided by the step, in percent, not below 0 and not above 100.
+>
+> Start from:
+> ```python
+> def later(short_yield, short_months, long_yield, long_months):
+>     raise NotImplementedError("Replace this line with your code")
+>
+> def step_chance(expected, today, step=0.25):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def later(short_yield, short_months, long_yield, long_months):
+>     return (long_yield * long_months - short_yield * short_months) / (long_months - short_months)
+>
+> def step_chance(expected, today, step=0.25):
+>     return max(0.0, min(100.0, (expected - today) / step * 100))
+> ```
+
+## Step 6: Questions to check yourself
+
+1. Why compare with "stays as today"?
+2. The page shows +0.55 by November. Roughly how many steps?
+3. The method was twice as close. Why is it still not a forecast to lean on?
+
+> [!info] Answers
+> 1. A method is only worth something if it beats the easiest guess.
+> 2. About **two** steps of 0.25, at some meetings until then.
+> 3. Its errors are as large as whole steps, and worst when something unexpected happens.
+
+## Step 7: In short
+
+- Two short loans give the expected average rate of the time between them.
+- A part of a step reads as a chance.
+- From 2022 it was about twice as close as "no change", and often a step off.
 
 ## Check yourself
 

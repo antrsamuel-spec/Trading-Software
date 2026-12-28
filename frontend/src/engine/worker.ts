@@ -57,10 +57,15 @@ function syncfs(populate: boolean): Promise<void> {
   return new Promise((resolve) => py!.FS.syncfs(populate, () => resolve()));
 }
 
-/** Save the in-memory files to IndexedDB shortly after the last request. */
+let saving: Promise<void> = Promise.resolve();
+
+/** Save the in-memory files to IndexedDB shortly after the last request. One save at a time: a second one while the
+ *  first is still writing repeats its work, and the runtime warns about it (F-124). */
 function persistSoon() {
   if (syncTimer) clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => { void syncfs(false); }, 1500);
+  syncTimer = setTimeout(() => {
+    saving = saving.then(() => syncfs(false)).catch((e) => console.warn("saving:", e));
+  }, 1500);
 }
 
 /** Background work (24-hour footprint history) runs only when no request is waiting. */

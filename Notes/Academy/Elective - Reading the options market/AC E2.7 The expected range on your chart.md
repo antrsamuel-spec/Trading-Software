@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: expected-range
 path: optional
-minutes: 10
+minutes: 24
 source: frontend/src/academy/lessons/e1-7-expected-range.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E2.6 The state of the market, and what c
 |---|---|
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 10 minutes |
+| Time | about 24 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E2.7 · about the Chart tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
@@ -37,7 +37,10 @@ Up: [[Academy Index]] · Previous: [[AC E2.6 The state of the market, and what c
 2. On the chart
 3. How often does it hold?
 4. What it is good for
-5. Check yourself (4 questions)
+5. Does the level matter?
+6. Questions to check yourself
+7. In short
+8. Check yourself (4 questions)
 
 ## Step 1: Options know a size for today
 
@@ -93,6 +96,54 @@ Three things to take from this:
 
 > [!info] What is hidden in "usual"
 > A usual move is one standard deviation of the day's log return, taken from a 30-day expectation. If a big date lies ahead, the market expects much for that day and little for the others, but the index spreads it evenly. On the day itself the box is then too small, on the quiet days before it too large. The option chain (`OMON`) shows the expected move for each expiry and is more exact here.
+
+## Step 5: Does the level matter?
+
+Perhaps the expected range is better in calm times than in wild ones. From 2022 to 2026, the days were split into three thirds by the level of the index:
+
+| Third of days | Index, Bitcoin | Closed inside one move | Inside two |
+|---|---|---|---|
+| Calm | 32 to 46 | 80 % | 94 % |
+| Middle | 47 to 58 | 79 % | 95 % |
+| Wild | 58 to 132 | 81 % | 96 % |
+
+For Ether: 80, 78 and 75 % inside one move, and 94 to 95 % inside two. The range scales with the index and stays about as trustworthy at every level. That is what makes "usual moves" a fair ruler across years.
+
+One thing does shift it: **the change** of the index. After it rose by 3 points or more in a day, the next day closed beyond one move in 27 % of cases (all days 20 %). See [[AC E2.6 The state of the market, and what could change it|The state of the market, and what could change it]].
+
+> [!example] Exercise: Count it on your own days
+> Write `inside(days, k)`. Each day is `(open, close, index)`, the index being the value before the day began. One usual move is `open × index / 100 / sqrt(365)`. Return the share, in percent, of days that closed within `k` usual moves of their open. An empty list gives `None`.
+>
+> Start from:
+> ```python
+> def inside(days, k=1):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def inside(days, k=1):
+>     if not days:
+>         return None
+>     hit = sum(1 for o, c, v in days if abs(c - o) <= k * o * v / 100 / 365 ** 0.5)
+>     return hit / len(days) * 100
+> ```
+
+## Step 6: Questions to check yourself
+
+1. The index is 40 and Bitcoin moved 4.2 % today. How many usual moves?
+2. Why is "it stayed inside 80 % of the days" not a reason to sell the edges?
+3. When would you expect the box to be too small?
+
+> [!info] Answers
+> 1. 40 / 19.1 = 2.09 % per move; 4.2 / 2.09 = **2.0** moves.
+> 2. The 20 % outside can lose more than the 80 % win; only the sum of sizes tells.
+> 3. On the day of a large known date, and the day after a jump of the index.
+
+## Step 7: In short
+
+- Index ÷ 19.1 = one usual move for a day, in percent.
+- The share of days inside stayed near 80 % at calm and wild levels.
+- A jump of the index is a warning that tomorrow may exceed it.
 
 ## Check yourself
 

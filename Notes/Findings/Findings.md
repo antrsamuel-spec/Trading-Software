@@ -131,3 +131,6 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-119 A missing spot market looked like a broken connection\|F-119]] | data | A market without spot would have shown a connection error; found before publishing; resolved |
 | [[F-120 What our tests of money, mood and attention say\|F-120]] | research | Liquidity, fear and greed and Wikipedia attention: none predicted prices by itself; informational |
 | [[F-121 The strongest ideas kept little of their advantage\|F-121]] | research | The ten best ideas of 2022 to 2025 kept a quarter of their advantage in 2026, or less |
+| [[F-122 What the tests of lesson claims showed\|F-122]] | research | Round prices, expiries, volatility, releases, yields, the dollar and the rate path, counted |
+| [[F-123 A refused request was blamed on the connection\|F-123]] | data | Deribit refused its volatility index for a while; the app said to check the internet connection |
+| [[F-124 Two saves could run at once in the browser\|F-124]] | web-app | A save could begin while the last one was still writing |

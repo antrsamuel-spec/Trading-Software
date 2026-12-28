@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: oil-gas
 path: optional
-minutes: 10
+minutes: 22
 source: frontend/src/academy/lessons/e2-7-oil-gas.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.6 Which currency is moving|Which curr
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 10 minutes |
+| Time | about 22 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E3.7 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
@@ -33,7 +33,10 @@ Up: [[Academy Index]] · Previous: [[AC E3.6 Which currency is moving|Which curr
 2. The season hides everything
 3. The three things to look at
 4. When a calm number hides something
-5. Check yourself (4 questions)
+5. Does the report move the price of oil?
+6. Questions to check yourself
+7. In short
+8. Check yourself (4 questions)
 
 ## Step 1: Why oil belongs into a trader's week
 
@@ -86,6 +89,51 @@ One figure is a sentence out of a story. Read the lines around it.
 
 > [!tip] Tip
 > Oil is published on Wednesdays and gas on Thursdays at 10:30 in New York, later in weeks with a holiday. `ECO` counts down to the big dates, and `N FROM:IEA` shows what the International Energy Agency posts.
+
+## Step 5: Does the report move the price of oil?
+
+The crude oil figures appear on Wednesdays at 10:30 in New York. The oil contract on Binance exists since April 2026, so there are only **39** Wednesdays to count:
+
+| Hour in New York | Wednesdays | Other weekdays (154) |
+|---|---|---|
+| 09:00 to 10:00 | 1.28 % | 1.36 % |
+| 10:00 to 11:00 (the report) | **1.47 %** | 1.28 % |
+| 11:00 to 12:00 | 1.40 % | 1.26 % |
+
+The hour of the report and the one after were a little wider than usual for that time. With 39 cases in one unusual year, that is a hint, not a result. Compare with the jobs report, which widened Bitcoin's hour by half ([[AC E3.1 Reading a US figure - new, usual, unusual|Reading a US figure: new, usual, unusual]]).
+
+> [!example] Exercise: Where in the season's range?
+> Write `season(now, others)`. `others` is the figure of the same week in earlier years. Return `(percent, place)`: how far `now` lies above (+) or below (−) their average in percent, and `"above"`, `"below"` or `"inside"` their range.
+>
+> Start from:
+> ```python
+> def season(now, others):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def season(now, others):
+>     mean = sum(others) / len(others)
+>     place = "above" if now > max(others) else "below" if now < min(others) else "inside"
+>     return (now / mean - 1) * 100, place
+> ```
+
+## Step 6: Questions to check yourself
+
+1. Gas fell by 101 in a December week. Why is that not news?
+2. Crude is 0.4 % below usual and the reserve far below every year. What do you write down?
+3. Why is 39 Wednesdays too few for a rule?
+
+> [!info] Answers
+> 1. Stocks fall every winter week; the question is by how much against usual.
+> 2. That the normal figure rests on an emptied cushion: the calm is weaker than it looks.
+> 3. Single weeks scatter widely, and one year's events, here a closed strait, colour them all.
+
+## Step 7: In short
+
+- Compare with the same week of other years.
+- Look at several lines together, the reserve too.
+- The report's hour was slightly wider in 2026; too few weeks to be sure.
 
 ## Check yourself
 

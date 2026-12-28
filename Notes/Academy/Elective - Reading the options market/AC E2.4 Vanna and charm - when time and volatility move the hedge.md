@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: vanna-charm
 path: optional
-minutes: 13
+minutes: 30
 source: frontend/src/academy/lessons/e1-4-vanna-charm.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E2.3 The gamma field, and the replay of 
 |---|---|
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 13 minutes |
+| Time | about 30 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E2.4 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
@@ -38,7 +38,11 @@ Up: [[Academy Index]] · Previous: [[AC E2.3 The gamma field, and the replay of 
 3. Vanna: fear comes and goes
 4. The map of what-if
 5. What the map leaves out
-6. Check yourself (5 questions)
+6. What we counted: the relief rally
+7. Count the coins yourself
+8. Questions to check yourself
+9. In short
+10. Check yourself (5 questions)
 
 ## Step 1: Three reasons to trade
 
@@ -115,6 +119,53 @@ So the map shows forces that are already loaded, not where the price will go.
 > $$
 >
 > with zero interest and $T$ counted down to the end. Both carry $\varphi(d_1)$, the bell curve around the strike, so both vanish far from it. Both change sign near the strike, where $d_2$ passes zero. The track on derivatives builds this from the start: [[AC Q4.6 The Greeks|The Greeks]].
+
+## Step 6: What we counted: the relief rally
+
+The story: volatility falls after a feared event, vanna makes firms buy, and the price keeps rising. From 2022 to 2026 we took the days on which the volatility index fell by **3 points or more**, and looked at what followed.
+
+| After a drop of 3 points or more | Bitcoin (157 days) | Ether (177 days) |
+|---|---|---|
+| The **same** day, average | +1.34 % | +1.84 % |
+| The same day, share rising | 61 % | 66 % |
+| The next day, average | −0.13 % | −0.04 % |
+| The next day, share rising | 49 % | 51 % |
+| The next five days, average | +0.04 % (all days +0.19) | −0.46 % (all days +0.07) |
+
+The two move together on the same day. Afterwards there was nothing. By the time you can see that volatility fell, the rise that goes with it has happened. It may be vanna or relief; either way it was no signal for the next day.
+
+## Step 7: Count the coins yourself
+
+> [!example] Exercise: What charm makes a firm do
+> Write `hedge_trade(contracts, delta_before, delta_after)`. A firm **owns** `contracts` calls and holds a hedge of sold coins equal to contracts × delta. Return how many coins it must **buy** (positive) or **sell** (negative) when delta changes.
+>
+> Start from:
+> ```python
+> def hedge_trade(contracts, delta_before, delta_after):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def hedge_trade(contracts, delta_before, delta_after):
+>     return contracts * (delta_before - delta_after)
+> ```
+
+## Step 8: Questions to check yourself
+
+1. It is Thursday evening, an expiry tomorrow, the price well below a large call strike. Which way does charm push the firms that own those calls?
+2. Volatility fell by 5 points today. What did our count say about tomorrow?
+3. Why can vanna not be tested from price data alone?
+
+> [!info] Answers
+> 1. The calls' delta falls towards 0, so the firms **buy back** sold coins.
+> 2. Nothing: rising and falling days were about equally common.
+> 3. It depends on which options were open and who held them, and that was never published for past days.
+
+## Step 9: In short
+
+- Delta changes with price (gamma), volatility (vanna) and time (charm).
+- Falling volatility and rising price go together on the same day.
+- In our count neither the next day nor the next five followed from it.
 
 ## Check yourself
 

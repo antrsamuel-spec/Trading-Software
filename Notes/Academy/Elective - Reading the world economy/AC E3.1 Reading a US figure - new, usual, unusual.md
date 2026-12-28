@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: us-figures
 path: optional
-minutes: 11
+minutes: 26
 source: frontend/src/academy/lessons/e2-1-us-figures.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E2.7 The expected range on your chart|Th
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 11 minutes |
+| Time | about 26 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E3.1 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
@@ -25,6 +25,7 @@ Up: [[Academy Index]] · Previous: [[AC E2.7 The expected range on your chart|Th
 **Learn these first:** [[AC 2.11 The world economy on one screen|The world economy on one screen]]
 
 > [!abstract]- Words used here
+> - **Stop-loss**: An order that closes a losing trade at a set price.
 > - **Percentage point**: The difference between two percentages: from 3 % to 4 % is one point.
 > - **Core inflation**: Inflation without food and energy.
 
@@ -35,7 +36,10 @@ Up: [[Academy Index]] · Previous: [[AC E2.7 The expected range on your chart|Th
 3. Over a year, over a month
 4. Which figure answers which question
 5. Corrections
-6. Check yourself (4 questions)
+6. The hour of the jobs report
+7. Questions to check yourself
+8. In short
+9. Check yourself (4 questions)
 
 ## Step 1: A number alone says nothing
 
@@ -105,6 +109,50 @@ First numbers are estimates. The jobs figure is corrected in the two months afte
 > The last twelve figures with the one before each. The app shows the newest version, not what was first reported.
 
 So never build a story on one month. Three months in the same direction are a trend, one is a dot.
+
+## Step 6: The hour of the jobs report
+
+The report on new jobs usually appears on the first Friday of a month at 08:30 in New York. We compared Bitcoin's one-hour ranges on those Fridays with the same hours of other Fridays, 2022 to 2026:
+
+| Hour in New York | First Friday of the month (60) | Other Fridays (200) |
+|---|---|---|
+| 08:00 to 09:00 | **1.40 %** | 0.91 % |
+| 09:00 to 10:00 | 1.31 % | 1.22 % |
+| 10:00 to 11:00 | 1.43 % | 1.41 % |
+
+The extra movement sits in the hour of the report and is nearly gone in the next. A stop that is fine on any Friday may be hit by ordinary noise of that hour. The count uses the first Friday as the date, which misses the few months when the report came on another day.
+
+> [!example] Exercise: The yearly figure next month
+> Write `yearly_after(yearly, dropping, coming)`. `yearly` is today's yearly inflation in percent, `dropping` the monthly change that leaves the twelve months, `coming` the new monthly change. Return next month's yearly figure in percent: `((1 + yearly/100) / (1 + dropping/100) * (1 + coming/100) - 1) * 100`.
+>
+> Start from:
+> ```python
+> def yearly_after(yearly, dropping, coming):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def yearly_after(yearly, dropping, coming):
+>     return ((1 + yearly / 100) / (1 + dropping / 100) * (1 + coming / 100) - 1) * 100
+> ```
+
+## Step 7: Questions to check yourself
+
+1. Why is "3.7 % after 3.7 %" not the same as "nothing happened"?
+2. Next month, a monthly rise of 0.9 drops out. What happens to the yearly figure if prices rise by 0.2?
+3. What would you do differently in the hour of a jobs report?
+
+> [!info] Answers
+> 1. A month dropped out and another came in; both may have been large.
+> 2. It falls by about 0.7 points, without anything having calmed this month.
+> 3. Smaller size or no new trade: the range of that hour was about half again as large.
+
+## Step 8: In short
+
+- Read a figure next to the one before, a year ago, the average and the range.
+- "Unusual?" counts the distance from average in usual swings.
+- The yearly figure also moves when old months leave.
+- The hour of the jobs report was clearly wilder in Bitcoin; the next hour was not.
 
 ## Check yourself
 

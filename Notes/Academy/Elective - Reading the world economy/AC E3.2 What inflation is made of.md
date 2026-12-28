@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: inflation-parts
 path: optional
-minutes: 12
+minutes: 24
 source: frontend/src/academy/lessons/e2-2-inflation-parts.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.1 Reading a US figure - new, usual, u
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 12 minutes |
+| Time | about 24 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E3.2 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
@@ -34,7 +34,11 @@ Up: [[Academy Index]] · Previous: [[AC E3.1 Reading a US figure - new, usual, u
 3. Why everyone talks about the core
 4. The picture over time
 5. Month by month
-6. Check yourself (4 questions)
+6. Rebuild the total yourself
+7. Where surprises come from
+8. Questions to check yourself
+9. In short
+10. Check yourself (4 questions)
 
 ## Step 1: One number, hundreds of prices
 
@@ -99,6 +103,47 @@ The small bars at the right show the last 13 monthly changes of each part. They 
 
 > [!tip] Tip
 > On the day of a report, ask in this order: What did the core do over the **month**? Was it services or goods? Only then look at the headline.
+
+## Step 6: Rebuild the total yourself
+
+The total is nothing but the sum of weight times change. The same holds for the core, with food and energy taken out and the rest weighted anew.
+
+> [!example] Exercise: Total and core from the parts
+> Write `inflation(parts)`. `parts` is a list of `(name, weight, change)` with the weight in percent of the basket and the change in percent. Return `(total, core)`. The total is the sum of `weight * change` divided by the sum of weights. The core does the same without the parts named `"food"` and `"energy"`.
+>
+> Start from:
+> ```python
+> def inflation(parts):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def inflation(parts):
+>     def mean(rows):
+>         return sum(w * c for _, w, c in rows) / sum(w for _, w, _ in rows)
+>     return mean(parts), mean([r for r in parts if r[0] not in ("food", "energy")])
+> ```
+
+## Step 7: Where surprises come from
+
+Markets react to the difference between the figure and what was expected, not to the figure. A report of 3.7 % is a shock when 3.3 % was expected, and a relief when 4.1 % was. The app shows the figures and their parts; it does not show expectations. Note what you expect before the report, so you know afterwards whether you were surprised ([[AC E3.1 Reading a US figure - new, usual, unusual|Reading a US figure: new, usual, unusual]] shows the hour in which it lands).
+
+## Step 8: Questions to check yourself
+
+1. Energy has 6 % of the weight and falls by 5 % in a month. What does it do to that month's total?
+2. Core rises by 0.4 % a month for three months. What yearly pace is that?
+3. Why can rents in the index still rise while new rents fall?
+
+> [!info] Answers
+> 1. It takes away 0.06 × 5 = **0.3 points**.
+> 2. 1.004¹² − 1 = **4.9 %**.
+> 3. The index follows all contracts; most were signed long ago and are renewed later.
+
+## Step 9: In short
+
+- What a part adds is its weight times its change.
+- Energy jumps and often returns; services are slow and stubborn.
+- Monthly core changes tell the turn first.
 
 ## Check yourself
 

@@ -64,6 +64,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 61 - Outside Numbers]] | Built and checked, waiting for the owner's yes |
 | [[Phase 62 - Money and Mood]] | Built and checked, waiting for the owner's yes |
 | [[Phase 63 - Following Through]] | Built and checked, waiting for the owner's yes |
+| [[Phase 64 - Deeper Lessons]] | Built and checked, waiting for the owner's yes |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -149,6 +150,7 @@ Start here. Every note is reachable from this page.
 | 2026-12-28 S64 | [[2026-12-28 S64 Outside numbers]] | [[PE-S64 Session 64 story]] |
 | 2026-12-28 S65 | [[2026-12-28 S65 Money and mood]] | [[PE-S65 Session 65 story]] |
 | 2026-12-28 S66 | [[2026-12-28 S66 Following through]] | [[PE-S66 Session 66 story]] |
+| 2026-12-28 S67 | [[2026-12-28 S67 Deeper lessons]] | [[PE-S67 Session 67 story]] |
 
 ## The app runs in the browser
 

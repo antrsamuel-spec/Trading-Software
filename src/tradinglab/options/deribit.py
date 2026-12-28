@@ -29,6 +29,12 @@ def _get(url: str) -> dict:
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
+    except urllib.error.HTTPError as exc:            # Deribit answered and refused: the connection is fine (F-123)
+        try:
+            said = f": {json.load(exc)['error']['message']}"
+        except Exception:                            # no readable reason in the answer
+            said = ""
+        raise ProviderError(f"Deribit does not give this data at the moment (error {exc.code}{said}). Try again later.") from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise ProviderError(f"Could not reach Deribit ({exc}). Check the internet connection.") from exc
 

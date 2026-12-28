@@ -743,6 +743,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | File | Purpose |
 |---|---|
 | `scripts/condition_study.py` | What the laboratory for conditions says about known ideas: the numbers that the lessons of phase 60 quote ([[D-147 One condition, every case\|D-147]], [[D-148 Many ideas at once and what luck shows\|D-148]]). python scripts/condition_study.py fetch <folder> # hourly candles and payments, about ten minutes: Binance allows only so much a minute py |
+| `scripts/depth_study.py` | Tests of claims that the options and economy lessons discuss: the numbers that the lessons of phase 64 quote ([[F-122 What the tests of lesson claims showed\|F-122]]). python scripts/depth_study.py fetch <folder> # public figures, about a minute python scripts/depth_study.py report <folder> Written down on 28 |
 | `scripts/edge_pages_study.ts` | What the pages SEAS, LEAD, LIKE and PAIR say over many markets: the numbers that the lessons of phase 60 quote ([[D-149 Hours, leaders, similar times and pairs\|D-149]]) |
 | `scripts/edge_study.py` | Year-by-year check of three published edges (trend, momentum, carry) on Binance perpetuals, for the Academy ([[D-133 Documented edges before indicators\|D-133]]). python scripts/edge_study.py fetch <folder> # daily candles, also of delisted coins, and funding (about 30 minutes) python scripts/edge_study.p |
 | `scripts/file_list.py` | Completes Notes/Reference/File Catalog.md: every file of the repository that the hand-written part does not name |

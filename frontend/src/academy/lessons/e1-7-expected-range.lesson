@@ -3,7 +3,7 @@ id: expected-range
 track: e-options
 order: 7
 title: The expected range on your chart
-minutes: 10
+minutes: 24
 scope: app
 tools: chart
 needs: options-terminal, volatility
@@ -66,6 +66,58 @@ Three things to take from this:
 :::deeper What is hidden in "usual"
 A usual move is one standard deviation of the day's log return, taken from a 30-day expectation. If a big date lies ahead, the market expects much for that day and little for the others, but the index spreads it evenly. On the day itself the box is then too small, on the quiet days before it too large. The option chain (`OMON`) shows the expected move for each expiry and is more exact here.
 :::
+
+# Does the level matter?
+
+Perhaps the expected range is better in calm times than in wild ones. From 2022 to 2026, the days were split into three thirds by the level of the index:
+
+| Third of days | Index, Bitcoin | Closed inside one move | Inside two |
+|---|---|---|---|
+| Calm | 32 to 46 | 80 % | 94 % |
+| Middle | 47 to 58 | 79 % | 95 % |
+| Wild | 58 to 132 | 81 % | 96 % |
+
+For Ether: 80, 78 and 75 % inside one move, and 94 to 95 % inside two. The range scales with the index and stays about as trustworthy at every level. That is what makes "usual moves" a fair ruler across years.
+
+One thing does shift it: **the change** of the index. After it rose by 3 points or more in a day, the next day closed beyond one move in 27 % of cases (all days 20 %). See [[gamma-state]].
+
+:::exercise inside-share Count it on your own days
+Write `inside(days, k)`. Each day is `(open, close, index)`, the index being the value before the day began. One usual move is `open × index / 100 / sqrt(365)`. Return the share, in percent, of days that closed within `k` usual moves of their open. An empty list gives `None`.
+~~~starter
+def inside(days, k=1):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def inside(days, k=1):
+    if not days:
+        return None
+    hit = sum(1 for o, c, v in days if abs(c - o) <= k * o * v / 100 / 365 ** 0.5)
+    return hit / len(days) * 100
+~~~check
+days = [(100, 101, 57), (100, 104, 57), (100, 91, 57), (100, 100, 57)]
+assert inside(days, 1) == 50, "a usual move is about 2.98: two days of four stay inside"
+assert inside(days, 2) == 75, "within two moves, 104 counts too"
+assert inside([], 1) is None, "no days, no share"
+assert inside([(50000, 50900, 38)], 1) == 100, "1.8 % is inside a move of 1.99 %"
+~~~
+:::
+
+# Questions to check yourself
+
+1. The index is 40 and Bitcoin moved 4.2 % today. How many usual moves?
+2. Why is "it stayed inside 80 % of the days" not a reason to sell the edges?
+3. When would you expect the box to be too small?
+
+:::deeper Answers
+1. 40 / 19.1 = 2.09 % per move; 4.2 / 2.09 = **2.0** moves.
+2. The 20 % outside can lose more than the 80 % win; only the sum of sizes tells.
+3. On the day of a large known date, and the day after a jump of the index.
+:::
+
+# In short
+
+- Index ÷ 19.1 = one usual move for a day, in percent.
+- The share of days inside stayed near 80 % at calm and wild levels.
+- A jump of the index is a warning that tomorrow may exceed it.
 
 # Quiz
 

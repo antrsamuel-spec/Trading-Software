@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: yield-curve
 path: optional
-minutes: 13
+minutes: 24
 source: frontend/src/academy/lessons/e2-3-yield-curve.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.2 What inflation is made of|What infl
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 13 minutes |
+| Time | about 24 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E3.3 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
@@ -27,6 +27,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.2 What inflation is made of|What infl
 > [!abstract]- Words used here
 > - **Key rate**: The interest rate that a central bank sets.
 > - **Yield**: What a loan to a government pays per year, in percent.
+> - **Priced in**: Already contained in the price, because many expect it.
 
 ## What you will learn
 
@@ -35,7 +36,11 @@ Up: [[Academy Index]] · Previous: [[AC E3.2 What inflation is made of|What infl
 3. Every gap has its own history
 4. The landscape
 5. Two areas
-6. Check yourself (4 questions)
+6. Name the move
+7. Inverted: what it has meant
+8. Questions to check yourself
+9. In short
+10. Check yourself (4 questions)
 
 ## Step 1: Compare, do not just look
 
@@ -107,6 +112,48 @@ The button *Six years in 3D* shows how flat the land was in 2021, how the short 
 `GC BOTH` draws the United States and the euro area side by side. When US yields rise and European ones stay, money finds more interest in dollars, and the dollar tends to gain ([[AC E3.6 Which currency is moving|Which currency is moving?]]).
 
 The European curve comes from a slow server of the central bank. The app keeps it after the first time.
+
+## Step 6: Name the move
+
+The four moves can be decided by a rule, so no story has to be chosen first:
+
+> [!example] Exercise: Which of the four moves?
+> Write `move(short_before, long_before, short_now, long_now)` in percent. Return a tuple of two words. The first is `"steeper"` if the gap long minus short grew, `"flatter"` if it shrank, `"same"` otherwise. The second is `"up"` if the average of both yields rose, `"down"` if it fell, `"level"` otherwise. Compare with a tolerance of 0.001.
+>
+> Start from:
+> ```python
+> def move(short_before, long_before, short_now, long_now):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def move(short_before, long_before, short_now, long_now):
+>     gap = (long_now - short_now) - (long_before - short_before)
+>     level = (long_now + short_now) / 2 - (long_before + short_before) / 2
+>     word = lambda x, up, down, same: up if x > 0.001 else down if x < -0.001 else same
+>     return word(gap, "steeper", "flatter", "same"), word(level, "up", "down", "level")
+> ```
+
+## Step 7: Inverted: what it has meant
+
+A curve on which two years pay **more** than ten is called inverted. The gap was below zero for more than two years from 2022 to 2024, the longest such stretch in decades. Before most US recessions of the last fifty years the curve had inverted, often a year or more ahead. That is a handful of cases, with very different waiting times, and not every inversion was followed by a recession. It is worth knowing; it is no timing tool.
+
+## Step 8: Questions to check yourself
+
+1. Two years fall by 0.8, ten years by 0.2. Which move?
+2. The Fed raised its rate and two-year yields **fell** on the day. What does that suggest?
+3. Why is "the curve inverted, so sell" a weak rule?
+
+> [!info] Answers
+> 1. The gap grows and yields fall: cuts are expected.
+> 2. The step was smaller, or the words about the future softer, than what had been priced in.
+> 3. Few cases, long and uneven delays, and prices often rose meanwhile.
+
+## Step 9: In short
+
+- Which end moved tells the usual story.
+- Short yields follow the central bank, long ones the outlook.
+- Days of decisions bring only the surprise.
 
 ## Check yourself
 

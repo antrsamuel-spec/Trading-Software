@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: data-files
 path: required
-minutes: 12
+minutes: 22
 source: frontend/src/academy/lessons/p6-16-data-files.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.15 Time quarters - a popular idea, tes
 |---|---|
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
-| Time | about 12 minutes |
+| Time | about 22 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 6.16 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
@@ -35,7 +35,10 @@ Up: [[Academy Index]] · Previous: [[AC 6.15 Time quarters - a popular idea, tes
 3. Five mistakes that everybody makes once
 4. A first question in Python
 5. Whose data is it?
-6. Check yourself (4 questions)
+6. Find the holes
+7. Questions to check yourself
+8. In short
+9. Check yourself (4 questions)
 
 ## Step 1: When the app has no button for it
 
@@ -120,6 +123,46 @@ Then load your own file, count how many days stand behind each average, and ask 
 The numbers belong to their sources. For your own use they are free. Passing them on has rules, and they differ: public offices mostly allow it if you name them, exchanges mostly do not. The page names the source of every set.
 
 For the table you see in any other panel, use the **⤓** in its title bar ([[AC 4.12 Notes, files and a copy of everything|Notes, files and a copy of everything]]).
+
+## Step 6: Find the holes
+
+Mistake number 4 is easy to catch with a few lines:
+
+> [!example] Exercise: Where hours are missing
+> Write `holes(times, hours=1)`. `times` are texts such as `"2026-12-24 08:00:00"`, in order. Return a list of `(before, after)` for every step larger than `hours`.
+>
+> Start from:
+> ```python
+> from datetime import datetime
+>
+> def holes(times, hours=1):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> from datetime import datetime
+>
+> def holes(times, hours=1):
+>     t = [datetime.fromisoformat(x) for x in times]
+>     return [(times[i - 1], times[i]) for i in range(1, len(t)) if (t[i] - t[i - 1]).total_seconds() > hours * 3600]
+> ```
+
+## Step 7: Questions to check yourself
+
+1. Your file of a stock contract has Saturday candles. Is that an error?
+2. Why keep the lines that start with `#`?
+3. A column is empty for the newest day. What do you do?
+
+> [!info] Answers
+> 1. No: the contract trades while the exchange is closed ([[AC E4.2 Nights, weekends and the opening|Nights, weekends and the opening]]).
+> 2. They say what the file holds, when it was loaded and whose data it is.
+> 3. Treat it as unknown, not as zero; it may not have been published yet.
+
+## Step 8: In short
+
+- UTC, year first; a candle's time is its beginning.
+- Leave unknown empty, and compare times, not line numbers.
+- Sources set the rules for passing data on.
 
 ## Check yourself
 

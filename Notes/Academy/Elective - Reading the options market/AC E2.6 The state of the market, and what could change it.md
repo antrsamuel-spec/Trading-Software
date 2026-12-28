@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: gamma-state
 path: optional
-minutes: 14
+minutes: 32
 source: frontend/src/academy/lessons/e1-6-gamma-state.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E2.5 Who pays for what - option trades a
 |---|---|
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 14 minutes |
+| Time | about 32 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E2.6 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
@@ -25,6 +25,7 @@ Up: [[Academy Index]] · Previous: [[AC E2.5 Who pays for what - option trades a
 **Learn these first:** [[AC E2.3 The gamma field, and the replay of a day|The gamma field, and the replay of a day]], [[AC E2.4 Vanna and charm - when time and volatility move the hedge|Vanna and charm: when time and volatility move the hedge]] and [[AC E2.5 Who pays for what - option trades as they happen|Who pays for what: option trades as they happen]]
 
 > [!abstract]- Words used here
+> - **Stop-loss**: An order that closes a losing trade at a set price.
 > - **Volatility**: How much the price moves, in either direction.
 > - **Strike**: The fixed price in an option.
 > - **Expiry**: The moment at which an option ends.
@@ -39,7 +40,10 @@ Up: [[Academy Index]] · Previous: [[AC E2.5 Who pays for what - option trades a
 4. What is open, and what is new
 5. Can a strike hold the price?
 6. Your own statistics
-7. Check yourself (5 questions)
+7. What we counted: rising fear
+8. Questions to check yourself
+9. In short
+10. Check yourself (5 questions)
 
 ## Step 1: One page for one question
 
@@ -111,6 +115,57 @@ After five recorded days, a chart compares the net gamma at the start of each da
 > 30 days that began with calming gamma moved 3.1 % on average, 12 with driving gamma 4.4 %. The difference is 1.3 points. But single days scatter by about 2 points, so the uncertainty of the difference is √(2² ÷ 30 + 2² ÷ 12) = **0.68**. 1.3 ÷ 0.68 = 1.9. That is close, and still not beyond luck ([[AC 6.9 The statistics you need|The statistics you need]]).
 
 And if it does become clear, ask once more: driving gamma mostly appears when the price has *fallen*, and falling markets are wilder anyway. Compare days with the same fall, or you measure the fall and call it gamma.
+
+## Step 7: What we counted: rising fear
+
+One part of the state can be tested over years, because the volatility index has a long history: whether volatility rose. From 2022 to 2026, each day was sorted by how the index had moved **the day before**, and its range was measured in expected moves.
+
+| | Index rose 3 points or more | Index fell 3 or more | All days |
+|---|---|---|---|
+| Bitcoin: range of the day, in expected moves | **1.80** | 1.30 | 1.42 |
+| Bitcoin: closed more than one move away | 27 % | 14 % | 20 % |
+| Ether: range, in expected moves | **1.95** | 1.46 | 1.55 |
+| Ether: closed more than one move away | 32 % | 21 % | 22 % |
+
+The expected move already uses the higher index. The day was still wilder than that. After a jump in fear, plan for larger swings than the options say: smaller positions, wider stops ([[AC 4.3 Stops, targets and R|Stops, targets and R]]). It says nothing about the direction.
+
+This is about volatility alone. Whether calming or driving gamma adds anything cannot be tested over past years, only in your own record.
+
+> [!example] Exercise: Is the difference more than luck?
+> Write `apart(a, b)`: the difference of the two averages divided by its uncertainty, `sqrt(va/na + vb/nb)`, where `v` is the variance of each list with `n - 1` in the denominator. Each list has at least two values.
+>
+> Start from:
+> ```python
+> def apart(a, b):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def apart(a, b):
+>     def stats(x):
+>         mean = sum(x) / len(x)
+>         return mean, sum((v - mean) ** 2 for v in x) / (len(x) - 1), len(x)
+>     ma, va, na = stats(a)
+>     mb, vb, nb = stats(b)
+>     return (ma - mb) / (va / na + vb / nb) ** 0.5
+> ```
+
+## Step 8: Questions to check yourself
+
+1. The index rose 4 points yesterday. What would you change today, and what not?
+2. 20 days of driving gamma moved 4.0 % on average, 20 calm days 3.0 %, each with a scatter of 2.5 points. How many uncertainties apart?
+3. Why is comparing days with the same fall fairer?
+
+> [!info] Answers
+> 1. Expect larger swings, so size smaller. Nothing about buying or selling.
+> 2. 1.0 / √(6.25/20 + 6.25/20) = **1.3**: not enough to call.
+> 3. Because falls make both driving gamma and wild days: comparing like with like leaves only gamma's share.
+
+## Step 9: In short
+
+- Two questions give four states: calm or drive, volatility rising or not.
+- After the index jumped, days were wilder than even the higher index expected.
+- Gamma's own share can only be judged from a record kept from now on.
 
 ## Check yourself
 

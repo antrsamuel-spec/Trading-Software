@@ -3,7 +3,7 @@ id: gamma-field
 track: e-options
 order: 3
 title: The gamma field, and the replay of a day
-minutes: 12
+minutes: 26
 scope: app
 tools: terminal
 needs: strike-map
@@ -71,6 +71,60 @@ Time runs from left to right, the strikes from front to back, and the height is 
 :::
 
 **Ridges** calm the price, **trenches** drive it. The picture shows at a glance whether the price walked along a ridge or fell off its edge. For exact values use the chart: a view from the side always hides something behind a hill.
+
+# Was the wall there first?
+
+The question that decides what a strip is worth can be answered step by step. For each time the price reached a wall, look up where that wall stood **some hours earlier**.
+
+> Price reaches 52,000 at 14:00. The record shows the call wall at 52,000 since 09:00: it was there first. Had it moved from 50,000 to 52,000 at 13:00, it would not count.
+
+:::exercise first-there Did the wall come before the price?
+Write `walls_first(records, touches, hours)`. `records` is a list of `(hour, wall)`, one for every recorded hour. `touches` is a list of hours at which the price reached the wall of that hour. Return how many of these touches had **the same wall already `hours` hours earlier**. A touch whose earlier hour was not recorded does not count.
+~~~starter
+def walls_first(records, touches, hours):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def walls_first(records, touches, hours):
+    wall = dict(records)
+    return sum(1 for t in touches if t in wall and (t - hours) in wall and wall[t - hours] == wall[t])
+~~~check
+records = [(9, 52000), (10, 52000), (11, 50000), (12, 52000), (13, 52000), (14, 52000)]
+assert walls_first(records, [14], 4) == 1, "at 10:00 the same wall was already there"
+assert walls_first(records, [14], 1) == 1, "one hour earlier the wall was the same"
+assert walls_first(records, [12], 1) == 0, "at 11:00 the wall was elsewhere"
+assert walls_first(records, [10, 13, 14], 1) == 3, "three touches, each with the same wall an hour before"
+assert walls_first(records, [9], 3) == 0, "nothing was recorded three hours earlier"
+~~~
+:::
+
+# Make your own record worth something
+
+A record that starts today cannot be reconstructed later, so decide today what you will count:
+
+1. Which event: the price comes within 0.3 % of the call wall.
+2. What must be true: the same wall stood there four hours before.
+3. What you write down: the price one and four hours later.
+4. The comparison: a strike of the same distance with little gamma, on the same days.
+
+After 30 events you have something to compare. Fewer say little.
+
+# Questions to check yourself
+
+1. Why does a replay without a record make walls look better than they were?
+2. The wall moved with the price three times in a day. What can you say about its power to hold?
+3. Your record shows 6 turns at walls out of 8 touches. Enough?
+
+:::deeper Answers
+1. It uses options bought **later**, often because the price went there.
+2. Nothing: a wall that follows cannot be what stopped the price.
+3. No. Eight is too few, and you need the count at ordinary strikes beside it.
+:::
+
+# In short
+
+- The field shows gamma through time; only hours with a record show what was really open.
+- A wall counts only if it stood there before the price arrived.
+- Start your record now; the past cannot be rebuilt.
 
 # Quiz
 

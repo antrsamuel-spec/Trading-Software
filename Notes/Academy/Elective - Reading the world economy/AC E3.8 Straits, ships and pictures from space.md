@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: straits
 path: optional
-minutes: 13
+minutes: 24
 source: frontend/src/academy/lessons/e2-8-straits.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.7 Oil and gas - much or little for th
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 13 minutes |
+| Time | about 24 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E3.8 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 5 guided tour stop(s) |
 
@@ -32,7 +32,11 @@ Up: [[Academy Index]] · Previous: [[AC E3.7 Oil and gas - much or little for th
 4. Ships now
 5. Layers of the globe
 6. What can go wrong
-7. Check yourself (4 questions)
+7. Small numbers, large percentages
+8. A test you can do yourself
+9. Questions to check yourself
+10. In short
+11. Check yourself (4 questions)
 
 ## Step 1: A few narrow places
 
@@ -110,6 +114,56 @@ Live positions for the whole world are mostly sold, not given away. The Baltic i
 - Signals can be **jammed**: ships then appear on land or in circles at an airport.
 - **Small numbers jump.** From 2 to 5 ships is "+150 %".
 - The counts are published once a week, and corrected later. This is no tool for the next hour.
+
+## Step 7: Small numbers, large percentages
+
+A check before every excitement about a strait:
+
+> [!example] Exercise: A change worth reporting?
+> Write `change(now, before, fewest=10)`: the change in percent from `before` to `now`, as a number, or the text `"too few ships"` if `before` is below `fewest`, and `None` if `before` is 0.
+>
+> Start from:
+> ```python
+> def change(now, before, fewest=10):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def change(now, before, fewest=10):
+>     if before == 0:
+>         return None
+>     if before < fewest:
+>         return "too few ships"
+>     return (now / before - 1) * 100
+> ```
+
+## Step 8: A test you can do yourself
+
+The claim "when a strait closes, oil rises" can be checked without the app guessing:
+
+1. Load the straits with `DATA` and list every week in which a large strait lost more than 30 % of its ships against the year before.
+2. Count each disruption once, not every week of it.
+3. Note the oil price one, four and thirteen weeks later, and the same for weeks without a disruption.
+4. Say beforehand what result would make you drop the idea.
+
+Such events are rare, so expect only a handful of cases. The honest answer may well be "too few to say", which is worth knowing before betting on it.
+
+## Step 9: Questions to check yourself
+
+1. A strait's count fell by 40 % and the neighbouring route rose. What happened?
+2. Ships appear in circles on land. What is this?
+3. Why is weekly ship data no tool for trading the next hour?
+
+> [!info] Answers
+> 1. Ships took the other way; trade went on, only longer.
+> 2. Jammed or faked signals.
+> 3. It is published once a week and corrected later, long after prices moved.
+
+## Step 10: In short
+
+- A few straits carry much of world trade.
+- Compare with a year ago and with the other routes.
+- Count the ships before quoting a percentage.
 
 ## Check yourself
 

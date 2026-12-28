@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: currency-strength
 path: optional
-minutes: 9
+minutes: 22
 source: frontend/src/academy/lessons/e2-6-currency-strength.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.5 Where the key rate may go|Where the
 |---|---|
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 9 minutes |
+| Time | about 22 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E3.6 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
@@ -33,7 +33,10 @@ Up: [[Academy Index]] · Previous: [[AC E3.5 Where the key rate may go|Where the
 2. What it does to a coin
 3. What moves a currency
 4. List or matrix
-5. Check yourself (4 questions)
+5. Does the dollar lead the coin?
+6. Questions to check yourself
+7. In short
+8. Check yourself (4 questions)
 
 ## Step 1: One price, two currencies
 
@@ -80,6 +83,51 @@ These pull in different directions. High interest attracts money, but if it is h
 - **Matrix, changes** over a day, a week, a month or three months: the strength table from above.
 
 Compare two periods. Strong over three months and weak over a week can be a pause or a turn. The table cannot say which.
+
+## Step 5: Does the dollar lead the coin?
+
+We measured the dollar as the average of its changes against seven currencies, month by month from 2022 to November 2026, and put Bitcoin beside it.
+
+| Dollar in a month | Months | Bitcoin in the same month | Bitcoin in the month after |
+|---|---|---|---|
+| Rose | 28 | −1.8 % on average, fell in 16 | +4.6 %, fell in 11 |
+| Fell | 31 | +4.7 %, fell in 11 | −1.1 %, fell in 16 |
+
+Within a month, a stronger dollar went with weaker Bitcoin (link −0.22). The month after, it was the other way round (+0.14). Both are small enough to be chance. So the dollar can help to explain a month, and did not predict the next one.
+
+> [!example] Exercise: A currency against all others
+> Write `against_all(changes, name)`. `changes` maps each currency except the dollar to the change of its **price in dollars** over a period, in percent; the dollar's own price in dollars never changes. Return how `name` moved against the average of all other currencies, in percent: for each other one, `((1 + mine/100) / (1 + theirs/100) - 1) * 100`. `name` may be `"USD"`.
+>
+> Start from:
+> ```python
+> def against_all(changes, name):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def against_all(changes, name):
+>     prices = {"USD": 0.0, **changes}
+>     mine = prices[name]
+>     others = [((1 + mine / 100) / (1 + v / 100) - 1) * 100 for k, v in prices.items() if k != name]
+>     return sum(others) / len(others)
+> ```
+
+## Step 6: Questions to check yourself
+
+1. Gold, the euro and Bitcoin all fell by about 2 % today. What is your first guess?
+2. The yen rose against the dollar but fell against six others. What is the yen doing?
+3. Why is the same-month link no reason to trade?
+
+> [!info] Answers
+> 1. The dollar rose: one cause for all three.
+> 2. Getting weaker; only the dollar is weaker still.
+> 3. The dollar's month is known at its end, when Bitcoin's month is over too.
+
+## Step 7: In short
+
+- A rate has two sides; "against all" shows which moved.
+- A coin priced in dollars also carries the dollar.
+- In our months the dollar explained a little and predicted nothing.
 
 ## Check yourself
 

@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: expiry-map
 path: optional
-minutes: 11
+minutes: 28
 source: frontend/src/academy/lessons/e1-2-expiry-map.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC E2.1 Gamma, strike by strike|Gamma, stri
 |---|---|
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
-| Time | about 11 minutes |
+| Time | about 28 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson E2.2 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
@@ -38,7 +38,10 @@ Up: [[Academy Index]] · Previous: [[AC E2.1 Gamma, strike by strike|Gamma, stri
 3. Max pain
 4. The same map as a landscape
 5. Coins next to each other
-6. Check yourself (4 questions)
+6. What we counted around expiries
+7. Questions to check yourself
+8. In short
+9. Check yourself (4 questions)
 
 ## Step 1: One column for every expiry
 
@@ -102,6 +105,58 @@ The landscape answers one question faster than the table: does the weight lie in
 - The colours compare the strikes **of one coin**, not the coins with each other. For that, read the row *Net gamma*.
 - Bitcoin and Ether have by far the most options. In a small coin, a single large trade can turn the whole column.
 - If most coins say "calm it" and one says "drive it", that one can move alone.
+
+## Step 6: What we counted around expiries
+
+"Quiet before the expiry, wild after it" is said often. We measured it. For each monthly expiry from 2022 to 2026 (60 of them), the size of a 24-hour window (high to low) was divided by the average of the same weekday's window in the eight weeks before. 1.00 means as usual.
+
+| Bitcoin, window | Monthly expiry | Quarterly only | All other Fridays |
+|---|---|---|---|
+| 48 to 24 hours before 08:00 | 0.99 | 0.74 | 1.06 |
+| The last 24 hours before | **0.88** | 0.76 | 1.12 |
+| The first 24 hours after | **0.90** | 0.81 | 1.11 |
+| 24 to 48 hours after | 1.07 | 0.77 | 1.10 |
+
+Compare with the right column, not with 1.00: ordinary Fridays lie above 1 because a few wild days lift such an average. That column was added after the first look, for this reason. The last day before a monthly expiry was smaller than usual in 47 of 60 cases, before other Fridays in 118 of 200.
+
+So the days before an expiry were indeed calmer. But the day **after** was calm too. "Looser afterwards" did not show. Ether looked alike.
+
+> [!warning] Careful
+> Monthly expiries fall at the end of a month, and December's falls between the holidays. Some of the calm may come from the calendar and not from options. The count does not separate the two.
+
+> [!example] Exercise: Find the max pain
+> Write `max_pain(calls, puts)`. `calls` and `puts` are lists of `(strike, contracts)`. At a settlement price S, a call pays `max(S - strike, 0)` and a put `max(strike - S, 0)` per contract. Return the strike (from either list) at which the total payout is smallest. If two are equal, return the lower one.
+>
+> Start from:
+> ```python
+> def max_pain(calls, puts):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def max_pain(calls, puts):
+>     def bill(s):
+>         return sum(n * max(s - k, 0) for k, n in calls) + sum(n * max(k - s, 0) for k, n in puts)
+>     strikes = sorted({k for k, _ in calls} | {k for k, _ in puts})
+>     return min(strikes, key=bill)
+> ```
+
+## Step 7: Questions to check yourself
+
+1. Why compare with "all other Fridays" and not with 1.00?
+2. Net gamma is −30M, of which −50M belongs to today's expiry. What is it after 08:00?
+3. A video shows one large expiry that was followed by a 10 % move. What is missing?
+
+> [!info] Answers
+> 1. Because ordinary days also average above 1 by this measure: the comparison has to use the same ruler.
+> 2. −30 − (−50) = **+20M**: from driving to calming, without a single trade.
+> 3. All the other large expiries, and ordinary Fridays to compare with.
+
+## Step 8: In short
+
+- Ending options take their gamma with them.
+- Max pain is a sum of payouts, not a known magnet.
+- From 2022 to 2026 the days around monthly expiries were calmer than around other Fridays, after as well as before.
 
 ## Check yourself
 
