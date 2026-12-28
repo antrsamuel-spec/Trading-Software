@@ -171,3 +171,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-165 Missing trades are shown as missing\|D-165]] | Holes in the trade data are hatched and break the lines; the running total says from when it counts | OBRIUM brief | Active |
 | [[D-166 When the BIS is down, a dated copy is shown\|D-166]] | The economy pages fall back to a dated copy of BIS statistics and offer Try again | OBRIUM brief | Active |
 | [[D-167 Every data source has its rights written down\|D-167]] | A table of what each source allows; Binance's new terms stated; no Bybit storage before its terms are read | OBRIUM brief | Active |
+| [[D-168 Every chart setting is declared once and opens in its own box\|D-168]] | Right-click opens small nested settings boxes made from one list; OBRIUM stands behind the candles | The user's request | Active |

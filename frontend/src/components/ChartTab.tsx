@@ -7,6 +7,8 @@ import { BOOK_PROFILE, CHART_VIEW_HINTS, CHART_VIEWS, TOUR_INDICATORS, type Char
 import { clearDrawings, drawingsFor, redoDrawing, removeDrawing, selectDrawing, selectedDrawing, subscribeDrawings, undoDrawing } from "../chart/drawings";
 import { TOOL, TOOLS, toolTitle, type Tool } from "../chart/drawTools";
 import { allSetups, saveSetups, loadSetups, type Setup } from "../chart/setups";
+import type { Look } from "../chart/look";
+import { LookBoxes, type LookStart } from "./LookBoxes";
 import { CANDLE_STYLES, SCALES, type CandleStyle, type ChartStyle, type PriceScaleKind } from "../chart/style";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
 import { CUSTOM, defaultCell, LAYOUT_PRESETS, MAX_CHARTS, loadWorkspace, presetById, saveWorkspace,
@@ -220,6 +222,7 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
     <IdPrefix.Provider key={i} value={cellPrefix(i)}>
       <ChartPanel active={i === activeCell} onActivate={() => setActive(i)} meta={meta} zone={zone} visible={visible} index={i} settings={ws.cells[i]!}
         onSettings={(patch) => updateCell(i, patch)}
+        onLookAll={(look) => ws.cells.forEach((cell, k) => updateCell(k, { style: { ...cell.style, look } }))}
         demo={i === 0 ? demo : null} execution={execution} onDemo={i === 0 ? onDemo : undefined}
         multi={multi} maximized={ws.maximized === i} tool={tool} onToolDone={() => setTool("none")}
         onMaximize={() => setWs((w) => ({ ...w, maximized: w.maximized === i ? null : i }))} onClose={() => close(i)} />
@@ -281,6 +284,7 @@ interface PanelProps {
   onSettings: (patch: Partial<CellSettings>) => void;
   demo: DemoRequest | null;
   execution?: ExecutionSettings;
+  onLookAll?: (look: Look) => void;
   onDemo?: (key: string, result: DemoResult | "loading") => void;
   multi: boolean;
   maximized: boolean;
@@ -295,7 +299,7 @@ interface PanelProps {
 }
 
 /** One chart of the layout: its own market, timeframe, chart type, gamma, heatmap and indicators. */
-export function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize, onClose, active, onActivate,
+export function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize, onClose, active, onActivate, onLookAll,
   tool, onToolDone }: PanelProps) {
   const pid = usePid();
   const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes, live, ticking, screen, style, footprint: fp } = settings;
@@ -304,6 +308,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
   const plain = useMemo<ChartStyle>(() => ({ ...style, candle: "candles" }), [style]);
   const [fitKey, setFitKey] = useState(0);
   const setStyle = (patch: Partial<ChartStyle>) => onSettings({ style: { ...style, ...patch } });
+  const [looking, setLooking] = useState<LookStart | null>(null), closeLooking = useCallback(() => setLooking(null), []);
   // A row height belongs to one market.
   const setSelection = (next: DataSelection) => onSettings({ selection: next, ...(next.symbol !== selection.symbol && fp.rowSize ? { footprint: { ...fp, rowSize: 0 } } : {}) });
   const [payload, setPayload] = useState<BarsResponse | null>(null);
@@ -515,6 +520,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         <Pop id={pid("settings")} panelId={pid("chart-settings")} name={`Settings of chart ${index + 1}`} keep visible={visible} title="Everything else this chart can do"
           label={<><span className="long">Settings</span><span className="short" aria-hidden="true">⋯</span></>}>
           <div className="pop-grid" ref={settingsSlot}>
+            <button type="button" id={pid("customise")} className="btn" title="Every setting of this chart, each in its own small box. A right click on the chart opens the box of what you click."
+              onClick={(e) => setLooking({ section: null, x: e.clientX, y: e.clientY })}>Customise every detail…</button>
             {candles && <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} part="history" />}
             {isFootprint && (
               <label title="Price step of one row. Empty: chosen to fit the timeframe.">
@@ -593,6 +600,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       )}
       {split && !error && !stale && <div id={pid("split")} className="banner subtle" role="note">{split}</div>}
       {isFootprint && foot.error && <div id={pid("fp-message")} className="banner" role="alert">{foot.error}</div>}
+      {looking && visible && <LookBoxes look={style.look ?? {}} start={looking} name={`${selection.symbol} ${selection.interval}`} onClose={closeLooking}
+        onChange={(look) => setStyle({ look })} {...(onLookAll ? { onAll: onLookAll } : {})} />}
       <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}`}>
       <PriceChart
         payload={shown}
@@ -609,6 +618,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         paneSizes={paneSizes}
         onPaneSizes={(sizes) => onSettings({ paneSizes: { ...paneSizes, ...sizes } })}
         chartStyle={isFootprint ? plain : style}
+        onLook={(section, x, y) => setLooking({ section, x, y })}
         fitKey={fitKey}
         tool={tool}
         onToolDone={onToolDone}

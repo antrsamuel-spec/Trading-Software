@@ -1,4 +1,6 @@
 /** How a candle chart looks (D-107): candle style, price scale, crosshair and grid, per chart. Display only. */
+import { cleanLook, type Look } from "./look";
+
 export type CandleStyle = "candles" | "hollow" | "heikin";
 export type PriceScaleKind = "normal" | "log" | "percent";
 
@@ -8,6 +10,8 @@ export interface ChartStyle {
   /** The crosshair snaps to the close */
   magnet: boolean;
   grid: boolean;
+  /** Every finer setting that was changed (D-168); absent: all as the theme has them. */
+  look?: Look;
 }
 
 export const DEFAULT_STYLE: ChartStyle = { candle: "candles", scale: "normal", magnet: false, grid: true };
@@ -16,7 +20,9 @@ export const SCALES: Record<PriceScaleKind, string> = { normal: "Price", log: "L
 
 export function cleanStyle(raw: unknown): ChartStyle {
   const r = (raw ?? {}) as Partial<ChartStyle>;
+  const look = cleanLook(r.look);
   return {
+    ...(Object.keys(look).length ? { look } : {}),
     candle: r.candle && r.candle in CANDLE_STYLES ? r.candle : DEFAULT_STYLE.candle,
     scale: r.scale && r.scale in SCALES ? r.scale : DEFAULT_STYLE.scale,
     magnet: r.magnet === true,

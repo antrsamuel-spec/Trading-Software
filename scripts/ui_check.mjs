@@ -256,6 +256,18 @@ try {
   await clickTimeframe("5m");
   await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 5m")`, 60000);
   await snap("01-chart-btc-5m");
+  { // Settings boxes (D-168): a right click opens the box of what was clicked, and boxes open further boxes.
+    const rightClick = async (x, y) => { for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "right", clickCount: 1 }); await sleep(600); };
+    const boxes = () => js(`[...document.querySelectorAll(".look-box")].map((b) => b.dataset.box).join()`);
+    const [x, y, w] = await js(`(() => { const b = document.getElementById("chart").getBoundingClientRect(); return [b.left, b.top, b.width]; })()`);
+    await rightClick(x + w - 20, y + 100);
+    check("chart: a right click on the price scale opens its box", (await boxes()) === "scales", await boxes());
+    await js(`document.querySelector(".look-box header button").click()`); await rightClick(x + 120, y + 30);
+    for (const part of ["candles", "candles.bodyBox"]) { await js(`document.querySelector('.look-box [data-part="${part}"]').click()`); await sleep(300); }
+    check("chart: boxes open further boxes", (await boxes()) === "all,candles,candles.bodyBox", await boxes());
+    await js(`document.querySelector('.look-box[data-box="all"] header button').click()`); await sleep(200);
+    check("chart: closing the first box closes them all", (await boxes()) === "");
+  }
   
   const a = await hover(500, 350), b = await hover(900, 350);
   check("crosshair updates readout", a !== b && /O .*H .*L .*C .*V /.test(b), `${a} || ${b}`);

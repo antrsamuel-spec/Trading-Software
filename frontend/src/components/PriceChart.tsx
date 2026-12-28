@@ -1,6 +1,8 @@
 import { type AutoscaleInfo,
   CandlestickSeries,
   createSeriesMarkers,
+  createTextWatermark,
+  type ITextWatermarkPluginApi,
   CrosshairMode,
   HistogramSeries,
   LineSeries,
@@ -43,9 +45,10 @@ import { pointsOf, tidyPosition, withPoints, type Xy } from "../chart/drawShapes
 import { TOOL, type DrawKind, type Tool } from "../chart/drawTools";
 import { calm, CandleGlide, handsOn, PointGlide, ScaleGlide, slideIn } from "../chart/glide";
 import { addAlarm, removeAlarm, subscribeAlarms, waitingAlarms } from "../live/alarms";
+import { lookOptions, sectionAt } from "../chart/look";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
 import { dvol } from "../options/feed";
-import { chartLayout, chartSky, crosshairColors, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
+import { chartLayout, chartSky, crosshairColors, fonts, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
 import { showSky, Sky, type SkyId } from "../chart/sky";
 import { formatGex } from "./GammaPanel";
 import { safeUpdate } from "../chart/safeUpdate";
@@ -91,6 +94,8 @@ interface Props {
   chartStyle?: ChartStyle;
   /** Changes once per press of "Fit": show all loaded bars, price scale back to automatic. */
   fitKey?: number;
+  /** A right click on the chart: open the box of what is under the pointer (D-168). */
+  onLook?: (section: string | null, x: number, y: number) => void;
   /** Drawing tool in use (D-108); drawings and alarms belong to the market `symbol`. */
   tool?: Tool;
   /** Called after a drawing is placed, so the toolbar can go back to the cursor. */
@@ -112,15 +117,33 @@ interface Handles {
   hatch: HatchLayer;
   days: DayLayer;
   draw: DrawingLayer;
+  /** The name in the background (D-168) */
+  mark: ITextWatermarkPluginApi<Time>;
 }
 
 /** The chart series of one indicator, in the order of its output (lines, then the histogram). */
 interface Drawn { id: string; pane: number; series: ISeriesApi<SeriesType>[]; levels: IPriceLine[] }
 
 function candleStyle(style: ChartStyle) {
-  const hollow = style.candle === "hollow";
-  return { upColor: hollow ? rgba(palette.up, 0) : palette.up, downColor: palette.down, wickUpColor: palette.up, wickDownColor: palette.down,
-    borderVisible: hollow, borderUpColor: palette.up, borderDownColor: palette.down };
+  const own = lookOptions(style.look ?? {}, palette).candles;
+  // Hollow candles: rising bodies are only their outline, whatever else was chosen.
+  return style.candle === "hollow" ? { ...own, upColor: rgba(palette.up, 0), borderVisible: true } : own;
+}
+
+function watermarkOptions(style: ChartStyle) {
+  const w = lookOptions(style.look ?? {}, palette).watermark;
+  return { visible: w.visible, horzAlign: w.horzAlign, vertAlign: w.vertAlign, lines: [{ text: w.text, color: w.color, fontSize: w.size, fontFamily: fonts.ui, fontStyle: "bold" }] };
+}
+
+/** Theme colours first, then what was chosen for this chart (D-168). A moving background stays visible. */
+function applyLook(h: Handles, style: ChartStyle) {
+  const own = lookOptions(style.look ?? {}, palette), { layout, grid, ...rest } = own.chart;
+  const { background, ...text } = layout;
+  h.chart.applyOptions({ ...rest, layout: { ...text, ...(chartSky() === "none" ? { background } : {}) },
+    grid: { vertLines: { ...grid.vertLines, visible: style.grid && grid.vertLines.visible }, horzLines: { ...grid.horzLines, visible: style.grid && grid.horzLines.visible } } });
+  h.chart.priceScale("right").applyOptions(own.priceScale);
+  h.candles.applyOptions(candleStyle(style));
+  h.mark.applyOptions(watermarkOptions(style));
 }
 
 const SCALE_MODE = { normal: PriceScaleMode.Normal, log: PriceScaleMode.Logarithmic, percent: PriceScaleMode.Percentage } as const;
@@ -172,7 +195,7 @@ function SkyCanvas({ kind, seed }: { kind: SkyId; seed: number }) {
 
 export function PriceChart({ payload, symbol, zone, keepView, levels, annotations = null, annotationKey = null, heatmap = null,
   live = null, footprint = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes, chartStyle = DEFAULT_STYLE, fitKey = 0,
-  tool = "none", onToolDone }: Props) {
+  tool = "none", onToolDone, onLook }: Props) {
   const toolRef = useRef<Tool>(tool);
   toolRef.current = tool;
   const tickRef = useRef(symbol?.tick_size ?? 0);
@@ -250,6 +273,17 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     for (const c of indicators) out.set(c.id, computeIndicator(c, bars, payload?.interval ?? "5m", symbol?.always_open ?? true, digits, tradesRef.current));
     return out;
   }, [payload, indicators, symbol?.always_open, digits, footprint?.base]);
+
+  const lookAt = (e: React.MouseEvent) => {
+    const h = handles.current, el = container.current;
+    if (!h || !el || !onLook) return;
+    e.preventDefault();
+    const box = el.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+    const index = h.chart.timeScale().coordinateToLogical(x), bar = index === null ? undefined : payload?.bars[Math.round(index)];
+    const top = bar ? h.candles.priceToCoordinate(bar.high) : null, bottom = bar ? h.candles.priceToCoordinate(bar.low) : null;
+    onLook(sectionAt({ x, y, width: el.clientWidth, height: el.clientHeight, priceScale: h.chart.priceScale("right").width(), timeScale: h.chart.timeScale().height(),
+      onCandle: top !== null && bottom !== null && y >= Math.min(top, bottom) - 4 && y <= Math.max(top, bottom) + 4 }), e.clientX, e.clientY);
+  };
 
   /** The library gives new panes their height a frame or two later, so the labels are placed twice. */
   const measureSoon = () => { window.setTimeout(measure, 0); window.setTimeout(measure, 150); };
@@ -500,7 +534,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       }, 500);
     });
     const layer = new AnnotationLayer(chart, candles);
-    handles.current = { chart, turn, candles, shade, markers, layer, heat, foot, nodes, vp, hatch, days, draw };
+    const mark = createTextWatermark(chart.panes()[0]!, watermarkOptions(styleRef.current));
+    handles.current = { chart, turn, candles, shade, markers, layer, heat, foot, nodes, vp, hatch, days, draw, mark };
 
     // After dragging a pane divider, remember the new heights (and move the pane labels).
     const onUp = () => window.setTimeout(() => {
@@ -893,6 +928,17 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [themeVersion, chartStyle.candle, chartStyle.scale, chartStyle.magnet, chartStyle.grid]);
 
+  const lookKey = JSON.stringify(chartStyle.look ?? {}), spacing = chartStyle.look?.["candles.spacing"];
+  useEffect(() => {
+    if (handles.current) applyLook(handles.current, chartStyle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lookKey, themeVersion, chartStyle.candle, chartStyle.grid]);
+  // The width of a candle moves the view, so it is set only when it was chosen.
+  useEffect(() => {
+    const h = handles.current;
+    if (h && typeof spacing === "number") h.chart.timeScale().applyOptions({ barSpacing: spacing });
+  }, [spacing, payload?.symbol, payload?.interval]);
+
   // "Fit": every loaded bar in view, and the price scale back to automatic.
   useEffect(() => {
     const h = handles.current;
@@ -1044,7 +1090,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         )}
       </div>
       {sky !== "none" && <SkyCanvas kind={sky as SkyId} seed={seedOf(pid("chart"))} />}
-      <div id={pid("chart")} className={`chart${tool === "erase" ? " erasing" : tool !== "none" ? " drawing" : ""}`} ref={container} />
+      <div id={pid("chart")} className={`chart${tool === "erase" ? " erasing" : tool !== "none" ? " drawing" : ""}`} ref={container} onContextMenu={lookAt} />
       {hovered && cells && <AbsorptionCard marks={marks.filter((m) => m.time === hovered.time)} bar={footByTime.get(hovered.time)} coin={symbol?.symbol ?? ""} digits={digits}
         at={() => { const h = handles.current, x = h?.chart.timeScale().timeToCoordinate(hovered.time as Time), y = h?.candles.priceToCoordinate(hovered.high); return x == null || y == null ? null : { x, y, width: container.current?.clientWidth ?? 0, height: container.current?.clientHeight ?? 0 }; }} />}
       {panes.map((c, i) => paneTops[i + 1] !== undefined && (

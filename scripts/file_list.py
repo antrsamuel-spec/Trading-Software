@@ -40,6 +40,7 @@ BY_HAND = {
     "frontend/src/everyMarket.data.json": "Opening hours, that schedule and the splits for the interface tests; written by scripts/home_hours.py --test-data (D-145)",
     "frontend/src/economy/us_figures.json": "Ten years of US prices, jobs and pay with the calculated weights of the parts (D-144): US Bureau of Labor Statistics, made by scripts/us_prices.py",
     "frontend/src/economy/bis_stored.json": "Stored copy of the BIS statistics the economy screens show while the BIS is down (D-166): made by scripts/bis_snapshot.py",
+    "docs/CUSTOMIZATION.md": "The plan for changing everything in the app, in stages (D-168)",
     "docs/DATA-RIGHTS.md": "What each data source's own terms allow: show, keep, pass on, and how to name it (D-167)",
     "frontend/src/economy/us_energy.json": "Ten years of weekly US oil and gas figures (D-144): US Energy Information Administration, made by scripts/us_energy.py",
     "frontend/src/world/lanes.json": "The sea lanes of the world page (D-144): calculated by scripts/sea_lanes.py, not measured traffic",
