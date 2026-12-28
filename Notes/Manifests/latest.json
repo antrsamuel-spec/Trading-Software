@@ -2780,9 +2780,9 @@
   "sha256": "915af8f54af458cb6ecad57672a745a1fa995c255ae7c289350749ca19856a13"
  },
  "Notes/Index.md": {
-  "bytes": 14395,
-  "lines": 196,
-  "sha256": "32abf72bf96d100c5a5a858a428042ae4a67a0f9c0c0e09b1133175a27b0614e"
+  "bytes": 14486,
+  "lines": 197,
+  "sha256": "af4c184de748ffa8a17530733799cd441d7d01dc60f6b5b48ebe8a203b089af8"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -3095,9 +3095,9 @@
   "sha256": "fe2726da48c0918db5327ce4335976d4706628c3315f7cd86e071f37d4a81620"
  },
  "Notes/Needs Owner.md": {
-  "bytes": 15618,
-  "lines": 133,
-  "sha256": "2c3a959781b0da18834917570fb55f642d516982264fe8b36008ff537ec495f8"
+  "bytes": 16176,
+  "lines": 138,
+  "sha256": "92952f28e68dc983700311c56ac99c810cb1af961d37b784f8c2c8225df06b73"
  },
  "Notes/Phases/OBRIUM Phase 0 - Rename.md": {
   "bytes": 842,
@@ -4144,6 +4144,11 @@
   "lines": 11,
   "sha256": "c1e3977d19bcaf02eff42839cfca8ee25b308b474132344432bba6454da5db8a"
  },
+ "Notes/Plain English/PE-S69 Session 69 story.md": {
+  "bytes": 851,
+  "lines": 19,
+  "sha256": "6428fa525faf37a81d06681a0e4e9ed4bfcf23eba60ea7c9495915caa6028f15"
+ },
  "Notes/Plain English/PE-S7 Session 7 story.md": {
   "bytes": 811,
   "lines": 13,
@@ -4160,9 +4165,9 @@
   "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
  },
  "Notes/Plain English/Plain English Index.md": {
-  "bytes": 8590,
-  "lines": 173,
-  "sha256": "9e59f84eb23650cdc95bf29319f9880faedbabe84c24c892925d5e48d11ea58d"
+  "bytes": 8684,
+  "lines": 174,
+  "sha256": "bb536b21a5f61a87f7f34db6ad2e130fab793d880df09da22ac57d9d832d629f"
  },
  "Notes/Reference/App Value.md": {
   "bytes": 3816,
@@ -5009,6 +5014,11 @@
   "lines": 15,
   "sha256": "5c38e8324f7c2e54fa595c49ea0f8918bc0103de6582d724e9c74547c1c2fc63"
  },
+ "Notes/Work Sessions/2026-12-28 S69 OBRIUM Phase 0 and 1.md": {
+  "bytes": 961,
+  "lines": 16,
+  "sha256": "0f2be0384dbf0ee0e04ca3dc8a9b3db8995d390cc11c8b69f3469b5a5bec3d42"
+ },
  "README.md": {
   "bytes": 11479,
   "lines": 118,
@@ -5075,9 +5085,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 2099,
-  "lines": 24,
-  "sha256": "93935306f70b982fac700f3e80a6be864ba086c1033d0bdfaf670506a316d2a7"
+  "bytes": 2139,
+  "lines": 35,
+  "sha256": "c021c6f4afc2bb767a970f7e67631208949b46f230548708378179cd90348b58"
  },
  "frontend/api/energy.js": {
   "bytes": 1899,
