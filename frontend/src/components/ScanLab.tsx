@@ -86,8 +86,9 @@ export function ScanLab({ meta, zone, ideas, onLook }: Props) {
 
 type Sort = "z" | "unseen_net_bps" | "count" | "q";
 export function ScanResults({ out, zone, onLook }: { out: ScanResponse; zone: Zone; onLook: (row: ScanRow) => void }) {
-  const [sort, setSort] = useState<Sort>("z"), [group, setGroup] = useState(""), [every, setEvery] = useState(false), words = scanWords(out), u = out.unseen, several = out.holds.length > 1;
-  const value = (r: ScanRow) => (sort === "z" ? Math.abs(r.z) : sort === "q" ? -r.q : sort === "count" ? r.count : r.unseen_net_bps ?? -1e9), rows = out.rows.filter((r) => !group || r.group === group).sort((a, b) => value(b) - value(a)), listed = every ? rows : rows.slice(0, FIRST);
+  const [sort, setSort] = useState<Sort>("z"), [group, setGroup] = useState(""), [every, setEvery] = useState(false), [nowOnly, setNowOnly] = useState(false), words = scanWords(out), u = out.unseen, several = out.holds.length > 1;
+  const current = out.rows.filter((r) => r.now.length > 0);
+  const value = (r: ScanRow) => (sort === "z" ? Math.abs(r.z) : sort === "q" ? -r.q : sort === "count" ? r.count : r.unseen_net_bps ?? -1e9), rows = out.rows.filter((r) => (!group || r.group === group) && (!nowOnly || r.now.length > 0)).sort((a, b) => value(b) - value(a)), listed = every ? rows : rows.slice(0, FIRST);
   const head = (id: Sort, label: string, title: string) => <th title={title} aria-sort={sort === id ? "descending" : undefined}><button type="button" className="th-sort" data-sort={id} onClick={() => setSort(id)}>{label}{sort === id ? " ↓" : ""}</button></th>;
   const save = () => download(fileName(["ideas", ...out.markets.slice(0, 3), out.interval], new Date(), "csv"), new Blob([toCsv([scanTable(out)], ["All ideas tested, the good and the bad ones. Past prices, not a promise."])], { type: "text/csv" }));
   return (
@@ -101,13 +102,17 @@ export function ScanResults({ out, zone, onLook }: { out: ScanResponse; zone: Zo
         {u.good_of > 0 && <> Of those that looked good at first, {u.good_kept} of {u.good_of} kept it, and {u.good_earned} earned their costs there.</>}</p>
       <div className="param-row">
         <label>Group<select id="sc-group" value={group} onChange={(e) => setGroup(e.target.value)}><option value="">All</option>{[...new Set(out.rows.map((r) => r.group))].map((g) => <option key={g} value={g}>{g}</option>)}</select></label>
+        <label className="check" title="Ideas whose condition holds at the newest complete candle, each with what followed it before"><input id="sc-now" type="checkbox" checked={nowOnly} onChange={(e) => setNowOnly(e.target.checked)} /> Only what is true right now <span className="muted">{current.length}</span></label>
         <button id="sc-save" type="button" onClick={save}>Save the table as a file</button><span className="muted small">Click an idea to look at it closely.</span>
       </div>
+      {nowOnly && <p className="small" id="sc-now-note">{current.length
+        ? "These conditions hold at the newest complete candle. The columns say what followed them in the past, which is not what will happen now. Read the luck column first: most of them told nothing."
+        : "None of these ideas is true at the newest complete candle."}</p>}
       <div className="table-wrap"><table id="sc-table">
-        <thead><tr><th>Idea</th>{several && <th>Held for</th>}{head("count", "Cases", "In the first part")}<th title="After a case against any moment, first part">Difference</th>{head("z", "z", "Difference in standard deviations of what chance gives. The list starts with the largest, up or down")}<th title="On its own, without counting the other ideas">Chance does it in</th>
+        <thead><tr><th>Idea</th><th title="Whether the condition holds at the newest complete candle">Now</th>{several && <th>Held for</th>}{head("count", "Cases", "In the first part")}<th title="After a case against any moment, first part">Difference</th>{head("z", "z", "Difference in standard deviations of what chance gives. The list starts with the largest, up or down")}<th title="On its own, without counting the other ideas">Chance does it in</th>
           {head("q", "Luck in such a list", "If you took all ideas up to this one, this share of them is expected to be luck (Benjamini and Hochberg)")}<th>Unseen cases</th><th>Difference, unseen</th>{head("unseen_net_bps", "Left after costs, unseen", "Average result per case in the direction found in the first part")}</tr></thead>
         <tbody>{listed.map((r) => <tr key={`${r.id}${r.hold}`} data-idea={r.id} className={r.stands_out ? "selected" : ""} style={{ cursor: "pointer" }} onClick={() => onLook(r)}>
-          <th scope="row"><button type="button" className="link" title={`${r.group}. Look at it closely`}>{r.name}</button></th>{several && <td>{r.hold}</td>}<td>{r.count}</td><td className={side(r.diff_bps)}>{move(r.diff_bps)}</td><td>{r.z.toFixed(2)}</td><td>{odds(r.p)}</td><td>{percent(r.q * 100, 0)}</td>
+          <th scope="row"><button type="button" className="link" title={`${r.group}. Look at it closely`}>{r.name}</button></th><td data-now={r.now.length > 0 ? "1" : "0"} title={r.now.join(", ")}>{r.now.length === 0 ? "–" : out.markets.length === 1 ? "true" : `${r.now.length} of ${out.markets.length}`}</td>{several && <td>{r.hold}</td>}<td>{r.count}</td><td className={side(r.diff_bps)}>{move(r.diff_bps)}</td><td>{r.z.toFixed(2)}</td><td>{odds(r.p)}</td><td>{percent(r.q * 100, 0)}</td>
           <td>{r.unseen_count}</td><td className={side(r.unseen_diff_bps)}>{move(r.unseen_diff_bps)}{r.kept === false ? " ↺" : ""}</td><td className={side(r.unseen_net_bps)}>{move(r.unseen_net_bps)}</td></tr>)}</tbody></table></div>
       {rows.length > FIRST && !every && <button type="button" className="btn ghost" id="sc-more" onClick={() => setEvery(true)}>Show all {rows.length}</button>}
       <p className="muted small">Held for {out.holds.map((h) => `${h} candles (${lengthText(h, out.interval)})`).join(", ")}. An idea needs |z| ≥ {out.needed_z.toFixed(2)} to beat the best one of {out.worlds.toLocaleString("en-US")} worlds of pure luck, in which the same ideas meet the same prices at the wrong time. ↺: the unseen part went the other way.

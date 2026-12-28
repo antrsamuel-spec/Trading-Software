@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**201 lessons**, about 94.1 hours in all. Open it in the app with the cap icon above the settings gear.
+**202 lessons**, about 94.9 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -146,7 +146,7 @@ A trading plan, one trade from start to finish, managing trades, a journal, a ro
 | 7.1 | [[AC 7.1 Your trading plan\|Your trading plan]] | General | 12 |
 | 7.2 | [[AC 7.2 One trade from idea to review\|One trade from idea to review]] | General | 12 |
 | 7.3 | [[AC 7.3 Managing open trades\|Managing open trades]] | General | 11 |
-| 7.4 | [[AC 7.4 Journal and review - learning from your own record\|Journal and review: learning from your own record]] | General | 11 |
+| 7.4 | [[AC 7.4 Journal and review - learning from your own record\|Journal and review: learning from your own record]] | General | 15 |
 | 7.5 | [[AC 7.5 The mental side of trading\|The mental side of trading]] | General | 6 |
 | 7.6 | [[AC 7.6 The working day of a trader\|The working day of a trader]] | General | 9 |
 | 7.7 | [[AC 7.7 Your practice plan - from watching to proof\|Your practice plan: from watching to proof]] | General | 10 |
@@ -294,7 +294,7 @@ Trend, carry and momentum with their evidence and their decay, ranking many coin
 
 ### Looking for an edge · Essential for this app
 
-What followed a condition, how much of it is luck, 129 ideas at once, hours and months, who moves first, similar times, pairs, another market, futures positions, the spot market, dollar liquidity, mood and attention, and one idea followed from the first look to the last test. With the results of our own runs, the bad ones included. Everybody can find a rule that worked. This track shows how to find out whether it was more than luck, whether it pays its costs, and whether it was still there afterwards. Most ideas end on the way, and you will see where.
+What followed a condition, how much of it is luck, 129 ideas at once, hours and months, who moves first, similar times, pairs, another market, futures positions, the spot market, dollar liquidity, mood and attention, locked tests, and one idea followed from the first look to the last test. With the results of our own runs, the bad ones included. Everybody can find a rule that worked. This track shows how to find out whether it was more than luck, whether it pays its costs, and whether it was still there afterwards. Most ideas end on the way, and you will see where.
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
@@ -311,6 +311,7 @@ What followed a condition, how much of it is luck, 129 ideas at once, hours and 
 | E1.11 | [[AC E1.11 Spot and contract\|Spot and contract]] | This app | 40 |
 | E1.12 | [[AC E1.12 Dollar liquidity\|Dollar liquidity]] | This app | 45 |
 | E1.13 | [[AC E1.13 Fear, greed and attention\|Fear, greed and attention]] | This app | 40 |
+| E1.14 | [[AC E1.14 After the test, lock it and wait\|After the test, lock it and wait]] | This app | 40 |
 
 ### Reading the options market · Highly relevant
 

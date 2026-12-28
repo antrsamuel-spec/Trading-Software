@@ -218,6 +218,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/academy/lessons/e4-11-spot.lesson` | [[AC E1.11 Spot and contract]] |
 | `frontend/src/academy/lessons/e4-12-liquidity.lesson` | [[AC E1.12 Dollar liquidity]] |
 | `frontend/src/academy/lessons/e4-13-mood.lesson` | [[AC E1.13 Fear, greed and attention]] |
+| `frontend/src/academy/lessons/e4-14-forward.lesson` | [[AC E1.14 After the test, lock it and wait]] |
 | `frontend/src/academy/lessons/e4-2-luck.lesson` | [[AC E1.2 How much of it is luck]] |
 | `frontend/src/academy/lessons/e4-3-scan.lesson` | [[AC E1.3 Testing 129 ideas at once]] |
 | `frontend/src/academy/lessons/e4-4-seasons.lesson` | [[AC E1.4 Hours, weekdays, months]] |
@@ -412,6 +413,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/GroupPicker.tsx` | Which markets a page shows ([[D-145 Every market, and the exchange behind it\|D-145]]): a class with one click, a sector from the menu |
 | `frontend/src/terminal/HistoryScreen.tsx` | HIST ([[D-137 Your own long history\|D-137]]): your own long history of open interest and funding, added to while the app is open and never overwritten |
 | `frontend/src/terminal/HomeFacts.tsx` | The part of DES about a stock, fund, metal or currency ([[D-145 Every market, and the exchange behind it\|D-145]]): what the contract follows and whether that is open |
+| `frontend/src/terminal/JournalScreen.tsx` | JRNL ([[D-157 The trade journal counts in R and stays in the browser\|D-157]]): your own trades, one line each, counted in R, and whether there are enough of them to say anything |
 | `frontend/src/terminal/LiqScreen.tsx` | LIQ: dollar liquidity ([[D-153 Dollar liquidity counts late\|D-153]]) |
 | `frontend/src/terminal/MarketScreens.tsx` | The terminal's lists and pages about markets ([[D-123 Terminal with a command line\|D-123]]): W, MOST, DES, HP, FUND, OI, QR |
 | `frontend/src/terminal/MonitorScreens.tsx` | The market monitor ([[D-124 Market monitor and fluid charts\|D-124]]): MAP, the whole market as a picture, and SECT, the market by sector |
@@ -440,6 +442,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/export.ts` | Saving what a panel shows ([[D-128 Screener, news search, notes and files\|D-128]]): its tables as a CSV file or for pasting into a spreadsheet, or the whole panel as a picture |
 | `frontend/src/terminal/exposureParts.tsx` | Parts shared by the screens about the firms that hedge options ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/terminal/functions.ts` | Every function of the terminal ([[D-123 Terminal with a command line\|D-123]]): one list for the command line, the panels, the help pages and the Academy |
+| `frontend/src/terminal/journal.test.ts` | The trade journal: R, the numbers of the lesson, groups and storage |
+| `frontend/src/terminal/journal.ts` | The trade journal ([[D-157 The trade journal counts in R and stays in the browser\|D-157]]): your own trades, typed in by you, counted in R (multiples of what was risked), with a plain statement of whether there are enough of them to mean anything |
 | `frontend/src/terminal/lists.ts` | Lists of markets for W, CORR and PERF ([[D-145 Every market, and the exchange behind it\|D-145]]): your own, and ready-made ones with the busiest markets of a class or a sector |
 | `frontend/src/terminal/nights.ts` | What happens while the exchange behind a contract is closed ([[D-145 Every market, and the exchange behind it\|D-145]]): the move from its close to its next opening, and what the next session made of it |
 | `frontend/src/terminal/optionParts.tsx` | Parts and number formats shared by the option and risk screens ([[D-127 Options and stress tests in the browser\|D-127]]) |
@@ -569,6 +573,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/LabCharts.tsx` | Charts of the edge lab ([[D-147 One condition, every case\|D-147]], [[D-148 Many ideas at once and what luck shows\|D-148]]): the way after a case, what luck gives, and all ideas against luck |
 | `frontend/src/components/LabMarkets.tsx` | Further markets for a test in the edge lab ([[D-147 One condition, every case\|D-147]]): the more markets show the same thing, the less it is luck in one of them |
 | `frontend/src/components/LinesChart.tsx` | Several lines over time on one scale ([[D-125 Coin pages and comparisons\|D-125]]) |
+| `frontend/src/components/LockedTests.tsx` | The locked tests under "One condition" ([[D-156 A locked test counts only what came after it\|D-156]]): check later what came after the day a rule was fixed |
 | `frontend/src/components/NewsTab.tsx` | News tab: headlines, and the notices on every tab ([[D-101 News tab and alerts\|D-101]], [[D-128 Screener, news search, notes and files\|D-128]]) |
 | `frontend/src/components/PriceStrip.tsx` | Live prices in the top bar ([[D-107 Chart style and live prices\|D-107]]) |
 | `frontend/src/components/RankingBacktest.tsx` | Backtest of a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]): rank, hold the top and the bottom, rebalance |
@@ -631,6 +636,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/exposure.test.ts` | Tests: what open options mean for those who hedge them ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/field.test.ts` | Tests: the gamma field ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/footprintLive.test.ts` | Tests: live footprint ([[D-109 Live footprint\|D-109]]) |
+| `frontend/src/forward.test.ts` | Locked tests: which candles count, what is kept and what the words say |
+| `frontend/src/forward.ts` | Locked tests ([[D-156 A locked test counts only what came after it\|D-156]]): a condition, its direction and the moment they were fixed |
 | `frontend/src/glide.test.ts` | Tests: fluid live candles ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
 | `frontend/src/globe.test.ts` | Tests: globe; countries in headlines |
 | `frontend/src/gradual.ts` | Long calculations a few milliseconds at a time, so that prices keep moving on the page meanwhile |
@@ -740,6 +747,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `scripts/edge_study.py` | Year-by-year check of three published edges (trend, momentum, carry) on Binance perpetuals, for the Academy ([[D-133 Documented edges before indicators\|D-133]]). python scripts/edge_study.py fetch <folder> # daily candles, also of delisted coins, and funding (about 30 minutes) python scripts/edge_study.p |
 | `scripts/file_list.py` | Completes Notes/Reference/File Catalog.md: every file of the repository that the hand-written part does not name |
 | `scripts/find_splits.py` | Looks for stock splits in Binance's candles: python scripts/find_splits.py [first day, e.g. 2026-12-25] ([[D-146 Splits and payments count everywhere\|D-146]]) Prints every split that config/splits.toml does not have yet: what the price was, what it became, how long trading was paused |
+| `scripts/forward_study.py` | What the best ideas of one year did in the next: the numbers that the lesson on locked tests quotes ([[D-156 A locked test counts only what came after it\|D-156]]). python scripts/forward_study.py fetch <folder> # candles of ten coins from 2022, about a minute python scripts/forward_study.py report <folder> Written |
 | `scripts/home_hours.py` | Checks and renews the opening hours in config/home_hours.toml ([[D-145 Every market, and the exchange behind it\|D-145]]). python scripts/home_hours.py --check # minute by minute against Binance's own schedule of the coming days python scripts/home_hours.py --write 2028 # prints a year's holidays and early clos |
 | `scripts/lesson_numbers.py` | Recompute the numbers that the lessons of phase 58 quote ([[D-144 Options desk, rates and the world\|D-144]]), from the sources themselves. python scripts/lesson_numbers.py # everything, about a minute python scripts/lesson_numbers.py quarters # or one of: quarters, range, rates, straits quarters: in whi |
 | `scripts/market_study.py` | What the contracts on stocks, metals and energy did so far: the numbers that the lessons of phase 59 quote ([[D-145 Every market, and the exchange behind it\|D-145]]). python scripts/market_study.py fetch <folder> # half-hour candles and funding of every contract, about two minutes python scripts/market_study.p |

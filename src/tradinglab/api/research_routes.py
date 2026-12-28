@@ -40,6 +40,7 @@ class EventsRequest(StudyRequest):
     hold: int = Field(default=12, ge=1, le=MAX_HOLD)
     direction: Literal["auto", "up", "down"] = "auto"
     trials: int = Field(default=1, ge=1, le=100_000)
+    since: str | None = Field(default=None, max_length=40)     # a locked test: what came after this candle (D-156)
 
 
 class ScanRequest(StudyRequest):
@@ -129,7 +130,7 @@ def build_research_router(default_days: dict[str, int]) -> APIRouter:
         needs = {**empty_definition(), "long_entry": section}
         loaded, notes = load_markets(request.app.state, body, default_days, uses_orderflow(needs), uses_alt(needs), uses_markets(needs), uses_cot(needs), uses_spot(needs), uses_money(needs))
         try:
-            out = study(loaded, section, body.hold, direction=body.direction, compare=body.compare, count=body.count, oos_fraction=body.oos_fraction, trials=body.trials)
+            out = study(loaded, section, body.hold, direction=body.direction, compare=body.compare, count=body.count, oos_fraction=body.oos_fraction, trials=body.trials, since=body.since)
         except ValueError as exc:
             raise InvalidRequest(str(exc)) from None
         return {**out, "symbol": body.symbol, "interval": body.interval, "warnings": notes}

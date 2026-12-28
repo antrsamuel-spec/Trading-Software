@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/e1-1-strike-map.lesson
 
 > **In plain words:** Read the ladder of strikes: who is at stake where, the walls, zero gamma, and the row that sums up the state of the market.
 
-Up: [[Academy Index]] · Previous: [[AC E1.13 Fear, greed and attention|Fear, greed and attention]] · Next: [[AC E2.2 Expiries and coins side by side|Expiries and coins side by side]]
+Up: [[Academy Index]] · Previous: [[AC E1.14 After the test, lock it and wait|After the test, lock it and wait]] · Next: [[AC E2.2 Expiries and coins side by side|Expiries and coins side by side]]
 
 | | |
 |---|---|
@@ -189,4 +189,4 @@ Vanna and charm have a lesson of their own: [[AC E2.4 Vanna and charm - when tim
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.13 Fear, greed and attention|Fear, greed and attention]] · Next: [[AC E2.2 Expiries and coins side by side|Expiries and coins side by side]]
+Up: [[Academy Index]] · Previous: [[AC E1.14 After the test, lock it and wait|After the test, lock it and wait]] · Next: [[AC E2.2 Expiries and coins side by side|Expiries and coins side by side]]

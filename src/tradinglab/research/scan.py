@@ -58,6 +58,7 @@ def scan(loaded: list[Loaded], holds: list[int], *, groups: list[str] | None = N
         except ValueError as exc:
             skipped.append({"name": idea.name, "why": str(exc)})
             continue
+        now = [m.symbol for k, m in enumerate(board.markets) if len(board.on[k]) and bool(board.on[k][-1])]    # at the newest complete candle
         for h in holds:
             cases, funding = board.cases(h, count), board.funding(h)
             first, chance = measure(board, h, count, "in_sample", cases, funding, full=False, near=near)
@@ -70,7 +71,7 @@ def scan(loaded: list[Loaded], holds: list[int], *, groups: list[str] | None = N
                 worlds = np.unique(np.linspace(0, len(chance.luck), min(WORLDS, len(chance.luck)), endpoint=False).astype(np.int64))
             table.append(np.nan_to_num((chance.luck[worlds] - chance.center) / chance.sd))
             enough = rest["count"] >= MIN_OUT
-            rows.append({"id": idea.id, "group": idea.group, "name": idea.name, "section": idea.section, "hold": h, "direction": "up" if sign > 0 else "down",
+            rows.append({"id": idea.id, "group": idea.group, "name": idea.name, "section": idea.section, "now": now, "hold": h, "direction": "up" if sign > 0 else "down",
                          "count": first["count"], "diff_bps": first["diff_bps"], "z": first["z"], "p": first["p"], "net_bps": net(first, sign),
                          "unseen_count": rest["count"], "unseen_diff_bps": rest["diff_bps"] if enough else None, "unseen_z": rest["z"] if enough else None,
                          "unseen_net_bps": net(rest, sign) if enough else None,

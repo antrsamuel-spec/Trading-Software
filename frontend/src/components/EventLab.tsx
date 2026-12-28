@@ -1,9 +1,10 @@
 /** "One condition" of the Research tab (D-147): what followed every time a condition came true, against any other moment. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { ApiError, api, type DataSelection, type Meta } from "../api";
 import { editable as asEditable, casesTable, conditionRule, lengthText, LEVELS, move, odds, side, toDefinition, type ConditionSeed, type EventCase, type EventPart, type EventsResponse, type Idea } from "../lab";
 import type { Catalogue, Definition, Section, comboOptions } from "../builder";
+import { MOST_LOCKED, lockOf, locked, sameRule, saveLocked, subscribeLocked, type LockedTest } from "../forward";
 import { formatIso, percent, type Zone } from "../format";
 import { HypotheticalNotice } from "../legal/Notices";
 import { orderflowSelection, positioningSelection } from "../setup";
@@ -16,6 +17,7 @@ import { Step } from "./Forms";
 import { PathChart, ShareChart, Whisker } from "./LabCharts";
 import { FurtherMarkets, loadMarkets, NO_FURTHER, type Further } from "./LabMarkets";
 import { LoadBar } from "./RankingBacktest";
+import { LockedTests } from "./LockedTests";
 import { TriedInput } from "./ResearchLog";
 
 interface Props { meta: Meta; zone: Zone; catalogue: Catalogue; options: ReturnType<typeof comboOptions>; ideas: Idea[]; seed: ConditionSeed | null; onUseInBuilder: (definition: Definition) => void }
@@ -33,7 +35,7 @@ export function EventLab({ meta, zone, catalogue, options, ideas, seed, onUseInB
   const [further, setFurther] = useState<Further>(NO_FURTHER), [section, setSection] = useState<Section | null>(null), [hold, setHold] = useState("12");
   const [direction, setDirection] = useState<"auto" | "up" | "down">("auto"), [compare, setCompare] = useState<"any" | "hour">("any"), [count, setCount] = useState<"every" | "first">("every"), [oos, setOos] = useState(0.3);
   const [out, setOut] = useState<EventsResponse | null>(null), [error, setError] = useState<string | null>(null), [busy, setBusy] = useState<{ text: string; share: number } | null>(null);
-  const cancelled = useRef(false);
+  const cancelled = useRef(false), [ran, setRan] = useState<{ selection: DataSelection; symbols: string[]; oos: number } | null>(null);
   useEffect(() => { if (!section && ideas.length) setSection(asEditable((ideas.find((i) => i.name === "RSI falls below 30") ?? ideas[0]!).section)); }, [ideas, section]);
   useEffect(() => {
     if (!seed) return;
@@ -59,6 +61,7 @@ export function EventLab({ meta, zone, catalogue, options, ideas, seed, onUseInB
       const got = await api.events({ ...selection, symbols: others, section, hold: h, direction, compare, count, oos_fraction: oos, trials: triedWith(question(), [rule]) });
       if (cancelled.current) return;
       setOut(got);
+      setRan({ selection, symbols: others, oos });
       addRow("condition", `${got.condition}, ${h} candles, ${got.markets.length > 3 ? `${got.markets.length} markets` : got.markets.join(", ")} ${got.interval}: ${LEVELS[got.verdict.level].label.toLowerCase()}`, [rule], at);
     } catch (e) {
       setError(e instanceof ApiError || e instanceof Error ? e.message : String(e));
@@ -99,14 +102,28 @@ export function EventLab({ meta, zone, catalogue, options, ideas, seed, onUseInB
         {busy && busy.share < 1 && <LoadBar id="ev-load" text={busy.text} share={busy.share} onCancel={() => { cancelled.current = true; setBusy(null); }} />}
         {error && <div id="ev-error" className="banner" role="alert">{error}</div>}
       </Step>
-      {out && <EventResults out={out} zone={zone} onUse={() => onUseInBuilder(toDefinition(catalogue, asEditable(out.section), out.condition, out.direction, out.hold))} />}
+      <LockedTests meta={meta} zone={zone} />
+      {out && <EventResults out={out} zone={zone} lock={ran && <LockButton key={out.condition + out.hold + out.direction} out={out} asked={ran} />} onUse={() => onUseInBuilder(toDefinition(catalogue, asEditable(out.section), out.condition, out.direction, out.hold))} />}
+    </>
+  );
+}
+
+/** Fixes the rule of this result: from now on only new candles count for it (D-156). */
+function LockButton({ out, asked }: { out: EventsResponse; asked: { selection: DataSelection; symbols: string[]; oos: number } }) {
+  const list = useSyncExternalStore(subscribeLocked, locked), [said, setSaid] = useState<string | null>(null);
+  const draft: LockedTest = lockOf(out, asked, Date.now()), already = list.some((t) => sameRule(t, draft)), full = list.length >= MOST_LOCKED;
+  const lock = () => setSaid(saveLocked([draft, ...locked()]) ? "Locked. It is in the list above: check it in a few days or weeks." : "The browser has no room to keep it.");
+  return (
+    <>
+      <button id="ev-lock" type="button" disabled={already || full} onClick={lock} title="Fix this condition and its direction today, and see later what happened only after today">{already ? "Locked ✓" : "Lock this test"}</button>
+      <span className="muted small" id="ev-lock-said" role="status">{said ?? (full && !already ? `At most ${MOST_LOCKED} locked tests: remove one first.` : "")}</span>
     </>
   );
 }
 
 const Tile = ({ label, value, hint, tone, id }: { label: string; value: string; hint: string; tone?: string; id?: string }) => <div className="metric" title={hint} id={id}><dt>{label}</dt><dd className={tone}>{value}</dd></div>;
 
-export function EventResults({ out, zone, onUse }: { out: EventsResponse; zone: Zone; onUse: () => void }) {
+export function EventResults({ out, zone, lock, onUse }: { out: EventsResponse; zone: Zone; lock?: ReactNode; onUse: () => void }) {
   const { main } = out, first = main.in_sample, rest = main.out_of_sample, all = main.all, way = out.direction === "up" ? "buying" : "selling short", many = out.markets.length > 1, level = LEVELS[out.verdict.level];
   const time = (n: number) => lengthText(n, out.interval), at = (iso: string) => formatIso(iso, zone), [every, setEvery] = useState(false);
   const cases = [...out.cases].reverse(), listed = every ? cases : cases.slice(0, SHOWN), reach = Math.max(1, ...out.groups.flatMap((g) => g.rows.filter((r) => r.count > 1).map((r) => Math.abs(r.diff_bps) + (r.range_bps ?? 0)))) / 1.15;
@@ -177,6 +194,7 @@ export function EventResults({ out, zone, onUse }: { out: EventsResponse; zone: 
       <h4>Every case</h4>
       <div className="param-row">
         <button id="ev-use" type="button" onClick={onUse}>Use in a strategy →</button>
+        {lock}
         <button id="ev-save" type="button" onClick={save}>Save the cases as a file</button>
         <span className="muted small">{out.cases_total > out.cases.length ? `The newest ${out.cases.length} of ${out.cases_total} cases.` : `${out.cases_total} cases.`} The Builder draft makes the same trades.</span>
       </div>

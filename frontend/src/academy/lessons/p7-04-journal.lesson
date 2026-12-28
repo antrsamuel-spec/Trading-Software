@@ -3,9 +3,9 @@ id: journal
 track: p7
 order: 4
 title: Journal and review: learning from your own record
-minutes: 11
+minutes: 15
 scope: general
-tools: backtest
+tools: backtest, terminal
 needs: trade-management, statistics
 summary: What to record for each trade, which numbers to calculate, and a monthly review that leads to one change.
 ---
@@ -95,6 +95,16 @@ One hour, always the same day:
 6. Keep everything else the same.
 
 One change, because with three you would not know which one worked.
+
+# Keep it in the app
+
+The terminal page **JRNL** keeps the list and does the counting.
+
+:::tour terminal #jrnl-form run=BTC+JRNL
+**One line per trade.** Fill in entry and stop when you enter, the exit when you leave; an empty exit means the trade is still open. Setup is a short name, always spelled the same, so that trades can be grouped by it. Untick "Rules followed" whenever you broke one.
+:::
+
+Below the form the page shows the numbers of this lesson for your closed trades: win rate, average win and loss, expectancy, profit factor, the running total with its largest fall, and the same split by setup, rules, side, weekday and hour. It says in words whether there are enough trades to tell the average from zero. Everything stays in your browser; **Save as a table** gives you a file, and SAVE keeps a copy with your other data.
 
 :::tour backtest #bt-step-run
 The trade list can be downloaded here as a file. Use the same columns for your real trades, so the two can be compared.

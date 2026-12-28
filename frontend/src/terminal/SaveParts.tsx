@@ -57,7 +57,7 @@ export function SaveMenu({ i, page }: { i: number; page: Page }) {
 
 const NAMES: Record<string, string> = { "appearance.v1": "Appearance", "chart.workspace.v1": "Chart layout", "academy.v1": "Progress in the Academy", "academy.guideSide": "Side of the lesson guide", "research.trials": "Number of signals tested", "trials.v1": "Research log",
   "news.v1": "News alerts", "chart.drawings.v1": "Drawings", "chart.drawbar.v1": "Drawing bar", "chart.setups.v1": "Chart setups", "alarms.v1": "Price alarms", "terminal.v1": "Terminal: panels, lists, views and screens", "risk.v1": "Positions in RISK", "options.v1": "Coins whose options are recorded",
-  "notes.v1": "Notes", "news.searches.v1": "News searches" };
+  "notes.v1": "Notes", "news.searches.v1": "News searches", "forward.v1": "Locked tests", "journal.v1": "Trade journal" };
 
 /** SAVE: a copy of everything you made, and putting it back. */
 export function SaveAll({ zone }: ScreenProps) {

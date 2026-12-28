@@ -241,6 +241,38 @@ def test_bad_requests_are_explained():
     assert describe_section(when((ind("rsi", params={"period": 14}), "lt", num(30)), (ind("price_close"), "gt", num(5)), mode="any")) == "RSI(14) is below 30 or PRICE_CLOSE is above 5"
 
 
+def test_a_locked_test_counts_only_what_came_after():
+    """D-156: cases decided after the lock, in the locked direction, against any moment of that same later time."""
+    bars, lock = prices(3000, seed=12, drift=0.0004), 2400
+    out = study([one(bars, cfg=config())], LOW_RSI, 6, direction="up", since=bars.index[lock].isoformat())
+    got = out["forward"]
+    on = study([one(bars, cfg=config())], LOW_RSI, 6, direction="up")
+    assert on["forward"] is None and on["main"] == out["main"]                   # the lock changes nothing else
+    later = [c for c in out["cases"] if pd.Timestamp(c["time"]) > bars.index[lock + 1]]      # entered after the next candle: decided after the lock
+    assert got["count"] == len(later) > 20 and got["candles"] == len(bars) - lock - 1
+    assert [c["time"] for c in got["cases"]] == [c["time"] for c in later][-100:]
+    assert got["mean_bps"] == pytest.approx(np.mean([c["move_bps"] for c in later]))
+    assert got["net_bps"] == pytest.approx(np.mean([c["net_bps"] for c in later]))
+    opens = bars["open"].to_numpy()[lock + 1:]
+    assert got["any_bps"] == pytest.approx(np.mean(opens[7:] / opens[1:-6] - 1) * 1e4)      # any moment of the later time only
+    assert got["diff_bps"] == pytest.approx(got["mean_bps"] - got["any_bps"])
+    assert got["low_bps"] < got["diff_bps"] < got["high_bps"]
+    # Prices that arrive later add cases; they never change the ones already counted.
+    early = study([one(bars.iloc[:2700], cfg=config())], LOW_RSI, 6, direction="up", since=bars.index[lock].isoformat())["forward"]
+    moves = lambda f: [(c["time"], c["price"], c["move_bps"]) for c in f["cases"]]     # costs follow the typical price of the data, so not them
+    assert 0 < early["count"] < got["count"] <= 100 and moves(got)[: early["count"]] == moves(early)
+
+
+def test_a_lock_at_the_newest_candle_has_nothing_yet_and_needs_a_direction():
+    bars = prices(1000, seed=4)
+    got = study([one(bars)], LOW_RSI, 6, direction="down", since=bars.index[-1].isoformat())["forward"]
+    assert got["count"] == 0 and got["running"] == 0 and got["candles"] == 0 and got["diff_bps"] is None and got["net_bps"] is None and got["cases"] == []
+    with pytest.raises(ValueError, match="direction"):
+        study([one(bars)], LOW_RSI, 6, since=bars.index[-1].isoformat())
+    with pytest.raises(ValueError, match="not a date"):
+        study([one(bars)], LOW_RSI, 6, direction="up", since="yesterday-ish")
+
+
 def test_the_endpoint(tmp_path):
     client = client_for(tmp_path, wave_bars(1500, start=utc(2026, 1, 5, 15)))
     body = {"symbol": "ES", "interval": "5m", "days": 10, "section": when((ind("rsi", params={"period": 7}), "lt", num(40))), "hold": 6}
@@ -253,3 +285,6 @@ def test_the_endpoint(tmp_path):
     assert two["markets"] == ["ES"] and any(w.startswith("NQ is left out") for w in two["warnings"])
     assert client.post("/api/events", json={**body, "section": {"mode": "all", "rules": []}}).status_code == 400
     assert client.post("/api/events", json={**body, "hold": 0}).status_code == 422
+    locked = client.post("/api/events", json={**body, "direction": "up", "since": out["window"]["split"]}).json()
+    assert locked["forward"]["count"] > 0 and out["forward"] is None
+    assert client.post("/api/events", json={**body, "since": out["window"]["split"]}).status_code == 400

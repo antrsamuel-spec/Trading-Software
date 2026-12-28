@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/e4-13-mood.lesson
 
 > **In plain words:** "Buy when others are fearful." What the fear and greed index is made of, why it mostly repeats the chart, how page views measure attention, and what our tests of the popular rules showed.
 
-Up: [[Academy Index]] · Previous: [[AC E1.12 Dollar liquidity|Dollar liquidity]] · Next: [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]
+Up: [[Academy Index]] · Previous: [[AC E1.12 Dollar liquidity|Dollar liquidity]] · Next: [[AC E1.14 After the test, lock it and wait|After the test, lock it and wait]]
 
 | | |
 |---|---|
@@ -188,4 +188,4 @@ Attention showed the same: more readers than usual were followed by slightly bet
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.12 Dollar liquidity|Dollar liquidity]] · Next: [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]
+Up: [[Academy Index]] · Previous: [[AC E1.12 Dollar liquidity|Dollar liquidity]] · Next: [[AC E1.14 After the test, lock it and wait|After the test, lock it and wait]]

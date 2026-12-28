@@ -46,6 +46,11 @@ def test_each_row_is_the_single_condition():
     assert row["z"] == pytest.approx(alone["in_sample"]["z"]) and row["p"] == pytest.approx(alone["in_sample"]["p"])
     assert row["count"] == alone["in_sample"]["count"] and row["unseen_diff_bps"] == pytest.approx(alone["out_of_sample"]["diff_bps"])
     assert row["net_bps"] == pytest.approx(alone["in_sample"]["net_bps"])
+    rows = scan([one(bars)], [6])["rows"]     # every group: what is true at the newest candle is what the single condition says
+    true, false = [r for r in rows if r["now"]], [r for r in rows if not r["now"]]
+    assert true and false
+    for r in true[:4] + false[:4]:
+        assert r["now"] == [n["market"] for n in study([one(bars)], r["section"], 6)["now"] if n["on"]], r["name"]
 
 
 def test_luck_alone_rarely_stands_out():

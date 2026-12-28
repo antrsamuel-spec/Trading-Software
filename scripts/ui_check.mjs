@@ -833,7 +833,9 @@ try {
       later = await text("readout");
       if (later.split("O ")[0] === zoomed.split("O ")[0] || (await newest()) === known) break;
     }
-    check("footprint: updates keep the view and the hovered bar", later.split("O ")[0] === zoomed.split("O ")[0], `${zoomed.slice(0, 60)} | ${later.slice(0, 60)}`);
+    // The chart can take a new candle before the "as of" line says so: exactly one candle later is that move, a reset would jump much further.
+    const barAt = (t) => Date.parse((/(\d{4}-\d\d-\d\d) (\d\d:\d\d)/.exec(t) ?? []).slice(1).join("T") + ":00Z");
+    check("footprint: updates keep the view and the hovered bar", [0, 60_000].includes(barAt(later) - barAt(zoomed)), `${zoomed.slice(0, 60)} | ${later.slice(0, 60)}`);
     await snap("09-footprint-chart-live");
     await mouse("mouseMoved", 5, 5);
     const poc = async () => Number((await text("readout")).match(/POC ([\d.]+)/)?.[1]);
@@ -2488,6 +2490,12 @@ try {
     check("one condition: verdict, tiles, drawings and every case", evDone && Number(shown.Cases) >= 60 && Number(shown.Cases) <= 160 && !!(await js(`document.getElementById("ev-verdict").dataset.level`)) && await js(`["ev-path", "ev-chance", "ev-outcomes", "ev-parts", "ev-holds", "ev-groups", "ev-stops", "ev-cases"].every((id) => !!document.getElementById(id))`), JSON.stringify(shown).slice(0, 300));
     const evCase = await js(`(() => { const r = document.querySelector("#ev-cases tbody tr"); return [...r.children].map((c) => c.textContent); })()`), when60 = Date.parse(`${evCase[0].slice(0, 16).replace(" ", "T")}:00Z`) / 1000, inC = btcHours.get(when60), outC = btcHours.get(when60 + 12 * 3600);
     check("one condition: the newest case agrees with Binance's opening prices", !!inC && !!outC && Math.abs(num(evCase[1]) - inC.o) < 0.06 && Math.abs(num(evCase[2]) - (outC.o / inC.o - 1) * 100) < 0.006, `${evCase.slice(0, 4).join(" | ")} against ${inC?.o} and ${((outC?.o / inC?.o - 1) * 100).toFixed(3)}%`);
+    // A locked test (D-156): the rule is fixed now, so a check right away has nothing new to count.
+    await js(`localStorage.removeItem("forward.v1")`); await click("ev-lock"); await sleep(400);
+    const lock63 = await js(`JSON.parse(localStorage.getItem("forward.v1") ?? "[]")`);
+    check("locked test: the button keeps the rule, its direction and the day", lock63.length === 1 && lock63[0].hold === 12 && ["up", "down"].includes(lock63[0].direction) && Date.now() - Date.parse(lock63[0].since) < 2 * 3600e3 && await js(`document.getElementById("ev-lock").disabled && !!document.querySelector("#ev-locked [data-locked]")`), JSON.stringify(lock63[0] ?? null).slice(0, 200));
+    await js(`document.querySelector("#ev-locked [data-check]").click()`);
+    check("locked test: checked at once, it has no case yet and says so", await until(`document.querySelector("#ev-locked [data-forward]")?.dataset.forward === "0"`, 120000) && await js(`document.getElementById("ev-locked").textContent.includes("No new case yet")`), await js(`document.getElementById("ev-locked")?.textContent.slice(0, 300)`));
     await js(`document.getElementById("ev-results").scrollIntoView({ block: "start" })`); await sleep(500); await snap("139-condition");
     await js(`document.getElementById("ev-parts").scrollIntoView({ block: "start" })`); await sleep(400); await snap("140-condition-tables");
     await js(`document.getElementById("ev-excursions").scrollIntoView({ block: "start" })`); await sleep(400); await snap("141-condition-cases");
@@ -2505,7 +2513,7 @@ try {
     // Many ideas at once.
     await click("tab-research"); await click("rs-mode-ideas"); await pickTicker("sc-symbol", "btc"); await sleep(200); await setValue("sc-interval", "1h"); await sleep(200); await setValue("sc-range", "365"); await setValue("sc-holds", "12"); await sleep(200);
     await click("sc-run");
-    const scDone = await until(`!!document.getElementById("sc-results") && !document.getElementById("sc-run").disabled`, 400000), ideaRows = async () => js(`[...document.querySelectorAll("#sc-table tbody tr")].map((r) => [r.dataset.idea, ...[...r.children].map((c) => c.textContent)])`);
+    const scDone = await until(`!!document.getElementById("sc-results") && !document.getElementById("sc-run").disabled`, 400000), ideaRows = async () => js(`[...document.querySelectorAll("#sc-table tbody tr")].map((r) => [r.dataset.idea, ...[...r.children].filter((c) => !c.hasAttribute("data-now")).map((c) => c.textContent)])`);
     if (scDone && await js(`!!document.getElementById("sc-more")`)) await click("sc-more");
     const ideas60 = scDone ? await ideaRows() : [], z60 = ideas60.map((r) => Math.abs(num(r[4])));
     check("many ideas: over a hundred, the strongest first, with the picture of luck", ideas60.length >= 90 && z60.every((v, k) => !k || v <= z60[k - 1] + 0.006) && await js(`!!document.querySelector("#sc-luck svg")`), `${ideas60.length} ideas, best ${ideas60[0]?.slice(1, 5).join(" | ")}; ${(await text("sc-verdict")).slice(0, 160)}`);
@@ -2513,6 +2521,11 @@ try {
     check("many ideas: the same idea shows the same numbers as on its own", rsi60[2] === firstRow[1] && rsi60[3] === firstRow[4] && rsi60[4] === firstRow[7], `${rsi60.slice(1, 6).join(" | ")} against ${firstRow.join(" | ")}`);
     await js(`document.getElementById("sc-results").scrollIntoView({ block: "start" })`); await sleep(500); await snap("142-ideas");
     await js(`document.getElementById("sc-table").scrollIntoView({ block: "start" })`); await sleep(400); await snap("143-ideas-table");
+    await click("sc-now"); await sleep(400);
+    const now63 = await js(`[...document.querySelectorAll("#sc-table tbody tr")].map((r) => r.querySelector("[data-now]")?.dataset.now)`), said63 = Number(await js(`document.getElementById("sc-now").parentElement.querySelector(".muted").textContent`));
+    check("many ideas: only what is true at the newest candle can be shown", now63.length === said63 && now63.every((v) => v === "1") && said63 < ideas60.length && await js(`!!document.getElementById("sc-now-note")`), `${said63} of ${ideas60.length} true now`);
+    await js(`document.getElementById("sc-results").querySelector("#sc-now").scrollIntoView({ block: "start" })`); await sleep(400); await snap("143b-true-now");
+    await click("sc-now"); await sleep(300);
     const firstIdea = ideas60[0]?.[1] ?? "?"; await js(`document.querySelector("#sc-table tbody tr button").click()`);
     check("many ideas: a click opens the idea on its own", await until(`document.getElementById("rs-mode-condition").getAttribute("aria-pressed") === "true" && document.getElementById("ev-hold").value === "12"`, 10000), firstIdea);
     check("research log: every idea of the scan is counted", Number(await js(`document.getElementById("ev-trials").value`)) >= ideas60.length, await js(`document.getElementById("ev-trials").value`));
@@ -2590,6 +2603,30 @@ try {
     const mine62 = (avg(views62.slice(-7)) / avg(views62.slice(-90)) - 1) * 100;
     check("MOOD: the attention agrees with Wikimedia's daily counts", Math.abs(mine62 - above62) < 0.001, `${above62.toFixed(2)}% against ${mine62.toFixed(2)}%`);
     await big3("149-terminal-mood");
+    // The trade journal (D-157).
+    await js(`localStorage.removeItem("journal.v1")`); await go("BTC JRNL");
+    check("JRNL: an empty journal says what to type", await ready(3, `!!p.querySelector("#jrnl-form-2") && (p.textContent ?? "").includes("No trades yet")`, 30000), (await inPanel(3, ".term-note")).slice(0, 120));
+    const fill63 = async (values) => { for (const [k, v] of Object.entries(values)) await setValue(`jrnl-${k}-2`, v); await sleep(200); };
+    await fill63({ entry: "100", stop: "98", exit: "104,0", cost: "0", risked: "50", setup: "break" });
+    check("JRNL: the result shows in R before it is saved", await ready(3, `p.querySelector("#jrnl-preview-2")?.textContent === "+2.00 R after costs"`, 10000), await inPanel(3, "#jrnl-preview-2"));
+    await click("jrnl-save-2"); await sleep(400);
+    check("JRNL: one trade is counted, and one is too few", await ready(3, `p.querySelector("#jrnl-verdict-2")?.dataset.level === "few" && p.querySelector("#jrnl-verdict-2").dataset.count === "1" && p.querySelector("#jrnl-trades-2 [data-r]").dataset.r === "2.000" && (p.querySelector("#jrnl-numbers-2")?.textContent ?? "").includes("+100.00")`, 10000), await inPanel(3, "#jrnl-numbers-2"));
+    await fill63({ entry: "100", stop: "101", exit: "", risked: "" }); await click("jrnl-save-2"); await sleep(300);
+    check("JRNL: a stop on the wrong side is refused with a reason", await ready(3, `(p.querySelector("#jrnl-wrong-2")?.textContent ?? "").includes("below the entry")`, 5000), await inPanel(3, "#jrnl-wrong-2"));
+    await ready(3, `Number(p.querySelector("#jrnl-entry-2").placeholder) > 0`, 30000);
+    const price63 = Number(await js(`document.querySelector("#jrnl-entry-2").placeholder`));
+    await fill63({ entry: String(price63), stop: String(Math.round(price63 * 0.99)), cost: "0.1", setup: "fade" });
+    await click("jrnl-save-2"); await sleep(400);
+    check("JRNL: an open trade shows where it stands at the live price", await ready(3, `/ R now$/.test([...p.querySelectorAll("#jrnl-trades-2 [data-r]")].find((c) => c.dataset.r === "")?.textContent ?? "")`, 30000), await inPanel(3, "#jrnl-trades-2 tbody"));
+    await js(`document.querySelector('${p3} #jrnl-trades-2 [data-do="close"]').click()`); await sleep(300);
+    const exit63 = Number(await js(`document.getElementById("jrnl-exit-2").value`));
+    await click("jrnl-save-2"); await sleep(400);
+    check("JRNL: Close fills in the live price, and the trade is then counted", Math.abs(exit63 / price63 - 1) < 0.02 && await ready(3, `p.querySelector("#jrnl-verdict-2")?.dataset.count === "2" && p.querySelectorAll('#jrnl-groups-2 table[data-group]').length === 5`, 10000), `${price63} closed at ${exit63}`);
+    await big3("150-terminal-journal");
+    await js(`window.__ask = window.confirm; window.confirm = () => true`);
+    await js(`[...document.querySelectorAll('${p3} #jrnl-trades-2 [aria-label="Delete this trade"]')].forEach((b) => b.click())`); await sleep(400);
+    await js(`window.confirm = window.__ask; delete window.__ask`);
+    check("JRNL: trades can be deleted", await ready(3, `(p.textContent ?? "").includes("No trades yet")`, 5000), await js(`localStorage.getItem("journal.v1")`));
     await go("SUI MOOD");
     check("MOOD: a market without an article says which have one", await ready(3, `(p.querySelector("#mood-none-2")?.textContent ?? "").includes("not for SUI")`, 60000), (await inPanel(3, "#mood-none-2")).slice(0, 160));
     await go("BTC MOOD"); await ready(3, `!!p.querySelector("#mood-test-2 button")`, 60000);
@@ -2878,6 +2915,16 @@ try {
     for (let i = 0; i < d.length; i += 8) if (d[i] > 120 && d[i + 1] > 90 && d[i + 1] < 160 && d[i + 2] > 200) n++; // the purple accent (D-132)
     return n;
   })()`);
+  // Phase 63: the same locked test with its day moved back 90 days counts the cases of those days.
+  await js(`(() => { const list = JSON.parse(localStorage.getItem("forward.v1") ?? "[]"); for (const t of list) { t.since = new Date(Date.now() - 90 * 86400e3).toISOString(); t.at = Date.now() - 90 * 86400e3; t.checked = null; } localStorage.setItem("forward.v1", JSON.stringify(list)); location.reload(); })()`);
+  await sleep(3000); await until(`!!document.getElementById("tab-research")`, 60000); await click("tab-research");
+  await until(`!!document.getElementById("rs-mode-condition")`, 180000); await click("rs-mode-condition");
+  await until(`!!document.querySelector("#ev-locked [data-check]")`, 60000); await js(`document.querySelector("#ev-locked [data-check]").click()`);
+  const fwd63 = await until(`Number(document.querySelector("#ev-locked [data-forward]")?.dataset.forward) > 0`, 240000);
+  const got63 = fwd63 ? await js(`({ count: Number(document.querySelector("#ev-locked [data-forward]").dataset.forward), level: document.querySelector("#ev-locked [data-level]").dataset.level, rows: [...document.querySelectorAll("#ev-locked tbody tr")].map((r) => [...r.children].map((c) => c.textContent)) })`) : null;
+  check("locked test: only cases after its day are counted, each in the list", !!got63 && got63.rows.length === Math.min(100, got63.count) && got63.rows.every((r) => Date.parse(`${r[1].replace(" ", "T")}:00Z`) > Date.now() - 91 * 86400e3), JSON.stringify(got63)?.slice(0, 300));
+  await js(`document.getElementById("ev-locked").scrollIntoView({ block: "start" })`); await sleep(500); await snap("151-locked-test");
+  await js(`localStorage.removeItem("forward.v1")`);
   await click("tab-academy");
   await until(`!!document.getElementById("academy-home")`, 10000);
   const cards = await js(`document.querySelectorAll(".ac-card").length`);
@@ -2888,7 +2935,7 @@ try {
     const masteryIds = ["dom-buttons", "heatmap-buttons", "footprint-buttons", "hvn", "absorption", "tape-mastery", "gamma", "signal-lab", "builder-buttons", "backtest-buttons", "overfitting", "robustness", "portfolios", "trader-routine", "capstone",
       "strike-map", "expiry-map", "gamma-field", "vanna-charm", "option-flow", "gamma-state", "expected-range", "time-quarters", "data-files",
       "us-figures", "inflation-parts", "yield-curve", "real-yields", "rate-path", "currency-strength", "oil-gas", "straits", "one-year-chain",
-      "edge-events", "edge-luck", "edge-scan", "edge-seasons", "edge-lead", "edge-like", "edge-pairs", "edge-journey", "edge-other", "edge-cot", "edge-spot", "edge-liquidity", "edge-mood"];
+      "edge-events", "edge-luck", "edge-scan", "edge-seasons", "edge-lead", "edge-like", "edge-pairs", "edge-journey", "edge-other", "edge-cot", "edge-spot", "edge-liquidity", "edge-mood", "edge-forward", "journal"];
     for (const id of masteryIds) {
       if (id === "straits" && !(await portwatchUp())) { console.log("NOTE  the tour of the straits lesson is not checked: PortWatch refuses requests"); continue; }
       await js(`window.__academy.open(${JSON.stringify(id)})`);

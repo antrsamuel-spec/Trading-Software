@@ -444,8 +444,37 @@ def _volatility(close: np.ndarray, length: int) -> np.ndarray:
     return pd.Series(change).rolling(length, min_periods=length).std().to_numpy()
 
 
+def forward(board: Board, h: int, cases: list[np.ndarray], funding: list[np.ndarray], sign: int, since: pd.Timestamp) -> dict:
+    """What came after a rule was locked (D-156): only cases decided on candles later than `since`, in the direction fixed
+    then, against any moment of that same later time, so that a market that rose or fell since does not count for the rule."""
+    a, n = int(board.grid.searchsorted(since, side="right")), board.n
+    listed, moves, diffs, results, blocks, running = [], [], [], [], [], 0
+    returns = board.known(h, a, n) if a < n else []
+    for k, (m, r) in enumerate(zip(board.markets, returns)):
+        mark = cases[k][a:n] & np.isfinite(r)
+        rows = a + np.flatnonzero(mark)
+        move, paid = r[mark], funding[k][a:n][mark]
+        moves.append(move)
+        diffs.append((r - board.expected(r, a, n))[mark])
+        results.append(sign * (move - paid) - board.cost[k])
+        blocks.append(board.block[rows])
+        entries = np.searchsorted(board.at[k], rows) + 1
+        listed += [{"market": m.symbol, "time": pd.Timestamp(m.bars.index[e]).isoformat(), "price": float(m.bars["open"].iloc[e]),
+                    "move_bps": float(x), "net_bps": float(y)} for e, x, y in zip(entries.tolist(), move.tolist(), results[-1].tolist())]
+    for k, m in enumerate(board.markets):       # decided after the lock, entered, not ended
+        own = cases[k][board.at[k]] if len(board.markets) > 1 else cases[k]
+        entry = np.flatnonzero(own) + 1
+        running += sum(1 for e in entry.tolist() if e < len(m.bars) <= e + h and board.grid[int(board.at[k][e - 1])] > since)
+    move, diff, result, block = (np.concatenate(x) if x else np.array([]) for x in (moves, diffs, results, blocks))
+    low, high = interval(diff, block) if len(diff) else (None, None)
+    listed.sort(key=lambda c: c["time"])
+    return {"since": since.isoformat(), "candles": max(0, n - a), "count": len(move), "running": running,
+            "mean_bps": _mean(move), "any_bps": _mean(np.concatenate([r[np.isfinite(r)] for r in returns])) if returns and any(np.isfinite(r).any() for r in returns) else None,
+            "diff_bps": _mean(diff), "low_bps": low, "high_bps": high, "net_bps": _mean(result), "right_share": _mean(move * sign > 0), "cases": listed[-100:]}
+
+
 def study(loaded: list[Loaded], section: dict, hold: int, *, direction: str = "auto", compare: str = "any", count: str = "every",
-          oos_fraction: float = 0.3, trials: int = 1) -> dict:
+          oos_fraction: float = 0.3, trials: int = 1, since: str | None = None) -> dict:
     if not 1 <= hold <= MAX_HOLD:
         raise ValueError(f"The holding time must be a whole number of candles from 1 to {MAX_HOLD}.")
     if direction not in DIRECTIONS or compare not in COMPARE or count not in COUNT:
@@ -454,6 +483,17 @@ def study(loaded: list[Loaded], section: dict, hold: int, *, direction: str = "a
         raise ValueError("the unseen share must be between 10% and 50%")
     if len(loaded) > MAX_MARKETS:
         raise ValueError(f"At most {MAX_MARKETS} markets at once.")
+    locked = None
+    if since is not None:
+        if direction == "auto":
+            raise ValueError("A locked test keeps the direction it was locked with: up or down.")
+        try:
+            locked = pd.Timestamp(since)
+        except ValueError:
+            raise ValueError("The date of the lock is not a date.") from None
+        if pd.isna(locked):
+            raise ValueError("The date of the lock is not a date.")
+        locked = locked.tz_localize("UTC") if locked.tzinfo is None else locked.tz_convert("UTC")
     section = check_section(section)
     board = Board(loaded, compare, oos_fraction).use(section)
     needed = required_t(trials)
@@ -568,4 +608,5 @@ def study(loaded: list[Loaded], section: dict, hold: int, *, direction: str = "a
         "cases": [{"market": c["market"], "time": pd.Timestamp(c["time"], tz="UTC").isoformat(), "price": c["price"], "move_bps": c["move"], "net_bps": c["net"], "best_bps": c["best"], "worst_bps": c["worst"],
                    "unseen": bool(c["row"] >= board.cut)} for c in table[-LIST_LENGTH:]],
         "cases_total": len(table), "running": open_now, "now": state,
+        "forward": None if locked is None else forward(board, hold, cases, funding, sign, locked),
     }

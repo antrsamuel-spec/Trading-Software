@@ -159,3 +159,5 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-153 Dollar liquidity counts late\|D-153]] | Net liquidity from the New York Fed and the Treasury, usable only days after its date | Edge programme |
 | [[D-154 Fear and greed with its source beside it\|D-154]] | alternative.me's index, named right next to the figures | Condition of its licence |
 | [[D-155 Attention is read from Wikipedia two days late\|D-155]] | Views of a fixed list of articles, usable two days after the day | Edge programme |
+| [[D-156 A locked test counts only what came after it\|D-156]] | Only cases after the lock count, direction fixed | Edge programme |
+| [[D-157 The trade journal counts in R and stays in the browser\|D-157]] | Journal in R, typed by hand, kept in the browser | Edge programme |

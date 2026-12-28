@@ -130,3 +130,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-118 What our tests of outside numbers say\|F-118]] | research | Futures positions, the spot market and Bitcoin as a second market: none predicted prices by itself; informational |
 | [[F-119 A missing spot market looked like a broken connection\|F-119]] | data | A market without spot would have shown a connection error; found before publishing; resolved |
 | [[F-120 What our tests of money, mood and attention say\|F-120]] | research | Liquidity, fear and greed and Wikipedia attention: none predicted prices by itself; informational |
+| [[F-121 The strongest ideas kept little of their advantage\|F-121]] | research | The ten best ideas of 2022 to 2025 kept a quarter of their advantage in 2026, or less |

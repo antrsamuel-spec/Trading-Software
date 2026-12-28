@@ -16,6 +16,12 @@ export type Level = "promising" | "too_small" | "unstable" | "noise" | "opposite
 export interface EventCase { market: string; time: string; price: number; move_bps: number; net_bps: number; best_bps: number; worst_bps: number; unseen: boolean }
 export interface EventGroup { name: string; rows: { label: string; count: number; mean_bps: number; diff_bps: number; range_bps: number | null; won_share: number }[] }
 type Quantiles = { q10: number; q25: number; q50: number; q75: number; q90: number } | null;
+/** What came after a rule was locked (D-156). */
+export interface ForwardBlock {
+  since: string; candles: number; count: number; running: number; mean_bps: number | null; any_bps: number | null; diff_bps: number | null;
+  low_bps: number | null; high_bps: number | null; net_bps: number | null; right_share: number | null;
+  cases: { market: string; time: string; price: number; move_bps: number; net_bps: number }[];
+}
 export interface EventsResponse {
   symbol: string; interval: string; condition: string; section: Section; markets: string[]; bars: number; bars_all: number; window: { start: string; end: string; split: string };
   hold: number; count: "every" | "first"; compare: "any" | "hour"; chosen: "auto" | Way; direction: Way; trials: number; required_z: number; cost_bps: number; per_year: number;
@@ -29,9 +35,10 @@ export interface EventsResponse {
   excursions: { best: Quantiles; worst: Quantiles; winners_worst: Quantiles; losers_best: Quantiles; stops: { stop_bps: number; hit_share: number; net_bps: number }[] } | null;
   cases: EventCase[]; cases_total: number; running: { market: string; time: string; price: number }[];
   now: { market: string; on: boolean; since: string | null; at: string; share: number }[]; warnings: string[];
+  forward: ForwardBlock | null;
 }
 export interface ScanRow {
-  id: string; group: string; name: string; section: Section; hold: number; direction: Way; count: number; diff_bps: number; z: number; p: number; q: number; net_bps: number; stands_out: boolean;
+  id: string; group: string; name: string; section: Section; hold: number; direction: Way; count: number; diff_bps: number; z: number; p: number; q: number; net_bps: number; stands_out: boolean; now: string[];
   unseen_count: number; unseen_diff_bps: number | null; unseen_z: number | null; unseen_net_bps: number | null; kept: boolean | null;
 }
 export interface ScanResponse {
@@ -112,7 +119,7 @@ export function casesTable(out: EventsResponse): { head: string[]; rows: string[
 }
 export function scanTable(out: ScanResponse): { head: string[]; rows: string[][] } {
   const n = (v: number | null, d = 4) => (v === null ? "" : v.toFixed(d));
-  return { head: ["idea", "group", "holding_time", "direction", "cases", "difference_percent", "z", "p", "q", "net_percent", "unseen_cases", "unseen_difference_percent", "unseen_net_percent", "kept_direction"],
+  return { head: ["idea", "group", "holding_time", "direction", "cases", "difference_percent", "z", "p", "q", "net_percent", "unseen_cases", "unseen_difference_percent", "unseen_net_percent", "kept_direction", "true_now_in"],
     rows: out.rows.map((r) => [r.name, r.group, String(r.hold), r.direction, String(r.count), n(r.diff_bps / 100), n(r.z, 2), n(r.p), n(r.q), n(r.net_bps / 100), String(r.unseen_count),
-      n(r.unseen_diff_bps === null ? null : r.unseen_diff_bps / 100), n(r.unseen_net_bps === null ? null : r.unseen_net_bps / 100), r.kept === null ? "" : r.kept ? "yes" : "no"]) };
+      n(r.unseen_diff_bps === null ? null : r.unseen_diff_bps / 100), n(r.unseen_net_bps === null ? null : r.unseen_net_bps / 100), r.kept === null ? "" : r.kept ? "yes" : "no", r.now.join(" ")]) };
 }

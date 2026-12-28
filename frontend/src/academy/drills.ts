@@ -967,6 +967,14 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.11, unit: "%", how: `(${week.toLocaleString("en-US")} ÷ ${usual.toLocaleString("en-US")} − 1) × 100 = ${plus(v)} %` };
     },
   },
+  "cases-needed": {
+    title: "How long to wait?",
+    make: (rnd) => {
+      const scatter = int(rnd, 2, 8), edge = int(rnd, 2, 10) / 10, v = Math.round((2 * scatter / edge) ** 2);
+      return { prompt: `The cases of a locked rule scatter by ${scatter} % and its advantage was ${edge} % per case. About how many cases are needed before such an average stands twice its uncertainty above zero?`,
+        answer: v, tolerance: 1, unit: "cases", how: `(2 × ${scatter} ÷ ${edge})² = ${round(2 * scatter / edge, 2)}² ≈ ${v.toLocaleString("en-US")} cases` };
+    },
+  },
   "fdr-share": {
     title: "How much of the list is luck?",
     make: (rnd) => {

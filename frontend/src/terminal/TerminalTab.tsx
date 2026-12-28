@@ -43,6 +43,7 @@ import { Screener } from "./ScreenerScreen";
 import { SpotScreen } from "./SpotScreen";
 import { LiqScreen } from "./LiqScreen";
 import { MoodScreen } from "./MoodScreen";
+import { Journal } from "./JournalScreen";
 import { addPanel, closePanel, deleteView, evenPanels, goBack, GROUP_NAMES, GROUPS, openBefore, openDesk, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
 
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
@@ -52,7 +53,7 @@ const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   OMON: OptionChain, OVME: Calculator, OVDV: VolSurface, GV: VolHistory, GEX: GammaLadder, GXM: GammaMatrix, GXF: GammaField, GRK: GreekMap, FLOW: OptionFlowScreen, RGM: GammaRegime, RISK: Risk,
   GP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen,
   N: Headlines, TOP: Headlines, ECO: EconomicCalendar, ALRT: Alarms,
-  EQS: Screener, NOTE: Notes, SAVE: SaveAll, DATA: DataPage, HIST: OwnHistory,
+  EQS: Screener, NOTE: Notes, JRNL: Journal, SAVE: SaveAll, DATA: DataPage, HIST: OwnHistory,
 };
 
 interface Props { meta: Meta; zone: Zone; visible: boolean; onRun: (command: string) => void }

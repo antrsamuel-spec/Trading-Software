@@ -719,6 +719,22 @@ export const FIGURES: Record<string, Figure> = {
         + legend(48, 210, [["sa", "price"], ["so", "mood built from it"]]) + text(530, 210, "drawn with random numbers", "tm", "end", 10);
     })()),
   },
+  "locked-after": {
+    title: "The ten strongest ideas, before and after the lock",
+    svg: svg(312, (() => {
+      // scripts/forward_study.py, daily candles of ten coins, held 5 days: advantage in the locked direction, in percent.
+      const rows: [string, number, number][] = [["Giant candle up", 4.08, 3.9], ["RSI rises above 70", 2.78, 0.87], ["New high of 200 candles", 3.85, -0.95], ["MACD crosses down (sell)", 1.9, -1.16], ["Saturday begins (sell)", 0.45, 0.26],
+        ["Hardly any volume (sell)", 2.62, 0.38], ["New high of 55 candles", 2.16, 1.06], ["Swings explode", 3.21, 1.06], ["4 closes down (sell)", 1.59, 0.75], ["Outside candle", 0.65, -0.47]];
+      const zero = 250, x = (v: number) => zero + v * 56, top = 26;
+      let out = text(zero, 16, "0 %", "tm", "middle", 10) + lineEl(zero, 22, zero, 276, "sn");
+      for (const g of [2, 4]) out += lineEl(x(g), 22, x(g), 276, "sg", 'stroke-dasharray="3 4"') + text(x(g), 16, `+${g} %`, "tm", "middle", 10);
+      rows.forEach(([name, then, later], k) => {
+        const y = top + k * 25;
+        out += text(168, y + 12, name, "t", "end", 10.5) + rect(zero, y, x(then) - zero, 9, "fn", 'fill-opacity="0.55"') + rect(Math.min(zero, x(later)), y + 10, Math.abs(x(later) - zero), 9, later >= 0 ? "fa" : "fd");
+      });
+      return out + rect(176, 289, 10, 9, "fn", 'fill-opacity="0.55"') + text(192, 297, "up to 2025", "tm", "start", 10) + rect(268, 289, 10, 9, "fa") + text(284, 297, "2026, locked", "tm", "start", 10) + rect(366, 289, 10, 9, "fd") + text(382, 297, "2026, turned round", "tm", "start", 10);
+    })()),
+  },
   "pair-gap": {
     title: "The distance of a pair, before and after it was chosen",
     svg: svg(248, (() => {
