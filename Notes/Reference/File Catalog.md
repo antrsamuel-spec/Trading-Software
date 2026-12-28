@@ -803,6 +803,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `config/home_hours.toml` | When the exchanges behind contracts on stocks, metals, energy and currencies are open: hours, holidays, early closes ([[D-145 Every market, and the exchange behind it\|D-145]]); renewed with scripts/home_hours.py |
 | `config/ranking_universe.json` | Which perpetuals were among the largest in each month since 2020, delisted ones included ([[D-135 Ranking backtest over the largest coins\|D-135]]); made by scripts/ranking_universe.py |
 | `config/splits.toml` | Share splits of contracts, with their sources; older prices are converted with it ([[D-146 Splits and payments count everywhere\|D-146]]); searched with scripts/find_splits.py |
+| `docs/DATA-RIGHTS.md` | What each data source's own terms allow: show, keep, pass on, and how to name it ([[D-167 Every data source has its rights written down\|D-167]]) |
 | `requirements-databento.txt` | Optional package for CME data |
 | `requirements.txt` | Exact versions of the Python packages |
 | `strategies/example-rsi-pullback.json` | Example strategy of the builder; it only tests the engine |

@@ -25,9 +25,9 @@
   "sha256": "c8e6dcc317e603b076daaa961938ad1efff587e2ee55990d52afe917ea6c75af"
  },
  "DECISIONS.md": {
-  "bytes": 28581,
-  "lines": 172,
-  "sha256": "4a306068ebdc9f9ac9269156e51926a051e1b18c94345b5eec1e86cf25f6d569"
+  "bytes": 28781,
+  "lines": 173,
+  "sha256": "4085b520ff3b84aa5168fe01332270a018c869b4fed18ffe7297b11151bda50d"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 30148,
@@ -2149,6 +2149,11 @@
   "lines": 34,
   "sha256": "2fe7a751afb109f9d3f953c2f27e8d790ea6c5424b94af99546544c3649e96ab"
  },
+ "Notes/Decisions/D-167 Every data source has its rights written down.md": {
+  "bytes": 940,
+  "lines": 21,
+  "sha256": "e32bb9465f9c5337f8133d8943fc81eaac5e7592b8e319cd4efa1236ef39095d"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -3070,9 +3075,9 @@
   "sha256": "54a98a9aa796df5869044559e44f8d5d7321db43cec4302f60e5b26aa1dc69eb"
  },
  "Notes/Legal/Texts/LT 08 Data sources.md": {
-  "bytes": 9781,
+  "bytes": 9873,
   "lines": 58,
-  "sha256": "1059821c8d6c6ba23c9c9dfac52716b8590e04f49e4b2f1929d58c6b68519ba1"
+  "sha256": "ce4c2db0f505bcb799a4c5b7847c346866f33bf09fddbbb3cd65c89d03da7017"
  },
  "Notes/Legal/Texts/LT 09 Open-source licences.md": {
   "bytes": 8370,
@@ -4170,9 +4175,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 97531,
-  "lines": 809,
-  "sha256": "a0a6863729b334037fe7ef6843b184a4e86968ebbaeb1c9b78035bec67b59a2c"
+  "bytes": 97705,
+  "lines": 810,
+  "sha256": "0947682b20d1e3b46ba268eeac34b239cc4fa5eb85fadb3c2c6fdd700a4d5cfa"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5058,6 +5063,11 @@
   "bytes": 10083,
   "lines": 82,
   "sha256": "cd9fe23b8dd1828b3887ed00f8bbc273fe4efba04c8fad682dd48529594c3b00"
+ },
+ "docs/DATA-RIGHTS.md": {
+  "bytes": 5812,
+  "lines": 57,
+  "sha256": "c0742ad75819ce092f3fe09666830d52ae9977afe83a2aa9f1ce3b2dc2e1bc28"
  },
  "docs/OWNER-TASKS.md": {
   "bytes": 2369,
@@ -7130,9 +7140,9 @@
   "sha256": "1e4ab13588054ca15456db61ff0cbe60289840f48a512d224fb893cf3de7d94b"
  },
  "frontend/src/legal/docs/08-data-sources.legal": {
-  "bytes": 9371,
+  "bytes": 9463,
   "lines": 50,
-  "sha256": "2823451de5594a64b1389a03ae9d4fc78dd57d34068e5316f43c3fb066ea0896"
+  "sha256": "b8105cf302a1bfdfe6d59b4707e4fc1d62cb5a17723e1264e3f6264f22d00f49"
  },
  "frontend/src/legal/docs/09-licences.legal": {
   "bytes": 2465,
@@ -7935,9 +7945,9 @@
   "sha256": "96924239f324b6783603420d53b6913782f0a780cb5fac162ee584f30eaac5a8"
  },
  "scripts/file_list.py": {
-  "bytes": 9633,
-  "lines": 135,
-  "sha256": "6afe267cc0fbcad2f60f2bc6175a3f26d4adcca7c0297390c9c2985ea3d0b524"
+  "bytes": 9752,
+  "lines": 136,
+  "sha256": "5cab9ce7462f9ecacdacd105f8ad46d19c74a6d3cb43056fa6a1843aa6755d04"
  },
  "scripts/find_splits.py": {
   "bytes": 3457,
