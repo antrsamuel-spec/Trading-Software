@@ -25,9 +25,9 @@
   "sha256": "c8e6dcc317e603b076daaa961938ad1efff587e2ee55990d52afe917ea6c75af"
  },
  "DECISIONS.md": {
-  "bytes": 29936,
-  "lines": 179,
-  "sha256": "2f49eb38684d2716a6546db0a0ae7cb9db877dd0fdf10d8bf949de0dace60f9d"
+  "bytes": 30091,
+  "lines": 180,
+  "sha256": "4f5b93ad1c6e8aacc480c21fef7c94d1a2e99e62ab91d4e1acc29de4b1a2aea0"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 30148,
@@ -2183,6 +2183,11 @@
   "bytes": 1086,
   "lines": 21,
   "sha256": "e95c83c425af612ce2c2bed4ba2c0b476afcf18af7e04174e4b07be09a7407c2"
+ },
+ "Notes/Decisions/D-174 How condition alerts decide.md": {
+  "bytes": 991,
+  "lines": 22,
+  "sha256": "28fb55f136bb646a3f47cf089258688a0590da47519cb2d7b98b83b5726659dc"
  },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
@@ -5120,9 +5125,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 2833,
-  "lines": 46,
-  "sha256": "458726c76e01150f95dd474b240c8879e86e18c2b7dc97a2c39b2b987b044c00"
+  "bytes": 3266,
+  "lines": 52,
+  "sha256": "b5a955dee99693fb3462a139e3036f0ee49c2c5229dbdbd3b5352cc0aeb51d87"
  },
  "docs/RECORDER.md": {
   "bytes": 3115,
@@ -6949,6 +6954,11 @@
   "lines": 108,
   "sha256": "3c420a3ff9ad4d19b94caef301501b4064c96c1ab42c3f81931e9b7067862eef"
  },
+ "frontend/src/conditions.test.ts": {
+  "bytes": 6345,
+  "lines": 67,
+  "sha256": "5bb6d73fad62a315937e440376cf34f1d6d7ea12a8e892f044032f10e008bba4"
+ },
  "frontend/src/datasets.test.ts": {
   "bytes": 3031,
   "lines": 37,
@@ -7298,6 +7308,11 @@
   "bytes": 3749,
   "lines": 70,
   "sha256": "7a8a93e5092848dce75b03b1b433628b4f8f3e0bc633f4ae5cea392e1ad065fb"
+ },
+ "frontend/src/live/conditions.ts": {
+  "bytes": 8143,
+  "lines": 149,
+  "sha256": "fe234b3196313f906b2b8c65bb99dd33f3ddb09480c2518e2ab787916c90f2c3"
  },
  "frontend/src/live/dailyStore.ts": {
   "bytes": 4198,

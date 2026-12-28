@@ -34,6 +34,10 @@ Full browser check, 28 December: 726 passed, 1 failed (it expected the old logo)
 
 Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed; the news feed counted as stopped after 3 quiet minutes, open; a count of order book pixels that depends on the market).
 
+## In progress
+
+- Item 7, part 1 (D-174), branch `item-7-condition-alerts`, not pushed: the rules engine `live/conditions.ts`, tests in `conditions.test.ts` with made-up values. Not yet visible in the app.
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.

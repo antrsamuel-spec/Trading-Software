@@ -525,6 +525,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/live/allMarkets.ts` | Every market at once, live ([[D-123 Terminal with a command line\|D-123]]): price, change, range, volume, mark price and funding of all perpetuals, for the watchlist, the rankings and the description page |
 | `frontend/src/live/budget.ts` | What this page may still ask Binance ([[F-117 Too many requests and no brake\|F-117]]) |
 | `frontend/src/live/coinFacts.ts` | How many coins exist ([[D-125 Coin pages and comparisons\|D-125]]): circulating, total and maximum supply from CoinLore's free public data |
+| `frontend/src/live/conditions.ts` | Condition alerts, the rules (OBRIUM item 7, [[D-174 How condition alerts decide\|D-174]]) |
 | `frontend/src/live/dailyStore.ts` | Something of many markets, loaded at a limited pace: daily candles for the screener ([[D-128 Screener, news search, notes and files\|D-128]]) and the price at the last close for NITE ([[D-145 Every market, and the exchange behind it\|D-145]]) |
 | `frontend/src/live/footprintGolden.json` | Expected footprint numbers for the tests, made by the Python engine |
 | `frontend/src/live/footprintLive.ts` | Live footprint ([[D-109 Live footprint\|D-109]]): the server's footprint is the starting point, and every trade from Binance's aggregated-trade stream that came after it is added to the bars in the browser, so the newest candle fills in tick by tick instead of on each reload |
@@ -653,6 +654,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/budget.test.ts` | Tests: what the page may still ask Binance ([[F-117 Too many requests and no brake\|F-117]]); the metered fetch |
 | `frontend/src/builder.test.ts` | Tests: strategy builder helpers |
 | `frontend/src/chartStyle.test.ts` | Tests: chart style ([[D-107 Chart style and live prices\|D-107]]); live prices ([[D-107 Chart style and live prices\|D-107]]) |
+| `frontend/src/conditions.test.ts` | Tests: alert rules |
 | `frontend/src/datasets.test.ts` | Tests: data as files |
 | `frontend/src/dayLayer.test.ts` | Tests: the range that options expected ([[D-144 Options desk, rates and the world\|D-144]]); time quarters ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/drawBar.test.ts` | Tests: drawing bar settings; drawing tools; clicking drawings ([[D-122 Clickable drawings and a tool catalogue\|D-122]]); chart names ([[D-121 Chart names and one floating drawing bar\|D-121]]); nothing hides behind the bar or the options ([[D-122 Clickable drawings and a tool catalogue\|D-122]]) |
