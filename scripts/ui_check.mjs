@@ -2004,13 +2004,10 @@ try {
     // Phase 40: the world economy (D-126)
     const cells = (sel) => js(`[...document.querySelectorAll("#term-panel-3 ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`);
     const big3 = async (name) => { await js(`document.querySelector('#term-panel-3 [aria-label="Enlarge"]').click()`); await sleep(1200); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
-    // The BIS was out of service for hours on 25 December 2026. Then the pages have to say so, and there is nothing to compare.
+    // The BIS is out of service now and then. The pages then show a dated stored copy (D-166), and the same checks hold for it.
     const bisDown = !(await bisUp()); bisTrouble ||= bisDown;
     await go("ECON");
-    if (bisDown) {
-      console.log("NOTE  ECON and COUN not checked: the statistics of the BIS are out of service");
-      check("economy: ECON says that its source does not answer", await ready(3, `/BIS|Bank for International Settlements/.test(p.querySelector(".banner")?.textContent ?? "")`, 60000), await inPanel(3, ".banner"));
-    } else {
+    if (bisDown) check("economy: while the BIS is down, ECON names the day of its stored copy and offers to try again", await ready(3, `/stored copy of \\d/.test(p.querySelector("[data-copy]")?.textContent ?? "") && !!p.querySelector("[data-copy] [data-retry]")`, 60000), await inPanel(3, ".banner"));
     check("economy: ECON lists the twelve largest economies with rate and inflation", await ready(3, `p.querySelectorAll("tr[data-country]").length === 12 && [...p.querySelectorAll("tr[data-country]")].every((r) => /%/.test(r.children[1].textContent) && /%/.test(r.children[3].textContent) || r.dataset.country === "AR")`, 60000), JSON.stringify((await cells("tr[data-country]")).slice(0, 3)));
     // The exchange rates come from another source and can arrive later than the rates and inflation.
     await ready(3, `/%/.test(p.querySelector('tr[data-country="JP"]')?.children[5].textContent)`, 30000);
@@ -2033,7 +2030,6 @@ try {
     check("economy: a euro country shows the euro's key rate and its own inflation", await ready(3, `/Germany uses the euro/.test(p.textContent) && [...p.querySelectorAll(".des-facts dd")].slice(0, 3).every((d) => /%|[+−]/.test(d.textContent))`, 60000), (await inPanel(3, ".des-facts")).slice(0, 160));
     await go("COUN NOWHERE");
     check("economy: an unknown country is explained", await ready(3, `/No economy here is called "NOWHERE"/i.test(p.textContent)`));
-    }
     const n = (t) => parseFloat(String(t).replace(/,/g, "").replace("−", "-"));
     await go("ECST");
     check("economy: ECST shows ten US figures with their usual range", await ready(3, `[...p.querySelectorAll("tr[data-figure]")].filter((r) => /\\d/.test(r.children[2].textContent) && /\\d/.test(r.children[5].textContent)).length === 10`, 60000), JSON.stringify((await cells("tr[data-figure]")).map((r) => r.slice(1, 6))));

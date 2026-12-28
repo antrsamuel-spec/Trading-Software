@@ -9,7 +9,7 @@ import { DAY, dayText, valueAt, type Point } from "../economy/measures";
 import { addsOver, MAIN, partTable, usualOf, type PartRow } from "../economy/prices";
 import { figures, lateNote, loadedAt, priceParts, type Release } from "../economy/sources";
 import { COMPARE_COLORS } from "../theme";
-import { Choice, daysTo, HOUR, last, Loading, signed, Source } from "./economyParts";
+import { Failed, Choice, daysTo, HOUR, last, Loading, signed, Source } from "./economyParts";
 import { side, useLoad, type ScreenProps } from "./parts";
 import { setPage } from "./store";
 
@@ -26,7 +26,7 @@ function PriceParts({ i, visible }: { i: number; visible: boolean }) {
   const table = useMemo(() => (got.data ? partTable(got.data.series, got.data.weights) : null), [got.data]);
   const bars = useMemo(() => (got.data ? addsOver(got.data.series, got.data.weights, five ? 60 : 24).map((b) => ({ name: nameOf(b.month), label: b.month % 12 === 0 ? String(b.month / 12) : "", parts: b.parts, total: b.total })) : []), [got.data, five]);
   const groups = useMemo(() => MAIN.map((p, k) => ({ name: p.name, color: COMPARE_COLORS[k]! })), []);
-  if (got.error) return <div className="banner" role="alert">{got.error}</div>;
+  if (got.error) return <Failed of={[got]} />;
   if (!table) return got.ready ? null : <Loading />;
   const newest = table.monthly ?? table.month, cells = (months: (number | null)[], year: number | null, before: PartRow["yearBefore"], name: string) => {
     const late = table.month - newest;
@@ -65,14 +65,14 @@ export function UsFigures({ i, page, zone, visible }: ScreenProps) {
   const id = page.arg.trim().toUpperCase(), chosen = FIGURES.find((f) => f.id === id) ?? FIGURES[0]!, now = Date.now();
   const cpi = useLoad(visible ? () => figures("cpi") : null, "ecst-cpi", HOUR / 4), jobs = useLoad(visible ? () => figures("jobs") : null, "ecst-jobs", HOUR / 4), ppi = useLoad(visible ? () => figures("ppi") : null, "ecst-ppi", HOUR / 4);
   const pce = useLoad(visible ? () => figures("pce") : null, "ecst-pce", HOUR), gdp = useLoad(visible ? () => figures("gdp") : null, "ecst-gdp", HOUR);
-  const load = { cpi, jobs, ppi, pce, gdp }, errors = [...new Set(RELEASES.flatMap((r) => load[r].error ?? lateNote(r, load[r].data) ?? []))], got = loadedAt(chosen.release);
+  const load = { cpi, jobs, ppi, pce, gdp }, late = RELEASES.flatMap((r) => (load[r].error ? [] : lateNote(r, load[r].data) ?? [])), got = loadedAt(chosen.release);
   const all = useMemo(() => new Map(FIGURES.map((f) => { const d = { cpi: cpi.data, jobs: jobs.data, ppi: ppi.data, pce: pce.data, gdp: gdp.data }[f.release]; return [f.id, d ? figureValues(f, d) : []] as const; })), [cpi.data, jobs.data, ppi.data, pce.data, gdp.data]);
   const [long, setLong] = useState(false), points = all.get(chosen.id)!;
   const lines = useMemo(() => [{ name: chosen.name, color: COMPARE_COLORS[0]!, points: points.filter((p) => p.time > Date.now() / 1000 - (long ? 40 : 5) * 365.25 * DAY) }], [chosen, points, long]);
   const next = (r: Release) => officialEvents().find((e) => e.id.startsWith(`${r}-`) && e.t > now);
   return (
     <div className="term-screen">
-      {errors.map((e) => <div key={e} className="banner" role="alert">{e}</div>)}
+      <Failed of={Object.values(load)} more={late} />
       <div className="term-scroll">
         <table className="term-table">
           <thead><tr><th>United States</th><th>For</th><th>Newest</th><th>Before</th><th>A year ago</th><th>5-year average</th><th>Low and high of 5 years</th><th title="How many usual swings (standard deviations) the newest figure is from the average of five years. Beyond 2 is rare.">Unusual?</th><th>Next</th></tr></thead>

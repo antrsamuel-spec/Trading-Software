@@ -25,9 +25,9 @@
   "sha256": "c8e6dcc317e603b076daaa961938ad1efff587e2ee55990d52afe917ea6c75af"
  },
  "DECISIONS.md": {
-  "bytes": 28408,
-  "lines": 171,
-  "sha256": "8eb57a50dace4befbb521d3cbf983ef7e18b68678e555a45dd7491e3ac070a35"
+  "bytes": 28581,
+  "lines": 172,
+  "sha256": "4a306068ebdc9f9ac9269156e51926a051e1b18c94345b5eec1e86cf25f6d569"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 30148,
@@ -2144,6 +2144,11 @@
   "lines": 31,
   "sha256": "c2e160f273eb6319d0c401a50073500c49d745ba1b1c075cbf220d830c66df81"
  },
+ "Notes/Decisions/D-166 When the BIS is down, a dated copy is shown.md": {
+  "bytes": 1964,
+  "lines": 34,
+  "sha256": "2fe7a751afb109f9d3f953c2f27e8d790ea6c5424b94af99546544c3649e96ab"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -3065,9 +3070,9 @@
   "sha256": "54a98a9aa796df5869044559e44f8d5d7321db43cec4302f60e5b26aa1dc69eb"
  },
  "Notes/Legal/Texts/LT 08 Data sources.md": {
-  "bytes": 9671,
+  "bytes": 9781,
   "lines": 58,
-  "sha256": "433204fe177f81d34425f455ae9408adb8e0180beca78050b4aba8cafd8b5225"
+  "sha256": "1059821c8d6c6ba23c9c9dfac52716b8590e04f49e4b2f1929d58c6b68519ba1"
  },
  "Notes/Legal/Texts/LT 09 Open-source licences.md": {
   "bytes": 8370,
@@ -4165,9 +4170,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 96928,
-  "lines": 805,
-  "sha256": "f645fa12199e8fe0f84ef52e89e91444d996fb33510de74f50d4d250c46b5e35"
+  "bytes": 97531,
+  "lines": 809,
+  "sha256": "a0a6863729b334037fe7ef6843b184a4e86968ebbaeb1c9b78035bec67b59a2c"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -6869,6 +6874,11 @@
   "lines": 306,
   "sha256": "c4627a36f2cdc096ebbcb0ce02c1ee757ceaa6a1edb6d85bf4e9c0f2c7afeb84"
  },
+ "frontend/src/economy/bis_stored.json": {
+  "bytes": 1435272,
+  "lines": 1,
+  "sha256": "ff2b4a8884d239c822d8cd5191dac4ba2ee66b03ce5cdfda6a1d9c0930731830"
+ },
  "frontend/src/economy/countries.ts": {
   "bytes": 4014,
   "lines": 71,
@@ -6900,9 +6910,14 @@
   "sha256": "24fc685644ff9fdeedb1376407b41e92d7eda9dba8483b85659fa86ae8a3c70b"
  },
  "frontend/src/economy/sources.ts": {
-  "bytes": 19684,
-  "lines": 277,
-  "sha256": "686ad42b7195cc4b0a4615c344e25baf8f132660ba0cfe1df9394dc2c7f3f032"
+  "bytes": 22413,
+  "lines": 320,
+  "sha256": "451493eac6b0809c52cdc668b28989093c9107f440add7c1a7bbe348efc67ec6"
+ },
+ "frontend/src/economy/stored.test.ts": {
+  "bytes": 1926,
+  "lines": 36,
+  "sha256": "9141ce761d3353b7419251d1facde2f9bbfd99b23fb1f24d9cdb389cc88a3d63"
  },
  "frontend/src/economy/us_energy.json": {
   "bytes": 44786,
@@ -7115,9 +7130,9 @@
   "sha256": "1e4ab13588054ca15456db61ff0cbe60289840f48a512d224fb893cf3de7d94b"
  },
  "frontend/src/legal/docs/08-data-sources.legal": {
-  "bytes": 9261,
+  "bytes": 9371,
   "lines": 50,
-  "sha256": "db0de78b69b3ef13fa19a9337765b77fdafd4f2063753677a99be5fa0f975d47"
+  "sha256": "2823451de5594a64b1389a03ae9d4fc78dd57d34068e5316f43c3fb066ea0896"
  },
  "frontend/src/legal/docs/09-licences.legal": {
   "bytes": 2465,
@@ -7445,9 +7460,9 @@
   "sha256": "8f817039fdbef2fe023a414ccb59613949583bcc0f11297ce85e3047b1b4edc0"
  },
  "frontend/src/styles.css": {
-  "bytes": 91500,
-  "lines": 1215,
-  "sha256": "b1fe424ab55c5fde2f053e039ea00b0452a324a91c21b83324cc86636d005e2c"
+  "bytes": 91541,
+  "lines": 1216,
+  "sha256": "e731d838b7b58b82cfaaac0424c7604eab30d1ae2834b328b872bd5bdf52e4ae"
  },
  "frontend/src/terminal.test.ts": {
   "bytes": 21604,
@@ -7480,9 +7495,9 @@
   "sha256": "5f36ca48cdaa08a6cc514d74547408fb2b14bdd6f59be072b3874bbef467c0a2"
  },
  "frontend/src/terminal/EconomyScreens.tsx": {
-  "bytes": 19309,
+  "bytes": 19188,
   "lines": 192,
-  "sha256": "77a454835f50307bb4e4a02f5ae44281e7de99e37554786a722763db8c8cce4f"
+  "sha256": "ed31dc7df1a24b4eb806112b57a6c6bf28914c5f9ee6bab0d6c3de1e11f7b9eb"
  },
  "frontend/src/terminal/EdgeScreens.tsx": {
   "bytes": 36682,
@@ -7490,14 +7505,14 @@
   "sha256": "b0ed9daa48407fee8fdf71c4cec22e57146381533804afc7d60232b7cf116271"
  },
  "frontend/src/terminal/EnergyScreen.tsx": {
-  "bytes": 7112,
+  "bytes": 7091,
   "lines": 68,
-  "sha256": "20d21e063b63fe16c1e72b9f52d13caffeec1f7e4b159cc63aeae58eff18ba93"
+  "sha256": "6f83a6275ebfdfffe77c3b91ecbb180fc284ed167fb9057f73a9cd1cbe15fd39"
  },
  "frontend/src/terminal/FigureScreens.tsx": {
-  "bytes": 10943,
+  "bytes": 10880,
   "lines": 104,
-  "sha256": "7d67286a7732e66f93ca6a11a00585dd984976103e71860d9de1fad5337e3833"
+  "sha256": "78fc4c41615c0f0d27fd92a753dd47fe53a69d439d5a184b431b05219b488ed6"
  },
  "frontend/src/terminal/GammaField.tsx": {
   "bytes": 23887,
@@ -7585,9 +7600,9 @@
   "sha256": "2f473b2bc06f110d2e4f744a6dcebe996f431f301f6dba1ee5d893bb8f9a3154"
  },
  "frontend/src/terminal/RatesScreens.tsx": {
-  "bytes": 18418,
+  "bytes": 18275,
   "lines": 171,
-  "sha256": "2dfed2607926a57e1b3de1957b3e3cd98fa6ce3194f04f3ca5f64ef9eef1abda"
+  "sha256": "4040cb25c8ae5e62c078078ae0002cfcf5c76f4e2747df54f49da263a5c0984c"
  },
  "frontend/src/terminal/RiskScreen.tsx": {
   "bytes": 17808,
@@ -7650,9 +7665,9 @@
   "sha256": "74f3f95d76a8e05b731bd89f40bf4c87685c4b99d7790115674c3d1b2b61ef84"
  },
  "frontend/src/terminal/economyParts.tsx": {
-  "bytes": 4101,
-  "lines": 43,
-  "sha256": "5ab957585c2183db3c40f6ffd60a518d7e88e9d7ed1194e0ba455ffa93041480"
+  "bytes": 5053,
+  "lines": 57,
+  "sha256": "71f7feda6daf5f090a9217e34d6b03ad1b1cc8453caf1ea58fcd6c1fb15e8a2a"
  },
  "frontend/src/terminal/edge.ts": {
   "bytes": 20731,
@@ -7705,9 +7720,9 @@
   "sha256": "06192b3691aebb1f45f20a7879312f7fa90561b0b76208114245fee8339ce5ab"
  },
  "frontend/src/terminal/parts.tsx": {
-  "bytes": 4740,
-  "lines": 85,
-  "sha256": "8d9f4fdff507f0ba52b6a92a7a5a0bf91ad27d50e3b4a2f16448c8a912ad82fd"
+  "bytes": 4912,
+  "lines": 86,
+  "sha256": "6f671e1789e2f89a43cbaf79243eb08d134d3eadb873c00d623540fbcb373450"
  },
  "frontend/src/terminal/screen.ts": {
   "bytes": 9337,
@@ -7889,6 +7904,11 @@
   "lines": 245,
   "sha256": "ca8cc2b6099e4cb88d2a1f93cc690ec86baa0605d01837952ea476d26ab3d5fc"
  },
+ "scripts/bis_snapshot.py": {
+  "bytes": 5687,
+  "lines": 125,
+  "sha256": "9997c3070072e1c4011d931f8a0256eea0086774e5d581507b3af11557db91fa"
+ },
  "scripts/condition_study.py": {
   "bytes": 13820,
   "lines": 238,
@@ -7915,9 +7935,9 @@
   "sha256": "96924239f324b6783603420d53b6913782f0a780cb5fac162ee584f30eaac5a8"
  },
  "scripts/file_list.py": {
-  "bytes": 9464,
-  "lines": 134,
-  "sha256": "b08f3106b9a2720bc40eacf867591822b759b336166e2325800db57c74cad7bf"
+  "bytes": 9633,
+  "lines": 135,
+  "sha256": "6afe267cc0fbcad2f60f2bc6175a3f26d4adcca7c0297390c9c2985ea3d0b524"
  },
  "scripts/find_splits.py": {
   "bytes": 3457,
@@ -8025,9 +8045,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 344930,
-  "lines": 3582,
-  "sha256": "3256f00b849cb1c2677d71a64ad6f129e002c3ed6431ed200f5676cd04e2f888"
+  "bytes": 344879,
+  "lines": 3578,
+  "sha256": "a6ae12e420c1655d203e5bfbe8ad7f375170bab4627b3b3707f2e1e7ca5977d0"
  },
  "scripts/us_energy.py": {
   "bytes": 3658,
@@ -8553,6 +8573,11 @@
   "bytes": 6566,
   "lines": 147,
   "sha256": "f259e7ea6c3b870ca16df1ee3990ddb85da9bd1d9c737ce2b0f9e365dd4344e5"
+ },
+ "tests/test_bis_snapshot.py": {
+  "bytes": 1201,
+  "lines": 24,
+  "sha256": "08cef7793741d6b80d34f01cba6db145677b64ad0e215b7a75dd78a0ceeb3b1a"
  },
  "tests/test_brand.py": {
   "bytes": 3028,

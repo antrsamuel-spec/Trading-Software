@@ -1,6 +1,6 @@
 /** Small parts shared by the terminal's screens (D-123). */
 import { record } from "../errorLog";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { Meta, SymbolInfo } from "../api";
 import { grouped, pricePrecision, type Zone } from "../format";
@@ -61,8 +61,9 @@ export function LiveState({ live, what }: { live: boolean; what: string }) {
 }
 
 /** Loads something for a page, again every `every` ms and sooner after a failure. Values of an earlier page are never shown for the new one. */
-export function useLoad<T>(load: (() => Promise<T>) | null, key: string, every = 0): { data: T | null; error: string | null; ready: boolean } {
+export function useLoad<T>(load: (() => Promise<T>) | null, key: string, every = 0): { data: T | null; error: string | null; ready: boolean; retry: () => void } {
   const [got, setGot] = useState<{ key: string; data: T | null; error: string | null }>({ key: "", data: null, error: null });
+  const [asked, setAsked] = useState(0), retryNow = useCallback(() => setAsked((n) => n + 1), []);
   useEffect(() => {
     if (!load) return;
     let live = true, failures = 0, retry = 0;
@@ -79,7 +80,7 @@ export function useLoad<T>(load: (() => Promise<T>) | null, key: string, every =
     const timer = every ? window.setInterval(() => void run(), every) : null;
     return () => { live = false; window.clearTimeout(retry); if (timer !== null) window.clearInterval(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, every, load === null]);
+  }, [key, every, load === null, asked]);
   // `ready`: an answer is there, even if the answer is "none" (null).
-  return got.key === key ? { ...got, ready: true } : { data: null, error: null, ready: false };
+  return got.key === key ? { ...got, ready: true, retry: retryNow } : { data: null, error: null, ready: false, retry: retryNow };
 }

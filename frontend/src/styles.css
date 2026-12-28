@@ -171,6 +171,7 @@ option { background: var(--surface); }
   border-left: 2px solid var(--down); font-weight: 500;
 }
 .banner.subtle { background: var(--warn-soft); border-left-color: var(--accent); font-weight: 400; }
+.banner.retry .btn { margin-left: 8px; }
 .ok {
   padding: 8px 14px; background: var(--up-soft); color: var(--text); border-left: 2px solid var(--up);
   border-radius: 0 var(--radius) var(--radius) 0; margin: 8px 0;

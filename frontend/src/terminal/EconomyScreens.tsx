@@ -9,7 +9,7 @@ import { rateText } from "../economy/figures";
 import { cross, crossChange, DAY, dayText, monthText, quarterText, ratesAt, steps } from "../economy/measures";
 import { allInflation, allRates, allStrength, currencies, debtOf, housesOf, inflationOf, rateOf, strengthOf } from "../economy/sources";
 import { COMPARE_COLORS, palette, rgba } from "../theme";
-import { Choice, daysTo, Head, HOUR, last, MoveCells, nextDecision, num, order, RangeCell, share, signed, Source, SPAN_NAMES, yearChange, type Sort, type Span } from "./economyParts";
+import { Failed, Choice, daysTo, Head, HOUR, last, MoveCells, nextDecision, num, order, RangeCell, share, signed, Source, SPAN_NAMES, yearChange, type Sort, type Span } from "./economyParts";
 import { FN } from "./functions";
 import { side, useLoad, type ScreenProps } from "./parts";
 import { runIn, setPage } from "./store";
@@ -39,7 +39,7 @@ export function World({ i, page, visible }: ScreenProps) {
         <Choice label="Countries" value={all ? "ALL" : ""} options={[["", "Largest"], ["ALL", "All"]]} onPick={(v) => setPage(i, { arg: v })} />
         <span className="muted">{newest ? `Rates up to ${dayText(newest)}` : error ? "" : "Loading…"}</span>
       </div>
-      {error && <div className="banner" role="alert">{error}</div>}
+      <Failed of={[rates, inflation, strength]} />
       <div className="term-scroll">
         <table className="term-table">
           <thead><tr><Head {...head} by="size">Economy</Head><Head {...head} by="rate" title="The rate with which the central bank steers all others">Key rate</Head><Head {...head} by="change">Last change</Head>
@@ -81,7 +81,7 @@ export function CountryPage({ i, page, zone, visible }: ScreenProps) {
   const changes = useMemo(() => steps(rate.data ?? []).reverse(), [rate.data]);
   if (!c) return <div className="term-screen"><p className="muted term-note">No economy here is called "{asked}". Try COUN JAPAN, COUN EU, or ECON ALL for the list.</p></div>;
   const r = last(rate.data), p = last(price.data), g = last(debt.data?.get("G")), h = last(debt.data?.get("H")), home = last(houses.data), next = nextDecision(c.euro ? COUNTRIES[1]! : c, now), year = yearChange(strength.data);
-  const error = [rate, price, strength, debt, houses].find((x) => x.error)?.error, old = !!r && now / 1000 - r.time > OLD, none = (x: { ready: boolean }) => (x.ready ? "–" : "…");
+  const old = !!r && now / 1000 - r.time > OLD, none = (x: { ready: boolean }) => (x.ready ? "–" : "…");
   return (
     <div className="term-screen">
       <div className="term-tools">
@@ -89,7 +89,7 @@ export function CountryPage({ i, page, zone, visible }: ScreenProps) {
         <Choice label="Period" value={span} options={YEARS} onPick={(v) => setPage(i, { arg: `${c.code} ${v}` })} />
         <span className="muted">{c.bank}</span>
       </div>
-      {error && <div className="banner" role="alert">{error}</div>}
+      <Failed of={[rate, price, strength, debt, houses]} />
       <div className="term-scroll des">
         <dl className="des-facts coun-facts">
           <div><dt>Key rate</dt><dd>{r ? rateText(r.value) : none(rate)} <small>{r && dayText(r.time)}</small></dd></div>
@@ -134,7 +134,7 @@ export function strengths(change: (a: string, b: string) => number | null, list:
 /** FX: exchange rates of the day, and one pair over time. "FX EUR JPY 5Y", "FX MATRIX", "FX MATRIX 1M". */
 export function Currencies({ i, page, zone, visible }: ScreenProps) {
   const words = page.arg.toUpperCase().split(/[\s/]+/).filter(Boolean), five = words.includes("5Y"), matrix = words.includes("MATRIX"), cells = CELLS.find((c) => words.includes(c[0])) ?? CELLS[0]!;
-  const { data, error } = useLoad(visible ? () => currencies(five ? 5 : 1) : null, `fx:${five}`, HOUR / 2);
+  const got = useLoad(visible ? () => currencies(five ? 5 : 1) : null, `fx:${five}`, HOUR / 2), { data, error } = got;
   const [sort, set] = useState<Sort<FxKey>>({ by: "name", down: true }), head = { sort, set };
   const now = data?.[data.length - 1] ?? null, all = useMemo(() => {
     const got = ["USD", ...Object.keys(now?.rates ?? {})];
@@ -160,7 +160,7 @@ export function Currencies({ i, page, zone, visible }: ScreenProps) {
         {matrix && <Choice label="Cells" value={cells[0]} options={CELLS.map(([id, name]) => [id, name])} onPick={(v) => go(base, quote, { cells: v })} />}
         {now && <span className="muted">Rates of {dayText(now.time)}</span>}
       </div>
-      {error && <div className="banner" role="alert">{error}</div>}
+      <Failed of={[got]} />
       {!data && !error && <p className="muted term-note">Loading…</p>}
       {data && now && (
         <div className="term-scroll">
