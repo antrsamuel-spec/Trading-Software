@@ -4210,9 +4210,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 101226,
-  "lines": 830,
-  "sha256": "0b8cdfd704e3c844b00aee5aeb85bf50af7caffb286db5d5b902cfeb1e3029b1"
+  "bytes": 101816,
+  "lines": 834,
+  "sha256": "014d10e9f9185f9f1460808a4583758ed2931ecf5093b512146c2c51bc37d6df"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5180,9 +5180,9 @@
   "sha256": "27fb8920f7d5229c44cd84482f24efc589fba901a7c5d3a2abc545ea365716ad"
  },
  "frontend/src/App.tsx": {
-  "bytes": 23990,
-  "lines": 407,
-  "sha256": "f438c85e0e12758c06c13f662d4d652c7fc6a68f95c1ee472a161a670c583cfa"
+  "bytes": 24123,
+  "lines": 409,
+  "sha256": "7d07851083cd71cfb8cd4d50d99bb5bebf371c9a776d93909d6437b3435462c3"
  },
  "frontend/src/academy.test.ts": {
   "bytes": 25831,
@@ -6925,9 +6925,9 @@
   "sha256": "80da18bfc68a59862797baba43ad537979d0623dea8dd1024896396a3755a33b"
  },
  "frontend/src/components/WorkspaceTabs.tsx": {
-  "bytes": 4680,
-  "lines": 71,
-  "sha256": "8babdfd7775564047461fd6a1eb8bcc232895de47da2b8b3dc9dee16486a3d8f"
+  "bytes": 5253,
+  "lines": 84,
+  "sha256": "a20577061c16dba36809e4a8d6d78492eb56404f9c82caafad9954e813d1fa13"
  },
  "frontend/src/components/WorldClocks.tsx": {
   "bytes": 1991,
@@ -7575,9 +7575,9 @@
   "sha256": "8f817039fdbef2fe023a414ccb59613949583bcc0f11297ce85e3047b1b4edc0"
  },
  "frontend/src/styles.css": {
-  "bytes": 96623,
-  "lines": 1276,
-  "sha256": "43b3434d89d19f66677e9b91ea419fd1236dd982f8ec9a540ab17d0383b807ce"
+  "bytes": 96865,
+  "lines": 1279,
+  "sha256": "fcb92b9a7415983c40584d20948ba1d0d13b9b744cb45ef251d80f5e0e40b3fe"
  },
  "frontend/src/terminal.test.ts": {
   "bytes": 21604,
@@ -8182,7 +8182,7 @@
  "scripts/ui_check.mjs": {
   "bytes": 348791,
   "lines": 3636,
-  "sha256": "1738b0f0a63d10fc1959c6ba231a76af1459b074fb26b13bfb778e9dc3b3ec99"
+  "sha256": "2dfadeee98ff1dab268a371da8f4d1d2a8f29b94dedafb5365988456b980c95a"
  },
  "scripts/us_energy.py": {
   "bytes": 3658,

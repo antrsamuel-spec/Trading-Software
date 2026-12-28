@@ -1,5 +1,5 @@
 /** The chart tabs (D-173): choose, add, rename (double-click), drag into order, duplicate, close and bring back. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { MAX_TABS, NAME_MAX, type TabsState } from "../chart/workspaceTabs";
@@ -22,6 +22,16 @@ export function WorkspaceTabs({ state, onSwitch, onAdd, onDuplicate, onClose, on
   const place = (id: string) => state.tabs.findIndex((t) => t.id === id);
   const drag = useReorder("chart-tab", (id, over) => onMove(id, place(over)));
   const full = state.tabs.length >= MAX_TABS, last = state.tabs.length < 2;
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    const look = () => el.querySelector(".ws-tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    look();
+    const seen = new ResizeObserver(look);   // a narrower window scrolls the strip again
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [state.active, state.tabs, editing]);
 
   useEffect(() => {
     if (!menu) return;
@@ -38,7 +48,8 @@ export function WorkspaceTabs({ state, onSwitch, onAdd, onDuplicate, onClose, on
   );
 
   return (
-    <div className="ws-tabs" role="tablist" aria-label="Chart tabs" id="chart-tabs">
+    <div className="ws-bar">
+    <div className="ws-tabs" role="tablist" aria-label="Chart tabs" id="chart-tabs" ref={strip}>
       {state.tabs.map((t, i) => {
         const on = t.id === state.active;
         return editing?.id === t.id
@@ -56,6 +67,8 @@ export function WorkspaceTabs({ state, onSwitch, onAdd, onDuplicate, onClose, on
             {on && !last && <button type="button" className="ws-close" aria-label={`Close ${t.name}`} title="Close this tab; it can be brought back" onClick={() => onClose(t.id)}>×</button>}
           </span>;
       })}
+    </div>
+      {/* Outside the scrolling strip, so they never slide out of sight. */}
       <button type="button" id="chart-tab-add" className="ws-add" aria-label="New tab" title={full ? `${MAX_TABS} tabs are the most` : "New tab, starting with the chart in use"} disabled={full} onClick={onAdd}>+</button>
       {state.closed.length > 0 && <button type="button" id="chart-tab-reopen" className="ws-add" aria-label={`Bring back ${state.closed[0]!.name}`} title={`Bring back ${state.closed[0]!.name}`} disabled={full} onClick={onReopen}>↶</button>}
       {menu && createPortal(

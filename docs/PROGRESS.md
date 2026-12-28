@@ -30,7 +30,9 @@ Full browser check, 28 December: 726 passed, 1 failed (it expected the old logo)
 | C1 | Chart look boxes (D-168) | `look.test.ts`; in the same full check |
 | C2 | Indicator boxes (D-170), `custom-2-indicator-boxes` | `indicatorSettings.test.ts`; Chrome |
 | C3 | Footprint and heatmap boxes, Frame layout, size slider (D-171, D-172), `custom-3-footprint-heatmap-frame` | `footprintSettings.test.ts`; Chrome |
-| C4 | Chart tabs and movable rail (D-173), `custom-4-tabs` | `workspaceTabs.test.ts` |
+| C4 | Chart tabs and movable rail (D-173), `custom-4-tabs` | `workspaceTabs.test.ts`; Chrome at four widths |
+
+Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed; the news feed counted as stopped after 3 quiet minutes, open; a count of order book pixels that depends on the market).
 
 ## Waiting for the owner
 

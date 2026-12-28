@@ -1451,8 +1451,8 @@ try {
   const cssVar = (name) => js(`getComputedStyle(document.documentElement).getPropertyValue("${name}").trim()`);
   await click("tab-appearance");
   await until(`!!document.getElementById("layout-tabs")`, 10000);
-  check("appearance page: 5 layouts, 6 themes, 14 colour pickers",
-    (await js(`document.querySelectorAll("[id^=layout-]").length`)) === 5 && (await js(`document.querySelectorAll("[id^=theme-]").length`)) === 6
+  check("appearance page: 6 layouts, 6 themes, 14 colour pickers",
+    (await js(`document.querySelectorAll("[id^=layout-]").length`)) === 6 && (await js(`document.querySelectorAll("[id^=theme-]").length`)) === 6
       && (await js(`document.querySelectorAll("input[type=color]").length`)) === 14,
     `${await js(`document.querySelectorAll("[id^=layout-]").length`)} / ${await js(`document.querySelectorAll("[id^=theme-]").length`)} / ${await js(`document.querySelectorAll("input[type=color]").length`)}`);
   await snap("23-appearance");

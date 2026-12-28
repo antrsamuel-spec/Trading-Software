@@ -229,7 +229,9 @@ export function App() {
   const fixed = (id: Tab) => id === "legal" || id === "appearance";
   const inPlace = TABS.filter((t) => belongs(t.id, place));
   const movable = ordered(inPlace.filter((t) => !fixed(t.id)).map((t) => t.id), appearance.order);
-  const listed = [...movable.map((id) => inPlace.find((t) => t.id === id)!), ...inPlace.filter((t) => fixed(t.id))];
+  // The fixed sections keep their own places; the others fill the rest in the user's order.
+  let taken = 0;
+  const listed = inPlace.map((t) => { if (fixed(t.id)) return t; const id = movable[taken++]; return inPlace.find((x) => x.id === id)!; });
   const shiftSection = (id: string, to: number) => {
     // The order covers every section, so moving one in one place keeps the others' places.
     const all = ordered(TABS.filter((t) => !fixed(t.id)).map((t) => t.id), appearance.order);

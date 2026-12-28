@@ -1260,7 +1260,10 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 #chart-layout-panel .layout-bar > .grow, #chart-layout-panel .layout-hint { display: none; }
 
 /* Chart tabs (D-173) */
-.ws-tabs { display: flex; align-items: center; gap: 2px; min-width: 0; max-width: 46vw; overflow-x: auto; scrollbar-width: none; }
+.topbar-tools { display: flex; align-items: center; gap: 6px; flex: none; }
+.ws-bar { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.topbar-tools > .pop-button { flex: none; }
+.ws-tabs { flex: 0 1 auto; display: flex; align-items: center; gap: 2px; min-width: 0; max-width: clamp(70px, calc(100vw - 920px), 26vw); overflow-x: auto; scrollbar-width: none; }
 .ws-tab { display: flex; align-items: center; flex: none; height: var(--ctl); border-radius: var(--radius); color: var(--muted); touch-action: none; }
 .ws-tab.active { background: var(--accent-soft); color: var(--accent); }
 .ws-tab button, .ws-add { height: 100%; padding: 0 9px; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
