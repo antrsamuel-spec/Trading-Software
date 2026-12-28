@@ -83,7 +83,7 @@ export function LegalTab({ doc, onDoc }: Props) {
       {showReminder && (
         <div className="banner" id="lg-reminder" role="status">
           Shown only on your own computer: the imprint and privacy policy are missing your {legal!.missing.map((m) => FIELD_NAMES[m] ?? m).join(", ")}.
-          Enter them in <code>config/legal.toml</code> and redeploy before sharing the site.
+          Before sharing the site, set <code>IMPRINT_NAME</code>, <code>IMPRINT_ADDRESS</code>, <code>IMPRINT_COUNTRY</code>, <code>IMPRINT_EMAIL</code> and <code>IMPRINT_RESPONSIBLE</code> in Vercel (or the private <code>.env</code> file) and redeploy. Do not write them into the repository: it is public.
         </div>
       )}
       <div className="lg-layout">

@@ -7085,9 +7085,9 @@
   "sha256": "1e87e23d5be580b57ef96d44f3e2b55448a26aaa8edf8f992720765384ebf15c"
  },
  "frontend/src/legal/LegalTab.tsx": {
-  "bytes": 5399,
+  "bytes": 5613,
   "lines": 108,
-  "sha256": "9239149ac3248ae44ce1939cf4b39788da8a01b545cdc804185fd0e8e461b5f1"
+  "sha256": "54669d7df272c6d7ab1144f35245baeabedeb8f1f9b794866cc8381860670249"
  },
  "frontend/src/legal/Notices.tsx": {
   "bytes": 5518,
@@ -8055,9 +8055,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 344879,
-  "lines": 3578,
-  "sha256": "a6ae12e420c1655d203e5bfbe8ad7f375170bab4627b3b3707f2e1e7ca5977d0"
+  "bytes": 345084,
+  "lines": 3580,
+  "sha256": "a6452ae008013fbb880382db9a86169bde92799f870809996ca26244815aeb30"
  },
  "scripts/us_energy.py": {
   "bytes": 3658,
@@ -8590,9 +8590,9 @@
   "sha256": "08cef7793741d6b80d34f01cba6db145677b64ad0e215b7a75dd78a0ceeb3b1a"
  },
  "tests/test_brand.py": {
-  "bytes": 3028,
-  "lines": 59,
-  "sha256": "135d2ebef9759b95ffead7795e410ac397bbce6bafcd34974d364d49091314c5"
+  "bytes": 3390,
+  "lines": 66,
+  "sha256": "30267aa61131650a03e4c8bdc1d248839d5782fb4d60d576d4d43437c5cc309d"
  },
  "tests/test_builder.py": {
   "bytes": 13917,

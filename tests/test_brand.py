@@ -57,3 +57,10 @@ def test_the_build_puts_the_imprint_into_the_bundled_settings():
     operator = tomllib.loads(made)["operator"]
     assert operator["name"] == env["IMPRINT_NAME"] and operator["address"] == env["IMPRINT_ADDRESS"]
     assert operator["content_responsible"] == "" and tomllib.loads(made)["versions"] == tomllib.loads(toml)["versions"]
+
+
+def test_the_imprint_reminder_points_away_from_the_public_repository():
+    """The repository is public: the reminder names the private variables, not config/legal.toml (D-159)."""
+    page = (ROOT / "frontend/src/legal/LegalTab.tsx").read_text(encoding="utf-8")
+    assert "IMPRINT_NAME" in page
+    assert "Enter them in <code>config/legal.toml" not in page
