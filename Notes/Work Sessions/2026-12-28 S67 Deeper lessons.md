@@ -12,4 +12,4 @@ Up: [[Index]] · Phase: [[Phase 64 - Deeper Lessons]] · Decision: [[D-158 A cla
 - Finishes the programme that the owner asked for on 25 December 2026.
 - The questions for the counts were written down before the results ([[F-122 What the tests of lesson claims showed|F-122]]). One comparison was added after the first look and is named as such.
 - Deribit switched its volatility index off for a while during the work ([[F-123 A refused request was blamed on the connection|F-123]]).
-- Found by the full browser check: two saves could run at once ([[F-124 Two saves could run at once in the browser|F-124]]). The fix passed the quick tests; the second full check was stopped at the owner's wish and runs before the merge.
+- Found by the full browser check: two saves could run at once ([[F-124 Two saves could run at once in the browser|F-124]]). After the fix the full check passed all 706. Phases 59 to 64 were then merged into `main` on the owner's yes.

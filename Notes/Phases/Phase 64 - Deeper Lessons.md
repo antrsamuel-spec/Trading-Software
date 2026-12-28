@@ -30,7 +30,8 @@ Branch `phase-64-deeper-lessons`, on top of phase 63.
 ## Verification
 - Python: 1,104 passed. Browser version of Python: 1,102 passed, 2 skipped. Interface: 537 passed, no type errors. All new exercises run: solutions pass, starting code fails.
 - Full browser check with the new lessons: 706 passed, 1 failed (the save warning, [[F-124 Two saves could run at once in the browser|F-124]]). It ran before the two fixes to the engine and the worker.
-- **Not yet checked in a browser: the save fix.** A second full check was started and stopped before it reported, at the owner's wish. It is to run before the merge into `main`.
+- Before the merge, with both fixes: full browser check 706 passed, 0 failed, including saved work surviving a reload. Not checked because their sources refused or showed nothing: ECON and COUN (BIS), the straits' ship numbers, file and tour (PortWatch), and the absorption card (no mark on the screen at that moment).
+- Merged into `main` on 28 December 2026 with phases 59 to 63, on the owner's yes.
 
 ## Limits
 - One study period (2022 to 2026) and two coins; the shares will differ in other years.

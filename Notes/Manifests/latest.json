@@ -2735,9 +2735,9 @@
   "sha256": "915af8f54af458cb6ecad57672a745a1fa995c255ae7c289350749ca19856a13"
  },
  "Notes/Index.md": {
-  "bytes": 14414,
+  "bytes": 14234,
   "lines": 194,
-  "sha256": "b1d7fbc82803859671a8a5fc2d27e45c5d48e42265b018b4143f75be05d78f1b"
+  "sha256": "6f1868c0a62bb8c3a59e0e287f33f0ddece7441b61f451f2c2a2b98aa8e98636"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -3350,9 +3350,9 @@
   "sha256": "0151862a693a4ef449cc3a3a9edc73706066ebe62356116c3a7a58c188c4f7f1"
  },
  "Notes/Phases/Phase 64 - Deeper Lessons.md": {
-  "bytes": 2380,
-  "lines": 39,
-  "sha256": "ecba3b656ec550b76b92b8591c8c2a56d20d08f5ea0a1e3d306f3172c77b17ff"
+  "bytes": 2604,
+  "lines": 40,
+  "sha256": "f698ebb7fcc0ea7f7acdb4668adba2951fff4b1ef5f32544cedcf4fe26d35426"
  },
  "Notes/Phases/Phase 7 - Strategy Builder.md": {
   "bytes": 1097,
@@ -4940,9 +4940,9 @@
   "sha256": "752af56661f174efdaf39ec73aba32498b55502081e4ee54d0bee43a33fc507a"
  },
  "Notes/Work Sessions/2026-12-28 S67 Deeper lessons.md": {
-  "bytes": 1046,
+  "bytes": 1043,
   "lines": 15,
-  "sha256": "ea3ad15b6ad68a92f2a741c649380045fe95bc43443ce467ce60933181ce9517"
+  "sha256": "c3388f011513498c5aacfa87ff39733cc96ccd950b4bebab13f8b37051f920ff"
  },
  "README.md": {
   "bytes": 11498,

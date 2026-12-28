@@ -59,12 +59,12 @@ Start here. Every note is reachable from this page.
 | [[Phase 56 - Volume Nodes and Absorption]] | Merged into main |
 | [[Phase 57 - Volume Profile]] | Merged into main |
 | [[Phase 58 - Options Desk and World]] | Merged into main |
-| [[Phase 59 - Every Market]] | Built and checked, waiting for the owner's yes |
-| [[Phase 60 - Edge Lab]] | Built and checked, waiting for the owner's yes |
-| [[Phase 61 - Outside Numbers]] | Built and checked, waiting for the owner's yes |
-| [[Phase 62 - Money and Mood]] | Built and checked, waiting for the owner's yes |
-| [[Phase 63 - Following Through]] | Built and checked, waiting for the owner's yes |
-| [[Phase 64 - Deeper Lessons]] | Built and checked, waiting for the owner's yes |
+| [[Phase 59 - Every Market]] | Merged into main |
+| [[Phase 60 - Edge Lab]] | Merged into main |
+| [[Phase 61 - Outside Numbers]] | Merged into main |
+| [[Phase 62 - Money and Mood]] | Merged into main |
+| [[Phase 63 - Following Through]] | Merged into main |
+| [[Phase 64 - Deeper Lessons]] | Merged into main |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
