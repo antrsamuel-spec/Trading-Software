@@ -216,6 +216,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/academy/lessons/e4-1-events.lesson` | [[AC E1.1 What followed every time]] |
 | `frontend/src/academy/lessons/e4-10-positions.lesson` | [[AC E1.10 Who holds the futures]] |
 | `frontend/src/academy/lessons/e4-11-spot.lesson` | [[AC E1.11 Spot and contract]] |
+| `frontend/src/academy/lessons/e4-12-liquidity.lesson` | [[AC E1.12 Dollar liquidity]] |
+| `frontend/src/academy/lessons/e4-13-mood.lesson` | [[AC E1.13 Fear, greed and attention]] |
 | `frontend/src/academy/lessons/e4-2-luck.lesson` | [[AC E1.2 How much of it is luck]] |
 | `frontend/src/academy/lessons/e4-3-scan.lesson` | [[AC E1.3 Testing 129 ideas at once]] |
 | `frontend/src/academy/lessons/e4-4-seasons.lesson` | [[AC E1.4 Hours, weekdays, months]] |
@@ -410,8 +412,10 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/GroupPicker.tsx` | Which markets a page shows ([[D-145 Every market, and the exchange behind it\|D-145]]): a class with one click, a sector from the menu |
 | `frontend/src/terminal/HistoryScreen.tsx` | HIST ([[D-137 Your own long history\|D-137]]): your own long history of open interest and funding, added to while the app is open and never overwritten |
 | `frontend/src/terminal/HomeFacts.tsx` | The part of DES about a stock, fund, metal or currency ([[D-145 Every market, and the exchange behind it\|D-145]]): what the contract follows and whether that is open |
+| `frontend/src/terminal/LiqScreen.tsx` | LIQ: dollar liquidity ([[D-153 Dollar liquidity counts late\|D-153]]) |
 | `frontend/src/terminal/MarketScreens.tsx` | The terminal's lists and pages about markets ([[D-123 Terminal with a command line\|D-123]]): W, MOST, DES, HP, FUND, OI, QR |
 | `frontend/src/terminal/MonitorScreens.tsx` | The market monitor ([[D-124 Market monitor and fluid charts\|D-124]]): MAP, the whole market as a picture, and SECT, the market by sector |
+| `frontend/src/terminal/MoodScreen.tsx` | MOOD: how frightened or greedy the crypto market is said to be (alternative.me, [[D-154 Fear and greed with its source beside it\|D-154]]) and how many people read about the market (Wikipedia, [[D-155 Attention is read from Wikipedia two days late\|D-155]]) |
 | `frontend/src/terminal/NightScreens.tsx` | NITE and GAPS ([[D-145 Every market, and the exchange behind it\|D-145]]): what stocks, metals and currencies do while their exchange is closed, and what usually followed |
 | `frontend/src/terminal/NotesScreen.tsx` | NOTE ([[D-128 Screener, news search, notes and files\|D-128]]): what you want to remember about a market, with the price of that moment |
 | `frontend/src/terminal/OptionFlow.tsx` | FLOW: who buys and sells options, for how much, and what the firms on the other side must do about it ([[D-144 Options desk, rates and the world\|D-144]]) |
@@ -645,7 +649,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/optionFlow.test.ts` | Tests: trades of options ([[D-144 Options desk, rates and the world\|D-144]]); the feed of option trades; the record of the options |
 | `frontend/src/options.test.ts` | Tests: option prices ([[D-127 Options and stress tests in the browser\|D-127]]); option chain; positions of several options; the live feed; past volatility; stress tests and more |
 | `frontend/src/orderflow.test.ts` | Tests: order-flow selection; builder risk settings (A-01) |
-| `frontend/src/outside.test.ts` | Tests: spot against the contract ([[D-152 The spot market next to the contract\|D-152]]); who holds the futures ([[D-151 Futures positions count from their publication\|D-151]]) |
+| `frontend/src/outside.test.ts` | Tests: spot against the contract ([[D-152 The spot market next to the contract\|D-152]]); who holds the futures ([[D-151 Futures positions count from their publication\|D-151]]); liquidity and mood ([[D-153 Dollar liquidity counts late\|D-153]] to [[D-155 Attention is read from Wikipedia two days late\|D-155]]) |
 | `frontend/src/portfolio.test.ts` | Tests: portfolio display |
 | `frontend/src/proTools.test.ts` | Tests: market search prices ([[D-108 Drawings alarms shortcuts setups\|D-108]]); drawings ([[D-108 Drawings alarms shortcuts setups\|D-108]]); price alarms ([[D-108 Drawings alarms shortcuts setups\|D-108]]); chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]); one price connection for several users ([[D-108 Drawings alarms shortcuts setups\|D-108]]) |
 | `frontend/src/quant.test.ts` | Tests: quant track formulas and exercises ([[D-110 Quant track with Python exercises\|D-110]]) |
@@ -676,6 +680,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/tradinglab/altdata/__init__.py` | Alternative data (Phase 9): free crypto positioning and volatility data, aligned without look-ahead |
 | `src/tradinglab/altdata/archive.py` | Your own long history of open interest and funding ([[D-137 Your own long history\|D-137]]) |
 | `src/tradinglab/altdata/cftc.py` | Who holds the futures: the Commitments of Traders reports of the US regulator CFTC ([[D-151 Futures positions count from their publication\|D-151]]) |
+| `src/tradinglab/altdata/money.py` | Money, mood and attention: figures from outside the market that move slower than prices ([[D-153 Dollar liquidity counts late\|D-153]] to [[D-155 Attention is read from Wikipedia two days late\|D-155]]). **Dollar liquidity** - what the US central bank holds (New York Fed, SOMA), less the Treasury's account at the Fed (Daily Treasury Statement, fiscaldata.t |
 | `src/tradinglab/altdata/spot.py` | The spot market next to the perpetual contract ([[D-152 The spot market next to the contract\|D-152]]): what people buy, beside what they bet on with borrowed money |
 | `src/tradinglab/api/__init__.py` | HTTP API and static web UI |
 | `src/tradinglab/api/economy_routes.py` | US Treasury yields (Phase 40, [[D-126 World economy from official sources\|D-126]]) and US oil and gas (Phase 58, [[D-144 Options desk, rates and the world\|D-144]]) for the terminal |
@@ -717,6 +722,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/test_home_hours.py` | Phase 59 ([[D-145 Every market, and the exchange behind it\|D-145]]): when the exchange behind a contract is open, the new markets, and the Builder's measures about them |
 | `tests/test_legal.py` | Public access rules, legal settings and security headers ([[D-091 Legal framework and public access\|D-091]], Notes/Legal LG-32, LG-33) |
 | `tests/test_local_history.py` | The user's own long history of open interest and funding ([[D-137 Your own long history\|D-137]]) |
+| `tests/test_money.py` | Money, mood and attention ([[D-153 Dollar liquidity counts late\|D-153]] to [[D-155 Attention is read from Wikipedia two days late\|D-155]]): when each figure may be used, and what the measures make of it |
 | `tests/test_other_markets.py` | Another market as a measure ([[D-150 Another market as a measure\|D-150]]): it is loaded over the same window, known at the same close, and checked for look-ahead |
 | `tests/test_payments.py` | Funding payments and dividends inside a backtest ([[D-146 Splits and payments count everywhere\|D-146]]) |
 | `tests/test_ranking.py` | Ranking backtest and the add-only local history behind it ([[D-135 Ranking backtest over the largest coins\|D-135]]) |
@@ -737,6 +743,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `scripts/home_hours.py` | Checks and renews the opening hours in config/home_hours.toml ([[D-145 Every market, and the exchange behind it\|D-145]]). python scripts/home_hours.py --check # minute by minute against Binance's own schedule of the coming days python scripts/home_hours.py --write 2028 # prints a year's holidays and early clos |
 | `scripts/lesson_numbers.py` | Recompute the numbers that the lessons of phase 58 quote ([[D-144 Options desk, rates and the world\|D-144]]), from the sources themselves. python scripts/lesson_numbers.py # everything, about a minute python scripts/lesson_numbers.py quarters # or one of: quarters, range, rates, straits quarters: in whi |
 | `scripts/market_study.py` | What the contracts on stocks, metals and energy did so far: the numbers that the lessons of phase 59 quote ([[D-145 Every market, and the exchange behind it\|D-145]]). python scripts/market_study.py fetch <folder> # half-hour candles and funding of every contract, about two minutes python scripts/market_study.p |
+| `scripts/money_study.py` | What liquidity, mood and attention showed: the numbers that the lessons of phase 62 quote ([[D-153 Dollar liquidity counts late\|D-153]] to [[D-155 Attention is read from Wikipedia two days late\|D-155]]). python scripts/money_study.py fetch <folder> # daily candles of ten coins and the outside figures, a few minutes python scripts/money_study.py report <f |
 | `scripts/outside_study.py` | What the measures from outside the market's own candles showed: the numbers that the lessons of phase 61 quote ([[D-150 Another market as a measure\|D-150]] to [[D-152 The spot market next to the contract\|D-152]]). python scripts/outside_study.py fetch <folder> # two years of hours of twelve coins with their spot candles, about ten minutes pyth |
 | `scripts/ranking_universe.py` | Writes config/ranking_universe.json: which coins were among the largest in each month, also those delisted since ([[D-135 Ranking backtest over the largest coins\|D-135]]). python scripts/ranking_universe.py <folder> # the folder made by `scripts/edge_study.py fetch` The ranking backtest needs this list becaus |
 | `scripts/sea_lanes.py` | Calculate the sea lanes drawn on the globe ([[D-144 Options desk, rates and the world\|D-144]]): the shortest way by water between large ports, through the straits. python scripts/sea_lanes.py # writes frontend/src/world/lanes.json The lanes are our own calculation on the app's own world map (Natural Ear |

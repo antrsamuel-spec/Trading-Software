@@ -129,3 +129,4 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-117 Too many requests and no brake\|F-117]] | data | Quick clicking could lock the app out at Binance for minutes; page and engine now share one meter and keep silent during a ban; resolved |
 | [[F-118 What our tests of outside numbers say\|F-118]] | research | Futures positions, the spot market and Bitcoin as a second market: none predicted prices by itself; informational |
 | [[F-119 A missing spot market looked like a broken connection\|F-119]] | data | A market without spot would have shown a connection error; found before publishing; resolved |
+| [[F-120 What our tests of money, mood and attention say\|F-120]] | research | Liquidity, fear and greed and Wikipedia attention: none predicted prices by itself; informational |

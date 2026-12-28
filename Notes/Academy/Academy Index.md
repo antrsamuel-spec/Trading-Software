@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**199 lessons**, about 92.7 hours in all. Open it in the app with the cap icon above the settings gear.
+**201 lessons**, about 94.1 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -294,7 +294,7 @@ Trend, carry and momentum with their evidence and their decay, ranking many coin
 
 ### Looking for an edge · Essential for this app
 
-What followed a condition, how much of it is luck, 129 ideas at once, hours and months, who moves first, similar times, pairs, another market, futures positions, the spot market, and one idea followed from the first look to the last test. With the results of our own runs, the bad ones included. Everybody can find a rule that worked. This track shows how to find out whether it was more than luck, whether it pays its costs, and whether it was still there afterwards. Most ideas end on the way, and you will see where.
+What followed a condition, how much of it is luck, 129 ideas at once, hours and months, who moves first, similar times, pairs, another market, futures positions, the spot market, dollar liquidity, mood and attention, and one idea followed from the first look to the last test. With the results of our own runs, the bad ones included. Everybody can find a rule that worked. This track shows how to find out whether it was more than luck, whether it pays its costs, and whether it was still there afterwards. Most ideas end on the way, and you will see where.
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
@@ -309,6 +309,8 @@ What followed a condition, how much of it is luck, 129 ideas at once, hours and 
 | E1.9 | [[AC E1.9 Another market as a condition\|Another market as a condition]] | This app | 40 |
 | E1.10 | [[AC E1.10 Who holds the futures\|Who holds the futures]] | This app | 45 |
 | E1.11 | [[AC E1.11 Spot and contract\|Spot and contract]] | This app | 40 |
+| E1.12 | [[AC E1.12 Dollar liquidity\|Dollar liquidity]] | This app | 45 |
+| E1.13 | [[AC E1.13 Fear, greed and attention\|Fear, greed and attention]] | This app | 40 |
 
 ### Reading the options market · Highly relevant
 

@@ -686,6 +686,39 @@ export const FIGURES: Record<string, Figure> = {
       return out + legend(48, 206, [["sa", "coin (spot)"], ["so", "perpetual contract"]]) + text(530, 206, "drawn with random numbers", "tm", "end", 10);
     })()),
   },
+  "liq-parts": {
+    title: "What the Fed took away, the reverse repo gave back",
+    svg: svg(232, (() => {
+      const base = 188, h = (v: number) => v * 0.018, column = (x: number, soma: number, tga: number, rrp: number, label: string) => {
+        const top = base - h(soma), net = soma - tga - rrp;
+        return rect(x, base - h(net), 92, h(net), "fa", 'rx="2"') + rect(x, base - h(net + tga), 92, h(tga), "fo", 'rx="1"') + rect(x, top, 92, Math.max(1, h(rrp)), "fn", 'rx="1"')
+          + text(x + 46, top - 8, `Fed ${soma.toLocaleString("en-US")}`, "t", "middle") + text(x + 46, base - h(net) / 2, `net ${net.toLocaleString("en-US")}`, "t", "middle") + text(x + 46, base + 16, label, "tm", "middle");
+      };
+      return lineEl(40, base, 520, base, "sg") + column(110, 8054, 435, 2216, "end of 2022") + column(330, 6369, 906, 1, "end of 2026")
+        + legend(70, 224, [["fa", "net"], ["fo", "Treasury cash"], ["fn", "reverse repo"]]) + text(520, 224, "billions of dollars", "tm", "end", 10);
+    })()),
+  },
+  "levels-trap": {
+    title: "Unrelated, and they look alike",
+    svg: svg(214, (() => {
+      const a = noise(7), b = noise(19), x = (k: number) => 40 + k * 4, one: [number, number][] = [], two: [number, number][] = [];
+      let p = 0, q = 0;
+      for (let k = 0; k <= 120; k++) { p += (a() - 0.4) * 1.2; q += (b() - 0.41) * 1.2; one.push([x(k), 168 - p * 4.4]); two.push([x(k), 180 - q * 4.6]); }
+      return path(one, "sa", 'stroke-width="2.2"') + path(two, "so", 'stroke-width="2.2"') + legend(48, 204, [["sa", "one series"], ["so", "another, independent"]]) + text(530, 204, "drawn with random numbers", "tm", "end", 10);
+    })()),
+  },
+  "mood-follows": {
+    title: "An index made from the price turns after it",
+    svg: svg(220, (() => {
+      const next = noise(41), x = (k: number) => 40 + k * 8, price: number[] = [0];
+      for (let k = 1; k <= 60; k++) price.push(price[k - 1]! + Math.sin(k / 7) * 0.7 + (next() - 0.5) * 0.6);
+      const mood = price.map((v, k) => (v - price.slice(Math.max(0, k - 9), k + 1).reduce((s, w) => s + w, 0) / Math.min(k + 1, 10)));
+      const low = Math.min(...price), high = Math.max(...price), far = Math.max(...mood.map(Math.abs)) || 1;
+      return path(price.map((v, k) => [x(k), 100 - ((v - low) / (high - low)) * 72] as [number, number]), "sa", 'stroke-width="2.2"')
+        + lineEl(40, 152, 520, 152, "sg", 'stroke-dasharray="3 4"') + path(mood.map((v, k) => [x(k), 152 - (v / far) * 30] as [number, number]), "so", 'stroke-width="2.2"')
+        + legend(48, 210, [["sa", "price"], ["so", "mood built from it"]]) + text(530, 210, "drawn with random numbers", "tm", "end", 10);
+    })()),
+  },
   "pair-gap": {
     title: "The distance of a pair, before and after it was chosen",
     svg: svg(248, (() => {

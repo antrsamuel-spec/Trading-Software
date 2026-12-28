@@ -951,6 +951,22 @@ export const DRILLS: Record<string, DrillInfo> = {
         answer: v, tolerance: 0.006, unit: "%", how: `(${contract} ÷ ${spot} − 1) × 100 = ${plus(v)} %` };
     },
   },
+  "liq-net": {
+    title: "What is left in the system?",
+    make: (rnd) => {
+      const soma = int(rnd, 55, 80) * 100, tga = int(rnd, 3, 10) * 100, rrp = int(rnd, 0, 22) * 100, v = soma - tga - rrp;
+      return { prompt: `The Fed holds securities for ${soma.toLocaleString("en-US")} billion dollars, the Treasury has ${tga.toLocaleString("en-US")} billion in its account and ${rrp.toLocaleString("en-US")} billion is in reverse repo. What is net liquidity in billions?`,
+        answer: v, tolerance: 0, unit: "bn", how: `${soma.toLocaleString("en-US")} − ${tga.toLocaleString("en-US")} − ${rrp.toLocaleString("en-US")} = ${v.toLocaleString("en-US")}` };
+    },
+  },
+  "views-above": {
+    title: "More readers than usual?",
+    make: (rnd) => {
+      const usual = int(rnd, 4, 40) * 500, week = Math.round(usual * (int(rnd, 6, 25) / 10)), v = round((week / usual - 1) * 100, 1);
+      return { prompt: `An article was opened ${week.toLocaleString("en-US")} times a day in the last week and ${usual.toLocaleString("en-US")} times a day on average over 90 days. What does the measure of attention show, in percent?`,
+        answer: v, tolerance: 0.11, unit: "%", how: `(${week.toLocaleString("en-US")} ÷ ${usual.toLocaleString("en-US")} − 1) × 100 = ${plus(v)} %` };
+    },
+  },
   "fdr-share": {
     title: "How much of the list is luck?",
     make: (rnd) => {

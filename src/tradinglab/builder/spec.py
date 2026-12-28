@@ -180,6 +180,18 @@ def uses_spot(defn: dict) -> bool:
                for rule in defn[section]["rules"] for op in (rule.get("left"), rule.get("right"), rule.get("right2")))
 
 
+def uses_money(defn: dict) -> frozenset[str]:
+    """The outside figures a definition looks at: "liquidity", "fear", "wiki:BTC" (D-153 to D-155)."""
+    found = set()
+    for section in SECTIONS:
+        for rule in defn[section]["rules"]:
+            for op in (rule.get("left"), rule.get("right"), rule.get("right2")):
+                if op and op.get("kind") == "indicator" and CATALOGUE[op["id"]].money:
+                    kind = CATALOGUE[op["id"]].money
+                    found.add(f"wiki:{op.get('params', {}).get('market', 'BTC')}" if kind == "wiki" else kind)
+    return frozenset(found)
+
+
 def uses_orderflow(defn: dict) -> bool:
     for section in SECTIONS:
         for rule in defn[section]["rules"]:

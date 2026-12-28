@@ -613,6 +613,10 @@ export interface CotMarket { name: string; title: string; kind: "financial" | "c
 export interface CotRow { report: string; published: number; oi: number | null; spec: number | null; inst: number | null; dealer: number | null; small: number | null; spec_chg: number | null; spec_z: number | null }
 export interface CotReports extends CotMarket { rows: CotRow[] }
 
+export interface LiquidityRow { at: number; soma: number; tga: number; rrp: number; net: number }
+export interface FearRow { at: number; fear: number }
+export interface AttentionRow { at: number; views: number }
+
 export const api = {
   meta: () => request<Meta>("/api/meta"),
   legal: () => request<LegalInfo>("/api/legal"),
@@ -656,6 +660,10 @@ export const api = {
   scanIdeas: () => request<{ groups: string[]; ideas: Idea[] }>("/api/scan/ideas"),
   cotMarkets: () => request<{ markets: CotMarket[] }>("/api/cot"),
   cot: (name: string) => request<CotReports>(`/api/cot/${encodeURIComponent(name)}`),
+  liquidity: () => request<{ rows: LiquidityRow[] }>("/api/money/liquidity"),
+  fearGreed: () => request<{ rows: FearRow[] }>("/api/money/fear"),
+  attention: (name: string) => request<{ name: string; articles: string[]; rows: AttentionRow[] }>(`/api/money/attention/${encodeURIComponent(name)}`),
+  attentionSubjects: () => request<{ names: string[] }>("/api/money/subjects"),
   /** Loads the candles and payments of one market into this browser, for a test over many. */
   studyLoad: (body: DataSelection) => request<{ symbol: string; bars: number }>("/api/study/load", post(body)),
   robustness: (body: RobustnessRequest) => request<RobustnessResponse>("/api/robustness", post(body)),

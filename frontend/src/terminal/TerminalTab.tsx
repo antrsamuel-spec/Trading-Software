@@ -41,11 +41,13 @@ import { Risk } from "./RiskScreen";
 import { SaveAll, SaveMenu } from "./SaveParts";
 import { Screener } from "./ScreenerScreen";
 import { SpotScreen } from "./SpotScreen";
+import { LiqScreen } from "./LiqScreen";
+import { MoodScreen } from "./MoodScreen";
 import { addPanel, closePanel, deleteView, evenPanels, goBack, GROUP_NAMES, GROUPS, openBefore, openDesk, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
 
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   W: Watchlist, MOST: Movers, DES: Description, HP: PriceHistory, FUND: Funding, OI: OpenInterest, QR: TradeList,
-  MAP: MarketMap, SECT: Sectors, COMP: Compare, CORR: Correlations, PERF: Performance, NITE: Nights, GAPS: Gaps, SEAS: SeasonsScreen, LEAD: Lead, LIKE: Like, PAIR: Pair, COT: CotScreen, SPOT: SpotScreen,
+  MAP: MarketMap, SECT: Sectors, COMP: Compare, CORR: Correlations, PERF: Performance, NITE: Nights, GAPS: Gaps, SEAS: SeasonsScreen, LEAD: Lead, LIKE: Like, PAIR: Pair, COT: CotScreen, SPOT: SpotScreen, LIQ: LiqScreen, MOOD: MoodScreen,
   ECON: World, COUN: CountryPage, ECST: UsFigures, GC: YieldCurves, WIRP: RatePath, FX: Currencies, ENRG: Energy, GLOB: WorldPage, SHIP: Shipping,
   OMON: OptionChain, OVME: Calculator, OVDV: VolSurface, GV: VolHistory, GEX: GammaLadder, GXM: GammaMatrix, GXF: GammaField, GRK: GreekMap, FLOW: OptionFlowScreen, RGM: GammaRegime, RISK: Risk,
   GP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen,

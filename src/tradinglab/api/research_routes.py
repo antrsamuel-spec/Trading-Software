@@ -7,17 +7,17 @@ import pandas as pd
 from fastapi import APIRouter, Request
 from pydantic import Field
 
-from ..altdata import cftc
+from ..altdata import cftc, money
 from ..altdata.service import COT_FIELDS
 from ..builder.indicators import CATALOGUE
-from ..builder.spec import _check_operand, empty_definition, uses_alt, uses_cot, uses_markets, uses_orderflow, uses_spot
+from ..builder.spec import _check_operand, empty_definition, uses_alt, uses_cot, uses_markets, uses_money, uses_orderflow, uses_spot
 from ..data.errors import DataError, InvalidRequest
 from ..data.schema import interval_delta
 from ..research.events import MAX_HOLD, MAX_MARKETS, Loaded, check_section, study
 from ..research.ideas import GROUPS, IDEAS
 from ..research.scan import scan
 from ..research.signal import DEFAULT_HORIZONS, analyse
-from .backtest_routes import BacktestRequest, _config, _load, _load_orderflow, _warnings, with_alt, with_cot, with_markets, with_payments, with_spot
+from .backtest_routes import BacktestRequest, _config, _load, _load_orderflow, _warnings, with_alt, with_cot, with_markets, with_money, with_payments, with_spot
 
 
 class SignalRequest(BacktestRequest):
@@ -48,7 +48,7 @@ class ScanRequest(StudyRequest):
     positioning: bool = False
 
 
-def load_markets(state, body: StudyRequest, default_days: dict[str, int], orderflow: bool, alt, others=(), reports=(), spot=False) -> tuple[list[Loaded], list[str]]:
+def load_markets(state, body: StudyRequest, default_days: dict[str, int], orderflow: bool, alt, others=(), reports=(), spot=False, money=()) -> tuple[list[Loaded], list[str]]:
     """The candles of every market with its payments. A further market that cannot be loaded is left out and named."""
     names = list(dict.fromkeys([body.symbol, *body.symbols]))
     loaded, notes = [], []
@@ -60,6 +60,7 @@ def load_markets(state, body: StudyRequest, default_days: dict[str, int], orderf
                 data, bars = with_alt(state, spec, data, bars, body.interval, alt)
             data, bars = with_markets(state, data, bars, one, others, default_days)
             data, bars = with_cot(state, data, bars, body.interval, reports)
+            data, bars = with_money(state, data, bars, body.interval, money)
             if spot:
                 data, bars = with_spot(state, spec, data, bars, body.interval, body.source)
             data, bars = with_payments(state, spec, data, bars, body.interval, body.source)
@@ -103,6 +104,9 @@ def build_research_router(default_days: dict[str, int]) -> APIRouter:
             data, bars = with_markets(state, data, bars, body, named, default_days)
         if ind.cot:
             data, bars = with_cot(state, data, bars, body.interval, named)
+        if ind.money:
+            key = f"wiki:{next(iter(named))}" if ind.money == "wiki" else ind.money
+            data, bars = with_money(state, data, bars, body.interval, {key})
         if ind.spot:
             data, bars = with_spot(state, spec, data, bars, body.interval, body.source)
         config = _config(state.execution_config, body)
@@ -123,7 +127,7 @@ def build_research_router(default_days: dict[str, int]) -> APIRouter:
         except ValueError as exc:
             raise InvalidRequest(str(exc)) from None
         needs = {**empty_definition(), "long_entry": section}
-        loaded, notes = load_markets(request.app.state, body, default_days, uses_orderflow(needs), uses_alt(needs), uses_markets(needs), uses_cot(needs), uses_spot(needs))
+        loaded, notes = load_markets(request.app.state, body, default_days, uses_orderflow(needs), uses_alt(needs), uses_markets(needs), uses_cot(needs), uses_spot(needs), uses_money(needs))
         try:
             out = study(loaded, section, body.hold, direction=body.direction, compare=body.compare, count=body.count, oos_fraction=body.oos_fraction, trials=body.trials)
         except ValueError as exc:
@@ -143,6 +147,29 @@ def build_research_router(default_days: dict[str, int]) -> APIRouter:
                  **{k: (None if pd.isna(getattr(r, k)) else round(float(getattr(r, k)), 3)) for k in ("oi", *COT_FIELDS)}}
                 for at, r in frame.iterrows()]
         return {"name": name, "title": found.title, "kind": found.kind, "rows": rows}
+
+    def money_rows(request: Request, key: str) -> list[dict]:
+        """Only what could be used by now, so that a page shows what a test would have seen (D-153)."""
+        frame = request.app.state.alt_service.money(key)
+        now = pd.Timestamp(request.app.state.service.clock())
+        frame = frame[frame.index <= now]
+        return [{"at": int(at.timestamp()), **{k: round(float(v), 3) for k, v in row.items()}} for at, row in frame.iterrows()]
+
+    @router.get("/api/money/liquidity")
+    def liquidity(request: Request) -> dict:
+        return {"rows": money_rows(request, "liquidity")}
+
+    @router.get("/api/money/fear")
+    def fear_greed(request: Request) -> dict:
+        return {"rows": money_rows(request, "fear")}
+
+    @router.get("/api/money/attention/{name}")
+    def attention(name: str, request: Request) -> dict:
+        return {"name": name.upper(), "articles": list(money.subject(name)), "rows": money_rows(request, f"wiki:{name.upper()}")}
+
+    @router.get("/api/money/subjects")
+    def subjects() -> dict:
+        return {"names": list(money.SUBJECTS)}
 
     @router.get("/api/scan/ideas")
     def ideas() -> dict:

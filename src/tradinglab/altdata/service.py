@@ -29,7 +29,7 @@ from ..data.cache import utc_now
 from ..browser import IN_BROWSER
 from ..fileio import read_parquet_frame, write_atomic
 from ..splits import adjust_sizes, split_book
-from . import cftc, spot
+from . import cftc, money, spot
 from .sources import DVOL_START, LIVE_METRICS_DAYS, METRICS_START, BinancePositioning, DeribitVolatility, early_stamps
 
 MAX_AGE = {"metrics": pd.Timedelta(minutes=30), "oi": pd.Timedelta(minutes=30), "funding": pd.Timedelta(hours=9), "dvol": pd.Timedelta(hours=3)}
@@ -165,6 +165,16 @@ class AltDataService:
         cftc.market(name)
         return self._live_cached(("cot", name), lambda: cftc.load(name))
 
+    def money(self, key: str) -> pd.DataFrame:
+        """Liquidity, mood or the attention for one market (D-153 to D-155), kept in memory for five minutes."""
+        if key == "liquidity":
+            return self._live_cached(("money", key), money.liquidity)
+        if key == "fear":
+            return self._live_cached(("money", key), money.fear)
+        name = key.split(":", 1)[1]
+        money.subject(name)
+        return self._live_cached(("money", key), lambda: money.attention(name))
+
     def spot(self, contract: str, interval: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
         """Spot candles beside the contract's (D-152), kept in memory for five minutes."""
         require_data("binance")
@@ -207,6 +217,8 @@ class AltDataService:
 
 
 COT_MAX_AGE = pd.Timedelta(days=16)     # a report that is older than this says nothing about now
+# How old a figure may be before it says nothing: weekly holdings and holidays, a daily index, views with their lag.
+MONEY_MAX_AGE = {"liquidity": pd.Timedelta(days=12), "fear": pd.Timedelta(days=3), "wiki": pd.Timedelta(days=5)}
 COT_FIELDS = ("spec", "inst", "dealer", "small", "spec_chg", "spec_z")
 
 
@@ -220,6 +232,20 @@ def attach_cot(bars: pd.DataFrame, interval: str, name: str, frame: pd.DataFrame
         merged = pd.merge_asof(closes, right.sort_values("t"), on="t", direction="backward", allow_exact_matches=False, tolerance=COT_MAX_AGE)
     for column in COT_FIELDS:
         out[f"cot:{name}:{column}"] = merged[column].to_numpy(dtype="float64") if len(right) else float("nan")
+    return out
+
+
+def attach_money(bars: pd.DataFrame, interval: str, key: str, frame: pd.DataFrame) -> pd.DataFrame:
+    """Columns money:...: for each bar the latest figure that could be used strictly before the bar closed."""
+    kind = key.split(":", 1)[0]
+    columns = {"liquidity": ["net", "tga", "rrp"], "fear": ["fear"], "wiki": ["views"]}[kind]
+    out = bars.copy()
+    closes = pd.DataFrame({"t": (out.index + interval_delta(interval)).as_unit("ns")})
+    right = frame[columns].rename_axis("t").reset_index()
+    right["t"] = pd.to_datetime(right["t"], utc=True).dt.as_unit("ns")
+    merged = pd.merge_asof(closes, right.sort_values("t"), on="t", direction="backward", allow_exact_matches=False, tolerance=MONEY_MAX_AGE[kind])
+    for column in columns:
+        out[f"money:{key}" if kind == "wiki" else f"money:{column}"] = merged[column].to_numpy(dtype="float64")
     return out
 
 

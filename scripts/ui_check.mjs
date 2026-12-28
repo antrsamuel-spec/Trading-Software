@@ -54,6 +54,10 @@ let consented = false;
 // The statistics of the BIS were out of service for hours on 25 December 2026: asked at the start and again before their pages.
 const bisUp = () => fetch("https://stats.bis.org/api/v1/data/WS_CBPOL/D.US?lastNObservations=1&format=csv").then((r) => r.ok, () => false);
 let bisTrouble = !(await bisUp());
+// The public service of the IMF's PortWatch has a quota per minute that all its users share; it refuses with status 200.
+const portwatchUp = () => fetch("https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint6%27&outFields=date&resultRecordCount=1&f=json")
+  .then((r) => r.json()).then((v) => !!v.features, () => false);
+let portwatchTrouble = false;
 const send = (method, params = {}) => new Promise((r) => { const id = nextId++; waiting.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
 const js = async (expression) => {
   const m = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
@@ -2263,8 +2267,11 @@ try {
     await go("GLOB SATELLITE");
     check("world: the globe wears yesterday's satellite picture", await ready(3, `p.querySelector("#glob-2-globe").dataset.look === "today"`), await js(`document.querySelector("${p3} #glob-2-globe").dataset.look`));
     await sleep(6000); await big3("107-terminal-globe", 3000);
+    portwatchTrouble = !(await portwatchUp());
+    if (portwatchTrouble) console.log("NOTE  the straits' ship numbers are not checked: PortWatch refuses requests (shared quota)");
     await go("GLOB MAP SUEZ @chokepoint1");
-    check("world: the flat map shows a place and its strait", await ready(3, `p.querySelector("#glob-2-map")?.dataset.state === "ready" && /Suez Canal/.test(p.querySelector("#glob-chosen-2")?.textContent ?? "") && /Ships a day/.test(p.querySelector("#glob-chosen-2")?.textContent ?? "")`, 60000), (await inPanel(3, "#glob-chosen-2")).slice(0, 200));
+    if (portwatchTrouble) check("world: without PortWatch the map is drawn and the page says why the straits are missing", await ready(3, `p.querySelector("#glob-2-map")?.dataset.state === "ready" && /PortWatch/.test(p.querySelector(".banner")?.textContent ?? "")`, 60000), (await inPanel(3, ".banner")).slice(0, 200));
+    else check("world: the flat map shows a place and its strait", await ready(3, `p.querySelector("#glob-2-map")?.dataset.state === "ready" && /Suez Canal/.test(p.querySelector("#glob-chosen-2")?.textContent ?? "") && /Ships a day/.test(p.querySelector("#glob-chosen-2")?.textContent ?? "")`, 60000), (await inPanel(3, "#glob-chosen-2")).slice(0, 200));
     await go("GLOB MAP BALTIC");
     check("world: live ships of the Baltic Sea, counted by type", await ready(3, `/\\d+ ships now/.test(p.querySelector(".ship-key")?.textContent ?? "")`, 60000), await inPanel(3, ".ship-key"));
     await sleep(1500);
@@ -2273,12 +2280,16 @@ try {
     await big3("108-terminal-map-ships", 2500);
 
     await go("SHIP");
-    check("ships: SHIP counts 28 straits", await ready(3, `p.querySelectorAll("#ship-table-2 tr[data-strait]").length === 28 && !!p.querySelector("#ship-chart-2 canvas")`, 60000), JSON.stringify((await cells("#ship-table-2 tr[data-strait]"))[0]));
-    const straits = await cells("#ship-table-2 tr[data-strait]");
-    check("ships: the busiest strait first, and never more tankers than ships", straits.every((r, k) => (!k || n(r[1]) <= n(straits[k - 1][1]) + 0.6) && n(r[4]) <= n(r[1]) + 0.6), straits.slice(0, 3).map((r) => r.join(" ")).join(" / "));
-    await tap('#ship-table-2 tr[data-strait="HORMUZ"]');
-    check("ships: a click shows two years of a strait", await ready(3, `/Strait of Hormuz: ships a day/.test(p.querySelector(".series-chart figcaption").textContent) && /a year ago/.test(p.querySelector("#ship-about-2").textContent)`, 30000), await inPanel(3, "#ship-about-2"));
-    await big3("109-terminal-straits");
+    portwatchTrouble = portwatchTrouble || !(await portwatchUp());
+    if (portwatchTrouble) check("ships: without PortWatch the page says so", await ready(3, `/PortWatch/.test(p.textContent ?? "")`, 60000), (await inPanel(3, ".banner")).slice(0, 160));
+    else {
+      check("ships: SHIP counts 28 straits", await ready(3, `p.querySelectorAll("#ship-table-2 tr[data-strait]").length === 28 && !!p.querySelector("#ship-chart-2 canvas")`, 60000), JSON.stringify((await cells("#ship-table-2 tr[data-strait]"))[0]));
+      const straits = await cells("#ship-table-2 tr[data-strait]");
+      check("ships: the busiest strait first, and never more tankers than ships", straits.every((r, k) => (!k || n(r[1]) <= n(straits[k - 1][1]) + 0.6) && n(r[4]) <= n(r[1]) + 0.6), straits.slice(0, 3).map((r) => r.join(" ")).join(" / "));
+      await tap('#ship-table-2 tr[data-strait="HORMUZ"]');
+      check("ships: a click shows two years of a strait", await ready(3, `/Strait of Hormuz: ships a day/.test(p.querySelector(".series-chart figcaption").textContent) && /a year ago/.test(p.querySelector("#ship-about-2").textContent)`, 30000), await inPanel(3, "#ship-about-2"));
+      await big3("109-terminal-straits");
+    }
     await go("SHIP PORTS SINGAPORE");
     const photo = await ready(3, `p.querySelector("#ship-space-2")?.dataset.state === "ready"`, 90000), day = await js(`document.querySelector("${p3} #ship-space-2")?.dataset.day`);
     check("ships: a port from space, with its day", photo && /^\d{4}-\d\d-\d\d$/.test(day) && (await pixels(`${p3} #ship-space-2 canvas`)).colours > 30, `${day} ${JSON.stringify(await pixels(`${p3} #ship-space-2 canvas`))}`);
@@ -2293,6 +2304,7 @@ try {
     await go("BTC DATA");
     check("data: DATA offers sets in groups and explains the columns", await ready(3, `p.querySelectorAll("#data-set-2 optgroup").length >= 3 && p.querySelectorAll("#data-set-2 option").length >= 18 && p.querySelectorAll(".data-columns div").length >= 4`), await js(`document.querySelectorAll("${p3} #data-set-2 option").length`));
     for (const [word, least, head] of [["CANDLES", 500, /^Time,Open,High,Low,Close,/], ["CHAIN", 200, /^Option,Expiry,Strike,/], ["STRAITS", 300, /^Date,Strait,Ships,/]]) {
+      if (word === "STRAITS" && (portwatchTrouble || !(await portwatchUp()))) { console.log("NOTE  the file of the straits is not checked: PortWatch refuses requests"); continue; }
       await go(`BTC DATA ${word}`); await sleep(300);
       if (!(await js(`!!document.querySelector('${p3} [data-do="load"]')`))) { check(`data: ${word} can be loaded`, false, await inPanel(3, ".term-tools")); continue; }
       await tap('[data-do="load"]');
@@ -2556,6 +2568,38 @@ try {
     check("SPOT: days instead of hours", await ready(3, `p.querySelector('[data-choice="1D"]').getAttribute("aria-pressed") === "true" && (p.querySelector("#spot-verdict-2")?.textContent ?? "").includes("week")`, 60000), (await inPanel(3, "#spot-verdict-2")).slice(0, 160));
     await go("TSLA SPOT");
     check("SPOT: a market without a spot market says so", await ready(3, `(p.textContent ?? "").includes("has no spot market")`, 60000), "TSLA");
+    await go("BTC SPOT"); await ready(3, `!!p.querySelector("#spot-verdict-2")`, 60000);
+    // Phase 62: dollar liquidity (D-153), fear and greed (D-154) and attention (D-155), against the raw figures of their publishers.
+    await go("BTC LIQ");
+    const liq62 = await ready(3, `(p.querySelector("#liq-verdict-2")?.dataset.net ?? "") !== ""`, 120000);
+    const soma62 = (await fetch("https://markets.newyorkfed.org/api/soma/summary.json").then((x) => x.json())).soma.summary.slice(-3).map((r) => Number(r.total) / 1e9);
+    const tga62 = (await fetch("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=account_type:eq:Treasury%20General%20Account%20(TGA)%20Closing%20Balance&sort=-record_date&page%5Bsize%5D=8").then((x) => x.json())).data.map((r) => Number(r.open_today_bal) / 1e3);
+    const rrp62 = (await fetch(`https://markets.newyorkfed.org/api/rp/reverserepo/propositions/search.json?startDate=${new Date(Date.now() - 20 * 86400e3).toISOString().slice(0, 10)}&endDate=${new Date().toISOString().slice(0, 10)}`).then((x) => x.json())).repo.operations.map((r) => Number(r.totalAmtAccepted) / 1e9);
+    const net62 = liq62 ? Number(await js(`document.querySelector("${p3} #liq-verdict-2").dataset.net`)) : NaN;
+    const parts62 = soma62.flatMap((s) => tga62.flatMap((g) => rrp62.map((r) => [s, g, r]))).find(([s, g, r]) => Math.abs(s - g - r - net62) < 0.002);
+    check("LIQ: the sum is one of the newest figures of the New York Fed and the Treasury", !!parts62, `${net62} = ${parts62?.map((v) => v.toFixed(1)).join(" − ")}`);
+    await big3("148-terminal-liq");
+    await go("BTC MOOD");
+    const mood62 = await ready(3, `(p.querySelector("#mood-verdict-2")?.dataset.fear ?? "") !== "" && (p.querySelector("#mood-views-2")?.dataset.above ?? "") !== ""`, 120000);
+    const fng62 = (await fetch("https://api.alternative.me/fng/?limit=3").then((x) => x.json())).data.map((r) => Number(r.value));
+    const [fear62, above62] = mood62 ? await js(`[Number(document.querySelector("${p3} #mood-verdict-2").dataset.fear), Number(document.querySelector("${p3} #mood-views-2").dataset.above)]`) : [NaN, NaN];
+    check("MOOD: the value is alternative.me's of today or yesterday, with its name next to it", fng62.slice(0, 2).includes(fear62) && (await inPanel(3, "#mood-verdict-2")).includes("(source: alternative.me)"), `${fear62} of ${fng62.join(" ")}`);
+    const day62 = (ms) => new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
+    const views62 = (await fetch(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Bitcoin/daily/${day62(Date.now() - 110 * 86400e3)}/${day62(Date.now())}`).then((x) => x.json())).items
+      .filter((r) => Date.parse(`${r.timestamp.slice(0, 4)}-${r.timestamp.slice(4, 6)}-${r.timestamp.slice(6, 8)}T00:00:00Z`) + 2 * 86400e3 <= Date.now()).map((r) => r.views);
+    const mine62 = (avg(views62.slice(-7)) / avg(views62.slice(-90)) - 1) * 100;
+    check("MOOD: the attention agrees with Wikimedia's daily counts", Math.abs(mine62 - above62) < 0.001, `${above62.toFixed(2)}% against ${mine62.toFixed(2)}%`);
+    await big3("149-terminal-mood");
+    await go("SUI MOOD");
+    check("MOOD: a market without an article says which have one", await ready(3, `(p.querySelector("#mood-none-2")?.textContent ?? "").includes("not for SUI")`, 60000), (await inPanel(3, "#mood-none-2")).slice(0, 160));
+    await go("BTC MOOD"); await ready(3, `!!p.querySelector("#mood-test-2 button")`, 60000);
+    await js(`document.querySelector('${p3} #mood-test-2 [data-test="fear"]').click()`);
+    check("MOOD: a button puts the question into the laboratory", await until(`document.getElementById("ev-hold")?.value === "5" && document.getElementById("ev-interval")?.value === "1d" && document.getElementById("ev-when-0-right-value")?.value === "20"`, 20000), await js(`document.getElementById("ev-when-0-right-value")?.value`));
+    await click("ev-run"); await sleep(1000);
+    const run62 = await until(`(document.getElementById("ev-results")?.textContent ?? "").includes("FEAR_GREED") && !document.getElementById("ev-run").disabled`, 240000);
+    check("MOOD: the question can be run with the index", run62 && !(await js(`!!document.getElementById("ev-error")`)), (await js(`document.getElementById("ev-results")?.textContent ?? ""`)).slice(0, 160));
+    await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
     await go("BTC SPOT"); await ready(3, `!!p.querySelector("#spot-verdict-2")`, 60000);
     if (zoneBefore) await setValue("timezone", zoneBefore);
     }
@@ -2844,8 +2888,9 @@ try {
     const masteryIds = ["dom-buttons", "heatmap-buttons", "footprint-buttons", "hvn", "absorption", "tape-mastery", "gamma", "signal-lab", "builder-buttons", "backtest-buttons", "overfitting", "robustness", "portfolios", "trader-routine", "capstone",
       "strike-map", "expiry-map", "gamma-field", "vanna-charm", "option-flow", "gamma-state", "expected-range", "time-quarters", "data-files",
       "us-figures", "inflation-parts", "yield-curve", "real-yields", "rate-path", "currency-strength", "oil-gas", "straits", "one-year-chain",
-      "edge-events", "edge-luck", "edge-scan", "edge-seasons", "edge-lead", "edge-like", "edge-pairs", "edge-journey", "edge-other", "edge-cot", "edge-spot"];
+      "edge-events", "edge-luck", "edge-scan", "edge-seasons", "edge-lead", "edge-like", "edge-pairs", "edge-journey", "edge-other", "edge-cot", "edge-spot", "edge-liquidity", "edge-mood"];
     for (const id of masteryIds) {
+      if (id === "straits" && !(await portwatchUp())) { console.log("NOTE  the tour of the straits lesson is not checked: PortWatch refuses requests"); continue; }
       await js(`window.__academy.open(${JSON.stringify(id)})`);
       const stops = await js(`window.__academy.stops(${JSON.stringify(id)})`);
       const missed = [];

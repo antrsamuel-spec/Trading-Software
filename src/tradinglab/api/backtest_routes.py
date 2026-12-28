@@ -28,7 +28,7 @@ from ..data.errors import DataError, InvalidRequest, NotFound
 from ..data.schema import interval_delta
 from ..data.service import DEFAULT_SOURCE, MarketDataService
 from ..freshness import assess
-from ..altdata.service import attach as attach_alt, attach_cot
+from ..altdata.service import attach as attach_alt, attach_cot, attach_money
 from ..orderflow.features import MAX_ORDERFLOW_DAYS, load_orderflow_bars, orderflow_days
 from ..quality import gap_report
 
@@ -235,6 +235,25 @@ def with_cot(app_state, data, bars: pd.DataFrame, interval: str, names):
     return data, bars
 
 
+def with_money(app_state, data, bars: pd.DataFrame, interval: str, keys):
+    """Liquidity, mood and attention that a rule looks at, each from the moment it could be used (D-153 to D-155)."""
+    if bars.empty or not keys:
+        return data, bars
+    notes = []
+    for key in sorted(keys):
+        bars = attach_money(bars, interval, key, app_state.alt_service.money(key))
+        column, what = {"liquidity": ("money:net", "figure for dollar liquidity"), "fear": ("money:fear", "fear and greed value")}.get(
+            key, (f"money:{key}", f"Wikipedia count for {key[5:]}"))
+        missing = int(bars[column].isna().sum())
+        if missing:
+            notes.append(f"For {missing} of these {len(bars)} candles there is no {what} (they are used from 2023); "
+                         "a rule that looks at it is not true there.")
+    if notes:
+        data = SimpleNamespace(warnings=[*data.warnings, *notes], observed_rolls=getattr(data, "observed_rolls", []),
+                               back_adjusted=getattr(data, "back_adjusted", True))
+    return data, bars
+
+
 def with_spot(app_state, spec, data, bars: pd.DataFrame, interval: str, source: str):
     """The spot candles of the same market next to the contract's (D-152)."""
     if bars.empty:
@@ -276,6 +295,7 @@ def _load_any(app_state, request: BacktestRequest, default_days: dict[str, int])
         data, bars = with_alt(app_state, spec, data, bars, request.interval, sources)
     data, bars = with_markets(app_state, data, bars, request, _needs(request.strategy, "needs_markets"), default_days)
     data, bars = with_cot(app_state, data, bars, request.interval, _needs(request.strategy, "needs_cot"))
+    data, bars = with_money(app_state, data, bars, request.interval, _needs(request.strategy, "needs_money"))
     if _needs_spot(request.strategy):
         data, bars = with_spot(app_state, spec, data, bars, request.interval, request.source)
     data, bars = with_payments(app_state, spec, data, bars, request.interval, request.source)

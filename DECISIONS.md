@@ -156,3 +156,6 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-150 Another market as a measure\|D-150]] | A rule can read a second market, at the close of the same candle | Edge programme |
 | [[D-151 Futures positions count from their publication\|D-151]] | CFTC positions are used from the day they were published, delays listed by hand | Reading the future would be easy otherwise |
 | [[D-152 The spot market next to the contract\|D-152]] | Spot candles from Binance's public market-data address: gap, share and buyers | Edge programme |
+| [[D-153 Dollar liquidity counts late\|D-153]] | Net liquidity from the New York Fed and the Treasury, usable only days after its date | Edge programme |
+| [[D-154 Fear and greed with its source beside it\|D-154]] | alternative.me's index, named right next to the figures | Condition of its licence |
+| [[D-155 Attention is read from Wikipedia two days late\|D-155]] | Views of a fixed list of articles, usable two days after the day | Edge programme |

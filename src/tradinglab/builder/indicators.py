@@ -43,6 +43,7 @@ class Data:
     others: dict[str, np.ndarray] = field(default_factory=dict)     # closing prices of further markets, by name (D-150)
     cot: dict[str, np.ndarray] = field(default_factory=dict)        # CFTC positions as published, keys "BTC:spec" (D-151)
     spot: dict[str, np.ndarray] = field(default_factory=dict)       # the spot market: close, volume, buy (D-152)
+    money: dict[str, np.ndarray] = field(default_factory=dict)      # liquidity, mood, attention: "net", "fear", "wiki:BTC" (D-153)
 
     @cached_property
     def home_times(self) -> HomeTimes:
@@ -97,11 +98,12 @@ class Indicator:
     other: bool = False         # it looks at another market, named by its "market" setting
     cot: bool = False           # it looks at the CFTC report of the market named by its "market" setting
     spot: bool = False          # it needs the spot candles of the market itself
+    money: str = ""             # it needs outside figures: "liquidity", "fear" or "wiki" (the last for its "market" setting)
 
     def to_dict(self) -> dict:
         return {"id": self.id, "label": self.label, "category": self.category, "scale": self.scale,
                 "params": [p.to_dict() for p in self.params], "outputs": list(self.outputs),
-                "description": self.description, "orderflow": self.orderflow, "alt": bool(self.alt), "other": self.other, "cot": self.cot, "spot": self.spot}
+                "description": self.description, "orderflow": self.orderflow, "alt": bool(self.alt), "other": self.other, "cot": self.cot, "spot": self.spot, "money": self.money}
 
 
 CATALOGUE: dict[str, Indicator] = {}
@@ -119,9 +121,9 @@ def num(name, default, lo, hi):
     return P(name, "float", default, lo, hi)
 
 
-def register(id, label, category, params=(), outputs=("value",), scale="price", description="", orderflow=False, alt=(), other=False, cot=False, spot=False):
+def register(id, label, category, params=(), outputs=("value",), scale="price", description="", orderflow=False, alt=(), other=False, cot=False, spot=False, money=""):
     def wrap(fn):
-        CATALOGUE[id] = Indicator(id, label, category, tuple(params), tuple(outputs), scale, fn, description, orderflow, alt, other, cot, spot)
+        CATALOGUE[id] = Indicator(id, label, category, tuple(params), tuple(outputs), scale, fn, description, orderflow, alt, other, cot, spot, money)
         return fn
     return wrap
 
@@ -1097,6 +1099,54 @@ register("spot_volume_share", "Spot's share of all trading, % over N bars", SPOT
 register("spot_buy_share", "Spot: share bought by takers, % over N bars", SPOT, [per(24)], scale="oscillator", spot=True,
          description="Above 50: more of the spot trading was started by buyers than by sellers.")(
     lambda d, period: {"value": 100 * safe_div(_summed(_spot(d, "buy"), period), _summed(_spot(d, "volume"), period))})
+
+
+# ---- money, mood and attention (D-153, D-154, D-155) -----------------------------------------
+LIQUIDITY = "Dollar liquidity (Federal Reserve and Treasury)"
+MOOD = "Mood and attention"
+
+
+def _money(d: Data, key: str) -> np.ndarray:
+    values = d.money.get(key)
+    if values is None:
+        raise ValueError("The outside figures for this measure were not loaded.")
+    return values
+
+
+def _ago(d: Data, values: np.ndarray, days: int) -> np.ndarray:
+    """What the value was `days` calendar days before each bar; NaN where the bars do not reach back that far."""
+    past = d.index.searchsorted(d.index - pd.Timedelta(days=int(days)), side="right") - 1
+    return np.where(past >= 0, values[np.maximum(past, 0)], np.nan)
+
+
+def days_(default: int):
+    return P("days", "int", default, 1, 365, label="calendar days")
+
+
+register("liq_net_change", "Dollar liquidity: change % over N days", LIQUIDITY, [days_(28)], scale="unbounded", money="liquidity",
+         description="The Fed's securities less the Treasury's cash and the reverse repo: how much this changed. A calculation of this app.")(
+    lambda d, days: {"value": (safe_div(_money(d, "net"), _ago(d, _money(d, "net"), days)) - 1) * 100})
+register("liq_tga_change", "Treasury's cash account: change in $ billions over N days", LIQUIDITY, [days_(28)], scale="unbounded", money="liquidity",
+         description="Rising: the Treasury takes money out of the system. Falling: it pays it out.")(
+    lambda d, days: {"value": _money(d, "tga") - _ago(d, _money(d, "tga"), days)})
+register("liq_rrp", "Reverse repo at the Fed, $ billions", LIQUIDITY, scale="unbounded", money="liquidity",
+         description="What money funds park at the Fed overnight.")(lambda d: {"value": _money(d, "rrp")})
+register("fear_greed", "Fear & greed index (0 to 100)", MOOD, scale="oscillator", money="fear",
+         description="Index of the crypto market by alternative.me: 0 extreme fear, 100 extreme greed.")(lambda d: {"value": _money(d, "fear")})
+register("fear_greed_change", "Fear & greed: change in points over N days", MOOD, [days_(7)], scale="unbounded", money="fear",
+         description="How fast the mood turned (alternative.me).")(lambda d, days: {"value": _money(d, "fear") - _ago(d, _money(d, "fear"), days)})
+
+
+def _attention(d: Data, market: str, days: int) -> dict:
+    s_ = pd.Series(_money(d, f"wiki:{market}"), index=d.index)
+    out = (s_.rolling("7D").mean() / s_.rolling(f"{int(days)}D").mean() - 1) * 100
+    enough = (d.index - d.index[0]) >= pd.Timedelta(days=int(days)) if len(d.index) else np.zeros(0, dtype=bool)
+    return {"value": np.where(enough & s_.notna().to_numpy(), out.to_numpy(), np.nan)}
+
+
+register("wiki_attention", "Attention: Wikipedia views of the last 7 days, % above their N-day average", MOOD,
+         [MARKET, P("days", "int", 90, 14, 365, label="calendar days")], scale="unbounded", money="wiki",
+         description="Above zero: more people than usual read about this market. Needs candles that reach N days back.")(_attention)
 
 
 def choice_count() -> int:

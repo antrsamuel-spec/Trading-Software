@@ -53,6 +53,11 @@ To use the app you create an account with an **email address and a password**. T
 - Legal basis: as for market data above.
 - The CFTC (USA) is an independent controller: cftc.gov/Privacy.
 
+**Dollar liquidity, mood and attention.** When you open LIQ or MOOD in the Terminal tab, or test or save a rule that looks at these figures, your browser asks directly: the Federal Reserve Bank of New York (markets.newyorkfed.org) and the US Department of the Treasury (api.fiscaldata.treasury.gov) for dollar liquidity, alternative.me (api.alternative.me) for the fear and greed index, and the Wikimedia Foundation (wikimedia.org) for how often an article was read. Each receives your IP address, browser details and, for Wikipedia, which article. Nothing about it is stored in your browser beyond the time the page is open.
+- Purpose: to show and test these figures.
+- Legal basis: as for market data above.
+- They are independent controllers: newyorkfed.org and fiscaldata.treasury.gov (USA), alternative.me and wikimedia.org (the Wikimedia Foundation, USA).
+
 **World map, satellite pictures and ships.** When you open GLOB or SHIP in the Terminal tab, load their data with DATA, or choose a satellite surface or "Day and night" for the globe on the News tab, your browser asks these services directly, each only for what is shown:
 
 | Service | For | Address |

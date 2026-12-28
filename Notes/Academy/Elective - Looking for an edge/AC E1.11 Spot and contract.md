@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/e4-11-spot.lesson
 
 > **In plain words:** The coin itself and the bet on the coin are traded side by side. How far apart their prices are, who trades where, who starts the trades, what that is said to mean, and what survived our test.
 
-Up: [[Academy Index]] · Previous: [[AC E1.10 Who holds the futures|Who holds the futures]] · Next: [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]
+Up: [[Academy Index]] · Previous: [[AC E1.10 Who holds the futures|Who holds the futures]] · Next: [[AC E1.12 Dollar liquidity|Dollar liquidity]]
 
 | | |
 |---|---|
@@ -186,4 +186,4 @@ Written down before loading: twelve coins, two years of hourly candles to 25 Dec
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC E1.10 Who holds the futures|Who holds the futures]] · Next: [[AC E2.1 Gamma, strike by strike|Gamma, strike by strike]]
+Up: [[Academy Index]] · Previous: [[AC E1.10 Who holds the futures|Who holds the futures]] · Next: [[AC E1.12 Dollar liquidity|Dollar liquidity]]

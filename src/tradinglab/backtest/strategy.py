@@ -37,6 +37,7 @@ class Strategy:
     needs_markets: frozenset = frozenset()   # further markets whose candles a rule looks at (D-150)
     needs_cot: frozenset = frozenset()   # markets whose CFTC report a rule looks at (D-151)
     needs_spot: bool = False   # a rule looks at the spot market (D-152)
+    needs_money: frozenset = frozenset()   # liquidity, mood or attention that a rule looks at (D-153 to D-155)
 
     def __init__(self, **params):
         self.params = self.validate(params)
