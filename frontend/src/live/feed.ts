@@ -10,6 +10,7 @@
  * Only created by the chart after the first-visit notice was confirmed (the Chart tab needs the market
  * list, which loads after it, D-094).
  */
+import { beat, expectFeed, gap, quit } from "./health";
 import { meteredFetch } from "./budget";
 import { HeatStore, niceRow } from "./heatStore";
 import { LocalBook, type DepthEvent, type DepthSnapshot } from "./orderBook";
@@ -85,6 +86,9 @@ export class LiveFeed {
   private fetching = false;
   /** Local clock of the last message on each of the two connections. */
   private heard = { book: 0, trades: 0 };
+  private tradesHeard = false;
+  /** A trade has come over the stream before: only then is a jump in the numbering a gap, not the join with the downloaded ones. */
+  private streamed = false;
   private lastSnapshotAt = 0;
   private lastFetchAt = -Infinity;
   private fetchTimer: ReturnType<typeof setTimeout> | null = null;
@@ -116,6 +120,10 @@ export class LiveFeed {
     this.heard = { book: this.deps.now(), trades: this.deps.now() };
     this.book.reset();
     this.setState("connecting", null);
+    this.tradesHeard = false;
+    const again = () => this.start();
+    expectFeed(`book:${this.symbol}`, "book", `${this.symbol} order book`, again, this.deps.now());
+    expectFeed(`trades:${this.symbol}`, "trades", `${this.symbol} trades`, undefined, this.deps.now());
     const { WebSocket: WS } = this.deps;
     let depth: WebSocket, trades: WebSocket;
     try {
@@ -143,6 +151,9 @@ export class LiveFeed {
     this.generation += 1;
     this.closeSockets();
     this.book.reset();
+    this.tradesHeard = false;
+    quit(`book:${this.symbol}`);
+    quit(`trades:${this.symbol}`);
     this.setState("stopped", null);
   }
 
@@ -159,6 +170,7 @@ export class LiveFeed {
     const result = this.book.onEvent(ev);
     if (result === "gap") {
       this.status.gaps += 1;
+      gap(`book:${this.symbol}`);
       this.setState("syncing", "The stream skipped updates; reloading the order book.");
       this.book.reset();
       this.book.onEvent(ev);
@@ -180,8 +192,9 @@ export class LiveFeed {
     this.store?.addTrade(Number(t.p), Number(t.q), t.m, t.T);
     if (!(t.a > this.lastTradeId)) return;
     // Aggregated trade ids are consecutive: a jump means trades were missed while the connection was down.
-    if (this.seededTrades && this.lastTradeId && t.a > this.lastTradeId + 1) void this.fillTrades(this.lastTradeId);
+    if (this.seededTrades && this.lastTradeId && t.a > this.lastTradeId + 1) { if (this.streamed) gap(`trades:${this.symbol}`); void this.fillTrades(this.lastTradeId); }
     this.lastTradeId = t.a;
+    this.streamed = true;
     const trade = toTrade(t);
     this.trades.push(trade);
     this.tradeCount += 1;
@@ -227,6 +240,8 @@ export class LiveFeed {
   private seen(from: "book" | "trades", exchangeTime: number): void {
     const local = this.deps.now();
     this.heard[from] = local;
+    if (from === "trades") this.tradesHeard = true;
+    beat(`${from}:${this.symbol}`, local, exchangeTime);
     this.status.lastMessage = Math.min(this.heard.book, this.heard.trades);
     if (Number.isFinite(exchangeTime)) {
       // Latency only ever delays messages: keep the smallest offset seen recently, so the newest
@@ -235,6 +250,11 @@ export class LiveFeed {
       this.status.clockOffset = this.status.snapshots === 0 && this.status.clockOffset === 0 ? off
         : Math.min(off, this.status.clockOffset + 5);
     }
+  }
+
+  /** Whether trades are arriving. The order book is a connection of its own and says nothing about them. */
+  tradesLive(): boolean {
+    return this.tradesHeard && this.deps.now() - this.heard.trades <= 15_000;
   }
 
   private onTick(): void {

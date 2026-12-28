@@ -426,7 +426,10 @@ export function TradeList({ i, page, zone, symbol, visible }: ScreenProps) {
   const trades = feed?.trades ?? [], list: typeof trades[number][] = [];
   for (let k = trades.length - 1; k >= 0 && list.length < 150; k--) if (trades[k]!.p * trades[k]!.q >= min) list.push(trades[k]!);
   const last = trades[trades.length - 1], f = feed && last ? flow(trades, feed.now(), 60_000) : null;
-  const total = f ? f.buy + f.sell : 0, live = feed?.status.state === "live";
+  const total = f ? f.buy + f.sell : 0, live = !!feed?.tradesLive();
+  // Silence sends no message: looked at once a second, so that the line above says so.
+  const [, setTick] = useState(0);
+  useEffect(() => { const timer = window.setInterval(() => setTick((n) => n + 1), 1000); return () => window.clearInterval(timer); }, []);
   const box = useRef<HTMLDivElement>(null);
   return (
     <div className="term-screen">

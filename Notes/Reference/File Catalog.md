@@ -526,6 +526,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/live/dailyStore.ts` | Something of many markets, loaded at a limited pace: daily candles for the screener ([[D-128 Screener, news search, notes and files\|D-128]]) and the price at the last close for NITE ([[D-145 Every market, and the exchange behind it\|D-145]]) |
 | `frontend/src/live/footprintGolden.json` | Expected footprint numbers for the tests, made by the Python engine |
 | `frontend/src/live/footprintLive.ts` | Live footprint ([[D-109 Live footprint\|D-109]]): the server's footprint is the starting point, and every trade from Binance's aggregated-trade stream that came after it is added to the bars in the browser, so the newest candle fills in tick by tick instead of on each reload |
+| `frontend/src/live/health.ts` | Whether the data on screen is current (OBRIUM item 2) |
 | `frontend/src/live/oneMarket.ts` | Facts about one market for the terminal's pages ([[D-123 Terminal with a command line\|D-123]]): best bid and ask as they change, open interest, funding payments and the share of long accounts |
 | `frontend/src/live/prices.ts` | Live prices for the top bar and the browser tab ([[D-107 Chart style and live prices\|D-107]]): every trade as it happens, and Binance's mini-ticker (every 2 to 3 seconds) for the change over 24 hours ([[D-123 Terminal with a command line\|D-123]]) |
 | `frontend/src/live/splits.ts` | Stock splits ([[D-146 Splits and payments count everywhere\|D-146]]): older prices converted, so that a split does not look like a crash |
@@ -577,6 +578,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/BacktestModes.tsx` | The Backtest tab: one market, a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]), or spot against perpetual ([[D-136 Spot and perpetual as one position\|D-136]]) |
 | `frontend/src/components/BandChart.tsx` | One year of a weekly figure against what is usual for the season ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/components/CurveChart.tsx` | Chart of yield curves by maturity ([[D-126 World economy from official sources\|D-126]]) |
+| `frontend/src/components/DataHealth.tsx` | The indicator in the top bar (OBRIUM item 2): is what is on screen current, and if not, since when |
 | `frontend/src/components/DrawCatalogue.tsx` | The list of all drawing tools, to choose what the bar shows ([[D-122 Clickable drawings and a tool catalogue\|D-122]]) |
 | `frontend/src/components/DrawIcons.tsx` | Thin line icons of the drawing bar (inline SVG, drawn for this app, no icon library) |
 | `frontend/src/components/DrawingBar.tsx` | The floating drawing bar ([[D-122 Clickable drawings and a tool catalogue\|D-122]]) |
@@ -658,6 +660,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/glide.test.ts` | Tests: fluid live candles ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
 | `frontend/src/globe.test.ts` | Tests: globe; countries in headlines |
 | `frontend/src/gradual.ts` | Long calculations a few milliseconds at a time, so that prices keep moving on the page meanwhile |
+| `frontend/src/health.test.ts` | Tests: data health; the trade list's own state (audit: 'not live' above listed trades); gaps in the trade stream |
 | `frontend/src/heatmap.test.ts` | Tests: liquidity heatmap ([[D-096 Liquidity heatmap from the order book and Binance's depth archive\|D-096]]) |
 | `frontend/src/homeHours.ts` | Is the exchange behind a contract open? ([[D-145 Every market, and the exchange behind it\|D-145]]) The same rules as the engine (src/tradinglab/home_hours.py), from the same file: the engine sends config/home_hours.toml along with the list of markets |
 | `frontend/src/lab.test.ts` | Tests: numbers in words; one condition; further markets; many ideas |

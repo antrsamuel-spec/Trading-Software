@@ -1213,6 +1213,16 @@ try {
   const backToCandles = await until(`(document.getElementById("readout")?.textContent || "").length > 10`, 60000);
   check("live heatmap: switching back to candles restores the candle chart", backToCandles && await js(`!document.getElementById("live-heatmap")`));
 
+  // ---- OBRIUM item 2: one indicator says whether the data is current ----------------------------------
+  {
+    const health = () => js(`document.getElementById("data-health")?.getAttribute("aria-label") ?? ""`);
+    const net = (offline) => send("Network.emulateNetworkConditions", { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    check("data health: live while prices arrive", await until(`document.getElementById("data-health")?.dataset.state === "ok"`, 30000), await health());
+    await net(true);
+    check("data health: a lost network shows within a few seconds, and figures turn grey", await until(`document.getElementById("data-health")?.dataset.state === "offline" && document.documentElement.dataset.health === "offline"`, 5000), await health());
+    await net(false);
+    check("data health: clears when the network is back", await until(`document.getElementById("data-health")?.dataset.state === "ok"`, 30000), await health());
+  }
   // ---- Phase 14: indicators in resizable panes, multi-chart layouts (D-097) ------------------------
   // The engine may still be finishing the heatmap's archive downloads: wait for the 5m bars before reading values.
   check("indicators: chart back on BTC 5m", await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 5m")`, 180000), await text("readout"));

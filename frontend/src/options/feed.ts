@@ -3,6 +3,7 @@
  * and one connection for the volatility of every option and the index price (about once a second) and the best bid
  * and ask of the options on screen.
  */
+import { beat, expectFeed, quit } from "../live/health";
 import type { FeedDeps } from "../live/feed";
 import { buildChain, paidInCoin, parseName, type Chain, type Summary } from "./chain";
 
@@ -109,6 +110,7 @@ export class OptionFeed {
 
   private connect(): void {
     let ws: WebSocket;
+    expectFeed(`options:${this.coin}`, "options", `${this.coin} options (Deribit)`, () => { this.hangUp(); this.forget(); this.connect(); }, this.d.now());
     try { ws = new this.d.WebSocket(OPTIONS_WS); } catch { this.retry(); return; }
     this.ws = ws;
     ws.onopen = () => {
@@ -136,6 +138,7 @@ export class OptionFeed {
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.timer = this.retryTimer = this.stopTimer = null;
     this.hangUp();
+    quit(`options:${this.coin}`);
     // Prices of the last visit are not shown as if they were new.
     this.rows = null; this.built = null; this.forget();
   }
@@ -144,6 +147,7 @@ export class OptionFeed {
     const p = (JSON.parse(raw) as Message).params;
     if (!p) return;
     this.lastMessage = this.d.now();
+    beat(`options:${this.coin}`, this.lastMessage);
     this.retries = 0;
     if (p.channel.startsWith("markprice.")) {
       for (const m of p.data as { instrument_name: string; iv: number }[]) if (m.iv > 0) {

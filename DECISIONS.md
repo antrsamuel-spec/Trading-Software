@@ -167,3 +167,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-161 A volume profile indicator, and profiles on the side you choose\|D-161]] | A volume profile indicator, and profiles on the side you choose | Owner request | Active |
 | [[D-162 Figures are checked against the exchange, and errors are logged here\|D-162]] | A number check against the exchange, and a local error log without an outside service | OBRIUM brief | Active |
 | [[D-163 The hedging screens price options against Deribit's index\|D-163]] | The hedging screens use Deribit's index as the price; each expiry is priced on its own future | OBRIUM brief | Active |
+| [[D-164 One indicator says whether the data is current\|D-164]] | One indicator in the top bar for the state of every live feed; the trade list judges itself by the trades | OBRIUM brief | Active |

@@ -12,6 +12,7 @@
  * quantities are counted in whole quantity steps, POC ties go to the row nearest the bar's middle and then
  * to the lower row, and cumulative delta restarts at UTC midnight.
  */
+import { beat as heardFrom, expectFeed, gap, quit } from "./health";
 import { meteredFetch } from "./budget";
 import type { FootprintBar, FootprintLevel } from "../api";
 import { TRADES_URL, type FeedDeps } from "./feed";
@@ -200,6 +201,7 @@ export class TradeStream {
     const gen = ++this.gen;
     this.close();
     this.state = this.retries ? "reconnecting" : "connecting";
+    expectFeed(`tape:${this.symbol}`, "trades", `${this.symbol.toUpperCase()} footprint trades`, () => this.start(), this.d.now());
     let ws: WebSocket;
     try { ws = new this.d.WebSocket(TRADES_URL(this.symbol)); } catch { this.retry(gen); return; }
     this.ws = ws;
@@ -212,6 +214,7 @@ export class TradeStream {
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.retryTimer = null;
     this.close();
+    quit(`tape:${this.symbol}`);
     this.state = "stopped";
   }
 
@@ -235,10 +238,11 @@ export class TradeStream {
     this.retries = 0;
     this.state = "live";
     this.lastMessage = this.d.now();
+    heardFrom(`tape:${this.symbol}`, this.lastMessage);
     // Nobody traded, but the connection is alive (F-114).
     if (!t) { if (began) for (const fn of this.listeners) fn(); return; }
     if (t.id <= this.lastId) return;
-    if (this.lastId && t.id > this.lastId + 1) this.gap = true;
+    if (this.lastId && t.id > this.lastId + 1) { this.gap = true; gap(`tape:${this.symbol}`); }
     this.lastId = t.id;
     this.first ??= t;
     this.trades.push(t);

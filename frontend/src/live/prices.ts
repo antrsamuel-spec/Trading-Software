@@ -2,6 +2,7 @@
  * Live prices for the top bar and the browser tab (D-107): every trade as it happens, and Binance's mini-ticker
  * (every 2 to 3 seconds) for the change over 24 hours (D-123). One connection for every market shown; it follows the list.
  */
+import { beat, expectFeed, quit } from "./health";
 import { meteredFetch } from "./budget";
 import { heartbeat, STREAM_HOST, type FeedDeps } from "./feed";
 import { loadTickers } from "./tickers24h";
@@ -56,7 +57,8 @@ export class PriceBoard {
     for (const t of [this.retryTimer, this.quietTimer]) if (t) clearTimeout(t);
     this.retryTimer = this.quietTimer = null;
     this.close();
-    if (!this.wanted.length) return;
+    if (!this.wanted.length) { quit("prices"); return; }
+    expectFeed("prices", "prices", "Prices (Binance)", () => this.connect(), this.d.now());
     let ws: WebSocket;
     try { ws = new this.d.WebSocket(PRICES_URL(this.wanted)); } catch { this.retry(gen); return; }
     this.ws = ws;
@@ -88,6 +90,7 @@ export class PriceBoard {
 
   onMessage(raw: string): void {
     const m = (JSON.parse(raw) as { data?: { e?: string; s?: string; c?: string; o?: string; p?: string; E?: number; T?: number } }).data;
+    if (m) beat("prices", this.d.now(), m.E);
     if (m?.e === "aggTrade") {
       const q = this.quotes.get(m.s!), p = Number(m.p), t = m.T ?? 0;
       this.lastMessage = this.d.now();

@@ -1196,3 +1196,18 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .journal-curve .zero { stroke: var(--border-strong); stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
 .journal-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; align-items: start; }
 .journal-groups tr.faint { opacity: 0.55; }
+
+/* Data health (OBRIUM item 2) */
+.health { position: relative; flex: none; }
+#data-health { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; }
+#data-health i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+#data-health[data-state="ok"] i { background: var(--up); }
+#data-health[data-state="stale"], #data-health[data-state="offline"] { border-color: var(--down); color: var(--down); }
+#data-health[data-state="stale"] i, #data-health[data-state="offline"] i { background: var(--down); }
+#data-health .health-age { font-family: var(--font-mono); min-width: 3.5ch; text-align: right; }
+#data-health-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: min(340px, calc(100vw - 20px)); padding: 10px 12px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; font-size: 12px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
+#data-health-panel table { width: 100%; border-collapse: collapse; }
+#data-health-panel th, #data-health-panel td { text-align: left; padding: 3px 6px 3px 0; }
+#data-health-panel p { margin: 6px 0; }
+html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .price-strip { filter: grayscale(1); opacity: 0.65; }
+@media (max-width: 700px) { #data-health .health-word { display: none; } #data-health-panel { position: fixed; top: 100px; right: 10px; } }

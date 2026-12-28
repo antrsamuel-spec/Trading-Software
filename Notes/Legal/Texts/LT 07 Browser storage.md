@@ -37,6 +37,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `forward.v1` | The tests you locked in Research: the condition, its markets and settings, when you locked it, and what the last check showed | To check them again later |
 | `journal.v1` | The trades you typed into JRNL: market, side, prices, times, money at risk, setup and note | To show and count them on your next visit |
 | `errors.v1` | The last 200 errors the app ran into: where, the message, how often and when. Email addresses, keys, the queries of web addresses and your user folder are taken out | So a fault can be looked into. Nothing is sent; you export it yourself if you want to pass it on |
+| `health.v1` | Whether a sound plays when a live feed stops | To keep your choice |
 | `news.searches.v1` | News searches for which you pressed "Alert me" | To tell you when a new headline fits |
 | `account.v1` | Your sign-in: your email address and the keys of the current session (never your password) | To keep you signed in. Deleted when you sign out |
 | `legal.ack` | That you confirmed the first-visit notice, and its version | So the notice is not shown again, and market data may load |
