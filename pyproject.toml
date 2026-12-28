@@ -1,7 +1,7 @@
 [project]
 name = "tradinglab"
 version = "0.1.0"
-description = "Futures trading research platform. Research and education only."
+description = "OBRIUM: trading research and analysis. Research and education only."
 requires-python = ">=3.11,<3.12"
 
 [tool.pytest.ini_options]

@@ -19,6 +19,7 @@ import { BacktestModes } from "./components/BacktestModes";
 import { BuilderTab } from "./components/BuilderTab";
 import { NextEvent } from "./components/CalendarTab";
 import { AlarmCenter } from "./components/AlarmCenter";
+import { DataHealth } from "./components/DataHealth";
 import { PriceStrip } from "./components/PriceStrip";
 import { ChartTab } from "./components/ChartTab";
 import { Guard } from "./components/Guard";
@@ -256,7 +257,7 @@ export function App() {
     <div className={tab ? "app" : "app at-start"}>
       {tab && appearance.layout !== "tabs" && (
         <aside className="ribbon" aria-label="Sections">
-          <div className="ribbon-brand" title="Trading Research"><BrandMark /></div>
+          <div className="ribbon-brand" title="OBRIUM"><BrandMark /></div>
           {nav}
         </aside>
       )}
@@ -270,8 +271,9 @@ export function App() {
         {appearance.layout === "tabs" && nav}
         {consented && meta && <CommandLine symbols={meta.symbols} inTerminal={tab === "terminal"} onRun={runCommand} />}
         <span className="grow" />
-        {consented && meta && <PriceStrip charted={charted} place={tab === "chart" || tab === "terminal" ? tab : "other"} symbols={meta.symbols} title="Trading Research"
+        {consented && meta && <PriceStrip charted={charted} place={tab === "chart" || tab === "terminal" ? tab : "other"} symbols={meta.symbols} title="OBRIUM"
           onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}
+        {consented && <DataHealth />}
         {consented && meta && <AlarmCenter symbols={meta.symbols} zone={zone}
           onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}
         {consented && <NextEvent onOpen={() => setTab("news")} />}

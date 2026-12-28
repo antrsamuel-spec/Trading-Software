@@ -65,6 +65,7 @@ Start here. Every note is reachable from this page.
 | [[Phase 62 - Money and Mood]] | Merged into main |
 | [[Phase 63 - Following Through]] | Merged into main |
 | [[Phase 64 - Deeper Lessons]] | Merged into main |
+| [[OBRIUM Phase 0 - Rename]] | Built and checked on its branch, not pushed |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -151,6 +152,8 @@ Start here. Every note is reachable from this page.
 | 2026-12-28 S65 | [[2026-12-28 S65 Money and mood]] | [[PE-S65 Session 65 story]] |
 | 2026-12-28 S66 | [[2026-12-28 S66 Following through]] | [[PE-S66 Session 66 story]] |
 | 2026-12-28 S67 | [[2026-12-28 S67 Deeper lessons]] | [[PE-S67 Session 67 story]] |
+| 2026-12-28 S68 | [[2026-12-28 S68 OBRIUM audit]] | [[PE-S68 Session 68 story]] |
+| 2026-12-28 S69 | [[2026-12-28 S69 OBRIUM Phase 0 and 1]] | [[PE-S69 Session 69 story]] |
 
 ## The app runs in the browser
 

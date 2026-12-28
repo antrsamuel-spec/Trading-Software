@@ -363,7 +363,7 @@ try {
   let csv = "";
   for (let i = 0; i < 40 && !csv; i++) {
     await sleep(250);
-    const file = readdirSync(`${OUT}/downloads`).find((f) => f.startsWith("trades-") && f.endsWith(".csv"));
+    const file = readdirSync(`${OUT}/downloads`).find((f) => f.startsWith("OBRIUM_trades-") && f.endsWith(".csv"));
     if (file) csv = readFileSync(`${OUT}/downloads/${file}`, "utf-8");
   }
   check("CSV export downloads the trade list as a file", csv.startsWith("direction,quantity,entry_time") && (csv.trim().split("\n").length === tradeRows + 1 || csv.trim().split("\n").length > 500), csv.split("\n")[0]);
@@ -847,6 +847,12 @@ try {
     await click("indicators-button"); await js(`document.querySelector('#indicators-menu [data-indicator="cumdelta"] .ind-remove').click()`); await sleep(400);
     check("footprint: delta and cumulative delta are indicators that can be removed and added", /fpdelta,fpcum/.test(both) && !/fpcum/.test(await panes()), `${both} -> ${await panes()}`);
     await js(`document.querySelector('#indicators-menu [data-add="cumdelta"]').click()`); await sleep(300);
+    // OBRIUM item 3: a running total that does not reach back to midnight UTC says from when it counts.
+    {
+      const label = await js(`document.querySelector('#chart-cell .pane-label[data-indicator="cumdelta1"], #chart-cell .pane-label[data-indicator="fpcum"]')?.textContent ?? ""`);
+      const since = await js(`/trades since/.test(document.getElementById("fp-info")?.textContent ?? "")`);
+      check("footprint: the running total says from when it counts, unless that is midnight UTC", since && /Cumulative delta\s*[-+\d.kM,]+( since \d\d:\d\d, not midnight UTC)?$/.test(label), label);
+    }
     // D-142: heavy absorption is offered here, where the trades are.
     await js(`document.querySelector('#indicators-menu [data-add="absorption"]').click()`); await sleep(500);
     check("footprint: heavy absorption can be added and counts its marks", /Heavy absorption 2\.5, 20 (no marks|\d+ marks?, \d+ still holds?)/.test(await text("readout")), await text("readout"));
@@ -1213,6 +1219,16 @@ try {
   const backToCandles = await until(`(document.getElementById("readout")?.textContent || "").length > 10`, 60000);
   check("live heatmap: switching back to candles restores the candle chart", backToCandles && await js(`!document.getElementById("live-heatmap")`));
 
+  // ---- OBRIUM item 2: one indicator says whether the data is current ----------------------------------
+  {
+    const health = () => js(`document.getElementById("data-health")?.getAttribute("aria-label") ?? ""`);
+    const net = (offline) => send("Network.emulateNetworkConditions", { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    check("data health: live while prices arrive", await until(`document.getElementById("data-health")?.dataset.state === "ok"`, 30000), await health());
+    await net(true);
+    check("data health: a lost network shows within a few seconds, and figures turn grey", await until(`document.getElementById("data-health")?.dataset.state === "offline" && document.documentElement.dataset.health === "offline"`, 5000), await health());
+    await net(false);
+    check("data health: clears when the network is back", await until(`document.getElementById("data-health")?.dataset.state === "ok"`, 30000), await health());
+  }
   // ---- Phase 14: indicators in resizable panes, multi-chart layouts (D-097) ------------------------
   // The engine may still be finishing the heatmap's archive downloads: wait for the 5m bars before reading values.
   check("indicators: chart back on BTC 5m", await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 5m")`, 180000), await text("readout"));
@@ -1222,7 +1238,7 @@ try {
   check("indicators: volume pane by default, labelled; its figure stands above the chart only", /^Volume$/.test((await paneLabel("volume1"))?.text ?? ""), JSON.stringify(await paneLabel("volume1")));
   await click("indicators-button");
   check("indicators: menu opens with every indicator", (await js(`[...document.querySelectorAll("#indicators-menu [data-add]")].map(b => b.dataset.add).join(",")`))
-    === "book,sma,ema,bb,vwap,hvn,absorption,expected,quarters,volume,rsi,macd,atr,stoch");
+    === "book,sma,ema,bb,vwap,vp,hvn,absorption,expected,quarters,volume,rsi,macd,atr,stoch");
   await js(`document.querySelector('#indicators-menu [data-add="rsi"]').click()`);
   await js(`document.querySelector('#indicators-menu [data-add="sma"]').click()`);
   await js(`document.querySelector('#indicators-menu [data-add="macd"]').click()`);
@@ -1232,6 +1248,27 @@ try {
   check("indicators: MACD pane shows MACD / signal / histogram", /^MACD 12, 26, 9 -?[\d.]+ \/ -?[\d.]+ \/ -?[\d.]+$/.test((await paneLabel("macd1"))?.text ?? ""),
     JSON.stringify(await paneLabel("macd1")));
   check("indicators: SMA drawn on the price with its value in the readout", /SMA 20 [\d.]+/.test(await text("readout")), await text("readout"));
+  // D-161: the Volume profile indicator: its range, its side and the room it keeps beside the candles.
+  {
+    await js(`document.querySelector('#indicators-menu [data-add="vp"]').click()`);
+    const told = async () => { const m = /Volume profile POC ([\d.]+) · value area ([\d.]+)–([\d.]+) · (\d+) candles/.exec(await text("readout")); return m ? { poc: +m[1], val: +m[2], vah: +m[3], candles: +m[4] } : null; };
+    await until(`/Volume profile POC/.test(document.getElementById("readout").textContent)`, 5000);
+    const seen = await told();
+    check("volume profile: the readout gives the point of control inside the value area", !!seen && seen.val <= seen.poc && seen.poc <= seen.vah, JSON.stringify(seen));
+    const setTo = (key, v) => js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="vp1"] [data-param="${key}"]'); const proto = el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, "value").set.call(el, "${v}"); el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); })()`);
+    // How many pixels of the strip at each edge differ from the strip as it was: the bars come and go there.
+    const strip = (right) => js(`(() => { const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0], w = Math.round(c.width * 0.05); return Array.from(c.getContext("2d").getImageData(${right} ? c.width - w : 0, Math.round(c.height * 0.1), w, Math.round(c.height * 0.8)).data.filter((_, i) => i % 4 === 2)); })()`);
+    const differ = (a, b) => a.filter((x, i) => Math.abs(x - b[i]) > 8).length;
+    await sleep(700); const rightOn = await strip(true), leftOff = await strip(false);
+    await setTo("side", 0); await sleep(900);
+    const toLeft = differ(leftOff, await strip(false)), goneRight = differ(rightOn, await strip(true));
+    check("volume profile: stands on the right at first, and on the left when asked", toLeft > 500 && goneRight > 500, `${toLeft} pixels changed on the left, ${goneRight} on the right`);
+    await setTo("side", 1); await setTo("range", 1); await setTo("candles", 100); await sleep(900);
+    check("volume profile: Last candles counts that many", (await told())?.candles === 100, JSON.stringify(await told()));
+    check("volume profile: offered once", await js(`document.querySelector('#indicators-menu [data-add="vp"]').disabled`));
+    await snap("12d1-volume-profile");
+    await js(`document.querySelector('#indicators-menu [data-indicator="vp1"] .ind-remove').click()`); await sleep(500);
+  }
   // D-142: high volume nodes on the price; absorption needs a footprint's trades.
   await js(`document.querySelector('#indicators-menu [data-add="hvn"]').click()`);
   const nodePrices = async () => ((await text("readout")).match(/HVN \d+, \d+ (?:[\d.]+(?: \/ )?)+/)?.[0] ?? "").split(" ").slice(3).filter((x) => x !== "/").map(Number);
@@ -1247,7 +1284,7 @@ try {
     for (let y = r.y + 40; y < r.y + r.h * 0.5; y += 6) { await mouse("mouseMoved", r.x, y); await sleep(60); const m = /· ([\d.]+[kMB]?) at ([\d.]+)–([\d.]+), ([\d.]+)%/.exec(await text("readout")); if (m) rows.set(m[2], { low: Number(m[2]), high: Number(m[3]), share: Number(m[4]) }); }
     const list = [...rows.values()].sort((a, b) => a.low - b.low), sum = list.reduce((a, b) => a + b.share, 0);
     check("indicators: the volume profile names the volume of every price row, and the rows do not overlap", list.length >= 5 && sum <= 101 && list.every((x, i) => x.high > x.low && (i === 0 || x.low >= list[i - 1].high - 1e-6)), `${list.length} rows, ${sum.toFixed(1)}% together`);
-    const bars = () => js(`(() => { const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0], d = c.getContext("2d").getImageData(0, Math.round(c.height * 0.1), Math.round(c.width * 0.04), Math.round(c.height * 0.8)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i + 1] + 30 && d[i + 2] > 90) n++; return n; })()`);
+    const bars = () => js(`(() => { const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0], d = c.getContext("2d").getImageData(Math.round(c.width * 0.96), Math.round(c.height * 0.1), Math.round(c.width * 0.04), Math.round(c.height * 0.8)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i + 1] + 30 && d[i + 2] > 90) n++; return n; })()`);
     const profile = (v) => js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="hvn1"] input[data-param="profile"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "${v}"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
     const on = await bars(); await profile(0); await sleep(700); const off = await bars(); await profile(20); await sleep(500);
     check("indicators: the profile's bars are drawn, and 0 hides them", on > off + 500, `${on} -> ${off} purple pixels`);
@@ -1511,7 +1548,7 @@ try {
     check("live prices: a charted market is not shown a second time in the top bar", !(await js(`!!document.querySelector('#price-strip [data-symbol="${onChart}"]')`)), `${onChart} | ${strip}`);
     const t1 = await js(`document.title`);
     await sleep(4000);
-    check("live prices: the browser tab shows the first chart's price", /^[A-Z0-9]+ [\d.]+ · Trading Research$/.test(t1), t1);
+    check("live prices: the browser tab shows the first chart's price", /^[A-Z0-9]+ [\d.]+ · OBRIUM$/.test(t1), t1);
     await js(`document.querySelector('#price-strip [data-symbol="${other}"]').click()`);
     check("live prices: clicking a price charts that market", await until(`(document.getElementById("readout")?.textContent || "").startsWith("${other}")`, 60000), await text("readout"));
     await pickTicker("symbol", "btc");
@@ -1967,13 +2004,11 @@ try {
     // Phase 40: the world economy (D-126)
     const cells = (sel) => js(`[...document.querySelectorAll("#term-panel-3 ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`);
     const big3 = async (name) => { await js(`document.querySelector('#term-panel-3 [aria-label="Enlarge"]').click()`); await sleep(1200); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
-    // The BIS was out of service for hours on 25 December 2026. Then the pages have to say so, and there is nothing to compare.
+    // The BIS is out of service now and then. The pages then show a dated stored copy (D-166), and the same checks hold for it.
     const bisDown = !(await bisUp()); bisTrouble ||= bisDown;
     await go("ECON");
-    if (bisDown) {
-      console.log("NOTE  ECON and COUN not checked: the statistics of the BIS are out of service");
-      check("economy: ECON says that its source does not answer", await ready(3, `/BIS|Bank for International Settlements/.test(p.querySelector(".banner")?.textContent ?? "")`, 60000), await inPanel(3, ".banner"));
-    } else {
+    if (bisDown) check("economy: while the BIS is down, ECON names the day of its stored copy and offers to try again", await ready(3, `/stored copy of \\d/.test(p.querySelector("[data-copy]")?.textContent ?? "") && !!p.querySelector("[data-copy] [data-retry]")`, 60000), await inPanel(3, ".banner"));
+    {
     check("economy: ECON lists the twelve largest economies with rate and inflation", await ready(3, `p.querySelectorAll("tr[data-country]").length === 12 && [...p.querySelectorAll("tr[data-country]")].every((r) => /%/.test(r.children[1].textContent) && /%/.test(r.children[3].textContent) || r.dataset.country === "AR")`, 60000), JSON.stringify((await cells("tr[data-country]")).slice(0, 3)));
     // The exchange rates come from another source and can arrive later than the rates and inflation.
     await ready(3, `/%/.test(p.querySelector('tr[data-country="JP"]')?.children[5].textContent)`, 30000);
@@ -2161,6 +2196,12 @@ try {
 
     await go("BTC GEX");
     check("open options: GEX lists the strikes around the price, with six tiles above", await ready(3, `p.querySelectorAll("#gex-2 tr[data-strike]").length >= 15 && p.querySelectorAll(".level-line.now").length === 1 && p.querySelectorAll("[data-tile]").length === 6`, 60000), (await inPanel(3, ".term-screen")).slice(0, 200));
+    // OBRIUM item 1: the price on these screens is Deribit's index, named and dated.
+    {
+      const line = await js(`document.querySelector("#gex-2 tr.level-line.now")?.textContent ?? ""`), index = (await (await fetch("https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd")).json()).result.index_price;
+      const shown = Number((/Deribit index ([\d,.]+)/.exec(line)?.[1] ?? "").replaceAll(",", ""));
+      check("open options: the price is Deribit's index, with its age", Math.abs(shown / index - 1) < 0.002 && /\d+ s old/.test(line), `${line} against ${index}`);
+    }
     const around = await js(`(() => { const rows = [...document.querySelectorAll("${p3} #gex-2 tbody tr")], k = rows.findIndex((r) => r.classList.contains("now")), s = (d) => { let j = k + d; while (rows[j] && !rows[j].dataset.strike) j += d; return Number(rows[j]?.dataset.strike); }; return { above: s(-1), below: s(1), price: rows[k].textContent }; })()`);
     check("open options: the price stands between the strikes around it", around.above >= n(around.price) && around.below < n(around.price), JSON.stringify(around));
     // The Python engine asks the exchange itself and uses its own code. GEX opens with the options of 90 days, as the engine does.
@@ -2736,7 +2777,7 @@ try {
     const menu = async (kind) => { await click("term-save-3"); await sleep(200); await js(`document.querySelector('.term-menu-pop [data-save="${kind}"]').click()`); };
     await go("BTC HP 1H"); await ready(3, `p.querySelectorAll("tbody tr").length > 50`, 40000);
     const csv = await saved(() => menu("csv")), lines = csv.bytes.toString("utf8").replace(/^\ufeff/, "").split("\r\n");
-    check("saving: the price history becomes a file with exact UTC times and its source", /^BTC_HP_1H_.*\.csv$/.test(csv.name) && lines[0] === "time_utc,open,high,low,close,volume" && /^\d{4}-\d\d-\d\dT\d\d:00:00.000Z,[\d.]+,/.test(lines[1]) && /Binance/.test(lines.at(-2)), `${csv.name} ${lines[1]} ${lines.at(-2)}`);
+    check("saving: the price history becomes a file with exact UTC times and its source", /^OBRIUM_BTC_HP_1H_.*\.csv$/.test(csv.name) && lines[0] === "time_utc,open,high,low,close,volume" && /^\d{4}-\d\d-\d\dT\d\d:00:00.000Z,[\d.]+,/.test(lines[1]) && /Binance/.test(lines.at(-2)), `${csv.name} ${lines[1]} ${lines.at(-2)}`);
     await go("MOST VOL"); await ready(3, `p.querySelectorAll("tbody tr").length >= 10`);
     const most = await saved(() => menu("csv")), top = most.bytes.toString("utf8").split("\r\n");
     check("saving: any table can be saved, with full numbers", top.length > 12 && /^\ufeff?#,Market,Name,Last,24 h,Volume,Funding/.test(top[0]) && Number(top[1].split(",")[5]) > 1e8, top.slice(0, 2).join(" / "));
@@ -3435,9 +3476,9 @@ try {
   check("Legal: scales tab sits near the end, 11 texts",
     ["tab-academy", "tab-appearance"].includes(await js(`document.getElementById("tab-legal").nextElementSibling?.id`))
     && (await js(`document.querySelectorAll("[id^=lg-doc-]").length`)) === 11, await js(`document.querySelectorAll("[id^=lg-doc-]").length`));
-  check("Legal: new logo (three candles) in the ribbon and as the tab icon",
-    (await js(`document.querySelectorAll(".ribbon-brand svg rect").length`)) === 4
-    && (await js(`document.querySelector("link[rel=icon]").href.includes("rect")`)));
+  check("Legal: the logo (ring and three candles) in the ribbon and as the tab icon",
+    (await js(`document.querySelectorAll(".ribbon-brand svg circle").length + " " + document.querySelectorAll(".ribbon-brand svg rect").length`)) === "1 3"
+    && (await js(`fetch(document.querySelector("link[rel=icon]").href).then((r) => r.text()).then((t) => (t.match(/<circle/g)?.length ?? 0) + " " + (t.match(/<rect/g)?.length ?? 0))`)) === "1 3");
   await click("lg-doc-imprint");
   await sleep(150);
   check("Legal: imprint marks missing details; the reminder shows on the owner's own computer",
@@ -3462,6 +3503,13 @@ try {
   check("the page and engine contact only the hosts named in the privacy policy and the CSP", inHeader.size > 10 && unnamed.length === 0, `${contacted.length} contacted; not named: ${unnamed.join(", ") || "none"}`);
   await click("lg-doc-storage");
   await sleep(150);
+  // OBRIUM item 30: the local error log takes out addresses and queries, and can be emptied.
+  await js(`window.dispatchEvent(new ErrorEvent("error", { error: new Error("test fault for me@example.com at https://example.org/a?token=1") }))`);
+  await sleep(300);
+  const logged = await text("lg-errors");
+  check("error log: an error is noted without the email address or the address's query", /test fault for \[email\] at https:\/\/example\.org\/a/.test(logged) && !/me@example|token=/.test(logged), logged);
+  await click("lg-errors-clear"); await sleep(200);
+  check("error log: it can be emptied", /nothing has been noted/.test(await text("lg-errors")), await text("lg-errors"));
   await click("lg-clear-storage");
   await sleep(1500);
   check("Legal: clearing the site's browser storage removes every key and the engine's database",

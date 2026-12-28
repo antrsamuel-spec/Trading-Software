@@ -63,14 +63,15 @@ class DeribitOptions:
         if not instruments or not summary:
             raise ProviderError(f"Deribit returned no {currency} options.")
         info = pd.DataFrame(instruments)[["instrument_name", "strike", "option_type", "expiration_timestamp", "contract_size"]]
-        book = pd.DataFrame(summary)[["instrument_name", "open_interest", "mark_iv", "underlying_price", "creation_timestamp"]]
+        book = pd.DataFrame(summary)[["instrument_name", "open_interest", "mark_iv", "underlying_price", "estimated_delivery_price", "creation_timestamp"]]
         chain = info.merge(book, on="instrument_name", how="inner")
         stamp_ms = int(book["creation_timestamp"].max())
         chain["years"] = (chain["expiration_timestamp"] - stamp_ms) / 1000.0 / (365.0 * 24 * 3600)
         chain["iv"] = chain["mark_iv"].astype("float64") / 100.0
         chain["type"] = chain["option_type"]
         chain["expiry"] = pd.to_datetime(chain["expiration_timestamp"], unit="ms", utc=True).dt.strftime("%Y-%m-%d")
-        spot = float(chain["underlying_price"].median())  # per-expiry futures prices; the median is a stable reference
+        spot = float(chain["estimated_delivery_price"].median())  # Deribit's index: one figure, repeated on every row
+        chain["basis"] = chain["underlying_price"].astype("float64") / spot  # each expiry's own future against it
         result = ChainSnapshot(chain, spot, datetime.fromtimestamp(stamp_ms / 1000, tz=timezone.utc))
         self._cache[currency] = (self._clock(), result)
         return result

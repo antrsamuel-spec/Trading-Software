@@ -71,7 +71,7 @@ The same idea scales up. Add up the volume at each price over a whole session an
 - the previous day's POC and value area as reference prices;
 - whether the price is accepted (trades for a while) or rejected (moves away fast) outside the value area.
 
-This app shows per-bar POCs, and the volume profile over many candles with its **high volume nodes**: the next lesson, [[AC 3.12 HVN and the volume profile|HVN and the volume profile]]. For longer reference prices, the builder offers related daily levels such as **VWAP** (lesson [[AC 5.7 VWAP, the average price paid|VWAP, the average price paid]]), **Previous day high / low / close** and **Classic pivot points**.
+This app shows per-bar POCs, a **Volume profile** indicator for the range you choose, and **high volume nodes**: the next lesson, [[AC 3.12 HVN and the volume profile|HVN and the volume profile]]. For longer reference prices, the builder offers related daily levels such as **VWAP** (lesson [[AC 5.7 VWAP, the average price paid|VWAP, the average price paid]]), **Previous day high / low / close** and **Classic pivot points**.
 
 > [!info] Why prices return to high-volume areas, sometimes
 > A common belief is that prices are "drawn back" to high-volume prices. The reasoning: those are prices where many participants hold positions, and they may defend them or exit there. Low-volume areas, where the price moved quickly, are thought to be crossed quickly again.

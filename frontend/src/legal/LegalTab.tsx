@@ -2,11 +2,12 @@
  * The Legal tab (D-091, D-094): imprint, terms, risk and no-advice, hypothetical performance,
  * privacy policy, browser storage, data sources, licences, trademarks and accessibility.
  */
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 
 import { Markdown, MarkdownLinks, type LinkTarget } from "../academy/Markdown";
 import { ScalesIcon } from "../components/Icons";
 import { clearSiteStorage, STORAGE_KEYS, useLegal } from "./access";
+import { clearErrors, errorExport, errors, ERRORS_CHANGED } from "../errorLog";
 import { LEGAL_BY_ID, LEGAL_DOCS, placeholderValues } from "./docs";
 import { fill } from "./texts";
 
@@ -27,12 +28,37 @@ function StorageTools() {
   const stored = STORAGE_KEYS.filter((k) => { try { return localStorage.getItem(k) !== null; } catch { return false; } });
   return (
     <div className="lg-tools">
-      <span className="muted small">Settings stored in this browser right now: {stored.length ? stored.map((k) => <code key={k}>{k}</code>) : "none"}</span>
+      <span className="muted small">Settings stored in this browser right now: {stored.length ? stored.map((k) => <Fragment key={k}><code>{k}</code>{" "}</Fragment>) : "none"}</span>
       <button type="button" id="lg-clear-storage" onClick={() => { void clearSiteStorage().then((ok) => setDone(ok ? "ok" : "partly")); }}>
         Clear all data stored by this site
       </button>
       {done === "ok" && <span className="small" id="lg-cleared">Cleared, including downloaded prices and saved strategies. Reload the page to start fresh.</span>}
       {done === "partly" && <span className="small" id="lg-cleared">Settings cleared, but the browser did not delete the engine's data yet. Close other tabs of this site, then use your browser's "Clear site data".</span>}
+    </div>
+  );
+}
+
+/** The log of what went wrong (OBRIUM item 30): it stays here until it is exported or cleared. */
+function ErrorLog() {
+  const [list, setList] = useState(errors);
+  useEffect(() => {
+    const again = () => setList(errors());
+    window.addEventListener(ERRORS_CHANGED, again);
+    again();
+    return () => window.removeEventListener(ERRORS_CHANGED, again);
+  }, []);
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([errorExport()], { type: "application/json" })), a = document.createElement("a");
+    a.href = url;
+    a.download = `OBRIUM_errors-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  return (
+    <div className="lg-tools" id="lg-errors">
+      <span className="muted small">Error log: {list.length ? `${list.length} kept, newest: ${list[0]!.where}, ${list[0]!.message}` : "nothing has been noted."}</span>
+      <button type="button" id="lg-errors-save" disabled={!list.length} onClick={save}>Export error log</button>
+      <button type="button" id="lg-errors-clear" disabled={!list.length} onClick={clearErrors}>Empty the error log</button>
     </div>
   );
 }
@@ -57,7 +83,7 @@ export function LegalTab({ doc, onDoc }: Props) {
       {showReminder && (
         <div className="banner" id="lg-reminder" role="status">
           Shown only on your own computer: the imprint and privacy policy are missing your {legal!.missing.map((m) => FIELD_NAMES[m] ?? m).join(", ")}.
-          Enter them in <code>config/legal.toml</code> and redeploy before sharing the site.
+          Before sharing the site, set <code>IMPRINT_NAME</code>, <code>IMPRINT_ADDRESS</code>, <code>IMPRINT_COUNTRY</code>, <code>IMPRINT_EMAIL</code> and <code>IMPRINT_RESPONSIBLE</code> in Vercel (or the private <code>.env</code> file) and redeploy. Do not write them into the repository: it is public.
         </div>
       )}
       <div className="lg-layout">
@@ -74,7 +100,7 @@ export function LegalTab({ doc, onDoc }: Props) {
           <MarkdownLinks.Provider value={links}>
             <Markdown text={fill(current.body, values)} className="md lg-md" />
           </MarkdownLinks.Provider>
-          {current.id === "storage" && <StorageTools />}
+          {current.id === "storage" && <><StorageTools /><ErrorLog /></>}
         </article>
       </div>
     </div>

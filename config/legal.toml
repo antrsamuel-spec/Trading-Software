@@ -1,5 +1,7 @@
 # Legal settings (D-091). Read by the app; shown in Legal -> Imprint, Privacy policy and Terms.
-# Fill in [operator] before sharing the public address (Notes/Legal/LG-35 Owner checklist).
+# The repository is public: do not write your name or address here. Set IMPRINT_NAME, IMPRINT_ADDRESS, IMPRINT_EMAIL,
+# IMPRINT_COUNTRY and IMPRINT_RESPONSIBLE in Vercel and in the untracked .env file instead (D-159); they win over these lines.
+# Fill them in before sharing the public address (Notes/Legal/LG-35 Owner checklist).
 # Restart the app after editing.
 
 [operator]
@@ -33,6 +35,6 @@ rate_limit_per_5_minutes = 300
 
 [versions]
 # Raise a version when you change that text; the first-visit notice reappears when "terms" changes.
-terms = "2.6"
-privacy = "2.23"
+terms = "3.0"
+privacy = "3.0"
 updated = "2026-12-28"

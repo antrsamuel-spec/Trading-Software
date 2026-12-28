@@ -12,11 +12,11 @@ import { DAY, dayOf, joinCurves, readFedRate, readTreasury, type Curve, type Poi
 
 const BIS = "https://stats.bis.org/api/v1/data", ECB = "https://data-api.ecb.europa.eu/service/data", FX = "https://api.frankfurter.dev/v1",
   BLS = "https://api.bls.gov/publicAPI/v1/timeseries/data", NYFED = "https://markets.newyorkfed.org/api/rates/unsecured/effr";
-const HOUR = 3_600_000;
+const HOUR = 3_600_000, WAIT = 30_000;
 
 export async function ask(url: string, who: string): Promise<Response> {
   let r: Response;
-  try { r = await fetch(url); } catch { throw new Error(`${who} could not be reached.`); }
+  try { r = await fetch(url, { signal: AbortSignal.timeout(WAIT) }); } catch { throw new Error(`${who} could not be reached.`); }
   if (r.status === 429) throw new Error(`${who} asks for a pause. Try again in a few minutes.`);
   if (!r.ok && r.status !== 404) throw new Error(`${who} answered with an error (${r.status}).`);
   return r;
@@ -63,6 +63,48 @@ export function bySeries(list: readonly Row[], by: string): Map<string, Point[]>
   return out;
 }
 
+// ---- the stored copy -----------------------------------------------------------------------------
+
+/** The BIS statistics as of one day (D-166), made by scripts/bis_snapshot.py and loaded only when the BIS cannot be asked. */
+interface Copy {
+  made: string;
+  rates: Record<string, Run>;
+  inflation: Record<string, Pair[]>;
+  strength: Record<string, Pair[]>;
+  debt: Record<string, Partial<Record<"G" | "H", Pair[]>>>;
+  houses: Record<string, Pair[]>;
+}
+type Pair = [string, number];
+export interface Run { end: string; changes: [string, number | null][] }
+
+const points = (list: readonly Pair[] = []): Point[] => list.map(([period, value]) => ({ time: dayOf(period), value }));
+
+/** One value per day from the days of change; a null opens a hole that stays a hole. */
+export function unroll(run: Run | undefined): Point[] {
+  const out: Point[] = [];
+  run?.changes.forEach(([from, value], i) => {
+    const next = run.changes[i + 1], stop = next ? dayOf(next[0]) - DAY : dayOf(run.end);
+    if (value !== null) for (let time = dayOf(from); time <= stop; time += DAY) out.push({ time, value });
+  });
+  return out;
+}
+
+const copies = new WeakMap<object, string>();
+/** The day of the stored copy an answer comes from, or null for a live answer. */
+export const copyOf = (data: unknown): string | null => (data && typeof data === "object" ? copies.get(data) ?? null : null);
+
+/** The live answer; if that fails, the same from the stored copy. A copy with nothing to say leaves the error standing. */
+async function orCopy<T extends Point[] | Map<string, Point[]>>(live: () => Promise<T>, pick: (c: Copy) => T): Promise<T> {
+  try { return await live(); } catch (e) {
+    const file = (await import("./bis_stored.json")).default as unknown as Copy, data = pick(file);
+    if (!(data instanceof Map ? data.size : data.length)) throw e;
+    copies.set(data, file.made);
+    return data;
+  }
+}
+const from = (list: Point[], month: string) => list.filter((p) => p.time >= dayOf(month));
+const each = <V>(set: Record<string, V>, read: (v: V) => Point[]) => new Map(Object.entries(set).map(([area, v]) => [area, read(v)]));
+
 /** A BIS table; no such series (404) is an empty table. */
 const bis = (path: string, by: string, age = 2 * HOUR) => kept(`bis:${path}:${by}`, age, async () => {
   const r = await ask(`${BIS}/${path}&format=csv&detail=dataonly`, "The BIS");
@@ -71,20 +113,21 @@ const bis = (path: string, by: string, age = 2 * HOUR) => kept(`bis:${path}:${by
 const since = (years: number) => `${new Date().getUTCFullYear() - years}-${String(new Date().getUTCMonth() + 1).padStart(2, "0")}`;
 
 /** Key rates of every central bank, day by day for three years. */
-export const allRates = () => bis(`WS_CBPOL/D?startPeriod=${since(3)}-01`, "REF_AREA");
+export const allRates = () => orCopy(() => bis(`WS_CBPOL/D?startPeriod=${since(3)}-01`, "REF_AREA"), (c) => each(c.rates, (r) => from(unroll(r), since(3))));
 /** Newest yearly inflation of every country. */
-export const allInflation = () => bis("WS_LONG_CPI/M..771?lastNObservations=3", "REF_AREA");
+export const allInflation = () => orCopy(() => bis("WS_LONG_CPI/M..771?lastNObservations=3", "REF_AREA"), (c) => each(c.inflation, (l) => points(l.slice(-3))));
 /** Each currency against those of its trading partners, day by day for a year and a bit (the same values as on the country's page). */
-export const allStrength = () => bis(`WS_EER/D.N.B?startPeriod=${new Date(Date.now() - 400 * DAY * 1000).toISOString().slice(0, 10)}`, "REF_AREA");
+export const allStrength = () => orCopy(() => bis(`WS_EER/D.N.B?startPeriod=${new Date(Date.now() - 400 * DAY * 1000).toISOString().slice(0, 10)}`, "REF_AREA"),
+  (c) => each(c.strength, (l) => points(l).filter((p) => p.time >= Date.now() / 1000 - 401 * DAY)));
 
 const one = (m: Map<string, Point[]>, key: string) => m.get(key) ?? [];
-export const rateOf = async (area: string, years: number) => one(await bis(`WS_CBPOL/D.${area}?startPeriod=${since(years)}-01`, "REF_AREA"), area);
-export const inflationOf = async (area: string, years: number) => one(await bis(`WS_LONG_CPI/M.${area}.771?startPeriod=${since(years)}`, "REF_AREA"), area);
-export const strengthOf = async (area: string, years: number) => one(await bis(`WS_EER/D.N.B.${area}?startPeriod=${since(years)}-01`, "REF_AREA"), area);
+export const rateOf = (area: string, years: number) => orCopy(async () => one(await bis(`WS_CBPOL/D.${area}?startPeriod=${since(years)}-01`, "REF_AREA"), area), (c) => from(unroll(c.rates[area]), since(years)));
+export const inflationOf = (area: string, years: number) => orCopy(async () => one(await bis(`WS_LONG_CPI/M.${area}.771?startPeriod=${since(years)}`, "REF_AREA"), area), (c) => from(points(c.inflation[area]), since(years)));
+export const strengthOf = (area: string, years: number) => orCopy(async () => one(await bis(`WS_EER/D.N.B.${area}?startPeriod=${since(years)}-01`, "REF_AREA"), area), (c) => from(points(c.strength[area]), since(years)));
 /** Debt of the government ("G") and of households ("H") in percent of a year's output. */
-export const debtOf = (area: string) => bis(`WS_TC/Q.${area}.G+H.A.M.770.A?lastNObservations=5`, "TC_BORROWERS");
+export const debtOf = (area: string) => orCopy(() => bis(`WS_TC/Q.${area}.G+H.A.M.770.A?lastNObservations=5`, "TC_BORROWERS"), (c) => each(c.debt[area] ?? {}, points));
 /** Yearly change of house prices after inflation. */
-export const housesOf = async (area: string) => one(await bis(`WS_SPP/Q.${area}.R.771?lastNObservations=1`, "REF_AREA"), area);
+export const housesOf = (area: string) => orCopy(async () => one(await bis(`WS_SPP/Q.${area}.R.771?lastNObservations=1`, "REF_AREA"), area), (c) => points(c.houses[area]));
 
 // ---- the Fed's key rate --------------------------------------------------------------------------
 

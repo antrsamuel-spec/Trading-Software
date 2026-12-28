@@ -17,7 +17,7 @@ interface Props {
 
 export const MAX_INDICATORS = 8;
 /** Indicators that make no sense twice on one chart. */
-const ONCE: IndicatorKind[] = ["volume", "hvn", "absorption", "expected", "quarters"];
+const ONCE: IndicatorKind[] = ["volume", "vp", "hvn", "absorption", "expected", "quarters"];
 
 export function IndicatorMenu({ value, onChange, extras = [], trades = false, visible }: Props) {
   const pid = usePid(), shown = extras.filter((x) => x.on);
@@ -42,11 +42,15 @@ export function IndicatorMenu({ value, onChange, extras = [], trades = false, vi
               {DEF[c.kind].params.map((p) => (
                 <label key={p.key} className="ind-param" title={p.label}>
                   <span className="muted">{p.label}</span>
-                  <input type="number" min={p.min} max={p.max} step={p.step ?? 1} value={c.params[p.key] ?? p.value}
-                    data-param={p.key} onChange={(e) => {
-                      const v = Number(e.target.value);
-                      if (Number.isFinite(v) && v >= p.min && v <= p.max) setParam(c.id, p.key, v);
-                    }} />
+                  {p.choices
+                    ? <select value={c.params[p.key] ?? p.value} data-param={p.key} onChange={(e) => setParam(c.id, p.key, Number(e.target.value))}>
+                      {p.choices.map((name, v) => <option key={name} value={v}>{name}</option>)}
+                    </select>
+                    : <input type="number" min={p.min} max={p.max} step={p.step ?? 1} value={c.params[p.key] ?? p.value}
+                      data-param={p.key} onChange={(e) => {
+                        const v = Number(e.target.value);
+                        if (Number.isFinite(v) && v >= p.min && v <= p.max) setParam(c.id, p.key, v);
+                      }} />}
                 </label>
               ))}
               <button type="button" className="ind-remove" aria-label={`Remove ${indicatorTitle(c)}`} title="Remove"

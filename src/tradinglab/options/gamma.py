@@ -1,5 +1,8 @@
 """Gamma exposure (GEX) estimates from an options chain. EVERY OUTPUT IS AN ESTIMATE.
 
+The price is the exchange's index. Every expiry is priced on its own futures price:
+S = index x basis, basis = that future / index (1 where not given).
+
 Per option (Black-Scholes, rate 0, time in 365-day years, implied volatility from
 the exchange's mark):
     gamma  = N'(d1) / (S * sigma * sqrt(T))          change in delta per $1 move
@@ -28,6 +31,7 @@ ASSUMPTIONS = [
     "ESTIMATE ONLY: real dealer positioning is not public; these levels are a model, not observed data.",
     "Dealers are assumed long the calls and short the puts that customers hold (calls count +, puts -).",
     "Gamma from Black-Scholes with the exchange's mark implied volatility, interest rate 0, 365-day year.",
+    "The price shown is Deribit's index; each expiry's gamma is taken at its own futures price (index x basis).",
     "GEX = gamma x open interest x contract size x price^2 x 1%: dollars of hedging per 1% move.",
     "The zero-gamma level re-prices every option at other underlying prices with implied volatility held fixed.",
 ]
@@ -44,6 +48,8 @@ def bs_gamma(spot: np.ndarray | float, strike, vol, years) -> np.ndarray:
 
 def gex(chain: pd.DataFrame, spot: float) -> np.ndarray:
     """Signed GEX per option at underlying price ``spot`` (vectorised)."""
+    if "basis" in chain.columns:
+        spot = spot * chain["basis"].to_numpy(dtype="float64")
     gamma = bs_gamma(spot, chain["strike"], chain["iv"], chain["years"])
     sign = np.where(chain["type"].to_numpy() == "call", 1.0, -1.0)
     return sign * gamma * chain["open_interest"].to_numpy() * chain["contract_size"].to_numpy() * spot * spot * 0.01

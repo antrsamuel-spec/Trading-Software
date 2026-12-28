@@ -68,7 +68,7 @@ export function GammaLadder({ i, page, zone, visible, symbol }: ScreenProps) {
               const flipHere = !sawFlip && r.strike < levels.flip!, priceHere = !sawPrice && r.strike < price, iv = data.iv.get(r.strike), change = data.was?.get(r.strike);
               if (flipHere) sawFlip = true;
               if (priceHere) sawPrice = true;
-              const flip = flipHere && line("flip", <>Zero gamma {num(levels.flip!, d > 1 ? d : 0)} <small>estimated</small></>), now = priceHere && line("now", <>Price <Tick value={price}>{num(price, d)}</Tick></>);
+              const flip = flipHere && line("flip", <>Zero gamma {num(levels.flip!, d > 1 ? d : 0)} <small>estimated</small></>), now = priceHere && line("now", <>Deribit index <Tick value={price}>{num(price, d)}</Tick> <small>{Math.max(0, Math.round((Date.now() - chain.indexAt) / 1000))} s old</small></>);
               return (
                 <Fragment key={r.strike}>
                   {levels.flip !== null && levels.flip > price ? <>{flip}{now}</> : <>{now}{flip}</>}
@@ -186,7 +186,7 @@ function Coins({ i, m, visible, tools }: { i: number; m: Measure; visible: boole
         <table className="term-table heat" id={`gxm-coins-${i}`}>
           <thead><tr><th>From the price</th>{OPTION_COINS.map((c) => <th key={c}><button type="button" className="link" title={`Open the strikes of ${c}`} onClick={() => runIn(i, { symbol: c, fn: FN("GEX"), arg: "" })}>{c}</button></th>)}</tr></thead>
           <tbody>
-            {row("Price", "Middle price of the futures", (x) => num(x.l.price, digits(x.l.price)))}
+            {row("Index", "Deribit's index price: the average of the spot exchanges", (x) => num(x.l.price, digits(x.l.price)))}
             {row("Hedging firms", "Long gamma calms the price, short gamma drives it", (x) => <span className={side(x.l.total)}>{x.l.total >= 0 ? "calm it" : "drive it"}</span>)}
             {row("Net gamma", "Dollars per 1 % move", (x) => <b>{big(x.l.total)}</b>)}
             {row("Zero gamma", "Distance to the price at which the state changes", (x) => (x.l.flip === null ? "–" : away(x.l.flip, x.l.price)))}

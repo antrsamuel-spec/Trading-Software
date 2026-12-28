@@ -42,6 +42,7 @@ Read them in order the first time; each one is short.
 
 ## What happened, session by session
 
+- [[PE-S69 Session 69 story]]: the new name, and being able to trust the screen (28 Dec 2026)
 - [[PE-S1 Session 1 story]]: building the chart (9 Nov 2026)
 - [[PE-S2 Session 2 story]]: improving it (9 Nov 2026)
 - [[PE-S3 Session 3 story]]: the backtester, React and GitHub (10 Nov 2026)
@@ -102,6 +103,7 @@ Read them in order the first time; each one is short.
 - [[PE-S65 Session 65 story]]: money, mood and attention (28 Dec 2026)
 - [[PE-S66 Session 66 story]]: following an idea through (28 Dec 2026)
 - [[PE-S67 Session 67 story]]: lessons that count (28 Dec 2026)
+- [[PE-S68 Session 68 story]]: checking the app against the new brief (28 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
@@ -157,6 +159,7 @@ Read them in order the first time; each one is short.
 - [[PE-79 Money, mood and attention]]
 - [[PE-80 Following an idea through]]
 - [[PE-81 Lessons that show their counting]]
+- [[PE-82 A new name, and the address kept private]]
 - [[PE-S16 Session 16 story]]: the legal side (27 Nov 2026)
 - [[PE-S15 Session 15 story]]: the Academy (22 Nov 2026)
 - [[PE-S14 Session 14 story]]: layouts and colours (16 Nov 2026)

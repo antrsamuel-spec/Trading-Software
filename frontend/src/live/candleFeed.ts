@@ -6,6 +6,7 @@
  * Its mark price comes every second even when nobody trades, as with a stock at night: that keeps the badge honest (F-114).
  * A REST call fills the bars between the loaded history and now, again after each reconnection.
  */
+import { beat, expectFeed, quit } from "./health";
 import { meteredFetch } from "./budget";
 import { heartbeat, STREAM_HOST, type FeedDeps } from "./feed";
 import { convert, type Kline as Row } from "./splits";
@@ -63,6 +64,8 @@ export class CandleFeed {
     };
   }
 
+  private get healthId(): string { return `candles:${this.symbol}:${this.interval}`; }
+
   /** Messages stopped arriving, or the connection is down. */
   silent(): boolean {
     return this.state !== "live" || this.d.now() - this.lastMessage > SILENT_MS;
@@ -72,6 +75,7 @@ export class CandleFeed {
     const gen = ++this.gen;
     this.close();
     this.state = "connecting";
+    expectFeed(this.healthId, "candles", `${this.symbol.toUpperCase()} ${this.interval} candles`, () => this.start(), this.d.now());
     let ws: WebSocket;
     try { ws = new this.d.WebSocket(CANDLES_URL(this.symbol, this.interval)); } catch { this.reconnect(); return; }
     this.ws = ws;
@@ -86,6 +90,7 @@ export class CandleFeed {
     for (const t of [this.retryTimer, this.seedTimer]) if (t) clearTimeout(t);
     this.retryTimer = this.seedTimer = null;
     this.close();
+    quit(this.healthId);
     this.state = "stopped";
     this.bars.clear();
     this.final.clear();
@@ -99,6 +104,7 @@ export class CandleFeed {
     const now = this.d.now();
     if (!Number.isFinite(m.E)) return;
     this.lastMessage = now;
+    beat(this.healthId, now, m.E);
     this.delay = now - m.E;
     this.retries = 0;
     const began = this.state !== "live";

@@ -125,7 +125,11 @@ def load_settings(path: Path = LEGAL_CONFIG) -> LegalSettings:
     cfg = tomllib.loads(path.read_text(encoding="utf-8"))
     public = cfg.get("public_access", {})
     sources = [s for s in public.get("public_data_sources", []) if s not in ALWAYS_PRIVATE and s in PROVIDER_NAMES]
-    return LegalSettings(operator=cfg.get("operator", {}), site=cfg.get("site", {}), public_sources=sources,
+    operator = dict(cfg.get("operator", {}))
+    for key, name in (("name", "NAME"), ("address", "ADDRESS"), ("email", "EMAIL"), ("country", "COUNTRY"), ("content_responsible", "RESPONSIBLE")):
+        if os.environ.get(f"IMPRINT_{name}", "").strip():   # the imprint stays out of the public repository (D-159)
+            operator[key] = os.environ[f"IMPRINT_{name}"].strip()
+    return LegalSettings(operator=operator, site=cfg.get("site", {}), public_sources=sources,
                          read_only=bool(public.get("read_only", True)),
                          rate_limit=int(public.get("rate_limit_per_5_minutes", 300)), versions=cfg.get("versions", {}))
 

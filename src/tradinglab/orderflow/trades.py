@@ -331,6 +331,13 @@ class HistoryLoader:
                 self._thread = threading.Thread(target=self._run, name="footprint-history", daemon=True)
                 self._thread.start()
 
+    def cancel(self, symbol: str) -> None:
+        """Stop loading older hours of one market; what is loaded stays (OBRIUM item 3)."""
+        with self._lock:
+            self._pending.pop(symbol, None)
+            if self._job is not None and self._job.spec.symbol == symbol:
+                self._job = None
+
     def has_pending(self) -> bool:
         with self._lock:
             return self._job is not None or any(hours for _, hours in self._pending.values())

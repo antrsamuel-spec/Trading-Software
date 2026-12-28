@@ -12,6 +12,7 @@
  * quantities are counted in whole quantity steps, POC ties go to the row nearest the bar's middle and then
  * to the lower row, and cumulative delta restarts at UTC midnight.
  */
+import { beat as heardFrom, expectFeed, gap, quit } from "./health";
 import { meteredFetch } from "./budget";
 import type { FootprintBar, FootprintLevel } from "../api";
 import { TRADES_URL, type FeedDeps } from "./feed";
@@ -53,6 +54,7 @@ interface Work {
   trades: number;
   exact: boolean;
   rows: Map<number, { ask: number; bid: number; unknown: number }>;   // units of qtyStep
+  from?: number;
 }
 
 /** Add trades (oldest first) to the bars; returns new bars, the input is not changed. */
@@ -69,7 +71,7 @@ export function mergeTrades(bars: readonly FootprintBar[], trades: readonly Live
     const w: Work = have
       ? {
           time, open: ticks(have.open), high: ticks(have.high), low: ticks(have.low), close: ticks(have.close),
-          trades: have.trades, exact: false,
+          trades: have.trades, exact: false, from: have.cumulative_from,
           rows: new Map(have.levels.map((l) => [Math.round(ticks(l.price) / rowsPer),
             { ask: units(l.ask), bid: units(l.bid), unknown: units(l.unknown) }])),
         }
@@ -97,15 +99,20 @@ export function mergeTrades(bars: readonly FootprintBar[], trades: readonly Live
   const price = (tk: number) => Number((tk * spec.tick).toFixed(10));
   const lastTradeSec = trades[trades.length - 1]!.t / 1000;
   const out: FootprintBar[] = [];
-  let running = 0, day: number | null = null;
+  // The total starts again at midnight UTC and where the engine says it does (after a hole); live bars carry it on.
+  let running = 0, day: number | null = null, from = 0;
+  const count = (today: number, own: number | undefined, delta: number) => {
+    const next = own ?? (today === day ? from : today * DAY_SEC);
+    if (today !== day || next !== from) { running = 0; day = today; from = next; }
+    running += delta;
+  };
   for (const time of [...byTime.keys()].sort((a, b) => a - b)) {
     const item = byTime.get(time)!;
     const today = Math.floor(time / DAY_SEC);
     if (!("rows" in item)) {
       // Untouched server bar: keep it, but carry the running delta from the bars before it.
-      if (today !== day) { running = 0; day = today; }
-      running += units(item.delta);
-      out.push({ ...item, cumulative_delta: qty(running), complete: item.complete || time + spec.intervalSec <= lastTradeSec });
+      count(today, item.cumulative_from, units(item.delta));
+      out.push({ ...item, cumulative_delta: qty(running), cumulative_from: from, complete: item.complete || time + spec.intervalSec <= lastTradeSec });
       continue;
     }
     const rows = [...item.rows.entries()].sort((a, b) => b[0] - a[0]);
@@ -124,12 +131,11 @@ export function mergeTrades(bars: readonly FootprintBar[], trades: readonly Live
       return { price: price(row * rowsPer), bid: qty(c.bid), ask: qty(c.ask), unknown: qty(c.unknown),
         delta: qty(c.ask - c.bid), total: qty(c.ask + c.bid + c.unknown) };
     });
-    if (today !== day) { running = 0; day = today; }
-    running += ask - bid;
+    count(today, item.from, ask - bid);
     out.push({
       time, open: price(item.open), high: price(item.high), low: price(item.low), close: price(item.close),
       volume: qty(ask + bid + unknown), bid: qty(bid), ask: qty(ask), unknown: qty(unknown), delta: qty(ask - bid),
-      cumulative_delta: qty(running), poc: price(poc * rowsPer), trades: item.trades,
+      cumulative_delta: qty(running), cumulative_from: from, poc: price(poc * rowsPer), trades: item.trades,
       // A bar is finished once a trade from a later bar arrived (a quiet market can leave the last one open).
       complete: time + spec.intervalSec <= lastTradeSec,
       exact: item.exact, levels,
@@ -200,6 +206,7 @@ export class TradeStream {
     const gen = ++this.gen;
     this.close();
     this.state = this.retries ? "reconnecting" : "connecting";
+    expectFeed(`tape:${this.symbol}`, "trades", `${this.symbol.toUpperCase()} footprint trades`, () => this.start(), this.d.now());
     let ws: WebSocket;
     try { ws = new this.d.WebSocket(TRADES_URL(this.symbol)); } catch { this.retry(gen); return; }
     this.ws = ws;
@@ -212,6 +219,7 @@ export class TradeStream {
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.retryTimer = null;
     this.close();
+    quit(`tape:${this.symbol}`);
     this.state = "stopped";
   }
 
@@ -235,10 +243,11 @@ export class TradeStream {
     this.retries = 0;
     this.state = "live";
     this.lastMessage = this.d.now();
+    heardFrom(`tape:${this.symbol}`, this.lastMessage);
     // Nobody traded, but the connection is alive (F-114).
     if (!t) { if (began) for (const fn of this.listeners) fn(); return; }
     if (t.id <= this.lastId) return;
-    if (this.lastId && t.id > this.lastId + 1) this.gap = true;
+    if (this.lastId && t.id > this.lastId + 1) { this.gap = true; gap(`tape:${this.symbol}`); }
     this.lastId = t.id;
     this.first ??= t;
     this.trades.push(t);

@@ -97,15 +97,15 @@ def recorded_times(root: Path, currency: str) -> list[int]:
 
 
 def books_of_day(root: Path, currency: str, day: str) -> str:
-    """The recorded hours of one UTC day as JSON: per hour the time, the price and [strike, call, iv, expiry, open interest]."""
+    """The recorded hours of one UTC day as JSON: per hour the time, the price and [strike, call, iv, expiry, open interest, basis]."""
     books = []
     for path in sorted((root / f"currency={currency}" / f"date={day}").glob("*.parquet")):
         frame = read_parquet_frame(path)
         spot, stamp = float(frame["spot"].iloc[0]), int(pd.Timestamp(frame["as_of"].iloc[0]).timestamp() * 1000)
         near = frame[(frame["open_interest"] > 0) & (frame["mark_iv"] > 0) & ((frame["strike"] / spot - 1).abs() <= REACH)
                      & (frame["expiration_timestamp"] > stamp) & (frame["expiration_timestamp"] - stamp <= AHEAD_MS)]
-        rows = zip(near["strike"], near["option_type"], near["mark_iv"], near["expiration_timestamp"], near["open_interest"])
-        books.append({"time": stamp, "price": spot, "options": [[float(k), int(kind == "call"), round(float(iv) / 100, 5), int(end), float(oi)] for k, kind, iv, end, oi in rows]})
+        rows = zip(near["strike"], near["option_type"], near["mark_iv"], near["expiration_timestamp"], near["open_interest"], near["underlying_price"] / spot)
+        books.append({"time": stamp, "price": spot, "options": [[float(k), int(kind == "call"), round(float(iv) / 100, 5), int(end), float(oi), round(float(basis), 6)] for k, kind, iv, end, oi, basis in rows]})
     return json.dumps({"coin": currency, "day": day, "books": books}, separators=(",", ":"))
 
 

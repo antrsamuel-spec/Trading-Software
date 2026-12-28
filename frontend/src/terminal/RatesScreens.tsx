@@ -11,7 +11,7 @@ import { rateText } from "../economy/figures";
 import { curveAt, DAY, dayText, spread, steps, valueAt, type Curve, type Point } from "../economy/measures";
 import { euroCurve, fedRate, usCurve } from "../economy/sources";
 import { COMPARE_COLORS, palette } from "../theme";
-import { Choice, daysTo, HOUR, last, Loading, MoveCells, RangeCell, signed, Source, SPAN_NAMES, type Span } from "./economyParts";
+import { Failed, Choice, daysTo, HOUR, last, Loading, MoveCells, RangeCell, signed, Source, SPAN_NAMES, type Span } from "./economyParts";
 import { useLoad, type ScreenProps } from "./parts";
 import { setPage } from "./store";
 
@@ -95,7 +95,7 @@ export function YieldCurves({ i, page, zone, visible }: ScreenProps) {
         {area !== "BOTH" && <Choice label="Picture" value={land ? (long ? "LONG" : "YEAR") : "NOW"} options={[["NOW", "Curves"], ["YEAR", "Two years in 3D"], ...(area === "US" ? [["LONG", "Six years in 3D"] as [string, string]] : [])]} onPick={(v) => to({ land: v !== "NOW", long: v === "LONG" })} />}
         {[{ name: "United States", v: ten(rowsA) }, { name: "Euro area", v: ten(rowsB) }].map((g) => (g.v === undefined ? null : <span key={g.name} className="muted" data-gap={g.name}>{area === "BOTH" ? `${g.name}: ` : ""}10 years {g.v < 0 ? "below" : "above"} 2 years by <b>{Math.abs(g.v).toFixed(2)}</b></span>))}
       </div>
-      {[area !== "EU" && us.error, what !== "YIELD" && real.error, area !== "US" && eu.error].filter(Boolean).map((e) => <div key={String(e)} className="banner" role="alert">{e}</div>)}
+      <Failed of={[...(area !== "EU" ? [us] : []), ...(what !== "YIELD" ? [real] : []), ...(area !== "US" ? [eu] : [])]} />
       <div className="term-scroll">
         {surface && sheet ? <SurfaceChart id={`gc-surface-${i}`} title={`${TITLE[what]}, day by day since ${dayText(sheet.days[0]!)}`} columns={surface.columns} rows={surface.rows} depth={surface.depth} across={surface.across} values={sheet.values} text={(v) => `${v.toFixed(2)} %`} smooth={0} height={430} path={surface.path} />
           : lines.length > 0 && <>
@@ -143,7 +143,7 @@ export function RatePath({ i, zone, visible }: ScreenProps) {
   const steps25 = (v: number) => `${signed(v / 0.25, 1)} × 0.25`;
   return (
     <div className="term-screen">
-      {[us.error, key.error].filter(Boolean).map((e) => <div key={String(e)} className="banner" role="alert">{e}</div>)}
+      <Failed of={[us, key]} />
       <div className="term-scroll">
         {rate && <div className="facts-box"><dl className="des-facts term-facts" id={`wirp-facts-${i}`}>
           <div><dt title="The middle of the range that the Fed sets">Key rate</dt><dd>{rateText(rate.value)}</dd></div>

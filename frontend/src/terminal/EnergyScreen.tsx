@@ -11,7 +11,7 @@ import { grouped } from "../format";
 import { allMarkets } from "../live/allMarkets";
 import { coinName } from "../tickers";
 import { COMPARE_COLORS } from "../theme";
-import { HOUR, last, Loading, share, signed, Source } from "./economyParts";
+import { Failed, HOUR, last, Loading, share, signed, Source } from "./economyParts";
 import { FN } from "./functions";
 import { allLive } from "./MonitorScreens";
 import { pct, priceText, side, Tick, useFeed, useLoad, type ScreenProps } from "./parts";
@@ -28,7 +28,7 @@ const NOW: [string, string][] = [["CL", "US crude"], ["BZ", "Brent"], ["NATGAS",
 export function Energy({ i, page, meta, visible }: ScreenProps) {
   useFeed(visible ? allLive : null, `enrg${visible}`);
   const live = NOW.flatMap(([ticker, name]) => { const s = meta.symbols.find((x) => x.symbol === ticker), r = s?.binance_symbol ? allMarkets().rows.get(s.binance_symbol) : undefined; return s && r ? [{ s, r, name }] : []; });
-  const { data, error } = useLoad(visible ? energy : null, "enrg", HOUR), chosen = FLOWS.find((f) => f.id === WORDS[page.arg.trim().toUpperCase()]) ?? FLOWS[0]!;
+  const got = useLoad(visible ? energy : null, "enrg", HOUR), { data, error } = got, chosen = FLOWS.find((f) => f.id === WORDS[page.arg.trim().toUpperCase()]) ?? FLOWS[0]!;
   const text = (f: Flow, v: number) => grouped(v / f.per, f.digits).replace("-", "−");
   const rows = useMemo(() => (data ? FLOWS.flatMap((f) => { const s = data.weekly[f.id] ?? [], m = movesOf(s), p = last(s); return m && p ? [{ f, s, m, p, season: seasonAt(s, p.time) }] : []; }) : []), [data]);
   const year = useMemo(() => (data ? yearOf(data.weekly[chosen.id] ?? []) : null), [data, chosen]);
@@ -36,7 +36,7 @@ export function Energy({ i, page, meta, visible }: ScreenProps) {
   const crude = rows.find((r) => r.f.id === "WCESTUS1"), old = crude && Date.now() / 1000 - crude.p.time > 16 * DAY, gap = crude ? gapBefore(crude.s) : 0;
   return (
     <div className="term-screen">
-      {error && <div className="banner" role="alert">{error}</div>}
+      <Failed of={[got]} />
       {data?.problem && <div className="banner" role="alert">{data.problem}</div>}
       {old && <div className="banner" role="alert">These figures are old: the newest week ended on {dayText(crude.p.time)}.</div>}
       {live.length > 0 && <div className="term-tools" id={`enrg-live-${i}`}>

@@ -3,6 +3,7 @@
  * the watchlist, the rankings and the description page. One request each fills the list, one connection keeps it
  * moving. Open only while a panel shows it.
  */
+import { beat, expectFeed, quit } from "./health";
 import { meteredFetch } from "./budget";
 import { STREAM_HOST, type FeedDeps } from "./feed";
 import { convertDay, splitsOf } from "./splits";
@@ -60,6 +61,7 @@ export class AllMarkets {
 
   private start(): void {
     const gen = ++this.gen;
+    expectFeed("all", "prices", "All markets (Binance)", () => { this.close(); this.start(); }, this.d.now());
     void this.seed(gen);
     let ws: WebSocket;
     try { ws = new this.d.WebSocket(ALL_URL); } catch { this.retry(gen); return; }
@@ -77,6 +79,7 @@ export class AllMarkets {
     // Prices from before must not look current when a panel opens again.
     this.rows.clear();
     this.lastMessage = 0;
+    quit("all");
   }
 
   private close(): void {
@@ -115,6 +118,7 @@ export class AllMarkets {
     const data = (JSON.parse(raw) as { data?: Wire[] }).data;
     if (!Array.isArray(data)) return;
     this.lastMessage = this.d.now();
+    beat("all", this.lastMessage);
     for (const x of data) {
       if (x.e === "24hrTicker") this.ticker(x.s!, [x.c, x.P, x.h, x.l, x.q, x.n], num(x.E) ?? 0);
       else if (x.e === "markPriceUpdate") this.markOf(x.s!, [x.p, x.i, x.r, x.T]);

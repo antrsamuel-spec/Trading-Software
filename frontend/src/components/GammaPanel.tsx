@@ -82,7 +82,7 @@ export function GammaPanel({ symbol, zone, visible, onData }: Props) {
       {data && (
         <>
           <div id={pid("gamma-summary")} className="gamma-summary">
-            <span>Price used {data.spot.toFixed(2)}</span>
+            <span>Deribit index {data.spot.toFixed(2)}</span>
             <span>Total GEX {formatGex(data.total_gex)} per 1% move (est.)</span>
             <span>Zero gamma {data.zero_gamma?.toFixed(0) ?? "none in ±20%"} (est.)</span>
             <span className="up">Call wall {data.call_wall ?? "-"} (est.)</span>

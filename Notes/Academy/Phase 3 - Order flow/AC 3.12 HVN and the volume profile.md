@@ -2,13 +2,13 @@
 tags: [academy, lesson]
 lesson: hvn
 path: required
-minutes: 14
+minutes: 18
 source: frontend/src/academy/lessons/p3-12-hvn.lesson
 ---
 
 # 3.12 HVN and the volume profile
 
-> **In plain words:** How much was traded at every price, which prices were busy or empty, and how to judge a level by its numbers.
+> **In plain words:** The Volume profile and HVN indicators: how much was traded at every price, which prices were busy or empty, and how to judge a level by its numbers.
 
 Up: [[Academy Index]] · Previous: [[AC 3.11 Point of control and volume at price|Point of control and volume at price]] · Next: [[AC 3.13 The footprint - every button and number|The footprint: every button and number]]
 
@@ -16,9 +16,9 @@ Up: [[Academy Index]] · Previous: [[AC 3.11 Point of control and volume at pric
 |---|---|
 | Path | Phase 3 · Order flow · required, in order |
 | Kind | General trading knowledge |
-| Time | about 14 minutes |
+| Time | about 18 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 3.12 · about the Chart and Builder tabs |
-| Demonstrations | 1 on the chart, 1 guided tour stop(s) |
+| Demonstrations | 1 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -35,12 +35,14 @@ Up: [[Academy Index]] · Previous: [[AC 3.11 Point of control and volume at pric
 ## What you will learn
 
 1. One question: at which price?
-2. Turn it on
-3. Which levels matter?
-4. What traders expect there
-5. How it is calculated
-6. Test it instead of believing it
-7. Check yourself (5 questions)
+2. Two indicators, one count
+3. The Volume profile
+4. Turn on HVN
+5. Which levels matter?
+6. What traders expect there
+7. How it is calculated
+8. Test it instead of believing it
+9. Check yourself (6 questions)
 
 ## Step 1: One question: at which price?
 
@@ -64,16 +66,60 @@ A profile has hills and valleys:
 >
 > Both often agree, because more is traded where the price stays longer. They differ at a price that was touched briefly with enormous volume. This app shows the volume profile: it says how much business was done, and that is the question here.
 
-## Step 2: Turn it on
+## Step 2: Two indicators, one count
+
+| Indicator | What it answers |
+|---|---|
+| **Volume profile** | Where was trading, over the range I choose? Point of control and value area |
+| **HVN** | Which price areas were unusually busy? The nodes, shaded across the chart |
+
+Both count in the same way. Use **Volume profile** to look at a range, and **HVN** to pick out levels.
+
+## Step 3: The Volume profile
+
+> [!example] In the app: Chart tab
+> The *Show me* button opens the Chart tab and outlines the part described here.
+>
+> Open **Indicators** and add **Volume profile**.
+
+First choose the **Range**. It decides which candles are counted, so it decides everything else.
+
+| Range | Counts | Good for |
+|---|---|---|
+| **On screen** | The candles you can see; scroll or zoom and it counts again | Asking about exactly the move in front of you |
+| **Last candles** | The newest candles, as many as **Last candles** says | A range that stays the same while you look around |
+| **Today (UTC)** | Candles since midnight UTC | Where today's business was done |
+| **This week (UTC)** | Candles since Monday, midnight UTC | The wider picture |
+
+If the chart has not loaded candles back to the start of the day or week, the line at the top says **loaded candles only**. A longer timeframe reaches further back.
+
+| Setting | What it does |
+|---|---|
+| Price rows | How finely the price range is cut |
+| Value area % | How much of all volume the value area holds (70 at first) |
+| Side | Right (at first) or left. On the right, the chart keeps free space so the bars do not cover the newest candles |
+| Width % | Length of the longest bar, as a part of the chart's width |
+| Numbers | The volume written on each row. With numbers on, rows join until a number fits |
+| Lines | Nothing, the point of control, or also the two ends of the value area, drawn across the chart |
+| Strength % | How solid the bars are |
+
+The line at the top gives the point of control, the value area, the number of candles counted, and where the volume came from: **from trades** or **estimated from candles**. Point at a price to add that row's volume and share.
+
+> [!warning] Careful
+> Changing the range moves the point of control. That is correct: it is the busiest price **of what was counted**. Say the range whenever you quote a level, and do not switch ranges until one gives the level you hoped for.
+
+## Step 4: Turn on HVN
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
 > Open **Indicators** and add **HVN**.
 
+With both on, the bars on a side are drawn once, from the Volume profile, and HVN adds its shaded nodes.
+
 | On the chart | Meaning |
 |---|---|
-| Bars on the left | One per price row; the longer, the more was traded |
+| Bars at the side (right at first) | One per price row; the longer, the more was traded |
 | Number in the bar | How many coins traded in that row (`12k` = 12,000) |
 | Bright purple, **POC** | Point of control: the busiest row |
 | Purple | The row lies in a high volume node |
@@ -88,6 +134,9 @@ Point at a price and the line at the top adds that row's exact volume and share.
 | Candles | How many of the newest candles are counted (300 at first) |
 | Most | How many nodes are shaded at most, strongest first |
 | Profile % | Length of the longest bar, as a part of the chart's width; 0 hides the bars |
+| Side | Which side the bars stand on: right (at first) or left |
+| Numbers | The volume written on each row, or not |
+| Strength % | How solid the bars are |
 
 > [!example] On the chart: The busiest prices
 > **In the app:** this step's *Show on the chart* button opens **BTC** on **5-minute candles** and marks the four strongest high volume nodes of the last 300 candles as zones, with their volume and share, and the emptiest price between two of them. A card beside the chart reads out the actual numbers.
@@ -96,7 +145,7 @@ Point at a price and the line at the top adds that row's exact volume and share.
 >
 > **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 5m.
 
-## Step 3: Which levels matter?
+## Step 5: Which levels matter?
 
 Judge a level by its numbers, not by the fact that a line is there. Ask four questions:
 
@@ -117,7 +166,7 @@ The last line is the best quick check. If a level appears only with one setting,
 > [!question] Practice: How important is this node?
 > In the app this gives a new task with new numbers each time.
 
-## Step 4: What traders expect there
+## Step 6: What traders expect there
 
 | Place | Common idea | The other explanation |
 |---|---|---|
@@ -130,7 +179,7 @@ There is some logic to the first column: many open positions were made at an HVN
 > [!warning] Careful
 > Notice the trap in the last line. If "bounces" and "breaks" both count as the level working, the level can never be wrong. Write down **before** the price arrives which of the two you expect.
 
-## Step 5: How it is calculated
+## Step 7: How it is calculated
 
 1. The price range of the counted candles is divided into about 120 rows, and each row's volume is added up.
 2. A row that is a peak, with at least 1.25 times the average row's volume, starts a node.
@@ -144,7 +193,7 @@ If the volume was spread evenly, there is no node, and nothing is shaded.
 >
 > The nodes also **move**. They describe the newest candles as a whole. A node over old candles was not known when those candles happened, so "look, it bounced exactly there" proves nothing on the same chart.
 
-## Step 6: Test it instead of believing it
+## Step 8: Test it instead of believing it
 
 The **Builder** has the same indicator, under Volume: **HVN** with the strongest node, the nearest one **above** or **below** the close, and **inside** (1 when the close is in a node). It works the nodes out again at every bar, from the bars up to then. So a strategy never sees a later node.
 
@@ -185,7 +234,16 @@ How to build it: [[AC 6.3 Building a strategy without code|Building a strategy w
 > [!success]- Answer
 > **C. The level depends on your setting, so do not lean on it** A level that is really there survives small changes of the settings.
 
-**4. Why is the profile of a candle chart an estimate?**
+**4. With Range on "On screen", you scroll back a day and the point of control jumps. Why?**
+
+- A. Other candles are counted now, so another price is the busiest
+- B. The exchange changed its history
+- C. The profile is delayed
+
+> [!success]- Answer
+> **A. Other candles are counted now, so another price is the busiest** The point of control belongs to the range counted. Another range is another question.
+
+**5. Why is the profile of a candle chart an estimate?**
 
 - A. A candle does not say at which price inside it the volume traded
 - B. The exchange hides part of the volume
@@ -194,7 +252,7 @@ How to build it: [[AC 6.3 Building a strategy without code|Building a strategy w
 > [!success]- Answer
 > **A. A candle does not say at which price inside it the volume traded** The volume is spread evenly between low and high. A footprint has the real trades.
 
-**5. You see that the price turned exactly at a node from last night. Why is that weak evidence?**
+**6. You see that the price turned exactly at a node from last night. Why is that weak evidence?**
 
 - A. Nodes only work on Bitcoin
 - B. The node was calculated with candles from after the turn as well

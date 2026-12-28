@@ -74,11 +74,12 @@ def build_footprint_router() -> APIRouter:
         if result.missing_hours:
             trades_service.history.schedule(spec, result.missing_hours)
         approx = pd.Timestamp(result.approximate_from) if result.approximate_from else None
-        bars = build_footprint(result.trades, spec, interval, size, pd.Timestamp(result.covered_until), approx)
+        holes = [(pd.Timestamp(lo), pd.Timestamp(hi)) for lo, hi in result.gaps]
+        bars = build_footprint(result.trades, spec, interval, size, pd.Timestamp(result.covered_until), approx,
+                               since=pd.Timestamp(start), gaps=holes)
         if result.missing_hours:
             # Never show a bar that overlaps trades still being loaded: it would look complete but is not (F-087).
-            gaps = [(pd.Timestamp(lo), pd.Timestamp(hi)) for lo, hi in result.gaps]
-            bars = [b for b in bars if not any(b.time < hi and b.time + delta > lo for lo, hi in gaps)]
+            bars = [b for b in bars if not any(b.time < hi and b.time + delta > lo for lo, hi in holes)]
         total_hours = max(1, int(((pd.Timestamp(end) - pd.Timestamp(start).floor("h")) / pd.Timedelta(hours=1)) + 0.999))
         loading = trades_service.history.pending(spec.symbol) if result.missing_hours else 0
         history = {"total_hours": total_hours, "missing_hours": len(result.missing_hours),
@@ -113,15 +114,20 @@ def build_footprint_router() -> APIRouter:
                       "hours_from_live": result.hours_from_live},
             "warnings": result.warnings + ([
                 f"Loading {len(result.missing_hours)} older hour(s) of trades in the background (Binance's live feed is slow); "
-                "the chart fills in on each refresh. Cumulative delta counts only the hours loaded so far."]
+                "the chart fills in on each refresh. Cumulative delta starts again after a missing stretch and says from when it counts."]
                 if result.missing_hours else []),
             "history": history,
             "live_join": live_join,
             "notes": [
                 "Ask = bought by aggressive buyers; Bid = sold by aggressive sellers; Delta = Ask - Bid.",
-                "Cumulative delta restarts at each trading day (UTC midnight for crypto).",
+                "Cumulative delta restarts at each trading day (UTC midnight for crypto) and after trades that were not loaded.",
                 "The newest bar is marked incomplete until all its trades are in.",
             ],
         }
+
+    @router.delete("/api/footprint/history")
+    def stop_history(request: Request, symbol: str = "BTC") -> dict:
+        request.app.state.trade_service.history.cancel(symbol)
+        return {"stopped": symbol}
 
     return router

@@ -1,4 +1,4 @@
-# Trading Research Platform
+# OBRIUM
 
 Charting, backtesting and order-flow footprints for every Binance USD-M perpetual (coins, and the contracts on stocks, funds, metals, energy and currencies): a Python research engine that runs **inside the browser** (Pyodide, D-092) and a React + TypeScript web interface. The website needs no server of its own; `python run.py` builds and serves the same site locally.
 Research and education only. Nothing here is trading advice, and the example strategies make no claim of profitability.

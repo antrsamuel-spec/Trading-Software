@@ -2,7 +2,8 @@
 import { countdown, officialEvents } from "../calendar/events";
 import type { Country } from "../economy/countries";
 import type { Moves } from "../economy/curves";
-import { DAY, dayText, valueAt, type Point } from "../economy/measures";
+import { DAY, dayOf, dayText, valueAt, type Point } from "../economy/measures";
+import { copyOf } from "../economy/sources";
 import { side } from "./parts";
 
 export const HOUR = 3_600_000;
@@ -18,6 +19,19 @@ export const yearChange = (s: readonly Point[] | null | undefined): number | nul
 /** The next decision of a central bank whose dates are in the calendar. */
 export const nextDecision = (c: Country, now: number) => (c.events ? officialEvents().find((e) => new RegExp(`^${c.events}\\d`).test(e.id) && e.t > now) : undefined);
 export const daysTo = (t: number, now: number) => { const d = Math.floor((t - now) / 86_400_000); return d < 1 ? `${countdown(t - now).slice(0, 5)} h` : `${d} day${d === 1 ? "" : "s"}`; };
+interface Asked { data?: unknown; error: string | null; retry: () => void }
+
+/** Why numbers are missing or old, with a button that asks again (D-166). Nothing when every source answered. */
+export function Failed({ of, more = [] }: { of: readonly Asked[]; more?: readonly string[] }) {
+  const errors = [...new Set([...of.flatMap((x) => x.error ?? []), ...more])], copy = of.map((x) => copyOf(x.data)).filter((d): d is string => !!d).sort()[0];
+  const again = <button type="button" className="btn" data-retry onClick={() => of.forEach((x) => x.retry())}>Try again</button>;
+  return (
+    <>
+      {errors.map((e) => <div key={e} className="banner retry" role="alert">{e} {again}</div>)}
+      {copy && <div className="banner subtle retry" role="status" data-copy={copy}>The BIS cannot be asked just now. These BIS figures are a stored copy of {dayText(dayOf(copy))}. {again}</div>}
+    </>
+  );
+}
 export const Source = ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
 export const Choice = ({ label, value, options, onPick }: { label: string; value: string; options: [string, string][]; onPick: (v: string) => void }) => (
   <div className="timeframes" role="group" aria-label={label}>{options.map(([id, text]) => <button key={id} type="button" aria-pressed={id === value} onClick={() => onPick(id)}>{text}</button>)}</div>

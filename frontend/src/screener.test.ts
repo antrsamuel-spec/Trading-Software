@@ -191,11 +191,14 @@ describe("saving to files (D-128)", () => {
     expect(toTabs(t)).toBe("a\tb\nsay \"hi\", now\t-5\n'=1+1\t'@cmd\n'-2x50000C\t-0.8%");
   });
   it("names files so that every system accepts them", () => {
-    expect(fileName(["BTC", "EQS", "VOL>10M RSI<30", ""], new Date("2026-12-16T18:30:00Z"), "csv")).toBe("BTC_EQS_VOL-10M-RSI-30_2026-12-16_1830.csv");
+    expect(fileName(["BTC", "EQS", "VOL>10M RSI<30", ""], new Date("2026-12-16T18:30:00Z"), "csv")).toBe("OBRIUM_BTC_EQS_VOL-10M-RSI-30_2026-12-16_1830.csv");
   });
   it("reads its own backup and refuses or cleans anything else", () => {
     const b = { saved: "2026-12-16T18:30:00.000Z", settings: { "notes.v1": "[]", "academy.guideSide": "left" }, strategies: [{ slug: "my-one", name: "My one", content: { name: "My one" } }], portfolios: [] };
     expect(readBackup(writeBackup(b))).toEqual(b);
+    // Files saved before the rename to OBRIUM still load; new ones carry the new mark.
+    expect(JSON.parse(writeBackup(b)).kind).toBe("obrium-backup");
+    expect(readBackup(writeBackup(b).replace("obrium-backup", "trading-research-backup"))).toEqual(b);
     expect(() => readBackup("hello")).toThrow(/not a backup/);
     expect(() => readBackup("{}")).toThrow(/not a backup/);
     expect(() => readBackup(JSON.stringify({ kind: "trading-research-backup", version: 2 }))).toThrow(/newer/);

@@ -36,15 +36,15 @@ export function CapIcon({ size = 14 }: { size?: number }) {
   );
 }
 
-/** The brand mark (D-091): three rising candlesticks in a rounded square, drawn in the accent colour. */
+/** The OBRIUM mark: a ring with three rising candlesticks, in the accent colour (also brand/icon.svg). */
 export function BrandMark() {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round">
-      <rect x="2.5" y="2.5" width="19" height="19" rx="5" strokeWidth="1.5" />
-      <path d="M7.5 11.5v7M12 8.5v7.5M16.5 5.5v7.5" strokeWidth="1.2" />
-      <rect x="6.2" y="13" width="2.6" height="3.6" rx="0.4" fill="currentColor" stroke="none" />
-      <rect x="10.7" y="10" width="2.6" height="4.4" rx="0.4" fill="currentColor" stroke="none" />
-      <rect x="15.2" y="7" width="2.6" height="4.8" rx="0.4" fill="currentColor" stroke="none" />
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round">
+      <circle cx="12" cy="12" r="9.8" strokeWidth="1.9" />
+      <path d="M8.3 10.2v7M12 7.4v8.4M15.7 5.9v7.2" strokeWidth="1" />
+      <rect x="7.2" y="12" width="2.2" height="3.5" rx="0.4" fill="currentColor" stroke="none" />
+      <rect x="10.9" y="9.2" width="2.2" height="4.4" rx="0.4" fill="currentColor" stroke="none" />
+      <rect x="14.6" y="7.5" width="2.2" height="4.2" rx="0.4" fill="currentColor" stroke="none" />
     </svg>
   );
 }

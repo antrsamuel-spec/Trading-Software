@@ -10,6 +10,11 @@ Things only the owner can do or decide. Up: [[Index]]. Tick items off here as th
 
 ## Do soon
 
+- [ ] **Say whether OBRIUM Phase 0 and 1 may be pushed and merged** ([[2026-12-28 S69 OBRIUM Phase 0 and 1]]). It changes how option records are stored.
+- [ ] **Enter the imprint in Vercel** (IMPRINT_NAME, IMPRINT_ADDRESS, IMPRINT_COUNTRY, IMPRINT_EMAIL, IMPRINT_RESPONSIBLE). Never into the repository.
+- [ ] **Ask Binance (data.licensing@binance.com) before trading a prop firm's money on its data** ([[D-167 Every data source has its rights written down|D-167]]).
+- [ ] **Check the name "Obrium"**: a Spanish invoicing app uses it, and check trademarks.
+
 - [x] **Review and merge `phase-16-live-charts-calendar`** ([[Phase 16 - Live Charts and Calendar]]).
 - [x] **Review and merge `phase-17-news`** ([[Phase 17 - News]]). It includes phase 16.
 - [x] **Review and merge `phase-18-mastery`** ([[Phase 18 - Mastery Lessons]]).

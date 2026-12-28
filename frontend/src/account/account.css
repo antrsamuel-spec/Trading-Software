@@ -61,6 +61,9 @@
 }
 .start-places b { font-size: 18px; font-weight: 600; }
 .start-places span { color: var(--muted); font-weight: 400; line-height: 1.5; }
+.start-brand { display: flex; align-items: center; gap: 10px; color: var(--accent); }
+.start-brand svg { width: 34px; height: 34px; }
+.start-brand b { color: var(--text); font-size: 20px; font-weight: 700; letter-spacing: 0.22em; }
 .start-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0; }
 @media (max-width: 760px) { .start-places { grid-template-columns: 1fr; } .start-places button { min-height: 0; } }
 /* The shared tabs stay together at the end of the bar. */

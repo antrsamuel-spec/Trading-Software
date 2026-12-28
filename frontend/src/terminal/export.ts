@@ -48,9 +48,9 @@ export function download(name: string, content: Blob): void {
   a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-/** "BTC_HP_1H_2026-12-16_1830.csv": letters that every system accepts. */
+/** "OBRIUM_BTC_HP_1H_2026-12-16_1830.csv": letters that every system accepts. */
 export const fileName = (parts: readonly string[], now: Date, type: string): string =>
-  `${[...parts.filter(Boolean), now.toISOString().slice(0, 16).replace("T", "_").replace(":", "")].join("_").replace(/[^\p{L}\p{N}_.-]+/gu, "-").slice(0, 120)}.${type}`;
+  `${["OBRIUM", ...parts.filter(Boolean), now.toISOString().slice(0, 16).replace("T", "_").replace(":", "")].join("_").replace(/[^\p{L}\p{N}_.-]+/gu, "-").slice(0, 120)}.${type}`;
 
 const asData = async (url: string): Promise<string> => {
   const b = await (await fetch(url)).blob();

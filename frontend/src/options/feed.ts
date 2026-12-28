@@ -3,6 +3,7 @@
  * and one connection for the volatility of every option and the index price (about once a second) and the best bid
  * and ask of the options on screen.
  */
+import { beat, expectFeed, quit } from "../live/health";
 import type { FeedDeps } from "../live/feed";
 import { buildChain, paidInCoin, parseName, type Chain, type Summary } from "./chain";
 
@@ -43,6 +44,7 @@ export class OptionFeed {
   private iv = new Map<string, number>();
   private quotes = new Map<string, { bid: number | null; ask: number | null }>();
   private index: number | null = null;
+  private indexAt = 0;
   private built: Chain | null = null;
   private stale = true;
   private listeners = new Set<() => void>();
@@ -71,7 +73,7 @@ export class OptionFeed {
 
   /** The chain as of now; built only when something arrived. */
   chain(): Chain | null {
-    if (this.stale && this.rows) { this.built = buildChain(this.coin, this.rows, this.d.now(), { iv: this.iv, quotes: this.quotes, index: this.index }); this.stale = false; }
+    if (this.stale && this.rows) { this.built = buildChain(this.coin, this.rows, this.d.now(), { iv: this.iv, quotes: this.quotes, index: this.index, indexAt: this.indexAt }); this.stale = false; }
     return this.built;
   }
   silent(): boolean { return this.d.now() - this.lastMessage > SILENT_MS; }
@@ -108,6 +110,7 @@ export class OptionFeed {
 
   private connect(): void {
     let ws: WebSocket;
+    expectFeed(`options:${this.coin}`, "options", `${this.coin} options (Deribit)`, () => { this.hangUp(); this.forget(); this.connect(); }, this.d.now());
     try { ws = new this.d.WebSocket(OPTIONS_WS); } catch { this.retry(); return; }
     this.ws = ws;
     ws.onopen = () => {
@@ -135,6 +138,7 @@ export class OptionFeed {
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.timer = this.retryTimer = this.stopTimer = null;
     this.hangUp();
+    quit(`options:${this.coin}`);
     // Prices of the last visit are not shown as if they were new.
     this.rows = null; this.built = null; this.forget();
   }
@@ -143,6 +147,7 @@ export class OptionFeed {
     const p = (JSON.parse(raw) as Message).params;
     if (!p) return;
     this.lastMessage = this.d.now();
+    beat(`options:${this.coin}`, this.lastMessage);
     this.retries = 0;
     if (p.channel.startsWith("markprice.")) {
       for (const m of p.data as { instrument_name: string; iv: number }[]) if (m.iv > 0) {
@@ -152,7 +157,7 @@ export class OptionFeed {
       }
     } else if (p.channel.startsWith("deribit_price_index.")) {
       const v = (p.data as { price: number }).price;
-      if (v > 0) this.index = v;
+      if (v > 0) { this.index = v; this.indexAt = this.d.now(); }
     } else if (p.channel.startsWith("quote.")) {
       const q = p.data as { instrument_name: string; best_bid_price: number | null; best_ask_price: number | null };
       this.quotes.set(q.instrument_name, { bid: q.best_bid_price || null, ask: q.best_ask_price || null });

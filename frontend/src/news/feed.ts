@@ -3,6 +3,7 @@
  * visitor's browser. A WebSocket pushes new posts; a REST call checks one newsroom every 10 s, so a stream that went
  * quiet is noticed and a missed post is still found.
  */
+import { beat, expectFeed, quit } from "../live/health";
 import type { FeedDeps } from "../live/feed";
 import { classify, sameStory, type NewsItem } from "./classify";
 
@@ -162,6 +163,7 @@ export class NewsFeed {
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.timer = this.retryTimer = null;
     this.close();
+    quit("news");
     this.state = "stopped";
   }
 
@@ -169,12 +171,13 @@ export class NewsFeed {
     const gen = ++this.gen;
     this.close();
     this.state = "connecting";
+    expectFeed("news", "news", "Headlines (Bluesky)", () => this.connect(), this.d.now());
     let ws: WebSocket;
     // A failure switches to the other server.
     try { ws = new this.d.WebSocket(STREAM_URLS[this.retries % STREAM_URLS.length]!, "xrpc.v1.json"); } catch { this.retry(); return; }
     this.ws = ws;
     ws.onopen = () => { if (gen === this.gen) { this.state = "live"; this.liveSince = this.d.now(); this.emit(); } };
-    ws.onmessage = (m) => { if (gen === this.gen) { this.retries = 0; this.onMessage(String(m.data)); } };
+    ws.onmessage = (m) => { if (gen === this.gen) { this.retries = 0; beat("news", this.d.now()); this.onMessage(String(m.data)); } };
     ws.onclose = () => { if (gen === this.gen) this.retry(); };
   }
 

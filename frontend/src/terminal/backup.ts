@@ -6,7 +6,8 @@ import { ACCOUNT_KEY } from "../account/auth";
 import { api } from "../api";
 import { ACK_KEY, STORAGE_KEYS } from "../legal/access";
 
-const MARK = "trading-research-backup";
+/** The second is the mark of files saved before the app was renamed to OBRIUM: they stay readable. */
+const MARK = "obrium-backup", OLD_MARK = "trading-research-backup";
 /** Never in the file: the sign-in (whoever holds it is signed in as you, F-093), the confirmation of this browser, and figures that are only
  * a copy of public data. */
 const LEFT_OUT = [ACCOUNT_KEY, ACK_KEY, "economy.v1"];
@@ -31,7 +32,7 @@ export function readBackup(text: string): Backup {
   if (text.length > MOST_BYTES) throw new Error("The file is too large for a backup of this app.");
   let r: Partial<Backup> & { kind?: string; version?: number };
   try { r = JSON.parse(text) as typeof r; } catch { throw new Error("This is not a backup of this app."); }
-  if (!r || r.kind !== MARK) throw new Error("This is not a backup of this app.");
+  if (!r || (r.kind !== MARK && r.kind !== OLD_MARK)) throw new Error("This is not a backup of this app.");
   if (r.version !== 1) throw new Error("This backup comes from a newer version of the app.");
   const settings = Object.fromEntries(Object.entries(r.settings ?? {}).filter((e): e is [string, string] => BACKUP_KEYS.includes(e[0]) && typeof e[1] === "string" && readable(e[1], e[0])));
   const items = (v: unknown): Item[] => (Array.isArray(v) ? v : []).filter((x): x is Item => !!x && typeof x.slug === "string" && /^[a-z0-9][a-z0-9_-]{0,80}$/i.test(x.slug) && !!x.content && typeof x.content === "object")

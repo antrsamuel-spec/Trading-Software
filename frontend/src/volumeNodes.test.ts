@@ -79,7 +79,7 @@ describe("heavy absorption (D-142)", () => {
   });
   it("without trades there is nothing to mark, and old settings are put in range", () => {
     expect(computeIndicator(newIndicator("absorption", []), [flat(0, 1, 2, 3)], "5m", true, 2).absorbed).toEqual([]);
-    expect(cleanParams("hvn", { candles: 1, most: 99 })).toEqual({ candles: 20, most: 10, profile: 20 });
+    expect(cleanParams("hvn", { candles: 1, most: 99 })).toEqual({ candles: 20, most: 10, profile: 20, side: 1, numbers: 1, opacity: 100 });
   });
 });
 

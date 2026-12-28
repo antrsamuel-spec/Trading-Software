@@ -9,6 +9,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { fetchPyodide } from "./fetch_pyodide.mjs";
+import { withImprint } from "./imprint.mjs";
 
 const FRONTEND = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = [join(FRONTEND, ".."), join(FRONTEND, "engine-src")].find((p) => existsSync(join(p, "src", "tradinglab", "browser.py")));
@@ -33,9 +34,13 @@ const files = [
 ].sort();
 const bundle = {};
 for (const path of files) bundle[relative(SOURCE, path).replace(/\\/g, "/")] = readFileSync(path, "utf8");
+bundle["config/legal.toml"] = withImprint(bundle["config/legal.toml"], process.env);
 const version = createHash("sha256").update(JSON.stringify(bundle)).digest("hex").slice(0, 16);
 mkdirSync(join(FRONTEND, "public", "engine"), { recursive: true });
 writeFileSync(join(FRONTEND, "public", "engine", "bundle.json"), JSON.stringify({ version, files: bundle }));
+
+// The name's files (icon, web app manifest, social preview) belong at the root of the site.
+cpSync(join(FRONTEND, "brand"), join(FRONTEND, "public"), { recursive: true });
 
 const cache = join(FRONTEND, "node_modules", ".pyodide-cache");
 await fetchPyodide(cache, { quiet: true });
