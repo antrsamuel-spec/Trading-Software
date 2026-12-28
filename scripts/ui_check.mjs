@@ -3585,11 +3585,11 @@ try {
     await click("tab-chart"); await sleep(2000);
     check("the frame layout puts a thin rail at the side and the layout row into the top bar",
       (await js(`document.documentElement.dataset.layout`)) === "frame" && (await rail()) === 40 && (await js(`!!document.querySelector("#topbar-tools #chart-layout-menu")`)), `${await rail()}`);
-    await setValue("chart-type", "footprint"); await sleep(9000);
+    await setValue("chart-type", "footprint"); await until(`!!document.querySelector("[data-footprint]")`, 90000); await sleep(1000);
     await rc("#chart"); const foot = await boxes();
     await part("foot.numbers"); await setValue("look-foot-content", "total"); await sleep(800);
     const drawn = await js(`document.querySelector("[data-footprint]")?.dataset.footprint ?? "none"`);
-    check("a right click on a footprint opens its boxes, and the numbers follow them", foot === "foot" && / total /.test(drawn), `${foot} | ${drawn}`);
+    check("a right click on a footprint opens its boxes, and the numbers follow them", foot === "foot" && / total /.test(drawn), `${foot} | ${drawn} | ${await js(`document.getElementById("chart-cell")?.textContent.slice(-300)`)}`);
     await setValue("look-foot-content", "auto"); await closeAll();
     await setValue("chart-type", "liveheat"); await sleep(8000);
     await rc("#live-heatmap"); const heat = await boxes();

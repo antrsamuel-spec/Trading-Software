@@ -4220,9 +4220,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 102005,
-  "lines": 836,
-  "sha256": "ea7b8fa80950973319dc937ee30bd450da66186c9330d6b8b4bacfbaf37cb5dd"
+  "bytes": 102534,
+  "lines": 839,
+  "sha256": "537c346f89bb91483d8c6330410945ca4c42d72722bc838e29b67341394e2928"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5130,9 +5130,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 3411,
+  "bytes": 3575,
   "lines": 52,
-  "sha256": "d690bc088479aa66c11e4c4f323cc8ba177b78eb08209c51c601bb17563b5cf1"
+  "sha256": "d6dddd424c79b9a9324db3420a7270c3721c4e26176c0e9ddf443d9654688f1d"
  },
  "docs/RECORDER.md": {
   "bytes": 3115,
@@ -8215,9 +8215,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 350803,
+  "bytes": 350951,
   "lines": 3651,
-  "sha256": "0e9392bdf310e43da93296abc8d0c9028560d969d1bd89add90d975a5e2877b8"
+  "sha256": "d5ec7eb4e6f1d2341bbf89de255d4e46a9a155216a70eb855a272677b3787c1b"
  },
  "scripts/us_energy.py": {
   "bytes": 3658,
