@@ -23,7 +23,7 @@ const toggle = (key: string, label: string, def = true, help?: string): Field =>
 const number = (key: string, label: string, def: number, min: number, max: number, step = 1): Field => ({ key, label, type: "number", def, min, max, step });
 const select = (key: string, label: string, def: string, options: [string, string][]): Field => ({ key, label, type: "select", def, options });
 
-const LINE_STYLES: [string, string][] = [["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["long", "Long dashes"], ["sparse", "Sparse dots"]];
+export const LINE_STYLES: [string, string][] = [["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["long", "Long dashes"], ["sparse", "Sparse dots"]];
 const line = (key: string, style: string, width = 1): Field[] => [color(`${key}Color`, "Colour"), number(`${key}Opacity`, "Strength %", 100, 0, 100, 5),
   number(`${key}Width`, "Thickness", width, 1, 4), select(`${key}Style`, "Line", style, LINE_STYLES)];
 
@@ -59,9 +59,35 @@ export const LOOK: Section[] = [
 ];
 
 const walk = (list: Section[]): Section[] => list.flatMap((s) => [s, ...walk(s.sections ?? [])]);
-export const findSection = (id: string): Section | undefined => walk(LOOK).find((s) => s.id === id);
 export const lookFields = (list: Section[] = LOOK): Field[] => walk(list).flatMap((s) => s.fields);
-const BY_KEY = new Map(lookFields().map((f) => [f.key, f]));
+
+/** A set of boxes and the rules of their values: only what differs from a default is kept, and only if it fits. */
+export interface Model {
+  sections: Section[];
+  fields: Field[];
+  find: (id: string) => Section | undefined;
+  value: (values: Look, key: string) => Value;
+  change: (values: Look, key: string, value: Value) => Look;
+  clean: (raw: unknown) => Look;
+}
+
+export function makeModel(sections: Section[]): Model {
+  const fields = lookFields(sections), byKey = new Map(fields.map((f) => [f.key, f]));
+  const clean = (raw: unknown): Look => {
+    const out: Look = {};
+    if (raw && typeof raw === "object") for (const [key, v] of Object.entries(raw)) {
+      const f = byKey.get(key), got = f && fit(f, v);
+      if (got !== undefined && got !== f!.def) out[key] = got;
+    }
+    return out;
+  };
+  return {
+    sections, fields, clean,
+    find: (id) => walk(sections).find((s) => s.id === id),
+    value: (values, key) => values[key] ?? byKey.get(key)!.def,
+    change: (values, key, value) => { const next = { ...values }; delete next[key]; return { ...next, ...clean({ [key]: value }) }; },
+  };
+}
 
 /** A value that fits the field, or undefined. */
 function fit(f: Field, v: unknown): Value | undefined {
@@ -72,28 +98,12 @@ function fit(f: Field, v: unknown): Value | undefined {
   return typeof v === "string" && v ? v.slice(0, f.max) : undefined;
 }
 
-export function cleanLook(raw: unknown): Look {
-  const out: Look = {};
-  if (raw && typeof raw === "object") for (const [key, v] of Object.entries(raw)) {
-    const f = BY_KEY.get(key), got = f && fit(f, v);
-    if (got !== undefined && got !== f!.def) out[key] = got;
-  }
-  return out;
-}
-
-export const lookValue = (look: Look, key: string): Value => look[key] ?? BY_KEY.get(key)!.def;
-
-/** The look with one setting changed; its default (or an empty colour) removes it. */
-export function changeLook(look: Look, key: string, value: Value): Look {
-  const next = { ...look }, f = BY_KEY.get(key), got = f && fit(f, value);
-  delete next[key];
-  if (got !== undefined && got !== f!.def) next[key] = got;
-  return next;
-}
+export const lookModel = makeModel(LOOK);
+export const cleanLook = lookModel.clean, lookValue = lookModel.value, changeLook = lookModel.change;
 
 const NONE = "rgba(0, 0, 0, 0)";
 /** lightweight-charts' numbers for line styles. */
-const STYLE_NUMBER: Record<string, 0 | 1 | 2 | 3 | 4> = { solid: 0, dotted: 1, dashed: 2, long: 3, sparse: 4 };
+export const STYLE_NUMBER: Record<string, 0 | 1 | 2 | 3 | 4> = { solid: 0, dotted: 1, dashed: 2, long: 3, sparse: 4 };
 const isLight = (hex: string): boolean => { const n = parseInt(hex.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 140; };
 
 /** The chart options that follow from a look and the theme's colours. */

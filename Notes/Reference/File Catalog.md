@@ -558,6 +558,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/drawings.ts` | Drawings on the candle chart ([[D-108 Drawings alarms shortcuts setups\|D-108]], [[D-121 Chart names and one floating drawing bar\|D-121]], [[D-122 Clickable drawings and a tool catalogue\|D-122]]): storage, selection, undo, and the layer that paints them |
 | `frontend/src/chart/flow.ts` | Where footprint data is missing (OBRIUM item 3): lines break there, and the candles are hatched |
 | `frontend/src/chart/glide.ts` | Fluid live charts ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
+| `frontend/src/chart/indicatorSettings.ts` | The boxes of each indicator ([[D-170 Each indicator has its own boxes for calculation and drawing\|D-170]]), made from its parameters and what it draws: how it is calculated, its shape, one box for every line, the histogram and the levels |
 | `frontend/src/chart/keepFitted.ts` | Shows the whole history of a small chart, and keeps showing it when the chart gets a new size ([[D-142 High volume nodes and heavy absorption\|D-142]]): the chart library keeps the bar width instead, which left half of an enlarged panel empty |
 | `frontend/src/chart/labels.ts` | Names beside points without covering each other ([[D-145 Every market, and the exchange behind it\|D-145]]) |
 | `frontend/src/chart/look.ts` | Everything that can be changed about how a chart looks ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]) |
@@ -595,7 +596,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/LabMarkets.tsx` | Further markets for a test in the edge lab ([[D-147 One condition, every case\|D-147]]): the more markets show the same thing, the less it is luck in one of them |
 | `frontend/src/components/LinesChart.tsx` | Several lines over time on one scale ([[D-125 Coin pages and comparisons\|D-125]]) |
 | `frontend/src/components/LockedTests.tsx` | The locked tests under "One condition" ([[D-156 A locked test counts only what came after it\|D-156]]): check later what came after the day a rule was fixed |
-| `frontend/src/components/LookBoxes.tsx` | Small boxes that change a chart ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]): one box per thing, further boxes for its parts, all made from chart/look.ts |
+| `frontend/src/components/LookBoxes.tsx` | Small boxes that change a chart ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]): one box per thing, further boxes for its parts, all made from a Model (chart/look.ts) |
 | `frontend/src/components/NewsTab.tsx` | News tab: headlines, and the notices on every tab ([[D-101 News tab and alerts\|D-101]], [[D-128 Screener, news search, notes and files\|D-128]]) |
 | `frontend/src/components/PriceStrip.tsx` | Live prices in the top bar ([[D-107 Chart style and live prices\|D-107]]) |
 | `frontend/src/components/RankingBacktest.tsx` | Backtest of a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]): rank, hold the top and the bottom, rebalance |
@@ -669,6 +670,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/health.test.ts` | Tests: data health; the trade list's own state (audit: 'not live' above listed trades); gaps in the trade stream |
 | `frontend/src/heatmap.test.ts` | Tests: liquidity heatmap ([[D-096 Liquidity heatmap from the order book and Binance's depth archive\|D-096]]) |
 | `frontend/src/homeHours.ts` | Is the exchange behind a contract open? ([[D-145 Every market, and the exchange behind it\|D-145]]) The same rules as the engine (src/tradinglab/home_hours.py), from the same file: the engine sends config/home_hours.toml along with the list of markets |
+| `frontend/src/indicatorSettings.test.ts` | Tests: every indicator has its own box |
 | `frontend/src/lab.test.ts` | Tests: numbers in words; one condition; further markets; many ideas |
 | `frontend/src/lab.ts` | The edge lab ([[D-147 One condition, every case\|D-147]], [[D-148 Many ideas at once and what luck shows\|D-148]]): one condition, or many ideas at once |
 | `frontend/src/layouts.test.ts` | Tests: chart layouts ([[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]]); chart indicators ([[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]]) |

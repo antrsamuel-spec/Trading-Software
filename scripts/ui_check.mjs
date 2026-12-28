@@ -65,6 +65,23 @@ const js = async (expression) => {
   if (m.result?.exceptionDetails) throw new Error(JSON.stringify(m.result.exceptionDetails).slice(0, 400));
   return m.result.result.value;
 };
+// One setting of an indicator, through its own box (D-170): the gear in the menu, then the box that has the setting.
+const tune = (id, key, v) => js(`(async () => {
+  const wait = () => new Promise((ok) => setTimeout(ok, 250));
+  document.querySelector('#indicators-menu [data-tune="${id}"]').click(); await wait();
+  for (const part of ["calc", "shape", "levels"]) {
+    const open = document.querySelector('.look-box [data-part="' + part + '"]');
+    if (!open) continue;
+    open.click(); await wait();
+    const el = document.getElementById("look-p-${key}");
+    if (!el) continue;
+    const select = el.tagName === "SELECT", proto = select ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(el, "${v}"); el.dispatchEvent(new Event(select ? "change" : "input", { bubbles: true })); await wait();
+    document.querySelector(".look-box header button").click();
+    return true;
+  }
+  throw new Error("no setting ${key} in the boxes of ${id}");
+})()`);
 const snap = async (name) => {
   const m = await send("Page.captureScreenshot", { format: "png" });
   writeFileSync(`${OUT}/${name}.png`, Buffer.from(m.result.data, "base64"));
@@ -869,7 +886,7 @@ try {
     await js(`document.querySelector('#indicators-menu [data-add="absorption"]').click()`); await sleep(500);
     check("footprint: heavy absorption can be added and counts its marks", /Heavy absorption 2\.5, 20 (no marks|\d+ marks?, \d+ still holds?)/.test(await text("readout")), await text("readout"));
     // D-143: the numbers behind a mark. A lower limit makes one likely; if the market made none, that is said and not passed over.
-    await js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="absorption1"] input[data-param="strength"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "1.5"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    await tune("absorption1", "strength", "1.5");
     await click("indicators-button"); await until(`/[1-9]\\d* marks?,/.test(document.getElementById("readout").textContent)`, 30000);
     {
       const area = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width }; })()`), lines = () => js(`Object.fromEntries([...document.querySelectorAll("#absorption-card dl div")].map((d) => [d.children[0].textContent, d.children[1].textContent]))`);
@@ -1267,7 +1284,7 @@ try {
     await until(`/Volume profile POC/.test(document.getElementById("readout").textContent)`, 5000);
     const seen = await told();
     check("volume profile: the readout gives the point of control inside the value area", !!seen && seen.val <= seen.poc && seen.poc <= seen.vah, JSON.stringify(seen));
-    const setTo = (key, v) => js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="vp1"] [data-param="${key}"]'); const proto = el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, "value").set.call(el, "${v}"); el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); })()`);
+    const setTo = (key, v) => tune("vp1", key, v);
     // How many pixels of the strip at each edge differ from the strip as it was: the bars come and go there.
     const strip = (right) => js(`(() => { const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0], w = Math.round(c.width * 0.05); return Array.from(c.getContext("2d").getImageData(${right} ? c.width - w : 0, Math.round(c.height * 0.1), w, Math.round(c.height * 0.8)).data.filter((_, i) => i % 4 === 2)); })()`);
     const differ = (a, b) => a.filter((x, i) => Math.abs(x - b[i]) > 8).length;
@@ -1297,12 +1314,11 @@ try {
     const list = [...rows.values()].sort((a, b) => a.low - b.low), sum = list.reduce((a, b) => a + b.share, 0);
     check("indicators: the volume profile names the volume of every price row, and the rows do not overlap", list.length >= 5 && sum <= 101 && list.every((x, i) => x.high > x.low && (i === 0 || x.low >= list[i - 1].high - 1e-6)), `${list.length} rows, ${sum.toFixed(1)}% together`);
     const bars = () => js(`(() => { const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0], d = c.getContext("2d").getImageData(Math.round(c.width * 0.96), Math.round(c.height * 0.1), Math.round(c.width * 0.04), Math.round(c.height * 0.8)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i + 1] + 30 && d[i + 2] > 90) n++; return n; })()`);
-    const profile = (v) => js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="hvn1"] input[data-param="profile"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "${v}"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    const profile = (v) => tune("hvn1", "profile", v);
     const on = await bars(); await profile(0); await sleep(700); const off = await bars(); await profile(20); await sleep(500);
     check("indicators: the profile's bars are drawn, and 0 hides them", on > off + 500, `${on} -> ${off} purple pixels`);
   }
-  await js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="hvn1"] input[data-param="most"]');
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "1"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await tune("hvn1", "most", 1);
   await sleep(500);
   check("indicators: HVN set to one keeps one, and is offered once", (await nodePrices()).length === 1 && (await js(`document.querySelector('#indicators-menu [data-add="hvn"]').disabled`)), (await nodePrices()).join());
   check("indicators: absorption says it needs a footprint chart", await js(`(() => { const b = document.querySelector('#indicators-menu [data-add="absorption"]'); return b.disabled && /footprint/.test(b.title); })()`));
@@ -1316,8 +1332,7 @@ try {
   await snap("12d3-expected-quarters");
   for (const id of ["expected1", "quarters1"]) await js(`document.querySelector('#indicators-menu [data-indicator="${id}"] .ind-remove').click()`);
   // Change a setting: the RSI length follows.
-  await js(`(() => { const el = document.querySelector('#indicators-menu [data-indicator="rsi1"] input[data-param="length"]');
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "7"); el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await tune("rsi1", "length", 7);
   await sleep(500);
   check("indicators: changing RSI's length updates the pane", /^RSI 7 /.test((await paneLabel("rsi1"))?.text ?? ""), JSON.stringify(await paneLabel("rsi1")));
   await js(`document.querySelector('#indicators-menu [data-indicator="macd1"] .ind-remove').click()`);

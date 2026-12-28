@@ -7,7 +7,6 @@ import { type AutoscaleInfo,
   HistogramSeries,
   LineSeries,
   PriceScaleMode,
-  LineStyle,
   type CandlestickData,
   type IChartApi,
   type ISeriesApi,
@@ -45,6 +44,7 @@ import { pointsOf, tidyPosition, withPoints, type Xy } from "../chart/drawShapes
 import { TOOL, type DrawKind, type Tool } from "../chart/drawTools";
 import { calm, CandleGlide, handsOn, PointGlide, ScaleGlide, slideIn } from "../chart/glide";
 import { addAlarm, removeAlarm, subscribeAlarms, waitingAlarms } from "../live/alarms";
+import { barColour, drawnStyle, levelStyle, lineCount } from "../chart/indicatorSettings";
 import { lookOptions, sectionAt } from "../chart/look";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
 import { dvol } from "../options/feed";
@@ -96,6 +96,8 @@ interface Props {
   fitKey?: number;
   /** A right click on the chart: open the box of what is under the pointer (D-168). */
   onLook?: (section: string | null, x: number, y: number) => void;
+  /** A right click in an indicator's own pane opens its boxes (D-170). */
+  onIndicator?: (id: string, x: number, y: number) => void;
   /** Drawing tool in use (D-108); drawings and alarms belong to the market `symbol`. */
   tool?: Tool;
   /** Called after a drawing is placed, so the toolbar can go back to the cursor. */
@@ -195,7 +197,7 @@ function SkyCanvas({ kind, seed }: { kind: SkyId; seed: number }) {
 
 export function PriceChart({ payload, symbol, zone, keepView, levels, annotations = null, annotationKey = null, heatmap = null,
   live = null, footprint = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes, chartStyle = DEFAULT_STYLE, fitKey = 0,
-  tool = "none", onToolDone, onLook }: Props) {
+  tool = "none", onToolDone, onLook, onIndicator }: Props) {
   const toolRef = useRef<Tool>(tool);
   toolRef.current = tool;
   const tickRef = useRef(symbol?.tick_size ?? 0);
@@ -264,8 +266,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const digits = symbol ? pricePrecision(symbol.tick_size) : 2;
   const panes = useMemo(() => paneIndicators(indicators), [indicators]);
   const overlays = useMemo(() => indicators.filter((c) => DEF[c.kind]?.placement === "overlay"), [indicators]);
-  // Which series exist depends only on the list of indicators, not on their parameters or the data.
-  const structure = indicators.map((c) => `${c.id}:${c.kind}`).join(",");
+  // Which series exist depends on the list of indicators and how many lines each draws, not on the data.
+  const structure = indicators.map((c) => `${c.id}:${c.kind}:${lineCount(c)}`).join(",");
 
   const outputs = useMemo(() => {
     const bars = payload?.bars ?? [];
@@ -279,6 +281,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     if (!h || !el || !onLook) return;
     e.preventDefault();
     const box = el.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+    const pane = panes.filter((_, i) => paneTops[i + 1] !== undefined && y >= paneTops[i + 1]!).pop();
+    if (pane && onIndicator && y < el.clientHeight - h.chart.timeScale().height()) { onIndicator(pane.id, e.clientX, e.clientY); return; }
     const index = h.chart.timeScale().coordinateToLogical(x), bar = index === null ? undefined : payload?.bars[Math.round(index)];
     const top = bar ? h.candles.priceToCoordinate(bar.high) : null, bottom = bar ? h.candles.priceToCoordinate(bar.low) : null;
     onLook(sectionAt({ x, y, width: el.clientWidth, height: el.clientHeight, priceScale: h.chart.priceScale("right").width(), timeScale: h.chart.timeScale().height(),
@@ -678,7 +682,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       const colourOf = (token: TokenKey) => palette[single ? overlayColour(overlayIndex) : token];
       out.lines.forEach((line, i) => {
         const s = d.series[i] as ISeriesApi<"Line">;
-        s.applyOptions({ color: colourOf(line.color), lineStyle: line.dashed ? LineStyle.Dashed : LineStyle.Solid,
+        s.applyOptions({ ...drawnStyle(c, i, colourOf(line.color), !!line.dashed),
           title: d.pane > 0 ? line.name : "", priceFormat: { type: "price", precision: out.precision, minMove: 10 ** -out.precision },
           autoscaleInfoProvider: out.range ? () => ({ priceRange: { minValue: out.range![0], maxValue: out.range![1] } }) : undefined });
         s.setData(bars.map((b, k) => (line.values[k] == null ? { time: b.time as UTCTimestamp } : { time: b.time as UTCTimestamp, value: line.values[k]! })));
@@ -689,15 +693,14 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         s.setData(bars.map((b, k) => {
           const v = hist.values[k];
           if (v == null) return { time: b.time as UTCTimestamp };
-          const colour = c.kind === "volume" && b.provisional ? provisionalColor() : rgba(hist.up[k] ? palette.up : palette.down, 0.45);
+          const colour = c.kind === "volume" && b.provisional ? provisionalColor() : barColour(c, !!hist.up[k], palette);
           return { time: b.time as UTCTimestamp, value: v, color: colour };
         }));
       }
       const host = d.series[0];
       if (host) {
         for (const l of d.levels) host.removePriceLine(l);
-        d.levels = (out.levels ?? []).map((price) => host.createPriceLine({ price, color: palette.faint, lineWidth: 1,
-          lineStyle: LineStyle.Dotted, axisLabelVisible: false, title: "" }));
+        d.levels = (out.levels ?? []).map((price) => host.createPriceLine({ price, ...levelStyle(c, palette.faint), axisLabelVisible: false, title: "" }));
       }
       if (DEF[c.kind].placement === "overlay" && out.lines.length) overlayIndex++;
     }
@@ -717,10 +720,10 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       const c = indicators.find((x) => x.id === d.id), s = d.series[0];
       if (!c || !s || !isTradePane(c)) continue;
       const point = (b: FootprintBar) => (c.kind === "delta"
-        ? { time: b.time as UTCTimestamp, value: b.delta, color: rgba(b.delta >= 0 ? palette.up : palette.down, 0.7) }
+        ? { time: b.time as UTCTimestamp, value: b.delta, color: barColour(c, b.delta >= 0, palette) }
         : { time: b.time as UTCTimestamp, value: b.cumulative_delta, ...(breaks.has(b.time) ? { color: "transparent" } : {}) });
       if (all) {
-        s.applyOptions(c.kind === "delta" ? { lastValueVisible: false } : { color: palette.orange, title: "" });
+        s.applyOptions(c.kind === "delta" ? { lastValueVisible: false } : { ...drawnStyle(c, 0, palette.orange, false), title: "" });
         s.setData(bars.map(point));
       } else for (const b of bars) if (b.time >= from) safeUpdate(s as ISeriesApi<"Line">, point(b));
     }
@@ -751,7 +754,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       return { ...info, priceRange: { minValue: min, maxValue: max } };
     } });
     /** The last volume bar follows every trade, not once a second like the other indicators. */
-    const volume = drawn.current.find((d) => indicators.find((x) => x.id === d.id)?.kind === "volume");
+    const volumeOf = indicators.find((x) => x.kind === "volume"), volume = drawn.current.find((d) => d.id === volumeOf?.id);
     let forming: Bar | null = null;
     let lastIndicators = 0, candlesTo = last.time, indicatorsTo = last.time;
     const run = () => {
@@ -781,8 +784,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       if (volume) {
         const s = volume.series[volume.series.length - 1] as ISeriesApi<"Histogram">, time = newest.time as UTCTimestamp;
         const done = bars[bars.length - 2];
-        if (added && done) safeUpdate(s, { time: done.time as UTCTimestamp, value: done.volume, color: rgba(done.close >= done.open ? palette.up : palette.down, 0.45) });
-        const color = rgba(newest.close >= newest.open ? palette.up : palette.down, 0.45);
+        if (added && done) safeUpdate(s, { time: done.time as UTCTimestamp, value: done.volume, color: barColour(volumeOf!, done.close >= done.open, palette) });
+        const color = barColour(volumeOf!, newest.close >= newest.open, palette);
         tips.to("volume", newest.time, newest.volume, (value) => safeUpdate(s, { time, value, color }), 0, atOnce());
       }
       const now = Date.now();
@@ -805,7 +808,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
             const value = line.values[k], put = (v: number) => safeUpdate(d.series[i] as ISeriesApi<"Line">, { time, value: v });
             if (value != null) { if (tip) tips.to(`${d.id}${i}`, time, value, put, undefined, atOnce()); else put(value); }
           });
-          const v = d === volume ? null : out.histogram?.values[k], color = rgba(out.histogram?.up[k] ? palette.up : palette.down, 0.45);
+          const v = d === volume ? null : out.histogram?.values[k], color = barColour(c, !!out.histogram?.up[k], palette);
           const put = (value: number) => safeUpdate(d.series[out.lines.length] as ISeriesApi<"Histogram">, { time, value, color });
           if (v != null) { if (tip) tips.to(`${d.id}h`, time, v, put, undefined, atOnce()); else put(v); }
         }

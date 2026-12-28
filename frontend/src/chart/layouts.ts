@@ -3,6 +3,7 @@ import { cleanStyle, DEFAULT_STYLE, type ChartStyle } from "./style";
 import type { DataSelection } from "../api";
 import type { HeatmapMode } from "../components/HeatmapPanel";
 import { BAR_MODES } from "../live/tape";
+import { cleanIndicatorStyle } from "./indicatorSettings";
 import { cleanParams, DEF, DEFAULT_INDICATORS, type IndicatorConfig } from "./indicators";
 import { cleanTiles, tilesOf, type SplitNode, type Tile } from "./tiles";
 
@@ -124,7 +125,7 @@ export function cleanCell(raw: unknown, fallback: CellSettings): CellSettings {
   const s = (r.selection ?? {}) as Partial<DataSelection>;
   const indicators = Array.isArray(r.indicators)
     ? r.indicators.filter((i): i is IndicatorConfig => !!i && typeof i.id === "string" && !!DEF[i.kind as keyof typeof DEF])
-      .map((i) => ({ id: i.id, kind: i.kind, params: cleanParams(i.kind, i.params ?? {}) }))
+      .map((i) => { const style = cleanIndicatorStyle(i.kind, i.style); return { id: i.id, kind: i.kind, params: cleanParams(i.kind, i.params ?? {}), ...(Object.keys(style).length ? { style } : {}) }; })
     : fallback.indicators;
   return {
     selection: {

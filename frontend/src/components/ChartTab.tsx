@@ -7,7 +7,10 @@ import { BOOK_PROFILE, CHART_VIEW_HINTS, CHART_VIEWS, TOUR_INDICATORS, type Char
 import { clearDrawings, drawingsFor, redoDrawing, removeDrawing, selectDrawing, selectedDrawing, subscribeDrawings, undoDrawing } from "../chart/drawings";
 import { TOOL, TOOLS, toolTitle, type Tool } from "../chart/drawTools";
 import { allSetups, saveSetups, loadSetups, type Setup } from "../chart/setups";
-import type { Look } from "../chart/look";
+import { indicatorTitle } from "../chart/indicators";
+import { indicatorBox, indicatorColor, withValues } from "../chart/indicatorSettings";
+import { lookModel, themeColor, type Look } from "../chart/look";
+import { palette } from "../theme";
 import { LookBoxes, type LookStart } from "./LookBoxes";
 import { CANDLE_STYLES, SCALES, type CandleStyle, type ChartStyle, type PriceScaleKind } from "../chart/style";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
@@ -309,6 +312,10 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
   const [fitKey, setFitKey] = useState(0);
   const setStyle = (patch: Partial<ChartStyle>) => onSettings({ style: { ...style, ...patch } });
   const [looking, setLooking] = useState<LookStart | null>(null), closeLooking = useCallback(() => setLooking(null), []);
+  // The boxes of one indicator (D-170); gone when the indicator is removed.
+  const [tuning, setTuning] = useState<(LookStart & { id: string }) | null>(null), closeTuning = useCallback(() => setTuning(null), []);
+  const tune = (id: string, x: number, y: number) => setTuning({ id, section: null, x, y });
+  const tuningOf = tuning ? settings.indicators.find((c) => c.id === tuning.id) : undefined, tuned = tuningOf ? indicatorBox(tuningOf) : null;
   // A row height belongs to one market.
   const setSelection = (next: DataSelection) => onSettings({ selection: next, ...(next.symbol !== selection.symbol && fp.rowSize ? { footprint: { ...fp, rowSize: 0 } } : {}) });
   const [payload, setPayload] = useState<BarsResponse | null>(null);
@@ -512,7 +519,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
           {(Object.keys(CHART_VIEWS) as ChartView[]).map((v) => <option key={v} value={v} title={CHART_VIEW_HINTS[v]}>{CHART_VIEWS[v]}</option>)}
         </select>
         <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} timeframeButtons part="market" symbolOnly={!candles} />
-        {candles && <IndicatorMenu value={indicators} extras={extras} trades={isFootprint} visible={visible} onChange={(next) => onSettings({ indicators: next })} />}
+        {candles && <IndicatorMenu value={indicators} extras={extras} trades={isFootprint} visible={visible} onChange={(next) => onSettings({ indicators: next })} onTune={tune} />}
         {candles && (
           <button type="button" id={pid("fit")} className="btn ghost" title="Show every loaded candle and reset the price scale (also: double-click the price axis)"
             onClick={() => setFitKey((k) => k + 1)}>Fit</button>
@@ -600,7 +607,10 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       )}
       {split && !error && !stale && <div id={pid("split")} className="banner subtle" role="note">{split}</div>}
       {isFootprint && foot.error && <div id={pid("fp-message")} className="banner" role="alert">{foot.error}</div>}
-      {looking && visible && <LookBoxes look={style.look ?? {}} start={looking} name={`${selection.symbol} ${selection.interval}`} onClose={closeLooking}
+      {tuning && tuned && visible && <LookBoxes model={tuned.model} look={tuned.values} title={indicatorTitle(tuningOf!)} start={tuning} name={`${selection.symbol} ${selection.interval}`}
+        themeColor={(key) => indicatorColor(tuningOf!, key, palette, "accent")} onClose={closeTuning}
+        onChange={(values) => onSettings({ indicators: indicators.map((c) => (c.id === tuning.id ? withValues(c, values) : c)) })} />}
+      {looking && visible && <LookBoxes model={lookModel} themeColor={(key) => themeColor(key, palette)} look={style.look ?? {}} start={looking} name={`${selection.symbol} ${selection.interval}`} onClose={closeLooking}
         onChange={(look) => setStyle({ look })} {...(onLookAll ? { onAll: onLookAll } : {})} />}
       <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}`}>
       <PriceChart
@@ -619,6 +629,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         onPaneSizes={(sizes) => onSettings({ paneSizes: { ...paneSizes, ...sizes } })}
         chartStyle={isFootprint ? plain : style}
         onLook={(section, x, y) => setLooking({ section, x, y })}
+        onIndicator={tune}
         fitKey={fitKey}
         tool={tool}
         onToolDone={onToolDone}

@@ -1,18 +1,21 @@
 /**
- * Small boxes that change a chart (D-168): one box per thing, further boxes for its parts, all made from chart/look.ts.
+ * Small boxes that change a chart (D-168): one box per thing, further boxes for its parts, all made from a Model (chart/look.ts).
  * They float over the page, can be dragged, and stay until closed, so several can be open side by side.
  */
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { changeLook, findSection, LOOK, lookFields, lookValue, themeColor, type Field, type Look } from "../chart/look";
-import { palette } from "../theme";
+import { lookFields, type Field, type Look, type Model } from "../chart/look";
 
 export interface LookStart { section: string | null; x: number; y: number }
 interface Box { id: string | null; x: number; y: number }
 
 interface Props {
+  model: Model;
   look: Look;
+  /** Where the colour picker starts for a setting that follows the theme. */
+  themeColor: (key: string) => string;
+  title?: string;
   start: LookStart;
   name: string;
   onChange: (next: Look) => void;
@@ -24,13 +27,13 @@ interface Props {
 const WIDTH = 264;
 const inside = (x: number, y: number) => ({ x: Math.max(6, Math.min(x, innerWidth - WIDTH - 6)), y: Math.max(6, Math.min(y, innerHeight - 180)) });
 
-function Row({ f, look, onChange }: { f: Field; look: Look; onChange: (next: Look) => void }) {
-  const v = lookValue(look, f.key), set = (value: string | number | boolean) => onChange(changeLook(look, f.key, value)), id = `look-${f.key.replace(/\./g, "-")}`;
+function Row({ f, look, model, themeColor, onChange }: { f: Field; look: Look; model: Model; themeColor: (key: string) => string; onChange: (next: Look) => void }) {
+  const v = model.value(look, f.key), set = (value: string | number | boolean) => onChange(model.change(look, f.key, value)), id = `look-${f.key.replace(/\./g, "-")}`;
   return (
     <div className="look-row" title={f.help}>
       <label htmlFor={id}>{f.label}</label>
       {f.type === "toggle" ? <input id={id} type="checkbox" checked={v as boolean} onChange={(e) => set(e.target.checked)} />
-        : f.type === "color" ? <span className="look-color">{!v && <small className="muted">theme</small>}<input id={id} type="color" value={(v as string) || themeColor(f.key, palette)} onChange={(e) => set(e.target.value)} /></span>
+        : f.type === "color" ? <span className="look-color">{!v && <small className="muted">theme</small>}<input id={id} type="color" value={(v as string) || themeColor(f.key)} onChange={(e) => set(e.target.value)} /></span>
           : f.type === "number" ? <span className="look-number"><input type="range" aria-hidden="true" tabIndex={-1} min={f.min} max={f.max} step={f.step} value={v as number} onChange={(e) => set(Number(e.target.value))} />
             <input id={id} type="number" min={f.min} max={f.max} step={f.step} value={v as number} onChange={(e) => { if (e.target.value !== "") set(Number(e.target.value)); }} /></span>
             : f.type === "select" ? <select id={id} value={v as string} onChange={(e) => set(e.target.value)}>{f.options.map(([k, text]) => <option key={k} value={k}>{text}</option>)}</select>
@@ -41,7 +44,7 @@ function Row({ f, look, onChange }: { f: Field; look: Look; onChange: (next: Loo
   );
 }
 
-export function LookBoxes({ look, start, name, onChange, onClose, onAll }: Props) {
+export function LookBoxes({ model, look, themeColor, title = "Customise", start, name, onChange, onClose, onAll }: Props) {
   const [boxes, setBoxes] = useState<Box[]>([]);
   const drag = useRef<{ i: number; dx: number; dy: number } | null>(null);
   useEffect(() => { setBoxes([{ id: start.section, ...inside(start.x, start.y) }]); }, [start]);
@@ -63,19 +66,19 @@ export function LookBoxes({ look, start, name, onChange, onClose, onAll }: Props
 
   return createPortal(<>
     {boxes.map((box, i) => {
-      const section = box.id ? findSection(box.id) : undefined, parts = box.id ? section?.sections ?? [] : LOOK;
+      const section = box.id ? model.find(box.id) : undefined, parts = box.id ? section?.sections ?? [] : model.sections;
       const keys = section ? lookFields([section]).map((f) => f.key) : Object.keys(look), changed = keys.some((k) => k in look);
       return (
-        <div key={box.id ?? "all"} className="look-box" role="dialog" aria-label={section?.title ?? "Customise"} data-box={box.id ?? "all"} style={{ left: box.x, top: box.y }}
+        <div key={box.id ?? "all"} className="look-box" role="dialog" aria-label={section?.title ?? title} data-box={box.id ?? "all"} style={{ left: box.x, top: box.y }}
           onContextMenu={(e) => e.preventDefault()}>
           <header onPointerDown={(e) => { if ((e.target as Element).closest("button")) return; drag.current = { i, dx: e.clientX - box.x, dy: e.clientY - box.y }; e.currentTarget.setPointerCapture(e.pointerId); }}
             onPointerMove={(e) => { const d = drag.current; if (d?.i === i) setBoxes((was) => was.map((b, k) => (k === i ? { ...b, ...inside(e.clientX - d.dx, e.clientY - d.dy) } : b))); }}
             onPointerUp={() => { drag.current = null; }}>
-            <b>{section?.title ?? "Customise"}</b><small className="muted">{name}</small>
+            <b>{section?.title ?? title}</b><small className="muted">{name}</small>
             <button type="button" aria-label="Close" onClick={() => (i ? setBoxes(boxes.slice(0, i)) : onClose())}>×</button>
           </header>
           <div className="look-body">
-            {section?.fields.map((f) => <Row key={f.key} f={f} look={look} onChange={onChange} />)}
+            {section?.fields.map((f) => <Row key={f.key} f={f} look={look} model={model} themeColor={themeColor} onChange={onChange} />)}
             {parts.map((s) => <button key={s.id} type="button" className="look-part" data-part={s.id} aria-expanded={boxes[i + 1]?.id === s.id} onClick={() => open(i, s.id)}>
               <span>{s.title}</span><span>{lookFields([s]).some((f) => f.key in look) ? "● " : ""}›</span></button>)}
           </div>

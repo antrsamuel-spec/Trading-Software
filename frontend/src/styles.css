@@ -1233,3 +1233,6 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 .look-part:hover, .look-part[aria-expanded="true"] { background: var(--surface); color: var(--accent); }
 .look-box footer { display: flex; justify-content: space-between; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--border); }
 .look-box footer .btn { font-size: 11px; }
+.ind-tune { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0 6px; margin-left: auto; }
+.ind-tune:hover { color: var(--accent); }
+.ind-tune + .ind-remove { margin-left: 0; }
