@@ -43,6 +43,7 @@ export class OptionFeed {
   private iv = new Map<string, number>();
   private quotes = new Map<string, { bid: number | null; ask: number | null }>();
   private index: number | null = null;
+  private indexAt = 0;
   private built: Chain | null = null;
   private stale = true;
   private listeners = new Set<() => void>();
@@ -71,7 +72,7 @@ export class OptionFeed {
 
   /** The chain as of now; built only when something arrived. */
   chain(): Chain | null {
-    if (this.stale && this.rows) { this.built = buildChain(this.coin, this.rows, this.d.now(), { iv: this.iv, quotes: this.quotes, index: this.index }); this.stale = false; }
+    if (this.stale && this.rows) { this.built = buildChain(this.coin, this.rows, this.d.now(), { iv: this.iv, quotes: this.quotes, index: this.index, indexAt: this.indexAt }); this.stale = false; }
     return this.built;
   }
   silent(): boolean { return this.d.now() - this.lastMessage > SILENT_MS; }
@@ -152,7 +153,7 @@ export class OptionFeed {
       }
     } else if (p.channel.startsWith("deribit_price_index.")) {
       const v = (p.data as { price: number }).price;
-      if (v > 0) this.index = v;
+      if (v > 0) { this.index = v; this.indexAt = this.d.now(); }
     } else if (p.channel.startsWith("quote.")) {
       const q = p.data as { instrument_name: string; best_bid_price: number | null; best_ask_price: number | null };
       this.quotes.set(q.instrument_name, { bid: q.best_bid_price || null, ask: q.best_ask_price || null });

@@ -141,6 +141,8 @@ Vanna and charm have a lesson of their own: [[AC E2.4 Vanna and charm - when tim
 >
 > Options on other exchanges and on funds are not in it. In 2025 and 2026, those on the largest US Bitcoin fund were about as large as all of Deribit's, and the firms behind them hedge as well. So the amounts cover only a part of the market.
 >
+> The price on these screens is **Deribit's index**, the average of the spot exchanges. Each expiry is worked out on its own futures price, which for later dates usually lies above the index.
+>
 > Calls count as plus and puts as minus: the firms are assumed to own the calls and to have sold the puts. The habit comes from stock indexes, where funds sell calls for income and buy puts as protection. With coins, many people *buy* calls, so the assumption stands on weaker legs here. Nobody publishes who holds what.
 >
 > The column **1 hour** compares with the options that were open an hour ago, if the app wrote them down (**Keep recording**). If it did not, only the change from price and time is shown, marked with a star.

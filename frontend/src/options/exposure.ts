@@ -1,7 +1,8 @@
 /**
  * What open options mean for the firms that must hedge them (D-144). EVERY NUMBER IS AN ESTIMATE: who holds an option
  * is not public. The assumptions are those of src/tradinglab/options/gamma.py, and so are the results (both are tested
- * against gammaGolden.json): one price for every expiry, calls count plus and puts minus, volatility stays as it is.
+ * against gammaGolden.json): the price is Deribit's index, every expiry is priced on its own futures price (basis), calls
+ * count plus and puts minus, volatility stays as it is.
  */
 import type { Chain } from "./chain";
 import { ncdf, YEAR_MS } from "./pricing";
@@ -9,7 +10,7 @@ import { ncdf, YEAR_MS } from "./pricing";
 export const MEASURES = ["gamma", "gross", "delta", "vanna", "charm", "theta"] as const;
 export type Measure = (typeof MEASURES)[number];
 /** Options of one strike, side and expiry that are open. */
-export interface Open { strike: number; call: boolean; iv: number; expiry: number; open: number }
+export interface Open { strike: number; call: boolean; iv: number; expiry: number; open: number; /** Futures price of its expiry ÷ index price; 1 if not known. */ basis?: number }
 
 const ROOT = Math.sqrt(2 * Math.PI);
 /**
@@ -20,6 +21,7 @@ const ROOT = Math.sqrt(2 * Math.PI);
 export function owned(m: Measure, o: Open, price: number, now: number): number {
   const years = (o.expiry - now) / YEAR_MS;
   if (!(years > 0) || !(o.iv > 0) || !(o.open > 0) || !(price > 0)) return 0;
+  price *= o.basis ?? 1;   // from here on: the futures price of this option's expiry
   const root = o.iv * Math.sqrt(years), d1 = Math.log(price / o.strike) / root + root / 2, n = Math.exp(-d1 * d1 / 2) / ROOT;
   switch (m) {
     case "gamma": case "gross": return o.open * n / root * price * 0.01;
@@ -40,23 +42,23 @@ export const sum = (m: Measure, list: readonly Open[], price: number, now: numbe
  * option (eight standard deviations away) are skipped.
  */
 export function sweep(m: Measure, list: readonly Open[], prices: readonly number[]): (now: number) => Float64Array {
-  const n = prices.length, logs = Float64Array.from(prices, Math.log), lines = new Map<string, { strike: number; iv: number; expiry: number; size: number; puts: number }>();
+  const n = prices.length, logs = Float64Array.from(prices, Math.log), lines = new Map<string, { strike: number; iv: number; expiry: number; basis: number; size: number; puts: number }>();
   for (const o of list) {
     if (!(o.iv > 0) || !(o.open > 0)) continue;
-    const id = `${o.expiry} ${o.strike} ${o.iv}`, size = HEDGE[m] * (m === "gross" || o.call ? 1 : -1) * o.open;
+    const basis = o.basis ?? 1, id = `${o.expiry} ${o.strike} ${o.iv} ${basis}`, size = HEDGE[m] * (m === "gross" || o.call ? 1 : -1) * o.open;
     let l = lines.get(id);
-    if (!l) lines.set(id, l = { strike: Math.log(o.strike), iv: o.iv, expiry: o.expiry, size: 0, puts: 0 });
+    if (!l) lines.set(id, l = { strike: Math.log(o.strike), iv: o.iv, expiry: o.expiry, basis, size: 0, puts: 0 });
     l.size += size;
     if (!o.call) l.puts += size;
   }
   return (now) => {
     const out = new Float64Array(n);
-    for (const { strike, iv, expiry, size, puts } of lines.values()) {
+    for (const { strike: at, iv, expiry, basis, size, puts } of lines.values()) {
       const years = (expiry - now) / YEAR_MS;
       if (!(years > 0)) continue;
-      const time = Math.sqrt(years), root = iv * time, half = root / 2;
+      const time = Math.sqrt(years), root = iv * time, half = root / 2, strike = at - Math.log(basis), held = size * basis, sold = puts * basis;
       if (m === "delta") {
-        for (let k = 0; k < n; k++) { const d1 = (logs[k]! - strike) / root + half; out[k]! += prices[k]! * (size * (d1 > 8 ? 1 : d1 < -8 ? 0 : ncdf(d1)) - puts); }
+        for (let k = 0; k < n; k++) { const d1 = (logs[k]! - strike) / root + half; out[k]! += prices[k]! * (held * (d1 > 8 ? 1 : d1 < -8 ? 0 : ncdf(d1)) - sold); }
         continue;
       }
       // Every other measure is the bell curve times a straight line: density * (a + b * d1).
@@ -64,24 +66,19 @@ export function sweep(m: Measure, list: readonly Open[], prices: readonly number
       const a = m === "vanna" || m === "charm" ? -b * root : m === "theta" ? -iv / (2 * time) / 365 : 0.01 / root;
       for (let k = 0; k < n; k++) {
         const d1 = (logs[k]! - strike) / root + half;
-        if (d1 < 8 && d1 > -8) out[k]! += size * prices[k]! * Math.exp(-d1 * d1 / 2) / ROOT * (a + b * d1);
+        if (d1 < 8 && d1 > -8) out[k]! += held * prices[k]! * Math.exp(-d1 * d1 / 2) / ROOT * (a + b * d1);
       }
     }
     return out;
   };
 }
 
-/** The middle futures price over all options: one price for every expiry, as gamma.py takes it. */
-export function priceOf(c: Chain): number {
-  const list = c.expiries.map((e) => ({ at: e.forward, n: e.calls.size + e.puts.size })).sort((a, b) => a.at - b.at), half = list.reduce((a, x) => a + x.n, 0) / 2;
-  let seen = 0;
-  for (const x of list) { seen += x.n; if (seen >= half) return x.at; }
-  return c.index;
-}
+/** The reference price of the hedging screens: Deribit's index, the average of the spot exchanges. */
+export const priceOf = (c: Chain): number => c.index;
 /** The open options, up to a last expiry (ms) or only of some expiries. */
 export function openOf(c: Chain, until = Infinity, only?: ReadonlySet<number>): Open[] {
   return c.expiries.filter((e) => e.time <= until && (!only || only.has(e.time)))
-    .flatMap((e) => [...e.calls.values(), ...e.puts.values()].filter((o) => o.open > 0).map((o) => ({ strike: o.strike, call: o.kind === "call", iv: o.iv, expiry: o.expiry, open: o.open })));
+    .flatMap((e) => [...e.calls.values(), ...e.puts.values()].filter((o) => o.open > 0).map((o) => ({ strike: o.strike, call: o.kind === "call", iv: o.iv, expiry: o.expiry, open: o.open, basis: e.forward / c.index })));
 }
 
 export interface Row { strike: number; call: number; put: number; net: number; callOpen: number; putOpen: number }

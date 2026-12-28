@@ -23,13 +23,13 @@ export interface Mark {
   score: number | null; hedging: number | null;
 }
 
-interface PackedBook { coin: string; time: number; price: number; expiries: number[]; at: Uint8Array; call: Uint8Array; strike: Float64Array; iv: Float32Array; open: Float32Array }
+interface PackedBook { coin: string; time: number; price: number; expiries: number[]; at: Uint8Array; call: Uint8Array; strike: Float64Array; iv: Float32Array; open: Float32Array; basis?: Float32Array }
 export function pack(coin: string, b: Book): PackedBook {
   const list = b.options.filter((o) => Math.abs(o.strike / b.price - 1) <= REACH && o.expiry - b.time <= AHEAD), expiries = [...new Set(list.map((o) => o.expiry))].sort((x, y) => x - y);
   return { coin, time: b.time, price: b.price, expiries, at: Uint8Array.from(list, (o) => expiries.indexOf(o.expiry)), call: Uint8Array.from(list, (o) => (o.call ? 1 : 0)),
-    strike: Float64Array.from(list, (o) => o.strike), iv: Float32Array.from(list, (o) => o.iv), open: Float32Array.from(list, (o) => o.open) };
+    strike: Float64Array.from(list, (o) => o.strike), iv: Float32Array.from(list, (o) => o.iv), open: Float32Array.from(list, (o) => o.open), ...(list.some((o) => o.basis !== undefined) ? { basis: Float32Array.from(list, (o) => o.basis ?? 1) } : {}) };
 }
-export const unpack = (p: PackedBook): Book => ({ time: p.time, price: p.price, options: Array.from(p.strike, (strike, k) => ({ strike, call: p.call[k] === 1, iv: p.iv[k]!, expiry: p.expiries[p.at[k]!]!, open: p.open[k]! })) });
+export const unpack = (p: PackedBook): Book => ({ time: p.time, price: p.price, options: Array.from(p.strike, (strike, k) => ({ strike, call: p.call[k] === 1, iv: p.iv[k]!, expiry: p.expiries[p.at[k]!]!, open: p.open[k]!, ...(p.basis ? { basis: p.basis[k]! } : {}) })) });
 
 /** Where the record is kept. In tests: memory. */
 export interface Store {
@@ -119,14 +119,14 @@ export function runKept(): void {
 // ---- reading ----------------------------------------------------------------------------------------
 
 const atHome = (): boolean => typeof location !== "undefined" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-type Served = { books: { time: number; price: number; options: [number, 0 | 1, number, number, number][] }[] };
+type Served = { books: { time: number; price: number; options: [number, 0 | 1, number, number, number, number?][] }[] };
 const served = new Map<string, { at: number; data: Promise<Book[]> }>();
 /** One UTC day of the hourly record that the app's own server keeps on this computer. */
 function fromServer(coin: string, day: string): Promise<Book[]> {
   const key = `${coin}:${day}`, have = served.get(key);
   if (have && Date.now() - have.at < 600_000) return have.data;
   const data = fetch(`/feeds/option-books/${coin}/${day}.json`).then(async (r) => (r.ok ? ((await r.json()) as Served).books : [])).then((list) => list.map((b) => ({ time: b.time, price: b.price,
-    options: b.options.map(([strike, call, iv, expiry, open]) => ({ strike, call: call === 1, iv, expiry, open })) }))).catch(() => []);
+    options: b.options.map(([strike, call, iv, expiry, open, basis]) => ({ strike, call: call === 1, iv, expiry, open, ...(basis ? { basis } : {}) })) }))).catch(() => []);
   served.set(key, { at: Date.now(), data });
   return data;
 }

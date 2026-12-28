@@ -44,6 +44,26 @@ def test_gex_units_and_sign_by_hand():
     assert gex(c, 100.0).tolist() == pytest.approx([gamma * 10 * 100 * 100 * 0.01, -gamma * 4 * 100 * 100 * 0.01])
 
 
+def test_each_expiry_is_priced_on_its_own_future():
+    """OBRIUM item 1: the price is the index; an option's gamma is taken at index x (its future / index)."""
+    plain = chain([(100.0, "call", 0.6, 0.5, 10.0)])
+    above = plain.assign(basis=1.03)
+    assert gex(above, 100.0).tolist() == pytest.approx(gex(plain, 103.0).tolist())
+
+
+def test_the_price_of_a_snapshot_is_deribits_index():
+    def get(url):
+        if "get_instruments" in url:
+            return {"result": [{"instrument_name": n, "strike": 100000.0, "option_type": "call", "expiration_timestamp": 1_800_000_000_000, "contract_size": 1.0}
+                               for n in ("BTC-A", "BTC-B", "BTC-C")]}
+        return {"result": [{"instrument_name": n, "open_interest": 1.0, "mark_iv": 50.0, "underlying_price": f, "estimated_delivery_price": 100000.0,
+                            "creation_timestamp": 1_794_000_000_000} for n, f in (("BTC-A", 100500.0), ("BTC-B", 103000.0), ("BTC-C", 103000.0))]}
+
+    snap = DeribitOptions(getter=get).snapshot("BTC")
+    assert snap.spot == 100000.0
+    assert snap.chain["basis"].tolist() == pytest.approx([1.005, 1.03, 1.03])
+
+
 def test_levels_walls_and_zero_gamma():
     # Big put open interest below the price, big call open interest above it.
     c = chain([(90.0, "put", 0.3, 0.1, 500.0), (95.0, "put", 0.3, 0.1, 100.0),
@@ -83,8 +103,8 @@ def fake_deribit():
         {"instrument_name": "BTC-X-110000-C", "strike": 110000.0, "option_type": "call", "expiration_timestamp": 1_800_000_000_000, "contract_size": 1.0},
     ]}
     summary = {"result": [
-        {"instrument_name": "BTC-X-90000-P", "open_interest": 1000.0, "mark_iv": 55.0, "underlying_price": 100000.0, "creation_timestamp": 1_794_000_000_000},
-        {"instrument_name": "BTC-X-110000-C", "open_interest": 800.0, "mark_iv": 50.0, "underlying_price": 100000.0, "creation_timestamp": 1_794_000_000_000},
+        {"instrument_name": "BTC-X-90000-P", "open_interest": 1000.0, "mark_iv": 55.0, "underlying_price": 100000.0, "estimated_delivery_price": 100000.0, "creation_timestamp": 1_794_000_000_000},
+        {"instrument_name": "BTC-X-110000-C", "open_interest": 800.0, "mark_iv": 50.0, "underlying_price": 100000.0, "estimated_delivery_price": 100000.0, "creation_timestamp": 1_794_000_000_000},
     ]}
     calls = []
 
@@ -160,8 +180,8 @@ def test_recorded_hours_are_served_for_the_options_screens(tmp_path):
     assert web.get("/feeds/option-books/BTC.json").json() == {"coin": "BTC", "times": [1794405600000, 1794452400000]}
     day = web.get("/feeds/option-books/BTC/2026-11-11.json").json()
     assert [b["time"] for b in day["books"]] == [1_794_000_000_000] and day["books"][0]["price"] == 100000.0
-    # strike, call or put, volatility, expiry, open interest
-    assert day["books"][0]["options"] == [[90000.0, 0, 0.55, 1_800_000_000_000, 1000.0], [110000.0, 1, 0.5, 1_800_000_000_000, 800.0]]
+    # strike, call or put, volatility, expiry, open interest, future / index
+    assert day["books"][0]["options"] == [[90000.0, 0, 0.55, 1_800_000_000_000, 1000.0, 1.0], [110000.0, 1, 0.5, 1_800_000_000_000, 800.0, 1.0]]
     assert web.get("/feeds/option-books/BTC/2026-11-13.json").json()["books"] == []
     assert web.get("/feeds/option-books/SOL.json").status_code == 404
     assert web.get("/feeds/option-books/BTC/yesterday.json").status_code == 404
@@ -173,7 +193,7 @@ def test_the_browser_and_the_engine_share_one_definition():
     rows, expected = golden["options"], golden["expected"]
     frame = pd.DataFrame({"strike": [float(o["strike"]) for o in rows], "type": ["call" if o["call"] else "put" for o in rows], "iv": [o["iv"] for o in rows],
                           "years": [(o["expiry"] - golden["now"]) / (365 * 86400_000) for o in rows], "open_interest": [o["open"] for o in rows],
-                          "contract_size": 1.0, "expiry": [str(o["expiry"]) for o in rows]})
+                          "basis": [o["basis"] for o in rows], "contract_size": 1.0, "expiry": [str(o["expiry"]) for o in rows]})
     got = gamma_levels(frame, golden["price"])
     assert got.total_gex == pytest.approx(expected["total"]) and got.zero_gamma == pytest.approx(expected["flip"])
     assert (got.call_wall, got.put_wall) == (expected["call_wall"], expected["put_wall"])

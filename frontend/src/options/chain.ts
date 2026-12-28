@@ -44,7 +44,7 @@ export interface Expiry {
   strikes: number[];
   calls: Map<number, Option>; puts: Map<number, Option>;
 }
-export interface Chain { coin: string; index: number; time: number; expiries: Expiry[] }
+export interface Chain { coin: string; index: number; /** When the index price was received (ms). */ indexAt: number; time: number; expiries: Expiry[] }
 
 const middle = (v: number[]): number => { const s = [...v].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k]! : (s[k - 1]! + s[k]!) / 2; };
 
@@ -52,7 +52,7 @@ const middle = (v: number[]): number => { const s = [...v].sort((a, b) => a - b)
  * Builds the chain from the overview. `live` holds newer volatilities (and best prices), `index` the newest index
  * price: the futures prices move along with it until the next overview.
  */
-export function buildChain(coin: string, rows: readonly Summary[], now: number, live?: { iv: ReadonlyMap<string, number>; quotes: ReadonlyMap<string, { bid: number | null; ask: number | null }>; index: number | null }): Chain | null {
+export function buildChain(coin: string, rows: readonly Summary[], now: number, live?: { iv: ReadonlyMap<string, number>; quotes: ReadonlyMap<string, { bid: number | null; ask: number | null }>; index: number | null; indexAt?: number }): Chain | null {
   const by = new Map<string, { p: Parsed; r: Summary }[]>();
   for (const r of rows) {
     const p = parseName(r.instrument_name);
@@ -72,7 +72,8 @@ export function buildChain(coin: string, rows: readonly Summary[], now: number, 
     }
     return { label, time, years: (time - now) / YEAR_MS, forward, strikes: [...new Set(list.map((x) => x.p.strike))].sort((a, b) => a - b), calls, puts };
   }).sort((a, b) => a.time - b.time);
-  return { coin, index, time: Math.max(...all.map((x) => x.r.creation_timestamp)), expiries };
+  const time = Math.max(...all.map((x) => x.r.creation_timestamp));
+  return { coin, index, indexAt: live?.index != null && live.indexAt ? live.indexAt : time, time, expiries };
 }
 
 export const optionAt = (e: Expiry, strike: number, kind: Kind): Option | undefined => (kind === "call" ? e.calls : e.puts).get(strike);

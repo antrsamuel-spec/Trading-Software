@@ -2182,6 +2182,12 @@ try {
 
     await go("BTC GEX");
     check("open options: GEX lists the strikes around the price, with six tiles above", await ready(3, `p.querySelectorAll("#gex-2 tr[data-strike]").length >= 15 && p.querySelectorAll(".level-line.now").length === 1 && p.querySelectorAll("[data-tile]").length === 6`, 60000), (await inPanel(3, ".term-screen")).slice(0, 200));
+    // OBRIUM item 1: the price on these screens is Deribit's index, named and dated.
+    {
+      const line = await js(`document.querySelector("#gex-2 tr.level-line.now")?.textContent ?? ""`), index = (await (await fetch("https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd")).json()).result.index_price;
+      const shown = Number((/Deribit index ([\d,.]+)/.exec(line)?.[1] ?? "").replaceAll(",", ""));
+      check("open options: the price is Deribit's index, with its age", Math.abs(shown / index - 1) < 0.002 && /\d+ s old/.test(line), `${line} against ${index}`);
+    }
     const around = await js(`(() => { const rows = [...document.querySelectorAll("${p3} #gex-2 tbody tr")], k = rows.findIndex((r) => r.classList.contains("now")), s = (d) => { let j = k + d; while (rows[j] && !rows[j].dataset.strike) j += d; return Number(rows[j]?.dataset.strike); }; return { above: s(-1), below: s(1), price: rows[k].textContent }; })()`);
     check("open options: the price stands between the strikes around it", around.above >= n(around.price) && around.below < n(around.price), JSON.stringify(around));
     // The Python engine asks the exchange itself and uses its own code. GEX opens with the options of 90 days, as the engine does.

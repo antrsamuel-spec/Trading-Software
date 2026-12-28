@@ -210,7 +210,7 @@ describe("the record of the options", () => {
   it("packs a book and gives it back, without options far from the price", () => {
     const c = chain(NOW), b: Book = { time: NOW, price: 50_000, options: openOf(c) }, back = unpack(pack("BTC", b));
     expect([b.options.length, back.options.length]).toEqual([14, 12]);
-    expect(back.options.find((o) => o.strike === 44_000 && !o.call)).toEqual({ strike: 44_000, call: false, iv: expect.closeTo(0.6, 6), expiry: EXPIRY, open: 80 });
+    expect(back.options.find((o) => o.strike === 44_000 && !o.call)).toEqual({ strike: 44_000, call: false, iv: expect.closeTo(0.6, 6), expiry: EXPIRY, open: 80, basis: 1 });
   });
   it("writes one book an hour and one mark every five minutes, and nothing from an old chain", async () => {
     expect(due("BTC", NOW)).toBe(true);
