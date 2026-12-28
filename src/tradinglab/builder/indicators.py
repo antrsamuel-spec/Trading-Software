@@ -13,11 +13,15 @@ EMA = alpha 2/(period+1), both started from the first value (pandas adjust=False
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Callable
+
+import re
 
 import numpy as np
 import pandas as pd
 
+from ..home_hours import AFTER, NIGHT, OPEN, PRE, HomeMarket, HomeTimes, home_markets, home_times
 from .volume_nodes import rolling_nodes
 
 SOURCES = ("close", "open", "high", "low", "hl2", "hlc3", "ohlc4", "volume")
@@ -35,6 +39,22 @@ class Data:
     trading_day: np.ndarray | None = None      # per-bar trading-day label (session aware)
     orderflow: dict[str, np.ndarray] = field(default_factory=dict)
     alt: dict[str, np.ndarray] = field(default_factory=dict)        # positioning data (Phase 9)
+    home: HomeMarket | None = None                                  # the exchange behind the contract (D-145); None: New York
+    others: dict[str, np.ndarray] = field(default_factory=dict)     # closing prices of further markets, by name (D-150)
+    cot: dict[str, np.ndarray] = field(default_factory=dict)        # CFTC positions as published, keys "BTC:spec" (D-151)
+    spot: dict[str, np.ndarray] = field(default_factory=dict)       # the spot market: close, volume, buy (D-152)
+    money: dict[str, np.ndarray] = field(default_factory=dict)      # liquidity, mood, attention: "net", "fear", "wiki:BTC" (D-153)
+
+    @cached_property
+    def home_times(self) -> HomeTimes:
+        """What the home exchange did when each bar opened."""
+        if len(self.index) > 1 and self.step_minutes > 60:
+            raise ValueError("the home exchange's hours need candles of 1 hour or less")
+        return home_times(self.index, self.home or home_markets()["us_stocks"])
+
+    @cached_property
+    def step_minutes(self) -> float:
+        return float(np.median(np.diff(self.index.as_unit("ns").asi8))) / 60e9 if len(self.index) > 1 else 0.0
 
     def source(self, name: str) -> np.ndarray:
         if name in ("close", "open", "high", "low", "volume"):
@@ -50,7 +70,7 @@ class Data:
 
 @dataclass(frozen=True)
 class P:
-    """A parameter: kind 'int', 'float' or 'source'."""
+    """A parameter: kind 'int', 'float', 'source' or 'market' (the name of another market, D-150)."""
     name: str
     kind: str
     default: float | str
@@ -75,16 +95,22 @@ class Indicator:
     description: str = ""
     orderflow: bool = False
     alt: tuple[str, ...] = ()   # positioning sources it needs: metrics, funding, dvol
+    other: bool = False         # it looks at another market, named by its "market" setting
+    cot: bool = False           # it looks at the CFTC report of the market named by its "market" setting
+    spot: bool = False          # it needs the spot candles of the market itself
+    money: str = ""             # it needs outside figures: "liquidity", "fear" or "wiki" (the last for its "market" setting)
 
     def to_dict(self) -> dict:
         return {"id": self.id, "label": self.label, "category": self.category, "scale": self.scale,
                 "params": [p.to_dict() for p in self.params], "outputs": list(self.outputs),
-                "description": self.description, "orderflow": self.orderflow, "alt": bool(self.alt)}
+                "description": self.description, "orderflow": self.orderflow, "alt": bool(self.alt), "other": self.other, "cot": self.cot, "spot": self.spot, "money": self.money}
 
 
 CATALOGUE: dict[str, Indicator] = {}
 
 SRC = P("source", "source", "close", label="source")
+MARKET = P("market", "market", "BTC", label="market")
+MARKET_NAME = re.compile(r"[A-Z0-9]{1,20}")
 
 
 def per(default=14, lo=1, hi=1000, name="period"):
@@ -95,9 +121,9 @@ def num(name, default, lo, hi):
     return P(name, "float", default, lo, hi)
 
 
-def register(id, label, category, params=(), outputs=("value",), scale="price", description="", orderflow=False, alt=()):
+def register(id, label, category, params=(), outputs=("value",), scale="price", description="", orderflow=False, alt=(), other=False, cot=False, spot=False, money=""):
     def wrap(fn):
-        CATALOGUE[id] = Indicator(id, label, category, tuple(params), tuple(outputs), scale, fn, description, orderflow, alt)
+        CATALOGUE[id] = Indicator(id, label, category, tuple(params), tuple(outputs), scale, fn, description, orderflow, alt, other, cot, spot, money)
         return fn
     return wrap
 
@@ -779,6 +805,77 @@ def _bod(d):
     return {"value": pd.Series(_days(d)).groupby(_days(d), sort=False).cumcount().to_numpy(dtype="float64")}
 
 
+# ---- the home exchange (D-145) ----------------------------------------------------------------
+# Contracts on stocks, metals and currencies trade around the clock, the market they follow does not. For coins the
+# "home exchange" is New York's: its hours matter for coins too. A bar belongs to the time at which it opens.
+HOME = "Home exchange"
+_HOME_NOTE = " The market the contract follows; for coins the New York stock exchange. Needs candles of 1 hour or less."
+
+
+@register("home_state", "Home exchange: open, before, after, night or closed (1 = yes)", HOME,
+          outputs=("open", "before_open", "after_close", "night", "closed"), scale="flag",
+          description="Which part of the day it is." + _HOME_NOTE + " Closed: weekend, holiday or midday break. Before, after and night exist for US stocks only.")
+def _home_state(d):
+    t = d.home_times
+    flags = {"open": t.state == OPEN, "before_open": t.state == PRE, "after_close": t.state == AFTER, "night": t.state == NIGHT}
+    flags["closed"] = ~np.logical_or.reduce(list(flags.values()))
+    return {k: np.where(t.covered, v.astype(float), np.nan) for k, v in flags.items()}
+
+
+@register("home_clock", "Home exchange: minutes since the opening / until the close", HOME, outputs=("since_open", "until_close"), scale="time",
+          description="Empty while it is closed." + _HOME_NOTE)
+def _home_clock(d):
+    t = d.home_times
+    return {"since_open": np.where(t.covered, t.since_open, np.nan), "until_close": np.where(t.covered, t.until_close, np.nan)}
+
+
+def _home_sessions(d) -> dict[str, np.ndarray]:
+    """Prices of the regular sessions as each bar knows them: the last finished one, and the current (or latest) one so far."""
+    t = d.home_times
+    trading = (t.state == OPEN) & t.covered
+    out = {k: np.full(len(d.close), np.nan) for k in ("last_close", "last_open", "open", "high", "low")}
+    rows = np.flatnonzero(trading)
+    if not len(rows):
+        return out
+    frame = pd.DataFrame({"o": d.open[rows], "h": d.high[rows], "l": d.low[rows], "c": d.close[rows]})
+    g = frame.groupby(t.session[rows], sort=False)
+    # A session of which the beginning is missing has no opening price. The first candle that opens after the opening counts.
+    first = np.zeros(len(rows), dtype=bool)
+    first[g.head(1).index] = True
+    whole = pd.Series(np.where(first, t.since_open[rows] < max(d.step_minutes, 1), np.nan)).ffill().to_numpy() > 0
+    out["open"][rows] = np.where(whole, g["o"].transform("first").to_numpy(), np.nan)
+    out["high"][rows], out["low"][rows] = g["h"].cummax().to_numpy(), g["l"].cummin().to_numpy()
+    ends = g["c"].last()
+    begins = pd.Series(out["open"][rows]).groupby(t.session[rows], sort=False).first()
+    out["last_close"][rows] = ends.shift(1).reindex(t.session[rows]).to_numpy()
+    out["last_open"][rows] = begins.shift(1).reindex(t.session[rows]).to_numpy()
+    # While it is closed, the session that ended last is the last finished one.
+    latest = np.maximum.accumulate(np.where(trading, np.arange(len(trading)), -1))
+    away = ~trading & (latest >= 0)
+    out["last_close"][away], out["last_open"][away] = d.close[latest[away]], out["open"][latest[away]]
+    for k in ("open", "high", "low"):
+        out[k][away] = out[k][latest[away]]
+    return out
+
+
+@register("home_levels", "Home exchange: last close, and open / high / low of the latest session", HOME, outputs=("last_close", "open", "high", "low"),
+          description="Prices of the contract during the home exchange's regular hours. The last close is that of the last finished session." + _HOME_NOTE)
+def _home_levels(d):
+    s_ = _home_sessions(d)
+    return {k: s_[k] for k in ("last_close", "open", "high", "low")}
+
+
+@register("home_move", "Home exchange: change since its close, opening gap, last session (%)", HOME, outputs=("since_close", "gap", "last_session"), scale="unbounded",
+          description="since_close: price now against the last close. gap: first price after the opening against the close before, empty while closed. "
+                      "last_session: from open to close of the last finished session." + _HOME_NOTE)
+def _home_move(d):
+    s_ = _home_sessions(d)
+    trading = d.home_times.state == OPEN
+    return {"since_close": (safe_div(d.close, s_["last_close"]) - 1) * 100,
+            "gap": np.where(trading, (safe_div(s_["open"], s_["last_close"]) - 1) * 100, np.nan),
+            "last_session": (safe_div(s_["last_close"], s_["last_open"]) - 1) * 100}
+
+
 # ---- order flow (BTC, ETH) ------------------------------------------------------------------
 def _of(d, name):
     if name not in d.orderflow:
@@ -893,6 +990,9 @@ def compute(indicator_id: str, data: Data, params: dict) -> dict[str, np.ndarray
         if p.kind == "source":
             if value not in SOURCES:
                 raise ValueError(f"{ind.label}: source must be one of {', '.join(SOURCES)}")
+        elif p.kind == "market":
+            if not isinstance(value, str) or not MARKET_NAME.fullmatch(value):
+                raise ValueError(f"{ind.label}: name a market, for example BTC")
         else:
             value = float(value)
             if not p.minimum <= value <= p.maximum:
@@ -902,6 +1002,151 @@ def compute(indicator_id: str, data: Data, params: dict) -> dict[str, np.ndarray
         clean[p.name] = value
     out = ind.fn(data, **clean)
     return {k: np.asarray(v, dtype="float64") for k, v in out.items()}
+
+
+# ---- another market (D-150) ------------------------------------------------------------------
+OTHER = "Another market"
+
+
+def _other(d: Data, market: str) -> np.ndarray:
+    values = d.others.get(market)
+    if values is None:
+        raise ValueError(f"The candles of {market} were not loaded.")
+    return values
+
+
+def _change(x, n):
+    return (safe_div(x, shift(x, n)) - 1) * 100
+
+
+def _other_link(d, market, period):
+    own, theirs = s(_change(d.close, 1)), s(_change(_other(d, market), 1))
+    out = own.rolling(int(period), min_periods=int(period)).corr(theirs).to_numpy()
+    return {"value": np.where(np.abs(out) <= 1 + 1e-9, out, np.nan)}
+
+
+def _other_distance(d, market, period):
+    ratio = np.log(safe_div(d.close, _other(d, market)))
+    return {"value": safe_div(ratio - sma(ratio, period), stdev(ratio, period))}
+
+
+register("other_change", "Another market: change % over N bars", OTHER, [MARKET, per(12)], scale="unbounded", other=True,
+         description="What the named market did, for rules such as: Bitcoin rose first.")(
+    lambda d, market, period: {"value": _change(_other(d, market), int(period))})
+register("other_above", "Another market: % above its average of N bars", OTHER, [MARKET, per(200, 2, 5000)], scale="unbounded", other=True,
+         description="Above zero: the named market is above its own average, for example only buy while Bitcoin is.")(
+    lambda d, market, period: {"value": (safe_div(_other(d, market), sma(_other(d, market), period)) - 1) * 100})
+register("other_strength", "Ahead of another market: % over N bars", OTHER, [MARKET, per(24)], scale="unbounded", other=True,
+         description="This market's change minus the named market's change. Above zero: this one is the stronger.")(
+    lambda d, market, period: {"value": _change(d.close, int(period)) - _change(_other(d, market), int(period))})
+register("other_link", "Link with another market (-1 to 1, over N bars)", OTHER, [MARKET, per(100, 10, 5000)], scale="oscillator", other=True,
+         description="Correlation of the changes per candle. Near 1: they move together.")(_other_link)
+register("other_distance", "Distance from another market (deviations, over N bars)", OTHER, [MARKET, per(100, 10, 5000)], scale="unbounded", other=True,
+         description="How unusual the price of this market measured in the other one is, in standard deviations.")(_other_distance)
+
+
+# ---- who holds the futures: CFTC reports (D-151) -----------------------------------------------
+COT = "Futures positioning (CFTC)"
+
+
+def _cot(d: Data, market: str, column: str) -> np.ndarray:
+    values = d.cot.get(f"{market}:{column}")
+    if values is None:
+        raise ValueError(f"The CFTC report of {market} was not loaded.")
+    return values
+
+
+for _id, _label, _column, _text in (
+        ("cot_spec", "Funds: net position, % of open contracts", "spec",
+         "Hedge funds (commodities: managed money). Above zero: more long than short. Weekly report, used from its publication on."),
+        ("cot_inst", "Asset managers or swap dealers: net %", "inst", "Asset managers in financial futures, swap dealers in commodities."),
+        ("cot_dealer", "Dealers or producers: net %", "dealer", "Banks and dealers in financial futures, producers and merchants in commodities."),
+        ("cot_small", "Small traders: net %", "small", "Positions too small to be reported one by one."),
+        ("cot_spec_change", "Funds: change of the net % since the report before", "spec_chg", "Are the funds adding or taking off?"),
+        ("cot_spec_z", "Funds: how unusual, in deviations of the last year", "spec_z", "Above 2 or below -2: far from what was usual in the last 12 months.")):
+    register(_id, _label, COT, [MARKET], scale="unbounded", cot=True, description=_text)(
+        lambda d, market, _c=_column: {"value": _cot(d, market, _c)})
+
+
+# ---- the spot market next to the contract (D-152) ----------------------------------------------
+SPOT = "Spot market (Binance)"
+
+
+def _spot(d: Data, column: str) -> np.ndarray:
+    values = d.spot.get(column)
+    if values is None:
+        raise ValueError("The spot candles were not loaded.")
+    return values
+
+
+def _premium(d):
+    return (safe_div(d.close, _spot(d, "close")) - 1) * 100
+
+
+def _summed(x, n):
+    return s(x).rolling(int(n), min_periods=int(n)).sum().to_numpy()
+
+
+register("spot_premium", "Contract above spot, %", SPOT, scale="unbounded", spot=True,
+         description="Above zero: the perpetual contract is dearer than the coin itself, its buyers are the more eager ones.")(
+    lambda d: {"value": _premium(d)})
+register("spot_premium_z", "Contract above spot: how unusual, over N bars", SPOT, [per(168, 10, 5000)], scale="unbounded", spot=True,
+         description="Above 2 or below -2: the gap between contract and spot is far from what was usual.")(
+    lambda d, period: {"value": safe_div(_premium(d) - sma(_premium(d), period), stdev(_premium(d), period))})
+register("spot_volume_share", "Spot's share of all trading, % over N bars", SPOT, [per(24)], scale="oscillator", spot=True,
+         description="How much of the trading in spot and contract together was done on the spot market.")(
+    lambda d, period: {"value": 100 * safe_div(_summed(_spot(d, "volume"), period), _summed(_spot(d, "volume") + d.volume, period))})
+register("spot_buy_share", "Spot: share bought by takers, % over N bars", SPOT, [per(24)], scale="oscillator", spot=True,
+         description="Above 50: more of the spot trading was started by buyers than by sellers.")(
+    lambda d, period: {"value": 100 * safe_div(_summed(_spot(d, "buy"), period), _summed(_spot(d, "volume"), period))})
+
+
+# ---- money, mood and attention (D-153, D-154, D-155) -----------------------------------------
+LIQUIDITY = "Dollar liquidity (Federal Reserve and Treasury)"
+MOOD = "Mood and attention"
+
+
+def _money(d: Data, key: str) -> np.ndarray:
+    values = d.money.get(key)
+    if values is None:
+        raise ValueError("The outside figures for this measure were not loaded.")
+    return values
+
+
+def _ago(d: Data, values: np.ndarray, days: int) -> np.ndarray:
+    """What the value was `days` calendar days before each bar; NaN where the bars do not reach back that far."""
+    past = d.index.searchsorted(d.index - pd.Timedelta(days=int(days)), side="right") - 1
+    return np.where(past >= 0, values[np.maximum(past, 0)], np.nan)
+
+
+def days_(default: int):
+    return P("days", "int", default, 1, 365, label="calendar days")
+
+
+register("liq_net_change", "Dollar liquidity: change % over N days", LIQUIDITY, [days_(28)], scale="unbounded", money="liquidity",
+         description="The Fed's securities less the Treasury's cash and the reverse repo: how much this changed. A calculation of this app.")(
+    lambda d, days: {"value": (safe_div(_money(d, "net"), _ago(d, _money(d, "net"), days)) - 1) * 100})
+register("liq_tga_change", "Treasury's cash account: change in $ billions over N days", LIQUIDITY, [days_(28)], scale="unbounded", money="liquidity",
+         description="Rising: the Treasury takes money out of the system. Falling: it pays it out.")(
+    lambda d, days: {"value": _money(d, "tga") - _ago(d, _money(d, "tga"), days)})
+register("liq_rrp", "Reverse repo at the Fed, $ billions", LIQUIDITY, scale="unbounded", money="liquidity",
+         description="What money funds park at the Fed overnight.")(lambda d: {"value": _money(d, "rrp")})
+register("fear_greed", "Fear & greed index (0 to 100)", MOOD, scale="oscillator", money="fear",
+         description="Index of the crypto market by alternative.me: 0 extreme fear, 100 extreme greed.")(lambda d: {"value": _money(d, "fear")})
+register("fear_greed_change", "Fear & greed: change in points over N days", MOOD, [days_(7)], scale="unbounded", money="fear",
+         description="How fast the mood turned (alternative.me).")(lambda d, days: {"value": _money(d, "fear") - _ago(d, _money(d, "fear"), days)})
+
+
+def _attention(d: Data, market: str, days: int) -> dict:
+    s_ = pd.Series(_money(d, f"wiki:{market}"), index=d.index)
+    out = (s_.rolling("7D").mean() / s_.rolling(f"{int(days)}D").mean() - 1) * 100
+    enough = (d.index - d.index[0]) >= pd.Timedelta(days=int(days)) if len(d.index) else np.zeros(0, dtype=bool)
+    return {"value": np.where(enough & s_.notna().to_numpy(), out.to_numpy(), np.nan)}
+
+
+register("wiki_attention", "Attention: Wikipedia views of the last 7 days, % above their N-day average", MOOD,
+         [MARKET, P("days", "int", 90, 14, 365, label="calendar days")], scale="unbounded", money="wiki",
+         description="Above zero: more people than usual read about this market. Needs candles that reach N days back.")(_attention)
 
 
 def choice_count() -> int:

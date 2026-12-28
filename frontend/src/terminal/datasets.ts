@@ -9,7 +9,7 @@ import { FLOWS } from "../economy/energy";
 import { PARTS } from "../economy/prices";
 import { currencies, energy, fedRate, figures, priceParts, usCurve } from "../economy/sources";
 import { INTERVAL_S } from "../live/candleFeed";
-import { get } from "../live/oneMarket";
+import { get, klines, payment } from "../live/oneMarket";
 import { OPTION_COINS, type Chain } from "../options/chain";
 import { byStrike, MEASURES, openOf, priceOf } from "../options/exposure";
 import { optionFeed } from "../options/feed";
@@ -82,18 +82,18 @@ const T: Column = ["Time", "World time (UTC)"];
 
 export const DATASETS: Dataset[] = [
   { word: "CANDLES", name: "Candles", group: "Prices", market: true, intervals: ALL_STEPS, days: LONG, perDay: (s) => 86_400 / s, source: BINANCE,
-    about: "Open, high, low, close and volume of one market, finished candles only.",
+    about: "Open, high, low, close and volume of one market, finished candles only. Prices and sizes before a share split are converted.",
     columns: [T, ["Open … Close", "Prices in dollars"], ["Volume", "In the coin"], ["Volume $", "In dollars"], ["Trades", "Number of trades"], ["Bought", "Part of the volume in which the buyer was in a hurry (took the ask), in the coin"]],
     load: async (w, k) => {
       const m = onBinance(w), step = (INTERVAL_S[w.interval] ?? 3600) * 1000;
-      const got = await pieces(w.from, w.to, step * 1500, (a, b) => get<(string | number)[][]>(`/fapi/v1/klines?symbol=${m}&interval=${w.interval}&limit=1500&startTime=${a}&endTime=${b}`), k);
+      const got = await pieces(w.from, w.to, step * 1500, (a, b) => klines(m, w.interval, 1500, a, b), k);
       return { head: ["Time", "Open", "High", "Low", "Close", "Volume", "Volume $", "Trades", "Bought"], rows: got.filter((r) => Number(r[6]) < w.to).map((r) => [stamp(Number(r[0])), +r[1]!, +r[2]!, +r[3]!, +r[4]!, +r[5]!, +r[7]!, +r[8]!, +r[9]!]) };
     } },
   { word: "FUNDING", name: "Funding payments", group: "Prices", market: true, days: [30, 90, 365, 1095], source: BINANCE,
-    about: "Every finished payment between buyers and sellers of the perpetual contract.", columns: [T, ["Rate %", "Above zero: those who bought pay those who sold"], ["Price", "Price used for the payment"]],
+    about: "Every finished payment between buyers and sellers of the perpetual contract.", columns: [T, ["Rate %", "Above zero: those who bought pay those who sold"], ["Price", "Price used for the payment"], ["Kind", "Funding, or the dividend of a share"]],
     load: async (w, k) => {
-      const m = onBinance(w), got = await pieces(w.from, w.to, 41 * DAY, (a, b) => get<{ fundingTime: number; fundingRate: string; markPrice?: string }[]>(`/fapi/v1/fundingRate?symbol=${m}&limit=1000&startTime=${a}&endTime=${b}`), k);
-      return { head: ["Time", "Rate %", "Price"], rows: got.sort((a, b) => a.fundingTime - b.fundingTime).map((r) => [stamp(r.fundingTime), round(Number(r.fundingRate) * 100, 6), Number(r.markPrice) || null]) };
+      const m = onBinance(w), got = await pieces(w.from, w.to, 41 * DAY, (a, b) => get<Parameters<typeof payment>[0][]>(`/fapi/v1/fundingRate?symbol=${m}&limit=1000&startTime=${a}&endTime=${b}`), k);
+      return { head: ["Time", "Rate %", "Price", "Kind"], rows: got.map(payment).sort((a, b) => a.time - b.time).map((p) => [stamp(p.time * 1000), round(p.rate * 100, 6), p.mark, p.dividend ? "dividend" : "funding"]) };
     } },
   { word: "INTEREST", name: "Open interest", group: "Prices", market: true, intervals: ALL_STEPS.slice(1), days: [1, 7, 29], perDay: (s) => 86_400 / s, source: BINANCE,
     about: "How many contracts are open. The exchange gives away the last 30 days only.", columns: [T, ["Contracts", "Open, in the coin"], ["Worth $", "The same in dollars"]],

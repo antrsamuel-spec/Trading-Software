@@ -7,7 +7,7 @@ tags: [finding]
 
 # F-105: Deribit has only about half of the Bitcoin options
 
-Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Assumptions: [[D-053 Gamma model and its assumptions|D-053]] · Lesson: [[AC E1.1 Gamma, strike by strike]]
+Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Assumptions: [[D-053 Gamma model and its assumptions|D-053]] · Lesson: [[AC E2.1 Gamma, strike by strike]]
 
 > **In plain words:** the app counts the options of one exchange. Another market has become about as large, so the numbers show only part of the picture. The pages say so now.
 
@@ -22,7 +22,7 @@ The two count different things (open options and trade), and neither is a figure
 
 **Consequence:** the firms behind the other options hedge as well. The amounts in dollars cover only part of the market, and walls that exist elsewhere are missing.
 
-**Fix:** GEX, GXM, GXF, GRK, RGM and FLOW say that only Deribit is counted. Lessons 5.9, E1.1 and E1.5 explain it.
+**Fix:** GEX, GXM, GXF, GRK, RGM and FLOW say that only Deribit is counted. Lessons 5.9, E2.1 and E2.5 explain it.
 
 **Not possible for now:** counting the rest. Option data of US exchanges is sold.
 

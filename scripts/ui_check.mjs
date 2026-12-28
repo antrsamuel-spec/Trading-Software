@@ -54,6 +54,10 @@ let consented = false;
 // The statistics of the BIS were out of service for hours on 25 December 2026: asked at the start and again before their pages.
 const bisUp = () => fetch("https://stats.bis.org/api/v1/data/WS_CBPOL/D.US?lastNObservations=1&format=csv").then((r) => r.ok, () => false);
 let bisTrouble = !(await bisUp());
+// The public service of the IMF's PortWatch has a quota per minute that all its users share; it refuses with status 200.
+const portwatchUp = () => fetch("https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?where=portid%3D%27chokepoint6%27&outFields=date&resultRecordCount=1&f=json")
+  .then((r) => r.json()).then((v) => !!v.features, () => false);
+let portwatchTrouble = false;
 const send = (method, params = {}) => new Promise((r) => { const id = nextId++; waiting.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
 const js = async (expression) => {
   const m = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
@@ -405,6 +409,8 @@ try {
   await click("bt-run");
   const btcRan = await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(beforeBtc)}`, 120000);
   check("ETH backtest runs end to end", btcRan && /Trades\d+/.test(await text("bt-metrics")), await text("bt-status"));
+  // Payments of the perpetual count in every test (D-146): the sum of the list is the number above it.
+  check("the backtest counts funding", /Funding[+−-]?\$[\d,.]+/.test(await text("bt-metrics")) && await js(`[...document.querySelectorAll("#tab-panel-backtest th, .panel th")].some((x) => x.textContent === "Funding")`), (await text("bt-metrics")).slice(0, 220));
 
   // ---- risk management, fees reset, and Backtest -> Optimize hand-over ----------------
   await pickTicker("bt-symbol", "btc");
@@ -632,6 +638,7 @@ try {
 
   // ---- Phase 9: signal research with positioning data -------------------------------------
   await click("tab-research");
+  await click("rs-mode-measure");
   await until(`!!document.getElementById("rs-feature-ind")`, 20000);
   await click("rs-reset-trials");
   const pickedFunding = await pickCombo("rs-feature-ind", "funding 8", "alt_funding_8h|value");
@@ -729,6 +736,7 @@ try {
   check("a row taken out of the log is noticed", (await text("log-state")).includes("changed outside the app"), await text("log-state"));
   await js(`(() => { localStorage.setItem("trials.v1", window.__log); window.dispatchEvent(new StorageEvent("storage", { key: "trials.v1" })); })()`);
   await click("tab-research");
+  await click("rs-mode-measure");
   await snap("22-research");
   await click("rs-use");
   await until(`(document.getElementById("bd-status")?.textContent || "").startsWith("Draft from the signal lab")`, 20000);
@@ -813,7 +821,7 @@ try {
     }
     check("footprint: a finished candle's volume and delta match Binance's candle", !!own?.complete && Math.abs(own.volume - ref[5]) < 0.01 * ref[5] + 0.01 && Math.abs(own.delta - (2 * ref[9] - ref[5])) < 0.02 * ref[5] + 0.01,
       JSON.stringify({ own: [own?.volume, own?.delta], binance: [Number(ref[5]), 2 * ref[9] - ref[5]] }));
-    await until(`new Date().getUTCSeconds() < 45`, 20000); // a new candle moves every candle to the left
+    await until(`new Date().getUTCSeconds() > 12 && new Date().getUTCSeconds() < 45`, 32000); // a new candle moves every candle to the left; the footprint adds it a few seconds after the data's age says so
     // Live updates must not reset the view: the bar under the mouse (not the newest) stays in the readout. A finished candle
     // that arrives meanwhile moves every candle by one place (the age of the data says so): then it is looked at again.
     const box = await js(`(() => { const r = document.getElementById("chart").getBoundingClientRect(); return { x: r.x + r.width * 0.5, y: r.y + r.height * 0.3 }; })()`);
@@ -825,7 +833,9 @@ try {
       later = await text("readout");
       if (later.split("O ")[0] === zoomed.split("O ")[0] || (await newest()) === known) break;
     }
-    check("footprint: updates keep the view and the hovered bar", later.split("O ")[0] === zoomed.split("O ")[0], `${zoomed.slice(0, 60)} | ${later.slice(0, 60)}`);
+    // The chart can take a new candle before the "as of" line says so: exactly one candle later is that move, a reset would jump much further.
+    const barAt = (t) => Date.parse((/(\d{4}-\d\d-\d\d) (\d\d:\d\d)/.exec(t) ?? []).slice(1).join("T") + ":00Z");
+    check("footprint: updates keep the view and the hovered bar", [0, 60_000].includes(barAt(later) - barAt(zoomed)), `${zoomed.slice(0, 60)} | ${later.slice(0, 60)}`);
     await snap("09-footprint-chart-live");
     await mouse("mouseMoved", 5, 5);
     const poc = async () => Number((await text("readout")).match(/POC ([\d.]+)/)?.[1]);
@@ -1952,7 +1962,7 @@ try {
     check("terminal: the trade list fills and leaves out smaller trades", await ready(3, `p.querySelectorAll("tbody tr").length >= 5`, 40000)
       && await js(`[...document.querySelectorAll("#term-panel-3 tbody tr td:last-child")].every((x) => /[KMB]$/.test(x.textContent))`), (await inPanel(3, "tbody tr")).slice(0, 80));
     await go("MOST DOWN");
-    check("terminal: MOST ranks all markets", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`) && await js(`(() => { const v = [...document.querySelectorAll("#term-panel-3 tbody tr td:nth-child(4)")].map((x) => parseFloat(x.textContent)); return v.every((x, i) => i === 0 || x >= v[i - 1] - 0.3); })()`), (await inPanel(3, "tbody")).slice(0, 80));
+    check("terminal: MOST ranks all markets", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`) && await js(`(() => { const v = [...document.querySelectorAll("#term-panel-3 tbody tr td:nth-child(5)")].map((x) => parseFloat(x.textContent)); return v.length >= 10 && v[0] < 0 && v.every((x, i) => i === 0 || x >= v[i - 1] - 0.3); })()`), (await inPanel(3, "tbody")).slice(0, 80));
     {
     // Phase 40: the world economy (D-126)
     const cells = (sel) => js(`[...document.querySelectorAll("#term-panel-3 ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`);
@@ -2244,6 +2254,7 @@ try {
     check("energy: the numbers are plausible, and the newest week came from the agency", n(crude[2]) > 300 && n(crude[2]) < 600 && !(await js(`!!document.querySelector("${p3} .banner")`)), `${crude.join(" | ")} ${await inPanel(3, ".banner")}`);
     await go("ENRG GAS");
     check("energy: a word opens another figure", /Natural gas/.test(await inPanel(3, "#enrg-chart-2") + await js(`document.querySelector("${p3} figcaption").textContent`)));
+    check("energy: the live price of oil and gas stands above the weekly figures", await ready(3, `p.querySelectorAll("#enrg-live-2 [data-market]").length === 3 && /\\d/.test(p.querySelector('#enrg-live-2 [data-market="CL"]').textContent)`, 20000), await inPanel(3, "#enrg-live-2"));
     await big3("106-terminal-energy");
 
     await go("GLOB");
@@ -2258,8 +2269,11 @@ try {
     await go("GLOB SATELLITE");
     check("world: the globe wears yesterday's satellite picture", await ready(3, `p.querySelector("#glob-2-globe").dataset.look === "today"`), await js(`document.querySelector("${p3} #glob-2-globe").dataset.look`));
     await sleep(6000); await big3("107-terminal-globe", 3000);
+    portwatchTrouble = !(await portwatchUp());
+    if (portwatchTrouble) console.log("NOTE  the straits' ship numbers are not checked: PortWatch refuses requests (shared quota)");
     await go("GLOB MAP SUEZ @chokepoint1");
-    check("world: the flat map shows a place and its strait", await ready(3, `p.querySelector("#glob-2-map")?.dataset.state === "ready" && /Suez Canal/.test(p.querySelector("#glob-chosen-2")?.textContent ?? "") && /Ships a day/.test(p.querySelector("#glob-chosen-2")?.textContent ?? "")`, 60000), (await inPanel(3, "#glob-chosen-2")).slice(0, 200));
+    if (portwatchTrouble) check("world: without PortWatch the map is drawn and the page says why the straits are missing", await ready(3, `p.querySelector("#glob-2-map")?.dataset.state === "ready" && /PortWatch/.test(p.querySelector(".banner")?.textContent ?? "")`, 60000), (await inPanel(3, ".banner")).slice(0, 200));
+    else check("world: the flat map shows a place and its strait", await ready(3, `p.querySelector("#glob-2-map")?.dataset.state === "ready" && /Suez Canal/.test(p.querySelector("#glob-chosen-2")?.textContent ?? "") && /Ships a day/.test(p.querySelector("#glob-chosen-2")?.textContent ?? "")`, 60000), (await inPanel(3, "#glob-chosen-2")).slice(0, 200));
     await go("GLOB MAP BALTIC");
     check("world: live ships of the Baltic Sea, counted by type", await ready(3, `/\\d+ ships now/.test(p.querySelector(".ship-key")?.textContent ?? "")`, 60000), await inPanel(3, ".ship-key"));
     await sleep(1500);
@@ -2268,12 +2282,16 @@ try {
     await big3("108-terminal-map-ships", 2500);
 
     await go("SHIP");
-    check("ships: SHIP counts 28 straits", await ready(3, `p.querySelectorAll("#ship-table-2 tr[data-strait]").length === 28 && !!p.querySelector("#ship-chart-2 canvas")`, 60000), JSON.stringify((await cells("#ship-table-2 tr[data-strait]"))[0]));
-    const straits = await cells("#ship-table-2 tr[data-strait]");
-    check("ships: the busiest strait first, and never more tankers than ships", straits.every((r, k) => (!k || n(r[1]) <= n(straits[k - 1][1]) + 0.6) && n(r[4]) <= n(r[1]) + 0.6), straits.slice(0, 3).map((r) => r.join(" ")).join(" / "));
-    await tap('#ship-table-2 tr[data-strait="HORMUZ"]');
-    check("ships: a click shows two years of a strait", await ready(3, `/Strait of Hormuz: ships a day/.test(p.querySelector(".series-chart figcaption").textContent) && /a year ago/.test(p.querySelector("#ship-about-2").textContent)`, 30000), await inPanel(3, "#ship-about-2"));
-    await big3("109-terminal-straits");
+    portwatchTrouble = portwatchTrouble || !(await portwatchUp());
+    if (portwatchTrouble) check("ships: without PortWatch the page says so", await ready(3, `/PortWatch/.test(p.textContent ?? "")`, 60000), (await inPanel(3, ".banner")).slice(0, 160));
+    else {
+      check("ships: SHIP counts 28 straits", await ready(3, `p.querySelectorAll("#ship-table-2 tr[data-strait]").length === 28 && !!p.querySelector("#ship-chart-2 canvas")`, 60000), JSON.stringify((await cells("#ship-table-2 tr[data-strait]"))[0]));
+      const straits = await cells("#ship-table-2 tr[data-strait]");
+      check("ships: the busiest strait first, and never more tankers than ships", straits.every((r, k) => (!k || n(r[1]) <= n(straits[k - 1][1]) + 0.6) && n(r[4]) <= n(r[1]) + 0.6), straits.slice(0, 3).map((r) => r.join(" ")).join(" / "));
+      await tap('#ship-table-2 tr[data-strait="HORMUZ"]');
+      check("ships: a click shows two years of a strait", await ready(3, `/Strait of Hormuz: ships a day/.test(p.querySelector(".series-chart figcaption").textContent) && /a year ago/.test(p.querySelector("#ship-about-2").textContent)`, 30000), await inPanel(3, "#ship-about-2"));
+      await big3("109-terminal-straits");
+    }
     await go("SHIP PORTS SINGAPORE");
     const photo = await ready(3, `p.querySelector("#ship-space-2")?.dataset.state === "ready"`, 90000), day = await js(`document.querySelector("${p3} #ship-space-2")?.dataset.day`);
     check("ships: a port from space, with its day", photo && /^\d{4}-\d\d-\d\d$/.test(day) && (await pixels(`${p3} #ship-space-2 canvas`)).colours > 30, `${day} ${JSON.stringify(await pixels(`${p3} #ship-space-2 canvas`))}`);
@@ -2288,6 +2306,7 @@ try {
     await go("BTC DATA");
     check("data: DATA offers sets in groups and explains the columns", await ready(3, `p.querySelectorAll("#data-set-2 optgroup").length >= 3 && p.querySelectorAll("#data-set-2 option").length >= 18 && p.querySelectorAll(".data-columns div").length >= 4`), await js(`document.querySelectorAll("${p3} #data-set-2 option").length`));
     for (const [word, least, head] of [["CANDLES", 500, /^Time,Open,High,Low,Close,/], ["CHAIN", 200, /^Option,Expiry,Strike,/], ["STRAITS", 300, /^Date,Strait,Ships,/]]) {
+      if (word === "STRAITS" && (portwatchTrouble || !(await portwatchUp()))) { console.log("NOTE  the file of the straits is not checked: PortWatch refuses requests"); continue; }
       await go(`BTC DATA ${word}`); await sleep(300);
       if (!(await js(`!!document.querySelector('${p3} [data-do="load"]')`))) { check(`data: ${word} can be loaded`, false, await inPanel(3, ".term-tools")); continue; }
       await tap('[data-do="load"]');
@@ -2306,6 +2325,320 @@ try {
     }
     await setValue("term-view", "before"); await sleep(500);
     check("desks: the arrangement before comes back", (await pages()) === mine, `${await pages()} (was ${mine})`);
+    }
+    {
+    // Phase 59: every market (D-145, D-146). Stocks, metals and currencies next to coins; compared with Binance's own data.
+    const p3 = "#term-panel-3", rowsOf = (sel) => js(`[...document.querySelectorAll(${JSON.stringify(`${p3} ${sel}`)})].map((r) => [...r.children].map((c) => c.textContent))`), num = (t) => parseFloat(String(t).replace(/[,$±+%]/g, "").replace("−", "-"));
+    const big3 = async (name, wait = 1200) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(500); };
+    const futures = (path) => fetch(`https://fapi.binance.com/fapi/v1/${path}`).then((r) => r.json());
+    const kindOf = new Map((await futures("exchangeInfo")).symbols.map((s) => [s.symbol, s.underlyingType]));
+    const near = (a, b, share) => Math.abs(a - b) <= Math.abs(b) * share + 1e-9;
+
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
+    await go("MOST STOCKS");
+    check("stocks: MOST ranks stocks and no coin", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`)
+      && await js(`(() => { const n = [...document.querySelectorAll("${p3} tbody th")].map((x) => x.textContent); return !["BTC", "ETH", "SOL", "XAU"].some((c) => n.includes(c)); })()`), (await inPanel(3, "tbody")).slice(0, 80));
+    const listed = await js(`[...document.querySelectorAll("${p3} tbody th")].map((x) => x.textContent)`);
+    check("stocks: Binance itself calls every one of them a stock or a fund", listed.every((s) => /EQUITY|KR|HK|PREMARKET|INDEX/.test(kindOf.get(`${s}USDT`) ?? kindOf.get(`${s}USDC`) ?? "") && (kindOf.get(`${s}USDT`) ?? "") !== "COIN"), listed.map((s) => `${s} ${kindOf.get(`${s}USDT`)}`).slice(0, 6).join(", "));
+    await go("MAP STOCKS"); await ready(3, `p.querySelectorAll(".market-map [data-market]").length >= 40 && !!p.querySelector('.market-map [data-market="NVDA"]')`);
+    check("stocks: the map shows them by sector", await js(`document.querySelectorAll('${p3} .market-map [data-market]').length`) >= 40 && !(await js(`!!document.querySelector('${p3} .market-map [data-market="BTC"]')`)), String(await js(`document.querySelectorAll('${p3} .market-map [data-market]').length`)));
+    await sleep(700); await big3("120-terminal-map-stocks");
+
+    await go("PERF STOCKS SECTORS");
+    check("strength: PERF shows the sectors, each with its place", await ready(3, `p.querySelectorAll("#perf-table-2 tbody tr").length >= 6 && !p.querySelector("[data-open]")`, 90000), (await inPanel(3, "#perf-table-2 tbody")).slice(0, 80));
+    const places = (await js(`[...document.querySelectorAll("${p3} #perf-table-2 tbody tr")].map((r) => Number(r.querySelector(".strength b")?.textContent))`)).filter((x) => !Number.isNaN(x));
+    check("strength: places go from 0 to 100, the strongest first", places.length >= 5 && places.every((v, k) => v >= 0 && v <= 100 && (!k || v <= places[k - 1])), places.join(" "));
+    await go("PERF STOCKS SECTORS ROTATION");
+    check("strength: who is gaining, drawn with the way of each sector", await ready(3, `p.querySelectorAll("#perf-turn-2 [data-point]").length >= 5`, 60000), await js(`[...document.querySelectorAll("${p3} #perf-turn-2 [data-point]")].map((e) => e.dataset.point).join(" ")`));
+    await big3("121-terminal-rotation");
+    await go("PERF MACRO"); await ready(3, `!!p.querySelector('#perf-table-2 tr[data-market="XAU"]') && !p.querySelector("[data-open]")`, 60000);
+    const gold = (await rowsOf('#perf-table-2 tr[data-market="XAU"]'))[0] ?? [], days = await futures("klines?symbol=XAUUSDT&interval=1d&limit=31"), last = Number(days.at(-1)[4]);
+    const month = last / Number(days[0][1]) - 1, week = last / Number(days.at(-8)[1]) - 1;
+    check("strength: the changes of gold agree with Binance's candles", Math.abs(num(gold[4]) - week * 100) < 0.35 && Math.abs(num(gold[5]) - month * 100) < 0.35, `${gold.slice(0, 7).join(" | ")} against ${(week * 100).toFixed(2)} ${(month * 100).toFixed(2)}`);
+
+    await go("NITE US");
+    check("nights: NITE compares with the last close", await ready(3, `p.querySelectorAll("#nite-table-2 tbody tr").length >= 30 && ![...p.querySelectorAll("#nite-table-2 tbody tr")].slice(0, 25).some((r) => r.children[2].textContent === "…")`, 90000), (await inPanel(3, ".nite-state")).slice(0, 140));
+    const said = (await inPanel(3, ".nite-state")).match(/last close on (\d{4}-\d\d-\d\d) (\d\d:\d\d) (C[DS]T)/), closed = said ? Date.parse(`${said[1]}T${said[2]}:00Z`) + (said[3] === "CDT" ? 5 : 6) * 3_600_000 : NaN;
+    const row = (await rowsOf('#nite-table-2 tr[data-market="NVDA"]'))[0] ?? [], candle = said ? (await futures(`klines?symbol=NVDAUSDT&interval=30m&endTime=${closed - 1}&limit=1`))[0] : null;
+    check("nights: the price at the close is the last one before the exchange shut", !!candle && candle[6] === closed - 1 && near(num(row[2]), Number(candle[4]), 0.0001), `${row.slice(0, 5).join(" | ")} against ${candle?.[4]} at ${said?.slice(1).join(" ")}`);
+    const ny = said && new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" }).format(closed);
+    check("nights: New York closes at 16:00, on half days at 13:00", ny === "16:00" || ny === "13:00", String(ny));
+    await big3("122-terminal-nights");
+    await go("TSLA GAPS");
+    check("nights: GAPS cuts a year into nights and sessions", await ready(3, `p.querySelectorAll(".gaps-table tbody tr").length === 4 && !!p.querySelector("#gaps-dots-2 svg, #gaps-dots-2 canvas")`, 60000), (await inPanel(3, ".gaps-table tbody")).slice(0, 120));
+    const cases = (await rowsOf(".gaps-table tbody tr")).reduce((a, r) => a + num(r[1]), 0), named = Number((await inPanel(3, ".term-tools")).match(/(\d+) nights/)?.[1]);
+    check("nights: every night is in exactly one group", cases === named && cases > 150, `${cases} of ${named}`);
+    await big3("123-terminal-gaps");
+    await go("BTC GAPS");
+    check("nights: a coin is cut at the hours of New York", await ready(3, `p.querySelectorAll(".gaps-table tbody tr").length === 4`, 60000) && /New York|US stock/.test(await inPanel(3, ".term-tools") + await inPanel(3, ".gaps")), (await inPanel(3, ".term-tools")).slice(0, 120));
+
+    await go("KO DES");
+    check("home market: DES names the exchange, its hours and the last dividend", await ready(3, `/US stock exchanges/.test(p.querySelector("#des-home-2")?.textContent ?? "") && !!p.querySelector("#des-home-2 [data-home]") && /Last dividend\\$0\\.\\d\\d/.test(p.querySelector("#des-home-2").textContent)`, 40000), (await inPanel(3, "#des-home-2")).slice(0, 200));
+    const open = await js(`document.querySelector("${p3} #des-home-2 [data-home]").dataset.home`), t = new Date(), wd = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "2-digit", hour12: false }).format(t);
+    check("home market: at the weekend it says closed", !/Sat|Sun/.test(wd) || open === "closed", `${open} on ${wd}`);
+    // Nobody may be trading Coca-Cola right now, but the connection is alive: the app must not say otherwise (F-114).
+    const fact = (name) => `parseFloat([...document.querySelectorAll("${p3} .des-facts > div")].find((d) => d.children[0].textContent === "${name}")?.children[1].textContent.replace(/,/g, ""))`;
+    check("quiet market: bid and ask are there although nothing changes", await until(`${fact("Bid")} > 0 && ${fact("Ask")} >= ${fact("Bid")}`, 8000), `${await js(fact("Bid"))} / ${await js(fact("Ask"))}`);
+    await big3("124-terminal-stock-page");
+    await go("KO FUND"); await ready(3, `p.querySelectorAll("#fund-dividends-2 tbody tr").length >= 2`, 40000);
+    const paid = (await rowsOf("#fund-dividends-2 tbody tr")).at(-1) ?? [], real = (await futures("fundingRate?symbol=KOUSDT&limit=1000&startTime=1789300000000&endTime=1789600000000")).sort((a, b) => Number(a.fundingRate) - Number(b.fundingRate))[0];
+    check("home market: a dividend is shown as dollars per share, from Binance's payment", !!real && near(num(paid[1]), -Number(real.fundingRate) * Number(real.markPrice), 0.02), `${paid.join(" | ")} against ${real?.fundingRate} of ${real?.markPrice}`);
+    await go("SNDK DES");
+    check("splits: DES names a share split", await ready(3, `/Share split\\s*8 for 1/.test(p.querySelector("#des-home-2")?.textContent ?? "")`, 40000), (await inPanel(3, "#des-home-2")).slice(0, 200));
+    await go("SNDK HP 1D"); await ready(3, `p.querySelectorAll("tbody tr").length >= 40`, 60000);
+    const closes = (await rowsOf("tbody tr")).map((r) => num(r[4])), jump = Math.max(...closes.slice(1).map((c, k) => Math.abs(Math.log(closes[k] / c))));
+    check("splits: old prices are converted, so no day shows the split as a crash", closes.length >= 40 && jump < 0.5 && Math.max(...closes) < 400, `largest day ${(jump * 100).toFixed(1)}% of ${closes.length} days, highest ${Math.max(...closes)}`);
+    await go("SNDK GP 1D"); await ready(3, `!!p.querySelector("canvas")`, 30000); await sleep(2500); await big3("125-terminal-split-chart");
+    await go("KO GP 30M");
+    check("quiet market: the chart of a stock is live", await ready(3, `p.querySelector(".live-badge")?.dataset.state === "live"`, 20000), await inPanel(3, ".live-badge"));
+    await sleep(12_000);
+    check("quiet market: and it still is after twelve seconds", await js(`document.querySelector("${p3} .live-badge")?.dataset.state`) === "live", await inPanel(3, ".live-badge"));
+    await big3("126-terminal-closed-hours");
+
+    await go("EQS CHIPS VOL>1M SORT=-CHANGE");
+    check("screener: a search among chip makers finds only those", await ready(3, `p.querySelectorAll("tbody tr").length >= 3 && p.querySelector(".eqs-count")?.dataset.open === "0"`, 60000) && (await js(`[...document.querySelectorAll("${p3} tbody th")].map((x) => x.textContent)`)).every((s) => /EQUITY/.test(kindOf.get(`${s}USDT`) ?? "") && s !== "KO"), (await inPanel(3, "tbody")).slice(0, 100));
+    await go("CORR STOCKS 90D");
+    check("links: CORR of stocks", await ready(3, `p.querySelectorAll("#corr-table-2 button[data-pair]").length >= 56`, 60000), (await inPanel(3, "#corr-table-2 tbody tr")).slice(0, 80));
+    await go("TSLA COMP TSLL 90D"); await ready(3, `p.querySelectorAll("#comp-table-2 tbody tr").length === 2`, 40000);
+    const times = num((await rowsOf("#comp-table-2 tbody tr"))[1]?.[5]);
+    check("leverage: a fund of two times moves about twice as far a day", times > 1.7 && times < 2.3, String(times));
+
+    await go("ECO");
+    check("calendar: holidays and closing times of the exchanges are listed", await ready(3, `/closed all day|close early|stock options end|options and index futures end/.test(p.textContent)`, 40000), (await inPanel(3, "tbody")).slice(0, 160));
+    await go("W STOCKS"); await ready(3, `p.querySelectorAll("tbody tr").length >= 10`, 30000);
+    check("lists: a ready-made list of the busiest stocks can be watched", await js(`document.querySelectorAll("${p3} tbody tr").length`) >= 10, (await inPanel(3, "tbody")).slice(0, 80));
+    }
+    {
+    // Phase 60: looking for an edge (D-147, D-148, D-149). The pages are compared with numbers worked out here from Binance's own candles.
+    const p3 = "#term-panel-3", num = (t) => parseFloat(String(t).replace(/[,$±+%×]/g, "").replace("−", "-")), rowsOf = (sel) => js(`[...document.querySelectorAll(${JSON.stringify(`${p3} ${sel}`)})].map((r) => [...r.children].map((c) => c.textContent))`);
+    const big3 = async (name, wait = 1200) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(500); };
+    const klines = async (s, interval, count, step) => {
+      const now = Date.now(), from = Math.floor(now / step) * step - count * step, out = new Map();
+      for (let t = from; t < now; t += 1500 * step) for (const r of await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${s}&interval=${interval}&limit=1500&startTime=${t}`).then((x) => x.json())) if (Number(r[6]) < now) out.set(Number(r[0]) / 1000, { o: Number(r[1]), c: Number(r[4]) });
+      return out;
+    };
+    const avg = (v) => v.reduce((a, b) => a + b, 0) / v.length, link = (a, b) => { const x = avg(a), y = avg(b); let xy = 0, xx = 0, yy = 0; a.forEach((v, i) => { xy += (v - x) * (b[i] - y); xx += (v - x) ** 2; yy += (b[i] - y) ** 2; }); return xy / Math.sqrt(xx * yy); };
+    const pages = () => js(`[...document.querySelectorAll(".term-panel")].map((p) => p.dataset.fn).join()`);
+    const zoneBefore = await js(`document.getElementById("timezone")?.value ?? ""`);
+    if (zoneBefore) await setValue("timezone", "UTC");
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
+
+    // SEAS
+    const btcHours = await klines("BTCUSDT", "1h", 365 * 24, 3_600_000), hourly = (f) => Array.from({ length: 24 }, (_, h) => avg([...btcHours].filter(([t]) => (t % 86400) / 3600 === h).map(([, c]) => f((c.c / c.o - 1) * 100))));
+    await go("BTC SEAS");
+    check("SEAS: a week of hours", await ready(3, `p.querySelectorAll("#seas-hours-2 tbody tr").length === 25`, 60000), (await inPanel(3, `#seas-verdict-2`)).slice(0, 160));
+    const everyDay = (await rowsOf("#seas-hours-2 tbody tr")).slice(0, 24).map((r) => num(r[8])), mine60 = hourly((v) => v);
+    check("SEAS: every hour of the day agrees with Binance's candles", everyDay.length === 24 && everyDay.every((v, h) => Math.abs(v - mine60[h]) < 0.0075), `14:00 ${everyDay[14]} against ${mine60[14].toFixed(3)}; furthest ${Math.max(...everyDay.map((v, h) => Math.abs(v - mine60[h]))).toFixed(4)}`);
+    await big3("130-terminal-seas");
+    await go("BTC SEAS SIZE"); await ready(3, `/^\\d\\.\\d\\d%$/.test(p.querySelector("#seas-hours-2 tbody td")?.textContent ?? "")`);
+    const sizes = (await rowsOf("#seas-hours-2 tbody tr")).slice(0, 24).map((r) => num(r[8])), mineSize = hourly(Math.abs);
+    check("SEAS: the size of the moves agrees too, and repeats", sizes.every((v, h) => Math.abs(v - mineSize[h]) < 0.0075) && Number(await js(`document.querySelector("${p3} #seas-verdict-2").dataset.size`)) > 0.3, `busiest ${sizes.indexOf(Math.max(...sizes))}:00 ${Math.max(...sizes)}%, likeness ${await js(`document.querySelector("${p3} #seas-verdict-2").dataset.size`)}`);
+    await big3("131-terminal-seas-size");
+    await go("BTC SEAS MONTHS"); await ready(3, `p.querySelectorAll("#seas-months-2 tbody tr").length >= 6`, 60000);
+    const days60 = await klines("BTCUSDT", "1d", 800, 86_400_000), year = new Date().getUTCFullYear() - 1, monthOf = (y, m) => { const v = [...days60].filter(([t]) => { const d = new Date(t * 1000); return d.getUTCFullYear() === y && d.getUTCMonth() === m; }).map(([, c]) => c); return (v.at(-1).c / v[0].o - 1) * 100; };
+    const yearRow = (await rowsOf("#seas-months-2 tbody tr")).find((r) => r[0] === String(year)) ?? [];
+    check("SEAS: the months of last year agree with Binance's daily candles", yearRow.length === 14 && Array.from({ length: 12 }, (_, m) => Math.abs(num(yearRow[m + 1]) - monthOf(year, m)) <= 0.75).every(Boolean), yearRow.join(" "));
+    await big3("132-terminal-seas-months");
+
+    // LEAD
+    await go("BTC LEAD ETH"); const leadOk = await ready(3, `!!p.querySelector("#lead-verdict-2") && p.querySelectorAll("#lead-follow-2 tbody tr").length === 2`, 60000);
+    const [b1, e1] = [await klines("BTCUSDT", "1m", 4320, 60_000), await klines("ETHUSDT", "1m", 4320, 60_000)], common = [...b1.keys()].filter((t) => e1.has(t) && b1.has(t - 60) && e1.has(t - 60)), ch = (m) => common.map((t) => (m.get(t).c / m.get(t - 60).c - 1) * 100);
+    const same = num((/In the same candle: ([\d.]+)/.exec(await inPanel(3, "#lead-verdict-2")) ?? [])[1]);
+    check("LEAD: Bitcoin and Ether move together as much as Binance's minutes say", leadOk && Math.abs(same - link(ch(b1), ch(e1))) < 0.03, `${same} against ${link(ch(b1), ch(e1)).toFixed(3)}`);
+    await big3("133-terminal-lead-pair");
+    await go("BTC LEAD"); check("LEAD: a dozen markets, together and one minute apart", await ready(3, `p.querySelectorAll("#lead-table-2 tbody tr").length >= 8`, 120000), (await inPanel(3, "#lead-table-2 tbody")).slice(0, 90));
+    await big3("134-terminal-lead");
+
+    // LIKE
+    await go("BTC LIKE"); const likeOk = await ready(3, `p.querySelectorAll("#like-table-2 tbody tr").length === 20 && !!p.querySelector("#like-verdict-2").dataset.right`, 90000);
+    const likeText = await inPanel(3, "#like-verdict-2"), likeRows = await rowsOf("#like-table-2 tbody tr"), ups = likeRows.filter((r) => num(r[3]) > 0).length;
+    check("LIKE: twenty similar times, counted right, with their record", likeOk && likeText.includes(`higher ${ups} times out of 20`) && /inside such a range \d+% of the time/.test(likeText), likeText.slice(0, 420));
+    const ends60 = likeRows.map((r) => num(r[3])), rangeText = /end between ([−+][\d.]+)% and ([−+][\d.]+)%/.exec(likeText) ?? [];
+    check("LIKE: the range is the lowest and the highest of the twenty", Math.abs(num(rangeText[1]) - Math.min(...ends60)) < 0.06 && Math.abs(num(rangeText[2]) - Math.max(...ends60)) < 0.06, rangeText.slice(1).join(" to "));
+    await big3("135-terminal-like");
+
+    // PAIR
+    await go("BTC PAIR ETH"); const pairOk = await ready(3, `!!p.querySelector("#pair-verdict-2") && p.querySelectorAll("#pair-tests-2 tbody tr").length === 4`, 60000);
+    const [bh, eh] = [btcHours, await klines("ETHUSDT", "1h", 4320, 3_600_000)], both = [...eh.keys()].filter((t) => bh.has(t)), cut60 = Math.floor(both.length * 0.6), la = both.slice(0, cut60).map((t) => Math.log(bh.get(t).c)), lb = both.slice(0, cut60).map((t) => Math.log(eh.get(t).c));
+    const ma = avg(la), mb = avg(lb), beta60 = lb.reduce((s, v, i) => s + (v - mb) * (la[i] - ma), 0) / lb.reduce((s, v) => s + (v - mb) ** 2, 0), said60 = num((/the pair holds ([\d.]+) dollars/.exec(await inPanel(3, "#pair-verdict-2")) ?? [])[1]);
+    check("PAIR: the weight agrees with a fit on Binance's candles", pairOk && Math.abs(said60 - Math.abs(beta60)) < 0.02, `${said60} against ${beta60.toFixed(3)}`);
+    await big3("136-terminal-pair", 1500);
+    await go("BTC PAIR"); check("PAIR: a dozen markets with their unseen part", await ready(3, `p.querySelectorAll("#pair-table-2 tbody tr").length >= 8`, 120000), (await inPanel(3, "#pair-verdict-2")).slice(0, 160));
+    await big3("137-terminal-pairs");
+
+    // The desk
+    const mineDesk = await pages();
+    await setValue("term-view", "desk:edge"); await sleep(4000);
+    check('desks: "edge" opens its four pages', (await pages()) === "SEAS,LEAD,LIKE,PAIR", await pages());
+    await until(`document.querySelectorAll("[id^=seas-hours-] tbody tr").length === 25 && !!document.querySelector("[id^=like-table-]") && !!document.querySelector("[id^=pair-table-]") && !!document.querySelector("[id^=lead-table-]")`, 90000); await sleep(800); await snap("138-desk-edge");
+    await setValue("term-view", "before"); await sleep(1200);
+    check("desks: the arrangement before comes back after it", (await pages()) === mineDesk, `${await pages()} (was ${mineDesk})`);
+
+    // An hour of the week becomes a condition in the Research tab.
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
+    await go("BTC SEAS"); await ready(3, `p.querySelectorAll("#seas-hours-2 tbody tr").length === 25`, 60000);
+    await js(`document.querySelectorAll("${p3} #seas-hours-2 tbody tr")[14].children[2].querySelector("button").click()`);           // Tuesday, 14:00
+    check("SEAS: a click on an hour prepares the test in the Research tab", await until(`!!document.getElementById("ev-step-condition") && document.getElementById("ev-hold")?.value === "1" && document.querySelectorAll("#ev-step-condition input").length >= 2`, 20000)
+      && await js(`(() => { const v = [...document.querySelectorAll("#ev-step-condition input")].map((x) => x.value); return v.includes("780") && v.includes("1"); })()`), await js(`[...document.querySelectorAll("#ev-step-condition input")].map((x) => x.value).join(" | ")`));
+
+    // One condition: RSI below 30 on a year of Bitcoin, held for 12 hours. The cases are counted here once more.
+    await click("ev-new-question"); await pickTicker("ev-symbol", "btc"); await sleep(200); await setValue("ev-interval", "1h"); await sleep(200); await setValue("ev-range", "365"); await setValue("ev-hold", "12");
+    await js(`(() => { const s = document.getElementById("ev-idea"), o = [...s.options].find((x) => x.textContent === "RSI falls below 30"); s.value = o.value; s.dispatchEvent(new Event("change", { bubbles: true })); })()`); await sleep(400);
+    await click("ev-run");
+    const evDone = await until(`!!document.getElementById("ev-results") && !document.getElementById("ev-run").disabled`, 240000), tiles = async () => Object.fromEntries(await js(`[...document.querySelectorAll("#ev-metrics .metric")].map((m) => [m.querySelector("dt").textContent, m.querySelector("dd").textContent])`));
+    const shown = evDone ? await tiles() : {};
+    check("one condition: verdict, tiles, drawings and every case", evDone && Number(shown.Cases) >= 60 && Number(shown.Cases) <= 160 && !!(await js(`document.getElementById("ev-verdict").dataset.level`)) && await js(`["ev-path", "ev-chance", "ev-outcomes", "ev-parts", "ev-holds", "ev-groups", "ev-stops", "ev-cases"].every((id) => !!document.getElementById(id))`), JSON.stringify(shown).slice(0, 300));
+    const evCase = await js(`(() => { const r = document.querySelector("#ev-cases tbody tr"); return [...r.children].map((c) => c.textContent); })()`), when60 = Date.parse(`${evCase[0].slice(0, 16).replace(" ", "T")}:00Z`) / 1000, inC = btcHours.get(when60), outC = btcHours.get(when60 + 12 * 3600);
+    check("one condition: the newest case agrees with Binance's opening prices", !!inC && !!outC && Math.abs(num(evCase[1]) - inC.o) < 0.06 && Math.abs(num(evCase[2]) - (outC.o / inC.o - 1) * 100) < 0.006, `${evCase.slice(0, 4).join(" | ")} against ${inC?.o} and ${((outC?.o / inC?.o - 1) * 100).toFixed(3)}%`);
+    // A locked test (D-156): the rule is fixed now, so a check right away has nothing new to count.
+    await js(`localStorage.removeItem("forward.v1")`); await click("ev-lock"); await sleep(400);
+    const lock63 = await js(`JSON.parse(localStorage.getItem("forward.v1") ?? "[]")`);
+    check("locked test: the button keeps the rule, its direction and the day", lock63.length === 1 && lock63[0].hold === 12 && ["up", "down"].includes(lock63[0].direction) && Date.now() - Date.parse(lock63[0].since) < 2 * 3600e3 && await js(`document.getElementById("ev-lock").disabled && !!document.querySelector("#ev-locked [data-locked]")`), JSON.stringify(lock63[0] ?? null).slice(0, 200));
+    await js(`document.querySelector("#ev-locked [data-check]").click()`);
+    check("locked test: checked at once, it has no case yet and says so", await until(`document.querySelector("#ev-locked [data-forward]")?.dataset.forward === "0"`, 120000) && await js(`document.getElementById("ev-locked").textContent.includes("No new case yet")`), await js(`document.getElementById("ev-locked")?.textContent.slice(0, 300)`));
+    await js(`document.getElementById("ev-results").scrollIntoView({ block: "start" })`); await sleep(500); await snap("139-condition");
+    await js(`document.getElementById("ev-parts").scrollIntoView({ block: "start" })`); await sleep(400); await snap("140-condition-tables");
+    await js(`document.getElementById("ev-excursions").scrollIntoView({ block: "start" })`); await sleep(400); await snap("141-condition-cases");
+
+    // The Builder draft makes the same trades.
+    await click("ev-use");
+    check("one condition: its draft opens in the Builder", await until(`(document.getElementById("bd-status")?.textContent || "").startsWith("Draft from the condition lab")`, 20000), await text("bd-status"));
+    await setValue("bd-name", "UI check condition"); await click("bd-backtest"); await until(`document.getElementById("bt-strategy")?.value === "builder:ui-check-condition"`, 30000);
+    await pickTicker("bt-symbol", "btc"); await sleep(200); await setValue("bt-interval", "1h"); await sleep(200); await setValue("bt-range", "365"); const beforeEv = await text("bt-fingerprint"); await click("bt-run");
+    await until(`(document.getElementById("bt-status")?.textContent || "").startsWith("Done") && document.getElementById("bt-fingerprint").textContent !== ${JSON.stringify(beforeEv)}`, 600000);
+    const traded = Number((/Trades(\d+)/.exec(await text("bt-metrics")) ?? [])[1]), open60 = /has not ended yet|have not ended yet/.test(await text("ev-now")) ? 1 : 0;
+    check("one condition: the backtest of the draft makes the same number of trades", Math.abs(traded - Number(shown.Cases)) <= 1 + open60, `${traded} trades, ${shown.Cases} cases`);
+    await engine("/api/builder/strategies/ui-check-condition", { method: "DELETE" });
+
+    // Many ideas at once.
+    await click("tab-research"); await click("rs-mode-ideas"); await pickTicker("sc-symbol", "btc"); await sleep(200); await setValue("sc-interval", "1h"); await sleep(200); await setValue("sc-range", "365"); await setValue("sc-holds", "12"); await sleep(200);
+    await click("sc-run");
+    const scDone = await until(`!!document.getElementById("sc-results") && !document.getElementById("sc-run").disabled`, 400000), ideaRows = async () => js(`[...document.querySelectorAll("#sc-table tbody tr")].map((r) => [r.dataset.idea, ...[...r.children].filter((c) => !c.hasAttribute("data-now")).map((c) => c.textContent)])`);
+    if (scDone && await js(`!!document.getElementById("sc-more")`)) await click("sc-more");
+    const ideas60 = scDone ? await ideaRows() : [], z60 = ideas60.map((r) => Math.abs(num(r[4])));
+    check("many ideas: over a hundred, the strongest first, with the picture of luck", ideas60.length >= 90 && z60.every((v, k) => !k || v <= z60[k - 1] + 0.006) && await js(`!!document.querySelector("#sc-luck svg")`), `${ideas60.length} ideas, best ${ideas60[0]?.slice(1, 5).join(" | ")}; ${(await text("sc-verdict")).slice(0, 160)}`);
+    const rsi60 = ideas60.find((r) => r[1] === "RSI falls below 30") ?? [], firstRow = await js(`[...document.querySelectorAll("#ev-parts tbody tr")][0] ? [...document.querySelectorAll("#ev-parts tbody tr")[0].children].map((c) => c.textContent) : []`);
+    check("many ideas: the same idea shows the same numbers as on its own", rsi60[2] === firstRow[1] && rsi60[3] === firstRow[4] && rsi60[4] === firstRow[7], `${rsi60.slice(1, 6).join(" | ")} against ${firstRow.join(" | ")}`);
+    await js(`document.getElementById("sc-results").scrollIntoView({ block: "start" })`); await sleep(500); await snap("142-ideas");
+    await js(`document.getElementById("sc-table").scrollIntoView({ block: "start" })`); await sleep(400); await snap("143-ideas-table");
+    await click("sc-now"); await sleep(400);
+    const now63 = await js(`[...document.querySelectorAll("#sc-table tbody tr")].map((r) => r.querySelector("[data-now]")?.dataset.now)`), said63 = Number(await js(`document.getElementById("sc-now").parentElement.querySelector(".muted").textContent`));
+    check("many ideas: only what is true at the newest candle can be shown", now63.length === said63 && now63.every((v) => v === "1") && said63 < ideas60.length && await js(`!!document.getElementById("sc-now-note")`), `${said63} of ${ideas60.length} true now`);
+    await js(`document.getElementById("sc-results").querySelector("#sc-now").scrollIntoView({ block: "start" })`); await sleep(400); await snap("143b-true-now");
+    await click("sc-now"); await sleep(300);
+    const firstIdea = ideas60[0]?.[1] ?? "?"; await js(`document.querySelector("#sc-table tbody tr button").click()`);
+    check("many ideas: a click opens the idea on its own", await until(`document.getElementById("rs-mode-condition").getAttribute("aria-pressed") === "true" && document.getElementById("ev-hold").value === "12"`, 10000), firstIdea);
+    check("research log: every idea of the scan is counted", Number(await js(`document.getElementById("ev-trials").value`)) >= ideas60.length, await js(`document.getElementById("ev-trials").value`));
+    // Another market as a measure (D-150): ETH after Bitcoin rose more than 1 % in an hour. The newest case is looked up in Bitcoin's own candles.
+    await click("tab-research"); await click("rs-mode-condition"); await click("ev-new-question"); await pickTicker("ev-symbol", "eth"); await sleep(200); await setValue("ev-interval", "1h"); await sleep(200); await setValue("ev-range", "365"); await setValue("ev-hold", "12"); await sleep(200);
+    const combo61 = async (id, query, value) => {
+      await js(`(() => { const el = document.getElementById(${JSON.stringify(id)}); el.focus(); el.click(); })()`); await sleep(150); await setValue(id, query); await sleep(250);
+      await js(`document.querySelector(${JSON.stringify(`#${id}-list [data-value="${value}"]`)})?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }))`); await sleep(300);
+    };
+    await combo61("ev-when-0-left-ind", "another market change", "other_change|value");
+    await setValue("ev-when-0-left-p-period", "1"); await setValue("ev-when-0-left-p-market", "btc"); await setValue("ev-when-0-op", "gt"); await sleep(150); await setValue("ev-when-0-right-kind", "value"); await sleep(150); await setValue("ev-when-0-right-value", "1"); await sleep(200);
+    check("another market: the rule names it in capitals and offers the names", (await js(`document.getElementById("ev-when-0-left-p-market")?.value`)) === "BTC" && (await js(`document.querySelectorAll("#market-names option").length`)) > 300, await js(`document.getElementById("ev-when-0-left-p-market")?.value`));
+    await click("ev-run");
+    const done61 = await until(`!!document.getElementById("ev-results") && !document.getElementById("ev-run").disabled && (document.getElementById("ev-results").textContent || "").includes("ETH")`, 240000);
+    const case61 = done61 ? await js(`(() => { const r = document.querySelector("#ev-cases tbody tr"); return r ? [...r.children].map((c) => c.textContent) : []; })()`) : [];
+    const entry61 = Date.parse(`${(case61[0] ?? "").slice(0, 16).replace(" ", "T")}:00Z`) / 1000, before = btcHours.get(entry61 - 3600), prior = btcHours.get(entry61 - 7200);
+    check("another market: the newest case follows a real Bitcoin rise of more than 1 % in Binance's candles", !!before && !!prior && (before.c / prior.c - 1) * 100 > 1, `${case61.slice(0, 3).join(" | ")}; Bitcoin ${before && prior ? ((before.c / prior.c - 1) * 100).toFixed(3) : "?"}% in the hour before the entry`);
+    await snap("144-another-market");
+
+    await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
+    // Phase 61: who holds the futures (D-151) and the spot market (D-152), against the regulator's and Binance's own numbers.
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
+    await go("BTC COT");
+    const cot61 = await ready(3, `(p.querySelector("#cot-verdict-2")?.dataset.spec ?? "") !== ""`, 90000);
+    const report61 = (await fetch("https://publicreporting.cftc.gov/resource/gpe5-46if.json?cftc_contract_market_code=133741&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=1").then((x) => x.json()))[0];
+    const net61 = 100 * (Number(report61.lev_money_positions_long) - Number(report61.lev_money_positions_short)) / Number(report61.open_interest_all);
+    const shown61 = cot61 ? Number(await js(`document.querySelector("${p3} #cot-verdict-2").dataset.spec`)) : NaN, said61 = await inPanel(3, "#cot-verdict-2");
+    check("COT: the funds' net position agrees with the CFTC's newest report", cot61 && Math.abs(shown61 - net61) < 0.001 && said61.includes(String(report61.report_date_as_yyyy_mm_dd).slice(0, 10)), `${shown61.toFixed(3)} against ${net61.toFixed(3)}; ${said61.slice(0, 200)}`);
+    await big3("145-terminal-cot");
+    await go("BTC COT ALL");
+    const all61 = await ready(3, `p.querySelectorAll("#cot-all-2 tbody tr").length >= 19`, 120000), unusual61 = (await rowsOf("#cot-all-2 tbody tr")).map((r) => Math.abs(num(r[5])) || 0);
+    check("COT: every market with a report, the most unusual first", all61 && unusual61.length === 19 && unusual61.every((v, k) => !k || v <= unusual61[k - 1] + 0.051), `${unusual61.length} markets, first ${unusual61.slice(0, 3).join(" ")}`);
+    await big3("146-terminal-cot-all");
+    await go("BTC COT"); await ready(3, `!!p.querySelector("#cot-test-2 button")`, 60000);
+    await js(`document.querySelector('${p3} #cot-test-2 [data-test="long"]').click()`);
+    check("COT: a button puts the question into the laboratory", await until(`document.getElementById("ev-when-0-left-p-market")?.value === "BTC" && document.getElementById("ev-hold")?.value === "5" && document.getElementById("ev-interval")?.value === "1d"`, 20000), await js(`document.getElementById("ev-hold")?.value`));
+    await click("ev-run"); await sleep(1000);
+    const run61 = await until(`(document.getElementById("ev-results")?.textContent ?? "").includes("BTC") && !document.getElementById("ev-run").disabled`, 240000);
+    check("COT: the question can be run with the CFTC's reports", run61 && !(await js(`!!document.querySelector("#ev-error, .lab [role=alert]")`)), (await js(`document.getElementById("ev-results")?.textContent ?? ""`)).slice(0, 200));
+    await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
+    await go("BTC SPOT");
+    const spot61 = await ready(3, `(p.querySelector("#spot-verdict-2")?.dataset.premium ?? "") !== ""`, 90000);
+    const shownSpot = spot61 ? await js(`(() => { const d = document.querySelector("${p3} #spot-verdict-2").dataset; return [Number(d.premium), Number(d.share)]; })()`) : [NaN, NaN];
+    const rawOf = async (base) => new Map((await fetch(`${base}?symbol=BTCUSDT&interval=1h&limit=30`).then((x) => x.json())).filter((r) => Number(r[6]) < Date.now()).map((r) => [Number(r[0]), { c: Number(r[4]), v: Number(r[7]) }]));
+    const perp61 = await rawOf("https://fapi.binance.com/fapi/v1/klines"), coin61 = await rawOf("https://data-api.binance.vision/api/v3/klines");
+    const times61 = [...perp61.keys()].filter((k) => coin61.has(k)).sort((a, b) => a - b);
+    // The newest closed hour, or the one before if an hour ended since the page was loaded.
+    const mine61 = [0, 1].map((back) => { const w = times61.slice(times61.length - 24 - back, times61.length - back), last = w.at(-1), s = w.reduce((a, k) => a + coin61.get(k).v, 0), f = w.reduce((a, k) => a + perp61.get(k).v, 0); return [(perp61.get(last).c / coin61.get(last).c - 1) * 100, 100 * s / (s + f)]; });
+    check("SPOT: the gap and spot's share agree with Binance's candles of both markets", spot61 && mine61.some(([gap, share]) => Math.abs(gap - shownSpot[0]) < 1e-6 && Math.abs(share - shownSpot[1]) < 1e-6), `page ${shownSpot.map((v) => v.toFixed(4)).join(" ")}, here ${mine61[0].map((v) => v.toFixed(4)).join(" ")}`);
+    await big3("147-terminal-spot");
+    await go("BTC SPOT 1D");
+    check("SPOT: days instead of hours", await ready(3, `p.querySelector('[data-choice="1D"]').getAttribute("aria-pressed") === "true" && (p.querySelector("#spot-verdict-2")?.textContent ?? "").includes("week")`, 60000), (await inPanel(3, "#spot-verdict-2")).slice(0, 160));
+    await go("TSLA SPOT");
+    check("SPOT: a market without a spot market says so", await ready(3, `(p.textContent ?? "").includes("has no spot market")`, 60000), "TSLA");
+    await go("BTC SPOT"); await ready(3, `!!p.querySelector("#spot-verdict-2")`, 60000);
+    // Phase 62: dollar liquidity (D-153), fear and greed (D-154) and attention (D-155), against the raw figures of their publishers.
+    await go("BTC LIQ");
+    const liq62 = await ready(3, `(p.querySelector("#liq-verdict-2")?.dataset.net ?? "") !== ""`, 120000);
+    const soma62 = (await fetch("https://markets.newyorkfed.org/api/soma/summary.json").then((x) => x.json())).soma.summary.slice(-3).map((r) => Number(r.total) / 1e9);
+    const tga62 = (await fetch("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=account_type:eq:Treasury%20General%20Account%20(TGA)%20Closing%20Balance&sort=-record_date&page%5Bsize%5D=8").then((x) => x.json())).data.map((r) => Number(r.open_today_bal) / 1e3);
+    const rrp62 = (await fetch(`https://markets.newyorkfed.org/api/rp/reverserepo/propositions/search.json?startDate=${new Date(Date.now() - 20 * 86400e3).toISOString().slice(0, 10)}&endDate=${new Date().toISOString().slice(0, 10)}`).then((x) => x.json())).repo.operations.map((r) => Number(r.totalAmtAccepted) / 1e9);
+    const net62 = liq62 ? Number(await js(`document.querySelector("${p3} #liq-verdict-2").dataset.net`)) : NaN;
+    const parts62 = soma62.flatMap((s) => tga62.flatMap((g) => rrp62.map((r) => [s, g, r]))).find(([s, g, r]) => Math.abs(s - g - r - net62) < 0.002);
+    check("LIQ: the sum is one of the newest figures of the New York Fed and the Treasury", !!parts62, `${net62} = ${parts62?.map((v) => v.toFixed(1)).join(" − ")}`);
+    await big3("148-terminal-liq");
+    await go("BTC MOOD");
+    const mood62 = await ready(3, `(p.querySelector("#mood-verdict-2")?.dataset.fear ?? "") !== "" && (p.querySelector("#mood-views-2")?.dataset.above ?? "") !== ""`, 120000);
+    const fng62 = (await fetch("https://api.alternative.me/fng/?limit=3").then((x) => x.json())).data.map((r) => Number(r.value));
+    const [fear62, above62] = mood62 ? await js(`[Number(document.querySelector("${p3} #mood-verdict-2").dataset.fear), Number(document.querySelector("${p3} #mood-views-2").dataset.above)]`) : [NaN, NaN];
+    check("MOOD: the value is alternative.me's of today or yesterday, with its name next to it", fng62.slice(0, 2).includes(fear62) && (await inPanel(3, "#mood-verdict-2")).includes("(source: alternative.me)"), `${fear62} of ${fng62.join(" ")}`);
+    const day62 = (ms) => new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
+    const views62 = (await fetch(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Bitcoin/daily/${day62(Date.now() - 110 * 86400e3)}/${day62(Date.now())}`).then((x) => x.json())).items
+      .filter((r) => Date.parse(`${r.timestamp.slice(0, 4)}-${r.timestamp.slice(4, 6)}-${r.timestamp.slice(6, 8)}T00:00:00Z`) + 2 * 86400e3 <= Date.now()).map((r) => r.views);
+    const mine62 = (avg(views62.slice(-7)) / avg(views62.slice(-90)) - 1) * 100;
+    check("MOOD: the attention agrees with Wikimedia's daily counts", Math.abs(mine62 - above62) < 0.001, `${above62.toFixed(2)}% against ${mine62.toFixed(2)}%`);
+    await big3("149-terminal-mood");
+    // The trade journal (D-157).
+    await js(`localStorage.removeItem("journal.v1")`); await go("BTC JRNL");
+    check("JRNL: an empty journal says what to type", await ready(3, `!!p.querySelector("#jrnl-form-2") && (p.textContent ?? "").includes("No trades yet")`, 30000), (await inPanel(3, ".term-note")).slice(0, 120));
+    const fill63 = async (values) => { for (const [k, v] of Object.entries(values)) await setValue(`jrnl-${k}-2`, v); await sleep(200); };
+    await fill63({ entry: "100", stop: "98", exit: "104,0", cost: "0", risked: "50", setup: "break" });
+    check("JRNL: the result shows in R before it is saved", await ready(3, `p.querySelector("#jrnl-preview-2")?.textContent === "+2.00 R after costs"`, 10000), await inPanel(3, "#jrnl-preview-2"));
+    await click("jrnl-save-2"); await sleep(400);
+    check("JRNL: one trade is counted, and one is too few", await ready(3, `p.querySelector("#jrnl-verdict-2")?.dataset.level === "few" && p.querySelector("#jrnl-verdict-2").dataset.count === "1" && p.querySelector("#jrnl-trades-2 [data-r]").dataset.r === "2.000" && (p.querySelector("#jrnl-numbers-2")?.textContent ?? "").includes("+100.00")`, 10000), await inPanel(3, "#jrnl-numbers-2"));
+    await fill63({ entry: "100", stop: "101", exit: "", risked: "" }); await click("jrnl-save-2"); await sleep(300);
+    check("JRNL: a stop on the wrong side is refused with a reason", await ready(3, `(p.querySelector("#jrnl-wrong-2")?.textContent ?? "").includes("below the entry")`, 5000), await inPanel(3, "#jrnl-wrong-2"));
+    await ready(3, `Number(p.querySelector("#jrnl-entry-2").placeholder) > 0`, 30000);
+    const price63 = Number(await js(`document.querySelector("#jrnl-entry-2").placeholder`));
+    await fill63({ entry: String(price63), stop: String(Math.round(price63 * 0.99)), cost: "0.1", setup: "fade" });
+    await click("jrnl-save-2"); await sleep(400);
+    check("JRNL: an open trade shows where it stands at the live price", await ready(3, `/ R now$/.test([...p.querySelectorAll("#jrnl-trades-2 [data-r]")].find((c) => c.dataset.r === "")?.textContent ?? "")`, 30000), await inPanel(3, "#jrnl-trades-2 tbody"));
+    await js(`document.querySelector('${p3} #jrnl-trades-2 [data-do="close"]').click()`); await sleep(300);
+    const exit63 = Number(await js(`document.getElementById("jrnl-exit-2").value`));
+    await click("jrnl-save-2"); await sleep(400);
+    check("JRNL: Close fills in the live price, and the trade is then counted", Math.abs(exit63 / price63 - 1) < 0.02 && await ready(3, `p.querySelector("#jrnl-verdict-2")?.dataset.count === "2" && p.querySelectorAll('#jrnl-groups-2 table[data-group]').length === 5`, 10000), `${price63} closed at ${exit63}`);
+    await big3("150-terminal-journal");
+    await js(`window.__ask = window.confirm; window.confirm = () => true`);
+    await js(`[...document.querySelectorAll('${p3} #jrnl-trades-2 [aria-label="Delete this trade"]')].forEach((b) => b.click())`); await sleep(400);
+    await js(`window.confirm = window.__ask; delete window.__ask`);
+    check("JRNL: trades can be deleted", await ready(3, `(p.textContent ?? "").includes("No trades yet")`, 5000), await js(`localStorage.getItem("journal.v1")`));
+    await go("SUI MOOD");
+    check("MOOD: a market without an article says which have one", await ready(3, `(p.querySelector("#mood-none-2")?.textContent ?? "").includes("not for SUI")`, 60000), (await inPanel(3, "#mood-none-2")).slice(0, 160));
+    await go("BTC MOOD"); await ready(3, `!!p.querySelector("#mood-test-2 button")`, 60000);
+    await js(`document.querySelector('${p3} #mood-test-2 [data-test="fear"]').click()`);
+    check("MOOD: a button puts the question into the laboratory", await until(`document.getElementById("ev-hold")?.value === "5" && document.getElementById("ev-interval")?.value === "1d" && document.getElementById("ev-when-0-right-value")?.value === "20"`, 20000), await js(`document.getElementById("ev-when-0-right-value")?.value`));
+    await click("ev-run"); await sleep(1000);
+    const run62 = await until(`(document.getElementById("ev-results")?.textContent ?? "").includes("FEAR_GREED") && !document.getElementById("ev-run").disabled`, 240000);
+    check("MOOD: the question can be run with the index", run62 && !(await js(`!!document.getElementById("ev-error")`)), (await js(`document.getElementById("ev-results")?.textContent ?? ""`)).slice(0, 160));
+    await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
+    await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
+    await go("BTC SPOT"); await ready(3, `!!p.querySelector("#spot-verdict-2")`, 60000);
+    if (zoneBefore) await setValue("timezone", zoneBefore);
     }
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
     {
@@ -2406,12 +2739,12 @@ try {
     check("saving: the price history becomes a file with exact UTC times and its source", /^BTC_HP_1H_.*\.csv$/.test(csv.name) && lines[0] === "time_utc,open,high,low,close,volume" && /^\d{4}-\d\d-\d\dT\d\d:00:00.000Z,[\d.]+,/.test(lines[1]) && /Binance/.test(lines.at(-2)), `${csv.name} ${lines[1]} ${lines.at(-2)}`);
     await go("MOST VOL"); await ready(3, `p.querySelectorAll("tbody tr").length >= 10`);
     const most = await saved(() => menu("csv")), top = most.bytes.toString("utf8").split("\r\n");
-    check("saving: any table can be saved, with full numbers", top.length > 12 && /^\ufeff?#,Market,Last,24 h,Volume,Funding/.test(top[0]) && Number(top[1].split(",")[4]) > 1e8, top.slice(0, 2).join(" / "));
+    check("saving: any table can be saved, with full numbers", top.length > 12 && /^\ufeff?#,Market,Name,Last,24 h,Volume,Funding/.test(top[0]) && Number(top[1].split(",")[5]) > 1e8, top.slice(0, 2).join(" / "));
     await send("Browser.grantPermissions", { permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] });
     await send("Emulation.setFocusEmulationEnabled", { enabled: true });
     await menu("copy"); await sleep(500);
     const clip = await js(`navigator.clipboard.readText().catch((e) => "refused: " + e.message)`);
-    check("saving: a table can be copied for a spreadsheet", /^#\tMarket\tLast/.test(clip), String(clip).slice(0, 80));
+    check("saving: a table can be copied for a spreadsheet", /^#\tMarket\tName\tLast/.test(clip), String(clip).slice(0, 80));
     await go("BTC GP 1H"); await ready(3, `p.querySelectorAll("canvas").length > 2`, 40000); await sleep(2500);
     const png = await saved(() => menu("png")), said = await inPanel(3, ".term-said");
     check("saving: a panel with a chart becomes a picture", png.name.endsWith(".png") && png.bytes.length > 20000 && png.bytes.subarray(1, 4).toString() === "PNG", `${png.name} ${png.bytes.length} bytes ${said}`);
@@ -2493,7 +2826,7 @@ try {
     check("monitor: MOST ranks one sector", await ready(3, `p.querySelectorAll("tbody tr").length >= 2 && [...p.querySelectorAll("tbody th")].some((x) => x.textContent === "DOGE") && ![...p.querySelectorAll("tbody th")].some((x) => x.textContent === "BTC")`), (await inPanel(3, "tbody")).slice(0, 80));
     await go("SECT");
     check("monitor: every market is in exactly one sector", await ready(3, `p.querySelectorAll("tbody tr").length >= 8`)
-      && await js(`(() => { const n = [...document.querySelectorAll("#term-panel-3 tbody tr")].map((r) => Number(r.children[3].textContent.match(/\\/(\\d+)/)[1])); return n[0] > 300 && n.slice(1).reduce((a, b) => a + b, 0) === n[0]; })()`), (await inPanel(3, "tbody")).slice(0, 160));
+      && await js(`(() => { const size = (r) => Number(r.children[3].textContent.match(/\\/(\\d+)/)[1]), sum = (q) => [...document.querySelectorAll("#term-panel-3 tbody " + q)].reduce((a, r) => a + size(r), 0), all = sum('tr[data-sector="ALL"]'); return all > 600 && sum("tr:not(.whole)") === all && sum('tr.whole:not([data-sector="ALL"])') === all; })()`), (await inPanel(3, "tbody")).slice(0, 160));
     await snap("69-terminal-sectors");
     await js(`document.querySelector('#term-panel-3 tr[data-sector="L1"]').click()`);
     await sleep(300);
@@ -2582,6 +2915,16 @@ try {
     for (let i = 0; i < d.length; i += 8) if (d[i] > 120 && d[i + 1] > 90 && d[i + 1] < 160 && d[i + 2] > 200) n++; // the purple accent (D-132)
     return n;
   })()`);
+  // Phase 63: the same locked test with its day moved back 90 days counts the cases of those days.
+  await js(`(() => { const list = JSON.parse(localStorage.getItem("forward.v1") ?? "[]"); for (const t of list) { t.since = new Date(Date.now() - 90 * 86400e3).toISOString(); t.at = Date.now() - 90 * 86400e3; t.checked = null; } localStorage.setItem("forward.v1", JSON.stringify(list)); location.reload(); })()`);
+  await sleep(3000); await until(`!!document.getElementById("tab-research")`, 60000); await click("tab-research");
+  await until(`!!document.getElementById("rs-mode-condition")`, 180000); await click("rs-mode-condition");
+  await until(`!!document.querySelector("#ev-locked [data-check]")`, 60000); await js(`document.querySelector("#ev-locked [data-check]").click()`);
+  const fwd63 = await until(`Number(document.querySelector("#ev-locked [data-forward]")?.dataset.forward) > 0`, 240000);
+  const got63 = fwd63 ? await js(`({ count: Number(document.querySelector("#ev-locked [data-forward]").dataset.forward), level: document.querySelector("#ev-locked [data-level]").dataset.level, rows: [...document.querySelectorAll("#ev-locked tbody tr")].map((r) => [...r.children].map((c) => c.textContent)) })`) : null;
+  check("locked test: only cases after its day are counted, each in the list", !!got63 && got63.rows.length === Math.min(100, got63.count) && got63.rows.every((r) => Date.parse(`${r[1].replace(" ", "T")}:00Z`) > Date.now() - 91 * 86400e3), JSON.stringify(got63)?.slice(0, 300));
+  await js(`document.getElementById("ev-locked").scrollIntoView({ block: "start" })`); await sleep(500); await snap("151-locked-test");
+  await js(`localStorage.removeItem("forward.v1")`);
   await click("tab-academy");
   await until(`!!document.getElementById("academy-home")`, 10000);
   const cards = await js(`document.querySelectorAll(".ac-card").length`);
@@ -2591,15 +2934,17 @@ try {
     // Phase 18 (D-103): each guided stop that needs another chart type opens it and outlines a visible button.
     const masteryIds = ["dom-buttons", "heatmap-buttons", "footprint-buttons", "hvn", "absorption", "tape-mastery", "gamma", "signal-lab", "builder-buttons", "backtest-buttons", "overfitting", "robustness", "portfolios", "trader-routine", "capstone",
       "strike-map", "expiry-map", "gamma-field", "vanna-charm", "option-flow", "gamma-state", "expected-range", "time-quarters", "data-files",
-      "us-figures", "inflation-parts", "yield-curve", "real-yields", "rate-path", "currency-strength", "oil-gas", "straits", "one-year-chain"];
+      "us-figures", "inflation-parts", "yield-curve", "real-yields", "rate-path", "currency-strength", "oil-gas", "straits", "one-year-chain",
+      "edge-events", "edge-luck", "edge-scan", "edge-seasons", "edge-lead", "edge-like", "edge-pairs", "edge-journey", "edge-other", "edge-cot", "edge-spot", "edge-liquidity", "edge-mood", "edge-forward", "journal"];
     for (const id of masteryIds) {
+      if (id === "straits" && !(await portwatchUp())) { console.log("NOTE  the tour of the straits lesson is not checked: PortWatch refuses requests"); continue; }
       await js(`window.__academy.open(${JSON.stringify(id)})`);
       const stops = await js(`window.__academy.stops(${JSON.stringify(id)})`);
       const missed = [];
       for (let k = 0; k < stops.length; k++) {
         if (stops[k].kind !== "tour") continue;
         await js(`window.__academy.show(${JSON.stringify(id)}, ${k})`);
-        const ok = await until(`(() => { const e = document.querySelector(${JSON.stringify(stops[k].target)}), s = document.getElementById("spotlight"); return !!e && e.getBoundingClientRect().width > 0 && !!s; })()`, 25000);
+        const ok = await until(`(() => { const e = document.querySelector(${JSON.stringify(stops[k].target)}), s = document.getElementById("spotlight"); return !!e && e.getBoundingClientRect().width > 0 && !!s; })()`, id.startsWith("edge-") ? 90000 : 25000);   // large loads may wait their turn (F-117)
         if (!ok) missed.push(stops[k].target);
       }
       check(`Academy: every guided stop of "${id}" opens its chart and finds its control`, stops.length > 0 && missed.length === 0, `${stops.length} stops; missing: ${missed.join(" ") || "none"}`);
@@ -2687,9 +3032,9 @@ try {
     }
     await click("ac-home");
   }
-  check("Academy: seven required phases first, then the three electives",
+  check("Academy: seven required phases first, then the five electives",
     (await js(`[...document.querySelectorAll(".ac-track")].slice(0, 7).every((t) => t.classList.contains("core"))`))
-    && (await js(`document.querySelectorAll(".ac-track.elective").length`)) === 3);
+    && (await js(`document.querySelectorAll(".ac-track.elective").length`)) === 5);
   await click("lesson-candles");
   await until(`document.getElementById("academy-lesson")?.dataset.lesson === "candles"`, 5000);
   check("Academy: a lesson opens with steps, a diagram and step navigation",
@@ -3128,6 +3473,33 @@ try {
   await click("first-visit-ok");
   await click("tab-chart");
   check("markets load again after confirming", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000));
+  // Binance cannot be reached when the app starts, and comes back later (F-116): no reload may be needed.
+  {
+    const raw = (sessionId, method, params = {}) => ws.send(JSON.stringify({ id: nextId++, sessionId, method, params })), sessions = [], away = ["*binance*"];
+    let blocked = away;
+    ws.addEventListener("message", (event) => {
+      const m = JSON.parse(event.data);
+      if (m.method !== "Target.attachedToTarget") return;
+      const s = m.params.sessionId;
+      sessions.push(s); raw(s, "Network.enable"); raw(s, "Network.setBlockedURLs", { urls: blocked }); raw(s, "Runtime.runIfWaitingForDebugger");
+    });
+    const before = problems.length;
+    await click("tab-legal"); await sleep(500); await click("lg-doc-storage"); await sleep(300); await click("lg-clear-storage"); await sleep(1500);
+    await send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
+    await send("Network.setBlockedURLs", { urls: away });
+    await send("Page.reload");
+    if (process.env.AUTH_MOCK) await signInAs("me@example.com", "three other words");
+    await until(`!!document.getElementById("first-visit")`, 240000);
+    await click("first-visit-ok");
+    const told = await until(`document.body.textContent.includes("the app keeps trying")`, 120000);
+    check("without Binance the app says so and that it keeps trying", told);
+    await snap("99-no-connection");
+    blocked = []; await send("Network.setBlockedURLs", { urls: [] }); for (const s of sessions) raw(s, "Network.setBlockedURLs", { urls: [] });
+    check("when Binance is back the market list and the chart arrive without a reload", await until(`!document.body.textContent.includes("the app keeps trying")`, 120000)
+      && (await click("tab-chart"), await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000)));
+    await send("Target.setAutoAttach", { autoAttach: false, waitForDebuggerOnStart: false, flatten: true });
+    problems.splice(before); // the blocked requests are the point of this check
+  }
 } catch (error) {
   check("checker ran to the end", false, error.message);
 }

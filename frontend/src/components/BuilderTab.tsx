@@ -61,13 +61,16 @@ export function OperandEditor({ id, value, onChange, catalogue, options }: {
               onChange(iid === value.id ? { ...value, output } : { ...base, offset: value.offset ?? 0, mult: value.mult ?? 1 });
             }} />
           {ind.params.map((p) => (
-            <label key={p.name} className="mini" title={`${p.label}${p.kind !== "source" ? ` (${p.minimum}–${p.maximum})` : ""}`}>
+            <label key={p.name} className="mini" title={p.kind === "market" ? "The other market, for example BTC" : `${p.label}${p.kind !== "source" ? ` (${p.minimum}–${p.maximum})` : ""}`}>
               {p.label}
               {p.kind === "source" ? (
                 <select id={`${id}-p-${p.name}`} value={String(value.params?.[p.name] ?? p.default)}
                   onChange={(e) => onChange({ ...value, params: { ...value.params, [p.name]: e.target.value } })}>
                   {catalogue.sources.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
+              ) : p.kind === "market" ? (
+                <input id={`${id}-p-${p.name}`} list="market-names" size={7} autoComplete="off" spellCheck={false} value={String(value.params?.[p.name] ?? p.default)}
+                  onChange={(e) => onChange({ ...value, params: { ...value.params, [p.name]: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "") } })} />
               ) : (
                 <NumField id={`${id}-p-${p.name}`} value={Number(value.params?.[p.name] ?? p.default)} size={4}
                   onChange={(v) => onChange({ ...value, params: { ...value.params, [p.name]: v } })} />
@@ -116,25 +119,26 @@ function RuleRow({ id, rule, onChange, onRemove, catalogue, options }: {
   );
 }
 
-function SectionEditor({ k, value, onChange, catalogue, options, emptyText }: {
-  k: SectionKey; value: Section; onChange: (s: Section) => void; catalogue: Catalogue; options: ReturnType<typeof comboOptions>; emptyText: string;
+/** The rules of one section. `id`: "bd-long_entry" in the Builder, "ev-when" in the condition lab. */
+export function SectionEditor({ id, value, onChange, catalogue, options, emptyText }: {
+  id: string; value: Section; onChange: (s: Section) => void; catalogue: Catalogue; options: ReturnType<typeof comboOptions>; emptyText: string;
 }) {
   return (
-    <div className="section-rules" id={`bd-${k}`}>
+    <div className="section-rules" id={id}>
       <label className="mini">
         Combine rules
-        <select id={`bd-${k}-mode`} value={value.mode} onChange={(e) => onChange({ ...value, mode: e.target.value as "all" | "any" })}>
+        <select id={`${id}-mode`} value={value.mode} onChange={(e) => onChange({ ...value, mode: e.target.value as "all" | "any" })}>
           <option value="all">ALL must be true</option>
           <option value="any">ANY one is enough</option>
         </select>
       </label>
       {value.rules.length === 0 && <p className="muted small">{emptyText}</p>}
       {value.rules.map((rule, i) => (
-        <RuleRow key={i} id={`bd-${k}-${i}`} rule={rule} catalogue={catalogue} options={options}
+        <RuleRow key={i} id={`${id}-${i}`} rule={rule} catalogue={catalogue} options={options}
           onChange={(r) => onChange({ ...value, rules: value.rules.map((x, j) => (j === i ? r : x)) })}
           onRemove={() => onChange({ ...value, rules: value.rules.filter((_, j) => j !== i) })} />
       ))}
-      <button type="button" id={`bd-${k}-add`} onClick={() => onChange({ ...value, rules: [...value.rules, newRule(catalogue)] })}>
+      <button type="button" id={`${id}-add`} onClick={() => onChange({ ...value, rules: [...value.rules, newRule(catalogue)] })}>
         + Add rule
       </button>
     </div>
@@ -177,12 +181,12 @@ export function BuilderTab({ meta, strategies, onSaved, onBacktest, onOptimize, 
       .catch((e: unknown) => setError(e instanceof ApiError ? e.message : String(e)));
   }, []);
 
-  // A draft sent from the signal lab (not saved until you press Save).
+  // A draft sent from the signal or condition lab (not saved until you press Save); its description names which.
   useEffect(() => {
     if (!seed) return;
     setDefn(structuredClone(seed.definition));
     setSlug(null); setSummary(null); setTunableCount(null);
-    setStatus("Draft from the signal lab: review the rules, then save.");
+    setStatus(`${/^Draft from the (signal|condition) lab/.exec(seed.definition.description ?? "")?.[0] ?? "Draft"}: review the rules, then save.`);
   }, [seed]);
 
   const orderflow = catalogue && defn ? usesOrderflow(defn, catalogue) : false;
@@ -252,7 +256,7 @@ export function BuilderTab({ meta, strategies, onSaved, onBacktest, onOptimize, 
   };
 
   const section = (k: SectionKey, emptyText: string) => (
-    <SectionEditor k={k} value={defn[k]} onChange={(s) => set(k, s)} catalogue={catalogue} options={options} emptyText={emptyText} />
+    <SectionEditor id={`bd-${k}`} value={defn[k]} onChange={(s) => set(k, s)} catalogue={catalogue} options={options} emptyText={emptyText} />
   );
 
   return (

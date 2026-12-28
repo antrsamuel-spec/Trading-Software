@@ -45,6 +45,13 @@ def market(n=400, seed=5):
     bars["alt_funding"] = rng.normal(0.0001, 0.00005, n); bars["alt_funding_hours"] = 8.0
     bars["alt_dvol"] = np.abs(walk(50, 0.3))
     bars.iloc[100:120, bars.columns.get_loc("alt_oi")] = np.nan
+    bars["other:BTC"] = walk(5_000, 3)   # another market that a rule looks at (D-150)
+    for column in ("spec", "inst", "dealer", "small", "spec_chg", "spec_z"):   # CFTC positions (D-151)
+        bars[f"cot:BTC:{column}"] = walk(0, 0.5)
+    bars["spot:close"] = bars["close"] * (1 + rng.normal(0, 0.001, n))   # the spot market (D-152)
+    bars["spot:volume"] = rng.integers(10, 200, n).astype("float64"); bars["spot:buy"] = bars["spot:volume"] * rng.uniform(0.3, 0.7, n)
+    for column in ("net", "tga", "rrp", "fear", "wiki:BTC"):   # liquidity, mood, attention (D-153 to D-155)
+        bars[f"money:{column}"] = walk(500, 1.0)
     return bars
 
 
@@ -56,6 +63,9 @@ def test_every_indicator_is_causal(ind_id):
     k = 800
     other = full.copy()
     other.iloc[k:, :] = market(1200, seed=99).iloc[k:, :].to_numpy()  # a different future
+    if any(p.name == "days" for p in I.CATALOGUE[ind_id].params):   # measures over calendar days need months of candles
+        spread = pd.date_range(full.index[0], periods=len(full), freq="4h").as_unit(full.index.unit)
+        full.index = other.index = spread
     a = I.compute(ind_id, build_data(full, ES), {})
     b = I.compute(ind_id, build_data(full.iloc[:k], ES), {})
     c = I.compute(ind_id, build_data(other, ES), {})

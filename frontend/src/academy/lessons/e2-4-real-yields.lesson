@@ -3,7 +3,7 @@ id: real-yields
 track: e-macro
 order: 4
 title: What is left after inflation
-minutes: 11
+minutes: 24
 scope: app
 tools: terminal
 needs: yield-curve
@@ -75,6 +75,54 @@ Twice the headwind was strong, and three times something else was stronger. It i
 :::warn
 "Real yields up, so Bitcoin down" would have been wrong for all of 2024. Two fitting years are easy to remember, three others easy to forget. Before you use a relation, count ([[process]]).
 :::
+
+# Month by month: together, not ahead
+
+A year-by-year table is short. So we took every month from 2022 to November 2026 and compared the change of the ten-year real yield with Bitcoin's change, **in the same month** and **in the month after**.
+
+| Real yield in a month | Months | Bitcoin in the same month | Bitcoin in the month after |
+|---|---|---|---|
+| Rose | 32 | −1.4 % on average, fell in 17 | +4.8 %, fell in 13 |
+| Fell | 27 | +5.2 %, fell in 10 | −2.1 %, fell in 14 |
+
+In the same month the story fits: rising real yields went with weaker Bitcoin (a link of −0.28). One month later the sign turned (+0.23), and either number could be chance with 59 months. **A relation that holds at the same time is no forecast.** When you read "Bitcoin fell because yields rose", ask whether anyone could have known the yields before.
+
+:::exercise same-or-next Together or ahead?
+Write `averages(driver, returns, lag)`. Both lists have one value per month. For each month `i`, pair `driver[i]` with `returns[i + lag]`, as far as it exists. Return `(up, down)`: the average return where the driver rose (above 0) and where it did not. Give `None` for an empty group.
+~~~starter
+def averages(driver, returns, lag):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def averages(driver, returns, lag):
+    pairs = [(driver[i], returns[i + lag]) for i in range(len(driver)) if i + lag < len(returns)]
+    mean = lambda xs: sum(xs) / len(xs) if xs else None
+    return mean([r for d, r in pairs if d > 0]), mean([r for d, r in pairs if d <= 0])
+~~~check
+driver = [0.2, -0.1, 0.3, -0.2]
+returns = [-4, 6, -2, 8]
+assert averages(driver, returns, 0) == (-3, 7), "same month: rose with -4 and -2, fell with 6 and 8"
+assert averages(driver, returns, 1) == (7, -2), "next month: rose is followed by 6 and 8, fell by -2"
+assert averages([1], [5], 0) == (5, None), "no month in which it fell"
+~~~
+:::
+
+# Questions to check yourself
+
+1. Why can a strong same-month link be useless for trading?
+2. A ten-year loan pays 5.0 %, the protected one 2.9 %. What inflation is priced in?
+3. What would you need before believing a next-month relation?
+
+:::deeper Answers
+1. You learn the driver only as the month ends, when the price has moved too.
+2. **2.1 % a year.**
+3. A rule fixed beforehand, many more months, and a test on months after it ([[edge-forward]]).
+:::
+
+# In short
+
+- Real yield = ordinary yield minus priced-in inflation.
+- Gold and coins pay nothing, so a high real yield competes with them.
+- In 2022 to 2026 the link showed within a month, not from one month to the next.
 
 # Quiz
 

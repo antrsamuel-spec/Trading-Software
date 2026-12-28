@@ -8,7 +8,9 @@ import { allMarkets } from "../live/allMarkets";
 import { palette, rgba } from "../theme";
 import { coinName } from "../tickers";
 import { LiveState, pct, priceText, side, useFeed, type ScreenProps } from "./parts";
-import { bySector, sectorName, sectorOf, SECTORS, summary, type Market } from "./sectors";
+import { CLASSES, className, classOf } from "../assets";
+import { ClassButtons } from "./GroupPicker";
+import { bySector, groupNamed, inGroup, sectorName, sectorOf, SECTORS, summary, type Market } from "./sectors";
 import { pickSymbol, setPage } from "./store";
 import { treemap, type Box } from "./treemap";
 
@@ -28,7 +30,8 @@ const titled = (b: Box) => b.h > 44 && b.w > 50;
 
 /** MAP: one tile per market. Size is the traded volume, colour the change or the funding. */
 export function MarketMap({ i, page, meta, visible }: ScreenProps) {
-  const by = page.arg.toUpperCase() === "FUND" ? "funding" : "change";
+  const words = page.arg.toUpperCase().split(/\s+/), by = words.includes("FUND") ? "funding" : "change", group = words.filter((w) => w !== "FUND").map(groupNamed).find((x) => x) ?? "";
+  const go = (g: string, funding: boolean) => setPage(i, { arg: `${g}${funding ? " FUND" : ""}`.trim() });
   const [count, setCount] = useState(80);
   const box = useRef<HTMLDivElement>(null), plan = useRef<Plan | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -40,7 +43,7 @@ export function MarketMap({ i, page, meta, visible }: ScreenProps) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const all = marketsOf(meta), key = `${size.w}x${size.h}:${count}`, now = Date.now();
+  const all = marketsOf(meta).filter((m) => inGroup(m.s, group)), key = `${size.w}x${size.h}:${count}:${group}`, now = Date.now();
   // Colours are live; the places change only now and then, so that a tile can be followed with the eye.
   if (all.length && size.w > 40 && (plan.current?.key !== key || now - plan.current.at > RELAYOUT_MS)) {
     const list = all.filter((x) => x.r.volume > 0).sort((a, b) => b.r.volume - a.r.volume).slice(0, count);
@@ -57,9 +60,10 @@ export function MarketMap({ i, page, meta, visible }: ScreenProps) {
     <div className="term-screen">
       <div className="term-tools">
         <div className="timeframes" role="group" aria-label="Colour">
-          <button type="button" aria-pressed={by === "change"} onClick={() => setPage(i, { arg: "" })}>Change, 24 h</button>
-          <button type="button" aria-pressed={by === "funding"} onClick={() => setPage(i, { arg: "FUND" })}>Funding</button>
+          <button type="button" aria-pressed={by === "change"} onClick={() => go(group, false)}>Change, 24 h</button>
+          <button type="button" aria-pressed={by === "funding"} onClick={() => go(group, true)}>Funding</button>
         </div>
+        <ClassButtons value={group} onPick={(g) => go(g, by === "funding")} />
         <label>Markets <select value={count} aria-label="How many markets" onChange={(e) => setCount(Number(e.target.value))}>{MAP_SIZES.map((n) => <option key={n} value={n}>{n} most traded</option>)}</select></label>
         <LiveState live={!allMarkets().silent()} what="all markets" />
         <span className="muted map-key"><i style={{ background: rgba(palette.down, 0.7) }} /> {by === "change" ? "−8 %" : "−0.05 %"} <i style={{ background: rgba(palette.neutral, 0.15) }} /> 0 <i style={{ background: rgba(palette.up, 0.7) }} /> {by === "change" ? "+8 %" : "+0.05 %"}</span>
@@ -92,34 +96,36 @@ const Breadth = ({ up, count }: { up: number; count: number }) => <span classNam
 
 type By = "weighted" | "median" | "share" | "volume";
 /** SECT: how each part of the market is doing. */
-export function Sectors({ i, meta, visible }: ScreenProps) {
+export function Sectors({ i, page, meta, visible }: ScreenProps) {
+  const group = groupNamed(page.arg.trim()) ?? "";
   const [by, setBy] = useState<By>("weighted");
   useFeed(visible ? allLive : null, `sect${visible}`, 1000);
-  const markets = marketsOf(meta), beat = Math.floor(Date.now() / 3000);
-  const whole = summary("ALL", "Whole market", markets);
+  const markets = marketsOf(meta).filter((m) => inGroup(m.s, group)), beat = Math.floor(Date.now() / 3000);
+  const shown = CLASSES.filter((c) => markets.some((m) => classOf(m.s) === c.id));
+  const whole = shown.length > 1 ? summary("ALL", "All markets", markets) : null;
   const rows = useMemo(() => bySector(markets).sort((a, b) => (by === "share" ? b.up / b.count - a.up / a.count : b[by] - a[by])),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [by, beat, markets.length]);
+    [by, beat, markets.length, group]);
   const head = (id: By, label: string, title: string) => (
     <th title={title} aria-sort={by === id ? "descending" : undefined}><button type="button" className="th-sort" onClick={() => setBy(id)}>{label}{by === id ? " ▾" : ""}</button></th>
   );
   const coin = ({ s, r }: Market) => <button type="button" className="link" title={coinName(s)} onClick={(e) => { e.stopPropagation(); pickSymbol(i, s.symbol); }}>{s.symbol} <span className={side(r.change)}>{pct(r.change, 1)}</span></button>;
   return (
     <div className="term-screen">
-      <div className="term-tools"><LiveState live={!allMarkets().silent()} what="all markets" /><span className="muted">Changes over 24 hours. Click a sector for its markets.</span></div>
+      <div className="term-tools"><ClassButtons value={group} onPick={(g) => setPage(i, { arg: g })} /><LiveState live={!allMarkets().silent()} what="all markets" /><span className="muted">Changes over 24 hours. Click a sector for its markets.</span></div>
       <div className="term-scroll">
         <table className="term-table sect">
-          <thead><tr><th>Sector</th>{head("weighted", "Change", "Average, weighted by traded volume: large markets count more")}{head("median", "Middle coin", "Half of the coins did better, half worse")}
+          <thead><tr><th>Sector</th>{head("weighted", "Change", "Average, weighted by traded volume: large markets count more")}{head("median", "Middle one", "Half of the markets did better, half worse")}
             {head("share", "Rising", "How many markets are higher than 24 hours ago")}{head("volume", "Volume", "Traded in 24 hours, in dollars")}<th>Best</th><th>Worst</th></tr></thead>
-          <tbody>{[...(whole ? [whole] : []), ...rows].map((x) => (
-            <tr key={x.id} data-sector={x.id} className={x.id === "ALL" ? "whole" : ""} onClick={() => setPage(i, { fn: "MOST", arg: x.id === "ALL" ? "VOL" : `VOL ${x.id}` })}>
+          <tbody>{[...(whole ? [whole] : []), ...shown.flatMap((c) => [summary(c.id, className(c.id), markets.filter((m) => classOf(m.s) === c.id))!, ...rows.filter((x) => SECTORS.find((s) => s.id === x.id)!.cls === c.id)])].map((x) => (
+            <tr key={x.id} data-sector={x.id} className={x.id === "ALL" || CLASSES.some((c) => c.id === x.id) ? "whole" : ""} onClick={() => setPage(i, { fn: "MOST", arg: x.id === "ALL" ? "VOL" : `VOL ${x.id}` })}>
               <th scope="row">{x.name}</th><td className={side(x.weighted)}>{pct(x.weighted)}</td><td className={side(x.median)}>{pct(x.median)}</td>
               <td>{x.up}/{x.count} <Breadth up={x.up} count={x.count} /></td><td data-v={x.volume}>{compactUsd(x.volume)}</td><td>{coin(x.best)}</td><td>{coin(x.worst)}</td>
             </tr>
           ))}</tbody>
         </table>
-        {!whole && <p className="muted term-note">Loading the markets…</p>}
-        <p className="muted term-note">Sectors follow the exchange's own categories. A coin with several is counted once, in the one that describes it best.</p>
+        {!rows.length && <p className="muted term-note">Loading the markets…</p>}
+        <p className="muted term-note">Sectors of the coins follow the exchange's own categories; a coin with several is counted once, in the one that describes it best. The other sectors are the app's own.</p>
       </div>
     </div>
   );

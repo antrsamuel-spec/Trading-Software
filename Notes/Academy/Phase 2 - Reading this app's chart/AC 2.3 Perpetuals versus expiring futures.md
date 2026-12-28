@@ -54,7 +54,7 @@ Its price is kept near the coin's own price by **funding**: every 8 hours, if th
 > **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 1D.
 
 > [!info] What funding means for you
-> - **Holding costs.** A long position held through funding times pays the rate when it is positive (and receives it when negative). Over weeks of persistently positive funding this adds up. The backtester in this app does **not** charge funding; long holding-period results are therefore slightly optimistic for longs in bullish periods.
+> - **Holding costs.** A long position held through funding times pays the rate when it is positive (and receives it when negative). Over weeks of persistently positive funding this adds up. Every test in this app charges and credits these payments at the moment they were made, and shows their sum in a line of its own.
 > - **Information.** Funding shows how crowded each side is (lesson [[AC 5.8 Positioning - funding, open interest, ratios and DVOL|Positioning: funding, open interest, ratios and DVOL]]): high positive funding means many leveraged longs.
 > - **Price differences.** The perpetual can trade a little above or below the coin's own price (the basis). For research on the perpetual's own chart, as here, that does not matter.
 >
@@ -86,14 +86,14 @@ Its price is kept near the coin's own price by **funding**: every 8 hours, if th
 > [!success]- Answer
 > **B. Funding payments between longs and shorts push it back towards the coin's price** When the perpetual trades above the coin, longs pay shorts, which discourages buying and pulls the price down; and the reverse.
 
-**3. What does the backtester leave out for long holding periods on perpetuals?**
+**3. A test holds a long position for four weeks while funding is +0.01 % every eight hours. What does the result contain?**
 
-- A. Commissions
-- B. Slippage
-- C. Funding payments
+- A. Nothing: funding is left out
+- B. 84 payments, about 0.84 % of the position, as a cost
+- C. One payment at the end
 
 > [!success]- Answer
-> **C. Funding payments** Funding is not charged in backtests, so results of positions held across many funding times are slightly off.
+> **B. 84 payments, about 0.84 % of the position, as a cost** 28 days with three payments each. Every payment is booked when it was made, on the size held at that moment.
 
 ---
 

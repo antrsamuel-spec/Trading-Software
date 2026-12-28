@@ -29,7 +29,7 @@ export function FirstVisitNotice({ onAccepted }: { onAccepted: () => void }) {
         <h2 id="first-visit-title">Before you start</h2>
         <ul>
           <li><b>Research and education only.</b> Nothing here is investment advice or a recommendation to buy or sell anything.</li>
-          <li><b>High risk.</b> Crypto and leveraged perpetual futures can lose more money than you put in; most traders lose money.</li>
+          <li><b>High risk.</b> Leveraged perpetual futures, on coins as well as on stocks and raw materials, can lose more money than you put in; most traders lose money.</li>
           <li><b>Simulated results.</b> Backtests and similar results are hypothetical and made with hindsight. They do not predict anything.</li>
           <li><b>Runs in your browser.</b> All calculations happen on your device. To get prices, your browser connects directly to
             Binance and Deribit, for the number of coins in circulation to CoinLore, for economic figures to the BIS, the European Central Bank, Frankfurter, the New York Fed, DBnomics and the US Bureau of Labor Statistics,

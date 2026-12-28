@@ -35,6 +35,8 @@ def mirror_after(bars: pd.DataFrame, cut: int) -> pd.DataFrame:
     out.iloc[later, out.columns.get_loc("close")] = pivot - bars["close"].iloc[later]
     out.iloc[later, out.columns.get_loc("high")] = pivot - bars["low"].iloc[later]
     out.iloc[later, out.columns.get_loc("low")] = pivot - bars["high"].iloc[later]
+    for column in (c for c in bars.columns if c.startswith(("other:", "cot:", "spot:", "money:"))):   # other markets and reports turn round as well
+        out.iloc[later, out.columns.get_loc(column)] = 2.0 * bars[column].iloc[cut - 1] - bars[column].iloc[later]
     if "delta" in bars.columns:
         # Order flow is mirrored too: buyers become sellers from the cut on (F-033).
         for a, b in (("buy_volume", "sell_volume"), ("buy_stack", "sell_stack"), ("edge_buy", "edge_sell"), ("held_buy", "held_sell")):

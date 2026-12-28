@@ -1,5 +1,6 @@
 // Typed client for the engine's API. Shapes mirror src/tradinglab/api/*.py.
 import { engineFetch, type EngineResponse } from "./engine/client";
+import type { EventsResponse, Idea, ScanResponse } from "./lab";
 
 export type Session = "rth" | "eth" | "closed" | "continuous" | "day";
 
@@ -99,6 +100,9 @@ export interface SymbolInfo {
   base_asset?: string;        // crypto: the coin, e.g. "SOL" (D-093)
   tags: string[];             // crypto: Binance's categories, e.g. ["Layer-1"] (D-093)
   binance_symbol?: string | null; // crypto: Binance's name, e.g. "BTCUSDT" (live heatmap, D-098)
+  underlying?: string | null;     // Binance: what it follows: COIN, INDEX, EQUITY, HK_EQUITY, COMMODITY, FX ... (D-145)
+  home_market?: string | null;    // the exchange whose opening hours matter for it, a key of Meta.home_markets
+  listed?: string | null;         // first day of trading, e.g. "2026-01-28"
 }
 
 export interface FootprintLevel {
@@ -186,6 +190,10 @@ export interface Meta {
   max_staleness_minutes: number;
   lookback_options: Record<string, number[]>;
   default_lookback_days: Record<string, number>;
+  home_markets?: Record<string, import("./homeHours").HomeMarket>;
+  /** Share splits known when this version was made (D-146); later ones are recognised in the candles. */
+  splits?: import("./live/splits").Split[];
+  splits_checked_until?: number;
 }
 
 export interface ParamInfo {
@@ -254,6 +262,8 @@ export interface Metrics {
   total_slippage: number;
   bars: number;
   trading_days: number;
+  /** Payments of a perpetual contract while a position was held, dividends included: received (+) or paid (−). */
+  total_funding?: number;
 }
 
 export interface TradeRow {
@@ -269,6 +279,7 @@ export interface TradeRow {
   net_pnl: number;
   exit_reason: string;
   entry_tag: string;
+  funding?: number;
 }
 
 export interface Point {
@@ -597,6 +608,15 @@ export interface BandsHeatmap extends HeatmapBase {
 
 export type HeatmapResponse = BookHeatmap | BandsHeatmap;
 
+/** CFTC positions (D-151): net position of each group in percent of all open contracts; `published` in seconds. */
+export interface CotMarket { name: string; title: string; kind: "financial" | "commodity" }
+export interface CotRow { report: string; published: number; oi: number | null; spec: number | null; inst: number | null; dealer: number | null; small: number | null; spec_chg: number | null; spec_z: number | null }
+export interface CotReports extends CotMarket { rows: CotRow[] }
+
+export interface LiquidityRow { at: number; soma: number; tga: number; rrp: number; net: number }
+export interface FearRow { at: number; fear: number }
+export interface AttentionRow { at: number; views: number }
+
 export const api = {
   meta: () => request<Meta>("/api/meta"),
   legal: () => request<LegalInfo>("/api/legal"),
@@ -635,6 +655,17 @@ export const api = {
   historyDaily: (symbol: string) => request<{ oi: Point[]; funding: Point[] }>(`/api/history/daily?${new URLSearchParams({ symbol })}`),
   historyCsv: async (symbol: string, kind: "oi" | "funding") => (await engineFetch(`/api/history/csv?${new URLSearchParams({ symbol, kind })}`)).text(),
   signal: (body: unknown) => request<SignalResponse>("/api/signal", post(body)),
+  events: (body: unknown) => request<EventsResponse>("/api/events", post(body)),
+  scan: (body: unknown) => request<ScanResponse>("/api/scan", post(body)),
+  scanIdeas: () => request<{ groups: string[]; ideas: Idea[] }>("/api/scan/ideas"),
+  cotMarkets: () => request<{ markets: CotMarket[] }>("/api/cot"),
+  cot: (name: string) => request<CotReports>(`/api/cot/${encodeURIComponent(name)}`),
+  liquidity: () => request<{ rows: LiquidityRow[] }>("/api/money/liquidity"),
+  fearGreed: () => request<{ rows: FearRow[] }>("/api/money/fear"),
+  attention: (name: string) => request<{ name: string; articles: string[]; rows: AttentionRow[] }>(`/api/money/attention/${encodeURIComponent(name)}`),
+  attentionSubjects: () => request<{ names: string[] }>("/api/money/subjects"),
+  /** Loads the candles and payments of one market into this browser, for a test over many. */
+  studyLoad: (body: DataSelection) => request<{ symbol: string; bars: number }>("/api/study/load", post(body)),
   robustness: (body: RobustnessRequest) => request<RobustnessResponse>("/api/robustness", post(body)),
   gamma: (symbol: string, maxDays: number) =>
     request<GammaResponse>(`/api/gamma?${new URLSearchParams({ symbol, max_days: String(maxDays) })}`),

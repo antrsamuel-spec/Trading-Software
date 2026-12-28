@@ -3,14 +3,17 @@
  *
  * One WebSocket per market and timeframe carries Binance's own candle (`kline`, about four a second, the
  * authority for open, high, low and volume) and every aggregated trade (moves the close in between).
+ * Its mark price comes every second even when nobody trades, as with a stock at night: that keeps the badge honest (F-114).
  * A REST call fills the bars between the loaded history and now, again after each reconnection.
  */
-import { STREAM_HOST, type FeedDeps } from "./feed";
+import { meteredFetch } from "./budget";
+import { heartbeat, STREAM_HOST, type FeedDeps } from "./feed";
+import { convert, type Kline as Row } from "./splits";
 
 export interface LiveBar { time: number; open: number; high: number; low: number; close: number; volume: number; closed: boolean }
 
 export const INTERVAL_S: Record<string, number> = { "1m": 60, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "1d": 86400 };
-export const CANDLES_URL = (s: string, i: string) => `${STREAM_HOST}/market/stream?streams=${s.toLowerCase()}@kline_${i}/${s.toLowerCase()}@aggTrade`;
+export const CANDLES_URL = (s: string, i: string) => `${STREAM_HOST}/market/stream?streams=${s.toLowerCase()}@kline_${i}/${s.toLowerCase()}@aggTrade/${heartbeat(s)}`;
 export const KLINES_URL = (s: string, i: string, limit: number) => `https://fapi.binance.com/fapi/v1/klines?symbol=${s.toUpperCase()}&interval=${i}&limit=${limit}`;
 const SEED_BARS = 200;
 const GRACE_MS = 20_000;
@@ -24,7 +27,7 @@ export const SILENT_MS = 10_000;
 interface Kline { t: number; o: string; h: string; l: string; c: string; v: string; x: boolean }
 interface Msg { e: string; E: number; k?: Kline; p?: string; q?: string; T?: number }
 
-const deps = (): FeedDeps => ({ WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() });
+const deps = (): FeedDeps => ({ WebSocket: globalThis.WebSocket, fetch: meteredFetch, now: () => Date.now() });
 
 export class CandleFeed {
   /** Ascending; the last one is still forming unless `closed`. */
@@ -98,7 +101,9 @@ export class CandleFeed {
     this.lastMessage = now;
     this.delay = now - m.E;
     this.retries = 0;
+    const began = this.state !== "live";
     this.state = "live";
+    if (m.e === "markPriceUpdate") { if (began) this.emit(); return; }
     if (m.e === "kline" && m.k) this.onKline(m.k, m.E);
     else if (m.e === "aggTrade") this.onTrade(Number(m.p), Number(m.q), m.T!);
     this.emit();
@@ -137,7 +142,7 @@ export class CandleFeed {
     try {
       const res = await this.d.fetch(KLINES_URL(this.symbol, this.interval, SEED_BARS));
       if (!res.ok) throw new Error(String(res.status));
-      const rows = (await res.json()) as [number, string, string, string, string, string, number][];
+      const rows = convert(this.symbol.toUpperCase(), this.step * 1000, (await res.json()) as Row[]) as [number, string, string, string, string, string, number][];
       if (gen !== this.gen) return;
       const now = this.d.now() - this.delay;
       const newest = this.newest();

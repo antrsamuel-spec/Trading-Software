@@ -148,3 +148,17 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-142 High volume nodes and heavy absorption\|D-142]] | HVN on every price chart (estimated from candles, exact with trades); heavy absorption on footprint charts, finished candles only; both in the Builder | Owner request | Active |
 | [[D-143 Volume at every price and the numbers behind a mark\|D-143]] | HVN shows the volume at every price; absorption marks show their numbers and whether the price held; two lessons | Owner request | Active |
 | [[D-144 Options desk, rates and the world\|D-144]] | Eleven terminal pages (options, rate path, energy, world, ships, files) and more on five old ones; free sources only; hedging and rate path are labelled estimates; two elective Academy tracks | Owner request, after a video | Active |
+| [[D-145 Every market, and the exchange behind it\|D-145]] | All perpetual contracts of Binance: coins, stocks and funds, metals, energy, currencies, with the hours of the exchange behind them; own names and sectors; three new pages (PERF, NITE, GAPS); long lessons | Owner request |
+| [[D-146 Splits and payments count everywhere\|D-146]] | Every test counts funding and dividends (engine 1.4.0); prices, sizes and trades before a share split are converted when they are read | [[F-110 The ordinary backtest left funding out\|F-110]], [[F-111 Prices before a share split were not converted\|F-111]] |
+| [[D-147 One condition, every case\|D-147]] | Any condition can be tested on its own: every case, against any moment, after costs, with luck measured by sliding the pattern of cases along the prices, and an unseen part | Owner request |
+| [[D-148 Many ideas at once and what luck shows\|D-148]] | 129 known ideas are tested at once, and the page shows what the best of as many useless ones would look like | [[F-115 What our own tests of known ideas say\|F-115]] |
+| [[D-149 Hours, leaders, similar times and pairs\|D-149]] | Four pages (SEAS, LEAD, LIKE, PAIR) that first say how well their own method has worked | Owner request |
+| [[D-150 Another market as a measure\|D-150]] | A rule can read a second market, at the close of the same candle | Edge programme |
+| [[D-151 Futures positions count from their publication\|D-151]] | CFTC positions are used from the day they were published, delays listed by hand | Reading the future would be easy otherwise |
+| [[D-152 The spot market next to the contract\|D-152]] | Spot candles from Binance's public market-data address: gap, share and buyers | Edge programme |
+| [[D-153 Dollar liquidity counts late\|D-153]] | Net liquidity from the New York Fed and the Treasury, usable only days after its date | Edge programme |
+| [[D-154 Fear and greed with its source beside it\|D-154]] | alternative.me's index, named right next to the figures | Condition of its licence |
+| [[D-155 Attention is read from Wikipedia two days late\|D-155]] | Views of a fixed list of articles, usable two days after the day | Edge programme |
+| [[D-156 A locked test counts only what came after it\|D-156]] | Only cases after the lock count, direction fixed | Edge programme |
+| [[D-157 The trade journal counts in R and stays in the browser\|D-157]] | Journal in R, typed by hand, kept in the browser | Edge programme |
+| [[D-158 A claim a lesson repeats is counted first\|D-158]] | Sayings that data can check are counted before a lesson repeats them | Edge programme |

@@ -130,8 +130,8 @@ describe("live feed", () => {
     const feed = new LiveFeed("BTCUSDT", 0.1, deps);
     feed.subscribe(() => { /* redraw */ });
     expect(sockets.map((s) => s.url)).toEqual([
-      "wss://fstream.binance.com/public/stream?streams=btcusdt@depth@100ms",
-      "wss://fstream.binance.com/market/stream?streams=btcusdt@aggTrade",
+      "wss://fstream.binance.com/public/stream?streams=btcusdt@depth@100ms/btcusdt@depth5@500ms",
+      "wss://fstream.binance.com/market/stream?streams=btcusdt@aggTrade/btcusdt@markPrice@1s",
     ]);
     feed.onDepth(JSON.stringify({ stream: "btcusdt@depth@100ms", data: ev(45, 55, 44, [["99", "3"]], [], now) }));
     await new Promise((r) => setTimeout(r, 0));

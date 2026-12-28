@@ -26,10 +26,13 @@ from tradinglab.api.backtest_routes import BacktestRequest, _config, _load_any, 
 from tradinglab.backtest.config import load_execution_config  # noqa: E402
 from tradinglab.backtest.engine import run_backtest  # noqa: E402
 from tradinglab.backtest.evaluation import build_strategy  # noqa: E402
+from tradinglab.backtest.ranking_data import RankingData  # noqa: E402
 from tradinglab.backtest.report import ASSUMPTIONS, trades_to_csv  # noqa: E402
 from tradinglab.backtest.risk import RiskConfig  # noqa: E402
 from tradinglab.contracts import get_contract  # noqa: E402
 from tradinglab.data.errors import DataError  # noqa: E402
+from tradinglab.data.history import HistoryStore  # noqa: E402
+from tradinglab.settings import cache_root  # noqa: E402
 
 
 def parse_pairs(items: list[str], numeric: bool = True) -> dict:
@@ -63,7 +66,7 @@ def run(args, state) -> tuple:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--symbol", default="ES")
-    parser.add_argument("--interval", default="5m", choices=["1m", "5m", "15m", "1h"])
+    parser.add_argument("--interval", default="5m", choices=["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d"])
     parser.add_argument("--source", help="default: the symbol's default source")
     parser.add_argument("--days", type=int)
     parser.add_argument("--start", help="UTC start, e.g. 2026-11-02T00:00:00Z (with --end)")
@@ -78,8 +81,9 @@ def main() -> int:
     parser.add_argument("--check-repro", action="store_true", help="run twice and require identical results")
     args = parser.parse_args()
 
-    state = SimpleNamespace(service=build_default_service(), trade_service=build_default_trade_service(),
-                            execution_config=load_execution_config())
+    service = build_default_service()
+    state = SimpleNamespace(service=service, trade_service=build_default_trade_service(), execution_config=load_execution_config(),
+                            ranking_data=RankingData(HistoryStore(cache_root() / "history"), clock=service.clock))   # funding payments (D-146)
     try:
         request, spec, data, bars, config, strategy, result = run(args, state)
     except (DataError, ValueError) as exc:

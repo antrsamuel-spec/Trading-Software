@@ -8,18 +8,26 @@ import { FLOWS, gapBefore, seasonAt, yearOf, type Flow } from "../economy/energy
 import { DAY, dayText } from "../economy/measures";
 import { energy } from "../economy/sources";
 import { grouped } from "../format";
+import { allMarkets } from "../live/allMarkets";
+import { coinName } from "../tickers";
 import { COMPARE_COLORS } from "../theme";
 import { HOUR, last, Loading, share, signed, Source } from "./economyParts";
 import { FN } from "./functions";
-import { side, useLoad, type ScreenProps } from "./parts";
+import { allLive } from "./MonitorScreens";
+import { pct, priceText, side, Tick, useFeed, useLoad, type ScreenProps } from "./parts";
 import { runIn, setPage } from "./store";
 
 const WORDS: Record<string, string> = { CRUDE: "WCESTUS1", CUSHING: "W_EPC0_SAX_YCUOK_MBBL", PETROL: "WGTSTUS1", GASOLINE: "WGTSTUS1", DIESEL: "WDISTUS1", RESERVE: "WCSSTUS1", GAS: "NW2_EPG0_SWO_R48_BCF", PRODUCTION: "WCRFPUS2", IMPORTS: "WCRIMUS2", EXPORTS: "WCREXUS2", REFINERIES: "WCRRIUS2", USE: "WPULEUS3", DEMAND: "WRPUPUS2", PRICE: "RWTC" };
 export const wordOf = (id: string): string => Object.entries(WORDS).find(([, v]) => v === id)![0];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((name, k) => ({ name, x: (k * 30.44 + 15) / 365 }));
 
+/** The contracts that follow oil and gas now (D-145): the figures below are weekly, the price is not. */
+const NOW: [string, string][] = [["CL", "US crude"], ["BZ", "Brent"], ["NATGAS", "US gas"]];
+
 /** ENRG: stocks, flows and price of US oil and gas. */
-export function Energy({ i, page, visible }: ScreenProps) {
+export function Energy({ i, page, meta, visible }: ScreenProps) {
+  useFeed(visible ? allLive : null, `enrg${visible}`);
+  const live = NOW.flatMap(([ticker, name]) => { const s = meta.symbols.find((x) => x.symbol === ticker), r = s?.binance_symbol ? allMarkets().rows.get(s.binance_symbol) : undefined; return s && r ? [{ s, r, name }] : []; });
   const { data, error } = useLoad(visible ? energy : null, "enrg", HOUR), chosen = FLOWS.find((f) => f.id === WORDS[page.arg.trim().toUpperCase()]) ?? FLOWS[0]!;
   const text = (f: Flow, v: number) => grouped(v / f.per, f.digits).replace("-", "−");
   const rows = useMemo(() => (data ? FLOWS.flatMap((f) => { const s = data.weekly[f.id] ?? [], m = movesOf(s), p = last(s); return m && p ? [{ f, s, m, p, season: seasonAt(s, p.time) }] : []; }) : []), [data]);
@@ -31,6 +39,11 @@ export function Energy({ i, page, visible }: ScreenProps) {
       {error && <div className="banner" role="alert">{error}</div>}
       {data?.problem && <div className="banner" role="alert">{data.problem}</div>}
       {old && <div className="banner" role="alert">These figures are old: the newest week ended on {dayText(crude.p.time)}.</div>}
+      {live.length > 0 && <div className="term-tools" id={`enrg-live-${i}`}>
+        <span className="muted">Price now</span>
+        {live.map(({ s, r, name }) => <button key={s.symbol} type="button" className="link" data-market={s.symbol} title={`${coinName(s)}, contract on Binance. Click for its chart`} onClick={() => runIn(i, { symbol: s.symbol, fn: FN("GP"), arg: "1H" })}>
+          {name} <Tick value={r.price}>{priceText(r.price, s)}</Tick> <span className={side(r.change)}>{pct(r.change)}</span></button>)}
+      </div>}
       <div className="term-scroll">
         {!data && !error && <Loading />}
         {year && <BandChart id={`enrg-chart-${i}`} title={`${chosen.name}, ${chosen.unit}`} points={points} marks={MONTHS} color={COMPARE_COLORS[0]!} other={COMPARE_COLORS[1]!} names={{ now: String(year.year), before: String(year.year - 1), band: "Range of 5 years", mean: "Average of 5 years" }} text={(v) => text(chosen, v)} />}

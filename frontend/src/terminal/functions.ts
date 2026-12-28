@@ -2,8 +2,8 @@
  * Every function of the terminal (D-123): one list for the command line, the panels, the help pages and the
  * Academy. A function is typed after a market ("BTC GP") and opens in the active panel; some open a tab instead.
  */
-export type FnGroup = "Markets" | "One market" | "Charts" | "Live trading activity" | "Options and risk" | "Economy" | "News and events" | "Research tools" | "Terminal";
-export const FN_GROUPS: FnGroup[] = ["Markets", "One market", "Charts", "Live trading activity", "Options and risk", "Economy", "News and events", "Research tools", "Terminal"];
+export type FnGroup = "Markets" | "One market" | "Looking for an edge" | "Charts" | "Live trading activity" | "Options and risk" | "Economy" | "News and events" | "Research tools" | "Terminal";
+export const FN_GROUPS: FnGroup[] = ["Markets", "One market", "Looking for an edge", "Charts", "Live trading activity", "Options and risk", "Economy", "News and events", "Research tools", "Terminal"];
 
 export interface Fn {
   code: string;
@@ -15,6 +15,8 @@ export interface Fn {
   market: boolean;
   /** Opens this tab of the app instead of a panel. */
   tab?: string;
+  /** The part of that tab. */
+  part?: string;
   /** What it shows, in plain words (help page). */
   about: string;
   /** How to use it, one line each. */
@@ -26,28 +28,34 @@ export interface Fn {
 }
 
 export const FUNCTIONS: Fn[] = [
-  { code: "W", name: "Watchlist", group: "Markets", also: ["WATCH", "WATCHLIST", "MON", "MONITOR"], market: false, arg: "the name of one of your lists", lesson: "terminal-functions",
-    about: "Your own lists of markets with live prices, the change over 24 hours, the day's range, volume and funding.",
-    how: ["Click a market to load it into every panel with the same colour.", "Type a coin in the box to add it; the × removes it.",
+  { code: "W", name: "Watchlist", group: "Markets", also: ["WATCH", "WATCHLIST", "MON", "MONITOR"], market: false, arg: "the name of one of your lists, or a group such as STOCKS, CHIPS, METALS or DEFI", lesson: "terminal-functions",
+    about: "Your own lists of markets, and ready-made ones for every sector, with live prices, the change over 24 hours, the day's range, volume and funding.",
+    how: ["Click a market to load it into every panel with the same colour.", "Type a coin, a stock or a metal in the box to add it; the × removes it.", "W CHIPS shows the busiest chip stocks. Copy to my lists makes a list you can change.",
       "Keep several lists: choose New list in the menu. W and a list's name opens that list.",
       "Click a column's title to sort by it; click again to turn the order around."] },
-  { code: "MOST", name: "Biggest moves and most traded", group: "Markets", also: ["MOVERS", "GAINERS", "LOSERS"], market: false, lesson: "terminal-functions", arg: "UP, DOWN, VOL or FUND, and a sector such as DEFI",
-    about: "Every perpetual on the exchange, ranked: biggest gains, biggest losses, most traded, highest and lowest funding.",
-    how: ["Choose the ranking with the buttons, or type it: MOST DOWN.", "Very small markets jump easily. Set a smallest volume to leave them out.", "MOST UP AI ranks one sector only."] },
-  { code: "EQS", name: "Market screener", group: "Markets", also: ["SCREEN", "SCREENER", "SCR"], market: false, arg: "conditions such as CHG7D>10 VOL>50M RSI<30, and SECTOR=AI", lesson: "screener",
+  { code: "MOST", name: "Biggest moves and most traded", group: "Markets", also: ["MOVERS", "GAINERS", "LOSERS"], market: false, lesson: "terminal-functions", arg: "UP, DOWN, VOL or FUND, and COINS, STOCKS, MACRO or a sector such as DEFI or CHIPS",
+    about: "Every perpetual on the exchange, coins, stocks, metals, energy and currencies, ranked: biggest gains, biggest losses, most traded, highest and lowest funding.",
+    how: ["Choose the ranking with the buttons, or type it: MOST DOWN.", "Very small markets jump easily. Set a smallest volume to leave them out.", "MOST UP AI ranks one sector only, MOST DOWN STOCKS all stocks and funds."] },
+  { code: "EQS", name: "Market screener", group: "Markets", also: ["SCREEN", "SCREENER", "SCR"], market: false, arg: "conditions such as CHG7D>10 VOL>50M RSI<30, and SECTOR=AI or SECTOR=STOCKS", lesson: "screener",
     about: "Every market that fits all your conditions, live: change, volume, funding, RSI, distance from highs, lows and averages, volatility and the link to Bitcoin.",
     how: ["Choose a condition from the menu, or type it: EQS RSI<30 VOL>10M.", "Save this screen keeps the question; Make a watchlist keeps today's answer.", "Click a column's title to sort by it, a market to load it into the linked panels."] },
-  { code: "MAP", name: "Market map", group: "Markets", also: ["TREEMAP", "IMAP"], market: false, arg: "FUND for funding instead of price", lesson: "market-monitor",
+  { code: "MAP", name: "Market map", group: "Markets", also: ["TREEMAP", "IMAP"], market: false, arg: "COINS, STOCKS, MACRO or a sector, and FUND for funding instead of price", lesson: "market-monitor",
     about: "The whole market as one picture: each tile is a market, its size is the traded volume, its colour the change over 24 hours.",
     how: ["Click a tile to load that market into the linked panels.", "Click a sector's title to list its markets."] },
-  { code: "SECT", name: "Sectors", group: "Markets", also: ["SECTOR", "SECTORS"], market: false, lesson: "market-monitor",
-    about: "Which parts of the market rise and fall: change, how many coins take part, volume, and the best and worst coin of each.",
-    how: ["Compare Change with Middle coin: far apart means that a few large coins make the move.", "Click a sector to list its markets."] },
-  { code: "CORR", name: "Correlations", group: "Markets", also: ["CORRELATION", "MATRIX"], market: false, arg: "the name of one of your lists, and 7D, 30D, 90D or 1Y", lesson: "coin-pages",
-    about: "How closely the coins of a watchlist move together, for every pair.",
-    how: ["A number near 1 means that two coins rise and fall together: holding both spreads little risk.", "The average at the end of a line shows which coin moves most on its own.", "Click a number to compare the two."] },
+  { code: "SECT", name: "Sectors", group: "Markets", also: ["SECTOR", "SECTORS"], market: false, arg: "COINS, STOCKS or MACRO", lesson: "market-monitor",
+    about: "Which parts of the market rise and fall today: change, how many markets take part, volume, and the best and worst market of each.",
+    how: ["Compare Change with Middle one: far apart means that a few large markets make the move.", "Click a sector to list its markets.", "PERF SECTORS shows weeks and months instead of today."] },
+  { code: "PERF", name: "Performance and strength", group: "Markets", also: ["PERFORMANCE", "STRENGTH", "ROTATION"], market: false, arg: "one of your lists, STOCKS, a sector such as CHIPS, or SECTORS; and ROTATION", lesson: "strength",
+    about: "How the markets of a list or a sector did over a day, a week, a month, three months and a year, how unusual that was for each of them, who is strongest, and who is gaining.",
+    how: ["The colour measures a move against the usual moves of that market, so gold and a small coin can be compared.", "Who is gaining draws strength against its change: top right is strong and getting stronger.", "PERF SECTORS puts whole sectors side by side; click one for its markets.", "Click a column's title to sort by it."] },
+  { code: "NITE", name: "While the exchange is closed", group: "Markets", also: ["NIGHT", "WEEKEND", "PREMARKET", "AFTERHOURS"], market: false, arg: "US, KR, HK, TW, CN, RAW or FX", lesson: "closed-exchange",
+    about: "Contracts on stocks, metals and currencies trade at night and on weekends too. This page compares each one with the price at which its exchange closed last.",
+    how: ["In usual days tells how large the move is for that market: 1 is an ordinary day.", "While the exchange is open, the gap at the opening and the way since then are shown separately.", "Click a market to load it, then GAPS for its past nights."] },
+  { code: "CORR", name: "Correlations", group: "Markets", also: ["CORRELATION", "MATRIX"], market: false, arg: "one of your lists or a sector such as CHIPS, and 7D, 30D, 90D or 1Y", lesson: "coin-pages",
+    about: "How closely the markets of a watchlist or a sector move together, for every pair.",
+    how: ["A number near 1 means that two markets rise and fall together: holding both spreads little risk.", "The average at the end of a line shows which one moves most on its own.", "Click a number to compare the two."] },
   { code: "DES", name: "Description", group: "One market", also: ["DESCRIPTION", "INFO"], market: true, lesson: "terminal-functions",
-    about: "One market on one page: live price, bid and ask, mark and index price, funding, open interest, performance over a year, and how many coins exist.",
+    about: "One market on one page: live price, bid and ask, mark and index price, funding, open interest and performance over a year. For a coin: how many exist. For a stock, fund, metal or currency: what the contract follows, and whether that exchange is open.",
     how: ["Open the line about the index price to see which exchanges it comes from, with their weights.", "The numbered list at the bottom opens other functions for the same market: click a line or type its number."] },
   { code: "HP", name: "Price history table", group: "One market", also: ["HISTORY", "PRICES"], market: true, arg: "a timeframe: 1D, 4H, 1H ...", lesson: "terminal-functions",
     about: "Finished candles as a table: open, high, low, close, change and volume. It can be saved as a file.",
@@ -58,9 +66,12 @@ export const FUNCTIONS: Fn[] = [
   { code: "OI", name: "Open interest", group: "One market", also: ["OPENINTEREST"], market: true, arg: "5M, 1H, 4H or 1D", lesson: "terminal-functions",
     about: "How many contracts are open, over time, who is long (all accounts and the largest ones), and whether buyers or sellers were in a hurry.",
     how: ["Rising open interest means new positions; falling means positions are being closed.", "The exchange keeps only about the last 30 days. HIST keeps years."] },
-  { code: "COMP", name: "Compare", group: "One market", also: ["COMPARE", "RELATIVE"], market: true, arg: "other coins, and 7D, 30D, 90D or 1Y", lesson: "coin-pages",
-    about: "Several coins on one scale, all starting at zero, with volatility, deepest fall and how closely each follows the first.",
-    how: ["BTC COMP ETH SOL 1Y compares three coins over a year; up to six fit.", "The newest point moves with the live price."] },
+  { code: "GAPS", name: "Nights and openings", group: "One market", also: ["GAP", "OVERNIGHT", "NIGHTS"], market: true, arg: "NIGHTS or WEEKENDS", lesson: "closed-exchange",
+    about: "What this market did in every night and weekend of up to a year while the exchange was closed, and what the next session made of it. For coins: the hours of New York.",
+    how: ["The three lines show what holding only at night, only during sessions, or all the time would have brought, without costs.", "The table sorts the nights by size and says what followed on average, and how much of that chance alone can make.", "Every point is one night; put the pointer on it for the date."] },
+  { code: "COMP", name: "Compare", group: "One market", also: ["COMPARE", "RELATIVE"], market: true, arg: "other markets, and 7D, 30D, 90D or 1Y", lesson: "coin-pages",
+    about: "Several markets on one scale, all starting at zero, with volatility, deepest fall and how closely each follows the first.",
+    how: ["BTC COMP ETH SOL 1Y compares three coins over a year, NVDA COMP AMD GOLD two stocks with gold; up to six fit.", "The newest point moves with the live price."] },
   { code: "GP", name: "Price chart", group: "Charts", also: ["CHART", "GRAPH", "G", "GIP", "INTRADAY"], market: true, arg: "a timeframe: 1M, 5M, 1H, 1D ...", lesson: "chart-tour",
     about: "Candles with indicators and your drawings. The newest candle moves with every trade.",
     how: ["GP 5M sets the timeframe; GIP is short for GP 1M.", "Settings opens styles, scales and the range.", "To draw on it, open the Chart tab with CHARTS."] },
@@ -147,11 +158,42 @@ export const FUNCTIONS: Fn[] = [
   { code: "NOTE", name: "Notes", group: "Research tools", also: ["NOTES", "MEMO"], market: true, arg: "ALL for every note, and words to search for", lesson: "notes-and-files",
     about: "Your own notes about a market, each with the price of that moment and what the price has done since.",
     how: ["Ctrl+Enter saves the note.", "NOTE ALL lists every note; words after it search."] },
+  { code: "JRNL", name: "Trade journal", group: "Research tools", also: ["JOURNAL", "DIARY", "TRADELOG"], market: true, lesson: "journal",
+    about: "Your own trades, one line each, counted in R (multiples of what you risked): the average, the running total, what broken rules cost, and whether there are enough trades to mean anything.",
+    how: ["Type entry and stop before the trade, the exit after it. Empty exit means still open.", "Close fills in the live price; correct it to the price you really got.", "Save as a table gives a CSV file."] },
   { code: "HIST", name: "Your own data history", group: "Research tools", also: ["OWNDATA", "ARCHIVE"], market: true, lesson: "q-locked-rules",
     about: "Years of open interest and funding, kept on your computer, added to while the app is open and never overwritten.",
     how: ["Press Keep once for each coin. The first load takes a few minutes while this panel is open, and longer in the background.", "Tests with open interest on 1h candles or longer use it and can then go back to 2020.", "The CSV buttons save a copy outside the browser."] },
   { code: "CHARTS", name: "Chart tab", group: "Research tools", also: ["GRAPHS"], market: true, tab: "chart", about: "The full Chart tab with up to eight charts, the drawing bar and gamma levels.", how: [] },
-  { code: "SIG", name: "Signal research", group: "Research tools", also: ["RESEARCH"], market: false, tab: "research", about: "Tests whether a signal predicts anything.", how: [] },
+  { code: "SEAS", name: "Hours, weekdays and months", group: "Looking for an edge", also: ["SEASON", "SEASONS", "SEASONALITY", "HOURS"], market: true, arg: "SIZE or VOLUME, 1Y, 2Y or 3Y, or MONTHS", lesson: "edge-seasons",
+    about: "What a market did in every hour of the week and in every month, how large the moves were, and whether the pattern came back in the second half of the time.",
+    how: ["BTC SEAS SIZE shows when it moves, whichever way.", "Click an hour to test it with costs.", "Direction by the hour is mostly luck; the size of the moves is not."] },
+  { code: "LEAD", name: "Who moves first", group: "Looking for an edge", also: ["LAG", "LEADLAG", "LEADS"], market: true, arg: "another market, and 1M, 5M or 1H", lesson: "edge-lead",
+    about: "Which markets moved a moment earlier than this one, and which followed it, with the errors of the figures and what is left after costs.",
+    how: ["SOL LEAD compares it with the busiest markets of its kind.", "SOL LEAD BTC shows the link for every delay of up to ten candles.", "Beyond 3 errors it is hardly luck."] },
+  { code: "LIKE", name: "Times that looked like this one", group: "Looking for an edge", also: ["SIMILAR", "ANALOG", "PATTERNS"], market: true, arg: "5M, 1H, 4H or 1D, and 24, 48 or 96 candles", lesson: "edge-like",
+    about: "The stretches of the past whose shape was most like the last candles, what followed them, and how often this method was right.",
+    how: ["BTC LIKE 1D 24 compares the last 24 days with every stretch since the first day.", "Read how good the method was before you read the lines."] },
+  { code: "PAIR", name: "Two markets that belong together", group: "Looking for an edge", also: ["PAIRS", "SPREAD", "COINTEGRATION"], market: true, arg: "another market, and HOURS or DAYS", lesson: "edge-pairs",
+    about: "Whether the distance between two markets comes back to its middle, how fast, whether that lasted in the unseen part, and what trading it would have left.",
+    how: ["ETH PAIR tests it against the busiest markets of its kind.", "ETH PAIR BTC DAYS shows the distance of the two over three years.", "Moving alike is not belonging together."] },
+  { code: "COT", name: "Who holds the futures", group: "Looking for an edge", also: ["CFTC", "COMMITMENTS", "WHOHOLDS"], market: true, arg: "a market such as XAU or EUR, or ALL", lesson: "edge-cot",
+    about: "The weekly reports of the US regulator CFTC: how long or short hedge funds, asset managers, dealers and producers are, and how unusual that is.",
+    how: ["BTC COT shows the history of one market; COT ALL all of them, the most unusual first.", "A report is public days after the positions were held.", "The buttons under the charts test what followed an unusual position."] },
+  { code: "SPOT", name: "Spot market against the contract", group: "Looking for an edge", also: ["BASIS", "SPOTGAP"], market: true, arg: "1H or 1D", lesson: "edge-spot",
+    about: "How much of the trading is done on the spot market, who started it, and how far the perpetual contract is above or below the coin itself.",
+    how: ["BTC SPOT shows 41 days by the hour; BTC SPOT 1D nearly three years.", "Shares, metals and some coins have no spot market.", "The buttons under the charts test what followed an unusual gap."] },
+  { code: "LIQ", name: "Dollar liquidity", group: "Looking for an edge", also: ["LIQUIDITY", "TGA", "RRP"], market: true, arg: "", lesson: "edge-liquidity",
+    about: "What the Federal Reserve holds, less the Treasury's cash and the money parked at the Fed: how much of it there is and how it changes.",
+    how: ["The figures are weekly and daily and arrive days late; a test uses them from the day they could be used.", "The buttons under the charts test what followed a rise or a fall."] },
+  { code: "MOOD", name: "Fear, greed and attention", group: "Looking for an edge", also: ["FEAR", "SENTIMENT", "ATTENTION", "WIKI"], market: true, arg: "", lesson: "edge-mood",
+    about: "The crypto fear and greed index of alternative.me, and how many people read the Wikipedia article about the market.",
+    how: ["BTC MOOD shows the index and the views of the Bitcoin article; NVDA MOOD those of Nvidia.", "The buttons test what followed an extreme."] },
+  { code: "WHEN", name: "What followed a condition", group: "Looking for an edge", also: ["EVENT", "EVENTS"], market: false, tab: "research", part: "condition", lesson: "edge-events",
+    about: "Any condition, such as an RSI below 30 or a new high: every time it was true, what followed, and how often chance does the same.", how: [] },
+  { code: "SCAN", name: "Many ideas at once", group: "Looking for an edge", also: ["IDEAS", "EDGES"], market: false, tab: "research", part: "ideas", lesson: "edge-scan",
+    about: "Over a hundred known ideas on the same prices, next to what the best ones of pure luck look like.", how: [] },
+  { code: "SIG", name: "Signal research", group: "Research tools", also: ["RESEARCH", "MEASURE"], market: false, tab: "research", part: "measure", about: "Tests whether one number, such as funding, says anything about the next move.", how: [] },
   { code: "BLD", name: "Strategy builder", group: "Research tools", also: ["BUILDER", "BUILD"], market: false, tab: "builder", about: "Build your own strategy without code.", how: [] },
   { code: "BTST", name: "Backtest", group: "Research tools", also: ["BACKTEST", "BT"], market: false, tab: "backtest", about: "Test a strategy on past data.", how: [] },
   { code: "OPT", name: "Optimize", group: "Research tools", also: ["OPTIMIZE"], market: false, tab: "optimize", about: "Compare settings, in-sample and unseen.", how: [] },

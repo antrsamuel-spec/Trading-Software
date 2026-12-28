@@ -8,6 +8,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from .data.errors import UnknownSymbol
+from .home_hours import HomeMarket
 from .settings import CONFIG_DIR, CONFIG_FILE
 
 
@@ -38,6 +39,7 @@ class SessionSpec:
     calendar_to: date | None = None
     always_open: bool = False      # 24/7 markets such as crypto
     annualization_days: int = 252  # periods per year for the Sharpe ratio
+    home: HomeMarket | None = field(default=None, hash=False, compare=False)  # 24/7 contract on a market that closes (D-145)
 
     @property
     def tz(self) -> ZoneInfo:
@@ -80,6 +82,8 @@ class ContractSpec:
     positioning_source: str | None = None          # None: no positioning data (Phase 9)
     base_asset: str | None = None                  # crypto: the coin, e.g. "SOL" (D-093)
     tags: tuple[str, ...] = ()                     # crypto: Binance's categories, e.g. ("Layer-1",) (D-093)
+    underlying: str | None = None                  # Binance: what it follows, e.g. "COIN", "EQUITY", "COMMODITY" (D-145)
+    listed: date | None = None                     # Binance: first day of trading (D-145)
 
     @property
     def point_value(self) -> float:

@@ -34,6 +34,8 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `options.v1` | The coins whose options you chose to keep recording on every screen | To go on recording on your next visit |
 | `risk.v1` | The positions you typed into RISK or added from the calculator: coin, amount, price paid, and for options kind, strike and expiry | To test them again on your next visit |
 | `notes.v1` | The notes you wrote: text, market, time, and the price at that moment | To show them on your next visit |
+| `forward.v1` | The tests you locked in Research: the condition, its markets and settings, when you locked it, and what the last check showed | To check them again later |
+| `journal.v1` | The trades you typed into JRNL: market, side, prices, times, money at risk, setup and note | To show and count them on your next visit |
 | `news.searches.v1` | News searches for which you pressed "Alert me" | To tell you when a new headline fits |
 | `account.v1` | Your sign-in: your email address and the keys of the current session (never your password) | To keep you signed in. Deleted when you sign out |
 | `legal.ack` | That you confirmed the first-visit notice, and its version | So the notice is not shown again, and market data may load |

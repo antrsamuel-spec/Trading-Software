@@ -1,0 +1,228 @@
+---
+id: test-payments
+track: e-markets
+order: 6
+title: Funding, dividends and splits in a test
+minutes: 40
+scope: app
+tools: backtest, builder
+needs: home-market, backtest-results, q-carry
+summary: A backtest that forgets what was paid between traders is wrong by several percent a year, and most wrong for the strategies that look best. How the app books every payment, where you see it, and how to check it by hand.
+---
+
+# The money a chart does not show
+
+A chart shows prices. Your account also gets payments: funding every few hours, dividends of shares now and then. A test that looks only at prices leaves them out. How much is that?
+
+> Bitcoin, always long for a year, funding 0.01 % three times a day: 0.01 % × 3 × 365 = **10.95 %** of the position, gone.
+>
+> With three times leverage it is 32.9 % of your own money.
+
+That is more than most strategies earn. And the error is not the same for everyone:
+
+| Strategy | What a test without payments shows |
+|---|---|
+| Buys and closes within the hour | Almost right: it is rarely there when a payment is due |
+| Follows trends, long in rising markets | **Too good**: funding is highest exactly then, and longs pay it |
+| Shorts what has risen most | Too **bad** for coins (shorts receive), too good for shares with dividends |
+| Sells the contract and holds the coin | **Nothing at all**: the payments are its whole profit ([[q-carry]]) |
+
+Until December 2026 the ordinary backtest of this app left funding out and said so. Now every test counts it.
+
+# Who pays, and when
+
+Three rules are enough:
+
+1. **Plus: longs pay shorts. Minus: shorts pay longs.** A dividend is always a minus.
+2. **The size at that second counts.** Position × mark price × rate. It does not matter how long you held before.
+3. **It is all or nothing.** Closed one minute earlier: no payment. Opened one minute earlier: the full one.
+
+:::figure who-holds-then
+The shortest trade lasted 36 minutes and paid. The first one lasted six hours and did not.
+:::
+
+> Short 2 BTC at 08:00 UTC, price 80,000, rate +0.013 %. You receive 2 × 80,000 × 0.013 % = **20.80** dollars.
+
+:::drill payments-held
+:::
+
+# How the test books it
+
+A candle is a stretch of time, a payment is a moment. The test has to decide for each one who held the position then:
+
+- **The payment falls on the opening of a candle** (08:00 with one-hour candles): it belongs to the position that was held **before** the orders at this opening. A new entry at 08:00 does not pay; an exit at 08:00 still does. That is the careful choice, because in reality your order arrives a moment after the payment.
+- **It falls inside a candle** (08:00 in a daily candle): it belongs to the position after the orders at the opening. If the stop was hit somewhere in the candle, nobody can know whether that was before or after. It then still counts.
+
+The amount goes into the balance of that candle, so it appears in the equity curve, in the deepest fall and in every ratio.
+
+$$ \text{paid} = -\,\text{quantity} \times \text{price} \times \text{rate} $$
+
+Quantity is positive for a long position and negative for a short one; the price is the one at the candle's opening.
+
+:::deeper What is left out
+The test uses the contract's own price instead of the mark price; the two differ by a few hundredths of a percent, so the error of a payment is a few hundredths of a percent **of the payment**. The last ten minutes before now are left out, because a payment appears a little late. Everything else is the exchange's own list, to the second.
+:::
+
+# Where you see it
+
+:::tour backtest #bt-step-run
+Run any strategy for a market. The payments of its whole time are loaded with the candles; the first time may take some seconds longer.
+:::
+
+- **Funding** in the table of results: the sum over all trades. Plus means you received.
+- A column **Funding** in the list of trades, and in the file you save. The net result of each trade contains it already.
+- A **warning** on top, if the payments could not be loaded. The result then leaves them out and says so. Do not compare such a run with others.
+
+Optimize, Robustness and Portfolio use the same engine, so they count them too. In the stress test of costs, funding is not multiplied: you cannot trade it away or make it worse by a slower order.
+
+# How much does it change?
+
+The same simple rules on Bitcoin, one year up to 24 December 2026, with and without payments:
+
+| Rule on Bitcoin | Trades | Without payments | With payments |
+|---|---|---|---|
+| Averages of 10 and 30, 1-hour candles | 330 | +28,440 $ | +28,371 $ |
+| Averages of 20 and 100, 4-hour candles | 20 | +73,151 $ | +74,000 $ |
+| Averages of 10 and 50, daily candles | 8 | +40,707 $ | +40,711 $ |
+| Always long, before fees | 1 | −38,442 $ | −40,995 $ |
+
+(One bitcoin at a time. These rules are here to compare the two columns, not to recommend them: the price fell from 87,600 to 49,200, and every rule that could sell looks good in such a year.)
+
+For rules that are long and short about equally often, the difference was small, because funding was low. That is luck of the year. The sum of all payments for one position that was **always long**:
+
+| Year | Bitcoin | Ether | Solana |
+|---|---|---|---|
+| 2021 | −30.6 % | −37.5 % | −28.6 % |
+| 2022 | −4.2 % | −0.8 % | **+38.0 %** |
+| 2023 | −7.9 % | −8.3 % | −1.3 % |
+| 2024 | −12.0 % | −13.0 % | −13.7 % |
+| 2025 | −5.1 % | −4.9 % | −0.4 % |
+| 2026 | −3.4 % | −2.3 % | 0.0 % |
+
+In 2021 a third of the position went to the shorts. In 2022, the year in which Solana fell by more than nine tenths, so many bet on its fall that **they** paid 38 % to whoever still held it. A test that forgets this praises exactly the short that everyone had.
+
+# Dividends and shorts
+
+A rule that sells weak shares looks good without dividends, because on every day after one the price opens lower. The test sees a profit that the short seller had to pay out the evening before.
+
+> Coca-Cola, short from 1 September to 2 December 2026: two dividends of 0.53 dollars on a price of about 92, **1.15 %** lost that no chart shows.
+
+The other way round, a long rule on shares looks slightly too bad without them. For Nvidia it hardly matters (it pays almost nothing), for banks, oil companies and consumer shares it does.
+
+# Splits
+
+If a test read the raw candles of a share across a split, it would see a fall of 87.5 % in one candle. A trend rule would report the trade of its life. The app converts older prices and sizes first, and writes a line about it under the result ([[home-market]]).
+
+:::warn
+If you test with files from elsewhere, look at the largest single candle first. A jump by a round ratio (2, 3, 4, 5, 8, 10, 20) after a pause is a split, and every indicator around it is wrong.
+:::
+
+# Ideas about the payment itself
+
+Because everybody knows the minute, people try to trade it:
+
+- **"Hold only between payments."** Sell at 07:59, buy back at 08:01, and save 0.01 %. Two trades cost 0.1 % and more. It is a loss by design, unless the rate is above the cost of both trades: that is the case for a handful of small coins, on wild days, when the price falls by about as much at that moment.
+- **"Collect only the payment."** Short one minute before a high rate, close one minute after. The same sum decides: rate minus two trades minus the move. The orders of all who do this arrive in the same seconds.
+- **"High funding means a fall."** This one is a question about the future, not about the minute. Test it with the measure *Funding* in the Builder and with payments counted, otherwise you mix the forecast with the money you would have received anyway.
+
+:::exercise apply-funding Book the payments
+Write `book(position, prices, minutes, payments)`. Candle `i` begins at `minutes[i]`; the last one is as long as the others. `position[i]` is the quantity held during candle `i` (after the orders at its opening), and `position[-1]` before the first candle counts as 0. `payments` is a list of `(minute, rate)`.
+
+Return an array with the money received in each candle: a payment at the **exact opening** of candle `i` concerns `position[i-1]`, one later inside candle `i` concerns `position[i]`. The amount is `-quantity * prices[i] * rate`.
+~~~starter
+import numpy as np
+
+def book(position, prices, minutes, payments):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def book(position, prices, minutes, payments):
+    out = np.zeros(len(prices))
+    step = minutes[1] - minutes[0]
+    for minute, rate in payments:
+        i = int(np.searchsorted(minutes, minute, side="right")) - 1
+        if i < 0 or minute >= minutes[i] + step:
+            continue
+        held = (position[i - 1] if i > 0 else 0) if minute == minutes[i] else position[i]
+        out[i] -= held * prices[i] * rate
+    return out
+~~~check
+import numpy as np
+m = [0, 60, 120, 180]
+p = [100.0, 100.0, 200.0, 100.0]
+assert np.allclose(book([1, 1, 1, 1], p, m, [(120, 0.01)]), [0, 0, -2, 0]), "long pays a positive rate, on the price of that candle"
+assert np.allclose(book([0, 0, -1, -1], p, m, [(120, 0.01)]), 0), "opened at the very moment of the payment: the position before it was zero"
+assert np.allclose(book([-1, -1, 0, 0], p, m, [(120, 0.01)]), [0, 0, 2, 0]), "closed at the opening of the payment: it still counts, and shorts receive"
+assert np.allclose(book([0, 0, -1, -1], p, m, [(150, 0.01)]), [0, 0, 2, 0]), "inside the candle: the position after the opening counts"
+assert np.allclose(book([1, 1, 1, 1], p, m, [(-5, 0.01), (0, 0.01), (240, 0.01)]), 0), "before the first candle, at its opening and after the last one nothing is held or known"
+~~~
+:::
+
+# Check a result yourself
+
+Trust grows from checking one trade by hand. Take a trade of any backtest on Bitcoin that was open overnight:
+
+1. Note entry, exit, quantity and side.
+2. Open `BTC FUND` in the Terminal and find the payments between the two times. They are at 00:00, 08:00 and 16:00 UTC.
+3. Add up the rates, multiply by quantity and price, and turn the sign for a long position.
+4. Compare with the column **Funding** of that trade. Because the price changed on the way, expect a difference of a percent or so of the payment, not more.
+
+# Work it by hand
+
+1. Long 0.5 BTC at 90,000 for ten days, three payments a day of +0.008 %. What did it cost?
+2. A test on one-hour candles enters at 16:00 UTC and leaves at 08:00 UTC on the next day. How many of the payments at 16:00, 00:00 and 08:00 count?
+3. A strategy earned 6.0 % in a year without payments. It was long half of the time, with an average rate of 0.012 % three times a day. What is left?
+4. A short on a share with a price of 40 is held over a dividend of 0.60. The share opens at 39.50. Profit or loss?
+
+:::deeper Solutions
+1. 0.5 × 90,000 × 0.008 % × 30 = 108 dollars.
+2. Two: not the one at the entry (nothing was held before it), but midnight and the one at the exit.
+3. Half a year: 182.5 days × 3 × 0.012 % = 6.57 %. The strategy lost 0.57 %.
+4. +0.50 from the price, −0.60 dividend: a loss of 0.10 per share.
+:::
+
+# In short
+
+- Payments belong to the result. For slow strategies they can be larger than the profit.
+- The position at the second of the payment counts, not the time you held.
+- Every test in the app counts funding and dividends and converts splits; a warning tells you when it could not.
+- Compare only runs that both count them. Results from before engine 1.4.0 do not.
+
+# Quiz
+
+? Funding is +0.02 % at 08:00 UTC. You buy at 07:59 and sell at 08:01. What do you pay besides fees?
+- 1/240 of it, for two minutes
+* The full 0.02 %
+- Nothing, because the trade was too short
+> Only the position at the second of the payment counts.
+
+? Which strategy looks far too good in a test without funding?
+- One that opens and closes within minutes
+* One that is long in strongly rising markets for weeks
+- One that is short in rising markets
+> In rising markets funding is high, and longs pay it.
+
+? A one-hour candle opens at 16:00, where funding is paid. The test buys at this opening. Does it pay?
+- Yes
+* No: the position before the opening counts, and that was zero
+- Half
+> The order arrives after the payment. The exit at such an opening, however, still pays.
+
+? A test shows "Funding: payments could not be loaded" among its warnings. What do you do?
+- Ignore it, it is a small thing
+- Add 10 % to the result
+* Run it again later, and do not compare this result with others until then
+> The result leaves the payments out, so it is not comparable.
+
+? A short on a share gains 0.40 dollars on the day after a dividend of 0.55 dollars. What did it make?
+- +0.40
+- +0.95
+* −0.15
+> The short side pays the dividend.
+
+? Why is "sell one minute before funding, buy back one minute after" usually a loss?
+- Because it is forbidden
+* Because two trades cost more than the payment they avoid
+- Because the payment is booked anyway
+> 0.05 % fee per trade plus the spread, against a payment of around 0.01 %.

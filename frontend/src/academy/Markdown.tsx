@@ -6,6 +6,11 @@ import { LESSON_BY_ID } from "./lessons";
 import { MathTex } from "./MathTex";
 import { inline, mdBlocks } from "./parse";
 
+/** A link inside a sentence. A real link and not a button, because a button cannot continue on the next line. */
+const TextLink = ({ onOpen, children }: { onOpen: () => void; children: ReactNode }) => (
+  <a href="#" className="ac-link" onClick={(e) => { e.preventDefault(); onOpen(); }}>{children}</a>
+);
+
 /** Where [[id]] links lead. Default: Academy lessons; the Legal tab points them at legal texts. */
 export interface LinkTarget { open: (id: string) => void; label: (id: string) => string | undefined }
 export const MarkdownLinks = createContext<LinkTarget | null>(null);
@@ -23,18 +28,10 @@ function Inline({ text }: { text: string }) {
           case "math": return <MathTex key={i} tex={tok.v} />;
           case "link": {
             if (links) {
-              return (
-                <button key={i} type="button" className="ac-link" onClick={() => links.open(tok.lesson)}>
-                  {tok.label ?? links.label(tok.lesson) ?? tok.lesson}
-                </button>
-              );
+              return <TextLink key={i} onOpen={() => links.open(tok.lesson)}>{tok.label ?? links.label(tok.lesson) ?? tok.lesson}</TextLink>;
             }
             const target = LESSON_BY_ID.get(tok.lesson);
-            return (
-              <button key={i} type="button" className="ac-link" onClick={() => nav.openLesson(tok.lesson)}>
-                {tok.label ?? target?.title ?? tok.lesson}
-              </button>
-            );
+            return <TextLink key={i} onOpen={() => nav.openLesson(tok.lesson)}>{tok.label ?? target?.title ?? tok.lesson}</TextLink>;
           }
           default: return <Fragment key={i}>{tok.v}</Fragment>;
         }

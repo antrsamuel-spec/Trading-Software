@@ -18,6 +18,7 @@ ASSUMPTIONS = [
     "A limit order fills only if price trades THROUGH its level, not when it merely touches it.",
     "If a protective stop and a take-profit level are both inside one bar, the stop is assumed to have hit first.",
     "Commission is charged per contract on every fill (entry and exit).",
+    "Funding payments of perpetual contracts, dividends on shares included, are booked on the position held when they are due.",
     "Only completed bars are used; provisional chart bars never enter a backtest.",
     "A position still open on the last bar is closed at that bar's close, with slippage and commission.",
     SHARPE_ASSUMPTION,

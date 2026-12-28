@@ -30,7 +30,6 @@ Up: [[Academy Index]] · Previous: [[AC 6.6 What a backtest is, and the no-peeki
 > - **Leverage**: Position size divided by the deposit for it.
 > - **Funding**: A regular payment between buyers and sellers of a perpetual future.
 > - **Liquidation**: The exchange closes a trader's position because the deposit is used up.
-> - **Perpetual**: A futures contract that never ends.
 > - **R**: The amount you risk on a trade. Winning 2R is winning twice that.
 > - **Slippage**: The difference between the price you wanted and the price you got.
 > - **Stop-loss**: An order that closes a losing trade at a set price.
@@ -122,7 +121,7 @@ One tick on Bitcoin is tiny. In a fast market, real slippage can be many ticks. 
 - A candle shows four prices and not the path between them.
 - You chose the idea after seeing the past.
 - There is no liquidation and no leverage limit ([[AC 4.5 Leverage, margin and liquidation|Leverage, margin and liquidation]]).
-- Funding payments are not charged in this part of the tab. Check them for long holds. The two other parts, **Ranking of many coins** and **Spot + perpetual**, charge them.
+- **Funding** is charged and credited at the moment it was paid, on the position held then, and dividends of shares too ([[AC E4.6 Funding, dividends and splits in a test|Funding, dividends and splits in a test]]). If the payments could not be loaded, a warning says so and the result leaves them out.
 
 ## Check yourself
 

@@ -310,7 +310,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
   const [keepView, setKeepView] = useState(false);
   const [freshness, setFreshness] = useState<Freshness | null>(null);
   const [unreachable, setUnreachable] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null), [split, setSplit] = useState<string | null>(null); // a share split is news, not a fault (D-146)
   const themeVersion = useThemeVersion();
   const [gamma, setGamma] = useState<GammaResponse | null>(null);
   const requestId = useRef(0);
@@ -334,7 +334,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         signature.current = sig;
         setFreshness(data.freshness);
         setUnreachable(false);
-        setError(data.warnings.length ? data.warnings.join(" ") : null);
+        const splits = data.warnings.filter((w) => w.includes(" share split on ")), faults = data.warnings.filter((w) => !splits.includes(w));
+        setSplit(splits.join(" ") || null); setError(faults.join(" ") || null);
       } catch (e) {
         if (id !== requestId.current) return;
         const message = e instanceof ApiError ? e.message : String(e);
@@ -342,7 +343,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         if (!refresh) {
           // Never leave another selection's candles under this selection's name.
           signature.current = null;
-          setPayload(null);
+          setPayload(null); setSplit(null);
           setFreshness({
             status: "no_data", data_as_of: null, checked_at: "", market_reference: "", market_open: false,
             staleness_minutes: null, threshold_minutes: meta.max_staleness_minutes, message,
@@ -590,6 +591,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
           {stale ? freshness?.message : error}
         </div>
       )}
+      {split && !error && !stale && <div id={pid("split")} className="banner subtle" role="note">{split}</div>}
       {isFootprint && foot.error && <div id={pid("fp-message")} className="banner" role="alert">{foot.error}</div>}
       <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}`}>
       <PriceChart

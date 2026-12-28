@@ -83,7 +83,7 @@ The **Heatmap** chart ([[AC 3.6 The heatmap and the Orderbook profile - every bu
 ## Step 4: What it cannot do
 
 - It cannot send orders. You trade elsewhere.
-- It shows crypto only. Live prices of CME futures (such as ES and NQ) need a paid licence.
+- It shows Binance's own markets. For shares, gold and oil that is a contract that follows them, not the exchange where they are traded; live prices from there, or of futures such as ES and NQ, need a paid licence.
 - It shows Binance's futures market only; other exchanges are not included.
 - Hidden parts of orders are not visible.
 - Seconds and trade-count candles start with the last 1,000 trades and grow while the screen is open. They are not stored.

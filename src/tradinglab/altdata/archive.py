@@ -20,6 +20,7 @@ import pandas as pd
 from ..data import binance_http
 from ..data.history import HistoryStore, Span, utc
 from ..legal import require_data
+from ..splits import adjust_sizes, split_book
 from .sources import LIVE_METRICS_DAYS, METRICS_LAG, METRICS_START, BinancePositioning
 
 HOUR, DAY = pd.Timedelta(hours=1), pd.Timedelta(days=1)
@@ -200,7 +201,7 @@ class LocalHistory:
         """Hourly open interest for a test, or None if the window was not loaded completely."""
         if symbol not in self.followed() or self.store.missing(OI, symbol, max(start, OI_START), end - HOUR):      # the newest hour may still be on its way
             return None
-        f = self.store.read(OI, symbol).frame
+        f = adjust_sizes(self.store.read(OI, symbol).frame, "alt_oi", split_book().of(symbol))
         return f[(f.index >= start - HOUR) & (f.index < end)] if len(f) else None
 
     def daily(self, symbol: str) -> dict:

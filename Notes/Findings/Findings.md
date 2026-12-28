@@ -119,3 +119,18 @@ Important things discovered while building, one short note each. Up: [[Index]].
 | [[F-107 Zero gamma was not always the nearest one\|F-107]] | options | With two changes of sign near the price, the farther one could be shown; now the nearest counts and GEX names the other; resolved |
 | [[F-108 The gamma field forgot what had ended\|F-108]] | options | After an expiry, past hours without a record lost the options that had just ended; they now keep the last known ones; resolved |
 | [[F-109 Small errors that only showed at full size\|F-109]] | charts | Whole numbers were cut off instead of rounded, zero gamma drew a line across the chart when it jumped, sliders stopped early; resolved |
+| [[F-110 The ordinary backtest left funding out\|F-110]] | backtest | A perpetual makes its holders pay each other; ordinary tests ignored it; now every test counts it; resolved |
+| [[F-111 Prices before a share split were not converted\|F-111]] | data | Binance leaves candles before a split unconverted, so a split looked like a crash; converted everywhere; resolved |
+| [[F-112 What a year of stock contracts says about nights, strength and leverage\|F-112]] | research | A year of 261 contracts: nights say nothing about sessions, weekends are not taken back, strength is undecided, leveraged funds keep their promise only for a day |
+| [[F-113 The draft of the signal lab held one candle too long\|F-113]] | builder | The strategy drafted from a measured signal lasted one candle longer than the measurement; resolved |
+| [[F-114 A quiet market was called not live\|F-114]] | ui | A share nobody trades at night was shown as not live; every connection now carries a heartbeat; resolved |
+| [[F-115 What our own tests of known ideas say\|F-115]] | research | Famous ideas put through the laboratory: most do nothing, a few earn less than they cost; the size of moves repeats, the direction does not |
+| [[F-116 No second try after a missed start\|F-116]] | ui | Without internet at the start the list of markets stayed at two coins until a reload; the app now keeps trying; resolved |
+| [[F-117 Too many requests and no brake\|F-117]] | data | Quick clicking could lock the app out at Binance for minutes; page and engine now share one meter and keep silent during a ban; resolved |
+| [[F-118 What our tests of outside numbers say\|F-118]] | research | Futures positions, the spot market and Bitcoin as a second market: none predicted prices by itself; informational |
+| [[F-119 A missing spot market looked like a broken connection\|F-119]] | data | A market without spot would have shown a connection error; found before publishing; resolved |
+| [[F-120 What our tests of money, mood and attention say\|F-120]] | research | Liquidity, fear and greed and Wikipedia attention: none predicted prices by itself; informational |
+| [[F-121 The strongest ideas kept little of their advantage\|F-121]] | research | The ten best ideas of 2022 to 2025 kept a quarter of their advantage in 2026, or less |
+| [[F-122 What the tests of lesson claims showed\|F-122]] | research | Round prices, expiries, volatility, releases, yields, the dollar and the rate path, counted |
+| [[F-123 A refused request was blamed on the connection\|F-123]] | data | Deribit refused its volatility index for a while; the app said to check the internet connection |
+| [[F-124 Two saves could run at once in the browser\|F-124]] | web-app | A save could begin while the last one was still writing |

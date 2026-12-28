@@ -190,6 +190,7 @@ def client(tmp_path, fake, clock):
 
 def test_loading_in_steps_then_running(tmp_path, monkeypatch):
     monkeypatch.setattr(binance_http, "_paused_until", 0.0)
+    monkeypatch.setattr(binance_http, "_refused_until", 0.0)
     fake = FakeBinance([f"{c}USDT" for c in "ABCDEFGH"])
     c, data = client(tmp_path, fake, datetime(2025, 6, 20, 12, tzinfo=timezone.utc))
     body = {"universe": 8, "picks": 2, "days": 120, "lookback": 21}
@@ -218,6 +219,8 @@ def test_newest_coins_are_added_after_the_list_ends(tmp_path):
     fake = FakeBinance(["AUSDT", "BUSDT"])
     _, data = client(tmp_path, fake, datetime(2025, 8, 5, 12, tzinfo=timezone.utc))
     assert data.candidates(ts("2025-06-01"), ts("2025-08-04")) == ["AUSDT", "BUSDT", "NEWUSDT"]
+    data._recent, data.other_markets = None, lambda: {"NEWUSDT"}        # a contract on a stock is not a coin (D-145)
+    assert data.candidates(ts("2025-06-01"), ts("2025-08-04")) == ["AUSDT", "BUSDT"]
     assert data.last_day() == ts("2025-08-04")
 
 

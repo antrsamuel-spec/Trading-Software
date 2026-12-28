@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { SymbolInfo } from "../api";
 import { grouped, pricePrecision } from "../format";
 import { loadTickers, type Ticker24h } from "../live/tickers24h";
-import { categories, coinName, exactTicker, suggest } from "../tickers";
+import { categories, coinName, exactTicker, groupsOf, suggest } from "../tickers";
 
 interface Props {
   id: string;
@@ -25,7 +25,7 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const result = useMemo(() => suggest(symbols, query), [symbols, query]);
   const list = useMemo(() => [...result.matches, ...result.related], [result]);
-  const cats = useMemo(() => categories(symbols), [symbols]);
+  const cats = useMemo(() => categories(symbols), [symbols]), groups = useMemo(() => groupsOf(symbols), [symbols]);
   const selected = symbols.find((s) => s.symbol === value);
 
   const [tickers, setTickers] = useState<Map<string, Ticker24h>>(new Map());
@@ -99,7 +99,7 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
         aria-autocomplete="list"
         autoComplete="off"
         spellCheck={false}
-        placeholder="Type a coin, e.g. sol, pepe, ai"
+        placeholder="Type a market: sol, tesla, gold"
         value={open ? query : value}
         title={selected ? `${selected.symbol} · ${coinName(selected)} perpetual (Binance)` : value}
         onFocus={() => { setOpen(true); setQuery(""); }}
@@ -112,7 +112,7 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
         <div className="tk-panel" id={`${id}-list`}>
           {!query && cats.length > 0 && (
             <div className="tk-cats" aria-label="Categories">
-              {cats.slice(0, 12).map((c) => (
+              {[...groups, ...cats.slice(0, 12)].map((c) => (
                 <button key={c} type="button" onMouseDown={(e) => { e.preventDefault(); setQuery(`cat:${c}`); input.current?.focus(); }}>{c}</button>
               ))}
             </div>
@@ -120,7 +120,7 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
           <div className="tk-head">{!query ? "Most followed" : query.startsWith("cat:") ? query.slice(4) : "Matches"}</div>
           <ul role="listbox">
             {result.matches.map((s, i) => row(s, i))}
-            {result.matches.length === 0 && <li className="tk-empty muted">No coin matches "{query}". Try a ticker (sol) or a name (solana).</li>}
+            {result.matches.length === 0 && <li className="tk-empty muted">No market matches "{query}". Try a ticker (sol, tsla) or a name (solana, tesla, gold).</li>}
           </ul>
           {result.related.length > 0 && (
             <>

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Bar, FootprintBar, SymbolInfo } from "./api";
 import { orderedTracks, sortLessons, TAB_LABELS, TRACKS } from "./academy/curriculum";
 import { DEMO_INFO } from "./academy/demoInfo";
+import { ASSET_TICKERS, nameOf } from "./assets";
 import { atr, CANDLE_DEMOS, ema, FOOTPRINT_DEMOS, imbalanceRuns, rsi, sma, tradingDays } from "./academy/demos";
 import { DRILLS, isRight, readNumber } from "./academy/drills";
 import { GLOSSARY, wordsIn } from "./academy/glossary";
@@ -57,7 +58,7 @@ describe("academy lessons", () => {
           expect(stop.tab).not.toBe("academy");
           if (stop.run !== null) {
             // A page of the terminal (D-144): the command must be understood, and the page must have that part.
-            const p = parseCommand(stop.run, [BTC, { ...BTC, symbol: "ETH", name: "Ether" }]);
+            const p = parseCommand(stop.run, MARKETS);
             expect(p.ok && "command" in p && p.command.fn && !p.command.fn.tab, `${l.id}: ${stop.run}`).toBeTruthy();
             expect(allSource.includes(`\`${stop.target.slice(1)}-\${i}\``), `${l.id}: ${stop.target} not found in the terminal`).toBe(true);
             continue;
@@ -254,6 +255,9 @@ const ES: SymbolInfo = {
 };
 const BTC: SymbolInfo = { ...ES, symbol: "BTC", name: "Bitcoin", tick_size: 0.1, tick_value: 0.1, point_value: 1, quantity_step: 0.001,
   commission_model: "percent", commission_rate_per_side: 0.0005, has_trade_data: true, footprint_row_size: 10, always_open: true };
+// The two coins of the lessons, and every share, metal and currency the app knows by name (D-145).
+const MARKETS: SymbolInfo[] = [BTC, { ...BTC, symbol: "ETH", name: "Ether" },
+  ...ASSET_TICKERS.map((s) => ({ ...BTC, symbol: s, base_asset: s, name: nameOf(s), underlying: "EQUITY" }))];
 
 /** Deterministic CME-like 15-minute bars over five trading days: sessions, a daily break, waves. */
 function cmeBars(): Bar[] {

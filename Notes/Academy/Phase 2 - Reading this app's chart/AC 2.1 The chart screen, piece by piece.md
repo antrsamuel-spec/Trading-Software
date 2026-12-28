@@ -47,7 +47,7 @@ Each of these is shown in the app in the tour below. Use the **Next** button on 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
-> **Symbol.** Type a ticker ("sol"), a name ("solana") or a category ("ai"). Matches come first, related coins from the same categories below them; ↑ ↓ and Enter pick one. With an empty box it lists the most followed coins and category chips.
+> **Symbol.** Type a ticker ("sol"), a name ("solana", "nvidia", "gold") or a category ("ai", "chips"). Matches come first, related markets from the same categories below them; ↑ ↓ and Enter pick one. With an empty box it lists the most followed coins and category chips.
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.

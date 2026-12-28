@@ -9,7 +9,7 @@ import { findFn, FUNCTIONS, type Fn } from "./functions";
 export interface Command { symbol: string | null; fn: Fn | null; arg: string }
 export type Parsed = { ok: true; command: Command } | { ok: true; pick: number } | { ok: false; message: string };
 
-/** Words people add out of habit; every market here is a crypto perpetual. */
+/** Words people add out of habit; every market here is a perpetual. */
 const FILLER = new Set(["GO", "<GO>", "CRYPTO", "CURNCY", "PERP"]);
 
 function market(symbols: readonly SymbolInfo[], word: string): SymbolInfo | undefined {
@@ -40,7 +40,7 @@ export function parseCommand(text: string, symbols: readonly SymbolInfo[]): Pars
   if (m1 && f2) return go(m1.symbol, f2, words.slice(2));
   if (f1) {
     // "NOTE ALL" means every note, although a coin has the ticker ALL; "ALL NOTE" is that coin.
-    const m2 = second && !(f1.code === "NOTE" && /^all$/i.test(second)) && f1.group !== "Economy" && !["N", "W", "MOST", "MAP", "CORR", "RISK", "EQS", "SAVE"].includes(f1.code) ? market(symbols, second) : undefined;
+    const m2 = second && !(f1.code === "NOTE" && /^all$/i.test(second)) && f1.group !== "Economy" && !["N", "W", "MOST", "MAP", "SECT", "CORR", "PERF", "NITE", "RISK", "EQS", "SAVE"].includes(f1.code) ? market(symbols, second) : undefined;
     return m2 ? go(m2.symbol, f1, words.slice(2)) : go(null, f1, words.slice(1));
   }
   if (m1) return words.length === 1 ? go(m1.symbol, null, []) : { ok: false, message: `"${second}" is not a function. Type HELP for the list.` };

@@ -178,3 +178,25 @@ def test_the_browser_and_the_engine_share_one_definition():
     assert got.total_gex == pytest.approx(expected["total"]) and got.zero_gamma == pytest.approx(expected["flip"])
     assert (got.call_wall, got.put_wall) == (expected["call_wall"], expected["put_wall"])
     assert [r["net_gex"] for r in got.by_strike] == pytest.approx([r["net"] for r in expected["by_strike"]])
+
+
+def test_a_refusal_by_deribit_is_not_blamed_on_the_connection(monkeypatch):
+    """F-123: Deribit switched a method off for a while and said so; the message must pass that on."""
+    import io
+    import urllib.error
+    import urllib.request
+
+    from tradinglab.data.errors import ProviderError
+    from tradinglab.options.deribit import _get
+
+    def refuse(body):
+        def open_(request, timeout):
+            raise urllib.error.HTTPError(request.full_url, 400, "Bad Request", {}, io.BytesIO(body))
+        return open_
+
+    monkeypatch.setattr(urllib.request, "urlopen", refuse(b'{"error": {"code": 13025, "message": "method_switched_off_by_admin"}}'))
+    with pytest.raises(ProviderError, match=r"does not give this data.*400: method_switched_off_by_admin"):
+        _get("https://www.deribit.com/api/v2/public/anything")
+    monkeypatch.setattr(urllib.request, "urlopen", refuse(b"<html>"))
+    with pytest.raises(ProviderError, match=r"error 400\). Try again later"):
+        _get("https://www.deribit.com/api/v2/public/anything")

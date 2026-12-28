@@ -3,7 +3,7 @@ id: option-flow
 track: e-options
 order: 5
 title: Who pays for what: option trades as they happen
-minutes: 12
+minutes: 26
 scope: app
 tools: terminal
 needs: strike-map
@@ -77,6 +77,60 @@ Every trade has two sides. "Calls were bought" is also "calls were sold". The pa
 - Trades older than 24 hours cannot be loaded.
 - Only Deribit is covered. In 2025 and 2026, options on the largest US Bitcoin fund were about as large, and many options on Ether trade on another exchange. What happens there is missing here.
 - The number of trades is small at night and on weekends, and the dial jumps more.
+
+# A dial that knows when to say nothing
+
+A share of 100 made of three trades looks exactly like a share of 100 made of three hundred. Before you read a dial, ask for the count. A small program can refuse to answer when there is too little:
+
+:::exercise flow-dial The dial, with a floor
+Write `dial(trades, fewest)`. `trades` is a list of `(kind, side, premium)` with kind `"call"` or `"put"` and side `"buy"` or `"sell"` (who started it). Premium that gains from a rise is from calls bought and puts sold. Return its share of all premium in percent, or `None` if there are fewer than `fewest` trades.
+~~~starter
+def dial(trades, fewest=10):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def dial(trades, fewest=10):
+    if len(trades) < fewest or not trades:
+        return None
+    rise = sum(p for kind, side, p in trades if (kind == "call") == (side == "buy"))
+    return rise / sum(p for _, _, p in trades) * 100
+~~~check
+four = [("call", "buy", 400), ("put", "sell", 100), ("put", "buy", 250), ("call", "sell", 250)]
+assert dial(four, 4) == 50, "500 of 1000 gain from a rise"
+assert dial(four) is None, "four trades are fewer than ten"
+assert dial(four * 3, 10) == 50, "twelve trades are enough"
+assert dial([("call", "sell", 100)] * 10) == 0, "calls sold gain from no rise"
+assert dial([("put", "sell", 100)] * 10) == 100, "puts sold gain when the price does not fall"
+~~~
+:::
+
+# Keeping your own record
+
+Trades older than a day are gone, so no test over years is possible here. You can still test your reading:
+
+1. Choose the rule before you look: "4-hour dial above 70 with at least 100 trades".
+2. When it happens, write the time and the price (`NOTE` keeps both).
+3. Write down the price 4 hours later.
+4. Count also the times the dial stood below 30, and compare.
+
+After 30 cases you know more than any screenshot can tell you. Before that, treat the dial as news about mood.
+
+# Questions to check yourself
+
+1. A dial of 85 comes from 7 trades, one of them 90 % of the premium. What is it?
+2. Calls were sold in large size. Why is that not the same as puts bought, although both count as "fall"?
+3. Which two things would make a flow signal testable?
+
+:::deeper Answers
+1. One buyer or seller, not a market mood.
+2. The call seller only gives up a rise above the strike, often against coins they hold; the put buyer pays for a fall.
+3. A rule fixed beforehand, and a record that keeps the cases, the failures too.
+:::
+
+# In short
+
+- The dial counts premium by who started the trade: that is observed.
+- Few trades make it jump; large trades are often parts of a plan.
+- Only your own record can test it, because past trades are not kept.
 
 # Quiz
 

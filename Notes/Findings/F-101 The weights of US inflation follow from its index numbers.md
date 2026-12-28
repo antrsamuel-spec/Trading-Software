@@ -7,7 +7,7 @@ tags: [finding]
 
 # F-101: The weights of US inflation follow from its index numbers
 
-Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Lesson: [[AC E2.2 What inflation is made of]]
+Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Lesson: [[AC E3.2 What inflation is made of]]
 
 > **In plain words:** how much food, energy or rent counts in US inflation can be calculated from the published numbers.
 

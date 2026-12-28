@@ -3,7 +3,7 @@ id: rate-path
 track: e-macro
 order: 5
 title: Where the key rate may go
-minutes: 13
+minutes: 28
 scope: app
 tools: terminal
 needs: yield-curve
@@ -76,6 +76,58 @@ What is expected is already in the price. Only the difference moves it:
 
 That is why every number on the page is marked as an **estimate**.
 :::
+
+# The same method, every month
+
+Three examples are a small record. We repeated the calculation at **every month end from 2022 on**, with the yields of that day, and compared with the average policy rate that followed. As a yardstick: the guess "the rate stays where it is today".
+
+| Looking at | Month ends checked | From yields, off by | "Stays as today", off by | Yields closer in |
+|---|---|---|---|---|
+| Months 3 to 6 ahead | 53 | **0.25 points** | 0.57 | 33 of 53 |
+| Months 6 to 12 ahead | 47 | **0.58 points** | 1.10 | 37 of 47 |
+
+The yields were about twice as close as the lazy guess, and still often a whole step or two off. Six to twelve months ahead they leaned too low by 0.46 on average, mainly because nobody expected the speed of 2022. Month ends overlap, so these are far fewer independent cases than they look.
+
+:::exercise later-rate The later rate and its chance
+Write `later(short_yield, short_months, long_yield, long_months)`: the average rate expected for the months after the short loan ends, `(long*L - short*S) / (L - S)`. Then `step_chance(expected, today, step=0.25)`: the change divided by the step, in percent, not below 0 and not above 100.
+~~~starter
+def later(short_yield, short_months, long_yield, long_months):
+    raise NotImplementedError("Replace this line with your code")
+
+def step_chance(expected, today, step=0.25):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def later(short_yield, short_months, long_yield, long_months):
+    return (long_yield * long_months - short_yield * short_months) / (long_months - short_months)
+
+def step_chance(expected, today, step=0.25):
+    return max(0.0, min(100.0, (expected - today) / step * 100))
+~~~check
+assert abs(later(4.46, 3, 4.66, 6) - 4.86) < 1e-9, "2 x 4.66 - 4.46"
+assert abs(later(4.66, 6, 4.80, 12) - 4.94) < 1e-9, "2 x 4.80 - 4.66"
+assert abs(step_chance(4.31, 4.13) - 72) < 1e-9, "0.18 of a step of 0.25"
+assert step_chance(4.00, 4.13) == 0, "a fall is not a chance of a rise"
+assert step_chance(5.00, 4.13) == 100, "more than one step counts as certain"
+~~~
+:::
+
+# Questions to check yourself
+
+1. Why compare with "stays as today"?
+2. The page shows +0.55 by November. Roughly how many steps?
+3. The method was twice as close. Why is it still not a forecast to lean on?
+
+:::deeper Answers
+1. A method is only worth something if it beats the easiest guess.
+2. About **two** steps of 0.25, at some meetings until then.
+3. Its errors are as large as whole steps, and worst when something unexpected happens.
+:::
+
+# In short
+
+- Two short loans give the expected average rate of the time between them.
+- A part of a step reads as a chance.
+- From 2022 it was about twice as close as "no change", and often a step off.
 
 # Quiz
 

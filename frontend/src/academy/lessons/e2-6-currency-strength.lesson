@@ -3,7 +3,7 @@ id: currency-strength
 track: e-macro
 order: 6
 title: Which currency is moving?
-minutes: 9
+minutes: 22
 scope: app
 tools: terminal
 needs: world-economy
@@ -55,6 +55,56 @@ The rates are reference rates: one per banking day, set in the afternoon in Fran
 - **Matrix, changes** over a day, a week, a month or three months: the strength table from above.
 
 Compare two periods. Strong over three months and weak over a week can be a pause or a turn. The table cannot say which.
+
+# Does the dollar lead the coin?
+
+We measured the dollar as the average of its changes against seven currencies, month by month from 2022 to November 2026, and put Bitcoin beside it.
+
+| Dollar in a month | Months | Bitcoin in the same month | Bitcoin in the month after |
+|---|---|---|---|
+| Rose | 28 | −1.8 % on average, fell in 16 | +4.6 %, fell in 11 |
+| Fell | 31 | +4.7 %, fell in 11 | −1.1 %, fell in 16 |
+
+Within a month, a stronger dollar went with weaker Bitcoin (link −0.22). The month after, it was the other way round (+0.14). Both are small enough to be chance. So the dollar can help to explain a month, and did not predict the next one.
+
+:::exercise against-all A currency against all others
+Write `against_all(changes, name)`. `changes` maps each currency except the dollar to the change of its **price in dollars** over a period, in percent; the dollar's own price in dollars never changes. Return how `name` moved against the average of all other currencies, in percent: for each other one, `((1 + mine/100) / (1 + theirs/100) - 1) * 100`. `name` may be `"USD"`.
+~~~starter
+def against_all(changes, name):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def against_all(changes, name):
+    prices = {"USD": 0.0, **changes}
+    mine = prices[name]
+    others = [((1 + mine / 100) / (1 + v / 100) - 1) * 100 for k, v in prices.items() if k != name]
+    return sum(others) / len(others)
+~~~check
+flat = {"EUR": 0.0, "JPY": 0.0}
+assert against_all(flat, "EUR") == 0, "nothing moved"
+down = {"EUR": -2.0, "JPY": -2.0, "GBP": -2.0}
+assert abs(against_all(down, "USD") - 2.0408) < 0.001, "all others fell by 2 % in dollars: the dollar rose by 2.04 % against each"
+assert against_all(down, "EUR") < 0, "the euro lost against the dollar"
+assert abs(against_all(down, "EUR") - (-2.0 + 0 + 0) / 3) < 1e-9, "it lost 2 % against the dollar only"
+~~~
+:::
+
+# Questions to check yourself
+
+1. Gold, the euro and Bitcoin all fell by about 2 % today. What is your first guess?
+2. The yen rose against the dollar but fell against six others. What is the yen doing?
+3. Why is the same-month link no reason to trade?
+
+:::deeper Answers
+1. The dollar rose: one cause for all three.
+2. Getting weaker; only the dollar is weaker still.
+3. The dollar's month is known at its end, when Bitcoin's month is over too.
+:::
+
+# In short
+
+- A rate has two sides; "against all" shows which moved.
+- A coin priced in dollars also carries the dollar.
+- In our months the dollar explained a little and predicted nothing.
 
 # Quiz
 

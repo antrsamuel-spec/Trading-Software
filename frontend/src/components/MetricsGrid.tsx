@@ -2,7 +2,7 @@ import type { Metrics } from "../api";
 import { money, percent, ratio } from "../format";
 
 export const METRIC_ROWS: { key: keyof Metrics; label: string; show: (m: Metrics) => string; help: string }[] = [
-  { key: "net_pnl", label: "Net P&L", show: (m) => money(m.net_pnl), help: "After commission and slippage" },
+  { key: "net_pnl", label: "Net P&L", show: (m) => money(m.net_pnl), help: "After commission, slippage and funding payments" },
   { key: "trades", label: "Trades", show: (m) => String(m.trades), help: "Closed round trips" },
   { key: "win_rate", label: "Win rate", show: (m) => (m.win_rate === null ? "n/a" : percent(m.win_rate * 100)), help: "Share of trades with net P&L > 0" },
   { key: "average_win", label: "Average win", show: (m) => money(m.average_win), help: "Mean net P&L of winners" },
@@ -13,6 +13,7 @@ export const METRIC_ROWS: { key: keyof Metrics; label: string; show: (m: Metrics
   { key: "time_in_market_pct", label: "Time in market", show: (m) => percent(m.time_in_market_pct), help: "Share of bars with a position open" },
   { key: "total_commission", label: "Commission paid", show: (m) => money(m.total_commission), help: "All fills" },
   { key: "total_slippage", label: "Slippage cost", show: (m) => money(m.total_slippage), help: "Ticks of slippage × tick value" },
+  { key: "total_funding", label: "Funding", show: (m) => (m.total_funding ? `${m.total_funding > 0 ? "+" : ""}${money(m.total_funding)}` : money(0)), help: "What the perpetual contract paid (+) or cost (−) while positions were open. The dividends of shares are part of it. Included in the net P&L" },
 ];
 
 export function MetricsGrid({ metrics, id }: { metrics: Metrics; id: string }) {

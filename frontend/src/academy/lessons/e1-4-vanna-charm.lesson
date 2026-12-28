@@ -3,7 +3,7 @@ id: vanna-charm
 track: e-options
 order: 4
 title: Vanna and charm: when time and volatility move the hedge
-minutes: 13
+minutes: 30
 scope: app
 tools: terminal
 needs: strike-map
@@ -85,6 +85,56 @@ $$
 
 with zero interest and \( T \) counted down to the end. Both carry \( \varphi(d_1) \), the bell curve around the strike, so both vanish far from it. Both change sign near the strike, where \( d_2 \) passes zero. The track on derivatives builds this from the start: [[q-greeks]].
 :::
+
+# What we counted: the relief rally
+
+The story: volatility falls after a feared event, vanna makes firms buy, and the price keeps rising. From 2022 to 2026 we took the days on which the volatility index fell by **3 points or more**, and looked at what followed.
+
+| After a drop of 3 points or more | Bitcoin (157 days) | Ether (177 days) |
+|---|---|---|
+| The **same** day, average | +1.34 % | +1.84 % |
+| The same day, share rising | 61 % | 66 % |
+| The next day, average | −0.13 % | −0.04 % |
+| The next day, share rising | 49 % | 51 % |
+| The next five days, average | +0.04 % (all days +0.19) | −0.46 % (all days +0.07) |
+
+The two move together on the same day. Afterwards there was nothing. By the time you can see that volatility fell, the rise that goes with it has happened. It may be vanna or relief; either way it was no signal for the next day.
+
+# Count the coins yourself
+
+:::exercise charm-coins What charm makes a firm do
+Write `hedge_trade(contracts, delta_before, delta_after)`. A firm **owns** `contracts` calls and holds a hedge of sold coins equal to contracts × delta. Return how many coins it must **buy** (positive) or **sell** (negative) when delta changes.
+~~~starter
+def hedge_trade(contracts, delta_before, delta_after):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def hedge_trade(contracts, delta_before, delta_after):
+    return contracts * (delta_before - delta_after)
+~~~check
+assert abs(hedge_trade(5000, 0.30, 0.22) - 400) < 1e-9, "the delta fell, so 400 coins are bought back"
+assert abs(hedge_trade(5000, 0.30, 0.45) + 750) < 1e-9, "the delta rose, so 750 more are sold"
+assert hedge_trade(100, 0.5, 0.5) == 0, "no change, no trade"
+assert abs(hedge_trade(-1000, 0.40, 0.30) + 100) < 1e-9, "a firm that has sold calls does the opposite"
+~~~
+:::
+
+# Questions to check yourself
+
+1. It is Thursday evening, an expiry tomorrow, the price well below a large call strike. Which way does charm push the firms that own those calls?
+2. Volatility fell by 5 points today. What did our count say about tomorrow?
+3. Why can vanna not be tested from price data alone?
+
+:::deeper Answers
+1. The calls' delta falls towards 0, so the firms **buy back** sold coins.
+2. Nothing: rising and falling days were about equally common.
+3. It depends on which options were open and who held them, and that was never published for past days.
+:::
+
+# In short
+
+- Delta changes with price (gamma), volatility (vanna) and time (charm).
+- Falling volatility and rising price go together on the same day.
+- In our count neither the next day nor the next five followed from it.
 
 # Quiz
 

@@ -10,8 +10,10 @@ import { coinName, exactTicker } from "../tickers";
 import { COMPARE_COLORS, palette, rgba } from "../theme";
 import { compareAll, compareArgs, correlations, SPANS } from "./compare";
 import { FN } from "./functions";
-import { LiveState, pct, side, useLoad, usePrices, useTerminal, type ScreenProps } from "./parts";
-import { listNamed, runIn, setPage } from "./store";
+import { listFor, readyLists } from "./lists";
+import { allLive } from "./MonitorScreens";
+import { LiveState, pct, side, useFeed, useLoad, usePrices, useTerminal, type ScreenProps } from "./parts";
+import { runIn, setPage } from "./store";
 
 const REFRESH = 120_000;
 /** Loads candles of several markets; one that fails is left out and named. */
@@ -53,7 +55,7 @@ export function Compare({ i, page, meta, zone, symbol, visible }: ScreenProps) {
       <div className="term-tools">
         <Spans value={span.id} onPick={(id) => go(others, id)} />
         <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
-          <input id={`comp-add-${i}`} value={add} disabled={full} placeholder={full ? "Six at most" : "Add a coin"} size={11} aria-label="Add a coin to compare" onChange={(e) => setAdd(e.target.value)} />
+          <input id={`comp-add-${i}`} value={add} disabled={full} placeholder={full ? "Six at most" : "Add a market"} size={12} aria-label="Add a market to compare" onChange={(e) => setAdd(e.target.value)} />
           <button type="submit" className="btn ghost" disabled={full}>Add</button>
         </form>
         <LiveState live={!board.silent()} what="prices from Binance" />
@@ -62,7 +64,7 @@ export function Compare({ i, page, meta, zone, symbol, visible }: ScreenProps) {
       <div className="term-scroll">
         {all && all.rows.length > 0 && <LinesChart id={`comp-chart-${i}`} title="Change since the start, percent" lines={lines} zone={zone} level={0} />}
         {all && data && (
-          <table className="term-table">
+          <table id={`comp-table-${i}`} className="term-table">
             <thead><tr><th>Market</th><th title="From the first price on the chart to the price now">Change</th><th title="Typical size of the moves, scaled to a year">Volatility, yearly</th>
               <th title="Deepest fall from an earlier high in this period">Deepest fall</th><th title={`1: moves exactly like ${main}. 0: no connection. -1: moves the opposite way.`}>Moves like {main}</th>
               <th title={`How much it usually moved when ${main} moved 1 %`}>Per 1 % of {main}</th><th /></tr></thead>
@@ -80,7 +82,7 @@ export function Compare({ i, page, meta, zone, symbol, visible }: ScreenProps) {
           </table>
         )}
         {all && data && <p className="muted term-note">
-          All start at zero on {formatFull(all.start, zone)}.{short ? " One of the coins was listed later, so the period is shorter." : ""}
+          All start at zero on {formatFull(all.start, zone)}.{short ? " One of them was listed later, so the period is shorter." : ""}
           {data.missing.length ? ` No prices for ${data.missing.join(", ")}.` : ""} Past moves; they do not say what comes next.</p>}
         {data && !all && <p className="muted term-note">These markets have no common period yet.</p>}
         {!data && !error && <p className="muted term-note">Loading…</p>}
@@ -91,11 +93,12 @@ export function Compare({ i, page, meta, zone, symbol, visible }: ScreenProps) {
 
 const MOST_COINS = 12;
 
-/** CORR: the correlation of every pair of a watchlist. */
+/** CORR: the correlation of every pair of a watchlist, or of the busiest markets of a sector. */
 export function Correlations({ i, page, meta, visible }: ScreenProps) {
   const { lists } = useTerminal(), words = page.arg.trim().split(/\s+/);
   const span = SPANS.find((s) => words.some((w) => w.toUpperCase() === s.id)) ?? SPANS[2]!;
-  const list = listNamed(words.filter((w) => w.toUpperCase() !== span.id).join(" "), lists);
+  const list = listFor(words.filter((w) => w.toUpperCase() !== span.id).join(" "), lists, meta, MOST_COINS);
+  useFeed(visible && list.group && !list.coins.length ? allLive : null, `corr${visible}${list.group}${list.coins.length > 0}`, 1000);
   const coins = list.coins.map((c) => meta.symbols.find((s) => s.symbol === c)).filter((s): s is SymbolInfo => !!s?.binance_symbol).slice(0, MOST_COINS);
   const { data, error } = useLoad(visible && coins.length > 1 ? () => loadAll(coins, span.interval, span.limit) : null, `corr:${coins.map((c) => c.symbol).join()}:${span.id}`, REFRESH);
   const grid = useMemo(() => (data ? correlations(data.ok.map((o) => o.candles)) : null), [data]);
@@ -104,14 +107,17 @@ export function Correlations({ i, page, meta, visible }: ScreenProps) {
   return (
     <div className="term-screen">
       <div className="term-tools">
-        <Spans value={span.id} onPick={(id) => go(list.name, id)} />
-        <label>List <select value={list.name} aria-label="Your lists" onChange={(e) => go(e.target.value, span.id)}>{lists.map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}</select></label>
+        <Spans value={span.id} onPick={(id) => go(list.group ?? list.name, id)} />
+        <label>List <select value={list.group ? `#${list.group}` : list.name} aria-label="Your lists" onChange={(e) => go(e.target.value.replace(/^#/, ""), span.id)}>
+          <optgroup label="Yours">{lists.map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}</optgroup>
+          {readyLists(meta).map((g) => <optgroup key={g.title} label={g.title}>{g.items.map((x) => <option key={x.id} value={`#${x.id}`}>{x.name}</option>)}</optgroup>)}
+        </select></label>
         <span className="muted">1: move together · 0: no connection · −1: opposite</span>
       </div>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
         {grid && data && (
-          <table className="term-table corr">
+          <table id={`corr-table-${i}`} className="term-table corr">
             <thead><tr><th />{data.ok.map((o) => <th key={o.coin.symbol}>{o.coin.symbol}</th>)}<th title="Average with all the others: the lowest one moves most on its own">Average</th></tr></thead>
             <tbody>{grid.map((row, a) => {
               const x = data.ok[a]!.coin.symbol, mean = average(row, a);
@@ -128,9 +134,9 @@ export function Correlations({ i, page, meta, visible }: ScreenProps) {
             })}</tbody>
           </table>
         )}
-        {coins.length < 2 && <p className="muted term-note">This list needs at least two coins. Add some in the watchlist (W).</p>}
+        {coins.length < 2 && <p className="muted term-note">{list.group ? "Loading the markets…" : "This list needs at least two markets. Add some in the watchlist (W)."}</p>}
         {data && <p className="muted term-note">Measured on the changes of {span.candle} candles over {span.label}. Click a number to compare the two.
-          {list.coins.length > MOST_COINS ? ` The first ${MOST_COINS} coins of the list are shown.` : ""}{data.missing.length ? ` No prices for ${data.missing.join(", ")}.` : ""}</p>}
+          {list.coins.length > MOST_COINS ? ` The first ${MOST_COINS} markets of the list are shown.` : ""}{data.missing.length ? ` No prices for ${data.missing.join(", ")}.` : ""}</p>}
         {!data && !error && coins.length > 1 && <p className="muted term-note">Loading…</p>}
       </div>
     </div>

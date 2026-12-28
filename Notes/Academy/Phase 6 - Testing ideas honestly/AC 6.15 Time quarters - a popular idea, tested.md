@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: time-quarters
 path: required
-minutes: 14
+minutes: 26
 source: frontend/src/academy/lessons/p6-15-time-quarters.lesson
 ---
 
@@ -16,7 +16,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.14 From idea to evidence - a research 
 |---|---|
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
-| Time | about 14 minutes |
+| Time | about 26 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 6.15 · about the Chart tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
@@ -32,7 +32,10 @@ Up: [[Academy Index]] · Previous: [[AC 6.14 From idea to evidence - a research 
 4. Is anything left?
 5. Count it yourself
 6. A recipe for every rule about time
-7. Check yourself (4 questions)
+7. Move the clock
+8. Questions to check yourself
+9. In short
+10. Check yourself (4 questions)
 
 ## Step 1: The idea
 
@@ -133,6 +136,44 @@ Change the steps so that hours 24 to 36 are twice as large, and watch the third 
 
 > [!question] Practice: How many look good by luck?
 > In the app this gives a new task with new numbers each time.
+
+## Step 7: Move the clock
+
+The strongest test of a rule about time is to move its clock. A rule that is really about the four quarters of the UTC day should weaken when the day is cut at 03:00 or 05:00 instead.
+
+> [!example] Exercise: Cut the day somewhere else
+> Write `low_share(prices, start, hours=6)`. `prices` is a list of hourly prices, beginning at midnight. Days are 24 values long and begin at index `start`. Return the share, in percent, of complete days whose lowest price lies in their first `hours` values.
+>
+> Start from:
+> ```python
+> def low_share(prices, start, hours=6):
+>     raise NotImplementedError("Replace this line with your code")
+> ```
+> In the app, *Run and check* runs your code in the browser and tests it. The solution:
+> ```python
+> def low_share(prices, start, hours=6):
+>     days = [prices[i:i + 24] for i in range(start, len(prices) - 23, 24)]
+>     return 100 * sum(1 for d in days if d.index(min(d)) < hours) / len(days)
+> ```
+
+A rule made of real structure moves slowly when you shift the clock; a rule made of luck jumps around.
+
+## Step 8: Questions to check yourself
+
+1. Why should the control keep the size of each half hour?
+2. Your rule works at 00:00 but not at 01:00. Good or bad?
+3. Sixteen numbers, one stands out. What do you do?
+
+> [!info] Answers
+> 1. So that only the direction is taken away, and not the rhythm of the day.
+> 2. Bad: the market does not know your clock so exactly.
+> 3. Treat it as a question and test it on new days.
+
+## Step 9: In short
+
+- A true share means nothing without the share chance gives.
+- Coin-toss days put a third of all lows in the first quarter.
+- Shift the clock; a rule about time should survive small shifts.
 
 ## Check yourself
 

@@ -2,7 +2,7 @@
 
 export interface IndicatorParam {
   name: string;
-  kind: "int" | "float" | "source";
+  kind: "int" | "float" | "source" | "market";
   default: number | string;
   minimum: number;
   maximum: number;
@@ -18,6 +18,7 @@ export interface IndicatorInfo {
   outputs: string[];
   description: string;
   orderflow: boolean;
+  other?: boolean;   // looks at another market (D-150)
   alt?: boolean;
 }
 
@@ -148,6 +149,13 @@ export function usesAlt(defn: Definition, catalogue: Catalogue): boolean {
     [r.left, r.right, r.right2].some((o) => o?.kind === "indicator" && alt.has(o.id))));
 }
 
+/** "Close after N bars" decides after N candles and fills at the next open, one candle later. Held for one candle only, a rule that is always true closes it. */
+export function holdFor(d: Definition, catalogue: Catalogue, exits: ("long_exit" | "short_exit")[], hold: number): void {
+  if (hold > 1) { d.risk = { ...d.risk, max_bars_in_trade: hold - 1 }; return; }
+  const close = catalogue.indicators.find((i) => i.id === "price_close");
+  if (close) for (const e of exits) d[e] = { mode: "any", rules: [{ left: { kind: "indicator", id: "price_close", output: "value", params: {}, offset: 0, mult: 1 }, op: "gt", right: { kind: "value", value: 0 } }] };
+}
+
 /**
  * A first strategy from a signal-lab result: enter in the direction the signal pointed when the feature
  * is in its most extreme in-sample bucket, hold for the tested horizon. A draft to review, not a finished strategy.
@@ -166,7 +174,7 @@ export function signalToDefinition(catalogue: Catalogue, feature: Operand, label
   defn.long_entry.rules = [ic >= 0 ? above : below];
   defn.short_entry.rules = [ic >= 0 ? below : above];
   defn.exits.opposite_signal = true;
-  defn.risk = { ...defn.risk, max_bars_in_trade: horizon };
+  holdFor(defn, catalogue, ["long_exit", "short_exit"], horizon);
   return defn;
 }
 

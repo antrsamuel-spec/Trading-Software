@@ -134,7 +134,8 @@ class BinancePositioning:
         return _funding_frame(frame["calc_time"], frame["last_funding_rate"], frame["funding_interval_hours"])
 
     def funding_recent(self, symbol: str, start: datetime) -> pd.DataFrame:
-        """Settlements from `start` to now, from the live endpoint (paged, 1000 per call)."""
+        """Regular settlements from `start` to now, from the live endpoint (paged, 1000 per call). A dividend is booked
+        as a payment of type "Special" (D-146): money for a test, but no sign of who is crowded, so it is left out here."""
         rows, cursor = [], int(start.timestamp() * 1000)
         while True:
             page, _ = self._json(f"{FUTURES_API}/fapi/v1/fundingRate", {"symbol": symbol, "startTime": cursor, "limit": 1000})
@@ -142,6 +143,7 @@ class BinancePositioning:
             if len(page) < 1000:
                 break
             cursor = int(page[-1]["fundingTime"]) + 1
+        rows = [r for r in rows if r.get("rateType") != "Special"]
         if not rows:
             return _funding_frame([], [], [])
         times = [int(r["fundingTime"]) for r in rows]

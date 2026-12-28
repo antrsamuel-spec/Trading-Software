@@ -3,7 +3,7 @@ id: time-quarters
 track: p6
 order: 15
 title: Time quarters: a popular idea, tested
-minutes: 14
+minutes: 26
 scope: app
 tools: chart
 needs: statistics, process
@@ -120,6 +120,48 @@ Change the steps so that hours 24 to 36 are twice as large, and watch the third 
 
 :::drill lucky
 :::
+
+# Move the clock
+
+The strongest test of a rule about time is to move its clock. A rule that is really about the four quarters of the UTC day should weaken when the day is cut at 03:00 or 05:00 instead.
+
+:::exercise shifted-day Cut the day somewhere else
+Write `low_share(prices, start, hours=6)`. `prices` is a list of hourly prices, beginning at midnight. Days are 24 values long and begin at index `start`. Return the share, in percent, of complete days whose lowest price lies in their first `hours` values.
+~~~starter
+def low_share(prices, start, hours=6):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def low_share(prices, start, hours=6):
+    days = [prices[i:i + 24] for i in range(start, len(prices) - 23, 24)]
+    return 100 * sum(1 for d in days if d.index(min(d)) < hours) / len(days)
+~~~check
+falling_then_rising = [10, 9, 8, 7, 8, 9] + [10] * 18
+prices = falling_then_rising * 5
+assert low_share(prices, 0) == 100, "each day's low comes in the first six hours"
+assert low_share(prices, 6) == 0, "cut six hours later, the low lies near the end of the day"
+assert low_share(prices, 0, 3) == 0, "the low is at hour 3, not before it"
+~~~
+:::
+
+A rule made of real structure moves slowly when you shift the clock; a rule made of luck jumps around.
+
+# Questions to check yourself
+
+1. Why should the control keep the size of each half hour?
+2. Your rule works at 00:00 but not at 01:00. Good or bad?
+3. Sixteen numbers, one stands out. What do you do?
+
+:::deeper Answers
+1. So that only the direction is taken away, and not the rhythm of the day.
+2. Bad: the market does not know your clock so exactly.
+3. Treat it as a question and test it on new days.
+:::
+
+# In short
+
+- A true share means nothing without the share chance gives.
+- Coin-toss days put a third of all lows in the first quarter.
+- Shift the clock; a rule about time should survive small shifts.
 
 # Quiz
 

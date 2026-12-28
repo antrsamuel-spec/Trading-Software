@@ -2,7 +2,7 @@
 tags: [academy, lesson]
 lesson: journal
 path: required
-minutes: 11
+minutes: 15
 source: frontend/src/academy/lessons/p7-04-journal.lesson
 ---
 
@@ -16,9 +16,9 @@ Up: [[Academy Index]] · Previous: [[AC 7.3 Managing open trades|Managing open t
 |---|---|
 | Path | Phase 7 · Working as a trader · required, in order |
 | Kind | General trading knowledge |
-| Time | about 11 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 7.4 · about the Backtest tab |
-| Demonstrations | 0 on the chart, 1 guided tour stop(s) |
+| Time | about 15 minutes |
+| In the app | Academy (cap icon above the settings gear) → lesson 7.4 · about the Backtest and Terminal tabs |
+| Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -43,7 +43,8 @@ Up: [[Academy Index]] · Previous: [[AC 7.3 Managing open trades|Managing open t
 5. What 20 trades **can** tell you
 6. Split the list
 7. The monthly review
-8. Check yourself (4 questions)
+8. Keep it in the app
+9. Check yourself (4 questions)
 
 ## Step 1: Why most journals fail
 
@@ -129,6 +130,17 @@ One hour, always the same day:
 6. Keep everything else the same.
 
 One change, because with three you would not know which one worked.
+
+## Step 8: Keep it in the app
+
+The terminal page **JRNL** keeps the list and does the counting.
+
+> [!example] In the app: BTC JRNL
+> The *Show me* button opens the Terminal tab, runs `BTC JRNL` and outlines the part described here.
+>
+> **One line per trade.** Fill in entry and stop when you enter, the exit when you leave; an empty exit means the trade is still open. Setup is a short name, always spelled the same, so that trades can be grouped by it. Untick "Rules followed" whenever you broke one.
+
+Below the form the page shows the numbers of this lesson for your closed trades: win rate, average win and loss, expectancy, profit factor, the running total with its largest fall, and the same split by setup, rules, side, weekday and hour. It says in words whether there are enough trades to tell the average from zero. Everything stays in your browser; **Save as a table** gives you a file, and SAVE keeps a copy with your other data.
 
 > [!example] In the app: Backtest tab
 > The *Show me* button opens the Backtest tab and outlines the part described here.

@@ -28,6 +28,17 @@ Up: [[Index]] · Decision: [[D-030 Fill rules]] · Plain version: [[PE-08 How pr
 | Stop sell at S | Low reaches S | S, or the open if it gapped below | 1 tick |
 | Protective stop | As stop sell (long) or stop buy (short) | As stops | 1 tick |
 
+## Payments
+
+Since engine 1.4.0 ([[D-146 Splits and payments count everywhere|D-146]]). Funding and dividends of the contract, as the exchange booked them.
+
+| When | Whose |
+|---|---|
+| At the opening of a bar | The position held before the orders of that opening. A new entry does not pay, an exit at this opening still does |
+| Inside a bar | The position after the orders at the opening, even if a stop closes it later in the bar |
+
+Amount: − quantity × price at the opening of the bar × rate (long positive, short negative). A dividend is a payment with a minus rate: shorts pay, longs receive. The sum stands in the trade, in the equity of that bar and in the metric "Funding".
+
 ## Tick grid
 
 ES trades in 0.25 steps, so every level is snapped onto the grid in the worse direction for you:

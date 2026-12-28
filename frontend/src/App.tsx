@@ -25,13 +25,16 @@ import { Guard } from "./components/Guard";
 import { loadNewsSettings, NewsAlerts, NewsTab, saveNewsSettings, type NewsSettings } from "./components/NewsTab";
 import { OptimizeTab } from "./components/OptimizeTab";
 import { PortfolioTab } from "./components/PortfolioTab";
-import { ResearchTab } from "./components/ResearchTab";
+import { onCondition } from "./lab";
+import { ResearchModes, type ResearchMode } from "./components/ResearchModes";
 import type { Definition } from "./builder";
 import { BrandMark, ICONS } from "./components/Icons";
 import { belongs, type Place, placeOf } from "./account/places";
 import { StartPage } from "./account/StartPage";
 import { RobustnessTab } from "./components/RobustnessTab";
 import { ZONES, type Zone } from "./format";
+import { setHomes } from "./homeHours";
+import { setSplits } from "./live/splits";
 import type { RobustnessSeed, Setup } from "./setup";
 import { runKept } from "./options/record";
 import { CommandLine } from "./terminal/CommandLine";
@@ -39,6 +42,7 @@ import { parseCommand } from "./terminal/command";
 import { pickMenu, remember, runIn, showAlone, terminal } from "./terminal/store";
 import { TerminalTab } from "./terminal/TerminalTab";
 import { applyAppearance, loadAppearance, ThemeVersionContext, themeVersion, type Appearance } from "./theme";
+import { coinName } from "./tickers";
 
 type Tab = "terminal" | "chart" | "news" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "legal" | "academy" | "appearance";
 
@@ -91,6 +95,8 @@ export function App() {
   const [seed, setSeed] = useState<{ setup: Setup; version: number } | null>(null);
   const [backtestSeed, setBacktestSeed] = useState<{ setup: Setup; version: number } | null>(null);
   const [builderSeed, setBuilderSeed] = useState<{ definition: Definition; version: number } | null>(null);
+  useEffect(() => onCondition(() => setTab("research")), [setTab]);
+  const [researchPart, setResearchPart] = useState<{ mode: ResearchMode; key: number } | null>(null);
   const [legSeed, setLegSeed] = useState<{ setup: Setup; version: number } | null>(null);
   const reloadStrategies = async () => setStrategies(await api.strategies());
   const [robustSeed, setRobustSeed] = useState<{ value: RobustnessSeed; version: number } | null>(null);
@@ -160,15 +166,31 @@ export function App() {
 
   useEffect(() => {
     if (!consented) return;
-    connectMarkets()
-      .catch((e: unknown) => setError(`Could not load the list of markets from Binance: ${e instanceof Error ? e.message : String(e)}. `
-        + "Check the connection; Binance's services are not available in some countries (Legal → Data sources). Bitcoin and Ether remain listed."))
-      .then(() => Promise.all([api.meta(), api.strategies()]))
-      .then(([m, s]) => {
-        setMeta(m);
-        setStrategies(s);
-      })
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : String(e)));
+    let gone = false, timer = 0, tries = 0;
+    const read = () => Promise.all([api.meta(), api.strategies()]).then(([m, s]) => {
+      if (gone) return;
+      setHomes(m.home_markets);
+      setSplits(m.splits, m.splits_checked_until, new Set(m.symbols.flatMap((s) => (s.home_market && s.binance_symbol ? [s.binance_symbol] : []))));
+      setMeta(m);
+      setStrategies(s);
+    });
+    // Without a connection the app starts with Bitcoin and Ether, and asks again by itself until the list arrives (F-116).
+    const connect = async () => {
+      let problem: string | null = null;
+      try { await connectMarkets(); } catch (e) {
+        problem = `Could not load the list of markets from Binance: ${e instanceof Error ? e.message : String(e)}. `
+          + "Check the connection; Binance's services are not available in some countries (Legal → Data sources). Bitcoin and Ether remain listed, and the app keeps trying.";
+      }
+      if (gone) return;
+      if (problem) timer = window.setTimeout(() => void connect(), [10, 20, 40, 60][Math.min(tries, 3)]! * 1000);
+      try {
+        if (!problem || tries === 0) await read();
+        if (!gone) setError(problem);
+      } catch (e) { if (!gone) setError(e instanceof ApiError ? e.message : String(e)); }
+      tries++;
+    };
+    void connect();
+    return () => { gone = true; window.clearTimeout(timer); };
   }, [consented]);
 
   // The record of the open options (D-144), for the coins that were asked for.
@@ -186,6 +208,7 @@ export function App() {
     // On the Chart tab a market alone changes the chart in front of you.
     if (fn?.tab || (!fn && tab === "chart")) {
       if (symbol) setPick((was) => ({ symbol, key: (was?.key ?? 0) + 1 }));
+      if (fn?.part) setResearchPart((was) => ({ mode: fn.part as ResearchMode, key: (was?.key ?? 0) + 1 }));
       setTab((fn?.tab ?? "chart") as Tab);
     } else {
       runIn(active, p.command);
@@ -239,6 +262,8 @@ export function App() {
       )}
       {/* "arriving": a shown section comes forward out of a little depth (D-140). */}
       <div className="main arriving">
+      {/* Names that the rule editors offer where a rule looks at another market (D-150). */}
+      {meta && <datalist id="market-names">{meta.symbols.map((x) => <option key={x.symbol} value={x.symbol}>{coinName(x)}</option>)}</datalist>}
       {!tab && <StartPage name={appearance.name} onGo={setTab} onAppearance={() => setTab("appearance")} />}
       <header className="topbar" hidden={!tab}>
         <h1 className="sr-only">{current?.label}</h1>
@@ -279,7 +304,7 @@ export function App() {
       </section>
           <section className="tab-panel scroll" hidden={tab !== "research"}>
         <Guard label="The Research tab">
-            <ResearchTab meta={meta} zone={zone} onUseInBuilder={(definition) => {
+            <ResearchModes meta={meta} zone={zone} open={researchPart} target={guideStop?.kind === "tour" && guideStop.tab === "research" ? guideStop.target : null} onUseInBuilder={(definition) => {
               setBuilderSeed((previous) => ({ definition, version: (previous?.version ?? 0) + 1 }));
               setTab("builder");
             }} /></Guard>

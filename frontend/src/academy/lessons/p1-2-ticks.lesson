@@ -37,7 +37,7 @@ On a USDT perpetual, **one coin gains or loses $1 for every $1 the price moves**
 | ETH | $0.01 | $0.01 | 0.001 ETH |
 | A coin priced around $1 | $0.0001 | $0.0001 | often 1 coin |
 
-The app reads every coin's tick and quantity step from Binance's market list, so the backtester always uses the real values.
+The app reads every market's tick and quantity step from Binance's market list, so the backtester always uses the real values.
 
 :::deeper Classic futures work differently
 On CME futures each contract has a fixed **multiplier**. One ES (S&P 500) contract is worth $50 per index point, and its tick of 0.25 points is worth $12.50. A common beginner mistake is to treat $12.50 as the value of a point, which makes every result four times too small (this project's first brief made it; finding F-003).

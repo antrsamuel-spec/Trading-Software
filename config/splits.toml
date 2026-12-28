@@ -1,0 +1,53 @@
+# Stock splits of contracts on Binance (D-146).
+#
+# When a company splits its shares 8 for 1, Binance pauses the contract, multiplies every position by 8 and divides the
+# price by 8. Its old candles and trades stay as they were, so the price seems to fall by 87.5 % in one candle. The app
+# converts older prices and sizes with this table (src/tradinglab/splits.py for tests, frontend/src/live/splits.ts for the
+# screens). "new" shares for "old" shares; "at" is the first minute of trading at the new price (UTC).
+#
+# Found by scripts/find_splits.py in Binance's own candles: a pause of more than an hour, then a price that differs by a
+# whole number. The ratio was compared with the company's or the fund's announcement ("source").
+# Splits after `checked_until` are recognised in the candles while the app runs and are marked as found automatically.
+checked_until = 2026-12-25
+
+[[split]]
+symbol = "CRWDUSDT"
+at = 2026-07-02T13:35:00Z
+new = 4
+old = 1
+source = "CrowdStrike, Form 8-K of 3 June 2026"
+
+[[split]]
+symbol = "KORUUSDT"
+at = 2026-07-15T09:35:00Z
+new = 20
+old = 1
+source = "Direxion Shares ETF Trust, Form 497 of June 2026"
+
+[[split]]
+symbol = "BITOUSDT"
+at = 2026-11-19T02:18:00Z
+new = 1
+old = 2
+source = "ProShares, press release of 3 November 2026"
+
+[[split]]
+symbol = "SNDKUSDT"
+at = 2026-11-20T02:45:00Z
+new = 8
+old = 1
+source = "Notices of several exchanges on Sandisk's 8 for 1 split of 20 November 2026"
+
+[[split]]
+symbol = "SNXXUSDT"
+at = 2026-12-08T02:45:00Z
+new = 1
+old = 8
+source = "Candles (factor 8.3 after a pause of 104 minutes); one other platform's notice names 1 for 8"
+
+[[split]]
+symbol = "CYPHUSDT"
+at = 2026-12-11T02:45:00Z
+new = 1
+old = 10
+source = "Cypherpunk Technologies, Form 8-K of 9 December 2026"

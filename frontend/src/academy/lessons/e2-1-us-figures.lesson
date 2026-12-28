@@ -3,7 +3,7 @@ id: us-figures
 track: e-macro
 order: 1
 title: Reading a US figure: new, usual, unusual
-minutes: 11
+minutes: 26
 scope: app
 tools: terminal
 needs: world-economy
@@ -77,6 +77,53 @@ The last twelve figures with the one before each. The app shows the newest versi
 :::
 
 So never build a story on one month. Three months in the same direction are a trend, one is a dot.
+
+# The hour of the jobs report
+
+The report on new jobs usually appears on the first Friday of a month at 08:30 in New York. We compared Bitcoin's one-hour ranges on those Fridays with the same hours of other Fridays, 2022 to 2026:
+
+| Hour in New York | First Friday of the month (60) | Other Fridays (200) |
+|---|---|---|
+| 08:00 to 09:00 | **1.40 %** | 0.91 % |
+| 09:00 to 10:00 | 1.31 % | 1.22 % |
+| 10:00 to 11:00 | 1.43 % | 1.41 % |
+
+The extra movement sits in the hour of the report and is nearly gone in the next. A stop that is fine on any Friday may be hit by ordinary noise of that hour. The count uses the first Friday as the date, which misses the few months when the report came on another day.
+
+:::exercise base-effect The yearly figure next month
+Write `yearly_after(yearly, dropping, coming)`. `yearly` is today's yearly inflation in percent, `dropping` the monthly change that leaves the twelve months, `coming` the new monthly change. Return next month's yearly figure in percent: `((1 + yearly/100) / (1 + dropping/100) * (1 + coming/100) - 1) * 100`.
+~~~starter
+def yearly_after(yearly, dropping, coming):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def yearly_after(yearly, dropping, coming):
+    return ((1 + yearly / 100) / (1 + dropping / 100) * (1 + coming / 100) - 1) * 100
+~~~check
+assert abs(yearly_after(3.0, 0.3, 0.3) - 3.0) < 1e-9, "the same month in and out changes nothing"
+assert yearly_after(4.1, 0.8, 0.3) < 3.7, "a large month leaving pulls the figure down"
+assert abs(yearly_after(4.1, 0.8, 0.3) - 3.5836) < 0.001, "1.041 / 1.008 * 1.003 - 1"
+assert yearly_after(2.0, 0.0, 0.6) > 2.5, "a large new month pushes it up"
+~~~
+:::
+
+# Questions to check yourself
+
+1. Why is "3.7 % after 3.7 %" not the same as "nothing happened"?
+2. Next month, a monthly rise of 0.9 drops out. What happens to the yearly figure if prices rise by 0.2?
+3. What would you do differently in the hour of a jobs report?
+
+:::deeper Answers
+1. A month dropped out and another came in; both may have been large.
+2. It falls by about 0.7 points, without anything having calmed this month.
+3. Smaller size or no new trade: the range of that hour was about half again as large.
+:::
+
+# In short
+
+- Read a figure next to the one before, a year ago, the average and the range.
+- "Unusual?" counts the distance from average in usual swings.
+- The yearly figure also moves when old months leave.
+- The hour of the jobs report was clearly wilder in Bitcoin; the next hour was not.
 
 # Quiz
 

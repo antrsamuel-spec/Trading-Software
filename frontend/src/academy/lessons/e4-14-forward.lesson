@@ -1,0 +1,168 @@
+---
+id: edge-forward
+track: e-edge
+order: 14
+title: After the test, lock it and wait
+minutes: 40
+scope: app
+tools: research, terminal
+needs: edge-luck
+summary: "A test chosen after looking at the results flatters itself. How to lock a rule, count only what came after, how long to wait, what happened to the best ideas of 2022 to 2025 in 2026, and a journal for your own trades."
+---
+
+# A good result is a starting line
+
+You tried several conditions and one looked good. You kept that one **because** it looked good. Some of its result is the rule, and some is the luck that made you choose it. From the test alone you cannot tell how much is which.
+
+There is one way to find out that nobody can talk themselves out of: **fix the rule today, and look only at what happens from today on.** No past data can have helped to choose it, because it did not exist yet.
+
+# What happened to the best ideas
+
+We did this with the app's own list of ideas. Ten coins together, candles from 2022 to the end of 2025, the ten ideas with the largest |z|, each locked in the direction found. Then 2026 to 25 December, and nothing else. The question was written down before any result was looked at.
+
+:::figure locked-after
+The ten strongest ideas on daily candles, held 5 days: their advantage up to 2025, and in 2026.
+:::
+
+| | Daily candles, held 5 days | 4-hour candles, held 1 day |
+|---|---|---|
+| Ideas judged | 81 | 87 |
+| Beat chance on their own, up to 2025 | 4 | 13 |
+| Of the 10 strongest: kept their direction in 2026 | 7 | 4 |
+| Earned their costs in 2026 | 5 | 3 |
+| Average advantage per case, up to 2025 | +2.33 % | +0.62 % |
+| The same ideas in 2026 | +0.57 % | +0.07 % |
+
+On daily candles about a quarter of the advantage was left, on 4-hour candles about a tenth. Some ideas held, several turned round. "Closes at the very top of a wide candle", the strongest of all on 4-hour candles with z = 3.15, did **worse** than any moment in 2026.
+
+This is not bad luck in one year. It is what choosing the best of many does: the chosen ones are those where luck helped, and luck does not repeat.
+
+# What a lock fixes
+
+| Fixed | Why |
+|---|---|
+| The condition and its settings | Changing a number later is a new rule |
+| The markets and the candles | Dropping the coin that failed improves any result |
+| The holding time | It is part of the idea |
+| The direction | A rule that may be read both ways is always right |
+| The day | Only candles that close after it count |
+
+:::tour research #ev-step-condition
+**Set up the condition** in the laboratory as usual and run it.
+:::
+
+:::tour research #ev-step-run
+**Then lock it.** Under "Every case" in the result is the button **Lock this test**. The rule appears in a list above the results, with what it showed on that day. **Check now** counts the new cases.
+:::
+
+The list is kept in this browser only, at most 20 tests. SAVE puts it into your backup file.
+
+# What a check counts
+
+Only cases decided on candles that closed after you locked. Each is compared with **any moment of that same later time**, not of the years before. If the whole market rose after the lock, a buying rule is not praised for it.
+
+The page then says one of four things:
+
+| It says | Meaning |
+|---|---|
+| Too few new cases | Fewer than 8: an average of so few means nothing |
+| Holding up so far | Your way, by more than the cases scatter |
+| Your way, not yet certain | Your way, but no difference at all is still inside the range |
+| Against it so far | No better than any moment in your direction |
+
+# How long to wait
+
+The average of a few cases jumps around. It becomes steadier with the square root of their number. A difference stands clearly above zero when it is about twice its uncertainty:
+
+$$ n \approx \left(\frac{2 \times \text{scatter}}{\text{advantage}}\right)^2 $$
+
+With a scatter of 4 % per case and an advantage of 0.5 %, that is (8 / 0.5)² = **256 cases**. A rule that is true ten times a year would need a quarter of a century. A rule that is true every week needs five years.
+
+:::drill cases-needed
+:::
+
+So choose rules that are true often, test several markets together, and accept that for rare conditions there may never be a clear answer.
+
+# Decide beforehand when to stop
+
+Write down on the day of the lock, for example: "After 60 cases I drop it if less than half of the tested advantage is left." A limit chosen after the losses is chosen by the mood of the day.
+
+# The test of yourself
+
+A locked test shows what the **rule** did. It does not show what **you** did: whether you took every case, at which price, and whether you moved the stop. For that there is the journal.
+
+:::tour terminal #jrnl-form run=BTC+JRNL
+**One line per trade.** Market, side, entry, stop, and later the exit. The result is shown in R, multiples of what you risked, after your costs.
+:::
+
+If the locked test holds up and your journal does not, the gap is in the execution. If both fail, it is the rule.
+
+:::exercise only-after Count only what came after
+Write `after_lock(cases, lock, way)`. `cases` is a list of `(day, move, usual)`: the day the case was decided, the move that followed, and the move after any moment of that time, both in percent. `way` is 1 for buying and -1 for selling. Count only days **after** `lock`. Return the number of such cases and their average advantage `way * (move - usual)`, or `(0, None)` when there are none.
+~~~starter
+def after_lock(cases, lock, way):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def after_lock(cases, lock, way):
+    gains = [way * (move - usual) for day, move, usual in cases if day > lock]
+    if not gains:
+        return 0, None
+    return len(gains), sum(gains) / len(gains)
+~~~check
+cases = [(1, 5.0, 1.0), (2, 3.0, 1.0), (3, 0.0, 1.0), (4, 4.0, 2.0)]
+assert after_lock(cases, 2, 1) == (2, 0.5), "days 3 and 4: advantages -1 and +2"
+assert after_lock(cases, 2, -1) == (2, -0.5), "selling turns the sign"
+assert after_lock(cases, 4, 1) == (0, None), "the day of the lock itself does not count"
+assert after_lock(cases, 0, 1)[0] == 4, "all four lie after day 0"
+~~~
+:::
+
+:::warn
+Locking the same idea again with a fresh date after a bad stretch starts the count anew and hides it. So does locking twenty rules and remembering the two that held: count them all.
+:::
+
+# Questions to check yourself
+
+1. Why compare the new cases with any moment since the lock, and not with any moment of the whole history?
+2. Scatter 3 %, advantage 0.3 % per case. About how many cases until the average is clear?
+3. You locked 20 rules. A year later, one is "holding up". What do you conclude?
+
+:::deeper Answers
+1. Because the market as a whole may have risen or fallen since. A buying rule in a rising market looks good without telling anything.
+2. (6 / 0.3)² = **400**.
+3. Little. With 20 rules and no edge in any of them, one looking good is to be expected. Lock that one again and count from new.
+:::
+
+# In short
+
+- Choosing the best result also chooses the most luck.
+- A lock fixes condition, markets, holding time, direction and day.
+- Only later candles count, against any moment of the same later time.
+- Small advantages need hundreds of cases.
+- In our run the ten strongest ideas kept a quarter of their advantage at best.
+
+# Quiz
+
+? Why is a locked test better than the unseen part of a backtest?
+* The future could not have been looked at while the rule was chosen
+- It uses more data
+- It ignores costs
+> An unseen part is only unseen until you have looked at it once.
+
+? A rule fails. You change one number and lock it again. What is it?
+* A new rule, counting from today
+- The same rule, improved
+- Still covered by the old cases
+> Every change starts the clock again.
+
+? Our ten strongest daily ideas averaged +2.33 % up to 2025. What did they average in 2026?
+- +2.33 %
+- About −2 %
+* +0.57 %
+> Most of what had made them the strongest did not repeat.
+
+? After 4 new cases the average is very good. What does it say?
+* Nearly nothing yet
+- The rule works
+- Raise the stake
+> The app needs at least 8 cases to say anything, and usually far more are needed.

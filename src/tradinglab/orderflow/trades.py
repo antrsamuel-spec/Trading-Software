@@ -50,6 +50,7 @@ from ..contracts import ContractSpec
 from ..data.binance_http import DATA_ARCHIVE, FUTURES_API, BytesGetter, JsonGetter, get_bytes, get_json
 from ..data.cache import utc_now
 from ..data.errors import DataError, DataLimitExceeded, ProviderError, TradeDataNotConfigured
+from ..splits import adjust_trades, split_book
 
 log = logging.getLogger(__name__)
 
@@ -579,7 +580,7 @@ class TradeService:
         if frames:
             combined = pd.concat(frames, ignore_index=True)
             combined = combined[(combined["ts"] >= pd.Timestamp(start)) & (combined["ts"] < pd.Timestamp(end))]
-            result.trades = combined.sort_values(["ts", "trade_id"], kind="stable").reset_index(drop=True)
+            result.trades = adjust_trades(combined.sort_values(["ts", "trade_id"], kind="stable").reset_index(drop=True), split_book().of(symbol))
         for hour in result.missing_hours:
             p = parts[hour]
             result.gaps.append((hour, p.covered_from if p is not None and p.covered_from else hour + HOUR))

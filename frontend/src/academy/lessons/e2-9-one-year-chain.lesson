@@ -3,7 +3,7 @@ id: one-year-chain
 track: e-macro
 order: 9
 title: One year, one chain: from a strait to the key rate
-minutes: 12
+minutes: 26
 scope: app
 tools: terminal
 needs: us-figures, inflation-parts, rate-path, oil-gas, straits
@@ -83,6 +83,56 @@ The chain explains oil, inflation and rates rather well, *afterwards*. For Bitco
 :::deeper Was it really the strait?
 The order in time fits: first ships, then oil, then prices, then rates. That is not proof. Other things happened in the same year, and we chose this example *because* it fits so well. A fair test would list all large drops in traffic since 2019 and count how often oil followed. `DATA` has the straits as a file ([[data-files]]).
 :::
+
+# Find the delay yourself
+
+"Oil moves first, prices in the shops follow." With two monthly series you can ask by how many months:
+
+:::exercise best-lag By how many months does it follow?
+Write `best_lag(first, second, most)`. For each lag from 0 to `most`, pair `first[i]` with `second[i + lag]` and compute the correlation. Return the lag with the highest correlation. All series are long enough.
+~~~starter
+def best_lag(first, second, most):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+import numpy as np
+
+def best_lag(first, second, most):
+    def corr(lag):
+        a = np.array(first[:len(first) - lag], dtype=float)
+        b = np.array(second[lag:], dtype=float)
+        return np.corrcoef(a, b)[0, 1]
+    return max(range(most + 1), key=corr)
+~~~check
+import numpy as np
+x = list(np.sin(np.arange(60) / 3))
+late = [0, 0] + x[:-2]
+assert best_lag(x, late, 6) == 2, "the second is the first, two months later"
+assert best_lag(x, x, 6) == 0, "the same series has no delay"
+rng = np.random.default_rng(1)
+a, b = list(rng.normal(size=40)), list(rng.normal(size=40))
+assert best_lag(a, b, 12) in range(13), "with pure noise some lag still comes out on top"
+~~~
+:::
+
+Look at the last line of the check: **with pure noise, a best lag comes out too.** Whoever tries thirteen delays and reports the best has searched ([[edge-luck]]). Name the delay you expect first, then test that one.
+
+# Questions to check yourself
+
+1. Why did the Fed wait half a year?
+2. You find that coins follow oil "after 11 weeks". What do you ask?
+3. Which link of the chain was weakest in 2026?
+
+:::deeper Answers
+1. Energy jumps often pass; it waited to see whether other prices followed.
+2. How many delays were tried, and whether it holds in other years.
+3. The last one: from rates to Bitcoin.
+:::
+
+# In short
+
+- One event can travel from ships to rates over months.
+- Each link has its own expectation; surprise moves prices.
+- A delay found by searching is a guess until it holds on new data.
 
 # Quiz
 

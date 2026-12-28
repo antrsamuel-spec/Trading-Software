@@ -10,13 +10,19 @@
  * Only created by the chart after the first-visit notice was confirmed (the Chart tab needs the market
  * list, which loads after it, D-094).
  */
+import { meteredFetch } from "./budget";
 import { HeatStore, niceRow } from "./heatStore";
 import { LocalBook, type DepthEvent, type DepthSnapshot } from "./orderBook";
 import type { Trade } from "./tape";
 
 export const STREAM_HOST = "wss://fstream.binance.com";
-export const DEPTH_URL = (s: string) => `${STREAM_HOST}/public/stream?streams=${s.toLowerCase()}@depth@100ms`;
-export const TRADES_URL = (s: string) => `${STREAM_HOST}/market/stream?streams=${s.toLowerCase()}@aggTrade`;
+/** Sent once a second for every market, whether anybody trades or not: it tells a quiet market from a dead connection (F-114). */
+export const heartbeat = (s: string) => `${s.toLowerCase()}@markPrice@1s`;
+/** The `/public` path has no mark price: the top of Bitcoin's book, twice a second, does the same there. */
+const BOOK_HEARTBEAT = "btcusdt@depth5@500ms";
+const depthStream = (s: string) => `${s.toLowerCase()}@depth@100ms`;
+export const DEPTH_URL = (s: string) => `${STREAM_HOST}/public/stream?streams=${depthStream(s)}/${BOOK_HEARTBEAT}`;
+export const TRADES_URL = (s: string) => `${STREAM_HOST}/market/stream?streams=${s.toLowerCase()}@aggTrade/${heartbeat(s)}`;
 export const SNAPSHOT_URL = (s: string) => `https://fapi.binance.com/fapi/v1/depth?symbol=${s.toUpperCase()}&limit=1000`;
 
 export const RECENT_TRADES_URL = (s: string) => `https://fapi.binance.com/fapi/v1/aggTrades?symbol=${s.toUpperCase()}&limit=1000`;
@@ -39,7 +45,7 @@ export type FeedState = "connecting" | "syncing" | "live" | "reconnecting" | "st
 export interface FeedStatus {
   state: FeedState;
   message: string | null;
-  /** Local clock (ms) of the last message from Binance */
+  /** Local clock (ms) of the last message from Binance; of the two connections the one that has been silent for longer counts. */
   lastMessage: number;
   /** Exchange time minus local time (ms) */
   clockOffset: number;
@@ -53,7 +59,7 @@ export interface FeedDeps {
   now: () => number;
 }
 
-const defaultDeps = (): FeedDeps => ({ WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() });
+const defaultDeps = (): FeedDeps => ({ WebSocket: globalThis.WebSocket, fetch: meteredFetch, now: () => Date.now() });
 
 export class LiveFeed {
   readonly book = new LocalBook();
@@ -77,6 +83,8 @@ export class LiveFeed {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private ticker: ReturnType<typeof setInterval> | null = null;
   private fetching = false;
+  /** Local clock of the last message on each of the two connections. */
+  private heard = { book: 0, trades: 0 };
   private lastSnapshotAt = 0;
   private lastFetchAt = -Infinity;
   private fetchTimer: ReturnType<typeof setTimeout> | null = null;
@@ -105,6 +113,7 @@ export class LiveFeed {
   start(): void {
     this.closeSockets();
     const gen = ++this.generation;
+    this.heard = { book: this.deps.now(), trades: this.deps.now() };
     this.book.reset();
     this.setState("connecting", null);
     const { WebSocket: WS } = this.deps;
@@ -139,9 +148,14 @@ export class LiveFeed {
 
   /** Feed raw stream messages (also used by the tests). */
   onDepth(raw: string): void {
-    const msg = JSON.parse(raw) as { data?: DepthEvent } & Partial<DepthEvent>;
+    const msg = JSON.parse(raw) as { stream?: string; data?: DepthEvent } & Partial<DepthEvent>;
     const ev = (msg.data ?? msg) as DepthEvent;
-    this.seen(ev.E);
+    this.seen("book", ev.E);
+    if (msg.stream && msg.stream !== depthStream(this.symbol)) {
+      // Nothing has changed in a quiet book yet: it starts from a snapshot all the same.
+      if (!this.book.synced && !this.fetching) void this.fetchSnapshot();
+      return;
+    }
     const result = this.book.onEvent(ev);
     if (result === "gap") {
       this.status.gaps += 1;
@@ -161,7 +175,8 @@ export class LiveFeed {
   onTrade(raw: string): void {
     const msg = JSON.parse(raw) as { data?: TradeEvent } & Partial<TradeEvent>;
     const t = (msg.data ?? msg) as TradeEvent;
-    this.seen(t.E);
+    this.seen("trades", t.E);
+    if (t.e && t.e !== "aggTrade") return;   // the heartbeat
     this.store?.addTrade(Number(t.p), Number(t.q), t.m, t.T);
     if (!(t.a > this.lastTradeId)) return;
     // Aggregated trade ids are consecutive: a jump means trades were missed while the connection was down.
@@ -209,9 +224,10 @@ export class LiveFeed {
     this.traded.set(t.p, v);
   }
 
-  private seen(exchangeTime: number): void {
+  private seen(from: "book" | "trades", exchangeTime: number): void {
     const local = this.deps.now();
-    this.status.lastMessage = local;
+    this.heard[from] = local;
+    this.status.lastMessage = Math.min(this.heard.book, this.heard.trades);
     if (Number.isFinite(exchangeTime)) {
       // Latency only ever delays messages: keep the smallest offset seen recently, so the newest
       // column never sits in the future.
@@ -326,7 +342,7 @@ export class LiveFeed {
   }
 }
 
-interface TradeEvent { a: number; E: number; T: number; p: string; q: string; m: boolean }
+interface TradeEvent { e?: string; a: number; E: number; T: number; p: string; q: string; m: boolean }
 
 const toTrade = (t: TradeEvent): Trade => ({ id: t.a, t: t.T, p: Number(t.p), q: Number(t.q), sell: t.m });
 

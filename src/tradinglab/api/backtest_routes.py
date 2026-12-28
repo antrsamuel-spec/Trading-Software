@@ -20,6 +20,7 @@ from ..backtest.robustness import MAX_RUNS, robustness_report
 from ..backtest.risk import SIZING_MODES, STOP_MODES, TARGET_MODES, RiskConfig
 from ..backtest.report import result_to_dict, sweep_to_dict, trades_to_csv, walk_forward_to_dict
 from ..backtest.lookahead import lookahead_violations
+from ..backtest.payments import attach_payments
 from ..backtest.strategies import BUILDER_PREFIX, STRATEGIES, make_strategy, strategy_class
 from ..builder.store import list_saved
 from ..contracts import get_contract
@@ -27,7 +28,7 @@ from ..data.errors import DataError, InvalidRequest, NotFound
 from ..data.schema import interval_delta
 from ..data.service import DEFAULT_SOURCE, MarketDataService
 from ..freshness import assess
-from ..altdata.service import attach as attach_alt
+from ..altdata.service import attach as attach_alt, attach_cot, attach_money
 from ..orderflow.features import MAX_ORDERFLOW_DAYS, load_orderflow_bars, orderflow_days
 from ..quality import gap_report
 
@@ -172,6 +173,118 @@ def with_alt(app_state, spec, data, bars: pd.DataFrame, interval: str, sources=(
     return data, attach_alt(bars, interval, frames)
 
 
+def with_payments(app_state, spec, data, bars: pd.DataFrame, interval: str, source: str):
+    """Adds the funding payments and dividends of a perpetual contract, so that a test pays and receives them (D-146)."""
+    if source != "binance" or spec.roll is not None or not spec.binance_symbol or bars.empty:
+        return data, bars
+    delta, note = interval_delta(interval), None
+    try:
+        rates, complete = app_state.ranking_data.payments(spec.binance_symbol, bars.index[0], bars.index[-1] + delta)
+    except DataError as exc:
+        return SimpleNamespace(warnings=[*data.warnings, f"The funding payments could not be loaded, so this result leaves them out. ({exc})"],
+                               observed_rolls=data.observed_rolls, back_adjusted=data.back_adjusted), bars
+    if not complete:
+        note = "Not all funding payments of this period could be loaded, so this result counts only a part of them."
+    if note:
+        data = SimpleNamespace(warnings=[*data.warnings, note], observed_rolls=data.observed_rolls, back_adjusted=data.back_adjusted)
+    return data, attach_payments(bars, delta, rates)
+
+
+def with_markets(app_state, data, bars: pd.DataFrame, request: BacktestRequest, names, default_days: dict[str, int]):
+    """The closing prices of further markets that a rule looks at, next to the candles (D-150). Same source, same length of
+    candle and same window, so each price is known when the candle closes, like the market's own."""
+    if bars.empty or not names:
+        return data, bars
+    out, notes, delta = bars.copy(), [], interval_delta(request.interval)
+    for name in sorted(names):
+        if name == request.symbol.upper():
+            out[f"other:{name}"] = out["close"]
+            continue
+        window = request.model_copy(update={"symbol": name, "days": None, "start": bars.index[0].to_pydatetime(),
+                                            "end": (bars.index[-1] + delta).to_pydatetime()})
+        try:
+            _, _, theirs = _load(app_state.service, window, default_days[request.interval])
+        except DataError as exc:
+            raise InvalidRequest(f"A rule looks at {name}, and its candles could not be loaded. ({exc})") from exc
+        column = theirs["close"].reindex(out.index)
+        missing = int(column.isna().sum())
+        if missing:
+            notes.append(f"{name} has no candle for {missing} of these {len(out)}; a rule that looks at it is not true there.")
+        out[f"other:{name}"] = column.astype("float64")
+    if notes:
+        data = SimpleNamespace(warnings=[*data.warnings, *notes], observed_rolls=getattr(data, "observed_rolls", []),
+                               back_adjusted=getattr(data, "back_adjusted", True))
+    return data, out
+
+
+def with_cot(app_state, data, bars: pd.DataFrame, interval: str, names):
+    """The CFTC positions that a rule looks at, each from the moment the report was public (D-151)."""
+    if bars.empty or not names:
+        return data, bars
+    notes = []
+    for name in sorted(names):
+        frame = app_state.alt_service.cot(name)
+        bars = attach_cot(bars, interval, name, frame)
+        missing = int(bars[f"cot:{name}:spec"].isna().sum())
+        if missing:
+            notes.append(f"For {missing} of these {len(bars)} candles there is no CFTC report of {name} younger than 16 days "
+                         "(reports are used from 2023); a rule that looks at it is not true there.")
+    if notes:
+        data = SimpleNamespace(warnings=[*data.warnings, *notes], observed_rolls=getattr(data, "observed_rolls", []),
+                               back_adjusted=getattr(data, "back_adjusted", True))
+    return data, bars
+
+
+def with_money(app_state, data, bars: pd.DataFrame, interval: str, keys):
+    """Liquidity, mood and attention that a rule looks at, each from the moment it could be used (D-153 to D-155)."""
+    if bars.empty or not keys:
+        return data, bars
+    notes = []
+    for key in sorted(keys):
+        bars = attach_money(bars, interval, key, app_state.alt_service.money(key))
+        column, what = {"liquidity": ("money:net", "figure for dollar liquidity"), "fear": ("money:fear", "fear and greed value")}.get(
+            key, (f"money:{key}", f"Wikipedia count for {key[5:]}"))
+        missing = int(bars[column].isna().sum())
+        if missing:
+            notes.append(f"For {missing} of these {len(bars)} candles there is no {what} (they are used from 2023); "
+                         "a rule that looks at it is not true there.")
+    if notes:
+        data = SimpleNamespace(warnings=[*data.warnings, *notes], observed_rolls=getattr(data, "observed_rolls", []),
+                               back_adjusted=getattr(data, "back_adjusted", True))
+    return data, bars
+
+
+def with_spot(app_state, spec, data, bars: pd.DataFrame, interval: str, source: str):
+    """The spot candles of the same market next to the contract's (D-152)."""
+    if bars.empty:
+        return data, bars
+    if source != "binance" or not spec.binance_symbol or spec.session.home is not None:
+        raise InvalidRequest(f"A rule looks at the spot market, and {spec.symbol} has none here: it is offered for coins on Binance.")
+    theirs = app_state.alt_service.spot(spec.binance_symbol, interval, bars.index[0], bars.index[-1] + interval_delta(interval))
+    out = bars.copy()
+    for column in ("close", "volume", "buy"):
+        out[f"spot:{column}"] = theirs[column].reindex(out.index).astype("float64")
+    missing = int(out["spot:close"].isna().sum())
+    if missing:
+        data = SimpleNamespace(warnings=[*data.warnings, f"There is no spot candle for {missing} of these {len(out)}; a rule that looks at spot is not true there."],
+                               observed_rolls=getattr(data, "observed_rolls", []), back_adjusted=getattr(data, "back_adjusted", True))
+    return data, out
+
+
+def _needs(name: str, what: str) -> frozenset:
+    try:
+        return frozenset(getattr(strategy_class(name), what))
+    except (ValueError, DataError):
+        return frozenset()
+
+
+def _needs_spot(name: str) -> bool:
+    try:
+        return strategy_class(name).needs_spot
+    except (ValueError, DataError):
+        return False
+
+
 def _load_any(app_state, request: BacktestRequest, default_days: dict[str, int]):
     if _needs_orderflow(request.strategy):
         spec, data, bars = _load_orderflow(app_state, request)
@@ -180,6 +293,12 @@ def _load_any(app_state, request: BacktestRequest, default_days: dict[str, int])
     sources = _needs_alt(request.strategy)
     if sources:
         data, bars = with_alt(app_state, spec, data, bars, request.interval, sources)
+    data, bars = with_markets(app_state, data, bars, request, _needs(request.strategy, "needs_markets"), default_days)
+    data, bars = with_cot(app_state, data, bars, request.interval, _needs(request.strategy, "needs_cot"))
+    data, bars = with_money(app_state, data, bars, request.interval, _needs(request.strategy, "needs_money"))
+    if _needs_spot(request.strategy):
+        data, bars = with_spot(app_state, spec, data, bars, request.interval, request.source)
+    data, bars = with_payments(app_state, spec, data, bars, request.interval, request.source)
     return spec, data, bars
 
 

@@ -17,6 +17,7 @@ import { priceBoard } from "../live/prices";
 import { foldStories } from "../news/classify";
 import { newsFeed } from "../news/feed";
 import { emptyQuery, matchesNews, parseNews, searches, subscribeSearches, toggleSearch } from "../news/search";
+import { newsNames } from "../news/names";
 import { coinName } from "../tickers";
 import { timeframe } from "./command";
 import { FN, FN_GROUPS, FUNCTIONS, type Fn } from "./functions";
@@ -61,9 +62,9 @@ const ago = (ms: number) => (ms < 3_600_000 ? `${Math.max(0, Math.floor(ms / 60_
 export function Headlines({ i, page, zone, visible, symbol }: ScreenProps) {
   const feed = newsFeed(), top = page.fn === "TOP", query = parseNews(page.arg), searching = !top && !emptyQuery(query), saved = useSyncExternalStore(subscribeSearches, searches);
   useFeed(visible ? (fn) => feed.subscribe(fn) : null, `news${visible}`, 300);
-  const coin = symbol?.base_asset ?? page.symbol;
+  const coin = symbol?.base_asset ?? page.symbol, names = symbol ? newsNames(symbol) : [coin];
   const list = feed.items.filter((n) => (top ? n.level === 2 : searching ? matchesNews(query, n)
-    : n.level >= 1 && (n.affects.includes(coin) || n.affects.includes("market"))));
+    : n.level >= 1 && n.affects.some((a) => a === "market" || names.includes(a))));
   const stories = foldStories(list.slice(0, 250)).slice(0, 100), oldest = feed.items[feed.items.length - 1]?.time;
   return (
     <div className="term-screen">
@@ -110,7 +111,7 @@ export function EconomicCalendar({ i, page, zone, visible }: ScreenProps) {
       {past && errors.length > 0 && <div className="banner" role="alert">{errors.join(" ")}</div>}
       <div className="term-scroll">
         <table className="term-table">
-          <thead><tr><th>{past ? "Ago" : "In"}</th><th>When</th><th className="wide">Event</th>{past ? <th className="wide">Result</th> : <><th>Kind</th><th>Coins</th></>}</tr></thead>
+          <thead><tr><th>{past ? "Ago" : "In"}</th><th>When</th><th className="wide">Event</th>{past ? <th className="wide">Result</th> : <><th>Kind</th><th>Concerns</th></>}</tr></thead>
           <tbody>{list.map((e) => (
             <tr key={e.id} className={e.importance === 3 ? "big" : ""} title={`${e.why} Source: ${e.source}.`}>
               <td className="mono">{countdown(e.t - now)}</td><td className="muted">{formatFull(e.t / 1000, zone)}{e.tentative ? " (may change)" : ""}</td><td className="wide">{e.title}</td>

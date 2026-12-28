@@ -7,7 +7,7 @@ tags: [finding]
 
 # F-095: Bitcoin stayed inside the expected range more often than a bell curve
 
-Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Lesson: [[AC E1.7 The expected range on your chart]]
+Index: [[Findings]] · Phase: [[Phase 58 - Options Desk and World]] · Lesson: [[AC E2.7 The expected range on your chart]]
 
 > **In plain words:** options expected larger days than most of those that came.
 

@@ -2,6 +2,7 @@
  * Prices and 24-hour change for every market at once (D-108), for the market search. One request to Binance's
  * 24-hour ticker list (all perpetuals), kept for 30 seconds; the search reloads it when it opens again.
  */
+import { meteredFetch } from "./budget";
 export const TICKERS_24H_URL = "https://fapi.binance.com/fapi/v1/ticker/24hr";
 const KEEP_MS = 30_000;
 
@@ -23,7 +24,7 @@ let cache: { at: number; data: Map<string, Ticker24h> } | null = null;
 let pending: Promise<Map<string, Ticker24h>> | null = null;
 
 /** All tickers; a recent copy is reused, a failed request gives the last copy or an empty map. */
-export function loadTickers(fetchFn: typeof fetch = globalThis.fetch.bind(globalThis), now = Date.now()): Promise<Map<string, Ticker24h>> {
+export function loadTickers(fetchFn: typeof fetch = meteredFetch, now = Date.now()): Promise<Map<string, Ticker24h>> {
   if (cache && now - cache.at < KEEP_MS) return Promise.resolve(cache.data);
   pending ??= fetchFn(TICKERS_24H_URL)
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))

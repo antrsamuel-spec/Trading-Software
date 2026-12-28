@@ -1,0 +1,153 @@
+---
+id: edge-mood
+track: e-edge
+order: 13
+title: Fear, greed and attention
+minutes: 40
+scope: app
+tools: terminal, research
+needs: edge-luck
+summary: "Buy when others are fearful." What the fear and greed index is made of, why it mostly repeats the chart, how page views measure attention, and what our tests of the popular rules showed.
+---
+
+# A number for a mood
+
+Every day alternative.me publishes one number for the crypto market: **0** is extreme fear, **100** extreme greed. It is mixed from how hard the price swings, how strong the rise or fall is, how much is traded, what is written on social media, how large Bitcoin's share is and what people search for.
+
+:::tour terminal #mood-verdict run=BTC+MOOD
+**Today's value, in words.** With the values one and four weeks before, and how often it was this low since 2023.
+:::
+
+Look at the ingredients again. Much of the index **is** the price: its swings and its direction. When the price fell hard, the index says fear. That is worth knowing before you expect it to tell you something the chart does not.
+
+:::figure mood-follows
+A drawing with random numbers: an index built from the price of the last days turns after the price, not before it.
+:::
+
+# The old saying
+
+"Be fearful when others are greedy, and greedy when others are fearful." As a rule it reads: buy below 20, sell above 80. That can be tested exactly, so we did. Press a button under the chart to repeat it.
+
+:::tour terminal #mood-test run=BTC+MOOD
+**Two buttons.** Each puts its question into the laboratory: what followed, over five days, against any moment.
+:::
+
+# Attention
+
+A different question: not how people feel, but how many are looking. The app reads how often the article about a market was opened on the English Wikipedia. More readers than usual often means news, a large move, or a story that reaches people who do not follow markets.
+
+The measure compares the last **7 days** with the last **90**:
+
+$$ \text{attention} = \left(\frac{\text{average of 7 days}}{\text{average of 90 days}} - 1\right) \times 100 $$
+
+:::tour terminal #mood-wiki run=BTC+MOOD
+**Views per day, averaged over a week.** The spikes are days of news.
+:::
+
+:::drill views-above
+:::
+
+# When is it known?
+
+The index of a day is published at its start; the app uses it from 06:00 world time. Wikipedia counts a day after it has ended, sometimes late, so the app uses them **two days** after the day. Weekly averages make that delay matter less.
+
+:::exercise attention The measure of attention
+Write `attention(views, long)`: for each day from the `long`-th on, the average of the last 7 views compared with the average of the last `long`, in percent above (negative: below). Earlier days get `None`. Both averages include the day itself.
+~~~starter
+def attention(views, long):
+    raise NotImplementedError("Replace this line with your code")
+~~~solution
+def attention(views, long):
+    out = []
+    for i in range(len(views)):
+        if i < long - 1:
+            out.append(None)
+            continue
+        week = views[i - 6:i + 1]
+        all_ = views[i - long + 1:i + 1]
+        out.append((sum(week) / len(week) / (sum(all_) / len(all_)) - 1) * 100)
+    return out
+~~~check
+flat = attention([50] * 20, 14)
+assert flat[:13] == [None] * 13, "no value before there are `long` days"
+assert abs(flat[13]) < 1e-9, "the same every day means 0 %"
+jump = attention([100] * 14 + [300] * 7, 21)[-1]
+assert abs(jump - (300 / ((14 * 100 + 7 * 300) / 21) - 1) * 100) < 1e-9, "the week of 300 against all 21 days"
+assert attention([100] * 14 + [0] * 7, 21)[-1] == -100, "a week without readers is 100 % below"
+~~~
+:::
+
+# What we tested
+
+Written down before looking: ten coins together, daily candles from September 2023 to 25 December 2026; for attention, each coin's own article.
+
+| Condition | Held | Cases | Difference to any moment | Chance does this | Unseen part, after costs |
+|---|---|---|---|---|---|
+| Fear and greed below 20 | 5 days | 310 | −0.121 % | 91 in 100 | −0.751 % |
+| the same | 20 days | 120 | −2.776 % | 44 in 100 | −5.819 % |
+| Fear and greed above 80 | 5 days | 110 | +5.915 % | 3 in 100 | – |
+| the same | 20 days | 50 | +2.265 % | 76 in 100 | – |
+| Up more than 20 points in a week | 5 days | 180 | −2.637 % | 13 in 100 | +1.658 % |
+| Down more than 20 points in a week | 5 days | 230 | +0.877 % | 58 in 100 | −3.479 % |
+| Views more than 50 % above their 90-day average | 5 days | 167 | +1.655 % | 23 in 100 | −2.705 % |
+| Views more than 100 % above | 5 days | 65 | +2.356 % | 20 in 100 | −3.695 % |
+| Views more than 30 % below | 5 days | 328 | +0.440 % | 65 in 100 | +0.335 % |
+
+**Nothing passed.** Buying after extreme fear did no better than buying on any day. Extreme greed looks spectacular over five days, +5.9 %, which chance reaches only 3 times in 100, and it is the opposite of the old saying. But its 110 cases are **11 days** times ten coins, from five short periods of 2024 and January 2025, all in a strong rise, and none in the part held back. We asked 17 questions; with that many, one result this rare turns up by luck in about four tries of ten. The app marks it "too few cases".
+
+Attention showed the same: more readers than usual were followed by slightly better days than usual, within chance, and in the held-back part by worse ones.
+
+# How to use it
+
+1. As a **thermometer**: how crowded is the mood, is anybody paying attention?
+2. As a **filter** to test together with a rule of your own, not alone.
+3. When the index says fear, ask what in the price made it so.
+
+:::warn
+The index is one company's recipe and can be changed by it. Page views of an article can jump for reasons that have nothing to do with the market, such as a film or a scandal.
+:::
+
+# Questions to check yourself
+
+1. The index reads 12 after a week of falling prices. What have you learned that the chart did not show?
+2. Views of the week: 30,000 a day; average of 90 days: 20,000. What is the measure?
+3. A test of "greed above 80" looks very good and rests on 11 days of one rising market. What do you conclude?
+
+:::deeper Answers
+1. Perhaps the social and search part; the rest repeats the price.
+2. (30,000 / 20,000 − 1) × 100 = **+50 %**.
+3. Nothing yet. So few separate moments from one market phase cannot show a rule; write it down and test it on later data.
+:::
+
+# In short
+
+- The fear and greed index is largely made from the price itself.
+- Page views measure attention, not opinion; they jump with news.
+- Both are used by the app only once they could be known.
+- In our tests no extreme of mood or attention told more than chance.
+
+# Quiz
+
+? What is the fear and greed index largely built from?
+* Measures of the price and trading itself, plus social media and searches
+- A vote of professional traders only
+- The interest rates of central banks
+> So it often repeats what the chart shows.
+
+? The index is 85. What does our test say follows?
+- A fall within five days
+- A rise within five days, proven
+* Nothing that can be trusted: the good-looking result rests on a handful of days of one rise
+> Eleven days in five short periods, none in the held-back part.
+
+? Views of an article doubled this week. What do you know?
+* More people are looking than usual; why, and what follows, is open
+- The price will rise
+- Big investors are buying
+> Attention is not a direction.
+
+? From when does the app use a day's page views?
+- The moment the day begins
+* Two days after the day
+- One month later
+> Counts arrive after a day has ended, sometimes late.

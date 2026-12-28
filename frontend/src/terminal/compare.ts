@@ -4,6 +4,7 @@
  * not for volatility or correlation.
  */
 import type { SymbolInfo } from "../api";
+import { assetOf, classOf, isCoin } from "../assets";
 import { exactTicker } from "../tickers";
 
 export interface Candle { time: number; open: number; high: number; low: number; close: number; /** In dollars, where it was asked for. */ volume?: number }
@@ -19,13 +20,14 @@ export const SPANS = [
 ];
 const MOST_OTHERS = 5;
 
-/** "ETH SOL 90D": the coins to compare with `self`, and the period. Without a coin: Bitcoin, or Ether and Solana for Bitcoin. */
+/** "ETH SOL 90D": the markets to compare with `self`, and the period. Without one: Bitcoin for a coin, the S&P 500 for a stock, Ether and Solana for Bitcoin. */
 export function compareArgs(arg: string, symbols: readonly SymbolInfo[], self: string): { span: (typeof SPANS)[number]; others: SymbolInfo[] } {
   const words = arg.trim().split(/[\s,]+/).filter(Boolean), list = symbols as SymbolInfo[];
   const span = SPANS.find((s) => words.some((w) => w.toUpperCase() === s.id)) ?? SPANS[1]!;
   const read = (w: readonly string[]) => [...new Set(w.map((x) => exactTicker(list, x)).filter((s): s is SymbolInfo => !!s?.binance_symbol && s.symbol !== self))].slice(0, MOST_OTHERS);
   const typed = read(words.filter((w) => w.toUpperCase() !== span.id));
-  return { span, others: typed.length ? typed : read(self === "BTC" ? ["ETH", "SOL"] : ["BTC"]) };
+  const me = symbols.find((s) => s.symbol === self), usual = self === "BTC" ? ["ETH", "SOL"] : !me || isCoin(me) ? ["BTC"] : [...(assetOf(me)?.of ? [assetOf(me)!.of!] : []), ...(classOf(me) === "STOCKS" ? ["SPY", "QQQ"] : ["XAU", "SPY"]), "BTC"];
+  return { span, others: typed.length ? typed : read(usual).slice(0, self === "BTC" ? 2 : !me || isCoin(me) ? 1 : 3) };
 }
 
 /** Keeps the candles that every series has, so that all lines start at the same moment. */

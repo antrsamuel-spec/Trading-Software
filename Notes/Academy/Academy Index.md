@@ -8,7 +8,7 @@ tags: [academy, index]
 
 Up: [[Index]] · Decision: [[D-090 The Academy - lessons in the app and in the vault|D-090]] · Plain English: [[PE-25 The Academy]]
 
-**182 lessons**, about 79.9 hours in all. Open it in the app with the cap icon above the settings gear.
+**202 lessons**, about 99 hours in all. Open it in the app with the cap icon above the settings gear.
 
 ## How it is organised
 
@@ -134,8 +134,8 @@ Research, Builder, Backtest, Optimize, Robustness and Portfolio: every button, a
 | 6.12 | [[AC 6.12 Order-flow strategies and their limits\|Order-flow strategies and their limits]] | This app | 7 |
 | 6.13 | [[AC 6.13 Combining strategies\|Combining strategies]] | This app | 11 |
 | 6.14 | [[AC 6.14 From idea to evidence - a research routine\|From idea to evidence: a research routine]] | General | 7 |
-| 6.15 | [[AC 6.15 Time quarters - a popular idea, tested\|Time quarters: a popular idea, tested]] | This app | 14 |
-| 6.16 | [[AC 6.16 Data as files - check it yourself\|Data as files: check it yourself]] | This app | 12 |
+| 6.15 | [[AC 6.15 Time quarters - a popular idea, tested\|Time quarters: a popular idea, tested]] | This app | 26 |
+| 6.16 | [[AC 6.16 Data as files - check it yourself\|Data as files: check it yourself]] | This app | 22 |
 
 ### Phase 7 · Working as a trader
 
@@ -146,7 +146,7 @@ A trading plan, one trade from start to finish, managing trades, a journal, a ro
 | 7.1 | [[AC 7.1 Your trading plan\|Your trading plan]] | General | 12 |
 | 7.2 | [[AC 7.2 One trade from idea to review\|One trade from idea to review]] | General | 12 |
 | 7.3 | [[AC 7.3 Managing open trades\|Managing open trades]] | General | 11 |
-| 7.4 | [[AC 7.4 Journal and review - learning from your own record\|Journal and review: learning from your own record]] | General | 11 |
+| 7.4 | [[AC 7.4 Journal and review - learning from your own record\|Journal and review: learning from your own record]] | General | 15 |
 | 7.5 | [[AC 7.5 The mental side of trading\|The mental side of trading]] | General | 6 |
 | 7.6 | [[AC 7.6 The working day of a trader\|The working day of a trader]] | General | 9 |
 | 7.7 | [[AC 7.7 Your practice plan - from watching to proof\|Your practice plan: from watching to proof]] | General | 10 |
@@ -292,19 +292,40 @@ Trend, carry and momentum with their evidence and their decay, ranking many coin
 
 ## Electives (optional, by relevance)
 
+### Looking for an edge · Essential for this app
+
+What followed a condition, how much of it is luck, 129 ideas at once, hours and months, who moves first, similar times, pairs, another market, futures positions, the spot market, dollar liquidity, mood and attention, locked tests, and one idea followed from the first look to the last test. With the results of our own runs, the bad ones included. Everybody can find a rule that worked. This track shows how to find out whether it was more than luck, whether it pays its costs, and whether it was still there afterwards. Most ideas end on the way, and you will see where.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E1.1 | [[AC E1.1 What followed every time\|What followed every time?]] | This app | 45 |
+| E1.2 | [[AC E1.2 How much of it is luck\|How much of it is luck?]] | This app | 50 |
+| E1.3 | [[AC E1.3 Testing 129 ideas at once\|Testing 129 ideas at once]] | This app | 45 |
+| E1.4 | [[AC E1.4 Hours, weekdays, months\|Hours, weekdays, months]] | This app | 45 |
+| E1.5 | [[AC E1.5 Who moves first\|Who moves first?]] | This app | 40 |
+| E1.6 | [[AC E1.6 It looks just like last March\|It looks just like last March]] | This app | 40 |
+| E1.7 | [[AC E1.7 Two markets that belong together\|Two markets that belong together]] | This app | 50 |
+| E1.8 | [[AC E1.8 One idea, from the first look to the last test\|One idea, from the first look to the last test]] | This app | 50 |
+| E1.9 | [[AC E1.9 Another market as a condition\|Another market as a condition]] | This app | 40 |
+| E1.10 | [[AC E1.10 Who holds the futures\|Who holds the futures]] | This app | 45 |
+| E1.11 | [[AC E1.11 Spot and contract\|Spot and contract]] | This app | 40 |
+| E1.12 | [[AC E1.12 Dollar liquidity\|Dollar liquidity]] | This app | 45 |
+| E1.13 | [[AC E1.13 Fear, greed and attention\|Fear, greed and attention]] | This app | 40 |
+| E1.14 | [[AC E1.14 After the test, lock it and wait\|After the test, lock it and wait]] | This app | 40 |
+
 ### Reading the options market · Highly relevant
 
 Walls, expiries and the gamma field in two and three dimensions, vanna and charm, option flow, the gamma state and expected ranges, each on the page of the app that shows it. Those who sold options have to trade the coin itself to stay safe. Where they must do that, and how much, can be estimated, and tested against what the price did next.
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E1.1 | [[AC E1.1 Gamma, strike by strike\|Gamma, strike by strike]] | This app | 13 |
-| E1.2 | [[AC E1.2 Expiries and coins side by side\|Expiries and coins side by side]] | This app | 11 |
-| E1.3 | [[AC E1.3 The gamma field, and the replay of a day\|The gamma field, and the replay of a day]] | This app | 12 |
-| E1.4 | [[AC E1.4 Vanna and charm - when time and volatility move the hedge\|Vanna and charm: when time and volatility move the hedge]] | This app | 13 |
-| E1.5 | [[AC E1.5 Who pays for what - option trades as they happen\|Who pays for what: option trades as they happen]] | This app | 12 |
-| E1.6 | [[AC E1.6 The state of the market, and what could change it\|The state of the market, and what could change it]] | This app | 14 |
-| E1.7 | [[AC E1.7 The expected range on your chart\|The expected range on your chart]] | This app | 10 |
+| E2.1 | [[AC E2.1 Gamma, strike by strike\|Gamma, strike by strike]] | This app | 30 |
+| E2.2 | [[AC E2.2 Expiries and coins side by side\|Expiries and coins side by side]] | This app | 28 |
+| E2.3 | [[AC E2.3 The gamma field, and the replay of a day\|The gamma field, and the replay of a day]] | This app | 26 |
+| E2.4 | [[AC E2.4 Vanna and charm - when time and volatility move the hedge\|Vanna and charm: when time and volatility move the hedge]] | This app | 30 |
+| E2.5 | [[AC E2.5 Who pays for what - option trades as they happen\|Who pays for what: option trades as they happen]] | This app | 26 |
+| E2.6 | [[AC E2.6 The state of the market, and what could change it\|The state of the market, and what could change it]] | This app | 32 |
+| E2.7 | [[AC E2.7 The expected range on your chart\|The expected range on your chart]] | This app | 24 |
 
 ### Reading the world economy · Highly relevant
 
@@ -312,15 +333,28 @@ US figures, inflation taken apart, yield curves, real yields, the path of the ke
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E2.1 | [[AC E2.1 Reading a US figure - new, usual, unusual\|Reading a US figure: new, usual, unusual]] | This app | 11 |
-| E2.2 | [[AC E2.2 What inflation is made of\|What inflation is made of]] | This app | 12 |
-| E2.3 | [[AC E2.3 The yield curve in two and three dimensions\|The yield curve in two and three dimensions]] | This app | 13 |
-| E2.4 | [[AC E2.4 What is left after inflation\|What is left after inflation]] | This app | 11 |
-| E2.5 | [[AC E2.5 Where the key rate may go\|Where the key rate may go]] | This app | 13 |
-| E2.6 | [[AC E2.6 Which currency is moving\|Which currency is moving?]] | This app | 9 |
-| E2.7 | [[AC E2.7 Oil and gas - much or little for the season\|Oil and gas: much or little for the season?]] | This app | 10 |
-| E2.8 | [[AC E2.8 Straits, ships and pictures from space\|Straits, ships and pictures from space]] | This app | 13 |
-| E2.9 | [[AC E2.9 One year, one chain - from a strait to the key rate\|One year, one chain: from a strait to the key rate]] | This app | 12 |
+| E3.1 | [[AC E3.1 Reading a US figure - new, usual, unusual\|Reading a US figure: new, usual, unusual]] | This app | 26 |
+| E3.2 | [[AC E3.2 What inflation is made of\|What inflation is made of]] | This app | 24 |
+| E3.3 | [[AC E3.3 The yield curve in two and three dimensions\|The yield curve in two and three dimensions]] | This app | 24 |
+| E3.4 | [[AC E3.4 What is left after inflation\|What is left after inflation]] | This app | 24 |
+| E3.5 | [[AC E3.5 Where the key rate may go\|Where the key rate may go]] | This app | 28 |
+| E3.6 | [[AC E3.6 Which currency is moving\|Which currency is moving?]] | This app | 22 |
+| E3.7 | [[AC E3.7 Oil and gas - much or little for the season\|Oil and gas: much or little for the season?]] | This app | 22 |
+| E3.8 | [[AC E3.8 Straits, ships and pictures from space\|Straits, ships and pictures from space]] | This app | 24 |
+| E3.9 | [[AC E3.9 One year, one chain - from a strait to the key rate\|One year, one chain: from a strait to the key rate]] | This app | 26 |
+
+### Shares, gold and oil around the clock · Highly relevant
+
+What a contract on a share really is, nights and weekends, who is strong, leveraged funds, what moves together, and payments inside a test, each with real numbers of the past year. About 260 markets here are not coins. They follow exchanges that close, pay dividends, split and multiply. Whoever knows how can use them and does not mistake their peculiarities for signals.
+
+| # | Lesson | Kind | Minutes |
+|---|---|---|---|
+| E4.1 | [[AC E4.1 A contract that never closes on a market that does\|A contract that never closes on a market that does]] | This app | 45 |
+| E4.2 | [[AC E4.2 Nights, weekends and the opening\|Nights, weekends and the opening]] | This app | 55 |
+| E4.3 | [[AC E4.3 Who is strong, and who is gaining\|Who is strong, and who is gaining]] | This app | 50 |
+| E4.4 | [[AC E4.4 Three times a day is not three times a year\|Three times a day is not three times a year]] | General | 45 |
+| E4.5 | [[AC E4.5 One bet or ten What moves together\|One bet or ten? What moves together]] | This app | 45 |
+| E4.6 | [[AC E4.6 Funding, dividends and splits in a test\|Funding, dividends and splits in a test]] | This app | 40 |
 
 ### Make the app yours · Nice to have
 
@@ -328,7 +362,7 @@ Layouts, colour themes and how the Academy itself works. Comfort matters when yo
 
 | # | Lesson | Kind | Minutes |
 |---|---|---|---|
-| E3.1 | [[AC E3.1 Layouts, colours and the Academy itself\|Layouts, colours and the Academy itself]] | This app | 5 |
+| E5.1 | [[AC E5.1 Layouts, colours and the Academy itself\|Layouts, colours and the Academy itself]] | This app | 5 |
 
 ## For whoever edits the lessons
 

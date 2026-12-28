@@ -59,6 +59,12 @@ Start here. Every note is reachable from this page.
 | [[Phase 56 - Volume Nodes and Absorption]] | Merged into main |
 | [[Phase 57 - Volume Profile]] | Merged into main |
 | [[Phase 58 - Options Desk and World]] | Merged into main |
+| [[Phase 59 - Every Market]] | Merged into main |
+| [[Phase 60 - Edge Lab]] | Merged into main |
+| [[Phase 61 - Outside Numbers]] | Merged into main |
+| [[Phase 62 - Money and Mood]] | Merged into main |
+| [[Phase 63 - Following Through]] | Merged into main |
+| [[Phase 64 - Deeper Lessons]] | Merged into main |
 | [[Phase 15 - Live Order-Book Heatmap]] | Merged into `main` 2026-11-30 (branch `phase-15-live-heatmap`, merged directly at the owner's request, no pull request) |
 | [[Phase 14 - Chart Layouts and Indicators]] | Merged into `main` (pull request #24) |
 | [[Phase 13 - Liquidity Heatmap]] | Merged into `main` |
@@ -139,6 +145,12 @@ Start here. Every note is reachable from this page.
 | 2026-12-21 S59 | [[2026-12-21 S59 Volume nodes, absorption and a review]] | [[PE-S59 Session 59 story]] |
 | 2026-12-21 S60 | [[2026-12-21 S60 Volume profile and absorption numbers]] | [[PE-S60 Session 60 story]] |
 | 2026-12-25 S61 | [[2026-12-25 S61 Options desk, rates and the world]] | [[PE-S61 Session 61 story]] |
+| 2026-12-25 S62 | [[2026-12-25 S62 Every market]] | [[PE-S62 Session 62 story]] |
+| 2026-12-25 S63 | [[2026-12-25 S63 Edge lab]] | [[PE-S63 Session 63 story]] |
+| 2026-12-28 S64 | [[2026-12-28 S64 Outside numbers]] | [[PE-S64 Session 64 story]] |
+| 2026-12-28 S65 | [[2026-12-28 S65 Money and mood]] | [[PE-S65 Session 65 story]] |
+| 2026-12-28 S66 | [[2026-12-28 S66 Following through]] | [[PE-S66 Session 66 story]] |
+| 2026-12-28 S67 | [[2026-12-28 S67 Deeper lessons]] | [[PE-S67 Session 67 story]] |
 
 ## The app runs in the browser
 

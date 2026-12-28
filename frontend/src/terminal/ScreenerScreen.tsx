@@ -9,7 +9,8 @@ import { allLive, marketsOf } from "./MonitorScreens";
 import { NumberBox, trim } from "./optionParts";
 import { LiveState, pct, priceText, side, Tick, useFeed, useTerminal, type ScreenProps } from "./parts";
 import { dailyOf, EXAMPLES, FIELD, FIELDS, fits, MOST_CONDITIONS, parseScreen, writeScreen, type Condition, type Daily, type Field, type Screen } from "./screen";
-import { sectorName, sectorOf, SECTORS } from "./sectors";
+import { ClassButtons, SectorMenu } from "./GroupPicker";
+import { inGroup, sectorName, sectorOf, SECTORS } from "./sectors";
 import { addList, deleteScreen, pickSymbol, saveScreen, setPage } from "./store";
 
 const ROWS = 100;
@@ -27,7 +28,7 @@ export function Screener({ i, page, meta, visible }: ScreenProps) {
   const fields = [...new Set([...screen.conditions.map((c) => c.field), ...(screen.sort ? [screen.sort.by] : [])])].map((id) => FIELD(id)!);
   const deep = fields.some((f) => f.daily), all = allMarkets(), active = screen.conditions.length > 0 || screen.sector !== "";
   // The live conditions come first: candles are loaded only for markets that can still fit.
-  const first = active ? marketsOf(meta).filter(({ s, r }) => (!screen.sector || sectorOf(s) === screen.sector) && screen.conditions.every((c) => { const f = FIELD(c.field)!; return f.daily || fits(c, f.get(r, null)); })) : [];
+  const first = active ? marketsOf(meta).filter(({ s, r }) => inGroup(s, screen.sector) && screen.conditions.every((c) => { const f = FIELD(c.field)!; return f.daily || fits(c, f.get(r, null)); })) : [];
   const btc = "BTCUSDT", names = first.map((m) => m.s.binance_symbol!);
   const key = deep && visible ? [btc, ...[...first].sort((a, b) => b.r.volume - a.r.volume).map((m) => m.s.binance_symbol!).filter((b) => b !== btc)].join() : "";
   const wish = useRef("");
@@ -66,7 +67,7 @@ export function Screener({ i, page, meta, visible }: ScreenProps) {
       <button type="button" className="th-sort" data-sort={f.id} onClick={() => go({ ...screen, sort: { by: f.id, down: sort.by === f.id ? !sort.down : true } })}>{f.label}{sort.by === f.id ? (sort.down ? " ▾" : " ▴") : ""}</button>
     </th>
   );
-  const mine = screens.find((x) => x.arg === page.arg);
+  const mine = screens.find((x) => x.arg === page.arg), many = !SECTORS.some((x) => x.id === screen.sector);
   const [made, setMade] = useState<string | null>(null);
   useEffect(() => setMade(null), [page.arg]);
   const toList = () => {
@@ -84,7 +85,8 @@ export function Screener({ i, page, meta, visible }: ScreenProps) {
           {screens.length > 0 && <optgroup label="Yours">{screens.map((x) => <option key={x.name} value={x.arg}>{x.name}</option>)}</optgroup>}
           <optgroup label="Examples">{EXAMPLES.map((x) => <option key={x.name} value={x.arg}>{x.name}</option>)}</optgroup>
         </select>
-        <label>Sector <select value={screen.sector} aria-label="Sector" onChange={(e) => go({ ...screen, sector: e.target.value })}><option value="">All</option>{SECTORS.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+        <ClassButtons value={screen.sector} onPick={(sector) => go({ ...screen, sector })} />
+        <SectorMenu value={screen.sector} onPick={(sector) => go({ ...screen, sector })} />
         {active && (mine ? <button type="button" className="btn ghost" data-do="forget" onClick={() => deleteScreen(mine.name)}>Forget "{mine.name}"</button>
           : <button type="button" className="btn ghost" data-do="save" onClick={() => { const n = window.prompt("Name for this screen:", ""); if (n) saveScreen(n, page.arg); }}>Save this screen</button>)}
         {listed.length > 0 && !open && <button type="button" className="btn ghost" data-do="list" onClick={toList}>Make a watchlist</button>}
@@ -108,12 +110,12 @@ export function Screener({ i, page, meta, visible }: ScreenProps) {
         </p>}
         {listed.length > 0 && (
           <table className="term-table eqs">
-            <thead><tr><th>Market</th><th>Last</th>{columns.map(head)}{!screen.sector && <th>Sector</th>}</tr></thead>
+            <thead><tr><th>Market</th><th>Last</th>{columns.map(head)}{many && <th>Sector</th>}</tr></thead>
             <tbody>{listed.slice(0, ROWS).map(({ s, r }) => (
               <tr key={s.symbol} data-market={s.symbol} className={page.symbol === s.symbol ? "on" : ""} onClick={() => pickSymbol(i, s.symbol)}>
                 <th scope="row" title={coinName(s)}>{s.symbol}</th><td><Tick value={r.price}>{priceText(r.price, s)}</Tick></td>
                 {columns.map((f) => { const v = value(f, r, s.binance_symbol!); return <td key={f.id} data-field={f.id} data-v={v === null ? "" : f.unit === "percent" ? `${Number(v.toPrecision(6))}%` : Number(v.toPrecision(8))} className={signedField(f) ? side(v) : ""}>{text(f, v)}</td>; })}
-                {!screen.sector && <td>{sectorName(sectorOf(s))}</td>}
+                {many && <td>{sectorName(sectorOf(s))}</td>}
               </tr>
             ))}</tbody>
           </table>

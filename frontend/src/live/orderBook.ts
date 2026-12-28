@@ -51,7 +51,8 @@ export class LocalBook {
     }
     if (ev.u < this.lastU || (!this.awaitingFirst && ev.u === this.lastU)) return "stale";
     if (this.awaitingFirst) {
-      if (ev.U > this.lastU) {
+      // In a quiet market the next event comes long after the snapshot and simply continues it (`pu`).
+      if (ev.U > this.lastU && ev.pu !== this.lastU) {
         this.synced = false;
         return "gap";
       }

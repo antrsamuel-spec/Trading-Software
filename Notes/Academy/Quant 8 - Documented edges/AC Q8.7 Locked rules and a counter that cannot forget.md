@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/q8-07-locked-rules.lesson
 
 > **In plain words:** How to lock a rule with a fingerprint and a time stamp before the first run, a research log that shows when it was changed, a counter that raises the required t-statistic by itself, and collecting your own history of funding and open interest.
 
-Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|A margin and liquidation simulator]] · Next: [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]]
+Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|A margin and liquidation simulator]] · Next: [[AC E1.1 What followed every time|What followed every time?]]
 
 | | |
 |---|---|
@@ -349,4 +349,4 @@ The results are in lessons [[AC Q8.1 Trend - the oldest documented edge|Trend: t
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|A margin and liquidation simulator]] · Next: [[AC E1.1 Gamma, strike by strike|Gamma, strike by strike]]
+Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|A margin and liquidation simulator]] · Next: [[AC E1.1 What followed every time|What followed every time?]]

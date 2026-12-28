@@ -1,5 +1,6 @@
 """F-074: background loading works in short slices, and HTTP errors are never read as data."""
 import asyncio
+import json
 import io
 import urllib.error
 import urllib.request
@@ -109,6 +110,7 @@ def test_a_missing_file_is_none_in_the_browser(monkeypatch):
 def in_browser(monkeypatch):
     monkeypatch.setattr(binance_http, "IN_BROWSER", True)
     monkeypatch.setattr(binance_http, "_paused_until", 0.0)
+    monkeypatch.setattr(binance_http, "_refused_until", 0.0)
     monkeypatch.setattr(binance_http.time, "sleep", lambda s: pytest.fail("the engine must not wait in the browser"))
     return monkeypatch
 
@@ -123,9 +125,23 @@ def test_near_the_limit_only_background_work_rests(in_browser):
 
 def test_over_the_limit_fails_at_once_with_an_explanation(in_browser):
     in_browser.setattr(urllib.request, "urlopen", browser.checked_urlopen(lambda r, **k: Answer(429, b"{}", {"Retry-After": "60"})))
-    with pytest.raises(ProviderError, match="rate limit"):
+    with pytest.raises(ProviderError, match="asks for a pause of about 1 minute"):
         binance_http.get_json("https://x", {})
     assert binance_http.paused()
+
+
+def test_during_a_ban_nothing_is_asked(in_browser):
+    """F-117: a page cannot read Retry-After, the end stands in the answer, and asking on would make the ban longer."""
+    until, asked = int((binance_http.time.time() + 600) * 1000), []
+    def answer(r, **k):
+        asked.append(r)
+        return Answer(418, json.dumps({"code": -1003, "msg": f"banned until {until}. Please use the websocket"}).encode())
+    in_browser.setattr(urllib.request, "urlopen", browser.checked_urlopen(answer))
+    for _ in range(3):
+        with pytest.raises(ProviderError, match="pause of about 10 minutes"):
+            binance_http.get_json("https://x", {})
+    assert len(asked) == 1 and binance_http.paused()
+    assert 580 < binance_http._refused_until - binance_http.time.monotonic() <= 600
 
 
 def test_the_unfinished_hour_loads_in_slices_too(tmp_path):

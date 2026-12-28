@@ -12,6 +12,7 @@
  * quantities are counted in whole quantity steps, POC ties go to the row nearest the bar's middle and then
  * to the lower row, and cumulative delta restarts at UTC midnight.
  */
+import { meteredFetch } from "./budget";
 import type { FootprintBar, FootprintLevel } from "../api";
 import { TRADES_URL, type FeedDeps } from "./feed";
 
@@ -186,7 +187,7 @@ export class TradeStream {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private listeners = new Set<() => void>();
 
-  constructor(readonly symbol: string, private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() }) {}
+  constructor(readonly symbol: string, private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: meteredFetch, now: () => Date.now() }) {}
 
   subscribe(fn: () => void): () => void {
     this.listeners.add(fn);
@@ -228,11 +229,14 @@ export class TradeStream {
   }
 
   onMessage(raw: string): void {
-    const t = parseAggTrade(raw);
-    if (!t) return;
+    const t = parseAggTrade(raw), beat = !t && raw.includes('"markPriceUpdate"');
+    if (!t && !beat) return;
+    const began = this.state !== "live";
     this.retries = 0;
     this.state = "live";
     this.lastMessage = this.d.now();
+    // Nobody traded, but the connection is alive (F-114).
+    if (!t) { if (began) for (const fn of this.listeners) fn(); return; }
     if (t.id <= this.lastId) return;
     if (this.lastId && t.id > this.lastId + 1) this.gap = true;
     this.lastId = t.id;
