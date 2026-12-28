@@ -80,7 +80,7 @@ Each receives your IP address, browser details and which picture, strait, sea ar
 - Legal basis: as for market data above.
 - Bluesky Social, PBC (USA) is an independent controller: bsky.social/about/support/privacy-policy.
 
-**Everything else stays on your device.** Calculations, downloaded prices, saved strategies and portfolios, and your settings are stored only in your browser. See [[LT 07 Browser storage|Browser storage]].
+**Everything else stays on your device.** Calculations, downloaded prices, saved strategies and portfolios, your settings and a log of errors the app ran into are stored only in your browser. See [[LT 07 Browser storage|Browser storage]].
 
 ## 3. Service providers
 

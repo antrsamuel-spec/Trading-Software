@@ -1,4 +1,5 @@
 /** Small parts shared by the terminal's screens (D-123). */
+import { record } from "../errorLog";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { Meta, SymbolInfo } from "../api";
@@ -68,6 +69,7 @@ export function useLoad<T>(load: (() => Promise<T>) | null, key: string, every =
     const run = () => load().then((data) => { if (!live) return; failures = 0; window.clearTimeout(retry); setGot({ key, data, error: null }); },
       (e: unknown) => {
         if (!live) return;
+        record(key, e);
         setGot((g) => ({ key, data: g.key === key ? g.data : null, error: e instanceof Error ? e.message : String(e) }));
         const wait = nextTry(++failures, every);
         window.clearTimeout(retry);

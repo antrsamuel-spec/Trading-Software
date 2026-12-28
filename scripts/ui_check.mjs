@@ -3483,6 +3483,13 @@ try {
   check("the page and engine contact only the hosts named in the privacy policy and the CSP", inHeader.size > 10 && unnamed.length === 0, `${contacted.length} contacted; not named: ${unnamed.join(", ") || "none"}`);
   await click("lg-doc-storage");
   await sleep(150);
+  // OBRIUM item 30: the local error log takes out addresses and queries, and can be emptied.
+  await js(`window.dispatchEvent(new ErrorEvent("error", { error: new Error("test fault for me@example.com at https://example.org/a?token=1") }))`);
+  await sleep(300);
+  const logged = await text("lg-errors");
+  check("error log: an error is noted without the email address or the address's query", /test fault for \[email\] at https:\/\/example\.org\/a/.test(logged) && !/me@example|token=/.test(logged), logged);
+  await click("lg-errors-clear"); await sleep(200);
+  check("error log: it can be emptied", /nothing has been noted/.test(await text("lg-errors")), await text("lg-errors"));
   await click("lg-clear-storage");
   await sleep(1500);
   check("Legal: clearing the site's browser storage removes every key and the engine's database",

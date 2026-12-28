@@ -165,3 +165,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-159 The imprint comes from the environment\|D-159]] | Name and address come from environment variables, not the public repository | OBRIUM brief | Active |
 | [[D-160 The app is called OBRIUM\|D-160]] | The app is called OBRIUM | Owner request | Active |
 | [[D-161 A volume profile indicator, and profiles on the side you choose\|D-161]] | A volume profile indicator, and profiles on the side you choose | Owner request | Active |
+| [[D-162 Figures are checked against the exchange, and errors are logged here\|D-162]] | A number check against the exchange, and a local error log without an outside service | OBRIUM brief | Active |
