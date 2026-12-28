@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { cssVariables, greeting, LAYOUTS, luminance, mix, PRESETS, resolvePalette, TOKENS } from "./theme";
+import { cssVariables, greeting, LAYOUTS, luminance, mix, PRESETS, resolvePalette, TOKENS, DEFAULT_APPEARANCE, loadAppearance, UI_SIZE } from "./theme";
 
 describe("appearance", () => {
   it("every preset defines every colour", () => {
@@ -29,7 +29,16 @@ describe("appearance", () => {
     expect(greeting("  Ada   Lovelace ")).toBe("Where do you want to go, Ada Lovelace?");
     expect(greeting("x".repeat(90))).toBe(`Where do you want to go, ${"x".repeat(40)}?`);
   });
-  it("offers five layout templates", () => {
-    expect(LAYOUTS.map((l) => l.id)).toEqual(["ribbon", "sidebar", "tabs", "compact", "focus"]);
+  it("offers six layout templates, the thin frame first and as the default", () => {
+    expect(LAYOUTS.map((l) => l.id)).toEqual(["frame", "ribbon", "sidebar", "tabs", "compact", "focus"]);
+    expect(DEFAULT_APPEARANCE).toMatchObject({ layout: "frame", size: 100 });
+  });
+
+  it("moves the old default layout to the frame once, keeps a choice, and keeps the size in its limits", () => {
+    const saved = (value: object) => { vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(value) }); const got = loadAppearance(); vi.unstubAllGlobals(); return got; };
+    expect(saved({ v: 2, layout: "ribbon", preset: "obsidian" }).layout).toBe("frame");
+    expect(saved({ v: 3, layout: "ribbon", preset: "obsidian" }).layout).toBe("ribbon");
+    expect(saved({ v: 2, layout: "sidebar", preset: "binance" })).toMatchObject({ layout: "sidebar", preset: "binance", size: 100 });
+    expect([saved({ v: 3, size: 20 }).size, saved({ v: 3, size: 900 }).size, saved({ v: 3, size: 85 }).size]).toEqual([UI_SIZE.min, UI_SIZE.max, 85]);
   });
 });

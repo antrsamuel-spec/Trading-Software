@@ -9,6 +9,8 @@ export interface Extra { id: string; label: string; where: string; description: 
 interface Props {
   value: IndicatorConfig[];
   onChange: (next: IndicatorConfig[]) => void;
+  /** Opens the boxes of one indicator. */
+  onTune: (id: string, x: number, y: number) => void;
   extras?: Extra[];
   /** A footprint chart: indicators that need its trades can be drawn. */
   trades?: boolean;
@@ -19,13 +21,11 @@ export const MAX_INDICATORS = 8;
 /** Indicators that make no sense twice on one chart. */
 const ONCE: IndicatorKind[] = ["volume", "vp", "hvn", "absorption", "expected", "quarters"];
 
-export function IndicatorMenu({ value, onChange, extras = [], trades = false, visible }: Props) {
+export function IndicatorMenu({ value, onChange, onTune, extras = [], trades = false, visible }: Props) {
   const pid = usePid(), shown = extras.filter((x) => x.on);
 
   const add = (kind: IndicatorKind) => onChange([...value, newIndicator(kind, value)]);
   const remove = (id: string) => onChange(value.filter((c) => c.id !== id));
-  const setParam = (id: string, key: string, v: number) =>
-    onChange(value.map((c) => (c.id === id ? { ...c, params: { ...c.params, [key]: v } } : c)));
 
   const count = value.length + shown.length;
 
@@ -37,22 +37,10 @@ export function IndicatorMenu({ value, onChange, extras = [], trades = false, vi
           {count === 0 && <div className="muted ind-empty">None. Add one below.</div>}
           {value.map((c) => (
             <div key={c.id} className="ind-row" data-indicator={c.id}>
-              <span className="ind-name" title={DEF[c.kind].description}>{DEF[c.kind].label}
+              <span className="ind-name" title={DEF[c.kind].description}>{indicatorTitle(c)}
                 <small className="muted">{DEF[c.kind].placement === "overlay" ? " on price" : " own pane"}{DEF[c.kind].footprintOnly && !trades && ", footprint charts only"}</small></span>
-              {DEF[c.kind].params.map((p) => (
-                <label key={p.key} className="ind-param" title={p.label}>
-                  <span className="muted">{p.label}</span>
-                  {p.choices
-                    ? <select value={c.params[p.key] ?? p.value} data-param={p.key} onChange={(e) => setParam(c.id, p.key, Number(e.target.value))}>
-                      {p.choices.map((name, v) => <option key={name} value={v}>{name}</option>)}
-                    </select>
-                    : <input type="number" min={p.min} max={p.max} step={p.step ?? 1} value={c.params[p.key] ?? p.value}
-                      data-param={p.key} onChange={(e) => {
-                        const v = Number(e.target.value);
-                        if (Number.isFinite(v) && v >= p.min && v <= p.max) setParam(c.id, p.key, v);
-                      }} />}
-                </label>
-              ))}
+              <button type="button" className="ind-tune" data-tune={c.id} aria-label={`Settings of ${indicatorTitle(c)}`} title="Settings: how it is calculated and drawn"
+                onClick={(e) => onTune(c.id, e.clientX, e.clientY)}>⚙</button>
               <button type="button" className="ind-remove" aria-label={`Remove ${indicatorTitle(c)}`} title="Remove"
                 onClick={() => remove(c.id)}>×</button>
             </div>

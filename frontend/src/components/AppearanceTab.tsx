@@ -1,5 +1,5 @@
 import {
-  DEFAULT_APPEARANCE, LAYOUTS, NAME_LENGTH, PRESETS, TOKENS, resolvePalette, useThemeVersion,
+  DEFAULT_APPEARANCE, LAYOUTS, NAME_LENGTH, PRESETS, TOKENS, UI_SIZE, resolvePalette, useThemeVersion,
   type Appearance, type TokenKey,
 } from "../theme";
 import { useEffect, useRef } from "react";
@@ -16,6 +16,7 @@ interface Props {
 /** Small schematic of each layout template. */
 function LayoutPreview({ id }: { id: string }) {
   const cells: Record<string, { cols: string; rows: string; parts: { area: string; on?: boolean }[] }> = {
+    frame: { cols: "5px 1fr", rows: "4px 1fr 2px", parts: [{ area: "1 / 1 / 4 / 2", on: true }, { area: "1 / 2 / 2 / 3" }, { area: "2 / 2 / 3 / 3" }, { area: "3 / 2 / 4 / 3" }] },
     ribbon: { cols: "10px 1fr", rows: "8px 1fr", parts: [{ area: "1 / 1 / 3 / 2", on: true }, { area: "1 / 2 / 2 / 3" }, { area: "2 / 2 / 3 / 3" }] },
     sidebar: { cols: "36px 1fr", rows: "8px 1fr", parts: [{ area: "1 / 1 / 3 / 2", on: true }, { area: "1 / 2 / 2 / 3" }, { area: "2 / 2 / 3 / 3" }] },
     tabs: { cols: "1fr", rows: "9px 1fr", parts: [{ area: "1 / 1 / 2 / 2", on: true }, { area: "2 / 1 / 3 / 2" }] },
@@ -70,6 +71,13 @@ export function AppearanceTab({ appearance, onChange }: Props) {
             </button>
           ))}
         </div>
+        <label className="ui-size">Interface size
+          <input id="ap-size" type="range" min={UI_SIZE.min} max={UI_SIZE.max} step={UI_SIZE.step} value={appearance.size ?? 100}
+            onChange={(e) => onChange({ ...appearance, size: Number(e.target.value) })} />
+          <output htmlFor="ap-size">{appearance.size ?? 100} %</output>
+          <button type="button" className="btn ghost" disabled={(appearance.size ?? 100) === 100} onClick={() => onChange({ ...appearance, size: 100 })}>Normal</button>
+          <small className="muted">The bars around the content. Text inside a chart: right-click it, "Background and text".</small>
+        </label>
       </Step>
 
       <Step n={2} title="Colour theme" hint="A starting palette. Your own colour changes below are kept on top of it." id="ap-step-theme">

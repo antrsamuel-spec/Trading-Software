@@ -1,0 +1,13 @@
+# docker compose -f recorder/compose.yaml up -d   (starts again by itself after a crash or a reboot)
+services:
+  recorder:
+    build:
+      context: ..
+      dockerfile: recorder/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"   # this machine only
+    volumes:
+      - recorder-data:/data
+volumes:
+  recorder-data:

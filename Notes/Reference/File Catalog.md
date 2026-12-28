@@ -557,9 +557,13 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/drawbar.ts` | The floating drawing bar ([[D-121 Chart names and one floating drawing bar\|D-121]]): one bar for every chart of the Chart tab |
 | `frontend/src/chart/drawings.ts` | Drawings on the candle chart ([[D-108 Drawings alarms shortcuts setups\|D-108]], [[D-121 Chart names and one floating drawing bar\|D-121]], [[D-122 Clickable drawings and a tool catalogue\|D-122]]): storage, selection, undo, and the layer that paints them |
 | `frontend/src/chart/flow.ts` | Where footprint data is missing (OBRIUM item 3): lines break there, and the candles are hatched |
+| `frontend/src/chart/footprintSettings.ts` | The footprint's boxes ([[D-171 Footprint and heatmap have their own boxes\|D-171]]): which cells are drawn, what is written in them, what counts as an imbalance and how they are coloured |
 | `frontend/src/chart/glide.ts` | Fluid live charts ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
+| `frontend/src/chart/heatSettings.ts` | The live heatmap's boxes ([[D-171 Footprint and heatmap have their own boxes\|D-171]]): what counts as bright, the colours, the quotes, the trades, the book and the opening view |
+| `frontend/src/chart/indicatorSettings.ts` | The boxes of each indicator ([[D-170 Each indicator has its own boxes for calculation and drawing\|D-170]]), made from its parameters and what it draws: how it is calculated, its shape, one box for every line, the histogram and the levels |
 | `frontend/src/chart/keepFitted.ts` | Shows the whole history of a small chart, and keeps showing it when the chart gets a new size ([[D-142 High volume nodes and heavy absorption\|D-142]]): the chart library keeps the bar width instead, which left half of an enlarged panel empty |
 | `frontend/src/chart/labels.ts` | Names beside points without covering each other ([[D-145 Every market, and the exchange behind it\|D-145]]) |
+| `frontend/src/chart/look.ts` | Everything that can be changed about how a chart looks ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]) |
 | `frontend/src/chart/relief.ts` | Surfaces in three dimensions ([[D-144 Options desk, rates and the world\|D-144]]): one WebGL 2 painter for every surface in the app, no library |
 | `frontend/src/chart/safeUpdate.ts` | Adds a live value to a chart; a value older than the last one is skipped instead of raising an error ([[F-076 Black screen when adding indicators\|F-076]]) |
 | `frontend/src/chart/setups.ts` | Chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]): a timeframe, a chart style and a set of indicators saved under a name and applied to a chart in one click |
@@ -570,6 +574,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/volumeNodes.ts` | High volume nodes and heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]): two order-flow readings, worked out and drawn on the price pane |
 | `frontend/src/chart/volumeNodesGolden.json` | Expected HVN and absorption values, made by the chart code; the chart and the engine are both tested against it ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
 | `frontend/src/chart/volumeProfile.ts` | Volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]], [[D-161 A volume profile indicator, and profiles on the side you choose\|D-161]]): how much traded at each price, drawn as bars from the left or the right edge of the chart, with the amount in every row |
+| `frontend/src/chart/workspaceTabs.ts` | Chart tabs ([[D-173 Chart tabs and a movable rail\|D-173]]): several named arrangements of charts |
 | `frontend/src/chart/zoneTime.ts` | Charts whose days, months and years begin at midnight of the chosen time zone ([[F-102 Days on the charts began at midnight world time\|F-102]]) |
 
 ### Components
@@ -594,6 +599,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/LabMarkets.tsx` | Further markets for a test in the edge lab ([[D-147 One condition, every case\|D-147]]): the more markets show the same thing, the less it is luck in one of them |
 | `frontend/src/components/LinesChart.tsx` | Several lines over time on one scale ([[D-125 Coin pages and comparisons\|D-125]]) |
 | `frontend/src/components/LockedTests.tsx` | The locked tests under "One condition" ([[D-156 A locked test counts only what came after it\|D-156]]): check later what came after the day a rule was fixed |
+| `frontend/src/components/LookBoxes.tsx` | Small boxes that change a chart ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]): one box per thing, further boxes for its parts, all made from a Model (chart/look.ts) |
 | `frontend/src/components/NewsTab.tsx` | News tab: headlines, and the notices on every tab ([[D-101 News tab and alerts\|D-101]], [[D-128 Screener, news search, notes and files\|D-128]]) |
 | `frontend/src/components/PriceStrip.tsx` | Live prices in the top bar ([[D-107 Chart style and live prices\|D-107]]) |
 | `frontend/src/components/RankingBacktest.tsx` | Backtest of a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]): rank, hold the top and the bottom, rebalance |
@@ -606,6 +612,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/SurfaceChart.tsx` | Volatility surface that can be turned ([[D-127 Options and stress tests in the browser\|D-127]]) |
 | `frontend/src/components/Tiles.tsx` | Panels that can be moved and resized freely ([[D-130 Panels and charts in a free arrangement\|D-130]]), used by the Chart tab and the Terminal |
 | `frontend/src/components/TwoLegBacktest.tsx` | Backtest of a hedged trade ([[D-136 Spot and perpetual as one position\|D-136]]): buy the coin, short its perpetual, collect the funding |
+| `frontend/src/components/WorkspaceTabs.tsx` | The chart tabs ([[D-173 Chart tabs and a movable rail\|D-173]]): choose, add, rename (double-click), drag into order, duplicate, close and bring back |
 | `frontend/src/components/WorldClocks.tsx` | Local time in the large trading cities ([[D-144 Options desk, rates and the world\|D-144]]), bright by day and faint once the sun is down there |
 | `frontend/src/components/WorldGlobe.tsx` | The globe above the headlines ([[D-140 A globe, depth and quiet skies\|D-140]]) and on the world page ([[D-144 Options desk, rates and the world\|D-144]]): turn it, zoom it, click a country |
 | `frontend/src/components/WorldMap.tsx` | The same world laid flat ([[D-144 Options desk, rates and the world\|D-144]]): drag to move, scroll to zoom, down to 60 metres to a pixel |
@@ -659,6 +666,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/field.test.ts` | Tests: the gamma field ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/flowLine.test.ts` | Tests: lines over footprint bars |
 | `frontend/src/footprintLive.test.ts` | Tests: live footprint ([[D-109 Live footprint\|D-109]]) |
+| `frontend/src/footprintSettings.test.ts` | Tests: footprint and heatmap settings |
 | `frontend/src/forward.test.ts` | Locked tests: which candles count, what is kept and what the words say |
 | `frontend/src/forward.ts` | Locked tests ([[D-156 A locked test counts only what came after it\|D-156]]): a condition, its direction and the moment they were fixed |
 | `frontend/src/glide.test.ts` | Tests: fluid live candles ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
@@ -667,6 +675,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/health.test.ts` | Tests: data health; the trade list's own state (audit: 'not live' above listed trades); gaps in the trade stream |
 | `frontend/src/heatmap.test.ts` | Tests: liquidity heatmap ([[D-096 Liquidity heatmap from the order book and Binance's depth archive\|D-096]]) |
 | `frontend/src/homeHours.ts` | Is the exchange behind a contract open? ([[D-145 Every market, and the exchange behind it\|D-145]]) The same rules as the engine (src/tradinglab/home_hours.py), from the same file: the engine sends config/home_hours.toml along with the list of markets |
+| `frontend/src/indicatorSettings.test.ts` | Tests: every indicator has its own box |
 | `frontend/src/lab.test.ts` | Tests: numbers in words; one condition; further markets; many ideas |
 | `frontend/src/lab.ts` | The edge lab ([[D-147 One condition, every case\|D-147]], [[D-148 Many ideas at once and what luck shows\|D-148]]): one condition, or many ideas at once |
 | `frontend/src/layouts.test.ts` | Tests: chart layouts ([[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]]); chart indicators ([[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]]) |
@@ -674,6 +683,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/live.test.ts` | Tests: live candles ([[D-099 Live candles and the live screen\|D-099]]); live screen ([[D-099 Live candles and the live screen\|D-099]]); calendar ([[D-100 Event calendar\|D-100]]) |
 | `frontend/src/liveHeatmap.test.ts` | Tests: local order book (Binance futures sync rules); heatmap recording; live feed; drawing helpers |
 | `frontend/src/logic.test.ts` | Tests: time formatting; number formatting; session shading runs; roll markers; footprint grid; error messages |
+| `frontend/src/look.test.ts` | Tests: what can be changed on a chart |
 | `frontend/src/main.tsx` | Starts the page and loads the two fonts |
 | `frontend/src/news.test.ts` | Tests: news rules ([[D-101 News tab and alerts\|D-101]]); news feed ([[D-101 News tab and alerts\|D-101]]); sudden moves ([[D-101 News tab and alerts\|D-101]]) |
 | `frontend/src/nextTry.ts` | How long to wait after the n-th failure in a row (ms), wherever the app asks a source again by itself: one minute, then three times as long. null: the usual next time (`every`, 0 = none) comes sooner, or it has been tried often enough |
@@ -688,6 +698,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/ranking.test.ts` | Tests: ranking backtest form; two-leg backtest form |
 | `frontend/src/referencePrice.test.ts` | Tests: the reference price of the hedging screens |
 | `frontend/src/relief.test.ts` | Tests: surfaces in three dimensions ([[D-144 Options desk, rates and the world\|D-144]]) |
+| `frontend/src/reorder.ts` | Dragging things into another order ([[D-173 Chart tabs and a movable rail\|D-173]]): the pure moves, and pointer handlers that leave ordinary clicks alone |
 | `frontend/src/research.test.ts` | Tests: signal research |
 | `frontend/src/robustness.test.ts` | Tests: robustness display |
 | `frontend/src/room.test.ts` | Tests: the height of a large drawing in a panel ([[D-144 Options desk, rates and the world\|D-144]]) |
@@ -702,6 +713,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/vite-env.d.ts` | Types of the build tool |
 | `frontend/src/volumeNodes.test.ts` | Tests: high volume nodes ([[D-142 High volume nodes and heavy absorption\|D-142]]); heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]); volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); what happened after a mark ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); chart and builder agree ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
 | `frontend/src/volumeProfileView.test.ts` | Tests: volume profile |
+| `frontend/src/workspaceTabs.test.ts` | Tests: chart tabs |
 | `frontend/src/world.test.ts` | Tests: sun and night; world clocks; the flat map; pictures of the whole earth; satellite files; sea lanes and more |
 | `frontend/src/zoneTime.test.ts` | Tests: days of a time zone on the charts ([[F-102 Days on the charts began at midnight world time\|F-102]]) |
 
@@ -734,6 +746,11 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/tradinglab/home_hours.py` | When the exchange behind a contract is open ([[D-145 Every market, and the exchange behind it\|D-145]]) |
 | `src/tradinglab/options/__init__.py` | Options gamma levels (Phase 4) |
 | `src/tradinglab/orderflow/__init__.py` | Order flow: trade-level data and footprints (Phase 3) |
+| `src/tradinglab/recorder/__init__.py` | The always-on recorder (OBRIUM item 6, [[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]): keeps public market data on the user's own machine |
+| `src/tradinglab/recorder/__main__.py` | Start the recorder: python -m tradinglab.recorder (settings from RECORDER_* variables, see docs/RECORDER.md) |
+| `src/tradinglab/recorder/collect.py` | Collects public Binance USD-M futures data and notes every stretch it could not ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
+| `src/tradinglab/recorder/server.py` | Reading what the recorder keeps: a health page and the history, for the owner only ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
+| `src/tradinglab/recorder/store.py` | What the recorder keeps: one SQLite file per UTC day, one compressed block per stream and minute ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
 | `src/tradinglab/research/__init__.py` | Research tools (Phase 9): test whether a signal predicts anything before building a strategy |
 | `src/tradinglab/research/events.py` | What followed after a condition came true? An event study, with every formula spelled out ([[D-147 One condition, every case\|D-147]]) |
 | `src/tradinglab/research/ideas.py` | The library of ideas for the scan ([[D-148 Many ideas at once and what luck shows\|D-148]]): conditions that are often written about, each as the rules of a Builder condition |
@@ -762,6 +779,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/test_other_markets.py` | Another market as a measure ([[D-150 Another market as a measure\|D-150]]): it is loaded over the same window, known at the same close, and checked for look-ahead |
 | `tests/test_payments.py` | Funding payments and dividends inside a backtest ([[D-146 Splits and payments count everywhere\|D-146]]) |
 | `tests/test_ranking.py` | Ranking backtest and the add-only local history behind it ([[D-135 Ranking backtest over the largest coins\|D-135]]) |
+| `tests/test_read_only.py` | OBRIUM analyses only: no code may place, change or cancel an order (rule A6) |
+| `tests/test_recorder.py` | The always-on recorder (OBRIUM item 6): storage, gaps, limits and the private read interface |
 | `tests/test_scan.py` | Many ideas at once, and what luck alone would have shown ([[D-148 Many ideas at once and what luck shows\|D-148]]) |
 | `tests/test_splits.py` | Stock splits: older prices converted, sizes too, and later splits recognised in the candles ([[D-146 Splits and payments count everywhere\|D-146]]) |
 | `tests/test_two_legs.py` | Two-leg backtest: spot against the perpetual, with funding, margin and liquidation ([[D-136 Spot and perpetual as one position\|D-136]]) |
@@ -803,7 +822,12 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `config/home_hours.toml` | When the exchanges behind contracts on stocks, metals, energy and currencies are open: hours, holidays, early closes ([[D-145 Every market, and the exchange behind it\|D-145]]); renewed with scripts/home_hours.py |
 | `config/ranking_universe.json` | Which perpetuals were among the largest in each month since 2020, delisted ones included ([[D-135 Ranking backtest over the largest coins\|D-135]]); made by scripts/ranking_universe.py |
 | `config/splits.toml` | Share splits of contracts, with their sources; older prices are converted with it ([[D-146 Splits and payments count everywhere\|D-146]]); searched with scripts/find_splits.py |
+| `docs/CUSTOMIZATION.md` | The plan for changing everything in the app, in stages ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]) |
 | `docs/DATA-RIGHTS.md` | What each data source's own terms allow: show, keep, pass on, and how to name it ([[D-167 Every data source has its rights written down\|D-167]]) |
+| `docs/RECORDER.md` | How to run the always-on recorder, what it keeps, and where else it could run ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
+| `recorder/Dockerfile` | The recorder as a container ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
+| `recorder/compose.yaml` | Runs the recorder's container and starts it again after a crash ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
+| `recorder/start-recorder.cmd` | Starts the recorder on Windows and again if it stops ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
 | `requirements-databento.txt` | Optional package for CME data |
 | `requirements.txt` | Exact versions of the Python packages |
 | `strategies/example-rsi-pullback.json` | Example strategy of the builder; it only tests the engine |

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { CANDLE_DEMOS, FOOTPRINT_DEMOS, type DemoResult } from "../academy/demos";
 import type { DemoRequest } from "../academy/guide";
@@ -7,9 +8,14 @@ import { BOOK_PROFILE, CHART_VIEW_HINTS, CHART_VIEWS, TOUR_INDICATORS, type Char
 import { clearDrawings, drawingsFor, redoDrawing, removeDrawing, selectDrawing, selectedDrawing, subscribeDrawings, undoDrawing } from "../chart/drawings";
 import { TOOL, TOOLS, toolTitle, type Tool } from "../chart/drawTools";
 import { allSetups, saveSetups, loadSetups, type Setup } from "../chart/setups";
+import { indicatorTitle } from "../chart/indicators";
+import { indicatorBox, indicatorColor, withValues } from "../chart/indicatorSettings";
+import { lookModel, themeColor, type Look } from "../chart/look";
+import { palette } from "../theme";
+import { LookBoxes, type LookStart } from "./LookBoxes";
 import { CANDLE_STYLES, SCALES, type CandleStyle, type ChartStyle, type PriceScaleKind } from "../chart/style";
 import { ApiError, api, type BarsResponse, type DataSelection, type ExecutionSettings, type Freshness, type GammaResponse, type Meta } from "../api";
-import { CUSTOM, defaultCell, LAYOUT_PRESETS, MAX_CHARTS, loadWorkspace, presetById, saveWorkspace,
+import { CUSTOM, defaultCell, LAYOUT_PRESETS, MAX_CHARTS, cleanWorkspace, loadWorkspace, presetById, saveWorkspace,
   type CellSettings, type ChartType, type Workspace } from "../chart/layouts";
 import { formatIso, type Zone } from "../format";
 import { IdPrefix, usePid } from "../ids";
@@ -27,6 +33,9 @@ import { Grip, Tiles } from "./Tiles";
 import { addTile, evenTiles, reading, removeTile, tilesOf } from "../chart/tiles";
 import { newIndicator, type IndicatorConfig } from "../chart/indicators";
 import { useFootprint } from "../live/useFootprint";
+import { addTab, closeTab, duplicateTab, loadTabs, moveTab, renameTab, reopenTab, saveTabs, switchTab, type Switched, type TabsState } from "../chart/workspaceTabs";
+import { WorkspaceTabs } from "./WorkspaceTabs";
+import { footColor, footprintChartModel, splitLook } from "../chart/footprintSettings";
 import { useThemeVersion } from "../theme";
 import { PriceChart } from "./PriceChart";
 import { Guard } from "./Guard";
@@ -81,6 +90,8 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
   const defaults = useMemo(() => defaultCells(meta, initialSymbol ?? defaultSymbol(meta)), [meta, initialSymbol]);
   const [ws, setWs] = useState<Workspace>(() => loadWorkspace(defaults));
   const open = ws.tiles.map((t) => t.cell).sort((a, b) => a - b), multi = open.length > 1;
+  /** The chart tabs (D-173); the one on screen is `ws`. */
+  const [tabs, setTabs] = useState<TabsState>(() => loadTabs(defaults));
   /** The chart that keyboard shortcuts act on: the last one clicked (D-108). */
   const [active, setActive] = useState(0);
   const [help, setHelp] = useState(false);
@@ -141,6 +152,7 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
   }, []);
 
   useEffect(() => saveWorkspace(ws), [ws]);
+  useEffect(() => saveTabs(tabs), [tabs]);
 
   // A saved market that no longer exists (delisted coin) falls back to the default market.
   useEffect(() => {
@@ -216,19 +228,37 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
     }
     return { ...w, layout: CUSTOM, tiles, cells, maximized: null };
   });
+  const show = (next: Switched) => { setTabs(next.state); setWs(next.ws); setTool("none"); selectDrawing(null); };
+  const newTab = () => {
+    const blank = cleanWorkspace(null, defaults);
+    show(addTab(tabs, ws, { ...blank, cells: blank.cells.map((c, k) => (k === 0 ? ws.cells[activeCell]! : c)) }));
+  };
+  const tabStrip = (
+    <WorkspaceTabs state={tabs} onSwitch={(id) => show(switchTab(tabs, id, ws, defaults))} onAdd={newTab}
+      onDuplicate={(id) => show(duplicateTab(tabs, id, ws, defaults))} onClose={(id) => show(closeTab(tabs, id, ws, defaults))}
+      onReopen={() => show(reopenTab(tabs, ws, defaults))} onRename={(id, name) => setTabs(renameTab(tabs, id, name))}
+      onMove={(id, to) => setTabs(moveTab(tabs, id, to))} />
+  );
+  // A chart is built anew when its tab changes, so nothing of one tab's chart stays on another's.
   const renderCell = (i: number) => (
-    <IdPrefix.Provider key={i} value={cellPrefix(i)}>
+    <IdPrefix.Provider key={`${tabs.active}:${i}`} value={cellPrefix(i)}>
       <ChartPanel active={i === activeCell} onActivate={() => setActive(i)} meta={meta} zone={zone} visible={visible} index={i} settings={ws.cells[i]!}
         onSettings={(patch) => updateCell(i, patch)}
+        onLookAll={(look) => ws.cells.forEach((cell, k) => updateCell(k, { style: { ...cell.style, look } }))}
         demo={i === 0 ? demo : null} execution={execution} onDemo={i === 0 ? onDemo : undefined}
         multi={multi} maximized={ws.maximized === i} tool={tool} onToolDone={() => setTool("none")}
         onMaximize={() => setWs((w) => ({ ...w, maximized: w.maximized === i ? null : i }))} onClose={() => close(i)} />
     </IdPrefix.Provider>
   );
 
-  return (
-    <div className="chart-tab">
+  // In the Frame layout the layout row is one button in the top bar, so the charts get its height (D-172).
+  useThemeVersion();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => { setSlot(document.getElementById("topbar-tools")); }, []);
+  const framed = document.documentElement.dataset.layout === "frame" && !!slot;
+  const layoutBar = (
       <div className="layout-bar" id="chart-layout-bar">
+        {!framed && tabStrip}
         <span className="muted">Layout</span>
         <div className="layout-picker" id="chart-layout-picker" role="radiogroup" aria-label="Chart layout">
           {LAYOUT_PRESETS.map((p) => (
@@ -256,6 +286,15 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
           onClick={() => setHelp(!help)}>Shortcuts</button>
         <LearnLink lesson="chart-layouts" />
       </div>
+  );
+
+  return (
+    <div className="chart-tab">
+      {!framed ? layoutBar : visible && createPortal(<>
+        {tabStrip}
+        <Pop id="chart-layout-menu" panelId="chart-layout-panel" name="Chart layout" keep visible={visible} label="Layout"
+          title="Arrange the charts, add one, and see the keyboard shortcuts">{layoutBar}</Pop>
+      </>, slot)}
       {help && <ShortcutHelp intervals={meta.intervals} onClose={() => setHelp(false)} />}
       {visible && anyCandles && <DrawingOptions markets={candleMarkets} />}
       {/* The drawing bar sits beside the charts until it is dragged out (D-132). */}
@@ -281,6 +320,7 @@ interface PanelProps {
   onSettings: (patch: Partial<CellSettings>) => void;
   demo: DemoRequest | null;
   execution?: ExecutionSettings;
+  onLookAll?: (look: Look) => void;
   onDemo?: (key: string, result: DemoResult | "loading") => void;
   multi: boolean;
   maximized: boolean;
@@ -295,7 +335,7 @@ interface PanelProps {
 }
 
 /** One chart of the layout: its own market, timeframe, chart type, gamma, heatmap and indicators. */
-export function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize, onClose, active, onActivate,
+export function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize, onClose, active, onActivate, onLookAll,
   tool, onToolDone }: PanelProps) {
   const pid = usePid();
   const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes, live, ticking, screen, style, footprint: fp } = settings;
@@ -304,6 +344,11 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
   const plain = useMemo<ChartStyle>(() => ({ ...style, candle: "candles" }), [style]);
   const [fitKey, setFitKey] = useState(0);
   const setStyle = (patch: Partial<ChartStyle>) => onSettings({ style: { ...style, ...patch } });
+  const [looking, setLooking] = useState<LookStart | null>(null), closeLooking = useCallback(() => setLooking(null), []);
+  // The boxes of one indicator (D-170); gone when the indicator is removed.
+  const [tuning, setTuning] = useState<(LookStart & { id: string }) | null>(null), closeTuning = useCallback(() => setTuning(null), []);
+  const tune = (id: string, x: number, y: number) => setTuning({ id, section: null, x, y });
+  const tuningOf = tuning ? settings.indicators.find((c) => c.id === tuning.id) : undefined, tuned = tuningOf ? indicatorBox(tuningOf) : null;
   // A row height belongs to one market.
   const setSelection = (next: DataSelection) => onSettings({ selection: next, ...(next.symbol !== selection.symbol && fp.rowSize ? { footprint: { ...fp, rowSize: 0 } } : {}) });
   const [payload, setPayload] = useState<BarsResponse | null>(null);
@@ -401,8 +446,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
   const symbolInfo = meta.symbols.find((s) => s.symbol === selection.symbol);
   const foot = useFootprint({ on: isFootprint && visible, spec: symbolInfo, interval: selection.interval, rowSize: fp.rowSize,
     candles: shown?.bars ?? null, stream: !demo });
-  const footView = useMemo(() => (isFootprint ? { bars: foot.bars, base: foot.data, rowSize: foot.rowSize ?? 1, need: foot.need } : null),
-    [isFootprint, foot.bars, foot.data, foot.rowSize, foot.need]);
+  const footView = useMemo(() => (isFootprint ? { bars: foot.bars, base: foot.data, rowSize: foot.rowSize ?? 1, need: foot.need, ...(fp.look ? { look: fp.look } : {}) } : null),
+    [isFootprint, foot.bars, foot.data, foot.rowSize, foot.need, fp.look]);
 
   const demoResult = useMemo(() => {
     if (demo?.stop.type === "footprint") {
@@ -507,7 +552,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
           {(Object.keys(CHART_VIEWS) as ChartView[]).map((v) => <option key={v} value={v} title={CHART_VIEW_HINTS[v]}>{CHART_VIEWS[v]}</option>)}
         </select>
         <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} timeframeButtons part="market" symbolOnly={!candles} />
-        {candles && <IndicatorMenu value={indicators} extras={extras} trades={isFootprint} visible={visible} onChange={(next) => onSettings({ indicators: next })} />}
+        {candles && <IndicatorMenu value={indicators} extras={extras} trades={isFootprint} visible={visible} onChange={(next) => onSettings({ indicators: next })} onTune={tune} />}
         {candles && (
           <button type="button" id={pid("fit")} className="btn ghost" title="Show every loaded candle and reset the price scale (also: double-click the price axis)"
             onClick={() => setFitKey((k) => k + 1)}>Fit</button>
@@ -515,6 +560,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         <Pop id={pid("settings")} panelId={pid("chart-settings")} name={`Settings of chart ${index + 1}`} keep visible={visible} title="Everything else this chart can do"
           label={<><span className="long">Settings</span><span className="short" aria-hidden="true">⋯</span></>}>
           <div className="pop-grid" ref={settingsSlot}>
+            {candles && <button type="button" id={pid("customise")} className="btn" title="Every setting of this chart, each in its own small box. A right click on the chart opens the box of what you click."
+              onClick={(e) => setLooking({ section: null, x: e.clientX, y: e.clientY })}>Customise every detail…</button>}
             {candles && <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} part="history" />}
             {isFootprint && (
               <label title="Price step of one row. Empty: chosen to fit the timeframe.">
@@ -593,6 +640,16 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       )}
       {split && !error && !stale && <div id={pid("split")} className="banner subtle" role="note">{split}</div>}
       {isFootprint && foot.error && <div id={pid("fp-message")} className="banner" role="alert">{foot.error}</div>}
+      {tuning && tuned && visible && <LookBoxes model={tuned.model} look={tuned.values} title={indicatorTitle(tuningOf!)} start={tuning} name={`${selection.symbol} ${selection.interval}`}
+        themeColor={(key) => indicatorColor(tuningOf!, key, palette, "accent")} onClose={closeTuning}
+        onChange={(values) => onSettings({ indicators: indicators.map((c) => (c.id === tuning.id ? withValues(c, values) : c)) })} />}
+      {looking && visible && !isFootprint && <LookBoxes model={lookModel} themeColor={(key) => themeColor(key, palette)} look={style.look ?? {}} start={looking} name={`${selection.symbol} ${selection.interval}`} onClose={closeLooking}
+        onChange={(look) => setStyle({ look })} {...(onLookAll ? { onAll: onLookAll } : {})} />}
+      {/* A footprint chart has the footprint's boxes first, then every chart's; "all charts" hands on only the latter. */}
+      {looking && visible && isFootprint && <LookBoxes model={footprintChartModel} themeColor={(key) => (key.startsWith("foot.") ? footColor(key, palette) : themeColor(key, palette))}
+        look={{ ...style.look, ...fp.look }} start={looking} name={`${selection.symbol} ${selection.interval}`} onClose={closeLooking}
+        onChange={(all) => { const { look, foot } = splitLook(all); onSettings({ style: { ...style, look }, footprint: { ...fp, look: foot } }); }}
+        {...(onLookAll ? { onAll: (all: Look) => onLookAll(splitLook(all).look) } : {})} />}
       <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}`}>
       <PriceChart
         payload={shown}
@@ -609,6 +666,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         paneSizes={paneSizes}
         onPaneSizes={(sizes) => onSettings({ paneSizes: { ...paneSizes, ...sizes } })}
         chartStyle={isFootprint ? plain : style}
+        onLook={(section, x, y) => setLooking({ section: isFootprint && section !== "scales" ? "foot" : section, x, y })}
+        onIndicator={tune}
         fitKey={fitKey}
         tool={tool}
         onToolDone={onToolDone}
@@ -617,7 +676,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       {tool !== "none" && (
         <div className="draw-hint muted" id={pid("draw-hint")}>{toolTitle(TOOL[tool])}. Works in any candle chart. Esc to stop.</div>
       )}
-      <HeatmapStatus mode={heatMode} state={heat} zone={zone} />
+      <HeatmapStatus mode={heatMode} state={heat} zone={zone} {...(style.look ? { look: style.look } : {})} />
       {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
       {/* A line under the chart only when there is something to say about this chart (D-132). */}
       {(isFootprint || !alwaysOpen || provisional) && <div className="footer">

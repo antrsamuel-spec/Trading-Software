@@ -171,3 +171,9 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-165 Missing trades are shown as missing\|D-165]] | Holes in the trade data are hatched and break the lines; the running total says from when it counts | OBRIUM brief | Active |
 | [[D-166 When the BIS is down, a dated copy is shown\|D-166]] | The economy pages fall back to a dated copy of BIS statistics and offer Try again | OBRIUM brief | Active |
 | [[D-167 Every data source has its rights written down\|D-167]] | A table of what each source allows; Binance's new terms stated; no Bybit storage before its terms are read | OBRIUM brief | Active |
+| [[D-168 Every chart setting is declared once and opens in its own box\|D-168]] | Right-click opens small nested settings boxes made from one list; OBRIUM stands behind the candles | The user's request | Active |
+| [[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]] | A small private recorder keeps market data and lists what it missed | OBRIUM brief | Active |
+| [[D-170 Each indicator has its own boxes for calculation and drawing\|D-170]] | A gear per indicator opens boxes for calculation, each line, histogram and levels | The user's request | Active |
+| [[D-171 Footprint and heatmap have their own boxes\|D-171]] | Boxes for footprint cells and imbalances, the live heatmap and the book behind the price | The user's request | Active |
+| [[D-172 A thin frame is the default and the interface size is adjustable\|D-172]] | A thinner default layout and a size slider for the bars | The user's request: the whole middle for the work | Active |
+| [[D-173 Chart tabs and a movable rail\|D-173]] | Named chart tabs to add, drag, duplicate and bring back; rail icons in the user's order | The user's request | Active |

@@ -59,7 +59,8 @@ export const PRESETS: ThemePreset[] = [
 export interface LayoutTemplate { id: string; label: string; description: string }
 
 export const LAYOUTS: LayoutTemplate[] = [
-  { id: "ribbon", label: "Ribbon", description: "Slim icon bar on the left with small labels (default)." },
+  { id: "frame", label: "Frame", description: "A thin rail and thin bars around the edge: the whole middle is yours (default)." },
+  { id: "ribbon", label: "Ribbon", description: "Slim icon bar on the left with small labels." },
   { id: "sidebar", label: "Wide sidebar", description: "Left sidebar with names and a one-line description of each section." },
   { id: "tabs", label: "Top tabs", description: "Sections as tabs along the top; the full width goes to the content." },
   { id: "compact", label: "Compact", description: "Icons only and tighter spacing: more on screen at once." },
@@ -67,9 +68,12 @@ export const LAYOUTS: LayoutTemplate[] = [
 ];
 
 /** `sky`: the moving background behind price charts (D-140), "none" for the plain colour. `name`: how the start page greets you (D-141). */
-export interface Appearance { layout: string; preset: string; overrides: Partial<Palette>; sky?: string; name?: string }
+export interface Appearance { layout: string; preset: string; overrides: Partial<Palette>; sky?: string; name?: string; size?: number; order?: string[] }
+/** How large the frame around the content is drawn, percent. Charts keep their own text size (their "Background and text" box). */
+export const UI_SIZE = { min: 70, max: 130, step: 5 };
+const uiSize = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? Math.min(UI_SIZE.max, Math.max(UI_SIZE.min, v)) : 100);
 
-export const DEFAULT_APPEARANCE: Appearance = { layout: "ribbon", preset: "obsidian", overrides: {}, sky: "none" };
+export const DEFAULT_APPEARANCE: Appearance = { layout: "frame", preset: "obsidian", overrides: {}, sky: "none", size: 100 };
 /** The chart backgrounds (drawn by chart/sky.ts). */
 export const SKY_IDS = ["none", "night", "aurora", "constellations", "deep"] as const;
 let sky = "none";
@@ -175,16 +179,17 @@ let applied = "";
 /** Apply an appearance: palette, CSS variables, layout attribute; remember it in this browser. */
 export function applyAppearance(a: Appearance, persist = true): void {
   if (persist) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...a, v: 2 })); } catch { /* private window: not remembered */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...a, v: 3 })); } catch { /* private window: not remembered */ }
   }
   // Typing a name changes no colour, so the charts are not redrawn for it.
-  const look = JSON.stringify({ ...a, name: undefined });
+  const look = JSON.stringify({ ...a, name: undefined, order: undefined });
   if (look === applied) return;
   applied = look;
   Object.assign(palette, resolvePalette(a));
   const root = document.documentElement;
   for (const [k, v] of Object.entries(cssVariables(palette))) root.style.setProperty(k, v);
-  root.dataset.layout = LAYOUTS.some((l) => l.id === a.layout) ? a.layout : "ribbon";
+  root.dataset.layout = LAYOUTS.some((l) => l.id === a.layout) ? a.layout : "frame";
+  root.style.setProperty("--ui-size", String(uiSize(a.size) / 100));
   sky = (SKY_IDS as readonly string[]).includes(a.sky ?? "") ? a.sky! : "none";
   root.style.colorScheme = luminance(palette.bg) > 0.5 ? "light" : "dark";
   version += 1;
@@ -199,9 +204,13 @@ export function loadAppearance(): Appearance {
     const overrides = Object.fromEntries(Object.entries(parsed.overrides ?? {})
       .filter(([k, v]) => TOKENS.some((t) => t.key === k) && typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)));
     // Before D-132 gold was the default and was stored as a choice; unchanged gold moves to the new default once.
-    const old = (parsed as { v?: number }).v !== 2 && (parsed.preset ?? "binance") === "binance" && !Object.keys(overrides).length;
+    const saved = (parsed as { v?: number }).v ?? 1;
+    const old = saved < 2 && (parsed.preset ?? "binance") === "binance" && !Object.keys(overrides).length;
+    // Before the Frame layout, "ribbon" was the default and was stored as a choice: it moves once.
+    const layout = !parsed.layout || (saved < 3 && parsed.layout === "ribbon") ? "frame" : parsed.layout;
     const chosenSky = (SKY_IDS as readonly string[]).includes(parsed.sky ?? "") ? parsed.sky! : "none";
-    return { layout: parsed.layout ?? "ribbon", preset: old ? "obsidian" : parsed.preset ?? "obsidian", overrides, sky: chosenSky,
+    const order = Array.isArray(parsed.order) ? parsed.order.filter((x): x is string => typeof x === "string").slice(0, 40) : [];
+    return { ...(order.length ? { order } : {}), layout, size: uiSize(parsed.size), preset: old ? "obsidian" : parsed.preset ?? "obsidian", overrides, sky: chosenSky,
       name: typeof parsed.name === "string" ? parsed.name.slice(0, NAME_LENGTH) : "" };
   } catch {
     return DEFAULT_APPEARANCE;

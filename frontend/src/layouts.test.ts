@@ -38,7 +38,7 @@ describe("chart layouts (D-097)", () => {
     expect(w.tiles.map((t) => Math.round(t.h * 10) / 10)).toEqual([0.6, 0.6, 0.4, 0.4]);   // sizes stored before D-130
     expect(w.cells[0]!.selection.symbol).toBe("SOL");
     expect(w.cells[0]!.chartType).toBe("footprint");
-    expect(w.cells[0]!.indicators).toEqual([{ id: "rsi1", kind: "rsi", params: { length: 200 } }]);   // clamped; unknown dropped
+    expect(w.cells[0]!.indicators).toEqual([{ id: "rsi1", kind: "rsi", params: { length: 200, source: 0, upper: 70, lower: 30 } }]);   // clamped; unknown dropped
     expect(w.cells[0]!.heatmap).toBe("book");             // the Orderbook profile, saved before D-131 as a chart type
     expect(w.cells[0]!.footprint).toEqual({ rowSize: 0, delta: true, cumdelta: true });
     expect(w.cells[0]!.paneSizes).toEqual({ price: 7 });
@@ -53,7 +53,7 @@ describe("chart indicators (D-097)", () => {
     const a = newIndicator("rsi", []);
     const b = newIndicator("rsi", [a]);
     expect([a.id, b.id]).toEqual(["rsi1", "rsi2"]);
-    expect(a.params).toEqual({ length: 14 });
+    expect(a.params).toEqual({ length: 14, source: 0, upper: 70, lower: 30 });
     const list: IndicatorConfig[] = [newIndicator("sma", []), a, newIndicator("volume", [])];
     expect(paneIndicators(list).map((c) => c.kind)).toEqual(["rsi", "volume"]);
     expect(indicatorTitle(newIndicator("macd", []))).toBe("MACD 12, 26, 9");

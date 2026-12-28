@@ -3,13 +3,15 @@ import { createPortal } from "react-dom";
 
 import type { SymbolInfo } from "../api";
 import { LIVE_GROUPS, type LiveSettings } from "../chart/layouts";
-import { clampView, compactUsd, initialView, LiveHeatmapRenderer, PROFILE_W, type DrawOptions, type Hit, type View } from "../chart/liveHeatmap";
+import { heatModel, heatThemeColor, ramp } from "../chart/heatSettings";
+import { clampView, compactUsd, initialView, LiveHeatmapRenderer, type DrawOptions, type Hit, type View } from "../chart/liveHeatmap";
 import { formatClock, pricePrecision, type Zone } from "../format";
 import { calm, Spring } from "../chart/glide";
 import { usePid } from "../ids";
 import { liveFeed, type LiveFeed } from "../live/feed";
 import { COLUMN_MS } from "../live/heatStore";
-import { useThemeVersion } from "../theme";
+import { palette, useThemeVersion } from "../theme";
+import { LookBoxes, type LookStart } from "./LookBoxes";
 
 /** No message from Binance for this long: the picture is marked as not current. */
 const SILENT_MS = 10_000;
@@ -69,6 +71,11 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, 
   const [hit, setHit] = useState<Hit | null>(null);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  const [looking, setLooking] = useState<LookStart | null>(null);
+  const opt = (key: string) => heatModel.value(settingsRef.current.look ?? {}, key);
+  const bookWidth = () => LiveHeatmapRenderer.bookWidth(settingsRef.current.look);
+  /** The view as the "View and following" box opens it. */
+  const opening = (mid: number, height: number, now: number) => initialView(mid, height, now, opt("heat.range") as number, opt("heat.msPerPx") as number);
   const binance = symbol?.binance_symbol ?? null;
   const precision = symbol ? pricePrecision(symbol.tick_size) : 2;
 
@@ -105,10 +112,10 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const plot = LiveHeatmapRenderer.plot(w, h);
+    const plot = LiveHeatmapRenderer.plot(w, h, bookWidth());
     const bid = f.book.bestBid(), ask = f.book.bestAsk();
     const mid = bid !== null && ask !== null ? (bid + ask) / 2 : null;
-    if (!view.current && mid !== null && f.store) view.current = initialView(mid, plot.h, f.now());
+    if (!view.current && mid !== null && f.store) view.current = opening(mid, plot.h, f.now());
     const v = view.current;
     if (v && f.store) {
       if (v.follow) v.tRight = f.now();
@@ -116,11 +123,11 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, 
       if (autoPrice.current && mid !== null) {
         const off = (mid - v.pCenter) / v.pPerPx;
         // The picture moves over to the new price instead of jumping there (D-124).
-        if (Math.abs(off) > plot.h * 0.3 && !centre.current) centre.current = { spring: new Spring(v.pCenter, 350), at: performance.now() };
+        if (Math.abs(off) > plot.h * (opt("heat.recentre") as number) / 100 && !centre.current) centre.current = { spring: new Spring(v.pCenter, 350), at: performance.now() };
         if (centre.current) {
           const c = centre.current, now = performance.now();
           c.spring.goal = mid;
-          v.pCenter = calm() ? mid : c.spring.step(Math.min(100, now - c.at));
+          v.pCenter = calm() || !opt("heat.glide") ? mid : c.spring.step(Math.min(100, now - c.at));
           c.at = now;
           if (Math.abs(v.pCenter - mid) < v.pPerPx) centre.current = null; else schedule();
         }
@@ -128,8 +135,8 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, 
       Object.assign(v, clampView(v, f.store.rowSize, mid ?? v.pCenter, plot.h));
     }
     const s = settingsRef.current;
-    const opts: DrawOptions = { contrast: s.contrast, group: s.group, trades: s.trades, zone, precision, crosshair: cross.current };
-    renderer.current.draw(ctx, w, h, f, v ?? initialView(mid ?? 1, plot.h, f.now()), opts);
+    const opts: DrawOptions = { contrast: s.contrast, group: s.group, trades: s.trades, zone, precision, crosshair: cross.current, look: s.look ?? {} };
+    renderer.current.draw(ctx, w, h, f, v ?? opening(mid ?? 1, plot.h, f.now()), opts);
   };
   const drawRef = useRef(draw);
   drawRef.current = draw;
@@ -156,7 +163,7 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, 
       e.preventDefault();
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left, y = e.clientY - rect.top;
-      const plot = LiveHeatmapRenderer.plot(rect.width, rect.height);
+      const plot = LiveHeatmapRenderer.plot(rect.width, rect.height, bookWidth());
       const factor = Math.exp(Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 200) / 600);
       if (e.shiftKey || e.ctrlKey || x > plot.w) {
         const yy = Math.min(plot.h, Math.max(0, y));
@@ -184,13 +191,14 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, 
   };
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const p = local(e);
-    const plot = LiveHeatmapRenderer.plot(p.w, p.h);
-    drag.current = { x: e.clientX, y: e.clientY, mode: p.x > plot.w + PROFILE_W ? "price" : "pan", moved: false };
+    if (e.button !== 0) return;
+    const plot = LiveHeatmapRenderer.plot(p.w, p.h, bookWidth());
+    drag.current = { x: e.clientX, y: e.clientY, mode: p.x > plot.w + bookWidth() ? "price" : "pan", moved: false };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const p = local(e);
-    const plot = LiveHeatmapRenderer.plot(p.w, p.h);
+    const plot = LiveHeatmapRenderer.plot(p.w, p.h, bookWidth());
     const v = view.current;
     const d = drag.current;
     if (d && v) {
@@ -213,6 +221,11 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, 
   const onPointerUp = () => { drag.current = null; };
   const onLeave = () => { cross.current = null; setHit(null); schedule(); };
   const followLive = () => {
+    // Back to the opening zoom only when the box changed it: otherwise the zoom chosen by hand stays.
+    if (view.current && (settings.look?.["heat.range"] !== undefined || settings.look?.["heat.msPerPx"] !== undefined)) {
+      const h = LiveHeatmapRenderer.plot(wrapRef.current!.clientWidth, wrapRef.current!.clientHeight, bookWidth()).h;
+      Object.assign(view.current, opening(view.current.pCenter, h, view.current.tRight));
+    }
     if (view.current) view.current.follow = true;
     autoPrice.current = true;
     setFollow(true);
@@ -238,7 +251,13 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, 
 
   return (
     <>
-      {slots.settings && createPortal(<LiveHeatmapControls settings={settings} onSettings={onSettings} />, slots.settings)}
+      {slots.settings && createPortal(<>
+        <button type="button" id={pid("live-customise")} className="btn" title="Every setting of the heatmap, each in its own small box. A right click on the heatmap opens them too."
+          onClick={(e) => setLooking({ section: null, x: e.clientX, y: e.clientY })}>Customise the heatmap…</button>
+        <LiveHeatmapControls settings={settings} onSettings={onSettings} />
+      </>, slots.settings)}
+      {looking && visible && <LookBoxes model={heatModel} look={settings.look ?? {}} themeColor={(key) => heatThemeColor(key, palette)} title="Heatmap" start={looking} name={symbol?.symbol ?? ""}
+        onClose={() => setLooking(null)} onChange={(look) => onSettings({ ...settings, look })} />}
       {slots.status && createPortal(
         <span id={pid("live-status")} className={`muted live-status${st?.state === "error" || st?.state === "reconnecting" || silent ? " warn" : ""}`}
           data-state={st?.state ?? "none"}>
@@ -247,6 +266,7 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, 
       <div className="chart-wrap live-wrap" ref={wrapRef}>
         <canvas id={pid("live-heatmap")} ref={canvasRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
           onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onPointerLeave={onLeave} onDoubleClick={followLive}
+          onContextMenu={(e) => { e.preventDefault(); setLooking({ section: null, x: e.clientX, y: e.clientY }); }}
           aria-label={`Heatmap of the waiting orders of ${symbol?.symbol ?? ""}`} />
         <button type="button" id={pid("live-follow")} className="btn ghost follow" aria-pressed={follow} onClick={followLive}
           title="Keep the newest data at the right edge and the price in view (double-click the chart does the same)">
@@ -258,7 +278,7 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, 
           {hit ? readout(hit, zone, precision, symbol?.base_asset ?? symbol?.symbol ?? "")
             : "Point at the heatmap to read it"}
         </span>
-        <span className="legend"><i className="swatch live-key" />Resting orders: dark = few, bright = many</span>
+        <span className="legend"><i className="swatch live-key" style={{ background: `linear-gradient(90deg, ${ramp(settings.look ?? {}).join(", ")})` }} />Resting orders: dark = few, bright = many</span>
         <span className="legend"><i className="swatch up-dot" />Bought at the ask</span>
         <span className="legend"><i className="swatch down-dot" />Sold at the bid</span>
         <span className="muted">Recorded only while open, up to 4 hours, never stored</span>

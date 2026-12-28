@@ -9,11 +9,16 @@ import type { Profile, ProfileData } from "./volumeProfile";
 
 export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "vp" | "hvn" | "absorption" | "expected" | "quarters";
 
-export interface ParamDef { key: string; label: string; value: number; min: number; max: number; step?: number; /** Only about looks: left out of the title. */ looks?: boolean; /** Picked from a list: the value is the place in it. */ choices?: string[] }
+export interface ParamDef { key: string; label: string; value: number; min: number; max: number; step?: number; /** Only about looks: left out of the title. */ looks?: boolean; /** Picked from a list: the value is the place in it. */ choices?: string[]; /** Named in the title only when changed. */ quiet?: boolean }
 
 const SIDE: ParamDef = { key: "side", label: "Side", value: 1, min: 0, max: 1, looks: true, choices: ["Left", "Right"] };
 const NUMBERS: ParamDef = { key: "numbers", label: "Numbers", value: 1, min: 0, max: 1, looks: true, choices: ["Off", "On"] };
 const OPACITY: ParamDef = { key: "opacity", label: "Strength %", value: 100, min: 20, max: 100, step: 10, looks: true };
+
+export const SOURCES = ["Close", "Open", "High", "Low", "Middle of high and low", "Average of high, low, close", "Average of all four"];
+const SOURCE: ParamDef = { key: "source", label: "Price used", value: 0, min: 0, max: 6, choices: SOURCES, quiet: true };
+const average = (choices: string[]): ParamDef => ({ key: "average", label: "Average", value: 0, min: 0, max: choices.length - 1, choices, quiet: true });
+const level = (key: string, label: string, value: number): ParamDef => ({ key, label, value, min: 0, max: 100, looks: true });
 
 export interface IndicatorDef {
   kind: IndicatorKind;
@@ -27,13 +32,15 @@ export interface IndicatorDef {
 
 export const INDICATORS: IndicatorDef[] = [
   { kind: "sma", label: "SMA", placement: "overlay", description: "Simple moving average of the close",
-    params: [{ key: "length", label: "Length", value: 20, min: 2, max: 500 }] },
+    params: [{ key: "length", label: "Length", value: 20, min: 2, max: 500 }, SOURCE] },
   { kind: "ema", label: "EMA", placement: "overlay", description: "Exponential moving average of the close",
-    params: [{ key: "length", label: "Length", value: 21, min: 2, max: 500 }] },
+    params: [{ key: "length", label: "Length", value: 21, min: 2, max: 500 }, SOURCE] },
   { kind: "bb", label: "Bollinger bands", placement: "overlay", description: "Moving average ± a number of standard deviations",
-    params: [{ key: "length", label: "Length", value: 20, min: 2, max: 500 }, { key: "mult", label: "Std devs", value: 2, min: 0.5, max: 5, step: 0.5 }] },
+    params: [{ key: "length", label: "Length", value: 20, min: 2, max: 500 }, { key: "mult", label: "Std devs", value: 2, min: 0.5, max: 5, step: 0.5 },
+      average(["Simple", "Exponential", "Weighted"]), SOURCE] },
   { kind: "vwap", label: "VWAP", placement: "overlay", description: "Volume-weighted average price, restarting each trading day (UTC day for crypto)",
-    params: [] },
+    params: [{ key: "anchor", label: "Starts again each", value: 0, min: 0, max: 2, choices: ["Day", "Week", "Month"], quiet: true },
+      { key: "bands", label: "Bands, std devs", value: 0, min: 0, max: 4, step: 0.5, quiet: true }] },
   { kind: "vp", label: "Volume profile", placement: "overlay",
     description: "How much traded at each price, as bars at the side of the chart, with the point of control (the busiest price) and the value area. Pick the range: the candles on screen, the last candles, today or this week (UTC). Estimated from the candles; a footprint chart uses its real trades where it has them",
     params: [{ key: "range", label: "Range", value: 0, min: 0, max: 3, looks: true, choices: ["On screen", "Last candles", "Today (UTC)", "This week (UTC)"] },
@@ -51,16 +58,18 @@ export const INDICATORS: IndicatorDef[] = [
     description: "How far options expected the price to move on each day, around its opening price at midnight UTC: one and two usual moves, from Deribit's volatility index at the start of the day. For Bitcoin and Ether, on charts below one day" },
   { kind: "quarters", label: "Time quarters", placement: "overlay", description: "The day, its four parts of six hours and their four parts of 90 minutes, as boxes below the candles",
     params: [{ key: "ny", label: "New York day", value: 1, min: 0, max: 1, looks: true }] },
-  { kind: "volume", label: "Volume", placement: "pane", description: "Traded volume per bar", params: [] },
+  { kind: "volume", label: "Volume", placement: "pane", description: "Traded volume per bar",
+    params: [{ key: "ma", label: "Average over (0: none)", value: 0, min: 0, max: 500, quiet: true }] },
   { kind: "rsi", label: "RSI", placement: "pane", description: "Wilder's relative strength index, 0 to 100",
-    params: [{ key: "length", label: "Length", value: 14, min: 2, max: 200 }] },
+    params: [{ key: "length", label: "Length", value: 14, min: 2, max: 200 }, SOURCE, level("upper", "Upper level", 70), level("lower", "Lower level", 30)] },
   { kind: "macd", label: "MACD", placement: "pane", description: "Fast EMA minus slow EMA, its signal line and the difference",
     params: [{ key: "fast", label: "Fast", value: 12, min: 2, max: 200 }, { key: "slow", label: "Slow", value: 26, min: 3, max: 400 },
-      { key: "signal", label: "Signal", value: 9, min: 2, max: 200 }] },
+      { key: "signal", label: "Signal", value: 9, min: 2, max: 200 }, SOURCE] },
   { kind: "atr", label: "ATR", placement: "pane", description: "Wilder's average true range, in price units",
-    params: [{ key: "length", label: "Length", value: 14, min: 2, max: 200 }] },
+    params: [{ key: "length", label: "Length", value: 14, min: 2, max: 200 }, average(["Wilder", "Simple", "Exponential"])] },
   { kind: "stoch", label: "Stochastic", placement: "pane", description: "Where the close sits in the recent high-low range (%K), and its average (%D)",
-    params: [{ key: "length", label: "%K length", value: 14, min: 2, max: 200 }, { key: "smooth", label: "%D length", value: 3, min: 1, max: 50 }] },
+    params: [{ key: "length", label: "%K length", value: 14, min: 2, max: 200 }, { key: "smooth", label: "%D length", value: 3, min: 1, max: 50 },
+      level("upper", "Upper level", 80), level("lower", "Lower level", 20)] },
 ];
 
 /** Panes of the footprint chart (D-131): their values come from its trades, so only that chart has them. */
@@ -72,7 +81,11 @@ export const TRADE_PANES: IndicatorDef[] = [
 export const DEF: Record<IndicatorKind, IndicatorDef> = Object.fromEntries([...INDICATORS, ...TRADE_PANES].map((d) => [d.kind, d])) as Record<IndicatorKind, IndicatorDef>;
 
 /** One indicator on one chart. `id` stays the same while it is on the chart (pane sizes are stored by it). */
-export interface IndicatorConfig { id: string; kind: IndicatorKind; params: Record<string, number> }
+export interface IndicatorConfig {
+  id: string; kind: IndicatorKind; params: Record<string, number>;
+  /** How its lines, bars and levels are drawn, where changed (chart/indicatorSettings.ts). */
+  style?: Record<string, string | number | boolean>;
+}
 
 export function newIndicator(kind: IndicatorKind, existing: readonly IndicatorConfig[]): IndicatorConfig {
   let n = 1;
@@ -90,7 +103,8 @@ export function cleanParams(kind: IndicatorKind, params: Record<string, number>)
 
 export function indicatorTitle(c: IndicatorConfig): string {
   const d = DEF[c.kind];
-  const values = d.params.filter((p) => !p.looks).map((p) => c.params[p.key] ?? p.value);
+  const values = d.params.filter((p) => !p.looks && !(p.quiet && (c.params[p.key] ?? p.value) === p.value))
+    .map((p) => (p.choices ? p.choices[c.params[p.key] ?? p.value] : c.params[p.key] ?? p.value));
   return values.length ? `${d.label} ${values.join(", ")}` : d.label;
 }
 
@@ -124,20 +138,48 @@ export function overlayColour(index: number): TokenKey {
   return OVERLAY_COLOURS[index % OVERLAY_COLOURS.length]!;
 }
 
-/** Volume-weighted average price from each trading day's first bar (typical price × volume). */
-export function vwap(bars: IBar[], interval: string, alwaysOpen: boolean): (number | null)[] {
-  const out: (number | null)[] = bars.map(() => null);
+/** The price an indicator works on, in the order of SOURCES. */
+export function priceFrom(b: IBar, source: number): number {
+  return [b.close, b.open, b.high, b.low, (b.high + b.low) / 2, (b.high + b.low + b.close) / 3, (b.open + b.high + b.low + b.close) / 4][source] ?? b.close;
+}
+
+/** Weighted moving average: the newest of `n` values counts `n` times, the oldest once. */
+export function wma(values: number[], n: number): (number | null)[] {
+  const weights = (n * (n + 1)) / 2;
+  return values.map((_, i) => {
+    if (i < n - 1) return null;
+    let sum = 0;
+    for (let k = 0; k < n; k++) sum += values[i - k]! * (n - k);
+    return sum / weights;
+  });
+}
+
+/**
+ * Volume-weighted average price (typical price × volume) from the first bar of each trading day, week or month,
+ * with bands `bands` volume-weighted standard deviations above and below.
+ */
+export function vwapBands(bars: IBar[], interval: string, alwaysOpen: boolean, anchor = 0, bands = 0) {
+  const line: (number | null)[] = bars.map(() => null), upper = [...line], lower = [...line];
+  // Weeks begin on Monday (1 January 1970 was a Thursday); months at their first day, UTC.
+  const period = (time: number) => (anchor === 1 ? Math.floor((time / 86_400 + 3) / 7) : new Date(time * 1000).getUTCFullYear() * 12 + new Date(time * 1000).getUTCMonth());
+  let pv = 0, vol = 0, squares = 0, now: number | null = null;
   for (const day of tradingDays(bars, interval, alwaysOpen)) {
-    let pv = 0, vol = 0;
+    const of = anchor ? period(bars[day[0]!]!.time) : null;
+    if (!anchor || of !== now) { pv = 0; vol = 0; squares = 0; now = of; }
     for (const i of day) {
-      const b = bars[i]!;
-      pv += ((b.high + b.low + b.close) / 3) * b.volume;
+      const b = bars[i]!, price = (b.high + b.low + b.close) / 3;
+      pv += price * b.volume;
+      squares += price * price * b.volume;
       vol += b.volume;
-      out[i] = vol > 0 ? pv / vol : null;
+      if (vol <= 0) continue;
+      const mean = pv / vol, spread = bands * Math.sqrt(Math.max(0, squares / vol - mean * mean));
+      line[i] = mean; upper[i] = mean + spread; lower[i] = mean - spread;
     }
   }
-  return out;
+  return { line, upper, lower };
 }
+
+export const vwap = (bars: IBar[], interval: string, alwaysOpen: boolean): (number | null)[] => vwapBands(bars, interval, alwaysOpen).line;
 
 /** Stochastic %K: (close - lowest low) / (highest high - lowest low) over `n` bars, in percent. */
 export function stochK(bars: IBar[], n: number): (number | null)[] {
@@ -167,14 +209,14 @@ function emaOfNullable(values: (number | null)[], n: number): (number | null)[] 
 export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: string, alwaysOpen: boolean, priceDigits: number,
   trades?: { byTime: ReadonlyMap<number, FootprintBar>; bars: readonly FootprintBar[]; rowSize: number } | null): IndicatorOutput {
   const p = cleanParams(c.kind, c.params);
-  const closes = bars.map((b) => b.close);
+  const closes = bars.map((b) => priceFrom(b, p.source ?? 0));
   switch (c.kind) {
     case "sma":
       return { lines: [{ name: `SMA ${p.length}`, values: sma(closes, p.length!), color: "accent" }], precision: priceDigits };
     case "ema":
       return { lines: [{ name: `EMA ${p.length}`, values: ema(closes, p.length!), color: "accent" }], precision: priceDigits };
     case "bb": {
-      const mid = sma(closes, p.length!), sd = stdev(closes, p.length!);
+      const mid = [sma, ema, wma][p.average!]!(closes, p.length!), sd = stdev(closes, p.length!);
       const band = (sign: number) => mid.map((m, i) => (m === null || sd[i] == null ? null : m + sign * p.mult! * sd[i]!));
       return { lines: [
         { name: "BB upper", values: band(1), color: "accent", dashed: true },
@@ -182,12 +224,16 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
         { name: "BB lower", values: band(-1), color: "accent", dashed: true },
       ], precision: priceDigits };
     }
-    case "vwap":
-      return { lines: [{ name: "VWAP", values: vwap(bars, interval, alwaysOpen), color: "orange" }], precision: priceDigits };
+    case "vwap": {
+      const days = vwapBands(bars, interval, alwaysOpen, p.anchor!, p.bands!);
+      return { lines: [{ name: "VWAP", values: days.line, color: "orange" },
+        ...(p.bands! > 0 ? [{ name: "VWAP upper", values: days.upper, color: "orange" as const, dashed: true }, { name: "VWAP lower", values: days.lower, color: "orange" as const, dashed: true }] : [])], precision: priceDigits };
+    }
     case "volume":
-      return { lines: [], histogram: { name: "Volume", values: bars.map((b) => b.volume), up: bars.map((b) => b.close >= b.open) }, precision: 0 };
+      return { lines: p.ma! > 0 ? [{ name: "Volume average", values: sma(bars.map((b) => b.volume), p.ma!), color: "accent" }] : [],
+        histogram: { name: "Volume", values: bars.map((b) => b.volume), up: bars.map((b) => b.close >= b.open) }, precision: 0 };
     case "rsi":
-      return { lines: [{ name: `RSI ${p.length}`, values: rsi(closes, p.length!), color: "accent" }], levels: [30, 70], range: [0, 100], precision: 1 };
+      return { lines: [{ name: `RSI ${p.length}`, values: rsi(closes, p.length!), color: "accent" }], levels: [p.lower!, p.upper!], range: [0, 100], precision: 1 };
     case "macd": {
       const fast = ema(closes, p.fast!), slow = ema(closes, p.slow!);
       const line = fast.map((f, i) => (f === null || slow[i] === null ? null : f - slow[i]!));
@@ -197,7 +243,9 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
         histogram: { name: "Histogram", values: diff, up: diff.map((d) => (d ?? 0) >= 0) }, levels: [0], precision: priceDigits };
     }
     case "atr":
-      return { lines: [{ name: `ATR ${p.length}`, values: atr(bars, p.length!), color: "accent" }], precision: priceDigits };
+      const ranges = bars.map((b, i) => (i ? Math.max(b.high - b.low, Math.abs(b.high - bars[i - 1]!.close), Math.abs(b.low - bars[i - 1]!.close)) : b.high - b.low));
+      const values = p.average === 1 ? sma(ranges, p.length!) : p.average === 2 ? ema(ranges, p.length!) : atr(bars, p.length!);
+      return { lines: [{ name: `ATR ${p.length}`, values, color: "accent" }], precision: priceDigits };
     case "hvn": {
       const profile = volumeByPrice(bars, p.candles!, trades?.byTime, trades?.rowSize);
       return { lines: [], nodes: highVolumeNodes(bars, p.candles!, p.most!, trades?.byTime, trades?.rowSize, profile), profile, width: p.profile! / 100,
@@ -220,7 +268,7 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
     case "stoch": {
       const k = stochK(bars, p.length!);
       return { lines: [{ name: "%K", values: k, color: "accent" }, { name: "%D", values: smaOfNullable(k, p.smooth!), color: "orange" }],
-        levels: [20, 80], range: [0, 100], precision: 1 };
+        levels: [p.lower!, p.upper!], range: [0, 100], precision: 1 };
     }
   }
 }

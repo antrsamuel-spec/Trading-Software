@@ -37,15 +37,15 @@ export function buildGrid(bars: readonly FootprintBar[]): Grid {
 }
 
 /** Green when buyers dominated the row, red when sellers did; stronger with more volume. */
-export function cellColor(cell: Cell, maxTotal: number, strength = 1): string {
+export function cellColor(cell: Cell, maxTotal: number, strength = 1, colours: { up: string; down: string; neutral: string } = palette, balanced = 0.05): string {
   if (maxTotal <= 0 || cell.total <= 0) return "transparent";
   const weight = 0.12 + 0.55 * Math.sqrt(cell.total / maxTotal);
   const imbalance = cell.delta / cell.total; // -1 .. 1
   // Even a mild imbalance gets a visible tint; strength > 1 brightens (used on the chart).
   const alpha = (a: number) => Math.min(0.9, a * strength).toFixed(3);
-  if (Math.abs(imbalance) < 0.05) return `rgba(${rgb(palette.neutral)}, ${alpha(weight * 0.6)})`;
+  if (Math.abs(imbalance) < balanced) return `rgba(${rgb(colours.neutral)}, ${alpha(weight * 0.6)})`;
   const tint = weight * (0.35 + 0.65 * Math.abs(imbalance));
-  return `rgba(${rgb(imbalance > 0 ? palette.up : palette.down)}, ${alpha(tint)})`;
+  return `rgba(${rgb(imbalance > 0 ? colours.up : colours.down)}, ${alpha(tint)})`;
 }
 
 /** Compact volume text: 0.5, 12.3, 1.2k, 3.4M. */
@@ -91,6 +91,19 @@ export function mergeRows(bar: FootprintBar, size: number): MergedBar {
   const middle = (bar.high + bar.low) / 2;
   const poc = [...levels].sort((a, b) => b.total - a.total || Math.abs(a.price + size / 2 - middle) - Math.abs(b.price + size / 2 - middle) || a.price - b.price)[0]?.price ?? bar.poc;
   return { levels, poc };
+}
+
+/** Which rows belong to a run of at least `length` marked rows that are neighbours in price (rows highest first). */
+export function runs(levels: FootprintBar["levels"], size: number, marked: readonly boolean[], length: number): boolean[] {
+  const out = levels.map(() => false);
+  let from = 0;
+  for (let i = 0; i <= levels.length; i++) {
+    const joins = i > from && i < levels.length && marked[i] && marked[i - 1] && Math.round((levels[i - 1]!.price - levels[i]!.price) / size) === 1;
+    if (joins) continue;
+    if (i - from >= length && marked[from]) out.fill(true, from, i);
+    from = i;
+  }
+  return out;
 }
 
 /** Diagonal imbalances (D-058) per row, rows highest first: bought ≥ 3 × sold one row lower, sold ≥ 3 × bought one row higher. */

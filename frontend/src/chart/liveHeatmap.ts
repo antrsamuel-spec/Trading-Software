@@ -7,7 +7,9 @@
 import type { LiveFeed } from "../live/feed";
 import type { Column, HeatStore } from "../live/heatStore";
 import { formatClock, type Zone } from "../format";
-import { fonts, heatRamp, mix, palette, rgb, rgba } from "../theme";
+import { fonts, mix, palette, rgb, rgba } from "../theme";
+import { heatModel, ramp } from "./heatSettings";
+import type { Look, Value } from "./look";
 
 export const AXIS_W = 70;
 export const PROFILE_W = 76;
@@ -33,13 +35,17 @@ export interface DrawOptions {
   zone: Zone;
   precision: number;
   crosshair: { x: number; y: number } | null;
+  /** What the heatmap's boxes say (D-171) */
+  look?: Look;
 }
+
+const opt = <T extends Value>(o: { look?: Look }, key: string): T => heatModel.value(o.look ?? {}, key) as T;
 
 export const MS_PER_PX = { min: 25, max: 60_000, initial: 250 };
 
 /** The default view around a mid price: about ±0.3 % of the price in view. */
-export function initialView(mid: number, plotHeight: number, now: number): View {
-  return { follow: true, tRight: now, msPerPx: MS_PER_PX.initial, pCenter: mid, pPerPx: (mid * 0.006) / Math.max(plotHeight, 50) };
+export function initialView(mid: number, plotHeight: number, now: number, halfRange = 0.3, msPerPx: number = MS_PER_PX.initial): View {
+  return { follow: true, tRight: now, msPerPx, pCenter: mid, pPerPx: (mid * halfRange * 0.02) / Math.max(plotHeight, 50) };
 }
 
 export function clampView(v: View, rowSize: number, mid: number, plotHeight: number): View {
@@ -76,9 +82,9 @@ export function quantile(values: ArrayLike<number>, q: number): number {
 export const CLIP_QUANTILE = 0.99;
 
 /** Maps a value to 0..1 on the colour ramp: values at or above `clip` saturate. */
-export function heatLevel(v: number, clip: number): number {
+export function heatLevel(v: number, clip: number, curve = 0.8): number {
   if (!(v > 0) || !(clip > 0)) return 0;
-  return Math.min(1, v / clip) ** 0.8;
+  return Math.min(1, v / clip) ** curve;
 }
 
 /** "Nice" step (1, 2, 2.5, 5 x 10^k) of at least `raw`. */
@@ -133,15 +139,19 @@ export class LiveHeatmapRenderer {
   private values = new Float32Array(0);
 
   /** Plot area (CSS px) for a canvas of w x h. */
-  static plot(w: number, h: number) {
-    return { w: Math.max(10, w - AXIS_W - PROFILE_W), h: Math.max(10, h - TIME_H) };
+  static plot(w: number, h: number, book = PROFILE_W) {
+    return { w: Math.max(10, w - AXIS_W - book), h: Math.max(10, h - TIME_H) };
   }
+
+  /** Width of the book at the right edge, 0 when it is off. */
+  static bookWidth(look: Look | undefined): number { return opt<boolean>({ look }, "heat.bookShow") ? opt<number>({ look }, "heat.bookWidth") : 0; }
 
   draw(ctx: CanvasRenderingContext2D, w: number, h: number, feed: LiveFeed, view: View, o: DrawOptions): void {
     const store = feed.store;
-    const { w: pw, h: ph } = LiveHeatmapRenderer.plot(w, h);
+    const book = LiveHeatmapRenderer.bookWidth(o.look);
+    const { w: pw, h: ph } = LiveHeatmapRenderer.plot(w, h, book);
     ctx.save();
-    ctx.fillStyle = palette.surface;
+    ctx.fillStyle = ramp(o.look ?? {})[0]!;
     ctx.fillRect(0, 0, w, h);
     if (store) {
       this.drawHeat(ctx, store, view, o, pw, ph);
@@ -149,9 +159,10 @@ export class LiveHeatmapRenderer {
       ctx.beginPath();
       ctx.rect(0, 0, pw, ph);
       ctx.clip();
-      this.drawBidAsk(ctx, store, view, pw, ph);
-      if (o.trades) this.drawTrades(ctx, store, view, pw, ph);
-      if (o.crosshair && o.crosshair.x < pw && o.crosshair.y < ph) {
+      this.drawMark(ctx, o, pw, ph);
+      if (opt<boolean>(o, "heat.quotesShow")) this.drawBidAsk(ctx, store, view, o, pw, ph);
+      if (o.trades) this.drawTrades(ctx, store, view, o, pw, ph);
+      if (o.crosshair && opt<boolean>(o, "heat.crosshair") && o.crosshair.x < pw && o.crosshair.y < ph) {
         ctx.strokeStyle = rgba(palette.text, 0.35);
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -161,9 +172,23 @@ export class LiveHeatmapRenderer {
         ctx.setLineDash([]);
       }
       ctx.restore();
-      this.drawProfile(ctx, feed, store, view, pw, ph);
+      if (book) this.drawProfile(ctx, feed, store, view, o, pw, ph);
     }
     this.drawAxes(ctx, feed, view, o, pw, ph, w, h);
+    ctx.restore();
+  }
+
+  /** The name across the plot, like on the candle charts (the background of every chart). */
+  private drawMark(ctx: CanvasRenderingContext2D, o: DrawOptions, pw: number, ph: number): void {
+    const text = opt<string>(o, "heat.markText");
+    if (!opt<boolean>(o, "heat.mark") || !text) return;
+    ctx.save();
+    const size = Math.min(opt<number>(o, "heat.markSize"), pw / (text.length * 0.72));
+    ctx.font = `700 ${Math.round(size)}px ${fonts.ui}`;
+    ctx.fillStyle = rgba(opt<string>(o, "heat.markColor") || palette.text, opt<number>(o, "heat.markOpacity") / 100);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, pw / 2, ph / 2);
     ctx.restore();
   }
 
@@ -207,16 +232,17 @@ export class LiveHeatmapRenderer {
         if (fresh && (sampleStep++ % 3 === 0)) samples.push(v);
       }
     }
-    const clip = quantile(samples, CLIP_QUANTILE) / Math.max(0.05, o.contrast);
-    const lut = buildLut(heatRamp());
+    const clip = quantile(samples, opt<number>(o, "heat.clip") / 100) / Math.max(0.05, o.contrast);
+    const lut = buildLut(ramp(o.look ?? {}));
+    const curve = opt<number>(o, "heat.curve"), least = Number(opt<string>(o, "heat.minUsd")), beyond = Math.round(opt<number>(o, "heat.beyond") * 2.55);
     for (let i = 0; i < n; i++) {
-      const lvl = heatLevel(vals[i]!, clip);
+      const lvl = vals[i]! < least ? 0 : heatLevel(vals[i]!, clip, curve);
       const j = i * 4;
       if (lvl <= 0) { img[j + 3] = 0; continue; }
       const k = Math.round(lvl * 255) * 3;
       img[j] = lut[k]!; img[j + 1] = lut[k + 1]!; img[j + 2] = lut[k + 2]!;
       // Outside the last full snapshot only changed levels are known: drawn fainter.
-      img[j + 3] = covered[i] ? 255 : 120;
+      img[j + 3] = covered[i] ? 255 : beyond;
     }
     // ImageData ignores the context's transform: draw it through a bitmap-sized offscreen canvas.
     const off = offscreen(pw, ph);
@@ -225,13 +251,13 @@ export class LiveHeatmapRenderer {
     ctx.drawImage(off, 0, 0, pw, ph);
   }
 
-  private drawBidAsk(ctx: CanvasRenderingContext2D, store: HeatStore, view: View, pw: number, ph: number): void {
+  private drawBidAsk(ctx: CanvasRenderingContext2D, store: HeatStore, view: View, o: DrawOptions, pw: number, ph: number): void {
     const yOf = (p: number) => ph / 2 - (p - view.pCenter) / view.pPerPx;
     const tLeft = view.tRight - pw * view.msPerPx;
     const first = store.firstAfter(tLeft);
-    for (const [key, colour] of [["bid", palette.up], ["ask", palette.down]] as const) {
+    for (const [key, colour] of [["bid", opt<string>(o, "heat.bid") || palette.up], ["ask", opt<string>(o, "heat.ask") || palette.down]] as const) {
       ctx.strokeStyle = colour;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = opt<number>(o, "heat.quoteWidth");
       ctx.beginPath();
       let started = false, prevEnd = -Infinity;
       for (let i = first; i < store.columns.length; i++) {
@@ -249,9 +275,12 @@ export class LiveHeatmapRenderer {
     }
   }
 
-  private drawTrades(ctx: CanvasRenderingContext2D, store: HeatStore, view: View, pw: number, ph: number): void {
-    // Trades are grouped into buckets at least 8 pixels wide so the circles stay readable when zoomed out.
-    const bucketMs = Math.max(500, niceStep(8 * view.msPerPx / 500) * 500);
+  private drawTrades(ctx: CanvasRenderingContext2D, store: HeatStore, view: View, o: DrawOptions, pw: number, ph: number): void {
+    // Trades are grouped into buckets at least this many points wide so the circles stay readable when zoomed out.
+    const bucketMs = Math.max(500, niceStep(opt<number>(o, "heat.tradeGroup") * view.msPerPx / 500) * 500);
+    const up = opt<string>(o, "heat.buy") || palette.up, down = opt<string>(o, "heat.sell") || palette.down;
+    const alpha = opt<number>(o, "heat.tradeOpacity") / 100, scale = opt<number>(o, "heat.tradeSize") / 100;
+    const least = Number(opt<string>(o, "heat.tradeMin")), pie = opt<string>(o, "heat.tradeStyle") === "pie";
     const tLeft = view.tRight - pw * view.msPerPx;
     const buckets = new Map<number, { buy: number; sell: number; px: number }>();
     for (let i = store.firstAfter(tLeft); i < store.columns.length; i++) {
@@ -270,20 +299,22 @@ export class LiveHeatmapRenderer {
     const maxR = Math.min(26, Math.max(6, bucketMs / view.msPerPx * 1.4));
     for (const [k, b] of buckets) {
       const vol = b.buy + b.sell;
+      if (b.px < least) continue;   // px is the sum of quantity x price: the money traded
       const x = pw - (view.tRight - k - bucketMs / 2) / view.msPerPx;
       const y = ph / 2 - (b.px / vol - view.pCenter) / view.pPerPx;
-      const r = Math.max(1.5, Math.min(maxR, Math.sqrt(vol / ref) * maxR * 0.55));
-      const buyShare = b.buy / vol;
+      const r = Math.max(1.5, Math.min(maxR, Math.sqrt(vol / ref) * maxR * 0.55)) * scale;
+      const buyShare = pie ? b.buy / vol : b.buy >= b.sell ? 1 : 0;
       // A pie: the buyers' share in the buyer colour, the sellers' in the seller colour.
       const start = -Math.PI / 2;
       if (buyShare > 0) {
-        ctx.fillStyle = rgba(palette.up, 0.8);
+        ctx.fillStyle = rgba(up, alpha);
         ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, start, start + buyShare * 2 * Math.PI); ctx.closePath(); ctx.fill();
       }
       if (buyShare < 1) {
-        ctx.fillStyle = rgba(palette.down, 0.8);
+        ctx.fillStyle = rgba(down, alpha);
         ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, start + buyShare * 2 * Math.PI, start + 2 * Math.PI); ctx.closePath(); ctx.fill();
       }
+      if (!opt<boolean>(o, "heat.tradeRing")) continue;
       ctx.strokeStyle = rgba(palette.text, 0.55);
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.stroke();
@@ -291,10 +322,10 @@ export class LiveHeatmapRenderer {
   }
 
   /** The order book right now, as bars per pixel row: bids in the buyer colour, asks in the seller colour. */
-  private drawProfile(ctx: CanvasRenderingContext2D, feed: LiveFeed, store: HeatStore, view: View, pw: number, ph: number): void {
-    const x0 = pw + 1;
+  private drawProfile(ctx: CanvasRenderingContext2D, feed: LiveFeed, store: HeatStore, view: View, o: DrawOptions, pw: number, ph: number): void {
+    const x0 = pw + 1, across = opt<number>(o, "heat.bookWidth"), strength = opt<number>(o, "heat.bookOpacity") / 100;
     ctx.fillStyle = mix(palette.surface, palette.raised, 0.6);
-    ctx.fillRect(x0, 0, PROFILE_W - 1, ph);
+    ctx.fillRect(x0, 0, across - 1, ph);
     if (!feed.book.synced) return;
     const band = Math.max(2, Math.ceil(store.rowSize / view.pPerPx));
     const bins = Math.ceil(ph / band);
@@ -310,15 +341,16 @@ export class LiveHeatmapRenderer {
     let max = 0;
     for (let i = 0; i < bins; i++) max = Math.max(max, bid[i]!, ask[i]!);
     if (!(max > 0)) return;
-    const width = PROFILE_W - 8;
+    const width = across - 8;
     for (let i = 0; i < bins; i++) {
-      for (const [arr, colour] of [[bid, palette.up], [ask, palette.down]] as const) {
+      for (const [arr, colour] of [[bid, opt<string>(o, "heat.bid") || palette.up], [ask, opt<string>(o, "heat.ask") || palette.down]] as const) {
         const v = arr[i]!;
         if (!(v > 0)) continue;
-        ctx.fillStyle = rgba(colour, 0.7);
+        ctx.fillStyle = rgba(colour, strength);
         ctx.fillRect(x0 + 2, i * band, Math.max(1, (v / max) * width), Math.max(1, band - 1));
       }
     }
+    if (!opt<boolean>(o, "heat.bookLabel")) return;
     ctx.fillStyle = palette.bg;
     ctx.fillRect(x0 + 1, ph - 14, 54, 14);
     ctx.fillStyle = palette.muted;
@@ -328,17 +360,18 @@ export class LiveHeatmapRenderer {
   }
 
   private drawAxes(ctx: CanvasRenderingContext2D, feed: LiveFeed, view: View, o: DrawOptions, pw: number, ph: number, w: number, h: number): void {
+    const book = LiveHeatmapRenderer.bookWidth(o.look), label = opt<string>(o, "heat.textColor") || palette.muted;
     ctx.strokeStyle = palette.border;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(pw + 0.5, 0); ctx.lineTo(pw + 0.5, ph);
-    ctx.moveTo(pw + PROFILE_W + 0.5, 0); ctx.lineTo(pw + PROFILE_W + 0.5, ph);
+    ctx.moveTo(pw + book + 0.5, 0); ctx.lineTo(pw + book + 0.5, ph);
     ctx.moveTo(0, ph + 0.5); ctx.lineTo(w, ph + 0.5);
     ctx.stroke();
-    ctx.font = `11px ${fonts.mono}`;
-    ctx.fillStyle = palette.muted;
+    ctx.font = `${opt<number>(o, "heat.text")}px ${fonts.mono}`;
+    ctx.fillStyle = label;
     // Price axis
-    const ax = pw + PROFILE_W + 6;
+    const ax = pw + book + 6;
     const step = niceStep(view.pPerPx * 40);
     const pTop = view.pCenter + (ph / 2) * view.pPerPx;
     ctx.textAlign = "left";
@@ -348,8 +381,8 @@ export class LiveHeatmapRenderer {
       if (y < 8 || y > ph - 8) continue;
       ctx.fillText(p.toFixed(Math.max(0, Math.min(o.precision, -Math.floor(Math.log10(step)) + 1))), ax, y);
       ctx.fillStyle = palette.grid;
-      ctx.fillRect(pw + PROFILE_W, Math.round(y), 4, 1);
-      ctx.fillStyle = palette.muted;
+      ctx.fillRect(pw + book, Math.round(y), 4, 1);
+      ctx.fillStyle = label;
     }
     // Last mid price, highlighted
     const bid = feed.book.bestBid(), ask = feed.book.bestAsk();
@@ -357,21 +390,21 @@ export class LiveHeatmapRenderer {
       const mid = (bid + ask) / 2, y = (pTop - mid) / view.pPerPx;
       if (y > 0 && y < ph) {
         ctx.fillStyle = palette.raised;
-        ctx.fillRect(pw + PROFILE_W + 1, y - 8, AXIS_W - 1, 16);
+        ctx.fillRect(pw + book + 1, y - 8, AXIS_W - 1, 16);
         ctx.fillStyle = palette.text;
         ctx.fillText(mid.toFixed(o.precision), ax, y);
       }
     }
     // Crosshair price
-    if (o.crosshair && o.crosshair.y < ph && o.crosshair.x < pw) {
+    if (o.crosshair && opt<boolean>(o, "heat.crosshair") && o.crosshair.y < ph && o.crosshair.x < pw) {
       const p = pTop - o.crosshair.y * view.pPerPx;
       ctx.fillStyle = palette.accent;
-      ctx.fillRect(pw + PROFILE_W + 1, o.crosshair.y - 8, AXIS_W - 1, 16);
+      ctx.fillRect(pw + book + 1, o.crosshair.y - 8, AXIS_W - 1, 16);
       ctx.fillStyle = palette.bg;
       ctx.fillText(p.toFixed(o.precision), ax, o.crosshair.y);
     }
     // Time axis
-    ctx.fillStyle = palette.muted;
+    ctx.fillStyle = label;
     ctx.textAlign = "center";
     const tStep = TIME_STEPS.find((s) => s / view.msPerPx >= 90) ?? TIME_STEPS[TIME_STEPS.length - 1]!;
     const tLeft = view.tRight - pw * view.msPerPx;

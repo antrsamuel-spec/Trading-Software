@@ -22,13 +22,27 @@
 
 Full browser check, 28 December: 726 passed, 1 failed (it expected the old logo); that check passes after the fix.
 
+## Built, on local branches (not pushed)
+
+| Item | What | Checked by |
+|---|---|---|
+| 6 | Data recorder (D-169), `phase-2-recorder` | `test_recorder.py`, `test_read_only.py`; full browser check 730 of 730; 72-hour run not done |
+| C1 | Chart look boxes (D-168) | `look.test.ts`; in the same full check |
+| C2 | Indicator boxes (D-170), `custom-2-indicator-boxes` | `indicatorSettings.test.ts`; Chrome |
+| C3 | Footprint and heatmap boxes, Frame layout, size slider (D-171, D-172), `custom-3-footprint-heatmap-frame` | `footprintSettings.test.ts`; Chrome |
+| C4 | Chart tabs and movable rail (D-173), `custom-4-tabs` | `workspaceTabs.test.ts`; Chrome at four widths |
+
+Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed; the news feed counted as stopped after 3 quiet minutes, open; a count of order book pixels that depends on the market).
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.
-2. OK for Phase 2 (items 6, 4, 5, 7, 8). Item 8 (Bybit) may not store or relay data until Bybit's terms are read.
+2. A yes to push. Saved data gains optional fields and one new key (`chart.tabs.v1`); nothing is rewritten.
+3. A 72-hour run of the recorder on their computer.
 
 ## Not done
 
 - Item 20: drag-to-fix range, composite, developing POC, buy/sell split.
 - Item 12: Deribit, Bybit, IMF, NASA EONET, Bluesky and the Copernicus legal notice were not readable.
-- Phases 2 to 5.
+- Phase 2 items 4, 5, 7, 8. Item 8 (Bybit) may not store or relay data until Bybit's terms are read.
+- Phases 3 to 5. Customisation C5.
