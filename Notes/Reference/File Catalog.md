@@ -737,6 +737,11 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/tradinglab/home_hours.py` | When the exchange behind a contract is open ([[D-145 Every market, and the exchange behind it\|D-145]]) |
 | `src/tradinglab/options/__init__.py` | Options gamma levels (Phase 4) |
 | `src/tradinglab/orderflow/__init__.py` | Order flow: trade-level data and footprints (Phase 3) |
+| `src/tradinglab/recorder/__init__.py` | The always-on recorder (OBRIUM item 6, [[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]): keeps public market data on the user's own machine |
+| `src/tradinglab/recorder/__main__.py` | Start the recorder: python -m tradinglab.recorder (settings from RECORDER_* variables, see docs/RECORDER.md) |
+| `src/tradinglab/recorder/collect.py` | Collects public Binance USD-M futures data and notes every stretch it could not ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
+| `src/tradinglab/recorder/server.py` | Reading what the recorder keeps: a health page and the history, for the owner only ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
+| `src/tradinglab/recorder/store.py` | What the recorder keeps: one SQLite file per UTC day, one compressed block per stream and minute ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
 | `src/tradinglab/research/__init__.py` | Research tools (Phase 9): test whether a signal predicts anything before building a strategy |
 | `src/tradinglab/research/events.py` | What followed after a condition came true? An event study, with every formula spelled out ([[D-147 One condition, every case\|D-147]]) |
 | `src/tradinglab/research/ideas.py` | The library of ideas for the scan ([[D-148 Many ideas at once and what luck shows\|D-148]]): conditions that are often written about, each as the rules of a Builder condition |
@@ -765,6 +770,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/test_other_markets.py` | Another market as a measure ([[D-150 Another market as a measure\|D-150]]): it is loaded over the same window, known at the same close, and checked for look-ahead |
 | `tests/test_payments.py` | Funding payments and dividends inside a backtest ([[D-146 Splits and payments count everywhere\|D-146]]) |
 | `tests/test_ranking.py` | Ranking backtest and the add-only local history behind it ([[D-135 Ranking backtest over the largest coins\|D-135]]) |
+| `tests/test_read_only.py` | OBRIUM analyses only: no code may place, change or cancel an order (rule A6) |
+| `tests/test_recorder.py` | The always-on recorder (OBRIUM item 6): storage, gaps, limits and the private read interface |
 | `tests/test_scan.py` | Many ideas at once, and what luck alone would have shown ([[D-148 Many ideas at once and what luck shows\|D-148]]) |
 | `tests/test_splits.py` | Stock splits: older prices converted, sizes too, and later splits recognised in the candles ([[D-146 Splits and payments count everywhere\|D-146]]) |
 | `tests/test_two_legs.py` | Two-leg backtest: spot against the perpetual, with funding, margin and liquidation ([[D-136 Spot and perpetual as one position\|D-136]]) |
@@ -808,6 +815,10 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `config/splits.toml` | Share splits of contracts, with their sources; older prices are converted with it ([[D-146 Splits and payments count everywhere\|D-146]]); searched with scripts/find_splits.py |
 | `docs/CUSTOMIZATION.md` | The plan for changing everything in the app, in stages ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]) |
 | `docs/DATA-RIGHTS.md` | What each data source's own terms allow: show, keep, pass on, and how to name it ([[D-167 Every data source has its rights written down\|D-167]]) |
+| `docs/RECORDER.md` | How to run the always-on recorder, what it keeps, and where else it could run ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
+| `recorder/Dockerfile` | The recorder as a container ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
+| `recorder/compose.yaml` | Runs the recorder's container and starts it again after a crash ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
+| `recorder/start-recorder.cmd` | Starts the recorder on Windows and again if it stops ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
 | `requirements-databento.txt` | Optional package for CME data |
 | `requirements.txt` | Exact versions of the Python packages |
 | `strategies/example-rsi-pullback.json` | Example strategy of the builder; it only tests the engine |

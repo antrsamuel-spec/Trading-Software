@@ -25,9 +25,9 @@
   "sha256": "c8e6dcc317e603b076daaa961938ad1efff587e2ee55990d52afe917ea6c75af"
  },
  "DECISIONS.md": {
-  "bytes": 28995,
-  "lines": 174,
-  "sha256": "e886e95b2d02a480e6ce04424164764ab927123fbcd245604fbfde92b0c66be1"
+  "bytes": 29179,
+  "lines": 175,
+  "sha256": "87f8ea51fe3ea69b4b2731707e9eae564b6e486d870b8b4c683968eff54c5fcc"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 30148,
@@ -2159,6 +2159,11 @@
   "lines": 22,
   "sha256": "d4e55e84c312e38374975c8ae24c62682d2e787705a8316e46361393aa4c8cce"
  },
+ "Notes/Decisions/D-169 The recorder runs on the user's own machine and writes down its gaps.md": {
+  "bytes": 1087,
+  "lines": 25,
+  "sha256": "1599c300f9557bcc1e443f32a44ee09a1530946d45f2b88c5e2e144dda0edf24"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -4185,9 +4190,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 98350,
-  "lines": 814,
-  "sha256": "7ccb6e074e02b903a7a7e848a0083fddb0f404c30d804942e399375e60934121"
+  "bytes": 100302,
+  "lines": 825,
+  "sha256": "4a6cc50d27f07845e043e0bae8b2fcbfb16e8a3d7f5053fce935e665dda7580d"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5098,6 +5103,11 @@
   "bytes": 2022,
   "lines": 34,
   "sha256": "0ee645d699c0a17d2cba8e3e77df9635bd034f6def340ddc996398df82f7fa68"
+ },
+ "docs/RECORDER.md": {
+  "bytes": 3115,
+  "lines": 47,
+  "sha256": "72209f704770801e4cde7fbd4b37903998a1764b3b5187f7dfb518ed9898c0c0"
  },
  "frontend/api/energy.js": {
   "bytes": 1899,
@@ -7924,6 +7934,21 @@
   "lines": 11,
   "sha256": "f7783770042d58647cd1d92430ea252f975c73934084b8e15d1e9cf30e65adc6"
  },
+ "recorder/Dockerfile": {
+  "bytes": 437,
+  "lines": 10,
+  "sha256": "8c1e0e63f463801156316edbb21e0e0e90f27d229e8d94ab0f7c796069e98097"
+ },
+ "recorder/compose.yaml": {
+  "bytes": 348,
+  "lines": 13,
+  "sha256": "e234086336cd04ac9d700721111b059e48a0ef18301efe6ff5942beabbb2f4cb"
+ },
+ "recorder/start-recorder.cmd": {
+  "bytes": 416,
+  "lines": 12,
+  "sha256": "b86d3881f4f9faf0246dde659de0e06329a636ce08aa4fe58b3cb800ce7b3ca7"
+ },
  "requirements-databento.txt": {
   "bytes": 287,
   "lines": 13,
@@ -7980,9 +8005,9 @@
   "sha256": "96924239f324b6783603420d53b6913782f0a780cb5fac162ee584f30eaac5a8"
  },
  "scripts/file_list.py": {
-  "bytes": 9847,
-  "lines": 137,
-  "sha256": "9ca2141c048276bbbed7519855fa8d881e84e38617e31bb6e3dbd8711083f785"
+  "bytes": 10229,
+  "lines": 141,
+  "sha256": "61843e237e89b485db2787a0eed449df16d97c111a72105ef4b5f008bee8ea59"
  },
  "scripts/find_splits.py": {
   "bytes": 3457,
@@ -8524,6 +8549,31 @@
   "lines": 70,
   "sha256": "a4cedd6c81d5727fbd1b6e7d78a08d7ac73a4ec338588092e4ded30f560d6088"
  },
+ "src/tradinglab/recorder/__init__.py": {
+  "bytes": 116,
+  "lines": 1,
+  "sha256": "e50f06ddabc4ca42ef61329e78541b65272d662d8ffd05f71b573c10d52863a5"
+ },
+ "src/tradinglab/recorder/__main__.py": {
+  "bytes": 2130,
+  "lines": 56,
+  "sha256": "114134db50e85f8ee5cbcf637694cb30ed756da067570a32d9c2a4a21664a660"
+ },
+ "src/tradinglab/recorder/collect.py": {
+  "bytes": 8392,
+  "lines": 183,
+  "sha256": "915ead6abef6e72d725a69bd4018e383d6c12ac6fb73df980e36f7072e4cc452"
+ },
+ "src/tradinglab/recorder/server.py": {
+  "bytes": 5928,
+  "lines": 109,
+  "sha256": "5ddeacd24e88dcc4447bc2e5cd583ed0e5be2d27ce7285de70af18ca5a593fb3"
+ },
+ "src/tradinglab/recorder/store.py": {
+  "bytes": 6859,
+  "lines": 146,
+  "sha256": "aeb293f87cbd9d7cd41f82f5f0cbbbfb66bd63d98e3e9ae3509be159c334f68d"
+ },
  "src/tradinglab/research/__init__.py": {
   "bytes": 100,
   "lines": 1,
@@ -8768,6 +8818,16 @@
   "bytes": 13817,
   "lines": 240,
   "sha256": "6e8ec76065f7116c9e346ce1040ea468288938a2b8b62c6db3324a458650ce9d"
+ },
+ "tests/test_read_only.py": {
+  "bytes": 1230,
+  "lines": 28,
+  "sha256": "27b994eb8e506dc94d3a4ea79ca9a07c011ef7480e1930ed02bc8bc8c54070af"
+ },
+ "tests/test_recorder.py": {
+  "bytes": 5956,
+  "lines": 131,
+  "sha256": "a8b7d72b4b66f4f0746364c96c1de8357ef91dfc60a8ac45b91d478b79e15acb"
  },
  "tests/test_risk.py": {
   "bytes": 8483,
