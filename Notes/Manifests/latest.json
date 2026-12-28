@@ -5,9 +5,9 @@
   "sha256": "51f9a704648b43680385665ab13f17b94a5be722203a2a89457094f743de9f7d"
  },
  ".git": {
-  "bytes": 70,
+  "bytes": 57,
   "lines": 1,
-  "sha256": "d2fbc843164fd0c54384bc6a0747b7f0f54ae3b633bab20d0d767f018e8080af"
+  "sha256": "aeaeeda93cde7190caa249bd1d68bed504bb08fbb1621d25d286d8052ca33049"
  },
  ".gitattributes": {
   "bytes": 176,
@@ -3097,7 +3097,7 @@
  "Notes/Needs Owner.md": {
   "bytes": 16176,
   "lines": 138,
-  "sha256": "92952f28e68dc983700311c56ac99c810cb1af961d37b784f8c2c8225df06b73"
+  "sha256": "5f8a020a9e370c26cac2a7f1b757781c55b6258b5ecdd777a1ac1d90d462dded"
  },
  "Notes/Phases/OBRIUM Phase 0 - Rename.md": {
   "bytes": 842,
@@ -4145,9 +4145,9 @@
   "sha256": "c1e3977d19bcaf02eff42839cfca8ee25b308b474132344432bba6454da5db8a"
  },
  "Notes/Plain English/PE-S69 Session 69 story.md": {
-  "bytes": 851,
+  "bytes": 836,
   "lines": 19,
-  "sha256": "6428fa525faf37a81d06681a0e4e9ed4bfcf23eba60ea7c9495915caa6028f15"
+  "sha256": "846b18f84befd26da848d4276e69526c52b43aa493228ce5fde14a21f48c5431"
  },
  "Notes/Plain English/PE-S7 Session 7 story.md": {
   "bytes": 811,
@@ -5015,9 +5015,9 @@
   "sha256": "5c38e8324f7c2e54fa595c49ea0f8918bc0103de6582d724e9c74547c1c2fc63"
  },
  "Notes/Work Sessions/2026-12-28 S69 OBRIUM Phase 0 and 1.md": {
-  "bytes": 961,
+  "bytes": 1004,
   "lines": 16,
-  "sha256": "0f2be0384dbf0ee0e04ca3dc8a9b3db8995d390cc11c8b69f3469b5a5bec3d42"
+  "sha256": "a4a1e930e4c68bc833ec1f551e84f1af73587864d07952d5dc0405db04e714b9"
  },
  "README.md": {
   "bytes": 11479,
@@ -5079,15 +5079,20 @@
   "lines": 57,
   "sha256": "c0742ad75819ce092f3fe09666830d52ae9977afe83a2aa9f1ce3b2dc2e1bc28"
  },
+ "docs/OBRIUM-BRIEF.md": {
+  "bytes": 22613,
+  "lines": 314,
+  "sha256": "7e77ffe804b83bdebdfbf9b67ad034d6bd5dfd7ea1ea7daf16241e562c9ecbf5"
+ },
  "docs/OWNER-TASKS.md": {
   "bytes": 2369,
   "lines": 38,
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 2139,
-  "lines": 35,
-  "sha256": "c021c6f4afc2bb767a970f7e67631208949b46f230548708378179cd90348b58"
+  "bytes": 2022,
+  "lines": 34,
+  "sha256": "0ee645d699c0a17d2cba8e3e77df9635bd034f6def340ddc996398df82f7fa68"
  },
  "frontend/api/energy.js": {
   "bytes": 1899,

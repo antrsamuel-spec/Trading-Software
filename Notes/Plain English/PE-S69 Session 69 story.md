@@ -16,4 +16,4 @@ Up: [[Plain English Index]] · Technical note: [[2026-12-28 S69 OBRIUM Phase 0 a
 - One script compares the numbers on screen with the exchange's own.
 - A table lists what each data provider allows. Binance's rules now say its extra trading permission covers your own money only.
 
-Nothing has been put online yet.
+It is now online.

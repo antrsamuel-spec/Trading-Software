@@ -3,11 +3,11 @@
 > **In plain words:** where the work stands, so that a new session can carry on.
 
 - Brief: `docs/OBRIUM-BRIEF.md` (the owner's text; not in git, the repository is public).
-- Approved on 28 December 2026: Phase 0 and Phase 1 on local branches. **Nothing is pushed or deployed until the owner says so.**
-- Branches, stacked: `obrium-0-audit` → `phase-0-obrium` → `phase-1-trust`.
+- Approved on 28 December 2026: Phase 0 and Phase 1 on local branches. On the owner's yes, both were pushed, merged into `main` and deployed (`10da0bf`), and the live site was checked.
+- Branches, stacked (now in `main`): `obrium-0-audit` → `phase-0-obrium` → `phase-1-trust`.
 - Rules: ask before pushing, deploying, deleting a feature, adding a large dependency or changing stored data formats; one commit per item with its number.
 
-## Done (all local)
+## Done (live)
 
 | Item | What | Checked by |
 |---|---|---|
@@ -24,9 +24,8 @@ Full browser check, 28 December: 726 passed, 1 failed (it expected the old logo)
 
 ## Waiting for the owner
 
-1. OK to push and merge. It includes a **stored-data change**: the browser's option record gains `basis` (old records load), and `spot` in server recordings is now the Deribit index.
-2. Imprint variables in Vercel.
-3. OK for Phase 2 (items 6, 4, 5, 7, 8). Item 8 (Bybit) may not store or relay data until Bybit's terms are read.
+1. Imprint variables in Vercel.
+2. OK for Phase 2 (items 6, 4, 5, 7, 8). Item 8 (Bybit) may not store or relay data until Bybit's terms are read.
 
 ## Not done
 
