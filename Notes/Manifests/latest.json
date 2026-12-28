@@ -5,9 +5,9 @@
   "sha256": "ef823f1880f6bbdf5148c79c53465c65d00c952ba55882e22df2b0fcedf27513"
  },
  ".git": {
-  "bytes": 70,
+  "bytes": 57,
   "lines": 1,
-  "sha256": "d2fbc843164fd0c54384bc6a0747b7f0f54ae3b633bab20d0d767f018e8080af"
+  "sha256": "aeaeeda93cde7190caa249bd1d68bed504bb08fbb1621d25d286d8052ca33049"
  },
  ".gitattributes": {
   "bytes": 176,
@@ -2735,9 +2735,9 @@
   "sha256": "915af8f54af458cb6ecad57672a745a1fa995c255ae7c289350749ca19856a13"
  },
  "Notes/Index.md": {
-  "bytes": 14234,
-  "lines": 194,
-  "sha256": "6f1868c0a62bb8c3a59e0e287f33f0ddece7441b61f451f2c2a2b98aa8e98636"
+  "bytes": 14317,
+  "lines": 195,
+  "sha256": "c3ff11337073ce58b53c5b2804cb21236d07b0c22eca57ff500c1127cb67e2d1"
  },
  "Notes/Legal/LG-00 Read this first - not legal advice.md": {
   "bytes": 2633,
@@ -4084,6 +4084,11 @@
   "lines": 11,
   "sha256": "a82e7082397430cfb9b1d2e8a858e00e5e7b914c15f20730a4bb8739f8af6ce3"
  },
+ "Notes/Plain English/PE-S68 Session 68 story.md": {
+  "bytes": 536,
+  "lines": 11,
+  "sha256": "c1e3977d19bcaf02eff42839cfca8ee25b308b474132344432bba6454da5db8a"
+ },
  "Notes/Plain English/PE-S7 Session 7 story.md": {
   "bytes": 811,
   "lines": 13,
@@ -4100,9 +4105,9 @@
   "sha256": "c732aa8a904fbdbe7d38b723ac28a8ae192b3c478a0d3ef35f2c73692ff5998b"
  },
  "Notes/Plain English/Plain English Index.md": {
-  "bytes": 8453,
-  "lines": 171,
-  "sha256": "f6a5e75aaeeab418ecec10f8c43c700bf4829e5069dd5deaf757f381da5a8772"
+  "bytes": 8537,
+  "lines": 172,
+  "sha256": "315ff23889d569b821813f088cb8e070b99bc55fcb7484ff4786c51c5a16bf61"
  },
  "Notes/Reference/App Value.md": {
   "bytes": 3816,
@@ -4115,9 +4120,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 94446,
-  "lines": 777,
-  "sha256": "1817b28d1eef98b0e37e2374452ddc387c36473730f76d88171815998a5fd9aa"
+  "bytes": 94868,
+  "lines": 787,
+  "sha256": "1b27217712663fb09f33f152aa5b09467db27ac266e6ee0d3fb3e024e8a3ad21"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -4944,6 +4949,11 @@
   "lines": 15,
   "sha256": "c3388f011513498c5aacfa87ff39733cc96ccd950b4bebab13f8b37051f920ff"
  },
+ "Notes/Work Sessions/2026-12-28 S68 OBRIUM audit.md": {
+  "bytes": 718,
+  "lines": 15,
+  "sha256": "5c38e8324f7c2e54fa595c49ea0f8918bc0103de6582d724e9c74547c1c2fc63"
+ },
  "README.md": {
   "bytes": 11498,
   "lines": 118,
@@ -4988,6 +4998,26 @@
   "bytes": 1740,
   "lines": 53,
   "sha256": "4b48a00152d90e1de181a774e7514a81f085cc5dfed67d2e8eb2ac7408ae67a4"
+ },
+ "docs/ARCHITECTURE.md": {
+  "bytes": 5640,
+  "lines": 80,
+  "sha256": "8a6e4f311d44fcd0e09ae34c8c04ed01ba45c5cad1012db7064a147773ac5415"
+ },
+ "docs/AUDIT-CHECK.md": {
+  "bytes": 10083,
+  "lines": 82,
+  "sha256": "cd9fe23b8dd1828b3887ed00f8bbc273fe4efba04c8fad682dd48529594c3b00"
+ },
+ "docs/OBRIUM-BRIEF.md": {
+  "bytes": 22613,
+  "lines": 314,
+  "sha256": "7e77ffe804b83bdebdfbf9b67ad034d6bd5dfd7ea1ea7daf16241e562c9ecbf5"
+ },
+ "docs/PROGRESS.md": {
+  "bytes": 2099,
+  "lines": 24,
+  "sha256": "93935306f70b982fac700f3e80a6be864ba086c1033d0bdfaf670506a316d2a7"
  },
  "frontend/api/energy.js": {
   "bytes": 1899,

@@ -102,6 +102,7 @@ Read them in order the first time; each one is short.
 - [[PE-S65 Session 65 story]]: money, mood and attention (28 Dec 2026)
 - [[PE-S66 Session 66 story]]: following an idea through (28 Dec 2026)
 - [[PE-S67 Session 67 story]]: lessons that count (28 Dec 2026)
+- [[PE-S68 Session 68 story]]: checking the app against the new brief (28 Dec 2026)
 - [[PE-27 The app runs in your browser]]
 - [[PE-28 The liquidity heatmap]]
 - [[PE-29 Several charts and resizable indicators]]
