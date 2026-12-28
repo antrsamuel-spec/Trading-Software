@@ -178,3 +178,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-172 A thin frame is the default and the interface size is adjustable\|D-172]] | A thinner default layout and a size slider for the bars | The user's request: the whole middle for the work | Active |
 | [[D-173 Chart tabs and a movable rail\|D-173]] | Named chart tabs to add, drag, duplicate and bring back; rail icons in the user's order | The user's request | Active |
 | [[D-174 How condition alerts decide\|D-174]] | Fires on becoming true, once per event; missing data neither fires nor re-arms | OBRIUM item 7 | Active |
+| [[D-175 Condition alerts in the bell panel\|D-175]] | Set and watched in the bell's panel, eight kinds with live data | OBRIUM item 7 | Active |

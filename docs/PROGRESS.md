@@ -36,7 +36,7 @@ Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed
 
 ## In progress
 
-- Item 7, part 1 (D-174), branch `item-7-condition-alerts`, not pushed: the rules engine `live/conditions.ts`, tests in `conditions.test.ts` with made-up values. Not yet visible in the app.
+- Item 7 (D-174, D-175), branch `item-7-condition-alerts`, not pushed: usable in the bell's panel for price, move, indicator, volume, large trade, book imbalance, headline and calendar; checked in Chrome with live data. Open: funding, open interest, cumulative delta, liquidations, strategy signals, and tests on recorded market data.
 
 ## Waiting for the owner
 

@@ -1277,3 +1277,14 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 .tab-menu button:hover:not(:disabled) { background: var(--surface); color: var(--accent); }
 .tab-menu button:disabled { color: var(--faint); cursor: default; }
 @media (max-width: 760px) { .ws-tabs { max-width: 100%; } }
+
+/* Condition alerts in the bell's panel (D-175) */
+.alarm-panel { max-height: min(80vh, 640px); overflow-y: auto; }
+#condition-alerts { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.alarm-panel #condition-alerts li { grid-template-columns: 56px 1fr auto; }
+.alarm-panel #alert-log li { grid-template-columns: 56px 1fr; }
+#alert-form, #alert-form fieldset { display: flex; flex-direction: column; gap: 6px; }
+#alert-form fieldset { margin: 0; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); }
+#alert-form label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+#alert-form label:has(> input[type="checkbox"]) { justify-content: flex-start; }
+#alert-form label > input:not([type="checkbox"]), #alert-form label > select { width: 150px; }
