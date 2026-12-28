@@ -126,6 +126,8 @@ export interface FootprintBar {
   unknown: number;
   delta: number;
   cumulative_delta: number;
+  /** Epoch seconds from which the running total counts without a hole. */
+  cumulative_from?: number;
   poc: number;
   trades: number;
   complete: boolean;
@@ -636,6 +638,7 @@ export const api = {
   builderLoad: (slug: string) => request<BuilderSaved>(`/api/builder/strategies/${encodeURIComponent(slug)}`),
   builderSave: (definition: unknown, slug: string | null) =>
     request<BuilderSaved>("/api/builder/strategies", put({ definition, slug })),
+  stopFootprintHistory: (symbol: string) => request<{ stopped: string }>(`/api/footprint/history?symbol=${encodeURIComponent(symbol)}`, { method: "DELETE" }),
   builderDelete: (slug: string) => request<{ deleted: string }>(`/api/builder/strategies/${encodeURIComponent(slug)}`, { method: "DELETE" }),
   portfolio: (body: unknown) => request<PortfolioResponse>("/api/portfolio", post(body)),
   portfolioList: () => request<{ portfolios: { slug: string; name: string; legs: number }[] }>("/api/portfolios"),

@@ -33,6 +33,10 @@ Bars: each bar's delta. Line: the running total, cumulative delta.
 
 **Cumulative delta** adds each bar's delta to a running total. It is the pink line in the lowest pane. In this app it **restarts at midnight UTC** each day.
 
+:::warn
+The total is only as long as the trades behind it. If they do not reach back to midnight, the pane says **since** what time it counts. Where trades are missing, the line breaks and the total starts again after the hole. Two totals that start at different times cannot be compared.
+:::
+
 Cumulative delta shows the balance of aggression over a longer stretch:
 
 - Rising: aggressive buyers have been more active overall.

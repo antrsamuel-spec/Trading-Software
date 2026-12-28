@@ -66,7 +66,7 @@ export const INDICATORS: IndicatorDef[] = [
 /** Panes of the footprint chart (D-131): their values come from its trades, so only that chart has them. */
 export const TRADE_PANES: IndicatorDef[] = [
   { kind: "delta", label: "Delta", placement: "pane", description: "Bought minus sold volume of each candle", params: [] },
-  { kind: "cumdelta", label: "Cumulative delta", placement: "pane", description: "Running total of delta, restarting at midnight UTC", params: [] },
+  { kind: "cumdelta", label: "Cumulative delta", placement: "pane", description: "Running total of delta since midnight UTC. Where the loaded trades do not reach back that far, or some are missing, it counts from where they begin, says from when, and the line breaks", params: [] },
 ];
 
 export const DEF: Record<IndicatorKind, IndicatorDef> = Object.fromEntries([...INDICATORS, ...TRADE_PANES].map((d) => [d.kind, d])) as Record<IndicatorKind, IndicatorDef>;

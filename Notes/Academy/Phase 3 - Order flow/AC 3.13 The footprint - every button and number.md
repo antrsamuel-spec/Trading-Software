@@ -32,6 +32,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.12 HVN and the volume profile|HVN and 
 > - **Footprint**: A candle that shows what was bought and sold at each price.
 > - **Imbalance**: One side is much bigger than the other. In a footprint: at least 3 times.
 > - **Point of control (POC)**: The price row where the most was traded.
+> - **Stop-loss**: An order that closes a losing trade at a set price.
 
 ## What you will learn
 
@@ -68,7 +69,8 @@ All candles on the screen use one number size, as large as the space allows.
 Binance's free list of trades is slow to load. So the chart loads only what you look at:
 
 - The **newest trades** load first, up to 30 minutes of them at once. Older hours follow in the background, one hour at a time.
-- A candle opens when **all** its trades are there. Until then it stays an ordinary candle, so a half-counted one can never fool you.
+- A candle opens when **all** its trades are there. Until then it stays an ordinary candle with a **hatched** background, so a half-counted one can never fool you.
+- Under the chart a bar shows how many hours are ready. **Stop** ends the loading; what is loaded stays. **Load them** starts it again.
 - **Scroll back** and the chart loads older trades, up to 24 hours. Candles before that stay ordinary.
 - Each hour is saved in your browser, so the next visit is fast.
 

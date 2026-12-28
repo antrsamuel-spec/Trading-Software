@@ -1211,3 +1211,5 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 #data-health-panel p { margin: 6px 0; }
 html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .price-strip { filter: grayscale(1); opacity: 0.65; }
 @media (max-width: 700px) { #data-health .health-word { display: none; } #data-health-panel { position: fixed; top: 100px; right: 10px; } }
+
+.fp-history progress { width: 70px; height: 6px; margin: 0 6px; accent-color: var(--accent); vertical-align: middle; }

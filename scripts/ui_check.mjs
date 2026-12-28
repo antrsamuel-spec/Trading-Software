@@ -847,6 +847,12 @@ try {
     await click("indicators-button"); await js(`document.querySelector('#indicators-menu [data-indicator="cumdelta"] .ind-remove').click()`); await sleep(400);
     check("footprint: delta and cumulative delta are indicators that can be removed and added", /fpdelta,fpcum/.test(both) && !/fpcum/.test(await panes()), `${both} -> ${await panes()}`);
     await js(`document.querySelector('#indicators-menu [data-add="cumdelta"]').click()`); await sleep(300);
+    // OBRIUM item 3: a running total that does not reach back to midnight UTC says from when it counts.
+    {
+      const label = await js(`document.querySelector('#chart-cell .pane-label[data-indicator="cumdelta1"], #chart-cell .pane-label[data-indicator="fpcum"]')?.textContent ?? ""`);
+      const since = await js(`/trades since/.test(document.getElementById("fp-info")?.textContent ?? "")`);
+      check("footprint: the running total says from when it counts, unless that is midnight UTC", since && /Cumulative delta\s*[-+\d.kM,]+( since \d\d:\d\d, not midnight UTC)?$/.test(label), label);
+    }
     // D-142: heavy absorption is offered here, where the trades are.
     await js(`document.querySelector('#indicators-menu [data-add="absorption"]').click()`); await sleep(500);
     check("footprint: heavy absorption can be added and counts its marks", /Heavy absorption 2\.5, 20 (no marks|\d+ marks?, \d+ still holds?)/.test(await text("readout")), await text("readout"));

@@ -27,13 +27,14 @@ import { cleanParams, computeIndicator, DEF, DEFAULT_INDICATORS, indicatorTitle,
   type IndicatorOutput } from "../chart/indicators";
 import { brokenAfter, type Node, VolumeNodeLayer } from "../chart/volumeNodes";
 import { type Summary, VolumeProfileLayer } from "../chart/volumeProfile";
+import { breaksAfter, HatchLayer, missingTimes } from "../chart/flow";
 import { AbsorptionCard } from "./AbsorptionCard";
 import { rollMarkers } from "../chart/markers";
 import { DayLayer, dayRanges, quartersOf } from "../chart/dayLayer";
 import { SessionShade } from "../chart/sessionShade";
-import { continuing, type CandleFeed } from "../live/candleFeed";
+import { continuing, INTERVAL_S, type CandleFeed } from "../live/candleFeed";
 import { compact } from "../footprintGrid";
-import { formatFull, formatTick, grouped, pricePrecision, type Zone } from "../format";
+import { formatClock, formatFull, formatTick, grouped, pricePrecision, type Zone } from "../format";
 import { homeOf, sessionAt } from "../homeHours";
 import { usePid } from "../ids";
 import { addDrawing, DrawingLayer, drawingsFor, logicalToTime, timeToLogical, MAX_STROKE, newId, removeDrawing, replaceDrawing, selectDrawing, selectedDrawing,
@@ -108,6 +109,7 @@ interface Handles {
   foot: FootprintLayer;
   nodes: VolumeNodeLayer;
   vp: VolumeProfileLayer;
+  hatch: HatchLayer;
   days: DayLayer;
   draw: DrawingLayer;
 }
@@ -293,6 +295,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     candles.attachPrimitive(nodes);
     const vp = new VolumeProfileLayer();
     candles.attachPrimitive(vp);
+    const hatch = new HatchLayer();
+    candles.attachPrimitive(hatch);
     vp.onSummary = setVpSummary;
     chart.timeScale().subscribeSizeChange((width) => setScaleWidth(width));
     const days = new DayLayer();
@@ -496,7 +500,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       }, 500);
     });
     const layer = new AnnotationLayer(chart, candles);
-    handles.current = { chart, turn, candles, shade, markers, layer, heat, foot, nodes, vp, days, draw };
+    handles.current = { chart, turn, candles, shade, markers, layer, heat, foot, nodes, vp, hatch, days, draw };
 
     // After dragging a pane divider, remember the new heights (and move the pane labels).
     const onUp = () => window.setTimeout(() => {
@@ -620,7 +624,10 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     if (!h) return;
     h.layer.highlight.strong = cells;
     h.foot.setData(footprint?.bars ?? [], footprint?.rowSize ?? 1);
-  }, [footprint?.bars, footprint?.rowSize, cells, payload, themeVersion]);
+    // Candles of the loaded window without trades (still loading, or never loaded) are hatched (OBRIUM item 3).
+    const from = footprint?.base ? Date.parse(footprint.base.window.start) / 1000 : Infinity;
+    h.hatch.set(cells && footprint ? missingTimes((payload?.bars ?? []).filter((b) => b.time >= from).map((b) => b.time), footprint.bars) : []);
+  }, [footprint?.bars, footprint?.base, footprint?.rowSize, cells, payload, themeVersion]);
 
   // Indicator data and colours: on new data, new parameters and theme changes (colours are read now, D-087).
   useEffect(() => {
@@ -662,18 +669,21 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   }, [outputs, payload, indicators, themeVersion, structure]);
 
   // Delta and cumulative delta come from the trades: all of them after a reload, then only the newest bars.
-  const flowFrom = useRef<{ base: unknown; structure: string; payload: unknown; theme: number } | null>(null);
+  const flowFrom = useRef<{ base: unknown; structure: string; payload: unknown; theme: number; breaks: string } | null>(null);
   useEffect(() => {
     const was = flowFrom.current, base = footprint?.base ?? null;
-    const all = !was || was.base !== base || was.structure !== structure || was.payload !== payload || was.theme !== themeVersion;
-    flowFrom.current = { base, structure, payload, theme: themeVersion };
-    const bars = (footprint?.bars ?? []).filter((b) => barsByTime.current.has(b.time)), from = base?.bars[base.bars.length - 1]?.time ?? 0;
+    const bars = (footprint?.bars ?? []).filter((b) => barsByTime.current.has(b.time));
+    // A line stops where candles are missing or the running total starts again; a new break means drawing it anew.
+    const breaks = breaksAfter(bars, payload ? INTERVAL_S[payload.interval] ?? 60 : 60), marks = [...breaks].join();
+    const all = !was || was.base !== base || was.structure !== structure || was.payload !== payload || was.theme !== themeVersion || was.breaks !== marks;
+    flowFrom.current = { base, structure, payload, theme: themeVersion, breaks: marks };
+    const from = base?.bars[base.bars.length - 1]?.time ?? 0;
     for (const d of drawn.current) {
       const c = indicators.find((x) => x.id === d.id), s = d.series[0];
       if (!c || !s || !isTradePane(c)) continue;
       const point = (b: FootprintBar) => (c.kind === "delta"
         ? { time: b.time as UTCTimestamp, value: b.delta, color: rgba(b.delta >= 0 ? palette.up : palette.down, 0.7) }
-        : { time: b.time as UTCTimestamp, value: b.cumulative_delta });
+        : { time: b.time as UTCTimestamp, value: b.cumulative_delta, ...(breaks.has(b.time) ? { color: "transparent" } : {}) });
       if (all) {
         s.applyOptions(c.kind === "delta" ? { lastValueVisible: false } : { color: palette.orange, title: "" });
         s.setData(bars.map(point));
@@ -969,7 +979,12 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     ? drawnRows.levels.find((l) => hoverPrice >= l.price && hoverPrice < l.price + rowSize) : undefined;
   const signed = (v: number) => `${v > 0 ? "+" : ""}${compact(v)}`;
   const valueText = (c: IndicatorConfig) => {
-    if (isTradePane(c)) return foot ? signed(c.kind === "delta" ? foot.delta : foot.cumulative_delta) : "–";
+    if (isTradePane(c)) {
+      if (!foot) return "–";
+      if (c.kind === "delta") return signed(foot.delta);
+      const since = foot.cumulative_from;
+      return `${signed(foot.cumulative_delta)}${since !== undefined && since % 86_400 !== 0 ? ` since ${formatClock(since, zone, false)}, not midnight UTC` : ""}`;
+    }
     if (c.kind === "absorption") {
       if (!cells) return "on footprint charts only";
       const holding = marks.filter((m) => !m.broken).length;

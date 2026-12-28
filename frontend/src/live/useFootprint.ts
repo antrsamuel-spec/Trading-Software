@@ -47,6 +47,10 @@ export interface FootprintState {
   error: string | null;
   /** The chart shows bars from this time (seconds) on. */
   need: (from: number) => void;
+  /** Loading of older hours was stopped by the user. */
+  stopped: boolean;
+  stop: () => void;
+  resume: () => void;
 }
 
 interface Wanted {
@@ -72,10 +76,13 @@ export function useFootprint({ on, spec, interval, rowSize, candles, stream }: W
 
   const [wanted, setWanted] = useState<{ key: string; minutes: number } | null>(null);
   const minutes = wanted?.key === key ? wanted.minutes : START_MINUTES[interval] ?? 60;
+  const [halted, setHalted] = useState("");
+  const stopped = halted === key;
   const need = useCallback((from: number) => {
+    if (stopped) return;
     const m = windowFor(from, Date.now() / 1000);
     setWanted((w) => (m > (w?.key === key ? w.minutes : START_MINUTES[interval] ?? 60) ? { key, minutes: m } : w));
-  }, [key, interval]);
+  }, [key, interval, stopped]);
 
   const [data, setData] = useState<FootprintResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -143,5 +150,14 @@ export function useFootprint({ on, spec, interval, rowSize, candles, stream }: W
     return () => window.clearInterval(timer);
   }, [on, loading, streaming, load]);
 
-  return { bars: merged.bars, data: shown, rowSize: row, trades: merged.trades, streaming, reconnecting: live?.state === "reconnecting", error: on ? error : null, need };
+  // Stopping keeps what is loaded: the window shrinks to the hours that are complete, and nothing further back is asked for.
+  const ready = shown?.history?.ready_hours ?? 0;
+  const stop = useCallback(() => {
+    setHalted(key);
+    setWanted({ key, minutes: Math.max(30, (ready - 1) * 60) });
+    void api.stopFootprintHistory(symbol).catch(() => { /* the next request asks for less in any case */ });
+  }, [key, symbol, ready]);
+  const resume = useCallback(() => { setHalted(""); setWanted({ key, minutes: START_MINUTES[interval] ?? 60 }); }, [key, interval]);
+
+  return { bars: merged.bars, data: shown, rowSize: row, trades: merged.trades, streaming, stopped, stop, resume, reconnecting: live?.state === "reconnecting", error: on ? error : null, need };
 }

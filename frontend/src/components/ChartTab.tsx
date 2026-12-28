@@ -633,10 +633,15 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
               : <>{foot.trades.toLocaleString("en-US")} trades since {formatIso(foot.data.window.start, zone)}{foot.streaming ? ", live" : foot.reconnecting ? ", reconnecting" : demo ? "" : ", not streaming"}</>}
           </span>
         )}
-        {isFootprint && foot.data?.history?.loading && (
-          <span id={pid("fp-history")} className="keep" title={foot.data.history.error ?? "Binance's trade feed is slow; each hour is downloaded once, and its candles open when it is complete."}>
+        {isFootprint && foot.data?.history?.loading && !foot.stopped && (
+          <span id={pid("fp-history")} className="keep fp-history" title={foot.data.history.error ?? "Binance's trade feed is slow; each hour is downloaded once, and its candles open when it is complete. Hatched candles have no trades yet."}>
             Older: {foot.data.history.ready_hours} of {foot.data.history.total_hours} hours ready{foot.data.history.eta_minutes > 0 && `, ${Math.max(1, Math.round(foot.data.history.eta_minutes))} min left`}
+            <progress value={foot.data.history.ready_hours} max={foot.data.history.total_hours} aria-label="Older hours of trades loaded" />
+            <button type="button" className="link" id={pid("fp-stop")} onClick={foot.stop}>Stop</button>
           </span>
+        )}
+        {isFootprint && foot.stopped && (
+          <span className="keep fp-history">Older hours not loaded <button type="button" className="link" id={pid("fp-resume")} onClick={foot.resume}>Load them</button></span>
         )}
       </div>}
       <div className="sr-only">

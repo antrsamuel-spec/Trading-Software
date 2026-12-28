@@ -446,3 +446,23 @@ def test_crypto_bars_through_the_api(tmp_path):
     body = client.get("/api/bars", params={"symbol": "BTC", "source": "binance", "days": 1}).json()
     assert {b["session"] for b in body["bars"]} == {"continuous"}
     assert body["quality"]["calendar_covers_range"] is True
+
+
+def test_cumulative_delta_counts_from_where_the_trades_begin_and_again_after_a_hole():
+    """OBRIUM item 3: a running total never reaches across trades that were not loaded, and says where it starts."""
+    rows = [(utc(2026, 11, 15, 9, 2), 100.0, 1.0, "buy"), (utc(2026, 11, 15, 9, 7), 100.0, 0.5, "buy"),
+            (utc(2026, 11, 15, 11, 1), 100.0, 0.4, "sell")]
+    since, hole = pd.Timestamp(utc(2026, 11, 15, 9, 0)), (pd.Timestamp(utc(2026, 11, 15, 10, 0)), pd.Timestamp(utc(2026, 11, 15, 11, 0)))
+    bars = build_footprint(trades(rows), BTC, "5m", 10.0, pd.Timestamp(utc(2026, 11, 15, 11, 5)), since=since, gaps=[hole])
+    assert [b.cumulative_delta for b in bars] == [1.0, 1.5, -0.4]
+    assert [b.to_dict()["cumulative_from"] for b in bars] == [int(since.timestamp()), int(since.timestamp()), int(hole[1].timestamp())]
+
+
+def test_older_hours_can_be_stopped(monkeypatch):
+    from tradinglab.orderflow import trades as module
+    monkeypatch.setattr(module, "IN_BROWSER", True)
+    loader = module.HistoryLoader(type("S", (), {"clock": staticmethod(lambda: utc(2026, 11, 15, 12, 0))})())
+    loader.schedule(BTC, [utc(2026, 11, 15, 9, 0), utc(2026, 11, 15, 10, 0)])
+    assert loader.pending("BTC") == 2
+    loader.cancel("BTC")
+    assert loader.pending("BTC") == 0 and not loader.has_pending()

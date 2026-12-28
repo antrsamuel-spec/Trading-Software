@@ -53,6 +53,7 @@ class FootprintBar:
     complete: bool
     exact: bool      # False: built from merged live trades (edge fills may shift; count estimated)
     levels: tuple[Level, ...]
+    cumulative_from: int = 0   # epoch seconds from which cumulative_delta counts without a hole
 
     def to_dict(self) -> dict:
         data = asdict(self)
@@ -70,7 +71,8 @@ def row_ticks(spec: ContractSpec, row_size: float) -> int:
 
 
 def build_footprint(trades: pd.DataFrame, spec: ContractSpec, interval: str, row_size: float,
-                    covered_until: pd.Timestamp, approximate_from: pd.Timestamp | None = None) -> list[FootprintBar]:
+                    covered_until: pd.Timestamp, approximate_from: pd.Timestamp | None = None,
+                    since: pd.Timestamp | None = None, gaps: list | tuple = ()) -> list[FootprintBar]:
     if trades.empty:
         return []
     step = spec.quantity_step
@@ -104,7 +106,7 @@ def build_footprint(trades: pd.DataFrame, spec: ContractSpec, interval: str, row
 
     day_of = classify_bars(pd.DatetimeIndex(per_bar.index), spec.session)["trading_day"]
     bars: list[FootprintBar] = []
-    running, current_day = 0, None
+    running, current_from = 0, None
     for bar_time, info in per_bar.iterrows():
         rows = by_level.loc[bar_time].sort_index(ascending=False)
         ask_u, bid_u, unk_u = rows["buy"].to_numpy(), rows["sell"].to_numpy(), rows["unknown"].to_numpy()
@@ -114,9 +116,13 @@ def build_footprint(trades: pd.DataFrame, spec: ContractSpec, interval: str, row
         order = sorted(range(len(totals)), key=lambda k: (-totals[k], abs(row_mid[k] - mid_ticks), rows.index[k]))
         poc_row = rows.index[order[0]]
         bar_delta = int(ask_u.sum() - bid_u.sum())
-        day = day_of.loc[bar_time]
-        if day != current_day:
-            running, current_day = 0, day
+        # The total counts from the latest of: the start of the trading day, the start of the loaded window, the last hole.
+        opened = pd.Timestamp(day_of.loc[bar_time])
+        opened = opened.tz_localize("UTC") if opened.tzinfo is None else opened.tz_convert("UTC")
+        starts = [opened] + ([since] if since is not None else []) + [hi for _, hi in gaps if hi <= bar_time]
+        began = max(starts)
+        if began != current_from:
+            running, current_from = 0, began
         running += bar_delta
         levels = tuple(
             Level(to_price(row * rows_per), to_qty(b), to_qty(a), to_qty(u), to_qty(a - b), to_qty(a + b + u))
@@ -129,6 +135,7 @@ def build_footprint(trades: pd.DataFrame, spec: ContractSpec, interval: str, row
             cumulative_delta=to_qty(running), poc=to_price(poc_row * rows_per), trades=int(info["trades"]),
             complete=bool(bar_time + delta_t <= covered_until),
             exact=approximate_from is None or bool(bar_time + delta_t <= approximate_from), levels=levels,
+            cumulative_from=int(began.timestamp()),
         ))
     return bars
 
