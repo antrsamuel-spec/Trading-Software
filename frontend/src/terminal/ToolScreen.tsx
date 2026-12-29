@@ -1,3 +1,4 @@
+/** A tool (News, Backtest and the rest) as a window: it borrows the box the app built the tool into (D-189). */
 import { useEffect, useRef } from "react";
 
 import { FN } from "./functions";
