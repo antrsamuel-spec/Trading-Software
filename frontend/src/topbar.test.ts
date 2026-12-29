@@ -1,0 +1,28 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { applyAppearance, DEFAULT_APPEARANCE, loadAppearance, TOPBAR_PARTS } from "./theme";
+
+const stored = new Map<string, string>();
+const data: Record<string, string> = {};
+function browser() {
+  vi.stubGlobal("document", { documentElement: { style: { setProperty: () => {}, colorScheme: "" }, dataset: data } });
+  vi.stubGlobal("localStorage", { getItem: (k: string) => stored.get(k) ?? null, setItem: (k: string, v: string) => { stored.set(k, v); } });
+}
+afterEach(() => { vi.unstubAllGlobals(); stored.clear(); });
+
+describe("what the top bar shows", () => {
+  it("can be left out piece by piece, and is remembered", () => {
+    browser();
+    applyAppearance({ ...DEFAULT_APPEARANCE, hide: ["prices", "event"] });
+    expect(data.hide).toBe("prices event");
+    expect(loadAppearance().hide).toEqual(["prices", "event"]);
+    applyAppearance({ ...DEFAULT_APPEARANCE });
+    expect(data.hide).toBe("");
+  });
+  it("shows everything unless told, and ignores unknown names", () => {
+    browser();
+    stored.set("appearance.v1", JSON.stringify({ preset: "obsidian", hide: ["everything", "bell", 3], v: 3 }));
+    expect(loadAppearance().hide).toEqual(["bell"]);
+    expect(TOPBAR_PARTS.map((p) => p.id)).toEqual(["command", "prices", "health", "bell", "event", "zone"]);
+  });
+});

@@ -1,5 +1,5 @@
 import {
-  DEFAULT_APPEARANCE, LAYOUTS, NAME_LENGTH, PRESETS, TOKENS, NUMBER_FONTS, UI_FONTS, UI_SIZE, resolvePalette, useThemeVersion,
+  DEFAULT_APPEARANCE, LAYOUTS, NAME_LENGTH, PRESETS, TOKENS, NUMBER_FONTS, TOPBAR_PARTS, UI_FONTS, UI_SIZE, resolvePalette, useThemeVersion,
   type Appearance, type TokenKey,
 } from "../theme";
 import { ShortcutKeys } from "./ShortcutKeys";
@@ -87,6 +87,15 @@ export function AppearanceTab({ appearance, onChange }: Props) {
           </label>
         ))}
       </Step>
+
+      <div className="top-parts" id="ap-top">
+        <b>In the top bar</b>
+        {TOPBAR_PARTS.map((p) => (
+          <label key={p.id}><input type="checkbox" data-top={p.id} checked={!appearance.hide?.includes(p.id)}
+            onChange={(e) => onChange({ ...appearance, hide: e.target.checked ? (appearance.hide ?? []).filter((x) => x !== p.id) : [...(appearance.hide ?? []), p.id] })} /> {p.label}</label>
+        ))}
+        <small className="muted">With the data health hidden, a stopped feed is not announced there.</small>
+      </div>
 
       <Step n={2} title="Colour theme" hint="A starting palette. Your own colour changes below are kept on top of it." id="ap-step-theme">
         <div className="choice-grid">
