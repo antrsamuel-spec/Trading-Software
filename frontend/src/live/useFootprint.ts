@@ -2,10 +2,10 @@
  * The trades behind a footprint chart (D-131): the engine's footprint of the last hours, plus every trade from Binance's
  * stream since then. The chart decides how far back it needs trades; older hours load in the background.
  */
+import { secondsOf } from "../chart/intervals";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ApiError, api, type FootprintBar, type FootprintResponse, type SymbolInfo } from "../api";
-import { INTERVAL_S } from "./candleFeed";
 import { TradeStream, liveBars } from "./footprintLive";
 
 /** With the trade stream running the bars update by themselves; a reload only checks the join. */
@@ -129,7 +129,7 @@ export function useFootprint({ on, spec, interval, rowSize, candles, stream }: W
   const merged = useMemo(() => {
     if (!shown) return { bars: NONE, trades: 0 };
     if (!live || !join) return { bars: shown.bars, trades: shown.trades };
-    return liveBars(shown.bars, shown.trades, live.trades, join, { intervalSec: INTERVAL_S[interval] ?? 60, rowSize: shown.row_size, tick, qtyStep: shown.quantity_step });
+    return liveBars(shown.bars, shown.trades, live.trades, join, { intervalSec: secondsOf(interval) ?? 60, rowSize: shown.row_size, tick, qtyStep: shown.quantity_step });
     // tickNo: a new trade arrived (the stream's buffer changes in place).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown, live, join, interval, tick, tickNo]);

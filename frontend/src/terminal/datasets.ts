@@ -3,12 +3,12 @@
  * for, from the same open sources the screens use; nothing passes through a server of this site except the US Treasury's and
  * the energy agency's files.
  */
+import { secondsOf } from "../chart/intervals";
 import { FIGURES } from "../economy/figures";
 import type { Point } from "../economy/measures";
 import { FLOWS } from "../economy/energy";
 import { PARTS } from "../economy/prices";
 import { currencies, energy, fedRate, figures, priceParts, usCurve } from "../economy/sources";
-import { INTERVAL_S } from "../live/candleFeed";
 import { get, klines, payment } from "../live/oneMarket";
 import { OPTION_COINS, type Chain } from "../options/chain";
 import { byStrike, MEASURES, openOf, priceOf } from "../options/exposure";
@@ -85,7 +85,7 @@ export const DATASETS: Dataset[] = [
     about: "Open, high, low, close and volume of one market, finished candles only. Prices and sizes before a share split are converted.",
     columns: [T, ["Open … Close", "Prices in dollars"], ["Volume", "In the coin"], ["Volume $", "In dollars"], ["Trades", "Number of trades"], ["Bought", "Part of the volume in which the buyer was in a hurry (took the ask), in the coin"]],
     load: async (w, k) => {
-      const m = onBinance(w), step = (INTERVAL_S[w.interval] ?? 3600) * 1000;
+      const m = onBinance(w), step = (secondsOf(w.interval) ?? 3600) * 1000;
       const got = await pieces(w.from, w.to, step * 1500, (a, b) => klines(m, w.interval, 1500, a, b), k);
       return { head: ["Time", "Open", "High", "Low", "Close", "Volume", "Volume $", "Trades", "Bought"], rows: got.filter((r) => Number(r[6]) < w.to).map((r) => [stamp(Number(r[0])), +r[1]!, +r[2]!, +r[3]!, +r[4]!, +r[5]!, +r[7]!, +r[8]!, +r[9]!]) };
     } },
@@ -98,7 +98,7 @@ export const DATASETS: Dataset[] = [
   { word: "INTEREST", name: "Open interest", group: "Prices", market: true, intervals: ALL_STEPS.slice(1), days: [1, 7, 29], perDay: (s) => 86_400 / s, source: BINANCE,
     about: "How many contracts are open. The exchange gives away the last 30 days only.", columns: [T, ["Contracts", "Open, in the coin"], ["Worth $", "The same in dollars"]],
     load: async (w, k) => {
-      const m = onBinance(w), step = (INTERVAL_S[w.interval] ?? 3600) * 1000;
+      const m = onBinance(w), step = (secondsOf(w.interval) ?? 3600) * 1000;
       const got = await pieces(w.from, w.to, step * 500, (a, b) => get<{ sumOpenInterest: string; sumOpenInterestValue: string; timestamp: number }[]>(`/futures/data/openInterestHist?symbol=${m}&period=${w.interval}&limit=500&startTime=${a}&endTime=${b}`), k);
       return { head: ["Time", "Contracts", "Worth $"], rows: got.sort((a, b) => a.timestamp - b.timestamp).map((r) => [stamp(r.timestamp), Number(r.sumOpenInterest), Number(r.sumOpenInterestValue)]) };
     } },
@@ -183,11 +183,11 @@ export const DATASETS: Dataset[] = [
 /** The choice typed after DATA: "CANDLES 1H 30" or nothing. */
 export function readWish(arg: string): { set: Dataset; interval: string; days: number } {
   const words = arg.trim().toUpperCase().split(/\s+/).filter(Boolean), set = DATASETS.find((d) => words.includes(d.word)) ?? DATASETS[0]!;
-  const interval = set.intervals?.find((x) => words.includes(x.toUpperCase())) ?? (set.intervals?.includes("1h") ? "1h" : ""), step = INTERVAL_S[interval] ?? 0;
+  const interval = set.intervals?.find((x) => words.includes(x.toUpperCase())) ?? (set.intervals?.includes("1h") ? "1h" : ""), step = secondsOf(interval) ?? 0;
   const fits = (set.days ?? []).filter((d) => !set.perDay || set.perDay(step || 86_400) * d <= MOST), asked = Number(words.find((w) => /^\d+$/.test(w)));
   return { set, interval, days: fits.includes(asked) ? asked : fits.find((d) => d >= 30) ?? fits.at(-1) ?? 0 };
 }
 /** The periods that a file of reasonable size can hold. */
-export const periods = (set: Dataset, interval: string): { days: number; fits: boolean }[] => (set.days ?? []).map((days) => ({ days, fits: !set.perDay || set.perDay(INTERVAL_S[interval] ?? 86_400) * days <= MOST }));
+export const periods = (set: Dataset, interval: string): { days: number; fits: boolean }[] => (set.days ?? []).map((days) => ({ days, fits: !set.perDay || set.perDay(secondsOf(interval) ?? 86_400) * days <= MOST }));
 export const coinFor = (base: string | undefined): string => (OPTION_COINS as readonly string[]).includes(base ?? "") ? base! : "BTC";
 export const windowFor = (days: number, now: number): { from: number; to: number } => ({ from: now - (days || 1) * DAY - (days ? 0 : HOUR), to: now });

@@ -5,6 +5,7 @@ export const SHORTCUTS_KEY = "keys.v1";
 export const ACTIONS: { id: string; label: string; key: string }[] = [
   { id: "fit", label: "Fit the chart", key: "F" },
   { id: "symbol", label: "Type a market", key: "/" },
+  { id: "interval", label: "Type a timeframe", key: "," },
   ...TOOLS.filter((t) => t.id !== "none").map((t) => ({ id: t.id as string, label: t.name, key: t.key })),
 ];
 

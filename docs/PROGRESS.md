@@ -51,6 +51,7 @@ Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed
 ## Phase 3 (started 29 December)
 
 - Item 9, part: a Liquidations pane under the chart (shorts minus longs per candle, smallest size filter, totals since watching began). Not built: markers on the price chart and recorded history for liquidations.
+- Item 23, timeframes: built (1w, 1M, typed minutes and hours under a day, a box to type into and the , key). Not built: typed lengths of several days (3d).
 - Item 10, position size and risk calculator (D-187): built (`BTC RISK SIZE`); liquidation is an estimate from a typed maintenance rate.
 - Item 22, key levels: the "Key levels" indicator. Not built: an alert on touching a level (a price alert does it by hand).
 - Item 21: built. VWAP by day, week, month with bands (indicator); "Anchored VWAP" drawing tools, with and without bands.

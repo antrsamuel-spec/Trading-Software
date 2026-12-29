@@ -11,7 +11,7 @@ from dataclasses import asdict, dataclass
 import numpy as np
 import pandas as pd
 
-from .data.resample import DERIVED, bucket_starts, is_derived
+from .data.resample import base_of, bucket_starts, is_derived
 from .contracts import SessionSpec
 from .data.schema import interval_delta
 from .sessions import classify_bars
@@ -38,7 +38,7 @@ def gap_report(bars: pd.DataFrame, interval: str, spec: SessionSpec) -> GapRepor
     delta = interval_delta(interval)
     if is_derived(interval):
         # Expected derived bars = the buckets of the expected base bars (D-085).
-        base = interval_delta(DERIVED[interval])
+        base = interval_delta(base_of(interval))
         grid = pd.date_range(bars.index[0].floor(base), bars.index[-1] + delta - base, freq=base, tz="UTC").as_unit("ns")
         open_grid = grid[classify_bars(grid, spec)["session"].to_numpy() != "closed"]
         starts = bucket_starts(open_grid, interval, spec)
