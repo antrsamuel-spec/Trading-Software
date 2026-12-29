@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q8.7 Locked rules and a counter that can
 | Path | Looking for an edge · optional · essential for this app |
 | Kind | A tool of this app |
 | Time | about 45 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.1 · about the Research and Terminal tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E1.1 · about the Research window and Desktop tabs |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -134,18 +134,18 @@ Year by year it wandered: +0.18 % in 2024, −0.16 % in 2025, −0.08 % in 2026.
 
 ## Step 6: The page, step by step
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > **1. Market and time.** One market, its candles and how far back. With **Further markets** the same condition is counted in up to 20 markets together. More markets bring more cases, but less than you would think: coins fall together.
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > **2. The condition.** The same editor as in the Builder, with every measure of the app. Or pick one of over a hundred ready-made ideas and change it.
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > **3. How to count.** The holding time in candles, the direction, the comparison, and how much of the time is kept back as the unseen part. **Rules tried so far** makes the test stricter the more you have already tried.
 

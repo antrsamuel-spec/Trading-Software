@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q6.10 Neural networks, honestly|Neural n
 | Path | Quant 7 · Research craft and microstructure · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 48 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q7.1 · about the Chart and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q7.1 · about the Chart window and Backtest window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

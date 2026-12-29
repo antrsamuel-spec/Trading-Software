@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.7 The desktop and its command line|The
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.8 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.8 · about the Desktop tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

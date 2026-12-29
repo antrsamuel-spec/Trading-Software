@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E2.6 The state of the market, and what c
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 24 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.7 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.7 · about the Chart window tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -62,8 +62,8 @@ Why the root and not 365 itself? Up and down days partly cancel, so movement gro
 
 The indicator **Expected range** draws this for every day, around the opening price at midnight UTC.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Bitcoin, with the indicator Expected range) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Bitcoin, with the indicator Expected range) and outlines the part described here.
 >
 > Bitcoin on 1-hour candles with the indicator switched on. The line of numbers says how many days closed inside. Remove it again under Indicators if you like.
 

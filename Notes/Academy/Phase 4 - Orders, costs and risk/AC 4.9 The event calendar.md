@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.8 Survival - streaks, ruin and your ow
 | Path | Phase 4 · Orders, costs and risk · required, in order |
 | Kind | A tool of this app |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 4.9 · about the News tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 4.9 · about the News window tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -50,13 +50,13 @@ Three things change around such a moment:
 
 ## Step 2: Reading the calendar
 
-> [!example] In the app: News tab
-> The *Show me* button opens the News tab and outlines the part described here.
+> [!example] In the app: News window tab
+> The *Show me* button opens the News window tab and outlines the part described here.
 >
 > The calendar is on the News window. Here is the next big date, counting down every second.
 
-> [!example] In the app: News tab
-> The *Show me* button opens the News tab and outlines the part described here.
+> [!example] In the app: News window tab
+> The *Show me* button opens the News window tab and outlines the part described here.
 >
 > Choose how important an event must be to be listed.
 

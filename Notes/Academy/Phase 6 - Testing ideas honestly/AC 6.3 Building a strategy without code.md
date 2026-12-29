@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.2 Signal research - does this number p
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.3 · about the Builder tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.3 · about the Builder window tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -57,8 +57,8 @@ A strategy is organised into **stages**, from top to bottom, matching the life o
 7. **Risk limits**: close after N bars, a daily loss limit, a maximum number of entries per day.
 8. **Save, backtest and optimize**.
 
-> [!example] In the app: Builder tab
-> The *Show me* button opens the Builder tab and outlines the part described here.
+> [!example] In the app: Builder window tab
+> The *Show me* button opens the Builder window tab and outlines the part described here.
 >
 > Stage 1, filters. Leave it empty to always allow entries.
 
@@ -84,8 +84,8 @@ The operators:
 | is between / is outside | inside / outside a range given by two values (both ends count as inside) |
 | has risen for N bars / has fallen for N bars | rose (fell) on each of the last N bars |
 
-> [!example] In the app: Builder tab
-> The *Show me* button opens the Builder tab and outlines the part described here.
+> [!example] In the app: Builder window tab
+> The *Show me* button opens the Builder window tab and outlines the part described here.
 >
 > Stage 2, long entry. Add a rule, choose an indicator, an operator and the right side.
 
@@ -114,8 +114,8 @@ An empty entry stage means "never enter on this side", so a long-only strategy s
 
 Every backtest of a builder strategy also runs the look-ahead check and shows **Look-ahead check passed**. Every indicator in the catalogue is tested automatically to make sure it only uses past bars.
 
-> [!example] In the app: Builder tab
-> The *Show me* button opens the Builder tab and outlines the part described here.
+> [!example] In the app: Builder window tab
+> The *Show me* button opens the Builder window tab and outlines the part described here.
 >
 > Stage 8: name, save, backtest or optimise. Write down in the description why the idea should work; it helps when you review results later.
 

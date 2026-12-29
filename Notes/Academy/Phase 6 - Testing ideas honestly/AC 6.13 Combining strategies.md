@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.12 Order-flow strategies and their lim
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 11 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.13 · about the Portfolio tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.13 · about the Portfolio window tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -63,13 +63,13 @@ Two moderately good strategies with low correlation can produce a better combine
 3. Choose the **weighting** and the shared **capital**.
 4. Press **Run portfolio**, and save it if you want to come back to it.
 
-> [!example] In the app: Portfolio tab
-> The *Show me* button opens the Portfolio tab and outlines the part described here.
+> [!example] In the app: Portfolio window tab
+> The *Show me* button opens the Portfolio window tab and outlines the part described here.
 >
 > Step 1, the legs: each leg is one strategy on one market. Legs added from the Backtest window keep their exact settings.
 
-> [!example] In the app: Portfolio tab
-> The *Show me* button opens the Portfolio tab and outlines the part described here.
+> [!example] In the app: Portfolio window tab
+> The *Show me* button opens the Portfolio window tab and outlines the part described here.
 >
 > Step 2, weighting and capital: equal, custom (for example 3 : 1), or inverse volatility.
 
@@ -97,8 +97,8 @@ Only the first 12 settings of a leg can be changed here. The rest keep their sav
 - how much smaller the combined worst drawdown was than the legs' worst drawdowns added up;
 - the same luck and cost checks as single strategies: the chance the result is skill, and double and triple costs.
 
-> [!example] In the app: Portfolio tab
-> The *Show me* button opens the Portfolio tab and outlines the part described here.
+> [!example] In the app: Portfolio window tab
+> The *Show me* button opens the Portfolio window tab and outlines the part described here.
 >
 > Step 3, run and save. Results appear below with the correlation table and the diversification figure.
 

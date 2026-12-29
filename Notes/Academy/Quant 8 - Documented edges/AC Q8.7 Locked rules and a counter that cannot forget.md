@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q8.6 A margin and liquidation simulator|
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | A tool of this app |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.7 · about the Research, Backtest, Optimize and Robustness tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.7 · about the Research window, Backtest window, Optimize window and Robustness window tabs |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -204,18 +204,18 @@ The app keeps the three pieces for you in one **research log**, at the bottom of
 
 What counts as a different rule: another market, bar size, strategy, setting or risk rule. A longer history or other fees do **not** count, because the rule stays the same. That leaves one gap for your honesty: trying periods until one looks good is also a search.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **Lock this rule.** Press it before the run. If you then test something else, the result says so.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **Where you stand.** The number of different rules so far, and the $t$ a result needs now.
 
-> [!example] In the app: Robustness tab
-> The *Show me* button opens the Robustness tab and outlines the part described here.
+> [!example] In the app: Robustness window tab
+> The *Show me* button opens the Robustness window tab and outlines the part described here.
 >
 > **The research log.** Start a new question here, add what you tried elsewhere, and check that the chain is intact. The newest fingerprint is the one to send away.
 

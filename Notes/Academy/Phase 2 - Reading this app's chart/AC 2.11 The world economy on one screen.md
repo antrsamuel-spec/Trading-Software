@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.10 Know the coin, and compare it|Know 
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 11 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.11 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.11 · about the Desktop tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -59,8 +59,8 @@ This lesson gives you the basics. The elective track *Reading the world economy*
 
 A central bank sets one interest rate, the **key rate**. Banks pass it on, so it reaches savings, loans and bonds.
 
-> [!example] In the app: Terminal tab
-> The *Show me* button opens the Terminal tab and outlines the part described here.
+> [!example] In the app: Desktop tab
+> The *Show me* button opens the Desktop tab and outlines the part described here.
 >
 > Type ECON and press Enter. Click a column title to sort, and a line to open the country.
 

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 7.2 One trade from idea to review|One tr
 | Path | Phase 7 · Working as a trader · required, in order |
 | Kind | General trading knowledge |
 | Time | about 11 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 7.3 · about the Backtest tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 7.3 · about the Backtest window tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -113,8 +113,8 @@ If the idea says "within 24 candles", a trade after 24 candles is a different id
 
 Time stops free your attention and money. They are easy to test: **Exit after bars**.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > Change only one thing, run again, and compare expectancy, drawdown and number of trades.
 

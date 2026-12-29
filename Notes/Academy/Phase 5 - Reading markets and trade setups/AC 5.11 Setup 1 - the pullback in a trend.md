@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 5.10 The anatomy of a trade setup|The an
 | Path | Phase 5 · Reading markets and trade setups · required, in order |
 | Kind | General trading knowledge |
 | Time | about 10 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 5.11 · about the Builder tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 5.11 · about the Builder window tab |
 | Demonstrations | 1 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -104,8 +104,8 @@ In the Builder: `Delta as % of volume` above 0 on the trigger candle. Test with 
 
 ## Step 6: Build and test it
 
-> [!example] In the app: Builder tab
-> The *Show me* button opens the Builder tab and outlines the part described here.
+> [!example] In the app: Builder window tab
+> The *Show me* button opens the Builder window tab and outlines the part described here.
 >
 > Stage 1: add the two context rules here, with ALL must be true.
 

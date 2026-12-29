@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.3 Building a strategy without code|Bui
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 12 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.4 · about the Builder tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.4 · about the Builder window tab |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -41,8 +41,8 @@ Up: [[Academy Index]] · Previous: [[AC 6.3 Building a strategy without code|Bui
 
 ## Step 1: The top row
 
-> [!example] In the app: Builder tab
-> The *Show me* button opens the Builder tab and outlines the part described here.
+> [!example] In the app: Builder window tab
+> The *Show me* button opens the Builder window tab and outlines the part described here.
 >
 > New starts an empty strategy. Save first if you want to keep the current one.
 
@@ -84,8 +84,8 @@ You cannot mix them inside one stage. But the filter stage **and** the entry sta
 
 ## Step 4: Exit rules and the reverse box
 
-> [!example] In the app: Builder tab
-> The *Show me* button opens the Builder tab and outlines the part described here.
+> [!example] In the app: Builder window tab
+> The *Show me* button opens the Builder window tab and outlines the part described here.
 >
 > Separate rules close longs and shorts. They work on top of stops and targets.
 
@@ -98,8 +98,8 @@ On means you are nearly always in the market. That doubles the number of trades 
 
 ## Step 5: Stop, target and trailing stop
 
-> [!example] In the app: Builder tab
-> The *Show me* button opens the Builder tab and outlines the part described here.
+> [!example] In the app: Builder window tab
+> The *Show me* button opens the Builder window tab and outlines the part described here.
 >
 > Protective orders for every entry.
 
@@ -125,8 +125,8 @@ A trailing stop of 1 ATR is hit by noise. One of 5 ATR gives back a lot. Try a s
 
 ## Step 7: Save, test, optimise
 
-> [!example] In the app: Builder tab
-> The *Show me* button opens the Builder tab and outlines the part described here.
+> [!example] In the app: Builder window tab
+> The *Show me* button opens the Builder window tab and outlines the part described here.
 >
 > Choose the market here. The line below counts your rules and the settings that can be varied.
 

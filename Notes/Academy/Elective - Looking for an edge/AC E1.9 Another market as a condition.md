@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E1.8 One idea, from the first look to th
 | Path | Looking for an edge · optional · essential for this app |
 | Kind | A tool of this app |
 | Time | about 40 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.9 · about the Research and Terminal tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E1.9 · about the Research window and Desktop tabs |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -46,8 +46,8 @@ Almost every trader of small coins watches Bitcoin. The sentence "Bitcoin decide
 
 The first is a race against computers. The second can be tested calmly. Both can now be written as rules, in the Builder and in the laboratory.
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > **Choose "Another market".** In the list of measures, the group of that name holds five of them. Each asks for a market: type BTC, ETH, XAU or any other the app knows.
 

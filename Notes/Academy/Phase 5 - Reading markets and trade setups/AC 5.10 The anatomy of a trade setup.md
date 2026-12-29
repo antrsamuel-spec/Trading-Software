@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 5.9 Options gamma levels (estimates)|Opt
 | Path | Phase 5 · Reading markets and trade setups · required, in order |
 | Kind | General trading knowledge |
 | Time | about 12 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 5.10 · about the Builder tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 5.10 · about the Builder window tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -115,8 +115,8 @@ Give each trade a grade **before** it starts:
 
 After 100 trades, compare the average result of A and B. If they are equal, your idea of context adds nothing. That is worth knowing.
 
-> [!example] In the app: Builder tab
-> The *Show me* button opens the Builder tab and outlines the part described here.
+> [!example] In the app: Builder window tab
+> The *Show me* button opens the Builder window tab and outlines the part described here.
 >
 > Each part has its place in the Builder: filters are the context, entry rules are the trigger, and stops, targets and limits follow below.
 

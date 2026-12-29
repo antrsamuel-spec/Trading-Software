@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q7.8 Data pitfalls|Data pitfalls]] · Ne
 | Path | Quant 7 · Research craft and microstructure · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 48 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q7.9 · about the Backtest and Portfolio tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q7.9 · about the Backtest window and Portfolio window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

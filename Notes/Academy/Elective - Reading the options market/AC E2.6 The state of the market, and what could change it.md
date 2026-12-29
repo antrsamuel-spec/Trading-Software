@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E2.5 Who pays for what - option trades a
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 32 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.6 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.6 · about the Desktop tab |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

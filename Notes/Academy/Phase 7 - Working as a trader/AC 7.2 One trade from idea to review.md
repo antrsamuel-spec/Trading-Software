@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 7.1 Your trading plan|Your trading plan]
 | Path | Phase 7 · Working as a trader · required, in order |
 | Kind | General trading knowledge |
 | Time | about 12 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 7.2 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 7.2 · about the Chart window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q7.10 From idea to live - monitoring and
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.1 · about the Builder, Backtest and Research tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.1 · about the Builder window, Backtest window and Research window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

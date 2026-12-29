@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E1.3 Testing 129 ideas at once|Testing 1
 | Path | Looking for an edge · optional · essential for this app |
 | Kind | A tool of this app |
 | Time | about 45 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.4 · about the Terminal and Research tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E1.4 · about the Desktop and Research window tabs |
 | Demonstrations | 0 on the chart, 5 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -137,8 +137,8 @@ And still nobody gets rich on it. It earns **half of what it costs**. That is ex
 
 What is it good for, then? If you want to buy anyway, buying at 21:00 instead of 23:00 was a little better on average: 5 dollars on 10,000. Take it if it costs nothing, and never build a strategy on it.
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > **Repeat it.** Start from the idea **The candle of 20:00** (the decision falls at its close, so the purchase at 21:00), holding time 2 candles of one hour, three years. In the terminal, a click on any hour of `SEAS` prepares the same test.
 

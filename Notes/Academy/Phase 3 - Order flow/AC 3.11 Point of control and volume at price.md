@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.10 Imbalances and stacked imbalances|I
 | Path | Phase 3 · Order flow · required, in order |
 | Kind | General trading knowledge |
 | Time | about 5 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 3.11 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 3.11 · about the Chart window tab |
 | Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

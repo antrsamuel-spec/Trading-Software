@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.8 The terminal's functions|The termina
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.9 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.9 · about the Desktop tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -41,8 +41,8 @@ Two functions answer this in seconds: **MAP** and **SECT**.
 
 ## Step 2: The market map: MAP
 
-> [!example] In the app: Terminal tab
-> The *Show me* button opens the Terminal tab and outlines the part described here.
+> [!example] In the app: Desktop tab
+> The *Show me* button opens the Desktop tab and outlines the part described here.
 >
 > Type MAP and press Enter. The map opens in the active panel.
 

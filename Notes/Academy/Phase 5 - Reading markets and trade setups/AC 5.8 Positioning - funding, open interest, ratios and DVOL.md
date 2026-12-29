@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 5.7 VWAP, the average price paid|VWAP, t
 | Path | Phase 5 · Reading markets and trade setups · required, in order |
 | Kind | A tool of this app |
 | Time | about 15 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 5.8 · about the Builder and Research tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 5.8 · about the Builder window and Research window tabs |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -151,8 +151,8 @@ A **z-score** says how far a value is from its recent average, measured in typic
 
 Idea 2 is about the **size** of the move, not its direction. The Research window measures direction, so it cannot confirm idea 2. Choose a test that fits the question.
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > Type funding, open interest, long/short or DVOL to find these numbers.
 

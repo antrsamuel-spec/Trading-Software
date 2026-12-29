@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.5 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.5 · about the Chart window tab |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -35,8 +35,8 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 
 Traders often watch the same market on several timeframes at once: a 1-hour chart for the bigger picture and a 5-minute chart for detail. Others compare two markets, such as Bitcoin and Ether, side by side. The desktop holds up to twelve windows, charts or other pages.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > Pick a layout here: one window, two side by side, two stacked, one large with two small, three side by side, two by two, or three by two. The open windows take its places; any more wait in the bar at the bottom. It is only a start: you can change everything afterwards.
 
@@ -75,8 +75,8 @@ With the keyboard: move to a line or a handle with Tab, then press an arrow key.
 
 ## Step 3: Indicators
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > Add moving averages, Bollinger bands, VWAP, Volume profile, HVN, RSI, MACD, ATR, the stochastic or volume here, and change their settings.
 
@@ -108,8 +108,8 @@ Each chart keeps its own look. All of it is under **Settings**, except **Fit**, 
 
 Heikin-Ashi candles are averages that make trends easier to see. Their open and close are not real prices. The readout always shows the real ones, and backtests never use these candles.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Candles) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Candles) and outlines the part described here.
 >
 > Choose the candle style here. The scale, magnet and grid are next to it.
 
@@ -166,8 +166,8 @@ Drawings belong to the market, not to one chart: a line drawn on 5m is at the sa
 
 Press **?** for the keyboard shortcuts: 1 to 9 for the timeframe, / to search a market, the tool keys above, Esc to stop drawing, F to fit.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Candles) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Candles) and outlines the part described here.
 >
 > The drawing bar. Pick a tool, then click in any candle chart. Drag the dotted handle to move it; the last button shows every tool.
 

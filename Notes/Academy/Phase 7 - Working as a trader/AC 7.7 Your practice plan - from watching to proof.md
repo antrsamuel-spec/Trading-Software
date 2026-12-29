@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 7.6 The working day of a trader|The work
 | Path | Phase 7 · Working as a trader · required, in order |
 | Kind | General trading knowledge |
 | Time | about 10 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 7.7 · about the Chart, Research and News tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 7.7 · about the Chart window, Research window and News window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

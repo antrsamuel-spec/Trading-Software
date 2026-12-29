@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.11 Point of control and volume at pric
 | Path | Phase 3 · Order flow · required, in order |
 | Kind | General trading knowledge |
 | Time | about 18 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 3.12 · about the Chart and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 3.12 · about the Chart window and Builder window tabs |
 | Demonstrations | 1 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -77,8 +77,8 @@ Both count in the same way. Use **Volume profile** to look at a range, and **HVN
 
 ## Step 3: The Volume profile
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > Open **Indicators** and add **Volume profile**.
 
@@ -110,8 +110,8 @@ The line at the top gives the point of control, the value area, the number of ca
 
 ## Step 4: Turn on HVN
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > Open **Indicators** and add **HVN**.
 

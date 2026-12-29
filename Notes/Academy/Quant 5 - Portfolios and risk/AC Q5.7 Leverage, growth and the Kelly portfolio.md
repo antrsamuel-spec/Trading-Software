@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q5.6 The mathematics of drawdowns|The ma
 | Path | Quant 5 · Portfolios and risk · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 50 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q5.7 · about the Portfolio and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q5.7 · about the Portfolio window and Backtest window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

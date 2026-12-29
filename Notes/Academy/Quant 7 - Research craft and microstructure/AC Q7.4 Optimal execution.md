@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q7.3 The statistics of order flow|The st
 | Path | Quant 7 · Research craft and microstructure · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 48 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q7.4 · about the Backtest tab |
+| In the app | Academy (cap icon above the settings gear) → lesson Q7.4 · about the Backtest window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

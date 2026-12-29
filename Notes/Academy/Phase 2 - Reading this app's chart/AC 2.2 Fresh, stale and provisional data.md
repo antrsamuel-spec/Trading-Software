@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.1 The chart screen, piece by piece|The
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 6 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.2 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.2 · about the Chart window tab |
 | Demonstrations | 1 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -43,8 +43,8 @@ The badge at the right of the chart's bar always shows the data's age. Pointed a
 
 When the data is stale, a banner across the chart says so as well.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > This is the badge. Hover over it to read the full message, including the reference time it measured against.
 

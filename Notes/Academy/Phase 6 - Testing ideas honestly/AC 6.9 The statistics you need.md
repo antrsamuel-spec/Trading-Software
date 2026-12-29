@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.8 Reading backtest results|Reading bac
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | General trading knowledge |
 | Time | about 8 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.9 · about the Backtest, Research and Robustness tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.9 · about the Backtest window, Research window and Robustness window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the orderbook|Live 
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.7 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.7 · about the Desktop tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -38,8 +38,8 @@ Professional market terminals are driven from the keyboard. You type **what** yo
 
 The command line sits in the top bar on every tab. If you prefer clicking, **+ Open** next to it lists every chart and page, with a field to search them.
 
-> [!example] In the app: Terminal tab
-> The *Show me* button opens the Terminal tab and outlines the part described here.
+> [!example] In the app: Desktop tab
+> The *Show me* button opens the Desktop tab and outlines the part described here.
 >
 > Type here. **Enter** opens what you asked for in a new window; **Shift + Enter** shows it in the window in front, whose number is on the left.
 
@@ -80,8 +80,8 @@ Some pages end with a numbered list, such as the description. Type the number an
 
 ## Step 3: The windows
 
-> [!example] In the app: Terminal tab
-> The *Show me* button opens the Terminal tab and outlines the part described here.
+> [!example] In the app: Desktop tab
+> The *Show me* button opens the Desktop tab and outlines the part described here.
 >
 > Each window shows one function. The outlined one is in front. Click a window to bring it to the front, drag its title bar to move it and its edges to resize it.
 
@@ -118,8 +118,8 @@ The same menu holds six arrangements that work at once:
 | **Economy** | Yield curves, the Fed's way, US figures and the calendar |
 | **World** | The globe, the straits, and US oil and gas |
 
-> [!example] In the app: Terminal tab
-> The *Show me* button opens the Terminal tab and outlines the part described here.
+> [!example] In the app: Desktop tab
+> The *Show me* button opens the Desktop tab and outlines the part described here.
 >
 > Choose a desk under "Ready-made". The market you were looking at stays. "Back to the one before" brings your own arrangement back.
 

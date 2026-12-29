@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.9 Monte Carlo pricing and variance re
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 45 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q4.10 · about the Chart and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q4.10 · about the Chart window and Backtest window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

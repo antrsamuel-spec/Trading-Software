@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.12 HVN and the volume profile|HVN and 
 | Path | Phase 3 · Order flow · required, in order |
 | Kind | A tool of this app |
 | Time | about 12 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 3.13 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 3.13 · about the Chart window tab |
 | Demonstrations | 1 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -48,8 +48,8 @@ Up: [[Academy Index]] · Previous: [[AC 3.12 HVN and the volume profile|HVN and 
 
 Set the chart type to **Footprint**. It is the normal candle chart: the same coins, timeframes, drawings, alarms and indicators, and the newest candle moves with every trade. The difference is that each candle opens into price rows of bought and sold volume. The rows come from **every single trade**. Nothing is estimated from candles.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Footprint) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Footprint) and outlines the part described here.
 >
 > The guide has switched the first chart to footprint. Zoom in with the mouse wheel and candles open into rows; zoom out and they are ordinary candles again.
 
@@ -74,8 +74,8 @@ Binance's free list of trades is slow to load. So the chart loads only what you 
 - **Scroll back** and the chart loads older trades, up to 24 hours. Candles before that stay ordinary.
 - Each hour is saved in your browser, so the next visit is fast.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Footprint) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Footprint) and outlines the part described here.
 >
 > This line says how many trades are counted, since when, and whether new ones arrive live.
 
@@ -85,8 +85,8 @@ The live list joins some fills that happened at the same moment. A few trades ca
 
 ## Step 3: Row size
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Footprint) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Footprint) and outlines the part described here.
 >
 > The price range of one row. Leave it empty and the app picks one that fits the timeframe.
 
@@ -127,8 +127,8 @@ When numbers are written in, the colours are paler so the numbers stay easy to r
 
 ## Step 6: The readout
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Footprint) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Footprint) and outlines the part described here.
 >
 > Hover over a candle: its numbers appear here. Hover over a row to add its own numbers.
 

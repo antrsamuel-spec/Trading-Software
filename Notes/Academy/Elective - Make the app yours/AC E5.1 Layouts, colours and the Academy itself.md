@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E4.6 Funding, dividends and splits in a 
 | Path | Make the app yours · optional · nice to have |
 | Kind | A tool of this app |
 | Time | about 5 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E5.1 · about the Appearance and Academy tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E5.1 · about the Appearance page and Academy page tabs |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -56,8 +56,8 @@ The **Appearance** tab (the gear at the bottom of the ribbon) offers five layout
 | Compact | Icons only and tighter spacing |
 | Focus | Minimal: icons only, no page hints or footer, maximum space for charts |
 
-> [!example] In the app: Appearance tab
-> The *Show me* button opens the Appearance tab and outlines the part described here.
+> [!example] In the app: Appearance page tab
+> The *Show me* button opens the Appearance page tab and outlines the part described here.
 >
 > Step 1: choose a layout. It applies immediately and is remembered in this browser.
 
@@ -65,8 +65,8 @@ The **Appearance** tab (the gear at the bottom of the ribbon) offers five layout
 
 Six starting themes are included (Obsidian Purple, the usual one, then Gold Dark, Midnight Blue, Terminal Green, Graphite and a light Paper theme). On top of any theme you can change **every colour** in the app: backgrounds, text, the accent, and the market colours for gains and losses, which the charts use too.
 
-> [!example] In the app: Appearance tab
-> The *Show me* button opens the Appearance tab and outlines the part described here.
+> [!example] In the app: Appearance page tab
+> The *Show me* button opens the Appearance page tab and outlines the part described here.
 >
 > Step 3: every colour, grouped by purpose. Changed colours are highlighted; reset one, or all of them.
 
@@ -77,8 +77,8 @@ Six starting themes are included (Obsidian Purple, the usual one, then Gold Dark
 
 Step 4 offers a quiet moving background behind price charts: **Night sky**, **Aurora**, **Constellations** and **Deep field**, or **None**. They use the theme's colours and never cover a candle. If your system is set to reduce motion, they stand still, and so do the turning globes and the leaning cards of the start page.
 
-> [!example] In the app: Appearance tab
-> The *Show me* button opens the Appearance tab and outlines the part described here.
+> [!example] In the app: Appearance page tab
+> The *Show me* button opens the Appearance page tab and outlines the part described here.
 >
 > Step 4: pick a background. The small pictures show each one.
 
@@ -86,8 +86,8 @@ Step 4 offers a quiet moving background behind price charts: **Night sky**, **Au
 
 Step 5 takes your name. The start page then asks **Where do you want to go, …?** with it. The name stays in this browser and is not sent anywhere; clear the field to remove it.
 
-> [!example] In the app: Appearance tab
-> The *Show me* button opens the Appearance tab and outlines the part described here.
+> [!example] In the app: Appearance page tab
+> The *Show me* button opens the Appearance page tab and outlines the part described here.
 >
 > Step 5: type your name, then press **Start** to see it.
 
