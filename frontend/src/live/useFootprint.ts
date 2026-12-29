@@ -16,7 +16,7 @@ const DRAW_MS = 200;
 const FIRST_MINUTES = 10, FIRST_FOR = ["1m", "5m", "15m"];
 
 /** Minutes of trades a timeframe starts with, and the steps in which scrolling back asks for more. */
-export const START_MINUTES: Record<string, number> = { "1m": 30, "5m": 60, "15m": 240, "30m": 480, "1h": 720, "2h": 1440, "4h": 1440, "1d": 1440 };
+export const START_MINUTES: Record<string, number> = { "1m": 30, "3m": 45, "5m": 60, "15m": 240, "30m": 480, "1h": 720, "2h": 1440, "4h": 1440, "6h": 1440, "12h": 1440, "1d": 1440 };
 const STEPS = [30, 60, 120, 240, 480, 720, 1440];
 
 /** The window that reaches back to `from` (seconds), at most 24 hours. */

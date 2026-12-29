@@ -13,7 +13,7 @@ describe("timeframes and live windows", () => {
     expect(windowFor(now - 20 * 60, now)).toBe(30);
     expect(windowFor(now - 61 * 60, now)).toBe(120);
     expect(windowFor(now - 90 * 86_400, now)).toBe(1440);
-    expect(Object.keys(START_MINUTES)).toEqual(["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d"]);
+    expect(Object.keys(START_MINUTES)).toEqual(["1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "12h", "1d"]);
   });
   it("picks a row height of 1, 2 or 5 times a power of ten price steps, about ten rows per candle", () => {
     const bars = (range: number) => Array.from({ length: 60 }, () => ({ high: 100 + range, low: 100 }));

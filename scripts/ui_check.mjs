@@ -312,7 +312,7 @@ try {
   check("no session shading on an always-open market", shading.plain > 50 && shading.shaded < 40, JSON.stringify(shading));
 
   // Longer timeframes (D-085): every button present, 4h and 1D load.
-  check("timeframes 1m to 1D offered", (await js(`[...document.querySelectorAll("#timeframes button")].map(b => b.textContent).join(",")`)) === "1m,5m,15m,30m,1h,2h,4h,1D",
+  check("timeframes 1m to 1D offered", (await js(`[...document.querySelectorAll("#timeframes button")].map(b => b.textContent).join(",")`)) === "1m,3m,5m,15m,30m,1h,2h,4h,6h,12h,1D",
     await js(`[...document.querySelectorAll("#timeframes button")].map(b => b.textContent).join(",")`));
   for (const tf of ["4h", "1D"]) {
     await clickTimeframe(tf);

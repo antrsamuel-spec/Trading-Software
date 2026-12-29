@@ -76,7 +76,7 @@ export function wide(first: string, series: readonly { name: string; points: rea
   return { head: [first, ...series.map((s) => s.name)], rows: [...lines].sort((a, b) => a[0] - b[0]).map(([t, l]) => [date(t * 1000), ...l]) };
 }
 
-const LONG = [1, 7, 30, 90, 365, 1095] as const, ALL_STEPS = ["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d"] as const;
+const LONG = [1, 7, 30, 90, 365, 1095] as const, ALL_STEPS = ["1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "12h", "1d"] as const;
 const BINANCE = "Binance, loaded by your browser for your own use", DERIBIT = "Deribit, loaded by your browser for your own use", OWN = "Your own record, made by this app from Deribit's data";
 const T: Column = ["Time", "World time (UTC)"];
 

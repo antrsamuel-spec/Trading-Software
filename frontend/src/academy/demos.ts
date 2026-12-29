@@ -61,7 +61,7 @@ export interface FootprintInput {
 
 export const EMPTY: Annotations = { markers: [], lines: [], overlays: [], bands: [], zones: [], focus: null };
 
-const SECONDS: Record<string, number> = { "1m": 60, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "1d": 86400 };
+const SECONDS: Record<string, number> = { "1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "6h": 21600, "12h": 43200, "1d": 86400 };
 const STANDARD_CAPITAL = 100_000;
 
 // ---- small maths helpers (causal: each value uses only bars up to its own) ---------------

@@ -298,7 +298,7 @@ export function PriceHistory({ i, page, meta, zone, symbol }: ScreenProps) {
   const days = normalizeDays(meta, interval, meta.default_lookback_days[interval] ?? 20);
   const { data, error } = useLoad(symbol ? () => api.bars({ symbol: symbol.symbol, interval, source: symbol.default_source, days }) : null, `${symbol?.symbol}:${interval}`, 60_000);
   // The forming candle and provisional ones are left out: every row is final.
-  const step = { "1m": 60, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "1d": 86400 }[interval] ?? 60;
+  const step = { "1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "6h": 21600, "12h": 43200, "1d": 86400 }[interval] ?? 60;
   const bars = useMemo(() => (data?.bars ?? []).filter((b) => !b.provisional && b.time + step <= Date.now() / 1000), [data, step]);
   const shown = bars.slice(-400);
   // Saved files hold unrounded prices and times in UTC.
