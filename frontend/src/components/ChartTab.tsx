@@ -1,3 +1,5 @@
+import type { Bar } from "../api";
+import { chunkDays, joinOlder, MOST_OLDER } from "../chart/older";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { actionFor } from "../chart/shortcuts";
 import { TradeTapePanel } from "./TradeTapePanel";
@@ -408,6 +410,31 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
   // while the new ones load (F-066): a slow load used to leave BTC's prices under "ETH 5m".
   const shown = payload && payload.symbol === selection.symbol && payload.interval === selection.interval ? payload : null;
 
+  // Candles from before the loaded range, fetched as the chart is scrolled left (item 24).
+  const olderKey = `${selection.symbol}|${selection.interval}|${selection.source}|${selection.days}`;
+  const [older, setOlder] = useState<{ key: string; bars: Bar[]; note: "" | "loading" | "start" | "full" | "failed" }>({ key: olderKey, bars: [], note: "" });
+  const past = older.key === olderKey ? older : null;
+  const full = useMemo(() => (shown && past?.bars.length ? { ...shown, bars: joinOlder(past.bars, shown.bars) } : shown), [shown, past?.bars]);
+  const fullRef = useRef(full);
+  fullRef.current = full;
+  const asking = useRef<string | null>(null), failedAt = useRef(0);
+  const loadOlder = () => {
+    const have = fullRef.current;
+    if (!have?.bars.length || asking.current === olderKey || past?.note === "start" || past?.note === "full" || Date.now() - failedAt.current < 10_000) return;
+    const before = past?.bars ?? [], end = have.bars[0]!.time;
+    asking.current = olderKey;
+    setOlder({ key: olderKey, bars: before, note: "loading" });
+    api.olderBars(selection, chunkDays(selection.interval), end).then((data) => {
+      const found = data.bars.filter((b) => b.time < end);
+      setOlder((was) => (was.key !== olderKey ? was : { key: olderKey, bars: [...found, ...was.bars], note: !found.length ? "start" : found.length + was.bars.length >= MOST_OLDER ? "full" : "" }));
+    }).catch(() => {
+      failedAt.current = Date.now();
+      setOlder((was) => (was.key !== olderKey ? was : { ...was, note: "failed" }));
+    }).finally(() => { if (asking.current === olderKey) asking.current = null; });
+  };
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
+
   const load = useCallback(
     async (refresh: boolean) => {
       const id = ++requestId.current;
@@ -417,6 +444,9 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         const last = data.bars[data.bars.length - 1];
         const sig = last ? `${data.bars.length}:${last.time}:${last.close}:${last.volume}` : "empty";
         if (!refresh || sig !== signature.current) {
+          // The loaded range moves on with time: what drops off its far end stays with the older candles.
+          const was = shownRef.current?.bars ?? [], first = data.bars[0]?.time ?? 0;
+          if (refresh) setOlder((o) => (o.bars.length ? { ...o, bars: [...o.bars.filter((b) => b.time < first), ...was.filter((b) => b.time < first && b.time > o.bars[o.bars.length - 1]!.time)] } : o));
           setKeepView(refresh);
           setPayload(data);
         }
@@ -706,10 +736,11 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         {...(onLookAll ? { onAll: (all: Look) => onLookAll(splitLook(all).look) } : {})} />}
       <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}`}>
       <PriceChart
-        payload={shown}
+        payload={full}
         symbol={meta.symbols.find((s) => s.symbol === selection.symbol)}
         zone={zone}
         keepView={keepView}
+        onOlder={demo ? undefined : loadOlder}
         live={liveCandles}
         footprint={footView}
         levels={levels}
@@ -730,6 +761,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       {tool !== "none" && (
         <div className="draw-hint muted" id={pid("draw-hint")}>{toolTitle(TOOL[tool])}. Works in any candle chart. Esc to stop.</div>
       )}
+      {past?.note && <div className="draw-hint muted" id={pid("older-note")} role="status">{past.note === "loading" ? "Loading older candles…" : past.note === "start" ? "There is nothing older: this is the first candle." : past.note === "full" ? "That is as far back as one chart holds. Use longer candles to see further." : "Older candles could not be loaded. Scroll again to retry."}</div>}
       <HeatmapStatus mode={heatMode} state={heat} zone={zone} {...(style.look ? { look: style.look } : {})} />
       {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
       {/* A line under the chart only when there is something to say about this chart (D-132). */}

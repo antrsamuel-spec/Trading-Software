@@ -1,3 +1,4 @@
+import { ASK_AT, shifted } from "../chart/older";
 import { nextStart, secondsOf } from "../chart/intervals";
 import { derivFeed } from "../live/derivFeed";
 import type { LiqData } from "../chart/liquidations";
@@ -99,6 +100,8 @@ interface Props {
   chartStyle?: ChartStyle;
   /** Changes once per press of "Fit": show all loaded bars, price scale back to automatic. */
   fitKey?: number;
+  /** The chart was scrolled close to its first candle. */
+  onOlder?: (() => void) | undefined;
   /** A right click on the chart: open the box of what is under the pointer (D-168). */
   onLook?: (section: string | null, x: number, y: number) => void;
   /** A right click in an indicator's own pane opens its boxes (D-170). */
@@ -202,7 +205,7 @@ function SkyCanvas({ kind, seed }: { kind: SkyId; seed: number }) {
 }
 
 export function PriceChart({ payload, symbol, zone, keepView, levels, annotations = null, annotationKey = null, heatmap = null,
-  live = null, footprint = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes, chartStyle = DEFAULT_STYLE, fitKey = 0,
+  live = null, footprint = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes, chartStyle = DEFAULT_STYLE, fitKey = 0, onOlder,
   tool = "none", onToolDone, onLook, onIndicator }: Props) {
   const toolRef = useRef<Tool>(tool);
   toolRef.current = tool;
@@ -548,7 +551,12 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     });
     // Scrolling back in a footprint chart asks for the older trades, once the chart rests.
     let resting = 0;
+    // Only a person's own scrolling asks for older candles, never the first placing of the picture.
+    let touched = false;
+    const box = container.current!;
+    for (const type of ["wheel", "pointerdown"]) box.addEventListener(type, () => { touched = true; }, { passive: true });
     chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+      if (range && touched && range.from < ASK_AT) olderRef.current?.();
       window.clearTimeout(resting);
       if (!range || !footRef.current) return;
       resting = window.setTimeout(() => {
@@ -652,12 +660,18 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   }, [paneSizes]);
 
   /** Whether the view on screen was chosen for a footprint: changing to or from it opens a fitting view. */
-  const viewFor = useRef<boolean | null>(null);
+  const viewFor = useRef<boolean | null>(null), wasFirst = useRef<{ key: string; time: number | undefined }>({ key: "", time: undefined });
+  const olderRef = useRef(onOlder);
+  olderRef.current = onOlder;
   useEffect(() => {
     const h = handles.current;
     if (!h) return;
     const bars = payload?.bars ?? [];
-    const view = keepView && viewFor.current === cells ? h.chart.timeScale().getVisibleLogicalRange() : null;
+    const key = `${payload?.symbol}|${payload?.interval}`;
+    const added = wasFirst.current.key === key ? shifted(wasFirst.current.time, bars) : 0;   // older candles put in front
+    wasFirst.current = { key, time: bars[0]?.time };
+    let view = (keepView || added > 0) && viewFor.current === cells ? h.chart.timeScale().getVisibleLogicalRange() : null;
+    if (view && added) view = { from: (view.from + added) as typeof view.from, to: (view.to + added) as typeof view.to };
     if (bars.length) viewFor.current = cells;
     if (symbol) {
       h.candles.applyOptions({

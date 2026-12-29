@@ -627,6 +627,11 @@ export const api = {
     request<BarsResponse>(
       `/api/bars?${new URLSearchParams({ ...stringify(selection), provisional: "true" })}`,
     ),
+  /** The candles of the `days` before `end` (epoch seconds); an empty list: there are none. */
+  olderBars: (selection: DataSelection, days: number, end: number) =>
+    request<Pick<BarsResponse, "bars">>(`/api/bars?${new URLSearchParams({ ...stringify(selection), days: String(days), end: String(end) })}`),
+  cache: () => request<{ bytes: number; limit_mb: number }>("/api/cache"),
+  changeCache: (change: { limit_mb?: number; clear?: boolean }) => request<{ bytes: number; limit_mb: number }>("/api/cache", post(change)),
   freshness: (symbol: string, asOf: string) =>
     request<Freshness>(`/api/freshness?${new URLSearchParams({ symbol, as_of: asOf })}`),
   strategies: () => request<StrategiesResponse>("/api/strategies"),
