@@ -747,6 +747,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/stage.test.ts` | The empty start screens of Charts and Terminal ([[D-177 The empty start screen\|D-177]]) |
 | `frontend/src/styles.css` | All styles; colours come from theme.ts ([[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]], [[D-087 Layout templates and colour customisation\|D-087]]) |
 | `frontend/src/tapeList.test.ts` | The trade-list window (W3, [[D-180 A trade-list window\|D-180]]): which trades are listed, merged and marked |
+| `frontend/src/tapeMarket.test.ts` | Tests: the smallest trade shown is remembered for each market |
 | `frontend/src/templates.test.ts` | Named templates of a settings box ([[D-181 Settings templates\|D-181]]) |
 | `frontend/src/terminal.test.ts` | Tests: the list of functions ([[D-123 Terminal with a command line\|D-123]]); very small prices ([[F-085 Coins with tiny prices showed zero\|F-085]]); asking a source again after it failed; the command line; panels; watchlists ([[D-124 Market monitor and fluid charts\|D-124]]) and more |
 | `frontend/src/tickers.test.ts` | Tests: ticker search |

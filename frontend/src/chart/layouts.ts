@@ -1,6 +1,6 @@
 // Multi-chart layouts for the Chart tab (Phase 14, D-097; free arrangement D-130): starting layouts and the saved workspace.
 import type { Look } from "./look";
-import { tapeModel } from "./tapeSettings";
+import { cleanTape } from "./tapeSettings";
 import { cleanStyle, DEFAULT_STYLE, type ChartStyle } from "./style";
 import type { DataSelection } from "../api";
 import type { HeatmapMode } from "../components/HeatmapPanel";
@@ -160,7 +160,7 @@ export function cleanCell(raw: unknown, fallback: CellSettings): CellSettings {
     screen: cleanScreen(r.screen),
     style: cleanStyle(r.style),
     footprint: cleanFootprint(r.footprint),
-    ...(r.tape ? { tape: tapeModel.clean(r.tape) } : {}),
+    ...(r.tape ? { tape: cleanTape(r.tape) } : {}),
   };
 }
 
