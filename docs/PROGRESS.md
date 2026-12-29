@@ -73,6 +73,8 @@ Owner's rule since 29 December: finished, tested work is committed, merged and p
 - Item 26, journal (the existing JRNL screen, extended): CSV import with column matching, fills merged into trades, fees, funding, planned against final stop, mistake and feeling tags, money results. Not built: read-only key import (a browser cannot keep such a key safely, and the CSV route needs none) and screenshots (they would not be in the save file yet).
 - Item 27, prop firm guard (in JRNL): own limits, room left, warnings. Counts closed trades in the journal only. Checked in the browser at 1440x900.
 
+- Item 28, calendar: previous and actual side by side for US releases, countdown as before. **No forecast and so no surprise figure**: no free source was found whose terms allow it (FinanceCalendar's free tier leaves the numbers out; they start at US$4.99 a month, so not used). Checked in the browser at 1440x900.
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.

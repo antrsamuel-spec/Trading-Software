@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { officialEvents } from "./calendar/events";
 import { COUNTRIES, findCountry, MAJOR } from "./economy/countries";
 import { breakeven, expectedLater, movesOf, ratePath, sheetOf, smoothLine } from "./economy/curves";
-import { FIGURES, figureText, figureValues, noResult, rateText, resultOf } from "./economy/figures";
+import { FIGURES, figureText, figureValues, noResult, rateText, resultOf, sideBySide } from "./economy/figures";
 import { cross, crossChange, curveAt, dayOf, dayText, derive, joinCurves, maturity, quarterText, ratesAt, readFedRate, readTreasury, spread, steps, valueAt, yieldOf, DAY, type Curve, type Point } from "./economy/measures";
 import { addWeeks, FLOWS, gapBefore, readEnergy, seasonAt, weeksOf, yearOf, type EnergyFile } from "./economy/energy";
 import { addsOver, MAIN, partTable, usualOf } from "./economy/prices";
@@ -200,6 +200,12 @@ describe("results of past events", () => {
     // October's event is answered with October's figure, not with the newest one; a future event not at all.
     expect(resultOf(event("cpi-2026-12-10"), { figures: { cpi: { ...got, CUUR0000SA0: index.slice(0, -1), CUSR0000SA0: [], CUUR0000SA0L1E: [] } }, rates: null }, Date.UTC(2026, 11, 11))).toBeNull();
     expect(resultOf(event("cpi-2027-01-13"), { figures: { cpi: got }, rates: null }, Date.UTC(2026, 11, 11))).toBeNull();
+  });
+  it("sets previous and actual side by side, and only previous before the release", () => {
+    const got = { CUUR0000SA0: index, CUSR0000SA0: [], CUUR0000SA0L1E: [] }, known = { figures: { cpi: got }, rates: null };
+    expect(sideBySide(event("cpi-2026-12-10"), known, Date.UTC(2026, 11, 11))).toEqual([{ name: "Consumer prices, over a year", previous: "2.4 %", actual: "2.4 %", month: null }]);
+    expect(sideBySide(event("cpi-2027-01-13"), known, Date.UTC(2026, 11, 11))).toEqual([{ name: "Consumer prices, over a year", previous: "2.4 %", actual: null, month: "Nov 2026" }]);
+    expect(sideBySide(event("fomc-2026-12-09"), known, Date.UTC(2026, 11, 11))).toEqual([]);
   });
   it("reports a rate change when the new rate starts, and 'unchanged' only after ten days", () => {
     const rates = (...p: [string, number][]) => ({ figures: {}, rates: new Map([["US", series(...p)], ["XM", series(...p)]]) }), later = Date.UTC(2027, 0, 20);

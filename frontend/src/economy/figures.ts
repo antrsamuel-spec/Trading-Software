@@ -34,6 +34,27 @@ export function figureText(f: Figure, v: number | null | undefined): string {
   return `${v.toFixed(f.digits).replace("-", "−").replace(/^−(0(\.0+)?)$/, "$1")} %`;
 }
 
+export interface Compared { name: string; previous: string; actual: string | null; /** Which period "previous" is, when the release is still to come. */ month: string | null }
+/**
+ * Previous and actual of a release, side by side (brief item 28). Before the release, the newest figure is the previous one.
+ * There is no forecast: no free source found whose terms allow showing the expected figures.
+ */
+export function sideBySide(e: CalEvent, known: Known, now: number): Compared[] {
+  const [kind] = e.id.split("-") as [Release];
+  const got = known.figures[kind];
+  if (!got) return [];
+  const at = new Date(e.t), period = Date.UTC(at.getUTCFullYear(), kind === "gdp" ? Math.floor(at.getUTCMonth() / 3) * 3 : at.getUTCMonth(), 0, 12) / 1000;
+  return FIGURES.filter((f) => f.release === kind && f.id !== "WAGES").flatMap((f): Compared[] => {
+    const s = figureValues(f, got);
+    if (e.t > now) {
+      const last = s[s.length - 1];
+      return last ? [{ name: f.name, previous: figureText(f, last.value), actual: null, month: periodText(f, last.time) }] : [];
+    }
+    const i = s.findIndex((p) => p.time === period), old = earlier(s, i, f.quarterly);
+    return i < 0 || !old ? [] : [{ name: f.name, previous: figureText(f, old.value), actual: figureText(f, s[i]!.value), month: old.month }];
+  });
+}
+
 /** Why a past event has no result here. */
 export const noResult = (id: string): string => (/^(cpi|jobs|ppi|pce|gdp|fomc-\d|ecb|boe|boj)/.test(id) ? "not in yet" : "");
 
