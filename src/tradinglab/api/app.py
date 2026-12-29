@@ -35,6 +35,7 @@ from .gamma_routes import build_gamma_router
 from .heatmap_routes import build_heatmap_router
 from ..orderflow.heatmap import BookRecorder, DepthBands
 from .builder_routes import build_builder_router
+from .cache_routes import build_cache_router
 from .economy_routes import FIRST_REAL_YEAR, REAL_URL, EnergyWeek, TreasuryYields, build_economy_router
 from .portfolio_routes import build_portfolio_router
 from .ranking_routes import build_ranking_router
@@ -46,6 +47,8 @@ from ..options.recorder import GammaRecorder
 from ..altdata.service import AltDataService
 from ..data.cache import BarCache
 from ..data.errors import DataError
+from ..data import keeper
+from ..data.errors import DataLimitExceeded, NoDataAvailable
 from ..data.resample import BY_DATE, base_of
 from ..data.schema import INTERVALS, interval_delta
 from ..data.service import DEFAULT_SOURCE, MarketDataService
@@ -191,6 +194,8 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
     app.state.results = OrderedDict()
     app.include_router(build_router(DEFAULT_LOOKBACK_DAYS))
     app.include_router(build_footprint_router())
+    if browser:
+        app.include_router(build_cache_router())
     app.state.options_source = options_source or DeribitOptions()
     app.include_router(build_gamma_router())
     # Liquidity heatmap (D-096): recorded order book and Binance's daily depth archive.
@@ -266,14 +271,23 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
         source: str = DEFAULT_SOURCE,
         days: int | None = Query(default=None, ge=1, le=2200),
         provisional: bool = False,
+        end: int | None = Query(default=None, ge=0, description="older candles: the range ends here (epoch seconds)"),
     ) -> dict:
         svc: MarketDataService = app.state.service
         interval_delta(interval)
         spec = get_contract(svc.contracts, symbol)
         now = svc.clock()
         lookback = days if days is not None else DEFAULT_LOOKBACK_DAYS.get(interval) or DEFAULT_LOOKBACK_DAYS[base_of(interval)]
-        result = svc.get_bars(symbol, interval, source, now - timedelta(days=lookback), now,
-                              include_provisional=provisional)
+        until = now if end is None else min(now, datetime.fromtimestamp(end, timezone.utc))
+        try:
+            result = svc.get_bars(symbol, interval, source, until - timedelta(days=lookback), until,
+                                  include_provisional=provisional and end is None)
+        except (NoDataAvailable, DataLimitExceeded):
+            if end is None:
+                raise
+            return {"symbol": symbol, "interval": interval, "source": source, "bars": [], "warnings": []}   # nothing older
+        if browser and end is not None:
+            keeper.keep_within_limit(svc.cache.store.root)
         return {
             "symbol": result.symbol,
             "interval": result.interval,

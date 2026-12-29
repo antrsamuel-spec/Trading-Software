@@ -1,6 +1,8 @@
 /** Taking things with you (D-128): the save menu in every panel's title, and SAVE, everything you made as one file. */
 import { useEffect, useRef, useState } from "react";
 
+import { api } from "../api";
+
 import { formatFull } from "../format";
 import { CREDITS } from "../legal/Notices";
 import { BACKUP_KEYS, collect, readBackup, restore, writeBackup, type Backup } from "./backup";
@@ -55,6 +57,24 @@ export function SaveMenu({ i, page }: { i: number; page: Page }) {
   );
 }
 
+/** The market data kept in this browser, its limit, and clearing it (item 24). */
+function Downloaded() {
+  const [state, setState] = useState<{ bytes: number; limit_mb: number } | null>(null);
+  const [gone, setGone] = useState(false);
+  useEffect(() => { api.cache().then(setState).catch(() => setGone(true)); }, []);
+  const change = (c: { limit_mb?: number; clear?: boolean }) => void api.changeCache(c).then(setState).catch(() => setGone(true));
+  if (gone || !state) return null;
+  return (
+    <div id="downloaded">
+      <h3>Downloaded market data</h3>
+      <p>{(state.bytes / 1_000_000).toFixed(1)} MB of candles and trades is kept in this browser, so it is not downloaded again. Beyond the limit, what was downloaded longest ago is removed.</p>
+      <p><label>Limit <select id="cache-limit" value={state.limit_mb} onChange={(e) => change({ limit_mb: Number(e.target.value) })}>
+        {[...new Set([100, 250, 500, 1000, 2000, state.limit_mb])].sort((a, b) => a - b).map((mb) => <option key={mb} value={mb}>{mb} MB</option>)}
+      </select></label> <button type="button" className="btn ghost" id="cache-clear" onClick={() => change({ clear: true })}>Clear downloaded data</button></p>
+    </div>
+  );
+}
+
 const NAMES: Record<string, string> = { "appearance.v1": "Appearance", "chart.workspace.v1": "Chart layout", "chart.tabs.v1": "Chart tabs", "stage.v1": "Start screen", "templates.v1": "Settings templates", "recorder.v1": "Recorder address", "keys.v1": "Keyboard shortcuts", "columns.v1": "Hidden table columns", "academy.v1": "Progress in the Academy", "academy.guideSide": "Side of the lesson guide", "research.trials": "Number of signals tested", "trials.v1": "Research log",
   "alerts.v1": "Condition alerts", "news.v1": "News alerts", "chart.drawings.v1": "Drawings", "chart.drawbar.v1": "Drawing bar", "chart.setups.v1": "Chart setups", "alarms.v1": "Price alarms", "terminal.v1": "Terminal: panels, lists, views and screens", "risk.v1": "Positions in RISK", "options.v1": "Coins whose options are recorded",
   "notes.v1": "Notes", "news.searches.v1": "News searches", "forward.v1": "Locked tests", "journal.v1": "Trade journal" };
@@ -81,6 +101,7 @@ export function SaveAll({ zone }: ScreenProps) {
       <p><button type="button" className="primary" id="save-file" disabled={busy} onClick={() => void save()}>Save everything to a file</button></p>
       {said && <p role="status">{said}</p>}
       <p className="muted">The file is readable text and not encrypted: whoever has it can read your notes and positions. Downloaded market data is not in it. Nothing is sent anywhere.</p>
+      <Downloaded />
       <h3>Put it back</h3>
       <p><label className="btn ghost file-button">Choose a file…<input type="file" id="load-file" accept=".json,application/json" onChange={(e) => void read(e.target.files?.[0])} /></label></p>
       {problem && <div className="banner" role="alert">{problem}</div>}
