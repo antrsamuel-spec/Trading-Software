@@ -103,6 +103,8 @@ Ask of every result: would I still believe it without the single best trade? Wha
 
 Click a row in the trade table to see that trade on the price chart: an arrow where it was entered, a dot where it was left, and lines for the entry, the stop and the target if it had them. Looking at a handful of winners and losers this way often shows what the numbers hide.
 
+**Start a forward test of this run** freezes the rule, its settings and its costs. Later, **Check now** counts only the trades entered after that moment and sets them beside the backtest. Fewer than 20 new trades say nothing yet. A backtest you chose because it looked good is the weakest evidence; candles that did not exist when you chose are the better one.
+
 ## Step 5: Proving a result can be repeated
 
 Each result has a **fingerprint**: a code built from all the inputs (data, strategy, parameters, risk settings, costs and engine version). **Re-run on the same data** runs the test again on exactly the same prices and shows **Identical** when everything matches.

@@ -1405,3 +1405,9 @@ tr.clickable[aria-selected="true"] td { background: var(--accent-soft); }
 .replay-bar .btn { padding: 2px 8px; font-size: 12px; }
 .replay-practice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .bar-key.bar-word { width: auto; padding: 0 8px; font-size: 12px; }
+.forward-tests { margin: 16px 0; font-size: 13px; }
+.forward-tests article { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; margin: 8px 0; }
+.forward-tests table { border-collapse: collapse; margin: 4px 0 8px; }
+.forward-tests th, .forward-tests td { padding: 2px 14px 2px 0; text-align: left; font-weight: 400; }
+.forward-tests thead th { color: var(--muted); }
+.forward-tests article button { margin-right: 8px; }
