@@ -4305,9 +4305,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 114755,
-  "lines": 933,
-  "sha256": "5af59063bc5ff12b24a58b9e1222bbe683f0962e66d0b8b9c10759de3871ea89"
+  "bytes": 115133,
+  "lines": 935,
+  "sha256": "098e85ec358b5ed3fbed88c12e559803a4c3e1e8c97734306d197e57d6c7072c"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5220,9 +5220,9 @@
   "sha256": "9aad7ed5bb6fefc59ccd5c80c28de3f65a283d9d4726194967685bda73461322"
  },
  "docs/PROGRESS.md": {
-  "bytes": 10261,
-  "lines": 110,
-  "sha256": "195e062c3e12a8062beac3c427253694a0a96dd98146d7f7565d1691a21b0e3a"
+  "bytes": 10630,
+  "lines": 115,
+  "sha256": "8d76b4659b574b2a1624b21b1188db86c641922c03386c9851f819d585fc342e"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -8735,9 +8735,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 378558,
-  "lines": 3918,
-  "sha256": "25113d1e254edfdb94f1fa53e157bf15c3eb76f94d7cba119ac87bced42c5be8"
+  "bytes": 378646,
+  "lines": 3920,
+  "sha256": "e009ba284c312f5b9995a6ed516f806e5bdc06a8272303ecb91cd2d92892fe6e"
  },
  "scripts/ui_check_parallel.mjs": {
   "bytes": 2830,

@@ -2496,14 +2496,16 @@ try {
     const month = last / Number(days[0][1]) - 1, week = last / Number(days.at(-8)[1]) - 1;
     check("strength: the changes of gold agree with Binance's candles", Math.abs(num(gold[4]) - week * 100) < 0.35 && Math.abs(num(gold[5]) - month * 100) < 0.35, `${gold.slice(0, 7).join(" | ")} against ${(week * 100).toFixed(2)} ${(month * 100).toFixed(2)}`);
 
+    await pickZone("UTC"); // the closing time is read off the page, so the check picks the zone itself
     await go("NITE US");
     check("nights: NITE compares with the last close", await ready(3, `p.querySelectorAll("#nite-table-2 tbody tr").length >= 30 && ![...p.querySelectorAll("#nite-table-2 tbody tr")].slice(0, 25).some((r) => r.children[2].textContent === "…")`, 90000), (await inPanel(3, ".nite-state")).slice(0, 140));
-    const said = (await inPanel(3, ".nite-state")).match(/last close on (\d{4}-\d\d-\d\d) (\d\d:\d\d) (C[DS]T)/), closed = said ? Date.parse(`${said[1]}T${said[2]}:00Z`) + (said[3] === "CDT" ? 5 : 6) * 3_600_000 : NaN;
+    const said = (await inPanel(3, ".nite-state")).match(/last close on (\d{4}-\d\d-\d\d) (\d\d:\d\d) (UTC)/), closed = said ? Date.parse(`${said[1]}T${said[2]}:00Z`) : NaN;
     const row = (await rowsOf('#nite-table-2 tr[data-market="NVDA"]'))[0] ?? [], candle = said ? (await futures(`klines?symbol=NVDAUSDT&interval=30m&endTime=${closed - 1}&limit=1`))[0] : null;
     check("nights: the price at the close is the last one before the exchange shut", !!candle && candle[6] === closed - 1 && near(num(row[2]), Number(candle[4]), 0.0001), `${row.slice(0, 5).join(" | ")} against ${candle?.[4]} at ${said?.slice(1).join(" ")}`);
     const ny = said && new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" }).format(closed);
     check("nights: New York closes at 16:00, on half days at 13:00", ny === "16:00" || ny === "13:00", String(ny));
     await big3("122-terminal-nights");
+    await pickZone("local");
     await go("TSLA GAPS");
     check("nights: GAPS cuts a year into nights and sessions", await ready(3, `p.querySelectorAll(".gaps-table tbody tr").length === 4 && !!p.querySelector("#gaps-dots-2 svg, #gaps-dots-2 canvas")`, 60000), (await inPanel(3, ".gaps-table tbody")).slice(0, 120));
     const cases = (await rowsOf(".gaps-table tbody tr")).reduce((a, r) => a + num(r[1]), 0), named = Number((await inPanel(3, ".term-tools")).match(/(\d+) nights/)?.[1]);

@@ -108,3 +108,8 @@ Owner's rule since 29 December: finished, tested work is committed, merged and p
 - Item 5 (Telegram) and item 8 (Bybit; may not store or relay data until its terms are read).
 - Phases 4 (started) and 5 (needs a yes before it is merged).
 - Item 12: Deribit, Bybit, IMF, NASA EONET, Bluesky and the Copernicus legal notice were not readable.
+
+## Phase 5 on branch `phase-5` (29 December), not merged
+
+- Item 33 time zone (D-191); items 35, 43, 47 list of everything (D-192).
+- Full browser check: parts 1 and 4 all pass (214, 70). Part 2 325 pass, 2 fail: the closing-time check read Chicago's zone letters; fixed, and those checks pass alone. Part 3 157 pass, 1 fail: the `edge-lead` tour, which passes alone.
