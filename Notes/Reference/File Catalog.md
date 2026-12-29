@@ -586,6 +586,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/sky.ts` | Quiet moving backgrounds behind the price charts ([[D-140 A globe, depth and quiet skies\|D-140]]): a night sky, an aurora, slow constellations and a deep field of stars flying past |
 | `frontend/src/chart/stage.ts` | The empty start screen of Charts and Terminal (W1, [[D-177 The empty start screen\|D-177]]): what it shows, set in boxes like a chart's, and the user's own picture or video, which stays in this browser |
 | `frontend/src/chart/style.ts` | How a candle chart looks ([[D-107 Chart style and live prices\|D-107]]): candle style, price scale, crosshair and grid, per chart |
+| `frontend/src/chart/takerDelta.ts` | Delta from the exchange's own candles, which say how much of each was bought by the side that took the price (brief item 25): for the perpetual contract and the spot market, and where price and the perpetual's running total disagree |
 | `frontend/src/chart/tapeSettings.ts` | The trade-list window's boxes and which trades it lists (W3, [[D-180 A trade-list window\|D-180]]) |
 | `frontend/src/chart/templates.ts` | A settings box's choices saved under a name, to be applied again ([[D-181 Settings templates\|D-181]]) |
 | `frontend/src/chart/tiles.ts` | Free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]): rectangles that always fill the whole area, without gaps or overlaps |
@@ -748,6 +749,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/sizing.test.ts` | Tests: position size |
 | `frontend/src/stage.test.ts` | The empty start screens of Charts and Terminal ([[D-177 The empty start screen\|D-177]]) |
 | `frontend/src/styles.css` | All styles; colours come from theme.ts ([[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]], [[D-087 Layout templates and colour customisation\|D-087]]) |
+| `frontend/src/takerDelta.test.ts` | Tests: delta from the exchange's candles; the spot and perpetual pane |
 | `frontend/src/tapeList.test.ts` | The trade-list window (W3, [[D-180 A trade-list window\|D-180]]): which trades are listed, merged and marked |
 | `frontend/src/tapeMarket.test.ts` | Tests: the smallest trade shown is remembered for each market |
 | `frontend/src/templates.test.ts` | Named templates of a settings box ([[D-181 Settings templates\|D-181]]) |

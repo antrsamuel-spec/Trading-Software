@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 108665,
-  "lines": 888,
-  "sha256": "2a2c84b1a8438cf1f00161f923798ca2cfc0edae7c4fe169e1fb410042f7180e"
+  "bytes": 108815,
+  "lines": 890,
+  "sha256": "cbc65bfa74258acf10000742bac7d338f9f227c4b2c31387ae722824f562aecf"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5190,9 +5190,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 5309,
-  "lines": 74,
-  "sha256": "510e05607886bf45b27f5066c80cf05e522720f9198f2b2782a6935d44c7f87c"
+  "bytes": 5569,
+  "lines": 75,
+  "sha256": "c2bb7cfd473196713bc241d19cad2f4af17efbf9d30cc50ec2c110e179547a01"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -6620,14 +6620,14 @@
   "sha256": "133b6d7dc14d6d5078304c7c7c8f8bcea2222e217fbacdaa7e69d7602b4eb0e4"
  },
  "frontend/src/chart/indicatorSettings.ts": {
-  "bytes": 6548,
+  "bytes": 6577,
   "lines": 95,
-  "sha256": "de0a020718d094492ec9233c1b6ed89bcec5ff7bd11b5568e26000f243237a9a"
+  "sha256": "288798c17d919a1568140a6acbc9d5341a09dff2fa2db6ff5be3054e4bf7aef8"
  },
  "frontend/src/chart/indicators.ts": {
-  "bytes": 22541,
-  "lines": 315,
-  "sha256": "e1258f1d6fe075d5a80c9fc24291e2f36da82772f1fc8d8aa25a1b2d8c78efe0"
+  "bytes": 23919,
+  "lines": 329,
+  "sha256": "df145fb8b8da03dd3a00a42c2b80e6daa902b4914c935d3d7ab86e508da7e49e"
  },
  "frontend/src/chart/intervals.ts": {
   "bytes": 2614,
@@ -6718,6 +6718,11 @@
   "bytes": 2141,
   "lines": 50,
   "sha256": "06de076976a3e32408ba09243e53d00de4d627ee6194749862bdcca7d22ad230"
+ },
+ "frontend/src/chart/takerDelta.ts": {
+  "bytes": 1955,
+  "lines": 36,
+  "sha256": "fa2224350977acaedbfff39f52f1d636e577ebf99f561f4fbe45c1de208c7ada"
  },
  "frontend/src/chart/tapeSettings.ts": {
   "bytes": 4149,
@@ -7000,9 +7005,9 @@
   "sha256": "982ec8e82f6ca49dd723289f67bcfeaddbc9238c15f191d79856fb8a8a84d58c"
  },
  "frontend/src/components/PriceChart.tsx": {
-  "bytes": 68674,
-  "lines": 1174,
-  "sha256": "b8fcce17fa359baa4dd042ddf3b65105ef105854e5eec26f229801b94cc2ea67"
+  "bytes": 71679,
+  "lines": 1218,
+  "sha256": "4b1b1be449ad190a90f40176ac64c3f6f47ab34acf3992465e536c5d97bfef5a"
  },
  "frontend/src/components/PriceStrip.tsx": {
   "bytes": 3219,
@@ -7868,6 +7873,11 @@
   "bytes": 105185,
   "lines": 1390,
   "sha256": "5ebdfea7dd5659310b8d3bbf50cf641a3405ab331056b621db391635f62e784a"
+ },
+ "frontend/src/takerDelta.test.ts": {
+  "bytes": 1623,
+  "lines": 31,
+  "sha256": "5536dc5d1aeed1cd3a19eb0295210ff083ef3933e1b3efda2840012fb3f573f3"
  },
  "frontend/src/tapeList.test.ts": {
   "bytes": 1688,
