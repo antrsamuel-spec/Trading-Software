@@ -237,3 +237,20 @@ def test_invalid_definitions_and_ids_are_refused(tmp_path):
     c = client_for(tmp_path, wave_bars(100))
     assert c.put("/api/builder/strategies", json={"definition": empty_definition()}).status_code == 400
     assert c.put("/api/builder/strategies", json={"definition": rsi_definition(), "slug": "../evil"}).status_code == 400
+
+
+def test_signals_for_alerts_are_the_backtests_own_entry_rules(tmp_path):
+    bars = wave_bars(600, start=utc(2026, 1, 14, 15))
+    c = client_for(tmp_path, bars)
+    c.put("/api/builder/strategies", json={"definition": rsi_definition()})
+    ask = {**body(), "strategy": "builder:rsi-dip", "params": {}}
+    got = c.post("/api/signals", json=ask).json()["signals"]
+    assert got and {s["side"] for s in got} == {"long"}
+    cls = make_builder_class("rsi-dip", rsi_definition())
+    strategy = cls()
+    strategy.prepare(bars, ES)
+    step = bars.index[1] - bars.index[0]
+    closes = [int((t + step).timestamp() * 1000) for t, on in zip(bars.index, strategy.long_entry) if on]
+    assert [s["time"] for s in got] == [t for t in closes if t <= got[-1]["time"]][-len(got):]
+    assert len(got) <= 20
+    assert c.post("/api/signals", json={**ask, "strategy": "sma_crossover"}).status_code == 400

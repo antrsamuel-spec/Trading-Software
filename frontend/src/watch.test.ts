@@ -10,22 +10,25 @@ const sources = (close: number, patch: Partial<Sources> = {}): Sources => ({ now
 describe("watching alerts", () => {
   it("keeps only rules that can run, and starts each with no memory of the market", () => {
     const got = cleanAlerts({ rules: [alert({ memory: { met: false, key: "k", fired: 5, candle: 60, bar: 60 } }), { id: 1 }, alert({ id: "b", conditions: [] }),
-      { ...alert({ id: "c" }), conditions: [{ kind: "strategy", id: "x", side: "long" }] }, { ...alert({ id: "d" }), conditions: [{ kind: "price", dir: "up", level: "x" }] }] });
+      { ...alert({ id: "c" }), conditions: [{ kind: "strategy", id: "", side: "long" }] }, { ...alert({ id: "d" }), conditions: [{ kind: "price", dir: "up", level: "x" }] }] });
     expect(got.rules.map((r) => r.id)).toEqual(["a"]);
     expect(got.rules[0]!.memory).toEqual({ met: null, key: "", fired: 5, candle: 60, bar: null });
     expect(cleanAlerts("nonsense")).toEqual({ v: 1, rules: [], log: [] });
   });
 
   it("offers only kinds that have live data, each with a rule that survives saving", () => {
-    for (const { kind } of KINDS) expect(cleanAlerts({ rules: [alert({ conditions: [newCondition(kind)] })] }).rules, kind).toHaveLength(1);
-    expect(KINDS.map((k) => k.kind)).not.toContain("strategy");
+    for (const { kind } of KINDS) {
+      const c = newCondition(kind);   // a strategy condition needs a strategy chosen in the form first
+      expect(cleanAlerts({ rules: [alert({ conditions: [c.kind === "strategy" ? { ...c, id: "mine" } : c] })] }).rules, kind).toHaveLength(1);
+    }
+    expect(KINDS.map((k) => k.kind).filter((k) => k !== "strategy")).toHaveLength(KINDS.length - 1);
     expect(KINDS.map((k) => k.kind)).toEqual(expect.arrayContaining(["funding", "oi", "liquidations"]));
   });
 
   it("asks only for the data its conditions use", () => {
-    expect(needs(alert())).toEqual({ bars: true, market: false, news: false, events: false, deriv: false, interest: false, delta: false });
+    expect(needs(alert())).toEqual({ bars: true, market: false, news: false, events: false, deriv: false, interest: false, delta: false, signals: false });
     expect(needs(alert({ conditions: [newCondition("liquidations"), newCondition("oi")] }))).toMatchObject({ deriv: true, interest: true });
-    expect(needs(alert({ conditions: [newCondition("trade"), newCondition("news"), newCondition("event")] }))).toEqual({ bars: false, market: true, news: true, events: true, deriv: false, interest: false, delta: false });
+    expect(needs(alert({ conditions: [newCondition("trade"), newCondition("news"), newCondition("event")] }))).toEqual({ bars: false, market: true, news: true, events: true, deriv: false, interest: false, delta: false, signals: false });
   });
 
   it("turns what the feeds hold into a snapshot", () => {

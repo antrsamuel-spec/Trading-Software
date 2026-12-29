@@ -20,7 +20,7 @@ export const KINDS: { kind: Condition["kind"]; label: string }[] = [
   { kind: "volume", label: "Volume spike" }, { kind: "trade", label: "Large trade" }, { kind: "imbalance", label: "Order book imbalance" },
   { kind: "news", label: "Headline with a word" }, { kind: "event", label: "Calendar event soon" },
   { kind: "funding", label: "Funding rate" }, { kind: "oi", label: "Open interest change %" }, { kind: "liquidations", label: "Liquidations" },
-  { kind: "cumdelta", label: "Cumulative delta" },
+  { kind: "cumdelta", label: "Cumulative delta" }, { kind: "strategy", label: "Builder strategy entry" },
 ];
 /** Indicators that draw a line a level can be compared with. */
 export const ALERT_INDICATORS = INDICATORS.filter((d) => ["sma", "ema", "bb", "vwap", "rsi", "macd", "atr", "stoch"].includes(d.kind));
@@ -39,6 +39,7 @@ export function newCondition(kind: Condition["kind"]): Condition {
     case "oi": return { kind, pct: 3, minutes: 60 };
     case "liquidations": return { kind, minUsd: 1_000_000, minutes: 5 };
     case "cumdelta": return { kind, dir: "above", level: 1000 };
+    case "strategy": return { kind, id: "", side: "long" };
     default: return { kind: "price", dir: "above", level: 1 };
   }
 }
@@ -56,6 +57,7 @@ function sound(c: Condition): boolean {
     case "imbalance": return (c.side === "bids" || c.side === "asks") && num(c.ratio) && c.ratio > 0;
     case "news": return typeof c.keyword === "string" && c.keyword.trim().length > 0;
     case "event": return num(c.minutes) && c.minutes > 0 && (c.match === undefined || typeof c.match === "string");
+    case "strategy": return typeof c.id === "string" && /^[a-z0-9][a-z0-9_-]{0,80}$/.test(c.id) && (c.side === "long" || c.side === "short");
     case "funding": case "cumdelta": return dir(c.dir) && num(c.level);
     case "oi": return num(c.pct) && c.pct !== 0 && num(c.minutes) && c.minutes > 0 && c.minutes <= 1440;
     case "liquidations": return num(c.minUsd) && c.minUsd > 0 && num(c.minutes) && c.minutes > 0 && c.minutes <= 1440;
@@ -87,6 +89,7 @@ export const needs = (a: Rule) => ({
   deriv: a.conditions.some((c) => c.kind === "funding" || c.kind === "liquidations" || c.kind === "oi" || c.kind === "cumdelta"),
   delta: a.conditions.some((c) => c.kind === "cumdelta"),
   interest: a.conditions.some((c) => c.kind === "oi"),
+  signals: a.conditions.some((c) => c.kind === "strategy"),
 });
 
 /** What the feeds hold right now; empty where a feed is not live, which the rules treat as unknown or quiet. */
@@ -101,6 +104,7 @@ export interface Sources {
   openInterest: Snapshot["openInterest"];
   liquidations: Snapshot["liquidations"];
   cumDelta?: number | null;
+  signals?: Snapshot["signals"];
 }
 
 /** Money resting within 1 % of the middle price on each side. */
@@ -122,13 +126,14 @@ export function snapshot(a: Rule, s: Sources, digits: number): Snapshot {
     bars: s.bars.map((b) => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, provisional: !b.closed })),
     trades: s.trades.filter((t) => s.now - t.t <= 120_000).map((t) => ({ time: t.t, usd: t.p * t.q, buy: !t.sell })),
     book: s.book, news: s.news, events: s.events,
-    funding: s.funding, openInterest: s.openInterest, liquidations: s.liquidations, signals: [], cumDelta: s.cumDelta ?? null,
+    funding: s.funding, openInterest: s.openInterest, liquidations: s.liquidations, signals: s.signals ?? [], cumDelta: s.cumDelta ?? null,
   };
 }
 
 const short = (n: number) => (n >= 1e6 ? `$${n / 1e6}M` : n >= 1e3 ? `$${n / 1e3}K` : `$${n}`);
 function words(c: Condition): string {
   switch (c.kind) {
+    case "strategy": return `strategy ${c.id}: ${c.side} entry`;
     case "price": return `price ${c.dir} ${c.level}`;
     case "move": return `${c.pct > 0 ? "up" : "down"} ${Math.abs(c.pct)} % in ${c.minutes} min`;
     case "indicator": return `${indicatorTitle(c.config)} ${c.dir} ${c.level}`;
@@ -141,7 +146,6 @@ function words(c: Condition): string {
     case "oi": return `open interest ${c.pct > 0 ? "up" : "down"} ${Math.abs(c.pct)} % in ${c.minutes} min`;
     case "liquidations": return `${short(c.minUsd)} liquidated within ${c.minutes} min`;
     case "cumdelta": return `cumulative delta ${c.dir} ${c.level}`;
-    default: return c.kind;
   }
 }
 export const describeAlert = (a: Rule): string => a.conditions.map(words).join(` ${a.join} `);

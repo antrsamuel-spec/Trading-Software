@@ -631,6 +631,7 @@ export const api = {
     request<Freshness>(`/api/freshness?${new URLSearchParams({ symbol, as_of: asOf })}`),
   strategies: () => request<StrategiesResponse>("/api/strategies"),
   tradesCsv: async (fingerprint: string) => (await engineFetch(`/api/backtest/${fingerprint}/trades.csv`)).text(),
+  signals: (body: Pick<BacktestRequest, "symbol" | "interval" | "source" | "strategy" | "params">) => request<{ signals: { time: number; side: "long" | "short" }[] }>("/api/signals", post(body)),
   backtest: (body: BacktestRequest) => request<BacktestResponse>("/api/backtest", post(body)),
   optimize: (body: OptimizeRequest) => request<OptimizeResponse>("/api/optimize", post(body)),
   builderCatalogue: () => request<import("./builder").Catalogue>("/api/builder/catalogue"),

@@ -535,6 +535,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/live/prices.ts` | Live prices for the top bar and the browser tab ([[D-107 Chart style and live prices\|D-107]]): every trade as it happens, and Binance's mini-ticker (every 2 to 3 seconds) for the change over 24 hours ([[D-123 Terminal with a command line\|D-123]]) |
 | `frontend/src/live/recorderHistory.ts` | The recorder's saved order book, read into the heatmap's columns (OBRIUM item 4) |
 | `frontend/src/live/recorderSettings.ts` | Where the user's own recorder answers (OBRIUM item 4) |
+| `frontend/src/live/signals.ts` | Entry signals of the user's Builder strategies for condition alerts, asked once per closed candle (OBRIUM item 7) |
 | `frontend/src/live/splits.ts` | Stock splits ([[D-146 Splits and payments count everywhere\|D-146]]): older prices converted, so that a split does not look like a crash |
 | `frontend/src/live/tickers24h.ts` | Prices and 24-hour change for every market at once ([[D-108 Drawings alarms shortcuts setups\|D-108]]), for the market search |
 | `frontend/src/live/watch.ts` | Condition alerts while the page is open (OBRIUM item 7, [[D-175 Condition alerts in the bell panel\|D-175]]): what is saved, which data each rule needs, and one pass of the rules (live/conditions.ts) over what the feeds hold |
@@ -722,6 +723,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/robustness.test.ts` | Tests: robustness display |
 | `frontend/src/room.test.ts` | Tests: the height of a large drawing in a panel ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/screener.test.ts` | Tests: the screener ([[D-128 Screener, news search, notes and files\|D-128]]); loading many markets; searching the news ([[D-128 Screener, news search, notes and files\|D-128]]); notes ([[D-128 Screener, news search, notes and files\|D-128]]); saving to files ([[D-128 Screener, news search, notes and files\|D-128]]) |
+| `frontend/src/signals.test.ts` | Tests: Builder strategy signals for alerts |
 | `frontend/src/stage.test.ts` | The empty start screens of Charts and Terminal ([[D-177 The empty start screen\|D-177]]) |
 | `frontend/src/styles.css` | All styles; colours come from theme.ts ([[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]], [[D-087 Layout templates and colour customisation\|D-087]]) |
 | `frontend/src/tapeList.test.ts` | The trade-list window (W3, [[D-180 A trade-list window\|D-180]]): which trades are listed, merged and marked |

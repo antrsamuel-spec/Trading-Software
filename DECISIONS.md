@@ -189,3 +189,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-183 Quiet headlines are not a stopped feed\|D-183]] | An answered headline request keeps the feed current | Data health | Active |
 | [[D-184 The browser check runs in parts\|D-184]] | The browser check runs as five parts side by side | Testing | Active |
 | [[D-185 The heatmap reads the recorder on this computer\|D-185]] | The heatmap reads your own recorder on this computer | Data | Active |
+| [[D-186 Alerts can watch your own Builder strategies\|D-186]] | Alerts can watch the entry rule of your own strategy | Alerts | Active |
