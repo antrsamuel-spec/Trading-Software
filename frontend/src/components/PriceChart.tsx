@@ -1,3 +1,5 @@
+import { derivFeed } from "../live/derivFeed";
+import type { LiqData } from "../chart/liquidations";
 import { type AutoscaleInfo,
   CandlestickSeries,
   createSeriesMarkers,
@@ -272,12 +274,24 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   // Which series exist depends on the list of indicators and how many lines each draws, not on the data.
   const structure = indicators.map((c) => `${c.id}:${c.kind}:${lineCount(c)}`).join(",");
 
+  // Forced orders are heard only while a chart shows them.
+  const liqMarket = indicators.some((c) => c.kind === "liq") ? symbol?.binance_symbol ?? null : null;
+  const liqRef = useRef<LiqData | null>(null);
+  const [liqTick, setLiqTick] = useState(0);
+  useEffect(() => {
+    liqRef.current = null;
+    if (!liqMarket) return;
+    const feed = derivFeed(liqMarket), off = feed.subscribe(false);
+    const timer = window.setInterval(() => { liqRef.current = { list: feed.liquidations, since: feed.since }; setLiqTick((n) => n + 1); }, 2000);
+    return () => { window.clearInterval(timer); off(); };
+  }, [liqMarket]);
+
   const outputs = useMemo(() => {
     const bars = payload?.bars ?? [];
     const out = new Map<string, IndicatorOutput>();
-    for (const c of indicators) out.set(c.id, computeIndicator(c, bars, payload?.interval ?? "5m", symbol?.always_open ?? true, digits, tradesRef.current));
+    for (const c of indicators) out.set(c.id, computeIndicator(c, bars, payload?.interval ?? "5m", symbol?.always_open ?? true, digits, tradesRef.current, liqRef.current));
     return out;
-  }, [payload, indicators, symbol?.always_open, digits, footprint?.base]);
+  }, [payload, indicators, symbol?.always_open, digits, footprint?.base, liqTick]);
 
   const lookAt = (e: React.MouseEvent) => {
     const h = handles.current, el = container.current;
@@ -615,7 +629,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       }
       if (out.histogram) {
         series.push(h.chart.addSeries(HistogramSeries, { lastValueVisible: false, priceLineVisible: false,
-          priceFormat: c.kind === "volume" ? { type: "volume" } : { type: "price", precision: 2, minMove: 0.01 } }, index));
+          priceFormat: c.kind === "volume" || c.kind === "liq" ? { type: "volume" } : { type: "price", precision: 2, minMove: 0.01 } }, index));
       }
       drawn.current.push({ id: c.id, pane: index, series, levels: [] });
     }
@@ -806,7 +820,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       for (const d of drawn.current) {
         const c = indicators.find((x) => x.id === d.id);
         if (!c) continue;
-        const out = computeIndicator(c, all, payload.interval, symbol?.always_open ?? true, digits, tradesRef.current);
+        const out = computeIndicator(c, all, payload.interval, symbol?.always_open ?? true, digits, tradesRef.current, liqRef.current);
         outs.set(c.id, out);
         for (let k = kept; k < all.length; k++) {
           if (all[k]!.time < indicatorsTo) continue;
@@ -1045,6 +1059,12 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       if (!cells) return "on footprint charts only";
       const holding = marks.filter((m) => !m.broken).length;
       return marks.length ? `${marks.length} ${marks.length === 1 ? "mark" : "marks"}, ${holding} still ${holding === 1 ? "holds" : "hold"}` : "no marks";
+    }
+    if (c.kind === "liq") {
+      const at = outputs.get(c.id)?.liquidations?.perBar[barIndex], heard = liqRef.current;
+      if (!heard?.since) return "waiting for the stream";
+      const min = cleanParams("liq", c.params).min!, total = (long: boolean) => compact(heard.list.reduce((a, x) => a + (x.long === long && x.usd >= min ? x.usd : 0), 0));
+      return `${at ? `this candle: longs $${compact(at.long)}, shorts $${compact(at.short)} · ` : ""}since ${formatClock(heard.since / 1000, zone, false)}: longs $${total(true)}, shorts $${total(false)}, at least`;
     }
     if (c.kind === "quarters") return inDay ? "" : "on charts below one day only";
     if (c.kind === "expected") {

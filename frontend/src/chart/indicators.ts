@@ -1,6 +1,8 @@
 // Indicators drawn on the candle chart (Phase 14, D-097): overlays on the price pane and their own panes below.
 // Every value is causal: it uses only its own bar and earlier ones (the same maths as the Academy demos).
 // Display only: strategies compute their indicators in the engine (builder catalogue), not here.
+import { liqBuckets, type LiqBuckets, type LiqData } from "./liquidations";
+import { INTERVAL_S } from "../live/candleFeed";
 import { levelSeries } from "./keyLevels";
 import { atr, ema, rsi, sma, stdev, tradingDays } from "../academy/demos";
 import type { FootprintBar } from "../api";
@@ -8,7 +10,7 @@ import { palette, type TokenKey } from "../theme";
 import { type Absorbed, heavyAbsorption, highVolumeNodes, type Node, volumeByPrice } from "./volumeNodes";
 import type { Profile, ProfileData } from "./volumeProfile";
 
-export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "vp" | "hvn" | "absorption" | "expected" | "quarters" | "levels";
+export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "vp" | "hvn" | "absorption" | "expected" | "quarters" | "levels" | "liq";
 
 export interface ParamDef { key: string; label: string; value: number; min: number; max: number; step?: number; /** Only about looks: left out of the title. */ looks?: boolean; /** Picked from a list: the value is the place in it. */ choices?: string[]; /** Named in the title only when changed. */ quiet?: boolean }
 
@@ -70,6 +72,9 @@ export const INDICATORS: IndicatorDef[] = [
       onOff("newYork", "New York range", 0), hour("newYorkFrom", "New York from", 9), hour("newYorkTo", "New York until", 16),
       { key: "openingRange", label: "Opening range, minutes (0: off)", value: 0, min: 0, max: 720, step: 5, quiet: true },
       onOff("round", "Round numbers", 0), { key: "roundStep", label: "Round step (0: automatic)", value: 0, min: 0, max: 100_000, quiet: true }] },
+  { kind: "liq", label: "Liquidations", placement: "pane",
+    description: "Positions the exchange closed by force: shorts above zero, longs below, netted per candle. Binance reports only the largest one each second, and only while this page is open, so the real amounts are higher",
+    params: [{ key: "min", label: "Leave out under, USDT", value: 0, min: 0, max: 10_000_000, step: 1000, quiet: true }] },
   { kind: "volume", label: "Volume", placement: "pane", description: "Traded volume per bar",
     params: [{ key: "ma", label: "Average over (0: none)", value: 0, min: 0, max: 500, quiet: true }] },
   { kind: "rsi", label: "RSI", placement: "pane", description: "Wilder's relative strength index, 0 to 100",
@@ -139,6 +144,7 @@ export interface IndicatorOutput {
   /** The Volume profile indicator: what it counts from. */
   volumeProfile?: ProfileData;
   absorbed?: Absorbed[];
+  liquidations?: LiqBuckets;
   precision: number;
 }
 
@@ -222,7 +228,7 @@ function emaOfNullable(values: (number | null)[], n: number): (number | null)[] 
 }
 
 export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: string, alwaysOpen: boolean, priceDigits: number,
-  trades?: { byTime: ReadonlyMap<number, FootprintBar>; bars: readonly FootprintBar[]; rowSize: number } | null): IndicatorOutput {
+  trades?: { byTime: ReadonlyMap<number, FootprintBar>; bars: readonly FootprintBar[]; rowSize: number } | null, liq?: LiqData | null): IndicatorOutput {
   const p = cleanParams(c.kind, c.params);
   const closes = bars.map((b) => priceFrom(b, p.source ?? 0));
   switch (c.kind) {
@@ -246,6 +252,11 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
     }
     case "levels":
       return { lines: levelSeries(bars, interval, p).map((l, i) => ({ ...l, color: LEVEL_COLOURS[i % LEVEL_COLOURS.length]!, dashed: /open|Round/.test(l.name) })), precision: priceDigits };
+    case "liq": {
+      const b = liqBuckets(bars, INTERVAL_S[interval] ?? 60, liq?.list ?? [], liq?.since ?? null, p.min!);
+      const net = b.perBar.map((c) => (c ? c.short - c.long : null));
+      return { lines: [], histogram: { name: "Liquidations", values: net, up: net.map((v) => (v ?? 0) >= 0) }, liquidations: b, precision: 0 };
+    }
     case "volume":
       return { lines: p.ma! > 0 ? [{ name: "Volume average", values: sma(bars.map((b) => b.volume), p.ma!), color: "accent" }] : [],
         histogram: { name: "Volume", values: bars.map((b) => b.volume), up: bars.map((b) => b.close >= b.open) }, precision: 0 };

@@ -1,0 +1,22 @@
+/** Forced orders per candle (OBRIUM item 9). The exchange reports only the largest one per second, so this is a floor. */
+import type { Liquidation } from "../live/derivFeed";
+
+export interface LiqData { list: readonly Liquidation[]; since: number | null }
+export interface LiqBuckets { perBar: ({ long: number; short: number } | null)[]; long: number; short: number }
+
+/** `since` (ms) is when the stream was first heard: candles that ended before it are unknown, not empty. */
+export function liqBuckets(bars: readonly { time: number }[], step: number, list: readonly Liquidation[], since: number | null, minUsd: number): LiqBuckets {
+  const perBar = bars.map((b) => (since !== null && (b.time + step) * 1000 > since ? { long: 0, short: 0 } : null));
+  let long = 0, short = 0;
+  for (const x of list) {
+    if (x.usd < minUsd) continue;
+    const s = x.time / 1000;
+    // The last candle that starts at or before the order holds it.
+    let lo = 0, hi = bars.length - 1, at = -1;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (bars[mid]!.time <= s) { at = mid; lo = mid + 1; } else hi = mid - 1; }
+    const cell = at >= 0 && s < bars[at]!.time + step ? perBar[at] : null;
+    if (!cell) continue;
+    if (x.long) { cell.long += x.usd; long += x.usd; } else { cell.short += x.usd; short += x.usd; }
+  }
+  return { perBar, long, short };
+}

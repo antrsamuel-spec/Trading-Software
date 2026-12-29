@@ -18,18 +18,19 @@ export function cumDeltaOf(rows: readonly unknown[][]): number | null {
   return rows.length && Number.isFinite(sum) ? Number(sum.toFixed(6)) : null;
 }
 export interface Sample { time: number; value: number }
-export interface Liquidation { time: number; usd: number }
+/** One forced order; `long` when a long position was closed (the exchange sold). */
+export interface Liquidation { time: number; usd: number; long: boolean }
 
 /** What one message of the stream says: funding in percent, or one forced order in dollars. */
 export function readDeriv(message: unknown): { funding: number } | { liquidation: Liquidation } | null {
-  const d = (message as { data?: { e?: string; r?: string; o?: { T?: number; q?: string; ap?: string } } } | null)?.data;
+  const d = (message as { data?: { e?: string; r?: string; o?: { T?: number; q?: string; ap?: string; S?: string } } } | null)?.data;
   if (d?.e === "markPriceUpdate" && d.r) {
     const rate = Number(d.r);
     return Number.isFinite(rate) ? { funding: Number((rate * 100).toFixed(8)) } : null;
   }
   if (d?.e === "forceOrder" && d.o) {
     const usd = Number(d.o.q) * Number(d.o.ap), time = Number(d.o.T);
-    return usd > 0 && time > 0 ? { liquidation: { time, usd } } : null;
+    return usd > 0 && time > 0 ? { liquidation: { time, usd, long: d.o.S === "SELL" } } : null;
   }
   return null;
 }
@@ -47,6 +48,8 @@ export class DerivFeed {
   /** Forced orders seen since the feed opened, for up to a day. */
   liquidations: Liquidation[] = [];
   openInterest: Sample[] = [];
+  /** When the stream was first heard since it was opened. */
+  since: number | null = null;
   private lastMessage = 0;
   private lastInterest = 0;
   private ws: WebSocket | null = null;
@@ -90,6 +93,7 @@ export class DerivFeed {
       const got = readDeriv(parsed);
       if (!got) return;
       this.lastMessage = this.d.now();
+      this.since ??= this.lastMessage;
       this.retries = 0;
       beat(id, this.lastMessage);
       if ("funding" in got) this.funding = got.funding;
@@ -119,6 +123,7 @@ export class DerivFeed {
     if (this.deltaPoll) { clearInterval(this.deltaPoll); this.deltaPoll = null; }
     this.lastDelta = 0;
     this.funding = null;
+    this.since = null;
     quit(`deriv:${this.symbol}`);
   }
 
