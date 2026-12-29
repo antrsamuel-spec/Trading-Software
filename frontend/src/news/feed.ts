@@ -223,6 +223,8 @@ export class NewsFeed {
       }
       this.loaded.add(did);
       this.checked = now;
+      // An answer means the source can be reached: a quiet quarter of an hour is not a stopped feed (D-183).
+      beat("news", now);
       this.error = null;
       if (missed) this.retry();
     } catch (e) {
