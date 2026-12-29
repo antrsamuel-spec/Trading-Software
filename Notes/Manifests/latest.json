@@ -4275,9 +4275,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 105909,
-  "lines": 862,
-  "sha256": "c47ee3080bd5ad93921d0513a6fdeb61ec7b8ce86f736ef7097aafc47b84b05c"
+  "bytes": 106212,
+  "lines": 863,
+  "sha256": "d46120c24f2d4ba68605436ec5853bbca93912b1635669efa8a539b20c2080ff"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5170,9 +5170,9 @@
   "sha256": "cd9fe23b8dd1828b3887ed00f8bbc273fe4efba04c8fad682dd48529594c3b00"
  },
  "docs/CUSTOMIZATION.md": {
-  "bytes": 1545,
+  "bytes": 1601,
   "lines": 16,
-  "sha256": "4761bf63798c5c299915d260c937105b66913a1b879b8783f1838201dcfc19a1"
+  "sha256": "835954438232f3048a8c04672f5ec7a95029cfbd995e9b3ab799b451ff6f7aa8"
  },
  "docs/DATA-RIGHTS.md": {
   "bytes": 5812,
@@ -6735,9 +6735,9 @@
   "sha256": "8d75a80b11c3a99240e0c29df146d648f9ec76ef8921df06cf32f030e7e46342"
  },
  "frontend/src/components/AppearanceTab.tsx": {
-  "bytes": 8330,
-  "lines": 165,
-  "sha256": "3691bbe947abc8789033ba14b7a48db81f17ddb419731da8deea2c21ae175a5b"
+  "bytes": 8869,
+  "lines": 172,
+  "sha256": "291ff589f8148c879956de072f4593ab69a51120978ea985d49a556a8bdf529e"
  },
  "frontend/src/components/BacktestModes.tsx": {
   "bytes": 2627,
@@ -7223,6 +7223,11 @@
   "bytes": 1420,
   "lines": 22,
   "sha256": "6a2b74b68c392c84d71a56cc3ebb3f719b64c49291d33db6ec0106110972b827"
+ },
+ "frontend/src/fonts.test.ts": {
+  "bytes": 1576,
+  "lines": 30,
+  "sha256": "542737ce7cfa78c93291f08cfe9adfc0ee5f90f743f8e73f1593c55b03d81ef9"
  },
  "frontend/src/footprintGrid.ts": {
   "bytes": 5883,
@@ -8060,9 +8065,9 @@
   "sha256": "2996af45d2d8c5ea3986ae587b1b6b52ec42158eb1651c77f4ffa292ac6585d0"
  },
  "frontend/src/theme.ts": {
-  "bytes": 13718,
-  "lines": 248,
-  "sha256": "204fc43c446baacd83fb0ed4cd2baf3d45739fb67212129fb707c7b206af4ce6"
+  "bytes": 15536,
+  "lines": 266,
+  "sha256": "5e8cc9b8d5f3fae3846e79cb3cbf29da29c4fd5230b0ee66e0c936ed7e40acbe"
  },
  "frontend/src/tickers.test.ts": {
   "bytes": 2951,
