@@ -527,6 +527,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/live/coinFacts.ts` | How many coins exist ([[D-125 Coin pages and comparisons\|D-125]]): circulating, total and maximum supply from CoinLore's free public data |
 | `frontend/src/live/conditions.ts` | Condition alerts, the rules (OBRIUM item 7, [[D-174 How condition alerts decide\|D-174]]) |
 | `frontend/src/live/dailyStore.ts` | Something of many markets, loaded at a limited pace: daily candles for the screener ([[D-128 Screener, news search, notes and files\|D-128]]) and the price at the last close for NITE ([[D-145 Every market, and the exchange behind it\|D-145]]) |
+| `frontend/src/live/derivFeed.ts` | Funding, forced orders (liquidations) and open interest of one Binance perpetual, for condition alerts ([[D-176 Alerts on funding, open interest and liquidations\|D-176]]) |
 | `frontend/src/live/footprintGolden.json` | Expected footprint numbers for the tests, made by the Python engine |
 | `frontend/src/live/footprintLive.ts` | Live footprint ([[D-109 Live footprint\|D-109]]): the server's footprint is the starting point, and every trade from Binance's aggregated-trade stream that came after it is added to the bars in the browser, so the newest candle fills in tick by tick instead of on each reload |
 | `frontend/src/live/health.ts` | Whether the data on screen is current (OBRIUM item 2) |
@@ -570,6 +571,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/safeUpdate.ts` | Adds a live value to a chart; a value older than the last one is skipped instead of raising an error ([[F-076 Black screen when adding indicators\|F-076]]) |
 | `frontend/src/chart/setups.ts` | Chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]): a timeframe, a chart style and a set of indicators saved under a name and applied to a chart in one click |
 | `frontend/src/chart/sky.ts` | Quiet moving backgrounds behind the price charts ([[D-140 A globe, depth and quiet skies\|D-140]]): a night sky, an aurora, slow constellations and a deep field of stars flying past |
+| `frontend/src/chart/stage.ts` | The empty start screen of Charts and Terminal (W1, [[D-177 The empty start screen\|D-177]]): what it shows, set in boxes like a chart's, and the user's own picture or video, which stays in this browser |
 | `frontend/src/chart/style.ts` | How a candle chart looks ([[D-107 Chart style and live prices\|D-107]]): candle style, price scale, crosshair and grid, per chart |
 | `frontend/src/chart/tiles.ts` | Free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]): rectangles that always fill the whole area, without gaps or overlaps |
 | `frontend/src/chart/useRoom.ts` | The room a drawing has: its width, and a height at which the whole of it is seen without scrolling the panel ([[D-144 Options desk, rates and the world\|D-144]]) |
@@ -612,6 +614,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/ScanLab.tsx` | "Many ideas at once" of the Research tab ([[D-148 Many ideas at once and what luck shows\|D-148]]): over a hundred known ideas on the same prices, against what luck alone shows |
 | `frontend/src/components/Spark.tsx` | A small line without scales: the shape of the past, beside a number that says the rest |
 | `frontend/src/components/StackChart.tsx` | Bars made of parts, with the sum as a line ([[D-144 Options desk, rates and the world\|D-144]]) |
+| `frontend/src/components/Stage.tsx` | The empty start screen (W1, [[D-177 The empty start screen\|D-177]]): the user's background and words, and the buttons that open the first window |
 | `frontend/src/components/SurfaceChart.tsx` | Volatility surface that can be turned ([[D-127 Options and stress tests in the browser\|D-127]]) |
 | `frontend/src/components/Tiles.tsx` | Panels that can be moved and resized freely ([[D-130 Panels and charts in a free arrangement\|D-130]]), used by the Chart tab and the Terminal |
 | `frontend/src/components/TwoLegBacktest.tsx` | Backtest of a hedged trade ([[D-136 Spot and perpetual as one position\|D-136]]): buy the coin, short its perpetual, collect the funding |
@@ -659,6 +662,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/conditions.test.ts` | Tests: alert rules |
 | `frontend/src/datasets.test.ts` | Tests: data as files |
 | `frontend/src/dayLayer.test.ts` | Tests: the range that options expected ([[D-144 Options desk, rates and the world\|D-144]]); time quarters ([[D-144 Options desk, rates and the world\|D-144]]) |
+| `frontend/src/derivFeed.test.ts` | Tests: funding, liquidations and open interest |
 | `frontend/src/drawBar.test.ts` | Tests: drawing bar settings; drawing tools; clicking drawings ([[D-122 Clickable drawings and a tool catalogue\|D-122]]); chart names ([[D-121 Chart names and one floating drawing bar\|D-121]]); nothing hides behind the bar or the options ([[D-122 Clickable drawings and a tool catalogue\|D-122]]) |
 | `frontend/src/economy.test.ts` | Tests: economies ([[D-126 World economy from official sources\|D-126]]); economic calculations; answers of the sources; US figures: asked rarely; what inflation is made of ([[D-144 Options desk, rates and the world\|D-144]]); results of past events and more |
 | `frontend/src/edge.test.ts` | Tests: SEAS; LEAD; LIKE; PAIR |
@@ -707,6 +711,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/robustness.test.ts` | Tests: robustness display |
 | `frontend/src/room.test.ts` | Tests: the height of a large drawing in a panel ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/screener.test.ts` | Tests: the screener ([[D-128 Screener, news search, notes and files\|D-128]]); loading many markets; searching the news ([[D-128 Screener, news search, notes and files\|D-128]]); notes ([[D-128 Screener, news search, notes and files\|D-128]]); saving to files ([[D-128 Screener, news search, notes and files\|D-128]]) |
+| `frontend/src/stage.test.ts` | The empty start screens of Charts and Terminal ([[D-177 The empty start screen\|D-177]]) |
 | `frontend/src/styles.css` | All styles; colours come from theme.ts ([[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]], [[D-087 Layout templates and colour customisation\|D-087]]) |
 | `frontend/src/terminal.test.ts` | Tests: the list of functions ([[D-123 Terminal with a command line\|D-123]]); very small prices ([[F-085 Coins with tiny prices showed zero\|F-085]]); asking a source again after it failed; the command line; panels; watchlists ([[D-124 Market monitor and fluid charts\|D-124]]) and more |
 | `frontend/src/tickers.test.ts` | Tests: ticker search |
@@ -830,6 +835,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `docs/CUSTOMIZATION.md` | The plan for changing everything in the app, in stages ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]) |
 | `docs/DATA-RIGHTS.md` | What each data source's own terms allow: show, keep, pass on, and how to name it ([[D-167 Every data source has its rights written down\|D-167]]) |
 | `docs/RECORDER.md` | How to run the always-on recorder, what it keeps, and where else it could run ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
+| `docs/WORKSPACE.md` | Plan for the window workspace: empty start screen, floating and snapping windows, deep settings |
 | `recorder/Dockerfile` | The recorder as a container ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
 | `recorder/compose.yaml` | Runs the recorder's container and starts it again after a crash ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
 | `recorder/start-recorder.cmd` | Starts the recorder on Windows and again if it stops ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |

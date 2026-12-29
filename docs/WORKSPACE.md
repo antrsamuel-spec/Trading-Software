@@ -8,7 +8,7 @@ Asked for on 29 December 2026. The model is how professional order-flow platform
 
 | Stage | What | State |
 |---|---|---|
-| W1 | Empty start screen for Charts and Terminal; its own boxes: text, colour, size, place, background preset, the user's own picture or video | next |
+| W1 | Empty start screen for Charts and Terminal; its own boxes: text, colour, size, place, background preset, the user's own picture or video | built, not pushed |
 | W2 | Windows: open from a menu, close all of them, free floating with resize and stacking, snap into set areas (the tiling that exists), pop back and forth; saved with each tab | |
 | W3 | Every kind of thing opens as a window: chart, footprint, heatmap, order book, trade list, terminal screens | |
 | W4 | Deep settings per window: what footprint cells show and how (histogram, facing, boxes), columns beside each other, profiles inside or beside with position and size, value area, single prints, clusters, ratios; templates; linked markets | |

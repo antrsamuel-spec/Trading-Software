@@ -180,3 +180,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-174 How condition alerts decide\|D-174]] | Fires on becoming true, once per event; missing data neither fires nor re-arms | OBRIUM item 7 | Active |
 | [[D-175 Condition alerts in the bell panel\|D-175]] | Set and watched in the bell's panel, eight kinds with live data | OBRIUM item 7 | Active |
 | [[D-176 Alerts on funding, open interest and liquidations\|D-176]] | Three more kinds; the same event never fires twice after a feed drops | OBRIUM item 7 | Active |
+| [[D-177 The empty start screen\|D-177]] | Charts and Terminal start empty; the screen is the user's to set up | Workspace W1 | Active |

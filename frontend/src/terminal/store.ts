@@ -87,7 +87,7 @@ export function cleanTerminal(raw: unknown): TerminalState {
   const { layout, tiles } = savedTiles(r, d.layout, MAX_PANELS), open = (n: unknown) => tiles.some((t) => t.cell === n);
   return {
     layout, tiles, panels: cleanPanels(r.panels), full: r.full === true,
-    active: open(r.active) ? r.active! : open(d.active) ? d.active : tiles[0]!.cell,
+    active: open(r.active) ? r.active! : open(d.active) ? d.active : tiles[0]?.cell ?? d.active,
     views: (Array.isArray(r.views) ? r.views : []).filter((v): v is View => !!v && !!text(v.name, 40) && typeof v.layout === "string").slice(0, MAX_VIEWS)
       .map((v) => ({ name: v.name, ...savedTiles(v, "4", MAX_PANELS), panels: cleanPanels(v.panels) })),
     before: r.before && typeof r.before.layout === "string" ? { ...savedTiles(r.before, "4", MAX_PANELS), panels: cleanPanels(r.before.panels) } : null,
@@ -101,7 +101,10 @@ let state: TerminalState | null = null;
 const listeners = new Set<() => void>();
 export function terminal(): TerminalState {
   if (!state) {
-    try { state = cleanTerminal(JSON.parse(localStorage.getItem(TERMINAL_KEY) ?? "null")); } catch { state = cleanTerminal(null); }
+    let kept: unknown = null;
+    try { kept = JSON.parse(localStorage.getItem(TERMINAL_KEY) ?? "null"); } catch { /* unreadable: start as new */ }
+    // A new installation starts on the empty screen (D-177); a saved arrangement comes back as it was.
+    state = kept ? cleanTerminal(kept) : { ...cleanTerminal(null), layout: CUSTOM, tiles: [] };
   }
   return state;
 }
@@ -142,8 +145,12 @@ export const setPage = (i: number, to: Partial<Page>): void => change(i, (p) => 
 /** Writes out what the page shows, without a step back: "STRADDLE" becomes its strikes. */
 export const replaceArg = (i: number, arg: string): void => change(i, (p) => ({ ...p, arg }));
 
+/** On the empty screen, whatever is asked for gets panel `i` to show it in. */
+const ensure = (i: number): void => { if (!terminal().tiles.length) patchTerminal({ layout: CUSTOM, tiles: tilesOf({ cell: i }), active: i, full: false }); };
+
 /** Runs a command in panel `i`. A market alone keeps the function if it shows one market, else opens the description. */
 export function runIn(i: number, c: Command): void {
+  ensure(i);
   const s = terminal(), old = s.panels[i]!, moved = c.symbol ? withSymbol(s.panels, i, c.symbol) : s.panels;
   const fn = c.fn ?? (FN(old.fn).market ? FN(old.fn) : FN("DES"));
   const to: Page = { fn: fn.code, arg: c.fn ? c.arg : moved[i]!.arg, symbol: moved[i]!.symbol };
@@ -153,6 +160,7 @@ export function runIn(i: number, c: Command): void {
 
 /** A lesson opens a page: in the active panel, which is shown alone. The same page again is not a step for "back". */
 export function showAlone(c: Command): void {
+  ensure(terminal().active);
   const s = terminal(), now = s.panels[s.active]!;
   if (now.fn !== c.fn?.code || now.arg !== c.arg || (c.symbol && now.symbol !== c.symbol)) runIn(s.active, c);
   patchTerminal({ full: true });
@@ -196,13 +204,13 @@ export function evenPanels(): void {
 export function addPanel(ratio: number): void {
   const s = terminal(), free = s.panels.findIndex((_, i) => !s.tiles.some((t) => t.cell === i)), now = s.panels[s.active]!;
   if (free < 0) return;
-  patchTerminal({ layout: CUSTOM, full: false, active: free, tiles: addTile(s.tiles, s.active, free, ratio),
+  patchTerminal({ layout: CUSTOM, full: false, active: free, tiles: s.tiles.length ? addTile(s.tiles, s.active, free, ratio) : tilesOf({ cell: free }),
     panels: s.panels.map((p, i) => (i === free ? panel("HELP", now.symbol, now.group) : p)) });
 }
-/** Closes a panel; its neighbours fill the space. The last one stays. */
+/** Closes a panel; its neighbours fill the space. Closing the last one leaves the empty screen. */
 export function closePanel(i: number): void {
   const s = terminal();
-  if (s.tiles.length < 2) return;
+  if (s.tiles.length < 2) { patchTerminal({ layout: CUSTOM, full: false, tiles: [] }); return; }
   const tiles = removeTile(s.tiles, i);
   patchTerminal({ layout: CUSTOM, full: false, tiles, active: s.active === i ? reading(tiles)[0]!.cell : s.active });
 }
@@ -218,7 +226,7 @@ const isDesk = (s: Arrangement): boolean => DESKS.some((d) => JSON.stringify(s.t
 /** Going from desk to desk keeps what was there before the first one: that is the user's own work. `swap`: going back, which can itself be taken back. */
 function arrange(v: Arrangement, swap = false): void {
   const s = terminal(), now = { layout: s.layout, tiles: s.tiles, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
-  patchTerminal({ layout: v.layout, tiles: v.tiles, panels: v.panels, active: reading(v.tiles)[0]!.cell, full: false, before: swap || !s.before || !isDesk(s) ? now : s.before });
+  patchTerminal({ layout: v.layout, tiles: v.tiles, panels: v.panels, active: reading(v.tiles)[0]?.cell ?? s.active, full: false, before: swap || !s.before || !isDesk(s) ? now : s.before });
 }
 export function openView(name: string): void {
   const v = terminal().views.find((x) => x.name === name);

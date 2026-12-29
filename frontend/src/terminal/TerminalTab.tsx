@@ -20,6 +20,7 @@ import { RatePath, YieldCurves } from "./RatesScreens";
 import { Calculator } from "./Calculator";
 import { DESKS } from "./desks";
 import { FN } from "./functions";
+import { Stage } from "../components/Stage";
 import { GammaField, GreekMap } from "./GammaField";
 import { GammaRegime } from "./GammaRegime";
 import { GammaLadder, GammaMatrix } from "./GammaScreens";
@@ -99,7 +100,13 @@ export function TerminalTab({ meta, zone, visible, onRun }: Props) {
         <LearnLink lesson="terminal-commands" />
       </div>
       <div className="chart-grid" id="term-grid">
-        <Tiles tiles={s.tiles} alone={s.full ? s.active : null} renderCell={cell} onTiles={(tiles, moved) => patchTerminal({ tiles, ...(moved ? { layout: CUSTOM } : {}) })} />
+        {s.tiles.length === 0 ? (
+          <Stage id="term-stage" zone={zone} visible={visible}>
+            <button type="button" className="btn" data-open="panel" onClick={() => runIn(s.active, { symbol: null, fn: FN("HELP"), arg: "" })}>+ Panel</button>
+            <button type="button" className="btn" data-open="chart" onClick={() => runIn(s.active, { symbol: null, fn: FN("GP"), arg: "" })}>+ Chart</button>
+            <button type="button" className="btn" data-open="four" onClick={() => setLayout("4")}>+ Four panels</button>
+          </Stage>
+        ) : <Tiles tiles={s.tiles} alone={s.full ? s.active : null} renderCell={cell} onTiles={(tiles, moved) => patchTerminal({ tiles, ...(moved ? { layout: CUSTOM } : {}) })} />}
       </div>
     </div>
   );
@@ -128,7 +135,7 @@ function PanelBox({ i, meta, zone, visible, onRun }: Props & { i: number }) {
         <button type="button" className="term-key" aria-label="Help" title="What is this? (F1)" onClick={() => runIn(i, { symbol: null, fn: FN("HELP"), arg: p.fn === "HELP" ? "" : p.fn })}>?</button>
         <button type="button" className="term-key" aria-label={s.full ? "Show all panels" : "Enlarge"} title={s.full ? "Show all panels" : "Show this panel alone"} aria-pressed={s.full}
           onClick={() => patchTerminal({ full: !s.full, active: i })}>{s.full ? "▣" : "□"}</button>
-        {s.tiles.length > 1 && !s.full && <button type="button" className="term-key" aria-label="Close this panel" title="Close this panel; the others fill its space" onClick={() => closePanel(i)}>×</button>}
+        {!s.full && <button type="button" className="term-key" aria-label="Close this panel" title="Close this panel" onClick={() => closePanel(i)}>×</button>}
       </header>
       <div className="term-body" id={`term-body-${i}`}>
         <Guard label={`The panel "${fn.name}"`} resetKey={`${p.fn}:${p.symbol}`}>

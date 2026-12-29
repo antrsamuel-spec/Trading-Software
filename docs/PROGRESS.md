@@ -7,6 +7,10 @@
 - Branches, stacked (now in `main`): `obrium-0-audit` → `phase-0-obrium` → `phase-1-trust`.
 - Rules: ask before pushing, deploying, deleting a feature, adding a large dependency or changing stored data formats; one commit per item with its number.
 
+## Workspace (the owner's DeepCharts-style wish, `docs/WORKSPACE.md`)
+
+- W1, empty start screens (D-177): built on branch `w1-start-screen`, not pushed. Next: W2 windows.
+
 ## Done (live)
 
 | Item | What | Checked by |

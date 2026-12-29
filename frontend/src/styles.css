@@ -1288,3 +1288,12 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 #alert-form label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
 #alert-form label:has(> input[type="checkbox"]) { justify-content: flex-start; }
 #alert-form label > input:not([type="checkbox"]), #alert-form label > select { width: 150px; }
+
+/* The empty start screen (D-177) */
+.stage { position: relative; flex: 1; width: 100%; height: 100%; min-height: 360px; overflow: hidden; }
+.stage-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage-words { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 32px 32px 80px; pointer-events: none; font-family: var(--font-ui); line-height: 1.1; text-align: center; }
+.stage-words b { white-space: nowrap; }
+.stage-bar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 16px); }
+.stage-sep { width: 1px; height: 18px; background: var(--border-strong); }
+.stage-problem { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 12px; background: var(--surface); border: 1px solid var(--down); border-radius: var(--radius); color: var(--down); font-size: 12px; }

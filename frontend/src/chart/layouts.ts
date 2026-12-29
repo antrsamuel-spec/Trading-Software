@@ -165,6 +165,8 @@ export function defaultCell(selection: DataSelection): CellSettings {
 /** The saved arrangement; before D-130 a layout's name and the shares of its splits were stored. */
 export function savedTiles(raw: unknown, fallback: string, max: number): { layout: string; tiles: Tile[] } {
   const r = (raw && typeof raw === "object" ? raw : {}) as { layout?: unknown; tiles?: unknown; sizes?: unknown };
+  // Every window closed is an arrangement too: the empty start screen (D-177).
+  if (Array.isArray(r.tiles) && !r.tiles.length) return { layout: CUSTOM, tiles: [] };
   const preset = presetById(typeof r.layout === "string" && r.layout !== CUSTOM ? r.layout : fallback), own = cleanTiles(r.tiles, max);
   if (own) return { layout: r.layout === CUSTOM ? CUSTOM : preset.id, tiles: own };
   const sizes = Object.fromEntries(Object.entries(r.sizes && typeof r.sizes === "object" ? r.sizes : {})
@@ -179,16 +181,18 @@ export function cleanWorkspace(raw: unknown, defaults: CellSettings[]): Workspac
   const { layout, tiles } = savedTiles(r, "1", MAX_CHARTS);
   // The first chart is always there: the Academy's demonstrations and tours play in it.
   const first = tiles.some((t) => t.cell === 0), alone = typeof r.maximized === "number" && tiles.length > 1 && tiles.some((t) => t.cell === r.maximized) ? r.maximized : null;
+  if (!tiles.length) return { layout: CUSTOM, tiles, cells, link: r.link === true, maximized: null };
   return { layout: first ? layout : "1", tiles: first ? tiles : tilesOf({ cell: 0 }), cells, link: r.link === true, maximized: first ? alone : null };
 }
 
 export function loadWorkspace(defaults: CellSettings[]): Workspace {
   try {
     const text = window.localStorage.getItem(STORAGE_KEY);
-    return cleanWorkspace(text ? JSON.parse(text) : null, defaults);
+    if (text) return cleanWorkspace(JSON.parse(text), defaults);
   } catch {
-    return cleanWorkspace(null, defaults);
+    // unreadable: start empty, as a new installation does
   }
+  return { ...cleanWorkspace(null, defaults), layout: CUSTOM, tiles: [] };
 }
 
 export function saveWorkspace(w: Workspace): void {
