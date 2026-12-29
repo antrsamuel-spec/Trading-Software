@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q7.6 Backtest realism - fills and costs|
 | Path | Quant 7 · Research craft and microstructure · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 48 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q7.7 · about the Research and Robustness tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q7.7 · about the Research window and Robustness window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

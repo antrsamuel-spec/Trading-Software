@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resiz
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.6 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.6 · about the Chart window tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -37,8 +37,8 @@ With **Live candle** switched on (under **Settings** in the chart's bar), the ne
 
 The candle, its volume bar and the price scale flow to each new price instead of jumping. That is only drawing: the numbers above the chart are always the exact, newest ones. The prices in the top bar follow every trade too.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > Switch live candles on or off here. The setting is remembered for each chart.
 
@@ -51,8 +51,8 @@ If messages stop for more than 10 seconds, the badge turns red and says **NOT LI
 
 Choose **Orderbook** as the chart type.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > The Orderbook chart is in this list, next to **Candles**, **Footprint** and **Heatmap**.
 

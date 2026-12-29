@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 5.12 Setup 2 - the breakout|Setup 2: the
 | Path | Phase 5 · Reading markets and trade setups · required, in order |
 | Kind | General trading knowledge |
 | Time | about 10 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 5.13 · about the Builder tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 5.13 · about the Builder window tab |
 | Demonstrations | 1 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -120,8 +120,8 @@ The example in [[AC 3.17 Putting it together - one move, read from start to fini
 
 ## Step 7: Build and test it
 
-> [!example] In the app: Builder tab
-> The *Show me* button opens the Builder tab and outlines the part described here.
+> [!example] In the app: Builder window tab
+> The *Show me* button opens the Builder window tab and outlines the part described here.
 >
 > Stage 7: close after 16 bars, at most 1 entry per day.
 

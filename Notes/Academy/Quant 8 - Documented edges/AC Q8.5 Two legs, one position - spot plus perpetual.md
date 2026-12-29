@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q8.4 Many small bets - ranking the top c
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.5 · about the Terminal and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.5 · about the Desktop and Backtest window tabs |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -192,18 +192,18 @@ That is 0.6 % of 30,000 in a month, on about 45,000 of capital with twofold leve
 - The Builder and the Signal lab can **use** funding as a signal ([[AC 5.8 Positioning - funding, open interest, ratios and DVOL|Positioning: funding, open interest, ratios and DVOL]]).
 - The **Backtest** window runs the hedged trade of this lesson: switch to **Spot + perpetual**. Its part **One market** tests a single position and does not book funding.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **Coin and rule.** Hold the pair all the time, or only while the funding of the last days is high enough. The decision is made once a day, from payments that are already known.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **Margin of the short.** The leverage splits your capital between coins and margin. Refill says when coins are sold to save the short. Lesson [[AC Q8.6 A margin and liquidation simulator|A margin and liquidation simulator]] explains both.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **Run.** The result shows funding, the price of both legs together, costs and liquidations as separate sums. If the price of both legs is far from zero, the hedge did not hold.
 

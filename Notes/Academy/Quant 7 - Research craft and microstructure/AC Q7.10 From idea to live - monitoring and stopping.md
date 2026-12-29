@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q7.9 Capacity, crowding and alpha decay|
 | Path | Quant 7 · Research craft and microstructure · quant track, in order |
 | Kind | A tool of this app |
 | Time | about 50 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q7.10 · about the Research, Builder, Backtest, Robustness and Portfolio tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q7.10 · about the Research window, Builder window, Backtest window, Robustness window and Portfolio window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q8.1 Trend - the oldest documented edge|
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.2 · about the Terminal, Research and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.2 · about the Desktop, Research window and Backtest window tabs |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -201,8 +201,8 @@ Practical consequences:
 - **Hedged carry:** Backtest, part **Spot + perpetual**, with every payment and the margin of the short ([[AC Q8.5 Two legs, one position - spot plus perpetual|Two legs, one position: spot plus perpetual]]).
 - **Ranked carry:** Backtest, part **Ranking of many coins**, sorted by **funding paid**.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > Start with Bitcoin, held all the time, over the whole history. The table year by year shows how the income shrank.
 

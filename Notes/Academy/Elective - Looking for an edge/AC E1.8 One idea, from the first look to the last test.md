@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E1.7 Two markets that belong together|Tw
 | Path | Looking for an edge · optional · essential for this app |
 | Kind | A tool of this app |
 | Time | about 50 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.8 · about the Research, Builder and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E1.8 · about the Research window, Builder window and Backtest window tabs |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -182,8 +182,8 @@ With 0.08 % left, a spread of 5 % and 900 trades that is $0.016 \times 30 = 0.48
 > [!question] Practice: A year of a small advantage
 > In the app this gives a new task with new numbers each time.
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > **Try it yourself.** Choose the idea "New high of 200 candles", a holding time of 12 and your own markets. When the results are there, **Use in a strategy** hands exactly this rule to the Builder. Run it in the Backtest window first, unchanged: the trades must be the same as the cases.
 

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 7.10 From practice to real money|From pr
 | Path | Phase 7 · Working as a trader · required, in order |
 | Kind | A tool of this app |
 | Time | about 15 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 7.11 · about the Research, Builder, Backtest, Optimize and Robustness tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 7.11 · about the Research window, Builder window, Backtest window, Optimize window and Robustness window tabs |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -59,8 +59,8 @@ Write: who loses, why again, what would prove it wrong. Choose one of your own o
 
 ## Step 2: the signal (45 minutes)
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > Test one number. Write down the prediction and the required t before you run.
 
@@ -70,8 +70,8 @@ If it is noise, you may stop here and write the report. A well-documented "no" i
 
 ## Step 3: the rules (45 minutes)
 
-> [!example] In the app: Builder tab
-> The *Show me* button opens the Builder tab and outlines the part described here.
+> [!example] In the app: Builder window tab
+> The *Show me* button opens the Builder window tab and outlines the part described here.
 >
 > Build the simplest version. At most four rules.
 
@@ -79,8 +79,8 @@ Open three trades on the chart and check that they are what you meant.
 
 ## Step 4: the backtest (45 minutes)
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > The longest window your timeframe allows. Real costs.
 
@@ -92,8 +92,8 @@ Two settings, spread-out values, walk-forward. Report the map in words: wide are
 
 ## Step 6: robustness (30 minutes)
 
-> [!example] In the app: Robustness tab
-> The *Show me* button opens the Robustness tab and outlines the part described here.
+> [!example] In the app: Robustness window tab
+> The *Show me* button opens the Robustness window tab and outlines the part described here.
 >
 > Enter the honest number of tries: signals, versions and combinations together.
 

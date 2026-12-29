@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.2 Fresh, stale and provisional data|Fr
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | General trading knowledge |
 | Time | about 6 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.3 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.3 · about the Chart window tab |
 | Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

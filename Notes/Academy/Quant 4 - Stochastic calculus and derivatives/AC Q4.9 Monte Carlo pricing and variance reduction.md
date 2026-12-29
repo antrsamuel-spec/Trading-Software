@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.8 Implied volatility and the smile|Im
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 46 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q4.9 · about the Robustness tab |
+| In the app | Academy (cap icon above the settings gear) → lesson Q4.9 · about the Robustness window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

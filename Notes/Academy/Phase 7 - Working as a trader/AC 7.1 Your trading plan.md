@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.16 Data as files - check it yourself|D
 | Path | Phase 7 · Working as a trader · required, in order |
 | Kind | General trading knowledge |
 | Time | about 12 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 7.1 · about the News tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 7.1 · about the News window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

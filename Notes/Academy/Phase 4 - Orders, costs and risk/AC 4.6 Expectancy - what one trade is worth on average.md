@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.5 Leverage, margin and liquidation|Lev
 | Path | Phase 4 · Orders, costs and risk · required, in order |
 | Kind | General trading knowledge |
 | Time | about 11 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 4.6 · about the Backtest tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 4.6 · about the Backtest window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q8.2 Carry - being paid to hold|Carry: b
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.3 · about the Terminal, Research and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.3 · about the Desktop, Research window and Backtest window tabs |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -199,8 +199,8 @@ Both are extra rules. Each needs its own lock and its own place in the count.
 
 The **Backtest** window has a part for this: **Ranking of many coins**. Its starting values are a smaller version of the rule above: 30 coins, 21 days of past return, 6 per side, once a week. Lesson [[AC Q8.4 Many small bets - ranking the top coins|Many small bets: ranking the top coins]] explains the result.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > Choose the score, the number of coins and the history, and press Run. Lock the rule first if it is the one you really mean ([[AC Q8.7 Locked rules and a counter that cannot forget|Locked rules and a counter that cannot forget]]).
 

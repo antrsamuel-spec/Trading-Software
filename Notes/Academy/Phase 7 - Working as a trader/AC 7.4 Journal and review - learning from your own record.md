@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 7.3 Managing open trades|Managing open t
 | Path | Phase 7 · Working as a trader · required, in order |
 | Kind | General trading knowledge |
 | Time | about 15 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 7.4 · about the Backtest and Terminal tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 7.4 · about the Backtest window and Desktop tabs |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -146,8 +146,8 @@ Below the form the page shows the numbers of this lesson for your closed trades:
 
 **Prop firm rules** checks the journal against limits you type in from your firm's own rules: daily loss, drawdown, consistency, risk per trade and profit target. It only knows closed trades that are in the journal, so the firm's figure is the one that counts.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > The trade list can be downloaded here as a file. Use the same columns for your real trades, so the two can be compared.
 

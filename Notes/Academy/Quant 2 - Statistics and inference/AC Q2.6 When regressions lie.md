@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.5 Linear regression|Linear regression
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 48 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q2.6 · about the Research tab |
+| In the app | Academy (cap icon above the settings gear) → lesson Q2.6 · about the Research window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

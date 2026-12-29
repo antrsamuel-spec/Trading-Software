@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.6 What a backtest is, and the no-peeki
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 13 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.7 · about the Backtest tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.7 · about the Backtest window tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -48,8 +48,8 @@ Up: [[Academy Index]] · Previous: [[AC 6.6 What a backtest is, and the no-peeki
 
 ## Step 3: Stop-loss
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > All risk settings. Untick the box to use the strategy's own exits.
 
@@ -89,8 +89,8 @@ Study ideas with a fixed size. Add risk sizing later.
 
 ## Step 4: costs
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > Commission, slippage and starting capital.
 

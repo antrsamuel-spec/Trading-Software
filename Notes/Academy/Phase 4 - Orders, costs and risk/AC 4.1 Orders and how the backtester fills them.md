@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.17 Putting it together - one move, rea
 | Path | Phase 4 · Orders, costs and risk · required, in order |
 | Kind | General trading knowledge |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 4.1 · about the Backtest tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 4.1 · about the Backtest window tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -71,8 +71,8 @@ A backtest that ignores this looks better than reality. So the app's backtester 
 6. **Gaps**: if the market opens beyond your stop, the stop fills at the open, not at its level.
 7. **At the end of the data**, any open position is closed at the last price, so every trade appears in the list.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > The Fees and slippage step. The standard values are filled in and marked (standard); change them to match your broker. Slippage is in ticks.
 

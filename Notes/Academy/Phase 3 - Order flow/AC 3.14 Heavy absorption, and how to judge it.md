@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.13 The footprint - every button and nu
 | Path | Phase 3 · Order flow · required, in order |
 | Kind | General trading knowledge |
 | Time | about 14 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 3.14 · about the Chart and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 3.14 · about the Chart window and Builder window tabs |
 | Demonstrations | 1 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -61,8 +61,8 @@ The colour names the side that **waited**.
 
 ## Step 2: Find it on the chart
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Footprint) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Footprint) and outlines the part described here.
 >
 > On a footprint chart, open **Indicators** and add **Heavy absorption**. It needs the trades, so other charts cannot show it.
 

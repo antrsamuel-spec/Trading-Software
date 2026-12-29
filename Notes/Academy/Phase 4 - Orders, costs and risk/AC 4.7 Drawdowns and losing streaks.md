@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.6 Expectancy - what one trade is worth
 | Path | Phase 4 · Orders, costs and risk · required, in order |
 | Kind | General trading knowledge |
 | Time | about 6 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 4.7 · about the Backtest and Robustness tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 4.7 · about the Backtest window and Robustness window tabs |
 | Demonstrations | 1 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -73,8 +73,8 @@ Even a strategy that wins 55% of the time has long runs of losses. How to calcul
 
 The robustness lab (lesson [[AC 6.11 Robustness - skill, luck or fragile|Robustness: skill, luck or fragile?]]) shuffles the order of a backtest's trades thousands of times to show how deep the drawdown **could** have been with the same trades in a different order. The worst case of that spread is a better planning number than the one drawdown that happened.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > After a run, the Backtest window shows the equity curve and the drawdown chart side by side, with the maximum drawdown in the metrics.
 

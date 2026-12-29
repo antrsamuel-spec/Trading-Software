@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 5.8 Positioning - funding, open interest
 | Path | Phase 5 · Reading markets and trade setups · required, in order |
 | Kind | A tool of this app |
 | Time | about 12 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 5.9 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 5.9 · about the Chart window tab |
 | Demonstrations | 1 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -78,8 +78,8 @@ In a chart window, open **Settings** in the chart's bar and tick **Gamma levels 
 
 ## Step 4: Every control of the gamma panel
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Candles) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Candles) and outlines the part described here.
 >
 > Gamma levels exist for BTC and ETH only. Tick this, and lines appear on the chart with a panel below.
 

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E4.5 One bet or ten What moves together|
 | Path | Shares, gold and oil around the clock · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 40 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E4.6 · about the Backtest and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E4.6 · about the Backtest window and Builder window tabs |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -97,8 +97,8 @@ Quantity is positive for a long position and negative for a short one; the price
 
 ## Step 4: Where you see it
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > Run any strategy for a market. The payments of its whole time are loaded with the candles; the first time may take some seconds longer.
 

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E1.12 Dollar liquidity|Dollar liquidity]
 | Path | Looking for an edge · optional · essential for this app |
 | Kind | A tool of this app |
 | Time | about 40 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.13 · about the Terminal and Research tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E1.13 · about the Desktop and Research window tabs |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.3 Perpetuals versus expiring futures|P
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 6 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.4 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.4 · about the Chart window tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -58,8 +58,8 @@ Even good data can have holes, for example during an exchange outage. The app ne
 
 For crypto every minute is expected (the market never closes), so any gap is real.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > Point here for the data check. If it shows a large gap, results that depend on that period deserve suspicion.
 

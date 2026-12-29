@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 5.2 Support, resistance and prior-day le
 | Path | Phase 5 · Reading markets and trade setups · required, in order |
 | Kind | General trading knowledge |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 5.3 · about the Chart, Builder and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 5.3 · about the Chart window, Builder window and Backtest window tabs |
 | Demonstrations | 2 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

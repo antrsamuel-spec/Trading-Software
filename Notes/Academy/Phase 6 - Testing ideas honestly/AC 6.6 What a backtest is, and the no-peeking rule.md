@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.5 Three recipes, step by step|Three re
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 8 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.6 · about the Backtest tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.6 · about the Backtest window tab |
 | Demonstrations | 1 on the chart, 5 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -53,28 +53,28 @@ A backtest cannot tell you what will happen. It can tell you whether an idea **w
 
 The tab is laid out as numbered steps, top to bottom:
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **1. Strategy.** Choose an example strategy or one you saved in the Builder, and set its parameters.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **2. Market and data.** Symbol, bar size, how many days and the data source.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **3. Risk management.** Stop, target, sizing, time exit and daily loss limit (lessons [[AC 4.3 Stops, targets and R|Stops, targets and R]] and [[AC 4.4 Position sizing|Position sizing]]).
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **4. Fees and slippage.** Standard values filled in; change them to match your account (lesson [[AC 4.2 Trading costs|Trading costs]]).
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **5. Run.** Runs the test. Results appear below, with buttons to optimize, test robustness or add the setup to a portfolio.
 

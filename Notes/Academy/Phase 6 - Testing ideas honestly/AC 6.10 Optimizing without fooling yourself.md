@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.9 The statistics you need|The statisti
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 13 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.10 · about the Optimize tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.10 · about the Optimize window tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -62,13 +62,13 @@ Both are shown **side by side** for every setting tried. The table is sorted by 
 ![[fig-split.svg]]
 *Figure: Choose on the purple part, judge only on the green part.*
 
-> [!example] In the app: Optimize tab
-> The *Show me* button opens the Optimize tab and outlines the part described here.
+> [!example] In the app: Optimize window tab
+> The *Show me* button opens the Optimize window tab and outlines the part described here.
 >
 > Step 3: the settings to vary, as lists of values separated by commas. At most 60 combinations in total, on purpose.
 
-> [!example] In the app: Optimize tab
-> The *Show me* button opens the Optimize tab and outlines the part described here.
+> [!example] In the app: Optimize window tab
+> The *Show me* button opens the Optimize window tab and outlines the part described here.
 >
 > Step 4: the method (train/test split or walk-forward) and the split. Results always show in-sample beside out-of-sample.
 

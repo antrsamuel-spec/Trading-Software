@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q6.8 Overfitting the search|Overfitting 
 | Path | Quant 6 · Machine learning · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 48 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q6.9 · about the Portfolio and Research tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q6.9 · about the Portfolio window and Research window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

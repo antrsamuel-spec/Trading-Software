@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E4.2 Nights, weekends and the opening|Ni
 | Path | Shares, gold and oil around the clock · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 50 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E4.3 · about the Terminal and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E4.3 · about the Desktop and Backtest window tabs |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -160,8 +160,8 @@ The signs look like the research: a week back, a little was given back; a month 
 
 For coins the app has six years of data, also of those that disappeared. The Backtest window tests exactly this idea with them: **Ranking of many coins**.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > Choose **Ranking of many coins**. There you set the score, how many days it looks back and how many markets are held. The test uses only what was known on each day.
 

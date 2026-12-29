@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q5.5 Value at risk and expected shortfal
 | Path | Quant 5 · Portfolios and risk · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 50 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q5.6 · about the Backtest, Robustness and Portfolio tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q5.6 · about the Backtest window, Robustness window and Portfolio window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

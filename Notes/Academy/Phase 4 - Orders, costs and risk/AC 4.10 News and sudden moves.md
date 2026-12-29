@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.9 The event calendar|The event calenda
 | Path | Phase 4 · Orders, costs and risk · required, in order |
 | Kind | A tool of this app |
 | Time | about 6 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 4.10 · about the News tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 4.10 · about the News window tab |
 | Demonstrations | 0 on the chart, 6 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -51,13 +51,13 @@ When something big happens, a panel fills the right side of the screen on every 
 | 14 stock contracts on Binance | 2.5 % in 60 seconds |
 | 2 index-fund contracts (SPY, QQQ) | 1 % in 60 seconds |
 
-> [!example] In the app: News tab
-> The *Show me* button opens the News tab and outlines the part described here.
+> [!example] In the app: News window tab
+> The *Show me* button opens the News window tab and outlines the part described here.
 >
 > The latest headlines, newest first. Choose "Major only" to see what counts as big.
 
-> [!example] In the app: News tab
-> The *Show me* button opens the News tab and outlines the part described here.
+> [!example] In the app: News window tab
+> The *Show me* button opens the News window tab and outlines the part described here.
 >
 > Switch the news pop-ups on or off. The switch for price moves is next to it.
 
@@ -65,13 +65,13 @@ When something big happens, a panel fills the right side of the screen on every 
 
 Above the headlines turns a globe. Countries in the latest headlines glow: the more headlines, the brighter.
 
-> [!example] In the app: News tab
-> The *Show me* button opens the News tab and outlines the part described here.
+> [!example] In the app: News window tab
+> The *Show me* button opens the News window tab and outlines the part described here.
 >
 > Drag to turn it, scroll to zoom, click a country to see only its headlines. Click the sea to see all again.
 
-> [!example] In the app: News tab
-> The *Show me* button opens the News tab and outlines the part described here.
+> [!example] In the app: News window tab
+> The *Show me* button opens the News window tab and outlines the part described here.
 >
 > The same choice as a list, with the number of headlines per country. It works with the keyboard.
 
@@ -79,8 +79,8 @@ A headline counts for a country when it names the country, its people, its capit
 
 **Surface** changes what the globe is painted with: the plain map, yesterday's picture from a satellite, the Earth without clouds, or its lights at night. **Day and night** darkens the half on which the sun is down.
 
-> [!example] In the app: News tab
-> The *Show me* button opens the News tab and outlines the part described here.
+> [!example] In the app: News window tab
+> The *Show me* button opens the News window tab and outlines the part described here.
 >
 > The surface of the globe. The satellite takes its picture in strips over a day, so today's is still missing.
 
@@ -88,8 +88,8 @@ A headline counts for a country when it names the country, its people, its capit
 
 Six authorities post here themselves: the Federal Reserve, the New York Fed, the European Central Bank, the Bundesbank, the European Commission and the International Energy Agency.
 
-> [!example] In the app: News tab
-> The *Show me* button opens the News tab and outlines the part described here.
+> [!example] In the app: News window tab
+> The *Show me* button opens the News window tab and outlines the part described here.
 >
 > "Official voices" leaves only those six. In the terminal, the button Official on the page N does the same.
 

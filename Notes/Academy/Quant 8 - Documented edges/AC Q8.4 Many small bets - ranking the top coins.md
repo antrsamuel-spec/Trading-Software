@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q8.3 Momentum - winners against losers|M
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.4 · about the Terminal and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.4 · about the Desktop and Backtest window tabs |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -201,18 +201,18 @@ Breadth turned something invisible into something worth a careful look. It did n
 
 Open **Backtest** and switch to **Ranking of many coins**.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **The score.** Past return, funding or volatility, over as many days as you choose. Only finished days are used, and the trade happens at the next opening price.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **The coins.** At every rebalancing the app picks the largest coins again, from the volume known on that day. Coins that were delisted later are part of the test.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > **Run.** The first run of a period downloads the candles and funding of every coin involved. One year takes about a minute, the whole history several. Afterwards the data stay on your computer.
 

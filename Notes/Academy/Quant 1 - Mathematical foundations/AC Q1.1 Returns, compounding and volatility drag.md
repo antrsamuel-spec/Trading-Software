@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 7.11 Your final project|Your final proje
 | Path | Quant 1 · Mathematical foundations · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 48 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q1.1 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson Q1.1 · about the Chart window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

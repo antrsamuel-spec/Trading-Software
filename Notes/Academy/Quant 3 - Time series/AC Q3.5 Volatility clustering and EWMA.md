@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.4 Forecasting honestly|Forecasting ho
 | Path | Quant 3 · Time series · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 45 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q3.5 · about the Chart and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q3.5 · about the Chart window and Backtest window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

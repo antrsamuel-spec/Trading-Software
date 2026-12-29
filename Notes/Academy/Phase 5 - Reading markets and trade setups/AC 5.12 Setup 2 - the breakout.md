@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 5.11 Setup 1 - the pullback in a trend|S
 | Path | Phase 5 · Reading markets and trade setups · required, in order |
 | Kind | General trading knowledge |
 | Time | about 10 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 5.12 · about the Builder tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 5.12 · about the Builder window tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -119,8 +119,8 @@ The last point is the same trap as with easily filled limit orders ([[AC 3.2 Wha
 
 ## Step 7: Build and test it
 
-> [!example] In the app: Builder tab
-> The *Show me* button opens the Builder tab and outlines the part described here.
+> [!example] In the app: Builder window tab
+> The *Show me* button opens the Builder window tab and outlines the part described here.
 >
 > Stage 5: set the stop to 1.5 ATR, no target, and the trailing stop to 2.5 ATR.
 

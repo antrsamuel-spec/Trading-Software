@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.6 The Greeks|The Greeks]] · Next: [[
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 46 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q4.7 · about the Chart and Robustness tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q4.7 · about the Chart window and Robustness window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

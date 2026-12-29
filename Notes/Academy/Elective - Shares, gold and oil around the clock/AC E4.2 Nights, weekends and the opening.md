@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E4.1 A contract that never closes on a m
 | Path | Shares, gold and oil around the clock · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E4.2 · about the Terminal, Builder and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E4.2 · about the Desktop, Builder window and Backtest window tabs |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

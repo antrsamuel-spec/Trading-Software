@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.7 The Backtest window - every setting 
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 8 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.8 · about the Backtest tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.8 · about the Backtest window tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -49,8 +49,8 @@ Before any number, look at what the result says about itself:
 - **Look-ahead check passed**: the strategy never used future data (lesson [[AC 6.6 What a backtest is, and the no-peeking rule|What a backtest is, and the no-peeking rule]]).
 - **Freshness**: how recent the data was.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > Run a test here. Results, warnings and the look-ahead check appear below this step.
 

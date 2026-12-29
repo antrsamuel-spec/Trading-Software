@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q1.1 Returns, compounding and volatility
 | Path | Quant 1 · Mathematical foundations · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 45 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q1.2 · about the Research tab |
+| In the app | Academy (cap icon above the settings gear) → lesson Q1.2 · about the Research window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

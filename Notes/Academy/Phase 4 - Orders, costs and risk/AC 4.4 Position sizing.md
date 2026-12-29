@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.3 Stops, targets and R|Stops, targets 
 | Path | Phase 4 · Orders, costs and risk · required, in order |
 | Kind | General trading knowledge |
 | Time | about 6 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 4.4 · about the Backtest and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 4.4 · about the Backtest window and Builder window tabs |
 | Demonstrations | 1 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -68,8 +68,8 @@ Example: $100,000 account, risk 1% = $1,000. Stop $1,500 below the entry on Bitc
 >
 > **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 15m.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > In the risk step, choose "Risk %" sizing and set the percentage. It needs a stop, because the risk per trade is the distance to the stop.
 
