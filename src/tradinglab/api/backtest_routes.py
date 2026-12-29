@@ -35,6 +35,9 @@ from ..quality import gap_report
 STORED_RESULTS = 20
 
 
+MOST_SIGNALS = 20
+
+
 class BacktestRequest(BaseModel):
     symbol: str = "ES"
     interval: str = "5m"
@@ -361,6 +364,33 @@ def build_router(default_days: dict[str, int]) -> APIRouter:
                 "commission_is_placeholder": COMMISSION_IS_PLACEHOLDER,
                 "risk_defaults": RiskConfig().to_dict(),
                 "risk_modes": {"stop": STOP_MODES, "target": TARGET_MODES, "sizing": SIZING_MODES}}
+
+    @router.post("/api/signals")
+    def signals(body: BacktestRequest, request: Request) -> dict:
+        """The candles at whose close a Builder strategy's entry rule was true, for alerts (OBRIUM item 7).
+
+        The same data and rule arrays as a backtest; no positions, so limits per day are not applied."""
+        if not body.strategy.startswith(BUILDER_PREFIX):
+            raise InvalidRequest("Alerts can watch your own Builder strategies only.")
+        svc: MarketDataService = request.app.state.service
+        spec, _data, bars = _load_any(request.app.state, body, default_days)
+        step = interval_delta(body.interval)
+        bars = bars[bars.index + step <= pd.Timestamp(svc.clock())]   # a forming candle says nothing yet
+        if len(bars) < 2:
+            return {"signals": []}
+        try:
+            strategy = build_strategy(body.strategy, body.params, spec, _risk(body))
+            strategy.prepare(bars, spec)
+        except ValueError as exc:
+            raise InvalidRequest(str(exc)) from None
+        found = []
+        for i in range(len(bars) - 1, -1, -1):
+            long, short = bool(strategy.long_entry[i]), bool(strategy.short_entry[i])
+            if strategy.filters[i] and long != short:
+                found.append({"time": int((bars.index[i] + step).timestamp() * 1000), "side": "long" if long else "short"})
+                if len(found) == MOST_SIGNALS:
+                    break
+        return {"signals": found[::-1]}
 
     @router.post("/api/backtest")
     def backtest(body: BacktestRequest, request: Request) -> dict:

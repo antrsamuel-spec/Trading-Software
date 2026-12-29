@@ -1,7 +1,7 @@
 /** Condition alerts in the bell's panel (OBRIUM item 7, D-175): the rules, a form for a new one, and what has fired. */
 import { useEffect, useRef, useState } from "react";
 
-import type { SymbolInfo } from "../api";
+import { api, type SymbolInfo } from "../api";
 import { officialEvents } from "../calendar/events";
 import { newIndicator } from "../chart/indicators";
 import { formatFull, type Zone } from "../format";
@@ -10,8 +10,16 @@ import { candleFeed, INTERVAL_S } from "../live/candleFeed";
 import { fresh, type Condition } from "../live/conditions";
 import { derivFeed } from "../live/derivFeed";
 import { liveFeed } from "../live/feed";
+import { createSignals } from "../live/signals";
 import { ALERT_INDICATORS, bookNear, cleanAlerts, describeAlert, KINDS, loadAlerts, MAX_ALERTS, needs, newCondition, pass, saveAlerts, type Alert, type AlertState, type Fired, type Sources } from "../live/watch";
 import { newsFeed } from "../news/feed";
+
+let source: string | null = null;
+/** The same request a backtest makes, so the rules are computed on the same data. */
+const strategySignals = createSignals(async (slug, symbol, interval) => {
+  source ??= (await api.meta()).default_source;
+  return (await api.signals({ symbol, interval, source, strategy: `builder:${slug}`, params: {} })).signals;
+});
 
 /** Watches the saved rules while the page is open. `onFired` shows the notices. */
 export function useConditionAlerts(symbols: SymbolInfo[], onFired: (f: Fired[]) => void) {
@@ -54,6 +62,7 @@ export function useConditionAlerts(symbols: SymbolInfo[], onFired: (f: Fired[]) 
         // Forced orders already seen are facts: they stay counted while the stream reconnects.
         liquidations: deriv?.liquidations ?? [],
         cumDelta: deriv?.cumDelta() ?? null,
+        signals: a.conditions.flatMap((c) => (c.kind === "strategy" ? strategySignals.get(c.id, a.symbol, a.interval, time) : [])),
         // A feed that is not current counts as no data, never as the last data.
         bars: candles && candles.seeded && !candles.silent() ? [...candles.bars.values()] : [],
         trades: live ? market!.trades.slice(-2000) : [],
@@ -107,8 +116,21 @@ function ConditionFields({ c, set }: { c: Condition; set: (c: Condition) => void
       {numberField("Times the other", c.ratio, (ratio) => set({ ...c, ratio }))}</>;
     case "news": return <label>Word<input type="text" maxLength={40} value={c.keyword} onChange={(e) => set({ ...c, keyword: e.target.value })} /></label>;
     case "event": return <>{numberField("Minutes before", c.minutes, (minutes) => set({ ...c, minutes }), "1")}<label>Title has (optional)<input type="text" maxLength={40} value={c.match ?? ""} onChange={(e) => set({ ...c, match: e.target.value })} /></label></>;
+    case "strategy": return <StrategyFields c={c} set={set} />;
     default: return null;
   }
+}
+
+function StrategyFields({ c, set }: { c: Extract<Condition, { kind: "strategy" }>; set: (c: Condition) => void }) {
+  const [list, setList] = useState<{ slug: string; name: string }[] | null>(null);
+  useEffect(() => { api.builderList().then((r) => setList(r.strategies), () => setList([])); }, []);
+  useEffect(() => { if (!c.id && list?.length) set({ ...c, id: list[0]!.slug }); });
+  if (list && !list.length) return <p className="muted small">Save a strategy in the Builder first.</p>;
+  return <>
+    <label>Strategy<select data-strategy value={c.id} onChange={(e) => set({ ...c, id: e.target.value })}>{(list ?? []).map((s) => <option key={s.slug} value={s.slug}>{s.name}</option>)}</select></label>
+    <label>Entry<select value={c.side} onChange={(e) => set({ ...c, side: e.target.value as "long" | "short" })}><option value="long">long rule true</option><option value="short">short rule true</option></select></label>
+    <p className="muted small">Your own rule, checked when a candle closes, with the backtest's data and calculation. Positions and daily limits are not considered.</p>
+  </>;
 }
 
 const blank = (symbol: string): Omit<Alert, "id" | "memory" | "expires"> & { hours: number } => ({
@@ -179,7 +201,7 @@ export function ConditionAlerts({ state, add, remove, clearLog, symbols, zone, o
           {state.log.slice(0, 10).map((f, i) => <li key={`${f.time}-${i}`}><button type="button" className="link" onClick={() => onPick(f.symbol)}>{f.symbol}</button><span>{f.text} <small className="muted">{formatFull(f.time / 1000, zone)}{f.value !== null ? ` · price ${f.value}` : ""}</small></span></li>)}
         </ul>
       </>)}
-      <p className="muted small">Checked only while this page is open. An alert never fires at the moment you create it. Delta and strategies cannot be watched yet. Not a trading signal.</p>
+      <p className="muted small">Checked only while this page is open. An alert never fires at the moment you create it. Not a trading signal.</p>
     </div>
   );
 }
