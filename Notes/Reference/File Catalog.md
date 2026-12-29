@@ -698,6 +698,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/everyMarket.test.ts` | Tests: when the exchange behind a contract is open ([[D-145 Every market, and the exchange behind it\|D-145]]); share splits ([[D-146 Splits and payments count everywhere\|D-146]]); dividends ([[D-146 Splits and payments count everywhere\|D-146]]); nights and sessions ([[D-145 Every market, and the exchange behind it\|D-145]]); who is strong ([[D-145 Every market, and the exchange behind it\|D-145]]); names, classes and lists ([[D-145 Every market, and the exchange behind it\|D-145]]) |
 | `frontend/src/exposure.test.ts` | Tests: what open options mean for those who hedge them ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/field.test.ts` | Tests: the gamma field ([[D-144 Options desk, rates and the world\|D-144]]) |
+| `frontend/src/fixedProfile.test.ts` | Tests: fixed range volume profile |
 | `frontend/src/flowLine.test.ts` | Tests: lines over footprint bars |
 | `frontend/src/fonts.test.ts` | Tests: chosen fonts |
 | `frontend/src/footprintLive.test.ts` | Tests: live footprint ([[D-109 Live footprint\|D-109]]) |

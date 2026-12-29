@@ -5,6 +5,7 @@
  * The tools are listed in drawTools.ts; what each looks like is in drawShapes.ts.
  */
 import { anchoredVwap, type VwapBar } from "./anchoredVwap";
+import { fixedProfile } from "./volumeProfile";
 import type { Rect } from "./drawbar";
 import type {
   IChartApi,
@@ -288,6 +289,7 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
         return a === null || b === null ? null : Math.round(b - a);
       },
       anchored: (from) => anchoredVwap(this.candles(), from),
+      profile: (from, to) => fixedProfile(this.candles(), from, to),
     };
   }
 

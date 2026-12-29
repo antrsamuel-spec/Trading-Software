@@ -5,7 +5,7 @@ export type DrawKind =
   | "fib" | "fibext" | "pitchfork"
   | "box" | "ellipse" | "triangle" | "brush" | "highlighter"
   | "text" | "note" | "pricelabel" | "arrowup" | "arrowdown" | "flag"
-  | "measure" | "pricerange" | "daterange" | "long" | "short" | "avwap" | "avwapbands";
+  | "measure" | "pricerange" | "daterange" | "long" | "short" | "avwap" | "avwapbands" | "frvp";
 export type Tool = "none" | DrawKind | "alarm" | "erase";
 
 export type ToolGroup = "General" | "Lines" | "Fibonacci and pitchfork" | "Shapes and brushes" | "Text and marks" | "Measure and plan";
@@ -56,6 +56,7 @@ export const TOOLS: ToolDef[] = [
   { id: "measure", name: "Measure", group: "Measure and plan", key: "M", how: "click two points to see the price change, percent and number of bars", clicks: 2, color: true },
   { id: "pricerange", name: "Price range", group: "Measure and plan", key: "", how: "click two prices to see the change and percent", clicks: 2, color: true },
   { id: "daterange", name: "Date range", group: "Measure and plan", key: "", how: "click two moments to see the bars and time between them", clicks: 2, color: true },
+  { id: "frvp", name: "Fixed range volume profile", group: "Measure and plan", key: "", how: "click where the range starts and where it ends: how much traded at each price in between, estimated from the candles", clicks: 2, color: true },
   { id: "avwap", name: "Anchored VWAP", group: "Measure and plan", key: "", how: "click the candle it starts from: the average price paid since then, by volume", clicks: 1, ...line },
   { id: "avwapbands", name: "Anchored VWAP with bands", group: "Measure and plan", key: "", how: "click the candle it starts from; bands one and two standard deviations away", clicks: 1, ...line },
   { id: "long", name: "Long position", group: "Measure and plan", key: "L", how: "one click at the entry, then drag target and stop or type the risk to reward", clicks: 1 },

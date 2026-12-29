@@ -168,6 +168,13 @@ export function profileOf(bars: readonly VBar[], set: ProfileSettings, view: { f
     poc: poc ? (poc.from + poc.to) / 2 : NaN, vah: area.length ? area[area.length - 1]!.to : NaN, val: area.length ? area[0]!.from : NaN };
 }
 
+/** The profile of the candles between two moments, in either order (the fixed range drawing). */
+export function fixedProfile(bars: readonly VBar[], from: number, to: number): { rows: ProfileRow[]; used: number } | null {
+  const lo = Math.min(from, to), hi = Math.max(from, to), used = bars.filter((b) => b.time >= lo && b.time <= hi);
+  const p = spreadByPrice(used, 30);
+  return p ? { rows: profileRows(p, 1), used: used.length } : null;
+}
+
 export interface ProfileData { bars: readonly VBar[]; settings: ProfileSettings; exact?: ReadonlyMap<number, FootprintBar>; rowSize: number; boughtShare?: (time: number) => number | undefined }
 
 /** The Volume profile indicator on the price pane. It follows the view, so it is worked out when drawn. */

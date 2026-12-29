@@ -54,6 +54,7 @@ Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed
 - Item 23, timeframes: built (1w, 1M, typed minutes and hours under a day, a box to type into and the , key). Not built: typed lengths of several days (3d).
 - Item 24, longer history: built (older candles load as the chart is zoomed or scrolled left, back to the first one; downloaded data has a limit and a clear button on the SAVE screen).
 - Item 25, order flow: built (smallest size per market, large-trade circles, one order added up, speed of tape, delta divergence, spot against perpetual delta; stacked imbalance and heavy absorption existed already). Circles count only while the page is open.
+- Item 20, volume profile: built (on screen, last candles, day, week, several days together, fixed range as a drawing; POC, value area, HVN, low volume nodes, bought and sold, developing POC; says when estimated).
 - Item 10, position size and risk calculator (D-187): built (`BTC RISK SIZE`); liquidation is an estimate from a typed maintenance rate.
 - Item 22, key levels: the "Key levels" indicator. Not built: an alert on touching a level (a price alert does it by hand).
 - Item 21: built. VWAP by day, week, month with bands (indicator); "Anchored VWAP" drawing tools, with and without bands.
