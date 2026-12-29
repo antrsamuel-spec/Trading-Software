@@ -4295,9 +4295,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 112691,
-  "lines": 921,
-  "sha256": "c091455ddece799ddd0c52e42e5a3d192e4d1bf86ec7e967540e64bcb67fa51a"
+  "bytes": 114433,
+  "lines": 931,
+  "sha256": "5569ced3028eef3002601abe3fbbce482861dc25e3b0994fe2c00d19b47753d6"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5210,9 +5210,9 @@
   "sha256": "ae5d01fc6b93c5084757624883ed8907111f0c080ca81568943e651c1dd3ffde"
  },
  "docs/PROGRESS.md": {
-  "bytes": 9793,
-  "lines": 108,
-  "sha256": "14fe46a5036641cedfc5106b9a3ce28e7ac95166c9db57bcd57b35b56a0da7fc"
+  "bytes": 10261,
+  "lines": 110,
+  "sha256": "195e062c3e12a8062beac3c427253694a0a96dd98146d7f7565d1691a21b0e3a"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -8225,9 +8225,9 @@
   "sha256": "4a0b3371d2cf9307656c50f213f3054d7fa0e57f95ed166eec5e7130322a1ab2"
  },
  "frontend/src/terminal/ToolScreen.tsx": {
-  "bytes": 1028,
-  "lines": 22,
-  "sha256": "772c8d1cff232844be70463c19e9586407f811d9f5bbd735877a9f989548a24a"
+  "bytes": 1141,
+  "lines": 23,
+  "sha256": "5b3cc7badb2131e250cfb48b47a1be8c71345855881419d1b259c4c2535e4ccf"
  },
  "frontend/src/terminal/WorldScreens.tsx": {
   "bytes": 16387,
@@ -8595,9 +8595,9 @@
   "sha256": "96924239f324b6783603420d53b6913782f0a780cb5fac162ee584f30eaac5a8"
  },
  "scripts/file_list.py": {
-  "bytes": 10353,
-  "lines": 142,
-  "sha256": "c6a6e55fa46c796cf0fb3c35555a7a58bb3cfe16030b2c54c85fea7d69714c5c"
+  "bytes": 10485,
+  "lines": 143,
+  "sha256": "2765b2fd65473cd3cea0eedde9789219927856d0ed043a0f9a7a63e28a498778"
  },
  "scripts/find_splits.py": {
   "bytes": 3457,
