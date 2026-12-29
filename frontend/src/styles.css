@@ -1350,3 +1350,31 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 /* Row height of every table, except the grids whose cells are one button */
 :root[data-rows="tight"] table:not(.corr, .seas) :is(th, td) { padding-top: 1px; padding-bottom: 1px; }
 :root[data-rows="airy"] table:not(.corr, .seas) :is(th, td) { padding-top: 9px; padding-bottom: 9px; }
+
+/* Columns the user hid (columns.ts) */
+table[data-cols-off~="2"] tr > :nth-child(2):not([colspan]),
+table[data-cols-off~="3"] tr > :nth-child(3):not([colspan]),
+table[data-cols-off~="4"] tr > :nth-child(4):not([colspan]),
+table[data-cols-off~="5"] tr > :nth-child(5):not([colspan]),
+table[data-cols-off~="6"] tr > :nth-child(6):not([colspan]),
+table[data-cols-off~="7"] tr > :nth-child(7):not([colspan]),
+table[data-cols-off~="8"] tr > :nth-child(8):not([colspan]),
+table[data-cols-off~="9"] tr > :nth-child(9):not([colspan]),
+table[data-cols-off~="10"] tr > :nth-child(10):not([colspan]),
+table[data-cols-off~="11"] tr > :nth-child(11):not([colspan]),
+table[data-cols-off~="12"] tr > :nth-child(12):not([colspan]),
+table[data-cols-off~="13"] tr > :nth-child(13):not([colspan]),
+table[data-cols-off~="14"] tr > :nth-child(14):not([colspan]),
+table[data-cols-off~="15"] tr > :nth-child(15):not([colspan]),
+table[data-cols-off~="16"] tr > :nth-child(16):not([colspan]),
+table[data-cols-off~="17"] tr > :nth-child(17):not([colspan]),
+table[data-cols-off~="18"] tr > :nth-child(18):not([colspan]),
+table[data-cols-off~="19"] tr > :nth-child(19):not([colspan]),
+table[data-cols-off~="20"] tr > :nth-child(20):not([colspan]),
+table[data-cols-off~="21"] tr > :nth-child(21):not([colspan]),
+table[data-cols-off~="22"] tr > :nth-child(22):not([colspan]),
+table[data-cols-off~="23"] tr > :nth-child(23):not([colspan]),
+table[data-cols-off~="24"] tr > :nth-child(24):not([colspan]) { display: none; }
+.col-menu { position: fixed; z-index: 90; display: flex; flex-direction: column; min-width: 160px; padding: 4px; background: var(--raised); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: 0 6px 20px var(--shadow); }
+.col-menu button { padding: 5px 10px; text-align: left; background: none; border: 0; color: var(--text); font: inherit; cursor: pointer; }
+.col-menu button:hover { background: var(--accent-soft); }

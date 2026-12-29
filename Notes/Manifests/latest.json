@@ -3165,9 +3165,9 @@
   "sha256": "e02be90bd790da46d70add5d0bef9f290abc5ba89e04d6204ab14b15b88e87b0"
  },
  "Notes/Legal/Texts/LT 07 Browser storage.md": {
-  "bytes": 7393,
-  "lines": 65,
-  "sha256": "20454f13e09f99d0c0b1d06ddf5eb080678d63abb70d42aa22f9b1ad6350cceb"
+  "bytes": 7481,
+  "lines": 66,
+  "sha256": "8d8083e9a175311f592792dbed1593b8275dbae79c705df5f750004d51fbeb38"
  },
  "Notes/Legal/Texts/LT 08 Data sources.md": {
   "bytes": 9873,
@@ -4275,9 +4275,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 106640,
+  "bytes": 106662,
   "lines": 868,
-  "sha256": "148098c7a3a8f07d9480a049c328d0c24e4a8507cc605c9dc170b6537883931d"
+  "sha256": "bab12997fc49b7bc5059eaf3afb7df3b50f4d915fdc0eab0c428133baeb57bdb"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5170,9 +5170,9 @@
   "sha256": "cd9fe23b8dd1828b3887ed00f8bbc273fe4efba04c8fad682dd48529594c3b00"
  },
  "docs/CUSTOMIZATION.md": {
-  "bytes": 1667,
+  "bytes": 1687,
   "lines": 16,
-  "sha256": "8588b865671b30a04b42b00b91f9b57b2302926886f324f8c852d670f22381df"
+  "sha256": "c0aeca764523ccbebae6b6723d39bd966aa5254a26dc565460fdc4df316fd1e1"
  },
  "docs/DATA-RIGHTS.md": {
   "bytes": 5812,
@@ -6729,6 +6729,16 @@
   "lines": 66,
   "sha256": "f84bbea01f28ae0295f228e9539a1b52c80416cd5dd5a9966d56e3e0a9b3dd8c"
  },
+ "frontend/src/columns.test.ts": {
+  "bytes": 1319,
+  "lines": 30,
+  "sha256": "fbbbeb02331d6acd195c8e1abdc06687ea04e38ca4480a1dafdd3d69422511df"
+ },
+ "frontend/src/columns.ts": {
+  "bytes": 4529,
+  "lines": 101,
+  "sha256": "a6408e5efac0bbea076cc17aee3d9c065e9b966daf63b1c0c4e27d1f50eaeb4f"
+ },
  "frontend/src/components/AbsorptionCard.tsx": {
   "bytes": 2444,
   "lines": 40,
@@ -6740,9 +6750,9 @@
   "sha256": "8d75a80b11c3a99240e0c29df146d648f9ec76ef8921df06cf32f030e7e46342"
  },
  "frontend/src/components/AppearanceTab.tsx": {
-  "bytes": 9980,
-  "lines": 192,
-  "sha256": "e7dd0a7ebd4c39a89be4cfe24caac70ce55a9c488beec6ea7d1ce87c9f75d969"
+  "bytes": 10292,
+  "lines": 196,
+  "sha256": "d15fceb610c35b1c8a68add78602cce5bed1d0868466edf381599b3fecf865af"
  },
  "frontend/src/components/BacktestModes.tsx": {
   "bytes": 2627,
@@ -7345,9 +7355,9 @@
   "sha256": "b3c64dcb93a39357eabd1240b30c9df896af19ba49173a76c2b65c67f2fc2678"
  },
  "frontend/src/legal/access.ts": {
-  "bytes": 3023,
+  "bytes": 3037,
   "lines": 61,
-  "sha256": "b9c2b7f726c58434739cf8a3899d4c18db89dddae6f6a4c550323f16fd996ea2"
+  "sha256": "05cd0a5e2298a305ea1d471566fd1b05aa4774ae71d7228b84c611225680dd82"
  },
  "frontend/src/legal/docs.ts": {
   "bytes": 2068,
@@ -7385,9 +7395,9 @@
   "sha256": "211e0d634161e7f84f44927610f9b78f0e78f3d4d008d021f3f6c72fb2f7524c"
  },
  "frontend/src/legal/docs/07-storage.legal": {
-  "bytes": 7012,
-  "lines": 57,
-  "sha256": "6d7f655b232ceb9c1b3281591ade6f85be010e094541670593cbeb84175f8d7d"
+  "bytes": 7100,
+  "lines": 58,
+  "sha256": "d13677d94b57d2078d19181c318e4f33a233b63f7e189af4c2cf16f283185296"
  },
  "frontend/src/legal/docs/08-data-sources.legal": {
   "bytes": 9463,
@@ -7565,9 +7575,9 @@
   "sha256": "6c08caa65ec9c61623308807e4d1dbe5cff4f8bf8274f64b993d03c07b6ae1fc"
  },
  "frontend/src/main.tsx": {
-  "bytes": 847,
-  "lines": 26,
-  "sha256": "0917651aa3290336531f44de20b594a73051d3b890a96efd3a9ddaa872b25c23"
+  "bytes": 905,
+  "lines": 28,
+  "sha256": "9a967c62ef12af73574b6bc9ae132e7232c2284940ffd0f6c56b0d33eeb327ee"
  },
  "frontend/src/news.test.ts": {
   "bytes": 8768,
@@ -7780,9 +7790,9 @@
   "sha256": "dedb0ab19e2f8d5ceb9cf2118cabe1ecee425cd6f59c680f08e34b6f87368f9a"
  },
  "frontend/src/styles.css": {
-  "bytes": 102381,
-  "lines": 1352,
-  "sha256": "5fcc0b4381bdc150b7f8e94d5a59e9f32716b59e63ac1319086859fb56158cf7"
+  "bytes": 104321,
+  "lines": 1380,
+  "sha256": "7ba300798627784800f2e70d6d068b1359a27227e534aee09070412c9044347b"
  },
  "frontend/src/tapeList.test.ts": {
   "bytes": 1688,
@@ -7940,9 +7950,9 @@
   "sha256": "d1de06bf2e3a2a2aa8b354cb942a080098ce5db191edae725a34ef4aa7e66677"
  },
  "frontend/src/terminal/SaveParts.tsx": {
-  "bytes": 8597,
+  "bytes": 8635,
   "lines": 97,
-  "sha256": "aa640cd26dad4cfa7f4c1d9668681e97cf22b7f14287917c972b008e20439240"
+  "sha256": "77553e95e511feb24a2094d986df15247d41a0e7652aaa16a107ad3d692ad6b1"
  },
  "frontend/src/terminal/ScreenerScreen.tsx": {
   "bytes": 11784,

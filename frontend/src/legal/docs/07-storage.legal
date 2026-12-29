@@ -17,6 +17,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `templates.v1` | Settings you saved under a name | To apply them again |
 | `recorder.v1` | The address and token of your own recorder, if you connected one | To read its history. Left out of backups |
 | `keys.v1` | Keyboard shortcuts you changed | So your keys work again on your next visit |
+| `columns.v1` | Which table columns you hid | So they stay hidden on your next visit |
 | `academy.v1` | Lessons completed, quiz scores, best result of each final test, last step viewed | For the Academy's progress feature |
 | `academy.guideSide` | Whether the lesson guide sits on the left or right | To keep your choice |
 | `trials.v1` | The research log: which rules you tested or locked in the Research, Backtest, Optimize, Portfolio and Robustness tabs, when, and the names of your research questions | To count your tries, which sets how strong a result must be, and to show if the log was changed |
