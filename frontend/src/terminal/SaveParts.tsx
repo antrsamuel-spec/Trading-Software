@@ -7,6 +7,7 @@ import { formatFull } from "../format";
 import { CREDITS } from "../legal/Notices";
 import { BACKUP_KEYS, collect, readBackup, restore, writeBackup, type Backup } from "./backup";
 import { download, fileName, panelPicture, tablesOf, toCsv, toTabs } from "./export";
+import { pull, push, recorderCall, syncState } from "../sync";
 import { FN } from "./functions";
 import type { ScreenProps } from "./parts";
 import type { Page } from "./store";
@@ -75,9 +76,36 @@ function Downloaded() {
   );
 }
 
+/** The same backup, encrypted and kept on your own recorder (item 29). */
+function OwnCopy({ busy, run, say, found }: { busy: boolean; run: (job: () => Promise<void>) => Promise<void>; say: (s: string) => void; found: (b: Backup) => void }) {
+  const [pass, setPass] = useState(""), [newer, setNewer] = useState<number | null>(null);
+  const send = (over?: number) => run(async () => {
+    const got = await push(recorderCall, writeBackup(await collect()), pass, Date.now(), over);
+    setNewer(got.done ? null : got.rev);
+    if (got.done) say(`Sent, encrypted: revision ${got.rev}.`);
+  });
+  const test = () => run(async () => {
+    const { rev, text } = await pull(recorderCall, pass), b = readBackup(text), now = await collect();
+    say(`Restore test passed: revision ${rev}, saved ${b.saved.slice(0, 16).replace("T", " ")} UTC, opens and holds ${Object.keys(b.settings).length} settings, ${b.strategies.length} strategies and ${b.portfolios.length} portfolios (this browser now: ${Object.keys(now.settings).length}, ${now.strategies.length}, ${now.portfolios.length}). Nothing was changed.`);
+  });
+  const get = () => run(async () => { const { rev, text } = await pull(recorderCall, pass); found(readBackup(text)); syncState({ rev }); });
+  return (
+    <div id="save-sync">
+      <h3>A copy on your own recorder</h3>
+      <p className="muted">Encrypted in this browser before it is sent. The passphrase is not stored anywhere: without it the copy cannot be opened by anyone, you included.</p>
+      <p><label>Passphrase <input id="sync-pass" type="password" autoComplete="off" value={pass} onChange={(e) => setPass(e.target.value)} /></label>{" "}
+        <button type="button" className="btn ghost" id="sync-send" disabled={busy || !pass} onClick={() => void send()}>Send a copy</button>{" "}
+        <button type="button" className="btn ghost" id="sync-test" disabled={busy || !pass} onClick={() => void test()}>Test the copy</button>{" "}
+        <button type="button" className="btn ghost" id="sync-get" disabled={busy || !pass} onClick={() => void get()}>Get it back</button></p>
+      {newer !== null && <div className="banner" role="alert" id="sync-conflict">The recorder holds a newer copy (revision {newer}), made on another device or browser. Get it back first, or{" "}
+        <button type="button" className="link" onClick={() => void send(newer)}>replace it with what is here</button>.</div>}
+    </div>
+  );
+}
+
 const NAMES: Record<string, string> = { "appearance.v1": "Appearance", "chart.workspace.v1": "Chart layout", "chart.tabs.v1": "Chart tabs", "stage.v1": "Start screen", "templates.v1": "Settings templates", "recorder.v1": "Recorder address", "keys.v1": "Keyboard shortcuts", "columns.v1": "Hidden table columns", "academy.v1": "Progress in the Academy", "academy.guideSide": "Side of the lesson guide", "research.trials": "Number of signals tested", "trials.v1": "Research log",
   "alerts.v1": "Condition alerts", "news.v1": "News alerts", "chart.drawings.v1": "Drawings", "chart.drawbar.v1": "Drawing bar", "chart.setups.v1": "Chart setups", "alarms.v1": "Price alarms", "terminal.v1": "Terminal: panels, lists, views and screens", "risk.v1": "Positions in RISK", "options.v1": "Coins whose options are recorded",
-  "notes.v1": "Notes", "news.searches.v1": "News searches", "forward.v1": "Locked tests", "forwardrun.v1": "Forward tests of strategies", "journal.v1": "Trade journal", "prop.v1": "Prop firm rules" };
+  "notes.v1": "Notes", "news.searches.v1": "News searches", "forward.v1": "Locked tests", "forwardrun.v1": "Forward tests of strategies", "journal.v1": "Trade journal", "prop.v1": "Prop firm rules", "sync.v1": "Copy state" };
 
 /** SAVE: a copy of everything you made, and putting it back. */
 export function SaveAll({ zone }: ScreenProps) {
@@ -86,6 +114,7 @@ export function SaveAll({ zone }: ScreenProps) {
   const save = () => run(async () => {
     const now = new Date(), b = await collect(now);
     download(fileName(["trading-backup"], now, "json"), new Blob([writeBackup(b)], { type: "application/json" }));
+    syncState({ copied: now.getTime() });
     setSaid(`Saved: ${Object.keys(b.settings).length} settings, ${b.strategies.length} strategies and ${b.portfolios.length} portfolios.`);
   });
   const read = (f: File | undefined) => run(async () => { setFound(null); if (f) setFound(readBackup(await f.text())); if (file.current) file.current.value = ""; });
@@ -101,6 +130,7 @@ export function SaveAll({ zone }: ScreenProps) {
       <p><button type="button" className="primary" id="save-file" disabled={busy} onClick={() => void save()}>Save everything to a file</button></p>
       {said && <p role="status">{said}</p>}
       <p className="muted">The file is readable text and not encrypted: whoever has it can read your notes and positions. Downloaded market data is not in it. Nothing is sent anywhere.</p>
+      <OwnCopy busy={busy} run={run} say={setSaid} found={setFound} />
       <Downloaded />
       <h3>Put it back</h3>
       <p><label className="btn ghost file-button">Choose a file…<input type="file" id="load-file" accept=".json,application/json" onChange={(e) => void read(e.target.files?.[0])} /></label></p>

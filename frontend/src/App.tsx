@@ -1,3 +1,4 @@
+import { BackupReminder } from "./components/BackupReminder";
 import { moved, ordered, useReorder } from "./reorder";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -399,6 +400,7 @@ export function App() {
       </section>
       {consented && <NewsAlerts settings={news} zone={zone} onOpen={() => setTab("news")} />}
       <LegalFooter />
+      {consented && <BackupReminder />}
       <FirstVisitNotice onAccepted={() => setConsented(true)} />
       </div>
     </div>
