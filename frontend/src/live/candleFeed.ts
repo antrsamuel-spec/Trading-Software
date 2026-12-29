@@ -6,6 +6,7 @@
  * Its mark price comes every second even when nobody trades, as with a stock at night: that keeps the badge honest (F-114).
  * A REST call fills the bars between the loaded history and now, again after each reconnection.
  */
+import { baseOf, NATIVE, nextStart, secondsOf, startOf } from "../chart/intervals";
 import { beat, expectFeed, quit } from "./health";
 import { meteredFetch } from "./budget";
 import { heartbeat, STREAM_HOST, type FeedDeps } from "./feed";
@@ -13,7 +14,7 @@ import { convert, type Kline as Row } from "./splits";
 
 export interface LiveBar { time: number; open: number; high: number; low: number; close: number; volume: number; closed: boolean }
 
-export const INTERVAL_S: Record<string, number> = { "1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "6h": 21600, "12h": 43200, "1d": 86400 };
+export const INTERVAL_S: Record<string, number> = { "1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "6h": 21600, "12h": 43200, "1d": 86400, "1w": 604800, "1M": 2678400 };
 export const CANDLES_URL = (s: string, i: string) => `${STREAM_HOST}/market/stream?streams=${s.toLowerCase()}@kline_${i}/${s.toLowerCase()}@aggTrade/${heartbeat(s)}`;
 export const KLINES_URL = (s: string, i: string, limit: number) => `https://fapi.binance.com/fapi/v1/klines?symbol=${s.toUpperCase()}&interval=${i}&limit=${limit}`;
 const SEED_BARS = 200;
@@ -44,6 +45,9 @@ export class CandleFeed {
   private lastTrade = { T: 0, p: NaN };
   private ws: WebSocket | null = null;
   private listeners = new Set<() => void>();
+  /** For a typed timeframe: the shorter candles it is made of, and how to stop listening to them. */
+  private from: CandleFeed | null = null;
+  private release: (() => void) | null = null;
   private stopTimer: ReturnType<typeof setTimeout> | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private seedTimer: ReturnType<typeof setTimeout> | null = null;
@@ -51,7 +55,7 @@ export class CandleFeed {
   private gen = 0;
 
   constructor(readonly symbol: string, readonly interval: string, private d: FeedDeps = deps()) {
-    this.step = INTERVAL_S[interval] ?? 60;
+    this.step = secondsOf(interval) ?? 60;
   }
 
   subscribe(fn: () => void): () => void {
@@ -68,12 +72,14 @@ export class CandleFeed {
 
   /** Messages stopped arriving, or the connection is down. */
   silent(): boolean {
+    if (this.from) return this.from.silent();
     return this.state !== "live" || this.d.now() - this.lastMessage > SILENT_MS;
   }
 
   start(): void {
     const gen = ++this.gen;
     this.close();
+    if (!NATIVE.includes(this.interval)) { this.follow(); return; }
     this.state = "connecting";
     expectFeed(this.healthId, "candles", `${this.symbol.toUpperCase()} ${this.interval} candles`, () => this.start(), this.d.now());
     let ws: WebSocket;
@@ -90,6 +96,7 @@ export class CandleFeed {
     for (const t of [this.retryTimer, this.seedTimer]) if (t) clearTimeout(t);
     this.retryTimer = this.seedTimer = null;
     this.close();
+    this.release?.(); this.release = null; this.from = null;
     quit(this.healthId);
     this.state = "stopped";
     this.bars.clear();
@@ -115,6 +122,23 @@ export class CandleFeed {
     this.emit();
   }
 
+  /** No stream of its own: the exchange's shorter candles, added up. */
+  private follow(): void {
+    this.release?.();
+    const from = candleFeed(this.symbol, baseOf(this.interval));
+    this.from = from;
+    this.state = "connecting";
+    this.release = from.subscribe(() => {
+      this.bars.clear();
+      for (const b of merged(from.bars, this.interval)) this.bars.set(b.time, b);
+      this.state = from.state;
+      this.lastMessage = from.lastMessage;
+      this.delay = from.delay;
+      this.seeded = from.seeded;
+      this.emit();
+    });
+  }
+
   private newest(): number {
     let t = -1;
     for (const k of this.bars.keys()) if (k > t) t = k;
@@ -136,7 +160,7 @@ export class CandleFeed {
   private onTrade(p: number, q: number, T: number): void {
     if (!(T >= this.lastTrade.T) || !(p > 0)) return;
     this.lastTrade = { T, p };
-    const time = Math.floor(T / 1000 / this.step) * this.step;
+    const time = startOf(T / 1000, this.interval);
     const bar = this.bars.get(time);
     if (bar?.closed) return;
     if (bar) { bar.close = p; bar.high = Math.max(bar.high, p); bar.low = Math.min(bar.low, p); return; }
@@ -199,15 +223,32 @@ export class CandleFeed {
  * provisional) to the newest one. Empty if a bar is missing in between or the bars do not line up, so a gap
  * is never drawn over.
  */
-export function continuing(bars: ReadonlyMap<number, LiveBar>, lastTime: number, step: number): LiveBar[] {
+export function continuing(bars: ReadonlyMap<number, LiveBar>, lastTime: number, step: number | ((time: number) => number)): LiveBar[] {
+  const after = typeof step === "number" ? (time: number) => time + step : step;
   const out: LiveBar[] = [];
   let t = lastTime;
-  if (!bars.has(t)) t += step;
-  for (let b = bars.get(t); b; b = bars.get(t)) { out.push(b); t += step; }
+  if (!bars.has(t)) t = after(t);
+  for (let b = bars.get(t); b; b = bars.get(t)) { out.push(b); t = after(t); }
   if (!out.length) return out;
   let newest = -1;
   for (const k of bars.keys()) if (k > newest) newest = k;
   return out[out.length - 1]!.time === newest ? out : [];
+}
+
+/** Shorter candles added up into longer ones. A candle whose first part is missing is left out. */
+export function merged(bars: ReadonlyMap<number, LiveBar>, interval: string): LiveBar[] {
+  const out: LiveBar[] = [];
+  let skip = -1;
+  for (const [time, b] of [...bars].sort((a, c) => a[0] - c[0])) {
+    const start = startOf(time, interval), last = out[out.length - 1];
+    if (start === skip) continue;
+    if (last?.time === start) {
+      last.high = Math.max(last.high, b.high); last.low = Math.min(last.low, b.low); last.close = b.close;
+      last.volume += b.volume; last.closed = b.closed && time + secondsOf(baseOf(interval))! >= nextStart(start, interval);
+    } else if (time !== start) skip = start;
+    else out.push({ ...b, time: start, closed: b.closed && time + secondsOf(baseOf(interval))! >= nextStart(start, interval) });
+  }
+  return out;
 }
 
 const feeds = new Map<string, CandleFeed>();

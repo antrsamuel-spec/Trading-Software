@@ -3,6 +3,8 @@
   30m  from 15m bars
   2h   from 1h bars
   4h   from 1h bars
+  1w, 1M from 1h bars: Monday to Sunday, and calendar months, of trading days
+  typed (7m, 90m, 8h) from the largest of 1m, 5m, 15m, 1h that fits a whole number of times
   1d   from 1h bars: one bar per TRADING DAY (CME trade date, 17:00-16:00 Chicago;
        UTC day for 24/7 crypto), stamped at the session open like every bar
        (a CME daily bar for Tuesday is stamped Monday 17:00 Chicago).
@@ -27,20 +29,39 @@ from ..contracts import SessionSpec
 from ..sessions import classify_bars, last_market_moment, session_open_utc
 from .schema import COLUMNS, interval_delta
 
-DERIVED = {"3m": "1m", "30m": "15m", "2h": "1h", "4h": "1h", "6h": "1h", "12h": "1h", "1d": "1h"}
+DERIVED = {"3m": "1m", "30m": "15m", "2h": "1h", "4h": "1h", "6h": "1h", "12h": "1h", "1d": "1h", "1w": "1h", "1M": "1h"}
+BY_DATE = ("1d", "1w", "1M")   # bars made of whole trading days
+_STORED = (("1h", 60), ("15m", 15), ("5m", 5), ("1m", 1))
+
+
+def base_of(interval: str) -> str | None:
+    """The stored interval a bar of this length is built from; None if providers give it directly."""
+    if interval in DERIVED:
+        return DERIVED[interval]
+    if interval in dict(_STORED):
+        return None
+    minutes = int(interval_delta(interval).total_seconds() // 60)
+    return next(name for name, size in _STORED if minutes % size == 0)
 
 
 def is_derived(interval: str) -> bool:
-    return interval in DERIVED
+    return base_of(interval) is not None
+
+
+def _first_day(day: pd.Timestamp, interval: str) -> pd.Timestamp:
+    if interval == "1w":
+        return day - pd.Timedelta(days=day.weekday())
+    return day.replace(day=1) if interval == "1M" else day
 
 
 def bucket_starts(index: pd.DatetimeIndex, interval: str, session: SessionSpec) -> pd.DatetimeIndex:
-    """The start of the derived bar each timestamp belongs to (NaT for closed-session times in 1d)."""
+    """The start of the derived bar each timestamp belongs to (NaT for closed-session times in 1d, 1w, 1M)."""
     if len(index) == 0:
         return pd.DatetimeIndex([], tz="UTC").as_unit("ns")
-    if interval == "1d":
+    if interval in BY_DATE:
         days = classify_bars(index, session)["trading_day"]
-        opens = {d: pd.Timestamp(session_open_utc(d.date(), session)) for d in days.dropna().unique()}
+        opens = {d: pd.Timestamp(session_open_utc(_first_day(pd.Timestamp(d), interval).date(), session))
+                 for d in days.dropna().unique()}
         return pd.DatetimeIndex([opens.get(d, pd.NaT) if pd.notna(d) else pd.NaT for d in days], tz="UTC").as_unit("ns")
     step = int(interval_delta(interval).total_seconds() // 60)
     local = index.tz_convert(session.tz)
@@ -65,10 +86,14 @@ def aggregate(bars: pd.DataFrame, interval: str, session: SessionSpec) -> pd.Dat
 
 
 def nominal_end(start: pd.Timestamp, interval: str, session: SessionSpec) -> pd.Timestamp:
-    if interval == "1d":
+    if interval in BY_DATE:
         day = classify_bars(pd.DatetimeIndex([start]), session)["trading_day"].iloc[0]
-        opening = pd.Timestamp(session_open_utc(day.date(), session)) if pd.notna(day) else start
-        return opening + pd.Timedelta(days=1)
+        if pd.isna(day):
+            return start + interval_delta(interval)
+        first = _first_day(pd.Timestamp(day), interval)
+        if interval == "1M":
+            return pd.Timestamp(session_open_utc((first + pd.offsets.MonthBegin(1)).date(), session))
+        return pd.Timestamp(session_open_utc(first.date(), session)) + interval_delta(interval)
     return start + interval_delta(interval)
 
 

@@ -84,7 +84,7 @@ def test_sessions_labelled_in_response(tmp_path, yahoo):
 
 @pytest.mark.parametrize("params,status,code", [
     ({"symbol": "XX"}, 404, "unknown_symbol"),
-    ({"interval": "7m"}, 400, "unsupported_interval"),
+    ({"interval": "7w"}, 400, "unsupported_interval"),
     ({"source": "nope"}, 400, "unknown_source"),
 ])
 def test_bad_requests_return_clear_errors(tmp_path, yahoo, params, status, code):

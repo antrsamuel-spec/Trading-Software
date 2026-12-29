@@ -1,8 +1,8 @@
 /** The edge lab (D-147, D-148): one condition, or many ideas at once. Types of the engine's answers and what both pages share. */
+import { secondsOf } from "./chart/intervals";
 import { holdFor, type Catalogue, type Definition, type Operand, type Rule, type Section } from "./builder";
 import type { DataSelection } from "./api";
 import type { Further } from "./components/LabMarkets";
-import { INTERVAL_S } from "./live/candleFeed";
 import { fingerprint } from "./trials";
 
 export type Way = "up" | "down";
@@ -80,7 +80,7 @@ export function odds(p: number | null | undefined): string {
 }
 /** A number of candles as a length of time: 12 of "5m" -> "1 hour". */
 export function lengthText(candles: number, interval: string): string {
-  const minutes = candles * (INTERVAL_S[interval] ?? 3600) / 60, one = (v: number, word: string) => { const n = Number.isInteger(v) ? String(v) : v.toFixed(1); return `${n} ${word}${n === "1" ? "" : "s"}`; };
+  const minutes = candles * (secondsOf(interval) ?? 3600) / 60, one = (v: number, word: string) => { const n = Number.isInteger(v) ? String(v) : v.toFixed(1); return `${n} ${word}${n === "1" ? "" : "s"}`; };
   return minutes < 60 ? one(minutes, "minute") : minutes < 2880 ? one(minutes / 60, "hour") : one(minutes / 1440, "day");
 }
 export const side = (v: number | null | undefined): string => (v === null || v === undefined || v === 0 ? "" : v > 0 ? "up" : "down");

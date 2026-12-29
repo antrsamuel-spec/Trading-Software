@@ -119,6 +119,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 .timeframes { display: flex; align-items: center; height: var(--ctl); padding: 2px; background: var(--raised); border: 1px solid var(--border); border-radius: var(--radius); }
 .timeframes button { height: 100%; padding: 0 9px; border: 0; border-radius: 4px; font: 500 12px var(--font-mono); color: var(--muted); }
 .timeframes button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.timeframes input.interval-type { width: 46px; min-width: 0; height: 100%; padding: 0 6px; border: 0; border-radius: 4px; background: transparent; color: var(--text); font: 500 12px var(--font-mono); }
+.timeframes input.interval-type[aria-invalid="true"] { color: var(--down); }
 
 label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
 

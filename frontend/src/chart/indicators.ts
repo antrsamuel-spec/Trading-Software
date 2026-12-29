@@ -1,8 +1,8 @@
 // Indicators drawn on the candle chart (Phase 14, D-097): overlays on the price pane and their own panes below.
 // Every value is causal: it uses only its own bar and earlier ones (the same maths as the Academy demos).
 // Display only: strategies compute their indicators in the engine (builder catalogue), not here.
+import { secondsOf } from "../chart/intervals";
 import { liqBuckets, type LiqBuckets, type LiqData } from "./liquidations";
-import { INTERVAL_S } from "../live/candleFeed";
 import { levelSeries } from "./keyLevels";
 import { atr, ema, rsi, sma, stdev, tradingDays } from "../academy/demos";
 import type { FootprintBar } from "../api";
@@ -253,7 +253,7 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
     case "levels":
       return { lines: levelSeries(bars, interval, p).map((l, i) => ({ ...l, color: LEVEL_COLOURS[i % LEVEL_COLOURS.length]!, dashed: /open|Round/.test(l.name) })), precision: priceDigits };
     case "liq": {
-      const b = liqBuckets(bars, INTERVAL_S[interval] ?? 60, liq?.list ?? [], liq?.since ?? null, p.min!);
+      const b = liqBuckets(bars, secondsOf(interval) ?? 60, liq?.list ?? [], liq?.since ?? null, p.min!);
       const net = b.perBar.map((c) => (c ? c.short - c.long : null));
       return { lines: [], histogram: { name: "Liquidations", values: net, up: net.map((v) => (v ?? 0) >= 0) }, liquidations: b, precision: 0 };
     }

@@ -9,6 +9,8 @@ from __future__ import annotations
 import logging
 
 import numpy as np
+import re
+
 import pandas as pd
 
 from .errors import UnsupportedInterval
@@ -30,16 +32,24 @@ INTERVALS: dict[str, pd.Timedelta] = {
     "6h": pd.Timedelta(hours=6),       # built from 1h
     "12h": pd.Timedelta(hours=12),     # built from 1h
     "1d": pd.Timedelta(days=1),        # built from 1h: one bar per trading day
+    "1w": pd.Timedelta(days=7),        # built from 1h: Monday to Sunday of trading days
+    "1M": pd.Timedelta(days=31),       # built from 1h: a calendar month (31 days is its longest)
 }
+
+# Any other whole number of minutes or hours under a day can be typed in ("7m", "90m", "8h").
+_TYPED = re.compile(r"^([1-9]\d{0,3})([mh])$")
 
 
 def interval_delta(interval: str) -> pd.Timedelta:
-    try:
+    if interval in INTERVALS:
         return INTERVALS[interval]
-    except KeyError:
-        raise UnsupportedInterval(
-            f"Interval '{interval}' is not supported. Use one of: {', '.join(INTERVALS)}."
-        ) from None
+    typed = _TYPED.match(interval)
+    if typed and (minutes := int(typed[1]) * (60 if typed[2] == "h" else 1)) < 1440:
+        return pd.Timedelta(minutes=minutes)
+    raise UnsupportedInterval(
+        f"Interval '{interval}' is not supported. Use one of: {', '.join(INTERVALS)}, "
+        "or minutes or hours under a day such as 7m or 8h."
+    )
 
 
 def empty_bars() -> pd.DataFrame:

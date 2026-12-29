@@ -1,12 +1,13 @@
+import { nextStart, secondsOf, startOf } from "../chart/intervals";
 import { useEffect, useState } from "react";
 
 import type { BarsResponse } from "../api";
-import { candleFeed, continuing, INTERVAL_S, type CandleFeed } from "../live/candleFeed";
+import { candleFeed, continuing, type CandleFeed } from "../live/candleFeed";
 
 /** The shared live feed of a market and timeframe, or null when live candles are off (D-099). */
 export function useCandleFeed(binance: string | null | undefined, interval: string): CandleFeed | null {
   const [feed, setFeed] = useState<CandleFeed | null>(null);
-  const wanted = binance && INTERVAL_S[interval] ? `${binance}:${interval}` : null;
+  const wanted = binance && secondsOf(interval) ? `${binance}:${interval}` : null;
   useEffect(() => {
     if (!wanted || !binance) { setFeed(null); return; }
     const f = candleFeed(binance, interval);
@@ -32,10 +33,10 @@ export function LiveBadge({ id, feed, loaded }: { id: string; feed: CandleFeed; 
     return () => window.clearInterval(t);
   }, []);
   const last = loaded?.bars[loaded.bars.length - 1];
-  const joined = !!last && feed.seeded && continuing(feed.bars, last.time, feed.step).length > 0;
+  const joined = !!last && feed.seeded && continuing(feed.bars, last.time, (t) => nextStart(t, feed.interval)).length > 0;
   const state = feed.silent() ? "down" : joined ? "live" : "joining";
   const exchangeNow = (Date.now() - feed.delay) / 1000;
-  const label = state === "live" ? `LIVE · closes in ${clock(feed.step - (exchangeNow % feed.step))}`
+  const label = state === "live" ? `LIVE · closes in ${clock(nextStart(startOf(exchangeNow, feed.interval), feed.interval) - exchangeNow)}`
     : state === "joining" ? "Going live…" : feed.state === "connecting" ? "Connecting…" : "NOT LIVE: reconnecting";
   const title = state === "live" ? "The newest candle moves with every trade on Binance. The time is how long until it closes."
     : state === "joining" ? "Connected; waiting for the bars between the loaded history and now."

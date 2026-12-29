@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { baseOf, typedInterval } from "../chart/intervals";
 import type { DataSelection, Meta } from "../api";
 import { TickerSearch } from "./TickerSearch";
 import { ORDERFLOW_DAYS } from "../setup";
@@ -25,8 +27,9 @@ export function defaultSymbol(meta: Meta): string {
 
 /** Keep the lookback valid for the interval (Yahoo limits differ per interval). */
 export function normalizeDays(meta: Meta, interval: string, days: number): number {
-  const options = meta.lookback_options[interval] ?? [];
-  return options.includes(days) ? days : (meta.default_lookback_days[interval] ?? options[0] ?? 5);
+  const like = meta.lookback_options[interval] ? interval : baseOf(interval);   // a typed timeframe reaches as far as what it is made of
+  const options = meta.lookback_options[like] ?? [];
+  return options.includes(days) ? days : (meta.default_lookback_days[like] ?? options[0] ?? 5);
 }
 
 /** Each instrument has its own data sources; switching symbol picks a valid one. */
@@ -49,9 +52,10 @@ interface Props {
 }
 
 export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons = false, part = "all", orderflow = false, positioning = false, symbolOnly = false }: Props) {
-  const intervals = meta.intervals;
+  const intervals = meta.intervals.includes(value.interval) ? meta.intervals : [...meta.intervals, value.interval];
+  const [typed, setTyped] = useState("");
   const symbols = meta.symbols.filter((s) => (!orderflow || s.has_trade_data) && (!positioning || s.has_positioning_data));
-  const dayOptions = orderflow ? ORDERFLOW_DAYS : (meta.lookback_options[value.interval] ?? []);
+  const dayOptions = orderflow ? ORDERFLOW_DAYS : (meta.lookback_options[meta.lookback_options[value.interval] ? value.interval : baseOf(value.interval)] ?? []);
   const id = (name: string) => (idPrefix ? `${idPrefix}-${name}` : name);
   const setInterval_ = (interval: string) =>
     onChange({ ...value, interval, days: orderflow ? value.days : normalizeDays(meta, interval, value.days) });
@@ -76,6 +80,14 @@ export function DataSelector({ meta, value, onChange, idPrefix, timeframeButtons
               {intervalLabel(interval)}
             </button>
           ))}
+          <input id={id("interval-type")} className="interval-type" value={typed} maxLength={5} placeholder="7m…" aria-label="Type a timeframe"
+            title="Type a timeframe and press Enter: 7m, 90m, 8h, 1d, 1w, 1M (capital M is months)" aria-invalid={typed !== "" && !typedInterval(typed)}
+            onChange={(e) => setTyped(e.target.value)}
+            onKeyDown={(e) => {
+              const next = e.key === "Enter" ? typedInterval(typed) : null;
+              if (next) { setInterval_(next); setTyped(""); e.currentTarget.blur(); }
+              else if (e.key === "Escape") { setTyped(""); e.currentTarget.blur(); }
+            }} />
         </div>
       ) : (
         <label>

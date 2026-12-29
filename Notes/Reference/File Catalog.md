@@ -571,6 +571,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/glide.ts` | Fluid live charts ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
 | `frontend/src/chart/heatSettings.ts` | The live heatmap's boxes ([[D-171 Footprint and heatmap have their own boxes\|D-171]]): what counts as bright, the colours, the quotes, the trades, the book and the opening view |
 | `frontend/src/chart/indicatorSettings.ts` | The boxes of each indicator ([[D-170 Each indicator has its own boxes for calculation and drawing\|D-170]]), made from its parameters and what it draws: how it is calculated, its shape, one box for every line, the histogram and the levels |
+| `frontend/src/chart/intervals.ts` | Timeframes, including the ones typed in (brief item 23) |
 | `frontend/src/chart/keepFitted.ts` | Shows the whole history of a small chart, and keeps showing it when the chart gets a new size ([[D-142 High volume nodes and heavy absorption\|D-142]]): the chart library keeps the bar width instead, which left half of an enlarged panel empty |
 | `frontend/src/chart/keyLevels.ts` | Automatic key levels (OBRIUM item 22), one value per candle so that no level is shown before it was known |
 | `frontend/src/chart/labels.ts` | Names beside points without covering each other ([[D-145 Every market, and the exchange behind it\|D-145]]) |
@@ -707,6 +708,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/heatmap.test.ts` | Tests: liquidity heatmap ([[D-096 Liquidity heatmap from the order book and Binance's depth archive\|D-096]]) |
 | `frontend/src/homeHours.ts` | Is the exchange behind a contract open? ([[D-145 Every market, and the exchange behind it\|D-145]]) The same rules as the engine (src/tradinglab/home_hours.py), from the same file: the engine sends config/home_hours.toml along with the list of markets |
 | `frontend/src/indicatorSettings.test.ts` | Tests: every indicator has its own box |
+| `frontend/src/intervals.test.ts` | Tests: typed timeframes |
 | `frontend/src/keyLevels.test.ts` | Tests: automatic key levels |
 | `frontend/src/lab.test.ts` | Tests: numbers in words; one condition; further markets; many ideas |
 | `frontend/src/lab.ts` | The edge lab ([[D-147 One condition, every case\|D-147]], [[D-148 Many ideas at once and what luck shows\|D-148]]): one condition, or many ideas at once |
@@ -815,6 +817,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/test_fileio.py` | [[F-054 Two requests writing the same file could crash on Windows\|F-054]]: concurrent writers of the same file must not crash on Windows |
 | `tests/test_heatmap.py` | Liquidity heatmap (Phase 13, [[D-096 Liquidity heatmap from the order book and Binance's depth archive\|D-096]]): order-book sampling, per-minute storage, archive bands, API |
 | `tests/test_home_hours.py` | Phase 59 ([[D-145 Every market, and the exchange behind it\|D-145]]): when the exchange behind a contract is open, the new markets, and the Builder's measures about them |
+| `tests/test_intervals.py` | Weekly, monthly and typed-in timeframes (brief item 23) |
 | `tests/test_legal.py` | Public access rules, legal settings and security headers ([[D-091 Legal framework and public access\|D-091]], Notes/Legal LG-32, LG-33) |
 | `tests/test_local_history.py` | The user's own long history of open interest and funding ([[D-137 Your own long history\|D-137]]) |
 | `tests/test_money.py` | Money, mood and attention ([[D-153 Dollar liquidity counts late\|D-153]] to [[D-155 Attention is read from Wikipedia two days late\|D-155]]): when each figure may be used, and what the measures make of it |

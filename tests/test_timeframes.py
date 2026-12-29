@@ -25,7 +25,7 @@ def idx(*stamps):
 
 
 def test_all_timeframes_are_offered():
-    assert list(INTERVALS) == ["1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "12h", "1d"]
+    assert list(INTERVALS) == ["1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "12h", "1d", "1w", "1M"]
 
 
 def test_cme_two_hour_bars_start_at_the_session_open_in_summer_and_winter():

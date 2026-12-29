@@ -46,6 +46,7 @@ from ..options.recorder import GammaRecorder
 from ..altdata.service import AltDataService
 from ..data.cache import BarCache
 from ..data.errors import DataError
+from ..data.resample import BY_DATE, base_of
 from ..data.schema import INTERVALS, interval_delta
 from ..data.service import DEFAULT_SOURCE, MarketDataService
 from ..freshness import assess
@@ -68,7 +69,7 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
 mimetypes.add_type("text/css", ".css")
 
-DEFAULT_LOOKBACK_DAYS = {"1m": 5, "3m": 10, "5m": 20, "15m": 45, "30m": 45, "1h": 180, "2h": 365, "4h": 365, "6h": 365, "12h": 720, "1d": 720}
+DEFAULT_LOOKBACK_DAYS = {"1m": 5, "3m": 10, "5m": 20, "15m": 45, "30m": 45, "1h": 180, "2h": 365, "4h": 365, "6h": 365, "12h": 720, "1d": 720, "1w": 720, "1M": 720}
 # Offered in the UI. Yahoo's limits cap each list (D-011).
 LOOKBACK_OPTIONS = {
     "1m": [1, 2, 5, 10, 20, 29],
@@ -83,9 +84,11 @@ LOOKBACK_OPTIONS = {
     "6h": [90, 180, 365, 720],
     "12h": [180, 365, 720],
     "1d": [180, 365, 720],
+    "1w": [180, 365, 720],
+    "1M": [180, 365, 720],
 }
 # Binance has no such limit: longer tests on slower bars (D-137).
-LONG_LOOKBACK = {"1h": [1095, 2190], "2h": [1095, 2190], "4h": [1095, 2190], "6h": [1095, 2190], "12h": [1095, 2190], "1d": [1095, 2190]}
+LONG_LOOKBACK = {"1h": [1095, 2190], "2h": [1095, 2190], "4h": [1095, 2190], "6h": [1095, 2190], "12h": [1095, 2190], "1d": [1095, 2190], "1w": [1095, 2190], "1M": [1095, 2190]}
 
 
 def build_default_service() -> MarketDataService:
@@ -125,8 +128,8 @@ def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False, interval:
         return []
     classified = classify_bars(bars.index, spec.session)
     seconds = bars.index.asi8 // 1_000_000_000
-    if interval == "1d":
-        # A daily bar is a whole trading day: label it by its trade date, never "overnight" (D-085).
+    if interval in BY_DATE:
+        # A daily, weekly or monthly bar is whole trading days: label it by its first trade date (D-085).
         days = [d.strftime("%Y-%m-%d") if pd.notna(d) else None for d in classified["trading_day"]]
         sessions = ["day"] * len(bars)
     else:
@@ -268,7 +271,7 @@ def create_app(service: MarketDataService | None = None, web_dir: Path | None = 
         interval_delta(interval)
         spec = get_contract(svc.contracts, symbol)
         now = svc.clock()
-        lookback = days if days is not None else DEFAULT_LOOKBACK_DAYS[interval]
+        lookback = days if days is not None else DEFAULT_LOOKBACK_DAYS.get(interval) or DEFAULT_LOOKBACK_DAYS[base_of(interval)]
         result = svc.get_bars(symbol, interval, source, now - timedelta(days=lookback), now,
                               include_provisional=provisional)
         return {

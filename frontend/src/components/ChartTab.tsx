@@ -547,6 +547,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       if (Number.isInteger(n) && n >= 1 && n <= ivs.length && type !== "liveheat" && type !== "livescreen" && type !== "tape") {
         const interval = ivs[n - 1]!;
         onSettings({ selection: { ...sel, interval, days: normalizeDays(meta, interval, sel.days) } });
+      } else if (actionFor(k) === "interval") {
+        (document.getElementById(pid("interval-type")) as HTMLInputElement | null)?.focus();
       } else if (actionFor(k) === "symbol") {
         e.preventDefault();
         (document.getElementById(pid("symbol")) as HTMLInputElement | null)?.focus();
@@ -736,7 +738,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
           <span className="legend"><i className="swatch rth" />RTH 08:30–15:00 CT</span>
           <span className="legend"><i className="swatch eth" />Overnight (ETH)</span>
         </>)}
-        {provisional && <span className="legend"><i className="swatch provisional" />Provisional bar (from completed 5m bars)</span>}
+        {provisional && <span className="legend"><i className="swatch provisional" />Provisional bar (from completed shorter bars)</span>}
         {isFootprint && (
           <span id={pid("fp-info")} className="keep" data-state={foot.streaming ? "live" : "waiting"}
             title="Built from Binance's live trade feed, which merges fills: a few trades can land in the neighbouring candle. Trades load for at most the last 24 hours; older candles stay plain. Scroll back to load more.">

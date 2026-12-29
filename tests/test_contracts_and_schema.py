@@ -28,7 +28,7 @@ def test_unknown_symbol_message_lists_valid_symbols(contracts):
 
 def test_unsupported_interval_message():
     with pytest.raises(UnsupportedInterval, match="1m"):
-        interval_delta("7m")
+        interval_delta("7w")
 
 
 def test_normalize_converts_any_timezone_to_utc():

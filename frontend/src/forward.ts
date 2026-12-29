@@ -2,10 +2,10 @@
  * Locked tests (D-156): a condition, its direction and the moment they were fixed. Later only the cases decided after that
  * moment are counted, so nothing about them could have been used to choose the rule. Kept in this browser only.
  */
+import { secondsOf } from "./chart/intervals";
 import type { DataSelection } from "./api";
 import type { Section } from "./builder";
 import type { EventsResponse, ForwardBlock, Way } from "./lab";
-import { INTERVAL_S } from "./live/candleFeed";
 
 export const FORWARD_KEY = "forward.v1";
 export const MOST_LOCKED = 20, ENOUGH = 8;
@@ -33,7 +33,7 @@ export interface LockedTest {
 /** Only candles that close after the lock count: not the newest one the result already used, and none closed before. */
 export function sinceWhen(out: EventsResponse, now: number): string {
   const seen = Math.max(...out.now.map((n) => Date.parse(n.at)));
-  return new Date(Math.max(seen, now - (INTERVAL_S[out.interval] ?? 3600) * 1000)).toISOString();
+  return new Date(Math.max(seen, now - (secondsOf(out.interval) ?? 3600) * 1000)).toISOString();
 }
 
 export function lockOf(out: EventsResponse, asked: { selection: DataSelection; symbols: string[]; oos: number }, now: number): LockedTest {

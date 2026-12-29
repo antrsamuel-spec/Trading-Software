@@ -1,3 +1,4 @@
+import { nextStart, secondsOf } from "../chart/intervals";
 import { derivFeed } from "../live/derivFeed";
 import type { LiqData } from "../chart/liquidations";
 import { type AutoscaleInfo,
@@ -35,7 +36,7 @@ import { AbsorptionCard } from "./AbsorptionCard";
 import { rollMarkers } from "../chart/markers";
 import { DayLayer, dayRanges, quartersOf } from "../chart/dayLayer";
 import { SessionShade } from "../chart/sessionShade";
-import { continuing, INTERVAL_S, type CandleFeed } from "../live/candleFeed";
+import { continuing, type CandleFeed } from "../live/candleFeed";
 import { compact } from "../footprintGrid";
 import { formatClock, formatFull, formatTick, grouped, pricePrecision, type Zone } from "../format";
 import { homeOf, sessionAt } from "../homeHours";
@@ -733,7 +734,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const was = flowFrom.current, base = footprint?.base ?? null;
     const bars = (footprint?.bars ?? []).filter((b) => barsByTime.current.has(b.time));
     // A line stops where candles are missing or the running total starts again; a new break means drawing it anew.
-    const breaks = breaksAfter(bars, payload ? INTERVAL_S[payload.interval] ?? 60 : 60), marks = [...breaks].join();
+    const breaks = breaksAfter(bars, payload ? secondsOf(payload.interval) ?? 60 : 60), marks = [...breaks].join();
     const all = !was || was.base !== base || was.structure !== structure || was.payload !== payload || was.theme !== themeVersion || was.breaks !== marks;
     flowFrom.current = { base, structure, payload, theme: themeVersion, breaks: marks };
     const from = base?.bars[base.bars.length - 1]?.time ?? 0;
@@ -781,7 +782,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const run = () => {
       const h = handles.current;
       if (!h || !live.seeded) return;
-      const bars: Bar[] = continuing(live.bars, last.time, live.step).map((b) => ({
+      const bars: Bar[] = continuing(live.bars, last.time, (t) => nextStart(t, live.interval)).map((b) => ({
         time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, session: last.session === "day" ? last.session : sessionAt(symbol, b.time), provisional: false,
         ...(last.trade_date ? { trade_date: new Date(b.time * 1000).toISOString().slice(0, 10) } : {}) }));
       const newest = bars[bars.length - 1];
@@ -1106,7 +1107,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
             <b className={direction}>C {bar.close.toFixed(digits)}</b>
             <b className={direction}>V {grouped(bar.volume, 0, 3)}</b>
             <b className="wide-only">{homeOf(symbol) && bar.session !== "day" ? (bar.session === "rth" ? "Exchange open" : "Exchange closed") : SESSION_NAMES[bar.session] ?? ""}</b>
-            {bar.provisional && <b>PROVISIONAL: still forming, built from completed 5m bars</b>}
+            {bar.provisional && <b>PROVISIONAL: still forming, built from completed shorter bars</b>}
             {foot && <b id={pid("fp-readout")} className={foot.delta >= 0 ? "up" : "down"}>Δ {signed(foot.delta)}</b>}
             {foot && <b>POC {(drawnRows?.poc ?? foot.poc).toFixed(digits)}</b>}
             {foot && <b id={pid("fp-rows")}>Rows of {Number(rowSize.toPrecision(6))}{shownRows.numbers === "delta" && ", Δ per row"}</b>}

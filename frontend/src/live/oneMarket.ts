@@ -2,9 +2,9 @@
  * Facts about one market for the terminal's pages (D-123): best bid and ask as they change, open interest,
  * funding payments and the share of long accounts. Straight from the exchange's public data, nothing is stored.
  */
+import { secondsOf } from "../chart/intervals";
 import type { Candle } from "../terminal/compare";
 import { budget, meteredFetch } from "./budget";
-import { INTERVAL_S } from "./candleFeed";
 import { STREAM_HOST } from "./feed";
 import { factorAt, oneScale, type Kline } from "./splits";
 
@@ -53,7 +53,7 @@ export const openInterest = async (binance: string): Promise<number> =>
 /** Candles as Binance sends them, but with prices and sizes before a share split converted (D-146). Times in ms. */
 export async function klines(binance: string, interval: string, limit: number, from?: number, to?: number): Promise<Kline[]> {
   const ask = (step: string, count: number, a?: number, b?: number) => get<Kline[]>(`/fapi/v1/klines?symbol=${binance}&interval=${step}&limit=${count}${a === undefined ? "" : `&startTime=${a}`}${b === undefined ? "" : `&endTime=${b}`}`);
-  return oneScale(binance, (INTERVAL_S[interval] ?? 60) * 1000, await ask(interval, limit, from, to), (step, a, count) => ask(step, count, a));
+  return oneScale(binance, (secondsOf(interval) ?? 60) * 1000, await ask(interval, limit, from, to), (step, a, count) => ask(step, count, a));
 }
 /** Candles, oldest first; the last one is still forming. With `from` (ms): the first ones from that time on. */
 export async function candles(binance: string, interval: string, limit: number, from?: number): Promise<Candle[]> {

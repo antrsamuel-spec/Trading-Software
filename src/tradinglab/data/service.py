@@ -15,7 +15,7 @@ from ..legal import require_data
 from ..splits import adjust_bars, split_book, split_note
 from .errors import NoDataAvailable, UnknownSource
 from .rolls import front_month_segments
-from .resample import DERIVED, aggregate, split_complete
+from .resample import aggregate, base_of, is_derived, nominal_end, split_complete
 from .schema import COLUMNS, interval_delta
 
 # Bars requested from before a contract's front-month period, to find the
@@ -136,10 +136,11 @@ class MarketDataService:
 
     def _get_derived(self, symbol: str, interval: str, source: str, start: datetime, end: datetime,
                      include_provisional: bool) -> BarsResult:
-        """30m/2h/4h/1d from shorter bars (D-085). Completed bars only, plus a display-only forming bar."""
+        """Longer and typed-in timeframes from shorter bars (D-085). Completed bars only, plus a display-only forming bar."""
         spec = get_contract(self.contracts, symbol)
-        base_interval = DERIVED[interval]
-        lead = timedelta(days=2) if interval == "1d" else interval_delta(interval).to_pytimedelta()
+        base_interval = base_of(interval)
+        lead = timedelta(days={"1d": 2, "1w": 8, "1M": 32}[interval]) if interval in ("1d", "1w", "1M") \
+            else interval_delta(interval).to_pytimedelta()
         base = self.get_bars(symbol, base_interval, source, start - lead, end, include_provisional)
         derived = aggregate(base.bars, interval, spec.session)
         # The first bar is partial if the base data starts inside it; drop it.
@@ -151,7 +152,7 @@ class MarketDataService:
         if include_provisional:
             pieces = [p for p in (forming, base.provisional) if p is not None and len(p)]
             if pieces:
-                after = complete.index[-1] + interval_delta(interval) if len(complete) else pd.Timestamp(start)
+                after = nominal_end(complete.index[-1], interval, spec.session) if len(complete) else pd.Timestamp(start)
                 tail = pd.concat([base.bars[base.bars.index >= after]] + ([base.provisional] if base.provisional is not None else []))
                 provisional = aggregate(tail.sort_index(), interval, spec.session)
         if complete.empty and (provisional is None or provisional.empty):
@@ -161,7 +162,7 @@ class MarketDataService:
 
     def get_bars(self, symbol: str, interval: str, source: str, start: datetime, end: datetime,
                  include_provisional: bool = False) -> BarsResult:
-        if interval in DERIVED:
+        if is_derived(interval):
             return self._get_derived(symbol, interval, source, start, end, include_provisional)
         spec = get_contract(self.contracts, symbol)
         delta = interval_delta(interval)
