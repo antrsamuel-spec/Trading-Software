@@ -75,6 +75,8 @@ Owner's rule since 29 December: finished, tested work is committed, merged and p
 
 - Item 28, calendar: previous and actual side by side for US releases, countdown as before. **No forecast and so no surprise figure**: no free source was found whose terms allow it (FinanceCalendar's free tier leaves the numbers out; they start at US$4.99 a month, so not used). Checked in the browser at 1440x900.
 
+- Item 19, chart replay: pick a day, step or play; later candles, live data, gamma levels and feed indicators are hidden; practice trades are not saved. Not on footprint charts. Checked in the browser at 1440x900.
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.

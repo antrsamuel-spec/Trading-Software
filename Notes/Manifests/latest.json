@@ -250,9 +250,9 @@
   "sha256": "9d723b659c5ef1cccf2d68f9e323a0c7140ce291a37bb969c0b25f2226157b6f"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.1 The chart screen, piece by piece.md": {
-  "bytes": 6950,
-  "lines": 134,
-  "sha256": "532a5059bdb352919eb644ff0145d40fb1ac773cf22f35cf50409671c875e223"
+  "bytes": 7369,
+  "lines": 139,
+  "sha256": "846a50be88689d5480d2001387bf74e886ad7529eabce6a6cad1cb4c49168fb1"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.10 Know the coin, and compare it.md": {
   "bytes": 8371,
@@ -5190,9 +5190,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 7328,
-  "lines": 88,
-  "sha256": "c6a0f207fdab37f408d23d7434e8fa8a33a4edae1353a165e9c2852dc6441bfe"
+  "bytes": 7543,
+  "lines": 90,
+  "sha256": "24418e8492a279e54045c8f9df0d608750cfea9c7bd1198e314c00e119180ec5"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -5645,9 +5645,9 @@
   "sha256": "5672b93b85454133fd9322f2853c9b42e21ae7b095e3723f473fd5daed3b14cc"
  },
  "frontend/src/academy/lessons/p2-1-chart-tour.lesson": {
-  "bytes": 4696,
-  "lines": 95,
-  "sha256": "441a6b8df5f1d4d1e93b9549c945ecb35acdf74972c0ec8f51d0a63c86eb7fc4"
+  "bytes": 5085,
+  "lines": 99,
+  "sha256": "b39c32b6d63bcdc1945043d51f0f72d82ba87906c889b394a8134d6ef90a2191"
  },
  "frontend/src/academy/lessons/p2-10-coin-pages.lesson": {
   "bytes": 6567,
@@ -6684,6 +6684,11 @@
   "lines": 183,
   "sha256": "dc977512283ce9d7c111836c3dc45667a19a5b782e2b7df52b964f70b90b7b09"
  },
+ "frontend/src/chart/replay.ts": {
+  "bytes": 2047,
+  "lines": 33,
+  "sha256": "4778ae0b753f39b6f330e1b2255bdea54e2693fffbbf4adaf10aeb0528507f31"
+ },
  "frontend/src/chart/safeUpdate.ts": {
   "bytes": 865,
   "lines": 17,
@@ -6840,9 +6845,9 @@
   "sha256": "0a38b29ba0ae44300a6d977a608181e2f5adc66850e4a62b1f848c6f02ba9d2b"
  },
  "frontend/src/components/ChartTab.tsx": {
-  "bytes": 53804,
-  "lines": 836,
-  "sha256": "b7e4ee1f1ce4d4cf1f033a539e0390b06b9a9d074ee769513f9c85785b591b32"
+  "bytes": 55374,
+  "lines": 849,
+  "sha256": "3e88dec0d38b969f3979c1eb250e1929213c879cf67676fc235ce836e537d4b9"
  },
  "frontend/src/components/ComboBox.tsx": {
   "bytes": 3413,
@@ -7015,9 +7020,9 @@
   "sha256": "982ec8e82f6ca49dd723289f67bcfeaddbc9238c15f191d79856fb8a8a84d58c"
  },
  "frontend/src/components/PriceChart.tsx": {
-  "bytes": 72598,
-  "lines": 1229,
-  "sha256": "1711f3b18fcc4c83b8c71000193b0b2e13021bdb424fe3418e770878d1423950"
+  "bytes": 73063,
+  "lines": 1232,
+  "sha256": "bc70c3c63ae6431b82f1b7386f1e7a82180745d0b4cf3f0370e00200ab00e61a"
  },
  "frontend/src/components/PriceStrip.tsx": {
   "bytes": 3219,
@@ -7033,6 +7038,11 @@
   "bytes": 3230,
   "lines": 52,
   "sha256": "c34b99faf36f4c8eb884eb36116a32aa8906ced717dea0e6c89961b97ca2b172"
+ },
+ "frontend/src/components/ReplayBar.tsx": {
+  "bytes": 5826,
+  "lines": 80,
+  "sha256": "21ac71efe79a10c09478741e09a13f71e6d8cafee41dae2f32609b28410e4194"
  },
  "frontend/src/components/ResearchLog.tsx": {
   "bytes": 5832,
@@ -7859,6 +7869,11 @@
   "lines": 54,
   "sha256": "204e0a4b35ca5313ddd57c8f9470f703f8f2ce64751a074cceb83699f4e1c3e8"
  },
+ "frontend/src/replay.test.ts": {
+  "bytes": 1938,
+  "lines": 33,
+  "sha256": "61a9833518e53c9e3d4233027f8681e6db2414d27430692944534166f411950f"
+ },
  "frontend/src/research.test.ts": {
   "bytes": 1641,
   "lines": 29,
@@ -7905,9 +7920,9 @@
   "sha256": "dedb0ab19e2f8d5ceb9cf2118cabe1ecee425cd6f59c680f08e34b6f87368f9a"
  },
  "frontend/src/styles.css": {
-  "bytes": 105847,
-  "lines": 1401,
-  "sha256": "a714db7d43d9f0136890b432c7e98c05815de5997418a1720e584b74330e210e"
+  "bytes": 106376,
+  "lines": 1407,
+  "sha256": "2e871b13d31faf569eb7867d90758a0cb42158547ab8377397d0852711715fff"
  },
  "frontend/src/takerDelta.test.ts": {
   "bytes": 1623,

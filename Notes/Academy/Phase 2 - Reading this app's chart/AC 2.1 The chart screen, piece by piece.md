@@ -28,7 +28,8 @@ Up: [[Academy Index]] · Previous: [[AC 1.6 Volume|Volume]] · Next: [[AC 2.2 Fr
 2. Moving around the chart
 3. The data's age and its details
 4. The time zone
-5. Check yourself (3 questions)
+5. Replay a past day
+6. Check yourself (3 questions)
 
 ## Step 1: The toolbar
 
@@ -99,6 +100,10 @@ The menu at the top right sets the time zone for every time shown in the app: Ch
 
 > [!tip] Tip
 > Every lesson in the Academy has a small cap button next to the matching tool, like the one in the bar of a chart. Click it any time to come back to the explanation.
+
+## Step 5: Replay a past day
+
+**Replay** in the chart's top bar hides everything after a day you pick. Start, then step one candle at a time or play. **Practice buy** and **Practice sell** fill at the next candle's open, as a real order would, and are added up before costs. They are not saved and never go into your journal. The prices at the top of the app stay today's, so avoid looking there.
 
 ## Check yourself
 

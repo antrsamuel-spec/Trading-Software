@@ -586,6 +586,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/look.ts` | Everything that can be changed about how a chart looks ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]) |
 | `frontend/src/chart/older.ts` | Older candles, loaded as the chart is scrolled left (brief item 24) |
 | `frontend/src/chart/relief.ts` | Surfaces in three dimensions ([[D-144 Options desk, rates and the world\|D-144]]): one WebGL 2 painter for every surface in the app, no library |
+| `frontend/src/chart/replay.ts` | Replaying past candles one at a time, with practice trades that are kept apart from the journal (brief item 19) |
 | `frontend/src/chart/safeUpdate.ts` | Adds a live value to a chart; a value older than the last one is skipped instead of raising an error ([[F-076 Black screen when adding indicators\|F-076]]) |
 | `frontend/src/chart/setups.ts` | Chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]): a timeframe, a chart style and a set of indicators saved under a name and applied to a chart in one click |
 | `frontend/src/chart/shortcuts.ts` | Single-key shortcuts of the chart, which the user can change (customisation C5) |
@@ -634,6 +635,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/PriceStrip.tsx` | Live prices in the top bar ([[D-107 Chart style and live prices\|D-107]]) |
 | `frontend/src/components/RankingBacktest.tsx` | Backtest of a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]): rank, hold the top and the bottom, rebalance |
 | `frontend/src/components/RecorderHistory.tsx` | Reads the order book the user's own recorder saved into the heatmap (OBRIUM item 4) |
+| `frontend/src/components/ReplayBar.tsx` | Replay (brief item 19): pick a day, then step or play through its candles |
 | `frontend/src/components/ResearchLog.tsx` | Rule lock and trial counter on screen ([[D-134 One research log counts every try\|D-134]]): one line where a rule is run, and the whole log in the Robustness tab |
 | `frontend/src/components/ResearchModes.tsx` | The Research tab: one measure ([[D-081 Signal lab method\|D-081]]), one condition ([[D-147 One condition, every case\|D-147]]) or many ideas at once ([[D-148 Many ideas at once and what luck shows\|D-148]]) |
 | `frontend/src/components/RotationChart.tsx` | Who is strong and who is gaining ([[D-145 Every market, and the exchange behind it\|D-145]]): one point per market with its way of the last weeks |
@@ -753,6 +755,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/referencePrice.test.ts` | Tests: the reference price of the hedging screens |
 | `frontend/src/relief.test.ts` | Tests: surfaces in three dimensions ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/reorder.ts` | Dragging things into another order ([[D-173 Chart tabs and a movable rail\|D-173]]): the pure moves, and pointer handlers that leave ordinary clicks alone |
+| `frontend/src/replay.test.ts` | Tests: replaying the past |
 | `frontend/src/research.test.ts` | Tests: signal research |
 | `frontend/src/robustness.test.ts` | Tests: robustness display |
 | `frontend/src/room.test.ts` | Tests: the height of a large drawing in a panel ([[D-144 Options desk, rates and the world\|D-144]]) |
