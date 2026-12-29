@@ -52,7 +52,7 @@ The trap: try enough combinations and one will look great **by luck alone**. Fli
 
 ## Step 2: In-sample and out-of-sample
 
-The Optimize tab always splits history in two:
+The Optimize window always splits history in two:
 
 - **In-sample**: the first part, used to choose the settings.
 - **Out-of-sample**: a later part the choice never saw. It is the honest exam.
@@ -107,7 +107,7 @@ Whichever you pick, look at the number of trades next to it.
 
 ## Step 6: The stability map
 
-Vary two settings at once and the Optimize tab draws a **stability map**: a coloured grid with one cell per combination.
+Vary two settings at once and the Optimize window draws a **stability map**: a coloured grid with one cell per combination.
 
 - A **broad area of green** means the idea works across many nearby settings. That is what a real effect tends to look like.
 - **One bright cell surrounded by red** is usually luck. Small changes destroy it, and the future will be a small change.

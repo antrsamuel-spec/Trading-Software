@@ -17,7 +17,7 @@ Every round trip (in and out) pays twice:
 - **Commission** (the exchange fee), on the way in and on the way out.
 - **Slippage**: filling worse than the price you saw, on the way in and on the way out.
 
-The app's standard figures, used unless you change them in the Backtest tab:
+The app's standard figures, used unless you change them in the Backtest window:
 
 | Cost | Standard value |
 |---|---|

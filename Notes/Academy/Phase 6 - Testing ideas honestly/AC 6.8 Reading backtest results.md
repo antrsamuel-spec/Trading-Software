@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p6-08-backtest-results.lesson
 
 > **In plain words:** Every number in the results, what it means, what a good or bad value looks like, and which ones to read first.
 
-Up: [[Academy Index]] · Previous: [[AC 6.7 The Backtest tab - every setting and what it changes|The Backtest tab: every setting and what it changes]] · Next: [[AC 6.9 The statistics you need|The statistics you need]]
+Up: [[Academy Index]] · Previous: [[AC 6.7 The Backtest window - every setting and what it changes|The Backtest window: every setting and what it changes]] · Next: [[AC 6.9 The statistics you need|The statistics you need]]
 
 | | |
 |---|---|
@@ -22,7 +22,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.7 The Backtest tab - every setting and
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 6.7 The Backtest tab - every setting and what it changes|The Backtest tab: every setting and what it changes]] and [[AC 4.6 Expectancy - what one trade is worth on average|Expectancy: what one trade is worth on average]]
+**Learn these first:** [[AC 6.7 The Backtest window - every setting and what it changes|The Backtest window: every setting and what it changes]] and [[AC 4.6 Expectancy - what one trade is worth on average|Expectancy: what one trade is worth on average]]
 
 > [!abstract]- Words used here
 > - **Expectancy**: The average result of one trade after costs.
@@ -150,4 +150,4 @@ From the results, three buttons hand the setup on, already filled in:
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 6.7 The Backtest tab - every setting and what it changes|The Backtest tab: every setting and what it changes]] · Next: [[AC 6.9 The statistics you need|The statistics you need]]
+Up: [[Academy Index]] · Previous: [[AC 6.7 The Backtest window - every setting and what it changes|The Backtest window: every setting and what it changes]] · Next: [[AC 6.9 The statistics you need|The statistics you need]]

@@ -56,7 +56,7 @@ The **bootstrap** (Efron, 1979) replaces the formula with computing power. The i
 
 $$ \text{CI}_{95\%} \approx \left[\, \hat{\theta}^*_{(0.025)},\; \hat{\theta}^*_{(0.975)} \,\right] $$
 
-You met a simple form in lesson [[AC Q1.10 Simulation and numerical methods|Simulation and numerical methods]]. The Robustness tab's resampling tests use the same idea on trades.
+You met a simple form in lesson [[AC Q1.10 Simulation and numerical methods|Simulation and numerical methods]]. The Robustness window's resampling tests use the same idea on trades.
 
 > [!example] Exercise: A bootstrap confidence interval
 > Write `bootstrap_ci(rng, x, stat, b=2000, level=0.95)`: draw `b` resamples of `x` (all at once with `rng.choice(x, size=(b, len(x)), replace=True)` or in a loop), apply the function `stat` to each resample, and return the `(low, high)` percentile interval. `stat` takes a one-dimensional array and returns a number.

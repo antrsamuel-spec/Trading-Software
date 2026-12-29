@@ -8,12 +8,12 @@ scope: app
 tools: research
 aliases: lab-mastery
 needs: edge-map, costs
-summary: What the Research tab measures, every setting, every result, and how to read the charts in the right order.
+summary: What the Research window measures, every setting, every result, and how to read the charts in the right order.
 ---
 
 # Ask before you build
 
-Building and testing a full strategy takes time, and its result mixes many choices: entries, exits, stops, sizing. The **signal lab** (the Research tab) asks a simpler question first:
+Building and testing a full strategy takes time, and its result mixes many choices: entries, exits, stops, sizing. The **signal lab** (the Research window) asks a simpler question first:
 
 **When this number was high (or low), what happened to the price next?**
 
@@ -60,7 +60,7 @@ How many bars later the result is measured. Several values are tested at once.
 
 **Unseen part:** larger means a better exam and less to learn from. It is always the **newest** part.
 
-**Rules tried:** the app counts every **different** rule for you, together with the Backtest, Optimize and Portfolio tabs. Running the same one again adds nothing. Press **New question** only when you really start a new idea; the old one stays in the research log of the Robustness tab.
+**Rules tried:** the app counts every **different** rule for you, together with the Backtest, Optimize and Portfolio windows. Running the same one again adds nothing. Press **New question** only when you really start a new idea; the old one stays in the research log of the Robustness window.
 
 | Rules tried | Required t |
 |---|---|

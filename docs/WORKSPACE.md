@@ -19,4 +19,4 @@ Asked for on 29 December 2026. The model is how professional order-flow platform
 
 ## One desktop (29 December 2026, D-188)
 
-Charts and market pages are windows of one desktop, with minimize, a taskbar, desktop tabs, a searchable list of everything and colour-linked windows. Footprint columns, single prints and volume clusters are built. Still to do: open the tool tabs (Research, Builder, Backtest, Optimize, Robustness, Portfolio, News) as windows too.
+Charts and market pages are windows of one desktop, with minimize, a taskbar, desktop tabs, a searchable list of everything and colour-linked windows. Footprint columns, single prints and volume clusters are built. The tools (News, Research, Builder, Backtest, Optimize, Robustness, Portfolio) open as windows too (D-189). Cumulative volume delta has a window of its own (D-190).

@@ -54,7 +54,7 @@ An example long at the latest close (not a recommendation): stop 1.5 ATR below, 
 
 # Ways to place a stop
 
-The Backtest tab's risk step and the builder offer:
+The Backtest window's risk step and the builder offer:
 
 | Stop type | Distance | Good for |
 |---|---|---|

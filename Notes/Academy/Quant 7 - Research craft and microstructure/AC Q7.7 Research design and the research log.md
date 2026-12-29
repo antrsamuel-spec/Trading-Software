@@ -63,7 +63,7 @@ This is pre-registration, borrowed from medicine. It does not stop you exploring
 
 Every trial (each feature, setting, rule, timeframe looked at) goes in a log, including the ones that failed. The log is what makes the corrections of lessons [[AC Q2.7 Multiple testing and data snooping|Multiple testing and data snooping]] and [[AC Q6.8 Overfitting the search|Overfitting the search]] possible: without an honest count of trials, no correction is honest.
 
-This app's Signal lab and Robustness tab take a number of trials and raise the bar accordingly. The Signal lab requires a t-statistic of
+This app's Signal lab and Robustness window take a number of trials and raise the bar accordingly. The Signal lab requires a t-statistic of
 
 $$ t_\text{req} = \Phi^{-1}\left(1 - \frac{0.025}{N}\right) $$
 

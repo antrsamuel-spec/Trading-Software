@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Bar, FootprintBar, SymbolInfo } from "./api";
-import { orderedTracks, sortLessons, TAB_LABELS, TRACKS } from "./academy/curriculum";
+import { orderedTracks, shownOn, sortLessons, TAB_LABELS, TRACKS } from "./academy/curriculum";
 import { DEMO_INFO } from "./academy/demoInfo";
 import { ASSET_TICKERS, nameOf } from "./assets";
 import { atr, CANDLE_DEMOS, ema, FOOTPRINT_DEMOS, imbalanceRuns, rsi, sma, tradingDays } from "./academy/demos";
@@ -16,6 +16,11 @@ const components = import.meta.glob(["./components/*.tsx", "./terminal/*.tsx"], 
 const allSource = Object.values(components).join("\n");
 
 describe("academy lessons", () => {
+  it("looks for a tour's target where it stands: charts and tools are windows of the desktop", () => {
+    for (const tab of ["chart", "terminal", "news", "research", "backtest", "portfolio"]) expect(shownOn(tab), tab).toBe("terminal");
+    expect([shownOn("appearance"), shownOn("academy")]).toEqual(["appearance", "academy"]);
+  });
+
   it("there are lessons in every track, with unique ids and orders", () => {
     expect(LESSONS.length).toBeGreaterThanOrEqual(40);
     expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);

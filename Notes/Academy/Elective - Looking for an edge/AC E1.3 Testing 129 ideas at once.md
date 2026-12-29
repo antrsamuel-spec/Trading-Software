@@ -229,7 +229,7 @@ In our three years $\rho$ was 0.27, 0.09 and, from the first to the third, 0.23.
 
 - **Sullivan, Timmermann and White** (*Journal of Finance*, 1999) put 7,846 trading rules on a hundred years of the Dow Jones index and used the reality check. The best rule was better than luck in the old data. In the ten years after the original study it earned nothing extra any more.
 - **Harvey, Liu and Zhu** (*Review of Financial Studies*, 2016): with everything that has been tried on share returns, a new finding should show a t-value above 3.0.
-- **Bailey and López de Prado** (*Journal of Portfolio Management*, 2014) turned the same thought into a formula for backtests, the *deflated Sharpe ratio*. The Robustness tab calculates it from your research log.
+- **Bailey and López de Prado** (*Journal of Portfolio Management*, 2014) turned the same thought into a formula for backtests, the *deflated Sharpe ratio*. The Robustness window calculates it from your research log.
 
 ## Step 11: Work it by hand
 

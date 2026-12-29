@@ -6,7 +6,7 @@ minutes: 13
 source: frontend/src/academy/lessons/p6-07-backtest-buttons.lesson
 ---
 
-# 6.7 The Backtest tab: every setting and what it changes
+# 6.7 The Backtest window: every setting and what it changes
 
 > **In plain words:** Stops, targets, sizing, limits and costs: each choice, what it does behind the scenes, and how it can mislead.
 
@@ -84,7 +84,7 @@ Study ideas with a fixed size. Add risk sizing later.
 
 ## Exit after bars and daily loss limit
 
-- **Exit after bars**: closes after N candles. Useful when the Research tab showed an effect that lasts N candles. 0 is off.
+- **Exit after bars**: closes after N candles. Useful when the Research window showed an effect that lasts N candles. 0 is off.
 - **Daily loss limit**: closes everything and stops until the next day. It protects a nervous trader and rarely improves a bad strategy. 0 is off.
 
 ## Step 4: costs

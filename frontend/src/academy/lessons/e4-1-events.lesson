@@ -23,7 +23,7 @@ This lesson replaces memory with counting. You take one sentence, find **every**
 3. **A comparison.** What would any other moment have given?
 4. **The costs** of getting in and out.
 
-In the terminal the command is **WHEN**, in the Research tab the first page, **One condition**. Both open the same thing.
+In the terminal the command is **WHEN**, in the Research window the first page, **One condition**. Both open the same thing.
 
 # From a sentence to cases
 
@@ -153,7 +153,7 @@ Stop at the first point that fails. Nobody ever got richer by explaining away po
 
 # From the answer to a rule
 
-Suppose a condition survives all of it. Press **Use in a strategy**. The app writes a strategy that does exactly what was counted: the same entry, out after the same time, no stop, no target. Run it in the **Backtest** tab first, unchanged. The trades must be the same as your cases. Only then add what makes it yours, one thing at a time: a size, a limit for a day, a stop. Each addition is another attempt, and is counted as one.
+Suppose a condition survives all of it. Press **Use in a strategy**. The app writes a strategy that does exactly what was counted: the same entry, out after the same time, no stop, no target. Run it in the **Backtest** window first, unchanged. The trades must be the same as your cases. Only then add what makes it yours, one thing at a time: a size, a limit for a day, a stop. Each addition is another attempt, and is counted as one.
 
 :::tip
 A stop is not free: it also throws out the cases that would have come back. The table **With a stop at** shows for your condition how often a stop would have been hit and what would have been left, before you build anything.

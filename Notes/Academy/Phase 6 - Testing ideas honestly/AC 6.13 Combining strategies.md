@@ -8,7 +8,7 @@ source: frontend/src/academy/lessons/p6-13-portfolios.lesson
 
 # 6.13 Combining strategies
 
-> **In plain words:** Diversification and correlation, how the Portfolio tab combines strategies, the three weighting methods and their honest limits.
+> **In plain words:** Diversification and correlation, how the Portfolio window combines strategies, the three weighting methods and their honest limits.
 
 Up: [[Academy Index]] · Previous: [[AC 6.12 Order-flow strategies and their limits|Order-flow strategies and their limits]] · Next: [[AC 6.14 From idea to evidence - a research routine|From idea to evidence: a research routine]]
 
@@ -58,15 +58,15 @@ Two moderately good strategies with low correlation can produce a better combine
 
 ## Step 2: How to build a portfolio
 
-1. In the **Backtest** tab, test a setup and press **Add to portfolio**. Repeat for other strategies or markets.
-2. Or add legs directly in the Portfolio tab.
+1. In the **Backtest** window, test a setup and press **Add to portfolio**. Repeat for other strategies or markets.
+2. Or add legs directly in the Portfolio window.
 3. Choose the **weighting** and the shared **capital**.
 4. Press **Run portfolio**, and save it if you want to come back to it.
 
 > [!example] In the app: Portfolio tab
 > The *Show me* button opens the Portfolio tab and outlines the part described here.
 >
-> Step 1, the legs: each leg is one strategy on one market. Legs added from the Backtest tab keep their exact settings.
+> Step 1, the legs: each leg is one strategy on one market. Legs added from the Backtest window keep their exact settings.
 
 > [!example] In the app: Portfolio tab
 > The *Show me* button opens the Portfolio tab and outlines the part described here.

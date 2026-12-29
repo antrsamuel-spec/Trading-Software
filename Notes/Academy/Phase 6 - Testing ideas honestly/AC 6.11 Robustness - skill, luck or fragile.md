@@ -47,7 +47,7 @@ A profitable backtest can come from three very different things:
 - **Luck**: a few fortunate trades, or the best of many settings tried.
 - **Fragility**: it works, but only with these exact costs, this exact order of trades, these exact settings.
 
-The Robustness tab runs four kinds of checks on any setup. Send one there with **Test robustness** in the Backtest tab, or from the optimizer.
+The Robustness window runs four kinds of checks on any setup. Send one there with **Test robustness** in the Backtest window, or from the optimizer.
 
 > [!example] In the app: Robustness tab
 > The *Show me* button opens the Robustness tab and outlines the part described here.

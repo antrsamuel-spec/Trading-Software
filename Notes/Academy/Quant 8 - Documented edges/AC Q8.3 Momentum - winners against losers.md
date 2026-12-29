@@ -197,7 +197,7 @@ Both are extra rules. Each needs its own lock and its own place in the count.
 
 ## Step 7: Build it in the app
 
-The **Backtest** tab has a part for this: **Ranking of many coins**. Its starting values are a smaller version of the rule above: 30 coins, 21 days of past return, 6 per side, once a week. Lesson [[AC Q8.4 Many small bets - ranking the top coins|Many small bets: ranking the top coins]] explains the result.
+The **Backtest** window has a part for this: **Ranking of many coins**. Its starting values are a smaller version of the rule above: 30 coins, 21 days of past return, 6 per side, once a week. Lesson [[AC Q8.4 Many small bets - ranking the top coins|Many small bets: ranking the top coins]] explains the result.
 
 > [!example] In the app: Backtest tab
 > The *Show me* button opens the Backtest tab and outlines the part described here.

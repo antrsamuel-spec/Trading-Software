@@ -22,5 +22,5 @@ Index: [[DECISIONS]]
 ## Why
 Asked for by the owner: a desktop like professional order-flow platforms, for everything and not only charts. The Terminal already had floating windows, colour linking, saved views and a command line, so it became the desktop.
 
-## Not yet
-Research, Builder, Backtest, Optimize, Robustness, Portfolio and News are still tabs of their own.
+## Then
+The tool tabs followed: [[D-189 The tool tabs are desktop windows too]].

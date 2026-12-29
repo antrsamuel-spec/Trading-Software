@@ -185,7 +185,7 @@ With 0.08 % left, a spread of 5 % and 900 trades that is $0.016 \times 30 = 0.48
 > [!example] In the app: Research tab
 > The *Show me* button opens the Research tab and outlines the part described here.
 >
-> **Try it yourself.** Choose the idea "New high of 200 candles", a holding time of 12 and your own markets. When the results are there, **Use in a strategy** hands exactly this rule to the Builder. Run it in the Backtest tab first, unchanged: the trades must be the same as the cases.
+> **Try it yourself.** Choose the idea "New high of 200 candles", a holding time of 12 and your own markets. When the results are there, **Use in a strategy** hands exactly this rule to the Builder. Run it in the Backtest window first, unchanged: the trades must be the same as the cases.
 
 ## Step 9: Station 7: the decision
 

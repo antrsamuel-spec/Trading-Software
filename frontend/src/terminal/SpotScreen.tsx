@@ -39,6 +39,12 @@ const spotMarkets = () => (listed ??= fetch("https://data-api.binance.vision/api
   return new Set((await r.json() as { symbol: string }[]).map((m) => m.symbol));
 }).catch((e: unknown) => { listed = null; throw e; }));
 
+/** The spot market of a contract, and how many coins one of the contract stands for; null when there is none. */
+export async function spotPair(contract: string): Promise<{ name: string; factor: number } | null> {
+  const [name, factor] = spotName(contract);
+  return (await spotMarkets()).has(name) ? { name, factor } : null;
+}
+
 async function spotCandles(contract: string, interval: string) {
   const [name, factor] = spotName(contract);
   if (!(await spotMarkets()).has(name)) return null;       // no spot market

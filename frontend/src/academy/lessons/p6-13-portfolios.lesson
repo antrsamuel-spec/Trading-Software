@@ -7,7 +7,7 @@ minutes: 11
 scope: app
 tools: portfolio
 needs: robustness
-summary: Diversification and correlation, how the Portfolio tab combines strategies, the three weighting methods and their honest limits.
+summary: Diversification and correlation, how the Portfolio window combines strategies, the three weighting methods and their honest limits.
 ---
 
 # Why combine strategies
@@ -30,13 +30,13 @@ Two moderately good strategies with low correlation can produce a better combine
 
 # How to build a portfolio
 
-1. In the **Backtest** tab, test a setup and press **Add to portfolio**. Repeat for other strategies or markets.
-2. Or add legs directly in the Portfolio tab.
+1. In the **Backtest** window, test a setup and press **Add to portfolio**. Repeat for other strategies or markets.
+2. Or add legs directly in the Portfolio window.
 3. Choose the **weighting** and the shared **capital**.
 4. Press **Run portfolio**, and save it if you want to come back to it.
 
 :::tour portfolio #pf-step-legs
-Step 1, the legs: each leg is one strategy on one market. Legs added from the Backtest tab keep their exact settings.
+Step 1, the legs: each leg is one strategy on one market. Legs added from the Backtest window keep their exact settings.
 :::
 
 :::tour portfolio #pf-step-weights

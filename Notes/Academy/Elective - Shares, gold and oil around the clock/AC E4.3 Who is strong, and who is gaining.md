@@ -158,7 +158,7 @@ And here? For the 80 busiest shares among these contracts, the strongest third w
 
 The signs look like the research: a week back, a little was given back; a month back, a little continued. But every range includes zero by far. The difference between the two groups jumped by about 6 % from week to week, so an advantage of 0.3 % a week, which would be excellent, needs $(2 \times 6 / 0.3)^2 = 1{,}600$ weeks to be seen clearly. That is **thirty years**. One market with one year of data cannot answer this question. Hundreds of coins over six years can say more.
 
-For coins the app has six years of data, also of those that disappeared. The Backtest tab tests exactly this idea with them: **Ranking of many coins**.
+For coins the app has six years of data, also of those that disappeared. The Backtest window tests exactly this idea with them: **Ranking of many coins**.
 
 > [!example] In the app: Backtest tab
 > The *Show me* button opens the Backtest tab and outlines the part described here.

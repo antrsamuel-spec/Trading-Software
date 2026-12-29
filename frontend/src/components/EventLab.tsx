@@ -1,4 +1,4 @@
-/** "One condition" of the Research tab (D-147): what followed every time a condition came true, against any other moment. */
+/** "One condition" of the Research window (D-147): what followed every time a condition came true, against any other moment. */
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { ApiError, api, type DataSelection, type Meta } from "../api";
@@ -93,8 +93,8 @@ export function EventLab({ meta, zone, catalogue, options, ideas, seed, onUseInB
           <label title="As a backtest does: one position at a time, and a new one if the condition is still true afterwards. Or only when it newly becomes true.">Count a case
             <select id="ev-count" value={count} onChange={(e) => setCount(e.target.value as typeof count)}><option value="every">whenever it is true and nothing is held</option><option value="first">only when it newly becomes true</option></select></label>
           <label>Unseen part<select id="ev-oos" value={oos} onChange={(e) => setOos(Number(e.target.value))}>{[0.2, 0.3, 0.4, 0.5].map((v) => <option key={v} value={v}>last {v * 100}%</option>)}</select></label>
-          <label title="Every different rule raises the bar for the next one. Counted by the research log (Robustness tab).">Rules tried so far<TriedInput id="ev-trials" /></label>
-          <button type="button" id="ev-new-question" onClick={() => startQuestion("")} title="One question is one idea. The old one stays in the research log (Robustness tab).">New question</button>
+          <label title="Every different rule raises the bar for the next one. Counted by the research log (Robustness window).">Rules tried so far<TriedInput id="ev-trials" /></label>
+          <button type="button" id="ev-new-question" onClick={() => startQuestion("")} title="One question is one idea. The old one stays in the research log (Robustness window).">New question</button>
         </div>
       </Step>
       <Step n={4} title="Run" id="ev-step-run">

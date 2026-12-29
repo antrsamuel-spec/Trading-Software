@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { cleanWorkspace, defaultCell, type Workspace } from "./chart/layouts";
 import { FN } from "./terminal/functions";
 import {
-  addSpace, closePanel, closeSpace, migrateDesk, minimizePanel, openCells, openWindow, patchTerminal, place, primaryChart,
-  resetTerminalStore, restorePanel, setLayout, showAlone, switchSpace, terminal,
+  addSpace, closePanel, closeSpace, frontTool, migrateDesk, minimizePanel, openCells, openTool, openWindow, patchTerminal, place, primaryChart, shownTools,
+  cleanTerminal, evenPanels, openView, resetTerminalStore, restorePanel, saveView, setLayout, showAlone, switchSpace, terminal,
 } from "./terminal/store";
 
 const cells = Array.from({ length: 8 }, () => defaultCell({ symbol: "BTC", interval: "5m", source: "binance", days: 20 }));
@@ -113,5 +113,77 @@ describe("windows on the desktop", () => {
     expect(openCells(terminal()).map((i) => terminal().panels[i]!.fn)).toEqual(["GP"]);
     closeSpace(one!.id);
     expect([terminal().spaces.active, openCells(terminal()).map((i) => terminal().panels[i]!.fn)]).toEqual([two!.id, ["MAP"]]);
+  });
+});
+
+describe("tools as windows", () => {
+  it("gives each tool one window, large, whichever of its functions asks", () => {
+    place(command(null, "BTST"), true);
+    const i = terminal().active;
+    expect([terminal().panels[i]!.fn, terminal().floats[0]!.w]).toEqual(["BTST", 0.9]);
+    place(command(null, "SIG"), true);
+    place(command(null, "WHEN"), false);
+    expect(openCells(terminal()).map((k) => terminal().panels[k]!.fn)).toEqual(["BTST", "WHEN"]);
+    minimizePanel(terminal().active);
+    openTool("research");
+    expect([terminal().min, terminal().panels[terminal().active]!.fn]).toEqual([[], "WHEN"]);
+    expect([frontTool(), shownTools()]).toEqual(["research", "research,backtest"]);
+  });
+});
+
+describe("saved views", () => {
+  it("keep a window that was put away, also after a reload", () => {
+    const a = openWindow("GP")!, b = openWindow("DES")!;
+    minimizePanel(b);
+    saveView("mine");
+    restorePanel(b);
+    patchTerminal(cleanTerminal(JSON.parse(JSON.stringify(terminal()))));
+    openView("mine");
+    expect(terminal().min.map((m) => m.cell)).toEqual([b]);
+    expect(terminal().active).toBe(a);
+  });
+});
+
+describe("with every window taken", () => {
+  const charts = () => openCells(terminal()).filter((i) => terminal().panels[i]!.fn === "GP").length;
+  const full = () => {
+    openWindow("GP");
+    for (let k = 1; k < 12; k++) openWindow("DES");
+    restorePanel(primaryChart(terminal())!);
+  };
+
+  it("gives up a page, not the chart in front", () => {
+    for (const open of [() => showAlone(command(null, "HP")), () => openTool("backtest"), () => place(command(null, "FUND"), true)]) {
+      resetTerminalStore();
+      full();
+      open();
+      expect(charts()).toBe(1);
+      expect(openCells(terminal()).length).toBe(12);
+      expect(["HP", "BTST", "FUND"]).toContain(terminal().panels[terminal().active]!.fn);
+    }
+  });
+});
+
+describe("floating windows and the chosen layout", () => {
+  it("leave the layout of the docked windows chosen", () => {
+    setLayout("2v");
+    const i = openWindow("DES")!;
+    expect(terminal().layout).toBe("2v");
+    minimizePanel(i);
+    expect(terminal().layout).toBe("2v");
+    restorePanel(i);
+    closePanel(i);
+    expect(terminal().layout).toBe("2v");
+  });
+});
+
+describe("equal sizes after a preset", () => {
+  it("keeps the same windows in their places", () => {
+    openWindow("GP"); openWindow("DES"); openWindow("HP");
+    closePanel(openCells(terminal())[0]!);
+    setLayout("2v");
+    const before = terminal().tiles.map((t) => t.cell);
+    evenPanels();
+    expect(terminal().tiles.map((t) => t.cell)).toEqual(before);
   });
 });

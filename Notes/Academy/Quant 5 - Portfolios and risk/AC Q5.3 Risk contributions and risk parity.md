@@ -90,7 +90,7 @@ The simplest risk-aware weighting gives each holding a weight proportional to $1
 
 $$ w_i = \frac{1/\sigma_i}{\sum_j 1/\sigma_j} $$
 
-If all correlations are equal, this gives every holding exactly the same risk contribution. It needs only volatilities, which are much easier to estimate than returns (lesson [[AC Q5.2 Estimation error and shrinkage in portfolios|Estimation error and shrinkage in portfolios]]). This is the `inverse_vol` option of the Portfolio tab, computed there from each leg's daily profit and loss.
+If all correlations are equal, this gives every holding exactly the same risk contribution. It needs only volatilities, which are much easier to estimate than returns (lesson [[AC Q5.2 Estimation error and shrinkage in portfolios|Estimation error and shrinkage in portfolios]]). This is the `inverse_vol` option of the Portfolio window, computed there from each leg's daily profit and loss.
 
 > [!question] Practice: Inverse-volatility weight
 > In the app this gives a new task with new numbers each time.

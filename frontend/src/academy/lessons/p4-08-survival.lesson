@@ -96,7 +96,7 @@ The daily loss limit can be tested here. It closes everything and stops until th
 
 # Check your own plan
 
-1. Take the worst 5 % drawdown from the Robustness tab ([[robustness]]).
+1. Take the worst 5 % drawdown from the Robustness window ([[robustness]]).
 2. Would it break your drawdown limit? Then your size is too big.
 3. Could you really watch that happen without changing anything?
 

@@ -194,11 +194,11 @@ Two honest details:
 
 ## Step 5: What this app counts for you
 
-The app keeps the three pieces for you in one **research log**, at the bottom of the Robustness tab.
+The app keeps the three pieces for you in one **research log**, at the bottom of the Robustness window.
 
 | Piece | In the app |
 |---|---|
-| Lock | **Lock this rule** in the Backtest tab writes the fingerprint and the time into the log before you run. After a run it tells you how much of the data is newer than the lock |
+| Lock | **Lock this rule** in the Backtest window writes the fingerprint and the time into the log before you run. After a run it tells you how much of the data is newer than the lock |
 | Log | Signal lab, Backtest, Optimize, Portfolio and Robustness add a row each time. Every row holds the hash of the one before, and the app checks the chain |
 | Counter | Each **different** rule counts once, whichever tab it came from. The sum sets the required $t$ and the deflated Sharpe ratio |
 

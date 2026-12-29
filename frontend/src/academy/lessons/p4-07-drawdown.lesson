@@ -48,7 +48,7 @@ Even a strategy that wins 55% of the time has long runs of losses. How to calcul
 The robustness lab (lesson [[robustness]]) shuffles the order of a backtest's trades thousands of times to show how deep the drawdown **could** have been with the same trades in a different order. The worst case of that spread is a better planning number than the one drawdown that happened.
 
 :::tour backtest #bt-step-run
-After a run, the Backtest tab shows the equity curve and the drawdown chart side by side, with the maximum drawdown in the metrics.
+After a run, the Backtest window shows the equity curve and the drawdown chart side by side, with the maximum drawdown in the metrics.
 :::
 
 :::deeper Drawdown details in this app

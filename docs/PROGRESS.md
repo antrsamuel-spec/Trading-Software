@@ -85,6 +85,18 @@ Owner's rule since 29 December: finished, tested work is committed, merged and p
 
 - Item 9, recorded history: with the owner's recorder set, the Liquidations pane and markers start from what it kept (up to 14 days); times it was off or cut off stay blank. Not built: the optional estimated liquidation-level map. Checked in the browser at 1440x900 against a test recorder with made-up orders and a gap.
 
+## One desktop (29 December)
+
+- Footprint columns, single prints and volume clusters.
+- The Chart and Terminal tabs are one desktop (D-188). Saved chart layouts and tabs are taken over on first opening; the old data stays untouched.
+- News, Research, Builder, Backtest, Optimize, Robustness and Portfolio open as windows on it (D-189).
+- Windows linked by colour show the same market, charts included.
+- Cumulative volume delta has a window of its own (`CVD`): perpetual and spot, per day or over everything loaded.
+- Academy tours outline their control again on the desktop (they compared the old tab names).
+- Chart windows show the market and chart-type menus again.
+- A maximized window can be minimized and closed. With twelve windows open, a new page takes a page's place, not a chart's.
+- Full browser check, 29 December: parts 3 and 4 on the final code, 227 passed, 1 failed (an option tour timed out while loading; it passes alone). Parts 1 and 2: 504 passed, 5 failed (Binance refused the live connection; a script step, fixed and re-run with the rest of its part, 65 passed). The plan for Phase 5 is in `docs/PHASE-5-PLAN.md`.
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.

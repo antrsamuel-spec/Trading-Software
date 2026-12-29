@@ -137,7 +137,7 @@ Because correlations and tails are unstable, risk managers also ask scenario que
 - **Hypothetical scenarios**: bitcoin −40 %, all correlations 1, funding rates flip, one exchange halts withdrawals.
 - **Reverse stress test**: which scenario would cause a loss you cannot survive, and how plausible is it?
 
-The Robustness tab's tests (resampling, cost shocks, parameter changes) are stress tests of a strategy; this lesson adds the portfolio view: assume diversification fails and check that the result is survivable.
+The Robustness window's tests (resampling, cost shocks, parameter changes) are stress tests of a strategy; this lesson adds the portfolio view: assume diversification fails and check that the result is survivable.
 
 # Work it by hand
 

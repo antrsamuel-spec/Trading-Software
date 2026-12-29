@@ -90,6 +90,7 @@ The desktop starts empty. The layout buttons place the open windows in set areas
 ### Your own arrangement
 
 - **+ Open** opens another window, up to twelve: pick from the list, or search it.
+- **The tools** open as windows too: News, Research, Builder, Backtest, Optimize, Robustness and Portfolio, from the buttons at the side, from **+ Open** or by command (`NEWS`, `SIG`, `BLD`, `BTST`, `OPT`, `ROB`, `PORT`). Each has one window: asking again brings it to the front.
 - **Drag a title bar** to move a window. A docked one can be dropped into the middle of another to change places, near a side to put it there, or at the outer edge to give it the whole side. **⧉** lets a docked window float; **⊞** docks it.
 - **Drag a line** between docked windows to resize. Only those at that line change; with **Shift** the whole line moves. The corner at the bottom right of a window changes width and height together.
 - **×** closes a window. **Equal sizes** shares the space of the docked ones evenly.

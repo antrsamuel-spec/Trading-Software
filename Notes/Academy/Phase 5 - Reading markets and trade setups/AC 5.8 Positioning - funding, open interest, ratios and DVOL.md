@@ -149,7 +149,7 @@ A **z-score** says how far a value is from its recent average, measured in typic
 4. **Large versus all.** `Top traders vs crowd` high, then higher returns.
 5. **Fear too high.** `Implied minus realised volatility` high, then a calmer market than options expected.
 
-Idea 2 is about the **size** of the move, not its direction. The Research tab measures direction, so it cannot confirm idea 2. Choose a test that fits the question.
+Idea 2 is about the **size** of the move, not its direction. The Research window measures direction, so it cannot confirm idea 2. Choose a test that fits the question.
 
 > [!example] In the app: Research tab
 > The *Show me* button opens the Research tab and outlines the part described here.

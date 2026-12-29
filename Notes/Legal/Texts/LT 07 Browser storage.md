@@ -28,9 +28,9 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `columns.v1` | Which table columns you hid | So they stay hidden on your next visit |
 | `academy.v1` | Lessons completed, quiz scores, best result of each final test, last step viewed | For the Academy's progress feature |
 | `academy.guideSide` | Whether the lesson guide sits on the left or right | To keep your choice |
-| `trials.v1` | The research log: which rules you tested or locked in the Research, Backtest, Optimize, Portfolio and Robustness tabs, when, and the names of your research questions | To count your tries, which sets how strong a result must be, and to show if the log was changed |
+| `trials.v1` | The research log: which rules you tested or locked in the Research, Backtest, Optimize, Portfolio and Robustness windows, when, and the names of your research questions | To count your tries, which sets how strong a result must be, and to show if the log was changed |
 | `research.trials` | Number of signals tested, kept by older versions of the app | Moved into the research log on the next visit, then deleted |
-| `news.v1` | Whether news and price alerts pop up, and how the globe on the News tab looks | To keep your choice |
+| `news.v1` | Whether news and price alerts pop up, and how the globe on the News window looks | To keep your choice |
 | `chart.drawings.v1` | Everything you drew on the charts, per market: its position, colour and style, and any text you typed into it | To show your drawings again on every timeframe |
 | `chart.drawbar.v1` | Where the drawing bar sits, whether it is folded or lies flat, and which tools it shows | To keep the bar as you arranged it |
 | `chart.setups.v1` | Chart setups you saved (timeframe, style, indicators) | To apply them in one click |

@@ -8,7 +8,7 @@ source: frontend/src/academy/lessons/p6-02-signal-lab.lesson
 
 # 6.2 Signal research: does this number predict anything?
 
-> **In plain words:** What the Research tab measures, every setting, every result, and how to read the charts in the right order.
+> **In plain words:** What the Research window measures, every setting, every result, and how to read the charts in the right order.
 
 Up: [[Academy Index]] · Previous: [[AC 6.1 Where an edge can come from|Where an edge can come from]] · Next: [[AC 6.3 Building a strategy without code|Building a strategy without code]]
 
@@ -49,7 +49,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.1 Where an edge can come from|Where an
 
 ## Ask before you build
 
-Building and testing a full strategy takes time, and its result mixes many choices: entries, exits, stops, sizing. The **signal lab** (the Research tab) asks a simpler question first:
+Building and testing a full strategy takes time, and its result mixes many choices: entries, exits, stops, sizing. The **signal lab** (the Research window) asks a simpler question first:
 
 **When this number was high (or low), what happened to the price next?**
 
@@ -99,7 +99,7 @@ Pick **one** number with its settings. Write your prediction down before you pre
 
 **Unseen part:** larger means a better exam and less to learn from. It is always the **newest** part.
 
-**Rules tried:** the app counts every **different** rule for you, together with the Backtest, Optimize and Portfolio tabs. Running the same one again adds nothing. Press **New question** only when you really start a new idea; the old one stays in the research log of the Robustness tab.
+**Rules tried:** the app counts every **different** rule for you, together with the Backtest, Optimize and Portfolio windows. Running the same one again adds nothing. Press **New question** only when you really start a new idea; the old one stays in the research log of the Robustness window.
 
 | Rules tried | Required t |
 |---|---|

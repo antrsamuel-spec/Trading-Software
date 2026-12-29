@@ -138,7 +138,7 @@ describe("panels", () => {
   });
   it("windows can be opened and closed; a window keeps its number (D-130)", () => {
     openWindow("HELP");
-    expect(terminal()).toMatchObject({ active: 4, layout: "custom" });
+    expect(terminal()).toMatchObject({ active: 4, layout: "4" });   // it floats: the four docked ones are as they were
     closePanel(2);
     expect(terminal().tiles.map((t) => t.cell).sort()).toEqual([0, 1, 3]);
     expect(fills(terminal().tiles)).toBe(true);
@@ -191,7 +191,7 @@ describe("panels", () => {
   });
   it("repairs anything stored that is unknown", () => {
     expect(cleanTerminal(null)).toEqual(defaultTerminal());
-    const s = cleanTerminal({ layout: "99", active: 7, panels: [{ fn: "NOPE" }, { fn: "BTST", symbol: "BTC" }, { fn: "DES", symbol: "<b>" }, { fn: "hp", symbol: "ETH", group: "z" }],
+    const s = cleanTerminal({ layout: "99", active: 7, panels: [{ fn: "NOPE" }, { fn: "ACAD", symbol: "BTC" }, { fn: "DES", symbol: "<b>" }, { fn: "hp", symbol: "ETH", group: "z" }],
       watch: ["BTC", "BTC", 3], views: [null, { name: 4 }] });
     expect(s.active).toBe(0);
     expect(s.panels.slice(0, 4).map((p) => p.fn)).toEqual(["W", "GP", "DES", "HP"]);

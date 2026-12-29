@@ -34,6 +34,8 @@ import { Calculator } from "./Calculator";
 import { DESKS } from "./desks";
 import { FN } from "./functions";
 import { Stage } from "../components/Stage";
+import { CvdScreen } from "./CvdScreen";
+import { ToolScreen } from "./ToolScreen";
 import { Pop, SHOW } from "../components/Pop";
 import { GammaField, GreekMap } from "./GammaField";
 import { GammaRegime } from "./GammaRegime";
@@ -68,9 +70,10 @@ const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   MAP: MarketMap, SECT: Sectors, COMP: Compare, CORR: Correlations, PERF: Performance, NITE: Nights, GAPS: Gaps, SEAS: SeasonsScreen, LEAD: Lead, LIKE: Like, PAIR: Pair, COT: CotScreen, SPOT: SpotScreen, LIQ: LiqScreen, MOOD: MoodScreen,
   ECON: World, COUN: CountryPage, ECST: UsFigures, GC: YieldCurves, WIRP: RatePath, FX: Currencies, ENRG: Energy, GLOB: WorldPage, SHIP: Shipping,
   OMON: OptionChain, OVME: Calculator, OVDV: VolSurface, GV: VolHistory, GEX: GammaLadder, GXM: GammaMatrix, GXF: GammaField, GRK: GreekMap, FLOW: OptionFlowScreen, RGM: GammaRegime, RISK: Risk,
-  GP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen,
+  GP: ChartScreen, FPC: ChartScreen, HEAT: ChartScreen, MDM: ChartScreen, CVD: CvdScreen,
   N: Headlines, TOP: Headlines, ECO: EconomicCalendar, ALRT: Alarms,
   EQS: Screener, NOTE: Notes, JRNL: Journal, SAVE: SaveAll, DATA: DataPage, HIST: OwnHistory,
+  NEWS: ToolScreen, SIG: ToolScreen, WHEN: ToolScreen, SCAN: ToolScreen, BLD: ToolScreen, BTST: ToolScreen, OPT: ToolScreen, ROB: ToolScreen, PORT: ToolScreen,
 };
 
 interface Props {
@@ -282,12 +285,12 @@ function PanelBox({ i, meta, zone, visible, onRun, host }: Pick<Props, "meta" | 
         <button type="button" className="term-key" aria-label="Back" title="Back (Backspace)" disabled={!p.back.length} onClick={() => goBack(i)}>‹</button>
         <button type="button" className="term-key" aria-label="Forward" title="Forward" disabled={!p.forward.length} onClick={() => goBack(i, true)}>›</button>
         <button type="button" className="term-key" aria-label="Help" title="What is this? (F1)" onClick={() => runIn(i, { symbol: null, fn: FN("HELP"), arg: p.fn === "HELP" ? "" : p.fn })}>?</button>
-        {!s.full && <button type="button" className="term-key" data-min="" aria-label="Minimize" title="Put away into the taskbar" onClick={() => minimizePanel(i)}>–</button>}
+        <button type="button" className="term-key" data-min="" aria-label="Minimize" title="Put away into the taskbar" onClick={() => minimizePanel(i)}>–</button>
         <button type="button" className="term-key" data-full="" aria-label={s.full ? "Show all windows" : "Maximize"} title={s.full ? "Show all windows" : "Fill the desktop"} aria-pressed={s.full}
           onClick={enlarge}>{s.full ? "▣" : "□"}</button>
         {!s.full && <button type="button" className="term-key" data-dock="" aria-label={floating ? "Dock this window" : "Let this window float"} aria-pressed={!floating}
           title={floating ? "Dock: give it its own place in the layout" : "Float: move it freely over the screen"} onClick={toggle}>{floating ? "⊞" : "⧉"}</button>}
-        {!s.full && <button type="button" className="term-key" aria-label="Close this panel" title="Close this panel" onClick={() => closePanel(i)}>×</button>}
+        <button type="button" className="term-key" aria-label="Close this panel" title="Close this panel" onClick={() => closePanel(i)}>×</button>
       </header>
       <div className="term-body" id={`term-body-${i}`}>
         <Guard label={`The panel "${fn.name}"`} resetKey={`${p.fn}:${p.symbol}`}>

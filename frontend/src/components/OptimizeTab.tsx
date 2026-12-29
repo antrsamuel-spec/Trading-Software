@@ -81,7 +81,7 @@ export function OptimizeTab({ meta, strategies, zone, seed, onRobustness }: Prop
   const [riskGrid, setRiskGrid] = useState<Record<string, string>>({});
   const [seededFrom, setSeededFrom] = useState<string | null>(null);
 
-  // "Optimize this setup" in the Backtest tab hands over the exact setup.
+  // "Optimize this setup" in the Backtest window hands over the exact setup.
   useEffect(() => {
     if (!seed) return;
     const s = seed.setup;
@@ -139,10 +139,10 @@ export function OptimizeTab({ meta, strategies, zone, seed, onRobustness }: Prop
       </div>
 
       {seededFrom && (
-        <div id="opt-seed-note" className="ok">Loaded from the Backtest tab: {seededFrom}. Adjust anything below.</div>
+        <div id="opt-seed-note" className="ok">Loaded from the Backtest window: {seededFrom}. Adjust anything below.</div>
       )}
 
-      <Step n={1} title="Strategy and market" hint="What to optimize. Filled in automatically by Optimize this setup in the Backtest tab." id="opt-step-setup">
+      <Step n={1} title="Strategy and market" hint="What to optimize. Filled in automatically by Optimize this setup in the Backtest window." id="opt-step-setup">
         <StrategyPicker
           strategies={strategies.strategies}
           selected={strategy}

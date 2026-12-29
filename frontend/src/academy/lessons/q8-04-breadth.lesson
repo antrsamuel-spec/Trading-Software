@@ -192,7 +192,7 @@ assert abs(n.mean() / (n.std(ddof=1) / len(n) ** 0.5)) < 2.5, "on random walks t
 Breadth turned something invisible into something worth a careful look. It did not turn it into a certainty.
 
 :::tip
-The desktop shows this kind of list live: `MOST` ranks by move and volume, `EQS` filters by your own conditions ([[screener]]). The Backtest tab runs the whole test of this lesson: see the next step.
+The desktop shows this kind of list live: `MOST` ranks by move and volume, `EQS` filters by your own conditions ([[screener]]). The Backtest window runs the whole test of this lesson: see the next step.
 :::
 
 # The same test in the app

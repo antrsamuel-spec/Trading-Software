@@ -94,7 +94,7 @@ Inside the range: no evidence. Outside: interesting, so check it on **new** exam
 
 ## Step 6: Week 6: test what can be tested
 
-- Footprint and positioning ideas: Research tab, then Backtest ([[AC 6.2 Signal research - does this number predict anything|Signal research: does this number predict anything?]], [[AC 6.7 The Backtest tab - every setting and what it changes|The Backtest tab: every setting and what it changes]]).
+- Footprint and positioning ideas: Research window, then Backtest ([[AC 6.2 Signal research - does this number predict anything|Signal research: does this number predict anything?]], [[AC 6.7 The Backtest window - every setting and what it changes|The Backtest window: every setting and what it changes]]).
 - Orderbook and heatmap ideas: only your logbook. There is no free history.
 - News reactions: log the time of the alert, the move so far and the move after it ([[AC 4.10 News and sudden moves|News and sudden moves]]).
 

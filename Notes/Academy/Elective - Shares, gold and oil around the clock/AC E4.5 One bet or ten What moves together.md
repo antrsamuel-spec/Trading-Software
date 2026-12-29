@@ -119,7 +119,7 @@ $$ \text{own move} = r - \beta \times r_\text{market} $$
 
 Nearly everything was the market. This one line is behind a large part of professional trading, because the rest is what your idea was about:
 
-- **You have an opinion on a company, not on the market.** Buy the share and sell β times as much of the fund. If all fall, the fund's gain pays for it. The app tests such pairs in the **Portfolio** tab and in [[AC Q8.5 Two legs, one position - spot plus perpetual|Two legs, one position: spot plus perpetual]].
+- **You have an opinion on a company, not on the market.** Buy the share and sell β times as much of the fund. If all fall, the fund's gain pays for it. The app tests such pairs in the **Portfolio** window and in [[AC Q8.5 Two legs, one position - spot plus perpetual|Two legs, one position: spot plus perpetual]].
 - **You look for something unusual.** 50 chip makers on one day: the one with the largest **own** move has news, and the others just followed.
 - **You compare two of the same kind.** If two memory makers usually walk together and one falls behind by three usual own moves, either it has bad news or it is out of line ([[AC Q3.8 Cointegration and pairs|Cointegration and pairs]]). Both happen; only a test says how often each.
 

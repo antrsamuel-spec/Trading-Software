@@ -95,7 +95,7 @@ export function Headlines({ i, page, zone, visible, symbol }: ScreenProps) {
         {list.length === 0 && <p className="muted term-note">{!feed.checked ? "Loading…" : top ? "No major headline among the latest." : searching ? `No loaded headline fits "${page.arg}".` : `Nothing about ${coin} or the whole market among the latest headlines.`}</p>}
         {feed.checked > 0 && <p className="term-note news-back"><button type="button" className="btn ghost" data-do="older" disabled={feed.digging || feed.dugOut} onClick={() => void feed.digOlder()}>{feed.digging ? "Loading…" : "Look further back"}</button>
           {oldest && <span className="muted"> {feed.items.length.toLocaleString("en-US")} headlines loaded, the oldest from {formatFull(oldest / 1000, zone)}.</span>}</p>}
-        <p className="muted term-note">Headlines belong to the newsrooms and can be wrong. Not trading advice. The News tab has every headline and the alerts.</p>
+        <p className="muted term-note">Headlines belong to the newsrooms and can be wrong. Not trading advice. The News window has every headline and the alerts.</p>
       </div>
     </div>
   );

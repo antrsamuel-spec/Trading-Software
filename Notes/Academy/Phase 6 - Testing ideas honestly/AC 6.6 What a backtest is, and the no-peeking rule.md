@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p6-06-backtest-basics.lesson
 
 > **In plain words:** A backtest replays history bar by bar and lets a strategy trade it. Its biggest danger is seeing the future. Learn how the app prevents it.
 
-Up: [[Academy Index]] · Previous: [[AC 6.5 Three recipes, step by step|Three recipes, step by step]] · Next: [[AC 6.7 The Backtest tab - every setting and what it changes|The Backtest tab: every setting and what it changes]]
+Up: [[Academy Index]] · Previous: [[AC 6.5 Three recipes, step by step|Three recipes, step by step]] · Next: [[AC 6.7 The Backtest window - every setting and what it changes|The Backtest window: every setting and what it changes]]
 
 | | |
 |---|---|
@@ -31,7 +31,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.5 Three recipes, step by step|Three re
 ## What you will learn
 
 1. Replaying history
-2. The Backtest tab, step by step
+2. The Backtest window, step by step
 3. Look-ahead bias: the most common way backtests lie
 4. How the app prevents peeking
 5. Check yourself (3 questions)
@@ -49,7 +49,7 @@ At the end you get every trade, the equity curve and the statistics (lesson [[AC
 
 A backtest cannot tell you what will happen. It can tell you whether an idea **would have worked** under realistic assumptions, and more importantly, it can quickly show that most ideas would not have.
 
-## Step 2: The Backtest tab, step by step
+## Step 2: The Backtest window, step by step
 
 The tab is laid out as numbered steps, top to bottom:
 
@@ -141,4 +141,4 @@ It often sneaks in innocently: using a bar's close to decide and also to fill; u
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 6.5 Three recipes, step by step|Three recipes, step by step]] · Next: [[AC 6.7 The Backtest tab - every setting and what it changes|The Backtest tab: every setting and what it changes]]
+Up: [[Academy Index]] · Previous: [[AC 6.5 Three recipes, step by step|Three recipes, step by step]] · Next: [[AC 6.7 The Backtest window - every setting and what it changes|The Backtest window: every setting and what it changes]]

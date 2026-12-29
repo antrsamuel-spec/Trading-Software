@@ -76,7 +76,7 @@ The robustness lab (lesson [[AC 6.11 Robustness - skill, luck or fragile|Robustn
 > [!example] In the app: Backtest tab
 > The *Show me* button opens the Backtest tab and outlines the part described here.
 >
-> After a run, the Backtest tab shows the equity curve and the drawdown chart side by side, with the maximum drawdown in the metrics.
+> After a run, the Backtest window shows the equity curve and the drawdown chart side by side, with the maximum drawdown in the metrics.
 
 > [!info] Drawdown details in this app
 > - The app measures drawdown on the equity marked at every bar, including open trades, not only at trade exits. A trade that went deep into loss before recovering still shows that dip.

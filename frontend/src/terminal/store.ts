@@ -9,6 +9,7 @@ import { addTab, cleanTabs, closeTab, duplicateTab, moveTab, renameTab, reopenTa
 import type { Command } from "./command";
 import { DESKS, marketFor, type Desk } from "./desks";
 import { FN, findFn } from "./functions";
+import { isTool, type ToolId } from "./tools";
 import { cleanFloats, dock, openFloat, raise, undock, type Float } from "../chart/windows";
 
 export const TERMINAL_KEY = "terminal.v1";
@@ -24,7 +25,7 @@ export interface Panel extends Page {
   /** Chart settings of this panel (indicators, style ...); cleaned by the chart when it opens. */
   chart?: unknown;
 }
-export interface View { name: string; layout: string; tiles: Tile[]; floats?: Float[]; panels: Panel[] }
+export interface View { name: string; layout: string; tiles: Tile[]; floats?: Float[]; panels: Panel[]; min?: Minimized[] }
 /** A window put away into the taskbar; `docked`: it goes back into the tiled area. */
 export interface Minimized { cell: number; docked: boolean }
 /** Everything one desktop tab holds. */
@@ -72,7 +73,7 @@ const text = (v: unknown, max: number): string | null => (typeof v === "string" 
 const symbolOf = (v: unknown): string | null => (typeof v === "string" && /^[\p{L}\p{N}_]{1,24}$/u.test(v) ? v : null);
 const page = (raw: unknown): Page | null => {
   const r = (raw ?? {}) as Partial<Page>, f = typeof r.fn === "string" ? findFn(r.fn) : undefined, symbol = symbolOf(r.symbol);
-  return f && !f.tab && symbol ? { fn: f.code, arg: text(r.arg, 240) ?? "", symbol } : null;
+  return f && (!f.tab || isTool(f.tab)) && symbol ? { fn: f.code, arg: text(r.arg, 240) ?? "", symbol } : null;
 };
 function cleanPanels(raw: unknown): Panel[] {
   const list = Array.isArray(raw) ? raw : [];
@@ -100,7 +101,8 @@ function cleanLists(raw: unknown, single: unknown): WatchList[] {
 const floatsOf = (r: { floats?: unknown }, tiles: Tile[]): Float[] => cleanFloats(r.floats, new Set(tiles.map((t) => t.cell)), MAX_PANELS);
 const arrangement = (v: Partial<Saved>): Saved => {
   const s = savedTiles(v, "4", MAX_PANELS);
-  return { ...s, floats: floatsOf(v, s.tiles), panels: cleanPanels(v.panels) };
+  const floats = floatsOf(v, s.tiles);
+  return { ...s, floats, panels: cleanPanels(v.panels), min: minOf(v.min, floats) };
 };
 
 const minOf = (raw: unknown, floats: Float[]): Minimized[] => (Array.isArray(raw) ? raw as Partial<Minimized>[] : [])
@@ -235,7 +237,7 @@ export function showAlone(c: Command): void {
   if (c.fn && CHART_FNS.includes(front.panels[front.active]!.fn) && !CHART_FNS.includes(c.fn.code)) {
     const have = openCells(front).find((i) => front.panels[i]!.fn === c.fn!.code);
     if (have !== undefined) restorePanel(have);
-    else openWindow(c.fn.code);
+    else if (openWindow(c.fn.code) === null) spare();
   }
   const s = terminal(), now = s.panels[s.active]!;
   if (now.fn !== c.fn?.code || now.arg !== c.arg || (c.symbol && now.symbol !== c.symbol)) runIn(s.active, c);
@@ -269,21 +271,54 @@ export function openWindow(fn: string, arg = "", symbol?: string): number | null
   const s = terminal(), open = openCells(s), free = s.panels.findIndex((_, i) => !open.includes(i)), now = s.panels[s.active]!;
   if (free < 0) return null;
   const chart = CHART_FNS.includes(fn) && CHART_FNS.includes(now.fn) && open.includes(s.active) ? now.chart : undefined;
-  patchTerminal({ layout: CUSTOM, full: false, active: free, floats: openFloat(s.floats, free),
+  patchTerminal({ layout: s.tiles.length ? s.layout : CUSTOM, full: false, active: free, floats: openFloat(s.floats, free),
     panels: s.panels.map((p, i) => (i === free ? { ...panel(fn, symbol ?? now.symbol, "none", arg), ...(chart ? { chart } : {}) } : p)) });
   return free;
 }
+/** With every window taken, a page gives up its place before a chart does: brings one to the front to be used. */
+function spare(): void {
+  const s = terminal(), open = openCells(s);
+  if (open.length < MAX_PANELS || !CHART_FNS.includes(s.panels[s.active]!.fn)) return;
+  const other = [...open].reverse().find((i) => !CHART_FNS.includes(s.panels[i]!.fn));
+  if (other !== undefined) restorePanel(other);
+}
 /** Runs a command: in a window of its own when `fresh`, else in the window in front. */
 export function place(c: Command, fresh: boolean): void {
+  if (isTool(c.fn?.tab)) { openTool(c.fn!.tab as ToolId, c.fn!.code); return; }
   const s = terminal(), now = s.panels[s.active]!, wanted = c.fn ?? (FN(now.fn).market ? null : FN("DES"));
   if (fresh && wanted && now.fn !== "HELP" && openCells(s).length && openWindow(wanted.code, c.arg, c.symbol ?? undefined) !== null) return;
-  runIn(s.active, c);
+  if (fresh && wanted && !CHART_FNS.includes(wanted.code)) spare();
+  runIn(terminal().active, c);
 }
+/** A tool has one window: it is brought to the front, or opened large. */
+export function openTool(tool: ToolId, code?: string): void {
+  const have = openCells(terminal()).find((i) => FN(terminal().panels[i]!.fn).tab === tool);
+  if (have !== undefined) {
+    restorePanel(have);
+    // Another part of the same tool keeps its window.
+    if (code) patchTerminal({ panels: terminal().panels.map((p, i) => (i === have ? { ...p, fn: code } : p)) });
+    return;
+  }
+  const fn = code ?? FUNCTION_OF[tool], i = openWindow(fn);
+  if (i === null) { spare(); runIn(terminal().active, { symbol: null, fn: FN(fn), arg: "" }); return; }
+  patchTerminal({ floats: terminal().floats.map((f) => (f.cell === i ? { cell: i, x: 0.05, y: 0.02, w: 0.9, h: 0.95 } : f)) });
+}
+const FUNCTION_OF: Record<ToolId, string> = { news: "NEWS", research: "SIG", builder: "BLD", backtest: "BTST", optimize: "OPT", robustness: "ROB", portfolio: "PORT" };
+/** The tools whose windows are in sight, the one in front first. */
+export function shownTools(s: TerminalState = terminal()): string {
+  const seen = openCells(s).filter((i) => !s.min.some((m) => m.cell === i) && (!s.full || i === s.active)).sort((a, b) => Number(b === s.active) - Number(a === s.active));
+  return seen.map((i) => FN(s.panels[i]!.fn).tab).filter(isTool).join();
+}
+export const frontTool = (s: TerminalState = terminal()): ToolId | null => {
+  const tab = openCells(s).includes(s.active) ? FN(s.panels[s.active]!.fn).tab : undefined;
+  return isTool(tab) ? tab : null;
+};
+
 export function minimizePanel(i: number): void {
   const s = terminal(), docked = s.tiles.some((t) => t.cell === i);
   if (s.min.some((m) => m.cell === i) || !openCells(s).includes(i)) return;
   const next = docked ? undock(s.tiles, s.floats, i) : { tiles: s.tiles, floats: s.floats }, min = [...s.min, { cell: i, docked }];
-  patchTerminal({ ...next, layout: CUSTOM, full: false, min, active: activeOf(s.active === i ? undefined : s.active, next.tiles, next.floats, min) });
+  patchTerminal({ ...next, layout: docked || !s.tiles.length ? CUSTOM : s.layout, full: false, min, active: activeOf(s.active === i ? undefined : s.active, next.tiles, next.floats, min) });
 }
 /** Brings a window to the front, out of the taskbar if it is there. */
 export function restorePanel(i: number, ratio = 2): void {
@@ -308,8 +343,9 @@ export function setLayout(id: string): void {
 }
 /** Every panel the same size: a starting layout as it was, an own arrangement in rows. */
 export function evenPanels(): void {
-  const { layout, tiles } = terminal();
-  patchTerminal({ full: false, tiles: layout === CUSTOM ? evenTiles(reading(tiles).map((t) => t.cell)) : tilesOf(presetById(layout).tree) });
+  const { layout, tiles } = terminal(), cells = tiles.map((t) => t.cell).sort((a, b) => a - b);
+  const preset = layout !== CUSTOM && presetById(layout).cells === cells.length ? tilesOf(presetById(layout).tree).map((t) => ({ ...t, cell: cells[t.cell]! })) : null;
+  patchTerminal({ full: false, tiles: preset ?? evenTiles(reading(tiles).map((t) => t.cell)) });
 }
 /** Docks a floating panel into the tiled area, or lets a docked one float. */
 export function floatPanel(i: number, ratio: number): void {
@@ -321,12 +357,12 @@ export function closePanel(i: number): void {
   const s = terminal();
   const tiles = !s.tiles.some((t) => t.cell === i) ? s.tiles : s.tiles.length > 1 ? removeTile(s.tiles, i) : [], floats = s.floats.filter((f) => f.cell !== i), min = s.min.filter((m) => m.cell !== i);
   const seen = floats.filter((f) => !min.some((m) => m.cell === f.cell));
-  patchTerminal({ layout: CUSTOM, full: false, tiles, floats, min, active: s.active === i ? seen[seen.length - 1]?.cell ?? reading(tiles)[0]?.cell ?? i : s.active });
+  patchTerminal({ layout: tiles === s.tiles && tiles.length ? s.layout : CUSTOM, full: false, tiles, floats, min, active: s.active === i ? seen[seen.length - 1]?.cell ?? reading(tiles)[0]?.cell ?? i : s.active });
 }
 export function saveView(name: string): void {
   const s = terminal(), n = name.trim().slice(0, 40);
   if (!n) return;
-  const v: View = { name: n, layout: s.layout, tiles: s.tiles, floats: s.floats, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
+  const v: View = { name: n, layout: s.layout, tiles: s.tiles, floats: s.floats, min: s.min, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
   patchTerminal({ views: [v, ...s.views.filter((x) => x.name !== n)].slice(0, MAX_VIEWS) });
 }
 const tilesFor = (d: Desk): Tile[] => tilesOf(presetById(d.layout).tree);
@@ -334,8 +370,9 @@ const tilesFor = (d: Desk): Tile[] => tilesOf(presetById(d.layout).tree);
 const isDesk = (s: Saved): boolean => !s.floats?.length && DESKS.some((d) => JSON.stringify(s.tiles) === JSON.stringify(tilesFor(d)) && d.pages.every(([fn], k) => s.panels[k]!.fn === fn));
 /** Going from desk to desk keeps what was there before the first one: that is the user's own work. `swap`: going back, which can itself be taken back. */
 function arrange(v: Saved, swap = false): void {
-  const s = terminal(), now = { layout: s.layout, tiles: s.tiles, floats: s.floats, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
-  patchTerminal({ layout: v.layout, tiles: v.tiles, floats: v.floats ?? [], min: [], panels: v.panels, active: reading(v.tiles)[0]?.cell ?? v.floats?.[0]?.cell ?? s.active, full: false, before: swap || !s.before || !isDesk(s) ? now : s.before });
+  const s = terminal(), now = { layout: s.layout, tiles: s.tiles, floats: s.floats, min: s.min, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
+  const floats = v.floats ?? [], min = v.min ?? [], seen = [...reading(v.tiles), ...floats].map((t) => t.cell).filter((c) => !min.some((m) => m.cell === c));
+  patchTerminal({ layout: v.layout, tiles: v.tiles, floats, min, panels: v.panels, active: seen[0] ?? s.active, full: false, before: swap || !s.before || !isDesk(s) ? now : s.before });
 }
 export function openView(name: string): void {
   const v = terminal().views.find((x) => x.name === name);
