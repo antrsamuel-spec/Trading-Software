@@ -246,7 +246,10 @@ export interface StrategiesResponse {
   risk_defaults: RiskSettings;
 }
 
+export interface SplitGroup { group: string; trades: number; win_rate: number; net_pnl: number; expectancy: number }
 export interface Metrics {
+  expectancy?: number | null; average_r?: number | null; trades_with_risk?: number; sortino?: number | null; calmar?: number | null;
+  longest_losing_streak?: number; longest_underwater_days?: number; average_mae?: number | null; average_mfe?: number | null;
   net_pnl: number;
   return_pct: number;
   trades: number;
@@ -296,6 +299,9 @@ export interface DataWindow {
 }
 
 export interface BacktestResponse {
+  benchmark?: { time: number; value: number | null }[];
+  benchmark_metrics?: { net_pnl: number; return_pct: number; max_drawdown: number; max_drawdown_pct: number; funding: number };
+  splits?: Record<string, SplitGroup[]>;
   fingerprint: string;
   strategy: string;
   params: Record<string, number>;

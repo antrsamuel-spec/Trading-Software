@@ -60,7 +60,23 @@ def result_to_dict(result: BacktestResult) -> dict:
         "drawdown": series_points(dd["drawdown"]),
         "drawdown_pct": series_points(dd["drawdown_pct"]),
         "assumptions": ASSUMPTIONS,
+        **_beside(result),
     }
+
+
+def _beside(result: BacktestResult) -> dict:
+    """Buy and hold over the same window with the same capital (item 15), and the splits (item 16)."""
+    bench = result.benchmark
+    if bench is None:
+        return {"splits": result.splits}
+    initial = result.config.initial_capital
+    fall = drawdown(bench)
+    final = float(bench.iloc[-1])
+    return {"splits": result.splits, "benchmark": series_points(bench),
+            "benchmark_metrics": _clean_dict({"net_pnl": final - initial, "return_pct": (final - initial) / initial * 100.0,
+                                              "max_drawdown": float(-fall["drawdown"].min()),
+                                              "max_drawdown_pct": float(-fall["drawdown_pct"].min()),
+                                              "funding": result.benchmark_funding})}
 
 
 def trades_to_csv(trades: list[Trade]) -> str:

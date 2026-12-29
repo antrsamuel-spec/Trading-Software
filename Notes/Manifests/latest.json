@@ -595,9 +595,9 @@
   "sha256": "d99b7c806adb7d86dd5335fab1f0bd381c1831cca2c1318876a1cb37b3b12bb5"
  },
  "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.8 Reading backtest results.md": {
-  "bytes": 7739,
-  "lines": 141,
-  "sha256": "6e82bcbce9ca02f4600844b29d7f327ed5aca47d239b8017c56ee000b3e9c905"
+  "bytes": 8658,
+  "lines": 149,
+  "sha256": "b23d9078291c719e7da93bfacd3ac47aca3e66752c6177dfcb5d5e3e789b5976"
  },
  "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.9 The statistics you need.md": {
   "bytes": 6304,
@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 109490,
-  "lines": 895,
-  "sha256": "8fae14d564eda12b81ba59ab5663dedfed52370ec2af1f6d1ec2edf94e420100"
+  "bytes": 109616,
+  "lines": 896,
+  "sha256": "095a4d02f2cfa0d6a29870db022cb874c0ba8880d239d14fc3fb1de694e5f088"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5190,9 +5190,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 5832,
-  "lines": 78,
-  "sha256": "ce193f756205b2ef4b6abdd7e4b04016934337be91c9a77977590b3d8c11e904"
+  "bytes": 6087,
+  "lines": 80,
+  "sha256": "cb9771697cda4b3969851b6dbb0d12830fefca564f933290e8a21bfcb3001a7a"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -5955,9 +5955,9 @@
   "sha256": "e77fded9c8157ccf0fccbf913d12621d54a7cbda0fa10bf9b8ad22a2ff115ff1"
  },
  "frontend/src/academy/lessons/p6-08-backtest-results.lesson": {
-  "bytes": 5204,
-  "lines": 99,
-  "sha256": "783e9de7ff2f207da0f2da585d4ca3976ff563566409f8a083f5ef9eb4da674c"
+  "bytes": 5980,
+  "lines": 105,
+  "sha256": "b9b673caa07987d0d5b0baa00140be4fa3ca4f9accdaed1406ad4b82bf043424"
  },
  "frontend/src/academy/lessons/p6-09-statistics.lesson": {
   "bytes": 4196,
@@ -6495,9 +6495,9 @@
   "sha256": "a65ef540b893d6f90974b7fba0fe32d0a7d8d2226b7071c5ef67e7fe984e5275"
  },
  "frontend/src/api.ts": {
-  "bytes": 27462,
-  "lines": 698,
-  "sha256": "057cd4c9a0fc922023094e226b2d1795aa6cf7e57e5d0de6736e383a34258974"
+  "bytes": 28063,
+  "lines": 704,
+  "sha256": "3d5224ca2adb7bad4ee014e61881755317d312709a6e165e1c03960b8c765c1d"
  },
  "frontend/src/appearance.test.ts": {
   "bytes": 2826,
@@ -6810,14 +6810,19 @@
   "sha256": "e0e32ad5a72ebc43578ffd2c7bc33aa8860f4aa63adb5f66fdd635d5562a02c8"
  },
  "frontend/src/components/BacktestTab.tsx": {
-  "bytes": 15963,
-  "lines": 333,
-  "sha256": "3c256cf556830acfc6c593b2a0426b58280bd739e7d13d483efe40bfe034c312"
+  "bytes": 16137,
+  "lines": 337,
+  "sha256": "27fd38cded45d012cb13a360f269adc04c042ed6adec7200e837ccedfd2b81dc"
  },
  "frontend/src/components/BandChart.tsx": {
   "bytes": 4690,
   "lines": 56,
   "sha256": "87658947b11329c890bbe26c0cbae790d5308fac94cb6b340308d67b45390e1f"
+ },
+ "frontend/src/components/BesideResults.tsx": {
+  "bytes": 2002,
+  "lines": 40,
+  "sha256": "78d933ce996030a2d5c07c839ede8708bd44b572516c0a0cd2c2e42e7e8f08e7"
  },
  "frontend/src/components/BuilderTab.tsx": {
   "bytes": 22357,
@@ -6975,9 +6980,9 @@
   "sha256": "74c94779412b55f090938036de3b6b61436e9bdce8582c6d84262ebbcd5dfcdc"
  },
  "frontend/src/components/MetricsGrid.tsx": {
-  "bytes": 2496,
-  "lines": 30,
-  "sha256": "9939e6d99b3375709673af34bc9ad88dd2a173a91a71b87e1a9417d1cef5ff52"
+  "bytes": 4067,
+  "lines": 38,
+  "sha256": "dc5a862faf7af71b39d1edd2ee60adf7dcb839f4328f05142cc999198fdc0c4b"
  },
  "frontend/src/components/MiniCharts.tsx": {
   "bytes": 4060,
@@ -7055,9 +7060,9 @@
   "sha256": "98ae7e79320227f2a39eb2c18b2c580ec8dd430e9bd9a632393bb26b7d5ca0e4"
  },
  "frontend/src/components/SeriesChart.tsx": {
-  "bytes": 3126,
-  "lines": 78,
-  "sha256": "f6be8f8cbc6238eb035020f512bae3183a091c695443ae8951f38c902da246fd"
+  "bytes": 3778,
+  "lines": 84,
+  "sha256": "538c66b55b600c05c391729af05b44eebf1b1606b1a3f66862be57cc339c05d4"
  },
  "frontend/src/components/ShortcutKeys.tsx": {
   "bytes": 982,
@@ -8689,6 +8694,11 @@
   "lines": 1,
   "sha256": "a1739402451dbd6d69e151a5c01a6371a362544fb6622325bfff5d6639700dbc"
  },
+ "src/tradinglab/backtest/analysis.py": {
+  "bytes": 4805,
+  "lines": 83,
+  "sha256": "de6ee9573f48775eba0980c91ac0854ae793d632424f73695a7c283775145c35"
+ },
  "src/tradinglab/backtest/config.py": {
   "bytes": 2296,
   "lines": 55,
@@ -8700,9 +8710,9 @@
   "sha256": "bf83957c38fca882230ba12ff245e8d8863eeba649b8ab50f86ffa1f4643aec7"
  },
  "src/tradinglab/backtest/engine.py": {
-  "bytes": 16289,
-  "lines": 332,
-  "sha256": "33a18bc5bf2d0a4a85473204f1c8186c041fcec86a2c7b2c960201d94aeb6d67"
+  "bytes": 17160,
+  "lines": 343,
+  "sha256": "d3c4f6d1f7c3a355bf5484edee6d3d59c9ec304fbcdc24d72fa144862bc147d1"
  },
  "src/tradinglab/backtest/evaluation.py": {
   "bytes": 6941,
@@ -8715,9 +8725,9 @@
   "sha256": "f06f83c51b3cd8d795c9651c8ae3b786ee6e4ae14f81d13f2df1d3177f2ed1b0"
  },
  "src/tradinglab/backtest/metrics.py": {
-  "bytes": 4778,
-  "lines": 113,
-  "sha256": "4a8651c681ab8bcdf3925a9d7b74b40e27efb673e1101ce8c12aff167bc4d459"
+  "bytes": 7229,
+  "lines": 164,
+  "sha256": "b9cbe7b7f641c7ae50e905ed39c6a63e807812b4cada5251613bc13e21f809f7"
  },
  "src/tradinglab/backtest/orderflow_strategies.py": {
   "bytes": 5430,
@@ -8725,9 +8735,9 @@
   "sha256": "969ef9acfc21d60ca6741b55dc35ec994a443cbaade574dde74060d25de91b8e"
  },
  "src/tradinglab/backtest/orders.py": {
-  "bytes": 3150,
-  "lines": 97,
-  "sha256": "52f1758f0518eeaf3c20c4b4fc650fe4a7b2cdd5de16af800b3ec0111bf7ce4d"
+  "bytes": 3405,
+  "lines": 100,
+  "sha256": "a248b873581591759dab5304e63a660fdab4ee60b86cbc331bba03a0750bb9f9"
  },
  "src/tradinglab/backtest/payments.py": {
   "bytes": 2167,
@@ -8750,9 +8760,9 @@
   "sha256": "69922aa49e9e9eca53309de3bd7d6704264eadc942006fe1ffc2f93cc4b148fd"
  },
  "src/tradinglab/backtest/report.py": {
-  "bytes": 4681,
-  "lines": 111,
-  "sha256": "27be0c5700fe5cb701528c759bf773877a283cf2d3f31d613dd503739efaa41a"
+  "bytes": 5533,
+  "lines": 127,
+  "sha256": "e897d136679eee3108ebf9fb59cc5e7933fa7d6731ecfb5740de4b7c32566203"
  },
  "src/tradinglab/backtest/risk.py": {
   "bytes": 9421,
@@ -9228,6 +9238,11 @@
   "bytes": 8058,
   "lines": 147,
   "sha256": "27980c316f21131a0ec89eb57f648cbb6a94ac3f420622272fe5addbef52451e"
+ },
+ "tests/test_more_metrics.py": {
+  "bytes": 4193,
+  "lines": 77,
+  "sha256": "ffb7a6ee95caf199daaf4d2652501db2f654ed06f5b040b035fd3b335d145028"
  },
  "tests/test_number_compare.py": {
   "bytes": 1940,

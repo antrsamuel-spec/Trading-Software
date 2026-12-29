@@ -17,6 +17,7 @@ import { costFields, orderflowSelection, ownRisk, positioningSelection, standard
 import { DataSelector, defaultSymbol } from "./DataSelector";
 import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { FreshnessBadge } from "./FreshnessBadge";
+import { BenchmarkLine, SplitTable } from "./BesideResults";
 import { MetricsGrid } from "./MetricsGrid";
 import { SeriesChart } from "./SeriesChart";
 import { defaultParamText, parseParams, StrategyPicker, type ParamText } from "./StrategyForm";
@@ -271,9 +272,10 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
           {repro && <div id="bt-repro" className={repro.startsWith("Identical") ? "ok" : "banner"}>{repro}</div>}
 
           <MetricsGrid metrics={result.metrics} id="bt-metrics" />
+          <BenchmarkLine result={result} />
 
           <div className="chart-pair">
-            <SeriesChart id="bt-equity" title="Equity curve" points={result.equity} color={palette.accent} zone={zone} />
+            <SeriesChart id="bt-equity" title="Equity curve" points={result.equity} compare={result.benchmark} color={palette.accent} zone={zone} />
             <SeriesChart id="bt-drawdown" title="Drawdown ($)" points={result.drawdown} color={palette.down} zone={zone} invert />
           </div>
 
@@ -307,6 +309,8 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
               </tbody>
             </table>
           </div>
+
+          <SplitTable result={result} />
 
           <details className="assumptions">
             <summary>Assumptions behind these numbers</summary>

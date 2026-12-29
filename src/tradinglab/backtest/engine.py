@@ -34,6 +34,7 @@ import numpy as np
 import pandas as pd
 
 from ..contracts import ContractSpec
+from .analysis import buy_and_hold, splits, with_excursions
 from .config import ExecutionConfig
 from .context import ORDERFLOW_COLUMNS, BarView, Context
 from .metrics import Metrics, compute_metrics
@@ -60,6 +61,9 @@ class BacktestResult:
     metrics: Metrics
     fingerprint: str
     warnings: list[str] = field(default_factory=list)
+    benchmark: pd.Series | None = None    # buy and hold over the same window (brief item 15)
+    benchmark_funding: float = 0.0
+    splits: dict = field(default_factory=dict)
 
 
 def _iso(ns: int) -> str:
@@ -99,6 +103,7 @@ class _Book:
         self.average = 0.0
         self.entry_commission_per_unit = 0.0  # average commission paid to open each unit held
         self.funding_per_unit = 0.0           # payments received (+) or paid (-) so far for each unit held
+        self.risk_per_unit = 0.0              # money to the protective stop, as set when the units were bought
         self.funding = 0.0                    # all payments of the test
         self.cash = config.initial_capital
         self.stop: float | None = None
@@ -147,12 +152,13 @@ class _Book:
                 entry_time=_iso(self.times[self.episode_start]), entry_price=self.average,
                 exit_time=_iso(self.times[i]), exit_price=price, bars_held=i - self.episode_start,
                 gross_pnl=gross, commission=trade_commission, net_pnl=gross - trade_commission + funding,
-                exit_reason=reason or tag or kind, entry_tag=self.episode_tag, funding=funding,
+                exit_reason=reason or tag or kind, entry_tag=self.episode_tag, funding=funding, risk=closing * self.risk_per_unit,
             ))
             self.position -= direction * closing
             remaining = signed + direction * closing
             if self.position == 0:
                 self.average, self.stop, self.entry_commission_per_unit, self.funding_per_unit = 0.0, None, 0.0, 0.0
+                self.risk_per_unit = 0.0
         if remaining != 0:
             if self.position == 0:
                 self.episode_start, self.episode_tag = i, tag
@@ -161,6 +167,8 @@ class _Book:
             self.entry_commission_per_unit = (self.entry_commission_per_unit * abs(self.position)
                                               + per_unit * abs(remaining)) / total
             self.funding_per_unit *= abs(self.position) / total   # what was added now has not paid anything yet
+            self.risk_per_unit = (self.risk_per_unit * abs(self.position)
+                                  + (stop_distance or 0.0) * self.point_value * abs(remaining)) / total
             self.position += remaining
             if stop_distance is not None:
                 # On the tick grid, rounded away from the entry: the pessimistic side.
@@ -324,9 +332,12 @@ def run_backtest(bars: pd.DataFrame, strategy: Strategy, spec: ContractSpec, con
     index = bars.index[trade_start:]
     equity_series = pd.Series(equity[trade_start:], index=index, name="equity")
     position_series = pd.Series(position[trade_start:], index=index, name="position")
-    window_trades = book.trades  # orders before trade_start were discarded, so all trades are in the window
+    window_trades = with_excursions(book.trades, bars, spec.point_value)  # all inside the window: earlier orders were discarded
     metrics = compute_metrics(window_trades, book.fills, equity_series, position_series,
                               config.initial_capital, spec.session, spec.session.annualization_days, book.funding)
+    benchmark, benchmark_funding = buy_and_hold(bars, trade_start, spec, config, due_open, due_inside)
     return BacktestResult(strategy.name, dict(strategy.params), spec.symbol, config, window_trades, book.fills,
                           equity_series, position_series, decisions, metrics,
-                          fingerprint(bars, strategy, config, trade_start, spec.symbol))
+                          fingerprint(bars, strategy, config, trade_start, spec.symbol),
+                          benchmark=benchmark, benchmark_funding=benchmark_funding,
+                          splits=splits(window_trades, bars))

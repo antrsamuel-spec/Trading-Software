@@ -606,6 +606,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/AlarmCenter.tsx` | Price alarms in the top bar ([[D-108 Drawings alarms shortcuts setups\|D-108]]): a bell with the number of waiting alarms, the list, sound on or off, and a notice when one goes off |
 | `frontend/src/components/BacktestModes.tsx` | The Backtest tab: one market, a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]), or spot against perpetual ([[D-136 Spot and perpetual as one position\|D-136]]) |
 | `frontend/src/components/BandChart.tsx` | One year of a weekly figure against what is usual for the season ([[D-144 Options desk, rates and the world\|D-144]]) |
+| `frontend/src/components/BesideResults.tsx` | Beside a backtest's figures: buying and holding over the same window (item 15), and the results split up (item 16) |
 | `frontend/src/components/ConditionAlerts.tsx` | Condition alerts in the bell's panel (OBRIUM item 7, [[D-175 Condition alerts in the bell panel\|D-175]]): the rules, a form for a new one, and what has fired |
 | `frontend/src/components/CurveChart.tsx` | Chart of yield curves by maturity ([[D-126 World economy from official sources\|D-126]]) |
 | `frontend/src/components/DataHealth.tsx` | The indicator in the top bar (OBRIUM item 2): is what is on screen current, and if not, since when |
@@ -789,6 +790,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `src/tradinglab/api/ranking_routes.py` | Ranking backtest endpoints ([[D-135 Ranking backtest over the largest coins\|D-135]]): load the data in short steps, then run |
 | `src/tradinglab/api/two_leg_routes.py` | Two-leg backtest endpoints ([[D-136 Spot and perpetual as one position\|D-136]]): load the data in short steps, then run |
 | `src/tradinglab/backtest/__init__.py` | Bar-based, event-driven backtesting engine |
+| `src/tradinglab/backtest/analysis.py` | Beside a backtest (brief items 15 and 16): buying and holding over the same window, how far each trade went against and for the position, and the results split by when and how the trades were made |
 | `src/tradinglab/backtest/payments.py` | What a perpetual contract pays or costs while it is held: funding, and dividends ([[D-146 Splits and payments count everywhere\|D-146]]) |
 | `src/tradinglab/backtest/ranking.py` | Ranking backtest over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]): rank, hold the top and the bottom, rebalance |
 | `src/tradinglab/backtest/ranking_data.py` | Data for the ranking backtest: daily candles and funding of every coin that mattered, also delisted ones ([[D-135 Ranking backtest over the largest coins\|D-135]]) |
@@ -835,6 +837,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/test_legal.py` | Public access rules, legal settings and security headers ([[D-091 Legal framework and public access\|D-091]], Notes/Legal LG-32, LG-33) |
 | `tests/test_local_history.py` | The user's own long history of open interest and funding ([[D-137 Your own long history\|D-137]]) |
 | `tests/test_money.py` | Money, mood and attention ([[D-153 Dollar liquidity counts late\|D-153]] to [[D-155 Attention is read from Wikipedia two days late\|D-155]]): when each figure may be used, and what the measures make of it |
+| `tests/test_more_metrics.py` | Buy-and-hold beside a backtest, and the further figures (brief items 15 and 16), worked out by hand |
 | `tests/test_number_compare.py` | The rules of the number check (OBRIUM item 30): a figure as shown against the exchange's own |
 | `tests/test_other_markets.py` | Another market as a measure ([[D-150 Another market as a measure\|D-150]]): it is loaded over the same window, known at the same close, and checked for look-ahead |
 | `tests/test_payments.py` | Funding payments and dividends inside a backtest ([[D-146 Splits and payments count everywhere\|D-146]]) |

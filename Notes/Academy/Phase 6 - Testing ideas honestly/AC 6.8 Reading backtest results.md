@@ -25,6 +25,8 @@ Up: [[Academy Index]] · Previous: [[AC 6.7 The Backtest tab - every setting and
 **Learn these first:** [[AC 6.7 The Backtest tab - every setting and what it changes|The Backtest tab: every setting and what it changes]] and [[AC 4.6 Expectancy - what one trade is worth on average|Expectancy: what one trade is worth on average]]
 
 > [!abstract]- Words used here
+> - **Expectancy**: The average result of one trade after costs.
+> - **MAE / MFE**: The worst and the best point of a trade while it was open.
 > - **Drawdown**: How far the account has fallen from its highest point.
 > - **Slippage**: The difference between the price you wanted and the price you got.
 > - **Stop-loss**: An order that closes a losing trade at a set price.
@@ -65,6 +67,12 @@ All figures include commission and slippage.
 | **Profit factor** | Total won ÷ total lost | Above 1 = more won than lost; 1.1 is thin, 1.5+ is strong for a backtest |
 | **Max drawdown** | Deepest fall from an equity peak | The pain you must expect, at least (lesson [[AC 4.7 Drawdowns and losing streaks\|Drawdowns and losing streaks]]) |
 | **Sharpe ratio** | Return relative to the bumpiness of daily returns, annualised | Above 1 is good; unreliable over a few weeks |
+| **Expectancy** | Average net result of one trade | Below zero, more trades only lose more |
+| **Average R** | Result divided by the money risked to the stop | Needs a stop; compares trades of different size |
+| **Sortino, Calmar** | Return against losing days only; yearly return against the deepest fall | Both swing widely over short tests |
+| **Longest losing streak, time under water** | Losses in a row; longest wait for a new equity high | What you would have had to sit through |
+| **Worst and best point (MAE, MFE)** | How far trades stood against you and for you while open | A best point far above the average win means much is given back |
+| **Buy and hold** | The same money simply holding the market | A strategy that does worse has to justify itself by risk |
 | **Time in market** | Share of bars with a position open | Low time in market means less exposure to risk |
 | **Commission paid, slippage cost** | What costs took | Compare with net P&L: costs larger than profit is a warning |
 

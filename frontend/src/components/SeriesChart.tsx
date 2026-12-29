@@ -1,4 +1,4 @@
-import { AreaSeries, type IChartApi, type ISeriesApi, type Time, type UTCTimestamp } from "lightweight-charts";
+import { AreaSeries, LineSeries, type IChartApi, type ISeriesApi, type Time, type UTCTimestamp } from "lightweight-charts";
 import { useEffect, useRef } from "react";
 
 import type { Point } from "../api";
@@ -15,27 +15,31 @@ interface Props {
   zone: Zone;
   invert?: boolean; // drawdown: area hangs down from zero
   precision?: number; // decimals on the price scale
+  compare?: Point[] | undefined; // a second, plain line (buy and hold)
 }
 
 /** Small time-series chart for equity and drawdown curves. */
-export function SeriesChart({ id, title, points, color, zone, invert = false, precision = 2 }: Props) {
+export function SeriesChart({ id, title, points, color, zone, invert = false, precision = 2, compare }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null), turn = useRef<(zone: Zone) => void>(() => {});
   const fitted = useRef<ReturnType<typeof keepFitted> | null>(null);
   const seriesRef = useRef<ISeriesApi<"Area"> | null>(null);
   const themeVersion = useThemeVersion();
+  const otherRef = useRef<ISeriesApi<"Line"> | null>(null);
 
   useEffect(() => {
     if (!container.current) return;
-    const made = zoneChart(container.current, zone, { autoSize: true, timeScale: { timeVisible: true } }), chart = made.chart;
+    const made = zoneChart(container.current, zone, { autoSize: true, timeScale: { timeVisible: true, minBarSpacing: 0.001 } }), chart = made.chart;   // every point of a long test fits
     turn.current = made.turn;
     seriesRef.current = chart.addSeries(AreaSeries, { lineWidth: 2, priceLineVisible: false });
+    otherRef.current = chart.addSeries(LineSeries, { lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
     chartRef.current = chart;
     fitted.current = keepFitted(chart, container.current);
     return () => {
       fitted.current?.stop();
       chartRef.current = null;
       seriesRef.current = null;
+      otherRef.current = null;
       chart.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- another zone turns the chart below
@@ -51,6 +55,7 @@ export function SeriesChart({ id, title, points, color, zone, invert = false, pr
       invertFilledArea: invert,
       priceFormat: valueFormat(precision),
     });
+    otherRef.current?.applyOptions({ color: palette.muted, priceFormat: valueFormat(precision) });
   }, [color, invert, precision, themeVersion]);
 
   useEffect(() => {
@@ -66,8 +71,9 @@ export function SeriesChart({ id, title, points, color, zone, invert = false, pr
       .filter((p): p is { time: number; value: number } => p.value !== null)
       .map((p) => ({ time: p.time as UTCTimestamp, value: p.value }));
     seriesRef.current?.setData(data);
+    otherRef.current?.setData((compare ?? []).filter((p): p is { time: number; value: number } => p.value !== null).map((p) => ({ time: p.time as UTCTimestamp, value: p.value })));
     fitted.current?.fit();
-  }, [points]);
+  }, [points, compare]);
 
   return (
     <figure className="series-chart">
