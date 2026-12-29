@@ -295,9 +295,9 @@
   "sha256": "1c33c0ba62fb07c6bcd8ad357c067df848b4d2f1fc1ca1e0f0b4ad6e1de17f94"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.6 Live candles and the orderbook.md": {
-  "bytes": 6107,
-  "lines": 122,
-  "sha256": "9344bba29c52f1db40516460a19505c910f4d27706f5ae350efb50458f85e4c7"
+  "bytes": 6934,
+  "lines": 133,
+  "sha256": "de68da8f484e749cfe40fc6a0a40e92e6909060e79cb9c61ab5d18ea25e2663e"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.7 The terminal and its command line.md": {
   "bytes": 8128,
@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 112358,
-  "lines": 918,
-  "sha256": "30069ae6ff3120a711b231ae2ae501fff73a649a03ec6bcaabd7526f24a594e4"
+  "bytes": 112567,
+  "lines": 920,
+  "sha256": "2b74dc1325b218665ed37ecda706c1e665481f62e96f19c2c6d862b8a91bc2ee"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5690,9 +5690,9 @@
   "sha256": "06e999ac2826e284fa4f5a2e04826b7e435613df86fb753b60d1a020de8c3ea8"
  },
  "frontend/src/academy/lessons/p2-6-live-charts.lesson": {
-  "bytes": 4263,
-  "lines": 89,
-  "sha256": "87afff350cd74f5a632a34ca69a6bee8f89a9dc86e2cbed2cbb8d8e5ae93c067"
+  "bytes": 5048,
+  "lines": 99,
+  "sha256": "63a021a49f17751e1e5a971e0a36df2350444e43a5934397ade3d8024fc998da"
  },
  "frontend/src/academy/lessons/p2-7-terminal-commands.lesson": {
   "bytes": 6379,
@@ -6585,19 +6585,19 @@
   "sha256": "ab096e5d730433feff16e8645880bee5cc8aacf2c54575d388175647d1e00d04"
  },
  "frontend/src/chart/footprintLayer.ts": {
-  "bytes": 18431,
-  "lines": 275,
-  "sha256": "c9eab83bdea7c240a33bffa2f3c30f9d3597ba72590ada8a547c4cb08597d27b"
+  "bytes": 21830,
+  "lines": 322,
+  "sha256": "7fd1824c4546b93565f4257e0b44ea6eac9f9644d2b2f7a02517eba333f0354d"
  },
  "frontend/src/chart/footprintSettings.ts": {
-  "bytes": 5701,
-  "lines": 65,
-  "sha256": "164464c20b2865c23553216591c0642a9a9157cde5d47419ba3f7f5d1525b1fb"
+  "bytes": 6748,
+  "lines": 77,
+  "sha256": "69beca52631564fe586a7e860605a05d4e0114da0ea2cf3b00294696f8f10433"
  },
  "frontend/src/chart/footprintShapes.ts": {
-  "bytes": 2223,
-  "lines": 34,
-  "sha256": "7d8a9e752bd3a83aefefd28946f48ae64e5952db766a1633c4365c0a9072b20e"
+  "bytes": 4438,
+  "lines": 69,
+  "sha256": "d01cbb14964280b5b5df927678cd8037a3b05362f24006949ec89cd6986b3e3b"
  },
  "frontend/src/chart/glide.ts": {
   "bytes": 6507,
@@ -7348,6 +7348,11 @@
   "bytes": 1576,
   "lines": 30,
   "sha256": "542737ce7cfa78c93291f08cfe9adfc0ee5f90f743f8e73f1593c55b03d81ef9"
+ },
+ "frontend/src/footprintColumns.test.ts": {
+  "bytes": 2046,
+  "lines": 42,
+  "sha256": "6213dc52df2a1ac55a78c7cd15d13ea0b442fa5abc1f00b19c6f9b9ab1c963a4"
  },
  "frontend/src/footprintGrid.ts": {
   "bytes": 5883,
@@ -8640,9 +8645,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 367976,
-  "lines": 3816,
-  "sha256": "5caebe907552315d67bb39febc3a4f9a0c7a7d9aab7b4e4475aae4298a83d2c7"
+  "bytes": 368932,
+  "lines": 3825,
+  "sha256": "891a9afd07fb6849c51b800d10d2de224d27cd98d59d9570cd3b289ebe769f4f"
  },
  "scripts/ui_check_parallel.mjs": {
   "bytes": 2830,

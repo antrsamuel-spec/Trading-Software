@@ -3634,7 +3634,16 @@ try {
     await part("foot.numbers"); await setValue("look-foot-content", "total"); await sleep(800);
     const drawn = await js(`document.querySelector("[data-footprint]")?.dataset.footprint ?? "none"`);
     check("a right click on a footprint opens its boxes, and the numbers follow them", foot === "foot" && / total(-short)? /.test(drawn), `${foot} | ${drawn} | ${await js(`document.getElementById("chart-cell")?.textContent.slice(-300)`)}`);
-    await setValue("look-foot-content", "auto"); await closeAll();
+    await setValue("look-foot-content", "auto");
+    await part("foot.columns"); await setValue("look-foot-col2", "delta"); await setValue("look-foot-col3", "total");
+    await part("foot.singles"); await js(`document.getElementById("look-foot-single").click()`);
+    await part("foot.clusters"); await js(`document.getElementById("look-foot-cluster").click()`); await sleep(900);
+    const extra = await js(`document.querySelector("[data-footprint-extra]")?.dataset.footprintExtra ?? "none"`);
+    check("the footprint adds its columns, single prints and volume clusters", /^delta\+total \d+ clusters$/.test(extra), extra);
+    await closeAll(); await snap("foot-columns");
+    await rc("#chart"); await part("foot.columns"); await setValue("look-foot-col2", "off"); await setValue("look-foot-col3", "off");
+    await part("foot.singles"); await js(`document.getElementById("look-foot-single").click()`);
+    await part("foot.clusters"); await js(`document.getElementById("look-foot-cluster").click()`); await closeAll();
     await setValue("chart-type", "liveheat"); await sleep(8000);
     await rc("#live-heatmap"); const heat = await boxes();
     await part("heat.colors"); await setValue("look-heat-ramp", "fire"); await sleep(800);

@@ -2,7 +2,7 @@
  * price rows tinted by who was aggressive there, with sold × bought volume written in; zoomed out it is an ordinary candle.
  * Like professional order-flow platforms, rows too thin for numbers are combined on screen, the numbers shrink and shorten
  * to fit narrow candles, and diagonal imbalances are written in bold buyer or seller colour. */
-import { bars, split, valueArea, type CellShape } from "./footprintShapes";
+import { bars, clusters, columns, singlePrints, split, valueArea, type CellShape } from "./footprintShapes";
 import type { IChartApi, IPrimitivePaneRenderer, IPrimitivePaneView, ISeriesApi, ISeriesPrimitive, SeriesAttachedParameter, SeriesType, Time } from "lightweight-charts";
 
 import type { FootprintBar } from "../api";
@@ -40,6 +40,7 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
   private maxFor = -1;
   private numbers: Numbers = "none";
   private look: Look = {};
+  private singles: { factor: number; bars: readonly FootprintBar[]; map: Map<number, Set<number>> } | null = null;
 
   /** `indexOf` gives a bar's place on the time axis; `onRows` hears the row size and the numbers shown when zooming changes them. */
   constructor(private readonly indexOf: (time: number) => number | undefined, private readonly onRows: (size: number, numbers: Numbers) => void = () => {}) {
@@ -89,6 +90,13 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
     return m;
   }
 
+  /** Single prints of every loaded candle, worked out again when the candles or the row size change. */
+  private singlePrints(): Map<number, Set<number>> {
+    if (this.singles?.factor !== this.factor || this.singles.bars !== this.bars)
+      this.singles = { factor: this.factor, bars: this.bars, map: singlePrints(this.bars.map((b) => ({ time: b.time, levels: this.rows(b).levels })), this.shownRowSize()) };
+    return this.singles.map;
+  }
+
   /** Colour strength is relative to the busiest drawn row of everything loaded. */
   private busiest(): number {
     if (this.maxFor !== this.factor) {
@@ -123,8 +131,10 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
 
     target.useBitmapCoordinateSpace(({ context: ctx, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
       const candleShown = this.opt<boolean>("foot.candleShow");
+      const extras = [this.opt<string>("foot.col2"), this.opt<string>("foot.col3")].filter((c) => c !== "off");
       const half = spacing * 0.48, candleCss = candleShown ? Math.max(2, Math.min(this.opt<number>("foot.candleWidth"), spacing * 0.07)) : 0;
-      const cellCss = 2 * half - candleCss - 2;
+      // The first column takes two parts of the width, each extra one part.
+      const cellCss = (2 * half - candleCss - 2) * 2 / (2 + extras.length);
       const content = this.opt<string>("foot.content"), length = this.opt<string>("foot.format");
       const fontMin = this.opt<number>("foot.fontMin"), fontMax = Math.max(fontMin, this.opt<number>("foot.fontMax"));
       // One number size for every visible candle, as large as the row and the longest number allow. Like professional
@@ -180,6 +190,9 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
       const busiestRow = (rows: MergedBar) => rows.levels.reduce((m, l) => Math.max(m, l.total), 0);
       const busiestSide = (rows: MergedBar) => rows.levels.reduce((m, l) => Math.max(m, l.bid, l.ask), 0);
       const screenRow = visible.reduce((m, v) => Math.max(m, busiestRow(v.rows)), 0), screenSide = visible.reduce((m, v) => Math.max(m, busiestSide(v.rows)), 0);
+      const singles = this.opt<boolean>("foot.single") ? this.singlePrints() : null, singleColour = own("foot.singleColor", palette.text);
+      const cluster = this.opt<boolean>("foot.cluster"), clusterColour = own("foot.clusterColor", palette.orange);
+      chart.chartElement().dataset.footprintExtra = `${extras.join("+") || "off"} ${singles ? [...singles.values()].reduce((n, s) => n + s.size, 0) : "off"} ${cluster ? "clusters" : "off"}`;
       chart.chartElement().dataset.footprintShape = `${shape} ${side} ${vaShow ? this.opt<number>("foot.vaShare") : "off"}`;
       // For the check script: what is drawn (number size in CSS pixels, which numbers, rows combined, bar width).
       chart.chartElement().dataset.footprint = `${font.toFixed(1)} ${numbers}${format === tight ? "-short" : ""} ${factor} ${spacing.toFixed(0)}`;
@@ -188,7 +201,8 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
       for (const { bar, centre, rows } of visible) {
         const left = Math.round((centre - half) * hr), right = Math.round((centre + half) * hr);
         const candleWidth = candleShown ? Math.max(2, Math.round(candleCss * hr)) : 0, start = left + candleWidth + Math.round(2 * hr);
-        const { cells, profile } = split(start, right - start, side, share), x0 = cells.x, width = cells.w;
+        const { cells, profile } = split(start, right - start, side, share), [first, ...beside] = columns(cells.x, cells.w, extras.length, Math.max(1, Math.round(2 * hr))), x0 = first!.x, width = first!.w;
+        const single = singles?.get(bar.time);
         const most = perCandle ? busiestRow(rows) : screenRow, mostSide = perCandle ? busiestSide(rows) : screenSide;
         const area = vaShow ? valueArea(rows.levels, this.opt<number>("foot.vaShare")) : null;
         // The longest delta of the candle fills the profile when it shows delta.
@@ -234,6 +248,30 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
             ctx.lineWidth = line;
             ctx.strokeRect(x0 + line / 2, y0 + line / 2, width - line, Math.max(1, height - line));
           }
+          // The extra columns: each tinted by what it shows, with its number when it fits.
+          extras.forEach((kind, k) => {
+            const c = beside[k]!, value = kind === "delta" ? level.delta : kind === "bid" ? level.bid : kind === "ask" ? level.ask : level.total;
+            const of = maxTotal > 0 ? Math.min(1, Math.abs(value) / maxTotal) : 0;
+            if (colorBy !== "none") {
+              ctx.fillStyle = rgba(kind === "total" ? colours.neutral : kind === "bid" || value < 0 ? down : up, Math.min(1, (0.08 + 0.55 * of) * (this.opt<number>("foot.strength") / 100)));
+              ctx.fillRect(c.x, y0, c.w, height);
+            }
+            if (!font || level.total < written) return;
+            const text = (kind === "delta" && value > 0 ? "+" : "") + compact(value);
+            ctx.font = `500 ${Math.round(font * vr)}px ${fonts.mono}`;
+            if (ctx.measureText(text).width > c.w - 2 * hr) return;
+            ctx.fillStyle = textColour;
+            ctx.textAlign = "center";
+            ctx.fillText(text, c.x + c.w / 2, y0 + height / 2);
+          });
+          if (single?.has(level.price)) {
+            const line = Math.max(1, Math.round(1.5 * hr));
+            ctx.strokeStyle = singleColour;
+            ctx.lineWidth = line;
+            ctx.setLineDash([3 * hr, 2 * hr]);
+            ctx.strokeRect(x0 + line / 2, y0 + line / 2, width - line, Math.max(1, height - line));
+            ctx.setLineDash([]);
+          }
           if (!format || level.total < written) return;
           const middle = x0 + width / 2, line = y0 + height / 2, gap = gapCss * hr;
           const write = (text: string, x: number, align: CanvasTextAlign, strong: boolean, colour: string) => {
@@ -250,6 +288,15 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
           write(format(level.ask), middle + gap, "left", flag.buy && imbBold, flag.buy ? imbBuy : textColour);
           if (times) write("×", middle, "center", false, palette.muted);
         });
+
+        if (cluster) for (const [from, to] of clusters(rows.levels, size, this.opt<number>("foot.clusterTimes"), this.opt<number>("foot.clusterRows"))) {
+          const a = y(rows.levels[to]!.price + size), b = y(rows.levels[from]!.price);
+          if (a === null || b === null) continue;
+          const line = Math.max(1, Math.round(2 * hr));
+          ctx.strokeStyle = clusterColour;
+          ctx.lineWidth = line;
+          ctx.strokeRect(x0 - line / 2, Math.round(a * vr), width + line, Math.round((b - a) * vr));
+        }
 
         if (area && vaStyle !== "dim") {
           const top = y(rows.levels[area[0]]!.price + size), floor = y(rows.levels[area[1]]!.price);

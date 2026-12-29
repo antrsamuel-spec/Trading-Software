@@ -27,8 +27,9 @@ Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resiz
 1. Live candles
 2. The orderbook
 3. Reading the orderbook
-4. What it cannot do
-5. Check yourself (3 questions)
+4. More in each footprint candle
+5. What it cannot do
+6. Check yourself (3 questions)
 
 ## Step 1: Live candles
 
@@ -80,7 +81,17 @@ The **Heatmap** chart ([[AC 3.6 The heatmap and the Orderbook profile - every bu
 > [!warning] Careful
 > Watching fast screens invites fast, unplanned trades. The Orderbook chart shows what is happening now. It does not say what happens next.
 
-## Step 4: What it cannot do
+## Step 4: More in each footprint candle
+
+Right-click a footprint chart to change what its cells show. Besides sold × bought, delta and total volume, you can add:
+
+- **Columns beside the cells**: one or two more numbers for every price row (delta, total, sold or bought), each tinted by its size.
+- **Single prints**: a dashed frame around price rows that only one candle of the day has traded at. The price passed there once and did not come back. It is counted over the candles whose trades are loaded, by the UTC day, so a row can lose its frame when price returns.
+- **Volume clusters**: a frame around neighbouring rows of one candle that each hold several times that candle's average row. You choose how many times and how many rows.
+
+All three are switched off until you turn them on.
+
+## Step 5: What it cannot do
 
 - It cannot send orders. You trade elsewhere.
 - It shows Binance's own markets. For shares, gold and oil that is a contract that follows them, not the exchange where they are traded; live prices from there, or of futures such as ES and NQ, need a paid licence.
