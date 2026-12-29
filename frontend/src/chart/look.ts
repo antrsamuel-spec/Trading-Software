@@ -12,7 +12,7 @@ interface Base { key: string; label: string; help?: string }
 export type Field =
   | (Base & { type: "color"; def: "" })
   | (Base & { type: "toggle"; def: boolean })
-  | (Base & { type: "number"; def: number; min: number; max: number; step?: number })
+  | (Base & { type: "number"; def: number; min: number; max: number; step?: number; /** How far a typed number may go; see beyond(). */ over?: number })
   | (Base & { type: "select"; def: string; options: [string, string][] })
   | (Base & { type: "text"; def: string; max: number });
 
@@ -22,6 +22,11 @@ const color = (key: string, label: string): Field => ({ key, label, type: "color
 const toggle = (key: string, label: string, def = true, help?: string): Field => ({ key, label, type: "toggle", def, ...(help ? { help } : {}) });
 const number = (key: string, label: string, def: number, min: number, max: number, step = 1): Field => ({ key, label, type: "number", def, min, max, step });
 const select = (key: string, label: string, def: string, options: [string, string][]): Field => ({ key, label, type: "select", def, options });
+
+/** How far a number may go when it is typed instead of slid (D-193): well past the slider's end, except where a larger
+ * number would mean nothing (a share of 100, an hour of the day, on or off). */
+export const beyond = (f: { label: string; max: number; over?: number | undefined }): number =>
+  f.over ?? (f.max <= 1 || /\bhour\b/i.test(f.label) ? f.max : f.label.includes("%") ? Math.max(f.max, 100) : f.max * 5);
 
 export const LINE_STYLES: [string, string][] = [["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["long", "Long dashes"], ["sparse", "Sparse dots"]];
 const line = (key: string, style: string, width = 1): Field[] => [color(`${key}Color`, "Colour"), number(`${key}Opacity`, "Strength %", 100, 0, 100, 5),
@@ -98,7 +103,7 @@ export function makeModel(sections: Section[]): Model {
 function fit(f: Field, v: unknown): Value | undefined {
   if (f.type === "color") return typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined;
   if (f.type === "toggle") return typeof v === "boolean" ? v : undefined;
-  if (f.type === "number") return typeof v === "number" && Number.isFinite(v) ? Math.min(f.max, Math.max(f.min, v)) : undefined;
+  if (f.type === "number") return typeof v === "number" && Number.isFinite(v) ? Math.min(beyond(f), Math.max(f.min, v)) : undefined;
   if (f.type === "select") return f.options.some(([id]) => id === v) ? (v as string) : undefined;
   return typeof v === "string" && v ? v.slice(0, f.max) : undefined;
 }

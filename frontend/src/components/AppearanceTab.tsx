@@ -2,6 +2,7 @@ import {
   DEFAULT_APPEARANCE, LAYOUTS, NAME_LENGTH, PRESETS, TOKENS, NUMBER_FONTS, ROW_HEIGHTS, TOPBAR_PARTS, UI_FONTS, UI_SIZE, resolvePalette, useThemeVersion,
   type Appearance, type TokenKey,
 } from "../theme";
+import { NumberBox } from "./NumberBox";
 import { showEveryColumn } from "../columns";
 import { ShortcutKeys } from "./ShortcutKeys";
 import { useEffect, useRef } from "react";
@@ -9,10 +10,12 @@ import { useEffect, useRef } from "react";
 import { LearnLink } from "../academy/LearnLink";
 import { Sky, SKIES, type SkyId } from "../chart/sky";
 import { Step } from "./Forms";
+import { StageSettings } from "./Stage";
 
 interface Props {
   appearance: Appearance;
   onChange: (a: Appearance) => void;
+  visible?: boolean;
 }
 
 /** Small schematic of each layout template. */
@@ -50,7 +53,7 @@ function SkyPreview({ kind }: { kind: SkyId }) {
 
 const SWATCH_KEYS: TokenKey[] = ["bg", "surface", "border", "text", "accent", "orange", "up", "down"];
 
-export function AppearanceTab({ appearance, onChange }: Props) {
+export function AppearanceTab({ appearance, onChange, visible = true }: Props) {
   const current = resolvePalette(appearance);
   const changed = Object.keys(appearance.overrides).length;
   let lastGroup = "";
@@ -76,7 +79,8 @@ export function AppearanceTab({ appearance, onChange }: Props) {
         <label className="ui-size">Interface size
           <input id="ap-size" type="range" min={UI_SIZE.min} max={UI_SIZE.max} step={UI_SIZE.step} value={appearance.size ?? 100}
             onChange={(e) => onChange({ ...appearance, size: Number(e.target.value) })} />
-          <output htmlFor="ap-size">{appearance.size ?? 100} %</output>
+          <span className="size-box"><NumberBox id="ap-size-box" aria-label="Interface size in percent" min={UI_SIZE.least} max={UI_SIZE.most} step={UI_SIZE.step} value={appearance.size ?? 100}
+            onChange={(size) => onChange({ ...appearance, size })} /> %</span>
           <button type="button" className="btn ghost" disabled={(appearance.size ?? 100) === 100} onClick={() => onChange({ ...appearance, size: 100 })}>Normal</button>
           <small className="muted">The bars around the content. Text inside a chart: right-click it, "Background and text".</small>
         </label>
@@ -105,6 +109,12 @@ export function AppearanceTab({ appearance, onChange }: Props) {
             onChange={(e) => onChange({ ...appearance, hide: e.target.checked ? (appearance.hide ?? []).filter((x) => x !== p.id) : [...(appearance.hide ?? []), p.id] })} /> {p.label}</label>
         ))}
         <small className="muted">With the data health hidden, a stopped feed is not announced there.</small>
+      </div>
+
+      <div className="ap-desktop" id="ap-desktop">
+        <b>Desktop background</b>
+        <p className="muted small">What the empty Terminal shows: a colour, a moving background or your own picture or video, and your words. A right-click on the desktop opens the same settings.</p>
+        <StageSettings visible={visible} />
       </div>
 
       <Step n={2} title="Colour theme" hint="A starting palette. Your own colour changes below are kept on top of it." id="ap-step-theme">

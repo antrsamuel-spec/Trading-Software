@@ -11,7 +11,7 @@ export type Xy = [number, number];
 export type Tone = "main" | "up" | "down";
 export type Prim =
   | { t: "line"; pts: Xy[]; tone: Tone; alpha?: number; width?: number; dash?: boolean }
-  | { t: "area"; pts: Xy[]; tone: Tone; alpha: number }
+  | { t: "area"; pts: Xy[]; tone: Tone; alpha: number; /** A profile bar: the grid lines stop at it. */ solid?: boolean }
   | { t: "dot"; at: Xy; tone: Tone }
   | { t: "text"; at: Xy; lines: string[]; size: number; tone: Tone; align: "left" | "center"; boxed: boolean; faint?: boolean };
 
@@ -161,7 +161,7 @@ function profileShape(d: Drawing, a: Xy, b: Xy, to: Point, ctx: ShapeContext): P
     const top = ctx.xy({ time: d.a.time, price: r.to })?.[1], floor = ctx.xy({ time: d.a.time, price: r.from })?.[1];
     if (top === undefined || floor === undefined || r.volume <= 0) continue;
     const end = left + (right - left) * (r.volume / most), low = Math.max(top + 1, floor - 1);
-    out.push({ t: "area", pts: [[left, top], [end, top], [end, low], [left, low]], tone: "main", alpha: r.tag === "POC" ? 0.6 : r.area ? 0.32 : 0.16 });
+    out.push({ t: "area", pts: [[left, top], [end, top], [end, low], [left, low]], tone: "main", alpha: r.tag === "POC" ? 0.6 : r.area ? 0.32 : 0.16, solid: true });
     if (r.tag === "POC") {
       const price = (r.from + r.to) / 2, y = (top + floor) / 2;
       out.push({ t: "line", pts: [[left, y], [right, y]], tone: "main", dash: true },

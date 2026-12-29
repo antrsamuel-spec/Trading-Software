@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q8.5 Two legs, one position - spot plus 
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.6 · about the Desktop and Backtest window tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.6 · about the Terminal and Backtest window tabs |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

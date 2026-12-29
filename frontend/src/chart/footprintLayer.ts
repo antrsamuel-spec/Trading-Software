@@ -2,11 +2,12 @@
  * price rows tinted by who was aggressive there, with sold × bought volume written in; zoomed out it is an ordinary candle.
  * Like professional order-flow platforms, rows too thin for numbers are combined on screen, the numbers shrink and shorten
  * to fit narrow candles, and diagonal imbalances are written in bold buyer or seller colour. */
+import { backing } from "./backing";
 import { bars, clusters, columns, singlePrints, split, valueArea, type CellShape } from "./footprintShapes";
 import type { IChartApi, IPrimitivePaneRenderer, IPrimitivePaneView, ISeriesApi, ISeriesPrimitive, SeriesAttachedParameter, SeriesType, Time } from "lightweight-charts";
 
 import type { FootprintBar } from "../api";
-import { cellColor, compact, imbalances, type MergedBar, mergeFactor, mergeRows, runs, tight } from "../footprintGrid";
+import { cellColor, compact, exact, imbalances, type MergedBar, mergeFactor, mergeRows, runs, tight } from "../footprintGrid";
 import { fonts, palette, rgba } from "../theme";
 import { footprintModel } from "./footprintSettings";
 import type { Look, Value } from "./look";
@@ -80,6 +81,9 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
   /** True when bars are wide enough for cells. */
   opened(): boolean { return (this.chart?.timeScale().options().barSpacing ?? 0) >= this.opt<number>("foot.fromPx"); }
 
+  /** The candles that are drawn as cells now: the chart's own candle is hidden for them (D-193). */
+  covers(): ReadonlySet<number> { return new Set(this.opened() ? this.bars.filter((b) => b.levels.length).map((b) => b.time) : []); }
+
   /** The price range of one row as drawn now. */
   shownRowSize(): number { return this.rowSize * this.factor; }
 
@@ -133,9 +137,7 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
       const candleShown = this.opt<boolean>("foot.candleShow");
       const extras = [this.opt<string>("foot.col2"), this.opt<string>("foot.col3")].filter((c) => c !== "off");
       const half = spacing * 0.48, candleCss = candleShown ? Math.max(2, Math.min(this.opt<number>("foot.candleWidth"), spacing * 0.07)) : 0;
-      // The first column takes two parts of the width, each extra one part.
-      const cellCss = (2 * half - candleCss - 2) * 2 / (2 + extras.length);
-      const content = this.opt<string>("foot.content"), length = this.opt<string>("foot.format");
+      const content = this.opt<string>("foot.content"), length = this.opt<string>("foot.format"), rounded = this.opt<boolean>("foot.round");
       const fontMin = this.opt<number>("foot.fontMin"), fontMax = Math.max(fontMin, this.opt<number>("foot.fontMax"));
       // One number size for every visible candle, as large as the row and the longest number allow. Like professional
       // platforms: sold × bought when it fits, shorter numbers when the full ones do not, and only the delta of each row
@@ -149,7 +151,23 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
         return longest;
       };
       const fit = (room: number, longest: number) => Math.min(fontMax, rowPx - 2, room / (digit * longest));
-      const pairRoom = cellCss / 2 - narrowGap - margin, signed = (v: number) => (v > 0 ? "+" : "") + tight(v);
+      const long = rounded ? compact : exact, short = rounded ? tight : exact;
+      // The profile beside each candle, and its figures. Within the slider's ordinary widths both stay inside their own candle:
+      // where it is too narrow for the figures, they wait for a closer view.
+      const side = this.opt<"off" | "left" | "right">("foot.profile"), share = this.opt<number>("foot.profileShare");
+      const ofDelta = this.opt<string>("foot.profileShows") === "delta", numbersAt = this.opt<"off" | "left" | "right">("foot.profileNumbers");
+      const profileText = (l: MergedBar["levels"][number]) => (ofDelta && l.delta > 0 ? "+" : "") + long(ofDelta ? l.delta : l.total);
+      const profileFont = side !== "off" && numbersAt !== "off" && rowPx - 1 >= fontMin ? Math.min(fontMax, rowPx - 1) : 0;
+      const slot = 2 * half - candleCss - 2, numberWidth = profileFont ? longestOf((l) => [profileText(l)]) * digit * profileFont + 5 : 0;
+      const numbersFit = profileFont > 0 && (share > 60 || slot * share / 100 + numberWidth <= slot * 0.75);
+      const profileRoom = numbersFit ? Math.round(numberWidth * hr) : 0;
+      // What the profile takes is not there for the cells: their figures are sized for what is left. The first column takes
+      // two parts of that width, each extra one part.
+      const taken = side === "off" ? 0 : Math.min(slot * share / 100 + (numbersFit ? numberWidth : 0), slot * (numbersFit ? 0.75 : 0.6));
+      const cellCss = (slot - taken) * 2 / (2 + extras.length);
+      // Drawn after every candle's cells, so that a long profile stays in front of the neighbour it reaches over.
+      const profiles: (() => void)[] = [];
+      const pairRoom = cellCss / 2 - narrowGap - margin, signed = (v: number) => (v > 0 ? "+" : "") + short(v);
       let format: ((v: number) => string) | null = null, numbers: Numbers = "none", font = 0, longest = 1;
       // The longer wording of a number is tried first, then the shorter one, as far as the chosen length allows.
       const wordings = (long: (v: number) => string, short: (v: number) => string) =>
@@ -163,9 +181,9 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
         return false;
       };
       if (spacing >= this.opt<number>("foot.textFromPx") && content !== "off") {
-        const pair = () => attempt(pairRoom, (f) => (l) => [f(l.bid), f(l.ask)], compact, tight, "both");
+        const pair = () => attempt(pairRoom, (f) => (l) => [f(l.bid), f(l.ask)], long, short, "both");
         const one = (kind: "delta" | "total") => attempt(cellCss - 2 * margin, (f) => (l) => [kind === "delta" ? f(l.delta) : f(l.total)],
-          kind === "delta" ? (v) => (v > 0 ? "+" : "") + compact(v) : compact, kind === "delta" ? signed : tight, kind);
+          kind === "delta" ? (v) => (v > 0 ? "+" : "") + long(v) : long, kind === "delta" ? signed : short, kind);
         if (content === "delta" || content === "total") one(content);
         else if (!pair() && content === "auto") attempt(cellCss - 2 * margin, () => (l) => [signed(l.delta)], signed, signed, "delta");
       }
@@ -184,8 +202,7 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
       const stack = Number(this.opt<string>("foot.imbStack")) || 0, imbLeast = maxTotal * (this.opt<number>("foot.imbMin") / 100);
       const written = maxTotal * (this.opt<number>("foot.minShare") / 100);
       const shape = this.opt<CellShape>("foot.shape"), perCandle = this.opt<string>("foot.scale") === "candle";
-      const side = this.opt<"off" | "left" | "right">("foot.profile"), share = this.opt<number>("foot.profileShare");
-      const ofDelta = this.opt<string>("foot.profileShows") === "delta", profileColour = own("foot.profileColor", palette.neutral);
+      const profileColour = own("foot.profileColor", palette.neutral);
       const vaShow = this.opt<boolean>("foot.va"), vaStyle = this.opt<string>("foot.vaStyle"), vaColour = own("foot.vaColor", palette.accent);
       const busiestRow = (rows: MergedBar) => rows.levels.reduce((m, l) => Math.max(m, l.total), 0);
       const busiestSide = (rows: MergedBar) => rows.levels.reduce((m, l) => Math.max(m, l.bid, l.ask), 0);
@@ -194,26 +211,24 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
       const cluster = this.opt<boolean>("foot.cluster"), clusterColour = own("foot.clusterColor", palette.orange);
       chart.chartElement().dataset.footprintExtra = `${extras.join("+") || "off"} ${singles ? [...singles.values()].reduce((n, s) => n + s.size, 0) : "off"} ${cluster ? "clusters" : "off"}`;
       chart.chartElement().dataset.footprintShape = `${shape} ${side} ${vaShow ? this.opt<number>("foot.vaShare") : "off"}`;
+      chart.chartElement().dataset.footprintProfile = `${side === "off" ? 0 : share} ${numbersFit ? numbersAt : "off"} ${rounded ? "rounded" : "exact"}`;
       // For the check script: what is drawn (number size in CSS pixels, which numbers, rows combined, bar width).
       chart.chartElement().dataset.footprint = `${font.toFixed(1)} ${numbers}${format === tight ? "-short" : ""} ${factor} ${spacing.toFixed(0)}`;
       ctx.textBaseline = "middle";
+      // Only what is drawn covers the grid lines: a solid patch under each cell and bar, nothing around them.
+      const back = backing(chart);
+      const patch = (x: number, y: number, w: number, h: number) => { const alpha = ctx.globalAlpha; ctx.globalAlpha = 1; ctx.fillStyle = back; ctx.fillRect(x, y, w, h); ctx.globalAlpha = alpha; };
 
       for (const { bar, centre, rows } of visible) {
         const left = Math.round((centre - half) * hr), right = Math.round((centre + half) * hr);
         const candleWidth = candleShown ? Math.max(2, Math.round(candleCss * hr)) : 0, start = left + candleWidth + Math.round(2 * hr);
-        const { cells, profile } = split(start, right - start, side, share), [first, ...beside] = columns(cells.x, cells.w, extras.length, Math.max(1, Math.round(2 * hr))), x0 = first!.x, width = first!.w;
+        const { cells, profile, numbers: figures } = split(start, right - start, side, share, profileRoom, numbersAt === "right" ? "right" : "left"), [first, ...beside] = columns(cells.x, cells.w, extras.length, Math.max(1, Math.round(2 * hr))), x0 = first!.x, width = first!.w;
         const single = singles?.get(bar.time);
         const most = perCandle ? busiestRow(rows) : screenRow, mostSide = perCandle ? busiestSide(rows) : screenSide;
         const area = vaShow ? valueArea(rows.levels, this.opt<number>("foot.vaShare")) : null;
         // The longest delta of the candle fills the profile when it shows delta.
         const mostShown = ofDelta ? rows.levels.reduce((m, l) => Math.max(m, Math.abs(l.delta)), 0) : busiestRow(rows);
         const now: Ohlc = this.tip?.time === bar.time ? this.tip : bar;
-
-        // The candle underneath gives way to the cells.
-        const top = y(Math.max(now.high, rows.levels[0]!.price + size)), floor = y(Math.min(now.low, rows.levels[rows.levels.length - 1]!.price));
-        if (top === null || floor === null) continue;
-        ctx.fillStyle = palette.surface;
-        ctx.fillRect(left - 1, Math.round(top * vr) - 1, right - left + 2, Math.round((floor - top) * vr) + 2);
 
         const flags = imbShow ? imbalances(rows.levels, size, ratio).map((f, i) => ({ buy: f.buy && rows.levels[i]!.ask >= imbLeast, sell: f.sell && rows.levels[i]!.bid >= imbLeast })) : [];
         const stacked = stack ? { buy: runs(rows.levels, size, flags.map((f) => f.buy), stack), sell: runs(rows.levels, size, flags.map((f) => f.sell), stack) } : null;
@@ -227,17 +242,32 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
             ctx.globalAlpha = outside ? 0.35 : 1;
             for (const bar of bars(shape, level, most, mostSide, x0, width)) {
               // Facing sides carry their own colour; a box or a bar the colour of the row.
+              patch(bar.x, y0, bar.w, height);
               ctx.fillStyle = bar.side === "both" ? cell : rgba(bar.side === "buy" ? up : down, Math.min(1, 0.45 * (this.opt<number>("foot.strength") / 100)));
               ctx.fillRect(bar.x, y0, bar.w, height);
             }
             ctx.globalAlpha = 1;
           }
-          if (profile && mostShown > 0) {
+          if (profile && mostShown > 0) profiles.push(() => {
             const value = ofDelta ? Math.abs(level.delta) : level.total, length = Math.round(profile.w * value / mostShown);
-            ctx.fillStyle = ofDelta ? rgba(level.delta >= 0 ? up : down, 0.75) : rgba(profileColour, 0.7);
-            // It grows away from the cells.
-            ctx.fillRect(side === "left" ? profile.x + profile.w - length : profile.x, y0, length, height);
-          }
+            const from = side === "left" ? profile.x + profile.w - length : profile.x;   // it grows away from the cells
+            // Solid under its own candle only: where it reaches over a neighbour, the neighbour shows through.
+            const inside = Math.max(from, left), end = Math.min(from + length, right);
+            if (end > inside) patch(inside, y0, end - inside, height);
+            // Long bars over a neighbour are thinner in colour, so that what they cross can still be read.
+            const strong = share > 60 ? 0.35 : 0.7;
+            ctx.fillStyle = ofDelta ? rgba(level.delta >= 0 ? up : down, strong + 0.05) : rgba(profileColour, strong);
+            ctx.fillRect(from, y0, length, height);
+            if (!figures) return;
+            const text = profileText(level), atLeft = numbersAt === "left", x = atLeft ? figures.x + figures.w - 2 * hr : figures.x + 3 * hr;
+            ctx.font = `500 ${Math.round(profileFont * vr)}px ${fonts.mono}`;
+            const w = ctx.measureText(text).width;
+            const textLeft = atLeft ? x - w : x;
+            if (textLeft >= left && textLeft + w <= right) patch(textLeft, y0, w, height);
+            ctx.fillStyle = textColour;
+            ctx.textAlign = atLeft ? "right" : "left";
+            ctx.fillText(text, x, y0 + height / 2);
+          });
           // Stacked imbalances: a bar at the buyers' (right) or sellers' (left) edge of the cells.
           const bar3 = Math.max(2, Math.round(3 * hr));
           if (stacked?.buy[i]) { ctx.fillStyle = imbBuy; ctx.fillRect(x0 + width - bar3, y0, bar3, height); }
@@ -253,11 +283,12 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
             const c = beside[k]!, value = kind === "delta" ? level.delta : kind === "bid" ? level.bid : kind === "ask" ? level.ask : level.total;
             const of = maxTotal > 0 ? Math.min(1, Math.abs(value) / maxTotal) : 0;
             if (colorBy !== "none") {
+              patch(c.x, y0, c.w, height);
               ctx.fillStyle = rgba(kind === "total" ? colours.neutral : kind === "bid" || value < 0 ? down : up, Math.min(1, (0.08 + 0.55 * of) * (this.opt<number>("foot.strength") / 100)));
               ctx.fillRect(c.x, y0, c.w, height);
             }
             if (!font || level.total < written) return;
-            const text = (kind === "delta" && value > 0 ? "+" : "") + compact(value);
+            const text = (kind === "delta" && value > 0 ? "+" : "") + long(value);
             ctx.font = `500 ${Math.round(font * vr)}px ${fonts.mono}`;
             if (ctx.measureText(text).width > c.w - 2 * hr) return;
             ctx.fillStyle = textColour;
@@ -276,6 +307,7 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
           const middle = x0 + width / 2, line = y0 + height / 2, gap = gapCss * hr;
           const write = (text: string, x: number, align: CanvasTextAlign, strong: boolean, colour: string) => {
             ctx.font = `${strong ? 700 : 500} ${Math.round(font * vr)}px ${fonts.mono}`;
+            if (colorBy === "none") { const w = ctx.measureText(text).width; patch(align === "left" ? x : align === "right" ? x - w : x - w / 2, y0, w, height); }
             ctx.fillStyle = colour;
             ctx.textAlign = align;
             ctx.fillText(text, x, line);
@@ -316,6 +348,7 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
         ctx.fillRect(left + Math.round((candleWidth - wick) / 2), Math.round(high * vr), wick, Math.max(1, Math.round((low - high) * vr)));
         ctx.fillRect(left, Math.round(Math.min(open, close) * vr), candleWidth, Math.max(1, Math.round(Math.abs(close - open) * vr)));
       }
+      for (const draw of profiles) draw();
       ctx.restore();
     });
   }

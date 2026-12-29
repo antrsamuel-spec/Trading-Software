@@ -32,6 +32,6 @@ describe("footprint shapes", () => {
   it("starts as before, and the new choices are kept", () => {
     const v = (k: string) => footprintModel.value({}, k);
     expect([v("foot.shape"), v("foot.profile"), v("foot.va")]).toEqual(["box", "off", false]);
-    expect(footprintModel.clean({ "foot.shape": "facing", "foot.profileShare": 500, "foot.profile": "up" })).toEqual({ "foot.shape": "facing", "foot.profileShare": 60 });
+    expect(footprintModel.clean({ "foot.shape": "facing", "foot.profileShare": 9999, "foot.profile": "up" })).toEqual({ "foot.shape": "facing", "foot.profileShare": 2000 });
   });
 });

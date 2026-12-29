@@ -163,7 +163,7 @@ describe("drawing helpers", () => {
   });
 
   it("stored live settings are clamped", () => {
-    expect(cleanLive({ contrast: 99, group: 3, trades: "x" })).toEqual({ contrast: 4, group: 1, trades: true });
+    expect(cleanLive({ contrast: 99, group: 3, trades: "x" })).toEqual({ contrast: 20, group: 1, trades: true });
     expect(cleanLive({ contrast: 0.5, group: 10, trades: false })).toEqual({ contrast: 0.5, group: 10, trades: false });
   });
 });

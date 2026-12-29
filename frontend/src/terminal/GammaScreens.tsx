@@ -8,6 +8,7 @@ import { AHEAD, DAY } from "../options/record";
 import { palette } from "../theme";
 import { Assumptions, away, big, MEASURE, MEASURE_CHOICES, measureIn, StateStrip, tone, useExposure, useHourAgo } from "./exposureParts";
 import { formatClock } from "../format";
+import { WindowTools } from "../components/WindowTools";
 import { FN } from "./functions";
 import { Choice, compact, daysLeft, digits, Foot, NoOptions, num, strikeText, vol, Waiting } from "./optionParts";
 import { LiveState, side, Tick, type ScreenProps } from "./parts";
@@ -51,11 +52,12 @@ export function GammaLadder({ i, page, zone, visible, symbol }: ScreenProps) {
   let sawPrice = false, sawFlip = levels.flip === null;
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <LiveState live={!feed.silent()} what="options from Deribit" />
+      </>}>
         <Choice label="Options that end within" value={span} options={SPANS} onPick={(v) => go(m, v)} />
         <Choice label="What is shown" value={m} options={MEASURE_CHOICES} onPick={(v) => go(v as Measure, span)} />
-        <LiveState live={!feed.silent()} what="options from Deribit" />
-      </div>
+      </WindowTools>
       {feed.error && <div className="banner" role="alert">{feed.error}</div>}
       <StateStrip i={i} coin={coin} chain={chain} levels={levels} book={data.list} now={now} visible={visible} />
       <div className="term-scroll" ref={toPrice}>
@@ -99,11 +101,12 @@ const BIN = 0.02, BINS = Array.from({ length: 21 }, (_, k) => (10 - k) * BIN);
 export function GammaMatrix(props: ScreenProps) {
   const { i, page, visible } = props, words = wordsOf(page.arg), view = VIEWS.find(([id]) => id && words.includes(id))?.[0] ?? "", m = measureIn(words), go = (measure: Measure, id: string) => setPage(i, { arg: [id, written(measure)].filter(Boolean).join(" ") });
   const tools = (live: boolean) => (
-    <div className="term-tools">
+    <WindowTools info={<>
+      <LiveState live={live} what="options from Deribit" />
+    </>}>
       <Choice label="View" value={view} options={VIEWS} onPick={(v) => go(m, v)} />
       <Choice label="What is shown" value={m} options={MEASURE_CHOICES} onPick={(v) => go(v as Measure, view)} />
-      <LiveState live={live} what="options from Deribit" />
-    </div>
+    </WindowTools>
   );
   return view === "COINS" ? <Coins i={i} m={m} visible={visible} tools={tools} /> : <Expiries i={i} coin={page.symbol} m={m} visible={visible} solid={view === "3D"} tools={tools} />;
 }

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.11 The world economy on one screen|The
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 15 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.12 · about the Desktop tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.12 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -54,8 +54,8 @@ Options are listed for BTC, ETH, SOL, XRP, HYPE, AVAX and TRX. The expiry in an 
 
 ## Step 2: The chain: OMON
 
-> [!example] In the app: Desktop tab
-> The *Show me* button opens the Desktop tab and outlines the part described here.
+> [!example] In the app: Terminal tab
+> The *Show me* button opens the Terminal tab and outlines the part described here.
 >
 > Type BTC OMON and press Enter. Each line is an expiry. Click one to see its options.
 

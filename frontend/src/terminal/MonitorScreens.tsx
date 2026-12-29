@@ -9,6 +9,7 @@ import { palette, rgba } from "../theme";
 import { coinName } from "../tickers";
 import { LiveState, pct, priceText, side, useFeed, type ScreenProps } from "./parts";
 import { CLASSES, className, classOf } from "../assets";
+import { WindowTools } from "../components/WindowTools";
 import { ClassButtons } from "./GroupPicker";
 import { bySector, groupNamed, inGroup, sectorName, sectorOf, SECTORS, summary, type Market } from "./sectors";
 import { pickSymbol, setPage } from "./store";
@@ -58,16 +59,17 @@ export function MarketMap({ i, page, meta, visible }: ScreenProps) {
   const p = plan.current, rows = allMarkets().rows;
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <LiveState live={!allMarkets().silent()} what="all markets" />
+      </>}>
         <div className="timeframes" role="group" aria-label="Colour">
           <button type="button" aria-pressed={by === "change"} onClick={() => go(group, false)}>Change, 24 h</button>
           <button type="button" aria-pressed={by === "funding"} onClick={() => go(group, true)}>Funding</button>
         </div>
         <ClassButtons value={group} onPick={(g) => go(g, by === "funding")} />
         <label>Markets <select value={count} aria-label="How many markets" onChange={(e) => setCount(Number(e.target.value))}>{MAP_SIZES.map((n) => <option key={n} value={n}>{n} most traded</option>)}</select></label>
-        <LiveState live={!allMarkets().silent()} what="all markets" />
         <span className="muted map-key"><i style={{ background: rgba(palette.down, 0.7) }} /> {by === "change" ? "−8 %" : "−0.05 %"} <i style={{ background: rgba(palette.neutral, 0.15) }} /> 0 <i style={{ background: rgba(palette.up, 0.7) }} /> {by === "change" ? "+8 %" : "+0.05 %"}</span>
-      </div>
+      </WindowTools>
       <div className="market-map" ref={box}>
         {p?.tiles.map(({ m: { s }, box: b }) => {
           const r = rows.get(s.binance_symbol!), v = r?.[by] ?? null, strength = v === null ? 0 : Math.min(1, Math.abs(v) / FULL[by]);
@@ -112,7 +114,10 @@ export function Sectors({ i, page, meta, visible }: ScreenProps) {
   const coin = ({ s, r }: Market) => <button type="button" className="link" title={coinName(s)} onClick={(e) => { e.stopPropagation(); pickSymbol(i, s.symbol); }}>{s.symbol} <span className={side(r.change)}>{pct(r.change, 1)}</span></button>;
   return (
     <div className="term-screen">
-      <div className="term-tools"><ClassButtons value={group} onPick={(g) => setPage(i, { arg: g })} /><LiveState live={!allMarkets().silent()} what="all markets" /><span className="muted">Changes over 24 hours. Click a sector for its markets.</span></div>
+      <WindowTools info={<>
+        <LiveState live={!allMarkets().silent()} what="all markets" />
+        <span className="muted">Changes over 24 hours. Click a sector for its markets.</span>
+      </>}><ClassButtons value={group} onPick={(g) => setPage(i, { arg: g })} /></WindowTools>
       <div className="term-scroll">
         <table className="term-table sect">
           <thead><tr><th>Sector</th>{head("weighted", "Change", "Average, weighted by traded volume: large markets count more")}{head("median", "Middle one", "Half of the markets did better, half worse")}

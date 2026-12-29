@@ -10,19 +10,19 @@ source: frontend/src/academy/lessons/p2-8-terminal-functions.lesson
 
 > **In plain words:** What each function shows, how to read its numbers, and what they cannot tell you.
 
-Up: [[Academy Index]] · Previous: [[AC 2.7 The desktop and its command line|The desktop and its command line]] · Next: [[AC 2.9 The whole market at a glance|The whole market at a glance]]
+Up: [[Academy Index]] · Previous: [[AC 2.7 The desktop and its function bar|The desktop and its function bar]] · Next: [[AC 2.9 The whole market at a glance|The whole market at a glance]]
 
 | | |
 |---|---|
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.8 · about the Desktop tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.8 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 2.7 The desktop and its command line|The desktop and its command line]]
+**Learn these first:** [[AC 2.7 The desktop and its function bar|The desktop and its function bar]]
 
 ## What you will learn
 
@@ -148,4 +148,4 @@ Every live panel says **Live** or **Not live**. If the connection drops, the pan
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.7 The desktop and its command line|The desktop and its command line]] · Next: [[AC 2.9 The whole market at a glance|The whole market at a glance]]
+Up: [[Academy Index]] · Previous: [[AC 2.7 The desktop and its function bar|The desktop and its function bar]] · Next: [[AC 2.9 The whole market at a glance|The whole market at a glance]]

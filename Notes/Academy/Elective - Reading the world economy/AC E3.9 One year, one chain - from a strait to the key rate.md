@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.8 Straits, ships and pictures from sp
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 26 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E3.9 · about the Desktop tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.9 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

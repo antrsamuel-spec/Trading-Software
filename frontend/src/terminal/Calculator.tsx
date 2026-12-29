@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { XYChart } from "../components/XYChart";
+import { NumberBox as BesideSlider } from "../components/NumberBox";
 import { priceBoard } from "../live/prices";
 import { expiryLabel, expiryTime, hasOptions, nearest, optionAt, paidInCoin, usual, type Chain, type Option } from "../options/chain";
 import { build, entryOf, legGreeks, legName, MOST_LEGS, NO_SHIFT, outcome, profit, quoteOf, readLegs, STRUCTURES, sumGreeks, writeLegs, type Leg, type Quote, type Shift } from "../options/legs";
@@ -121,9 +122,9 @@ export function Calculator({ i, page, symbol, visible }: ScreenProps) {
               marks={[{ x: spot * (1 + sh.price), name: sh.price ? "what if" : "now" }, ...out.even.map((x) => ({ x, name: "break-even" }))]}
               lines={[{ name: mixed ? "At the first expiry" : "At expiry", color: COMPARE_COLORS[1]!, points: line(first, 0) }, { name: sh.days ? `In ${sh.days} days` : "Today", color: COMPARE_COLORS[0]!, points: line(sh.days, sh.vol), dashed: true }]} />
             <fieldset className="what-if"><legend>What if</legend>
-              <label>Price <input type="range" id={`ovme-price-${i}`} min={-60} max={60} step={1} value={Math.round(sh.price * 100)} onChange={(e) => setShift({ ...sh, price: Number(e.target.value) / 100 })} /><output>{signed(sh.price * 100)} % ({priceText(spot * (1 + sh.price))})</output></label>
-              <label>Volatility <input type="range" id={`ovme-vol-${i}`} min={-40} max={80} step={1} value={Math.round(sh.vol * 100)} onChange={(e) => setShift({ ...sh, vol: Number(e.target.value) / 100 })} /><output>{signed(sh.vol * 100)} points</output></label>
-              {most > 0 && <label>Days pass <input type="range" id={`ovme-days-${i}`} min={0} max={most} step={most > 20 ? 1 : 0.1} value={sh.days} onChange={(e) => setShift({ ...sh, days: Number(e.target.value) })} /><output>{sh.days} of {most}</output></label>}
+              <label>Price <input type="range" id={`ovme-price-${i}`} min={-60} max={60} step={1} value={Math.round(sh.price * 100)} onChange={(e) => setShift({ ...sh, price: Number(e.target.value) / 100 })} /><BesideSlider className="small-number" aria-label="Price change in percent" min={-99} max={1000} value={Math.round(sh.price * 100)} onChange={(v) => setShift({ ...sh, price: v / 100 })} /><output>{signed(sh.price * 100)} % ({priceText(spot * (1 + sh.price))})</output></label>
+              <label>Volatility <input type="range" id={`ovme-vol-${i}`} min={-40} max={80} step={1} value={Math.round(sh.vol * 100)} onChange={(e) => setShift({ ...sh, vol: Number(e.target.value) / 100 })} /><BesideSlider className="small-number" aria-label="Volatility change in points" min={-99} max={1000} value={Math.round(sh.vol * 100)} onChange={(v) => setShift({ ...sh, vol: v / 100 })} /><output>{signed(sh.vol * 100)} points</output></label>
+              {most > 0 && <label>Days pass <input type="range" id={`ovme-days-${i}`} min={0} max={most} step={most > 20 ? 1 : 0.1} value={sh.days} onChange={(e) => setShift({ ...sh, days: Number(e.target.value) })} /><BesideSlider className="small-number" aria-label="Days that pass" min={0} max={most} step={most > 20 ? 1 : 0.1} value={sh.days} onChange={(days) => setShift({ ...sh, days })} /><output>{sh.days} of {most}</output></label>}
               <p id={`ovme-then-${i}`}>Result <b className={side(Math.round(then * 100))}>{money(then, "+")}</b>{changed && <button type="button" className="btn ghost" onClick={() => setShift(NO_SHIFT)}>Back to now</button>}</p>
             </fieldset>
           </>

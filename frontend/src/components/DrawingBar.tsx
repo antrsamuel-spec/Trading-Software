@@ -16,14 +16,15 @@ interface Props {
   onClear: () => void;
   /** Where the bar sits the first time: just inside the chart area. */
   home: () => { x: number; y: number };
+  onClose: () => void;
 }
 
 /**
- * One floating drawing bar for every chart of the tab (D-121). Pick a tool, then click in any candle chart.
+ * One floating drawing bar for every chart of the desktop (D-121, D-193). It lies over the windows and draws only in charts. Pick a tool, then click in any candle chart.
  * Drag it by the dotted handle. Its last button, set apart from the tools, opens the catalogue of every tool (D-122).
- * Until it is first dragged it stands upright beside the charts, so it covers no candles; "Reset" puts it back (D-132).
+ * Until it is first dragged it stands upright at the left edge; "Reset" puts it back.
  */
-export function DrawingBar({ tool, onTool, market, drawCount, onClear, home }: Props) {
+export function DrawingBar({ tool, onTool, market, drawCount, onClear, home, onClose }: Props) {
   const [prefs, setPrefs] = useState<DrawBarPrefs>(loadDrawBar);
   const [open, setOpen] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
@@ -52,7 +53,6 @@ export function DrawingBar({ tool, onTool, market, drawCount, onClear, home }: P
     return () => { window.removeEventListener("pointerdown", outside, true); window.removeEventListener("keydown", esc); };
   }, [open]);
 
-  const docked = !prefs.horizontal && (prefs.x === null || prefs.y === null);
   const start = prefs.x !== null && prefs.y !== null ? { x: prefs.x, y: prefs.y } : home();
   const size = bar.current?.getBoundingClientRect() ?? { width: 40, height: 200 };
   // A tool picked from the catalogue shows on the bar while it is in use.
@@ -83,10 +83,10 @@ export function DrawingBar({ tool, onTool, market, drawCount, onClear, home }: P
   };
   useEffect(() => () => dragEnd.current?.(), []);
 
-  const cls = `draw-bar${prefs.horizontal ? " horizontal" : ""}${prefs.collapsed ? " collapsed" : ""}${docked ? " docked" : ""}`;
+  const cls = `draw-bar${prefs.horizontal ? " horizontal" : ""}${prefs.collapsed ? " collapsed" : ""}`;
   return (
     <div ref={bar} className={cls} id="draw-tools" role="toolbar" aria-label="Drawing tools"
-      aria-orientation={prefs.horizontal ? "horizontal" : "vertical"} style={docked ? undefined : { left: pos.x, top: pos.y }}>
+      aria-orientation={prefs.horizontal ? "horizontal" : "vertical"} style={{ left: pos.x, top: pos.y }}>
       <div className="draw-grip" id="draw-grip" title="Drag to move the drawing bar · double-click: fold or unfold"
         onPointerDown={onGripDown}
         onDoubleClick={() => setPrefs((p) => ({ ...p, collapsed: !p.collapsed }))}>{GRIP}</div>
@@ -105,6 +105,7 @@ export function DrawingBar({ tool, onTool, market, drawCount, onClear, home }: P
         <span className="draw-sep wide" />
         <button type="button" id="draw-edit" className={`draw-btn${open ? " active" : ""}`} aria-expanded={open}
           aria-label="Customise" title="Customise: see every tool and choose which ones stay on the bar" onClick={() => setOpen(!open)}>{CUSTOMISE}</button>
+        <button type="button" id="draw-close" className="draw-btn" aria-label="Close the drawing tools" title="Close (open again with DRAW)" onClick={onClose}>×</button>
       </>)}
       {open && !prefs.collapsed && (
         <DrawCatalogue prefs={prefs} tool={tool} bar={() => bar.current!.getBoundingClientRect()}

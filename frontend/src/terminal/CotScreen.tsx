@@ -9,6 +9,7 @@ import { LinesChart } from "../components/LinesChart";
 import { formatDay, type Zone } from "../format";
 import { openCondition } from "../lab";
 import { COMPARE_COLORS, palette } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import { side, useLoad, type ScreenProps } from "./parts";
 import { setPage } from "./store";
 
@@ -100,12 +101,12 @@ export function CotScreen({ i, page, meta, symbol, zone, visible }: ScreenProps)
   useEffect(() => { if (word && word !== "ALL" && list && !names.includes(word)) setPage(i, { arg: "ALL" }); }, [word, list]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools>
         <div className="timeframes" role="group" aria-label="View">
           <button type="button" data-choice="ALL" aria-pressed={!name} onClick={() => setPage(i, { arg: "ALL" })}>All markets</button>
           {names.map((n) => <button key={n} type="button" data-choice={n} aria-pressed={n === name} onClick={() => setPage(i, { arg: n })}>{n}</button>)}
         </div>
-      </div>
+      </WindowTools>
       {name ? <Detail i={i} name={name} zone={zone} visible={visible} meta={meta} /> : <Overview i={i} visible={visible} />}
     </div>
   );

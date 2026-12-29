@@ -8,6 +8,7 @@ import type { FootprintBar } from "../api";
 import { compact } from "../footprintGrid";
 import { fonts, palette, rgba } from "../theme";
 import { drawAmounts, drawBars, joined, longest, profileRows, spreadByPrice, type Profile, type ProfileRow } from "./volumeProfile";
+import { backing } from "./backing";
 
 type DrawTarget = Parameters<IPrimitivePaneRenderer["draw"]>[0];
 interface VBar { time: number; high: number; low: number; volume: number }
@@ -140,7 +141,7 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
     const rows = this.rowsNow(), series = this.series;
     if (!rows.length || !series) return;
     target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) =>
-      drawBars({ ctx, width: bitmapSize.width, height: bitmapSize.height, hr, vr }, rows, (p) => series.priceToCoordinate(p), this.share, (p) => this.nodes.some((n) => p >= n.from && p <= n.to), this.look.right, this.look.opacity));
+      drawBars({ ctx, width: bitmapSize.width, height: bitmapSize.height, hr, vr, ...(this.chart ? { back: backing(this.chart) } : {}) }, rows, (p) => series.priceToCoordinate(p), this.share, (p) => this.nodes.some((n) => p >= n.from && p <= n.to), this.look.right, this.look.opacity));
   }
 
   private drawNumbers(target: DrawTarget): void {

@@ -8,6 +8,7 @@ import { candles } from "../live/oneMarket";
 import { priceBoard } from "../live/prices";
 import { coinName, exactTicker } from "../tickers";
 import { COMPARE_COLORS, palette, rgba } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import { compareAll, compareArgs, correlations, SPANS } from "./compare";
 import { FN } from "./functions";
 import { listFor, readyLists } from "./lists";
@@ -52,14 +53,15 @@ export function Compare({ i, page, meta, zone, symbol, visible }: ScreenProps) {
   const main = data?.ok[0]?.coin.symbol, short = all && data && all.start > data.ok[0]!.candles[0]!.time, full = coins.length >= COMPARE_COLORS.length;
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <LiveState live={!board.silent()} what="prices from Binance" />
+      </>}>
         <Spans value={span.id} onPick={(id) => go(others, id)} />
         <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
           <input id={`comp-add-${i}`} value={add} disabled={full} placeholder={full ? "Six at most" : "Add a market"} size={12} aria-label="Add a market to compare" onChange={(e) => setAdd(e.target.value)} />
           <button type="submit" className="btn ghost" disabled={full}>Add</button>
         </form>
-        <LiveState live={!board.silent()} what="prices from Binance" />
-      </div>
+      </WindowTools>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
         {all && all.rows.length > 0 && <LinesChart id={`comp-chart-${i}`} title="Change since the start, percent" lines={lines} zone={zone} level={0} />}
@@ -106,14 +108,15 @@ export function Correlations({ i, page, meta, visible }: ScreenProps) {
   const average = (row: (number | null)[], k: number) => { const v = row.filter((x, n): x is number => n !== k && x !== null); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; };
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <span className="muted">1: move together · 0: no connection · −1: opposite</span>
+      </>}>
         <Spans value={span.id} onPick={(id) => go(list.group ?? list.name, id)} />
         <label>List <select value={list.group ? `#${list.group}` : list.name} aria-label="Your lists" onChange={(e) => go(e.target.value.replace(/^#/, ""), span.id)}>
           <optgroup label="Yours">{lists.map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}</optgroup>
           {readyLists(meta).map((g) => <optgroup key={g.title} label={g.title}>{g.items.map((x) => <option key={x.id} value={`#${x.id}`}>{x.name}</option>)}</optgroup>)}
         </select></label>
-        <span className="muted">1: move together · 0: no connection · −1: opposite</span>
-      </div>
+      </WindowTools>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
         {grid && data && (

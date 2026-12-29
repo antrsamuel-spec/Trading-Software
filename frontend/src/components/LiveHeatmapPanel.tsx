@@ -3,6 +3,7 @@ import { RecorderHistory } from "./RecorderHistory";
 import { createPortal } from "react-dom";
 
 import type { SymbolInfo } from "../api";
+import { NumberBox } from "./NumberBox";
 import { LIVE_GROUPS, type LiveSettings } from "../chart/layouts";
 import { heatModel, heatThemeColor, ramp } from "../chart/heatSettings";
 import { clampView, compactUsd, initialView, LiveHeatmapRenderer, type DrawOptions, type Hit, type View } from "../chart/liveHeatmap";
@@ -40,6 +41,7 @@ export function LiveHeatmapControls({ settings, onSettings }: {
       Contrast
       <input id={pid("live-contrast")} type="range" min={-2} max={2} step={0.1} value={Math.log2(settings.contrast)}
         onChange={(e) => onSettings({ ...settings, contrast: Math.round(2 ** Number(e.target.value) * 100) / 100 })} />
+      <NumberBox className="small-number" aria-label="Contrast as a factor" min={0.05} max={20} step={0.1} value={settings.contrast} onChange={(contrast) => onSettings({ ...settings, contrast })} />
     </label>
     <label title="Adds up neighbouring price rows into larger ones">
       Rows

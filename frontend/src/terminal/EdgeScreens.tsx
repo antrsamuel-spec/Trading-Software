@@ -12,6 +12,7 @@ import { candles } from "../live/oneMarket";
 import { loadTickers } from "../live/tickers24h";
 import { coinName, exactTicker } from "../tickers";
 import { COMPARE_COLORS, palette, rgba } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import type { Candle } from "./compare";
 import { align } from "./compare";
 import { BELONG, calmChanges, follow, lagged, leadRow, likeRecord, luckyAtMost, monthly, pairTests, pairView, readySeries, RETURNS, seasons, similar, type Cell, type LeadRow, type PairView } from "./edge";
@@ -57,11 +58,11 @@ export function SeasonsScreen({ i, page, symbol, zone, visible }: ScreenProps) {
   if (!symbol || !binance) return <p className="muted term-note">This page needs a market that Binance trades.</p>;
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools>
         <Choice label="Pattern" value={months ? "MONTHS" : "HOURS"} items={[["HOURS", "Hours and weekdays"], ["MONTHS", "Months"]]} onPick={(v) => go(v === "MONTHS", shown, span[0])} />
         {!months && <Choice label="Measure" value={shown} items={[["MOVE", "Direction"], ["SIZE", "Size of the move"], ["VOLUME", "Volume"]]} onPick={(v) => go(false, v, span[0])} />}
         {!months && <Choice label="Period" value={span[0]} items={YEARS.map((y) => [y[0], y[1]] as const)} onPick={(v) => go(false, shown, v)} />}
-      </div>
+      </WindowTools>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
         {!data && !error && <Loading what={months ? "daily candles since the first day" : `hourly candles of up to ${span[1]}`} />}
@@ -159,7 +160,9 @@ export function Lead({ i, page, meta, symbol, visible }: ScreenProps) {
   const firm = (r: LeadRow) => Math.abs(r.net) > 3 * r.error;
   return (
     <div className="term-screen">
-      <div className="term-tools"><Choice label="Candles" value={pace[0]} items={PACES.map((p) => [p[0], p[0].toLowerCase()] as const)} onPick={(v) => go(other?.symbol ?? "", v)} /><PickSecond id={`lead-with-${i}`} meta={meta} value={other} self={symbol.symbol} onPick={(s) => go(s, pace[0])} /><span className="muted">{pace[1]}</span></div>
+      <WindowTools info={<>
+        <span className="muted">{pace[1]}</span>
+      </>}><Choice label="Candles" value={pace[0]} items={PACES.map((p) => [p[0], p[0].toLowerCase()] as const)} onPick={(v) => go(other?.symbol ?? "", v)} /><PickSecond id={`lead-with-${i}`} meta={meta} value={other} self={symbol.symbol} onPick={(s) => go(s, pace[0])} /></WindowTools>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
         {!data && !error && <Loading what={other ? "both markets" : `${OTHERS + 1} markets`} />}
@@ -210,7 +213,9 @@ export function Like({ i, page, symbol, zone, visible }: ScreenProps) {
   const past = found && data ? Array.from({ length: length + 1 }, (_, k) => ({ x: k - length, y: (found.r.log[data.length - 1 - length + k]! - found.r.log[data.length - 1]!) * 100 })) : [], average = Array.from({ length: ahead }, (_, j) => ({ x: j + 1, y: ends.length ? mid(j).reduce((a, v) => a + v, 0) / list.length : 0 }));
   return (
     <div className="term-screen">
-      <div className="term-tools"><Choice label="Candles" value={base[0]} items={BASES.map((b) => [b[0], { "5M": "5m", "1H": "1h", "4H": "4h", "1D": "1D" }[b[0]]] as const)} onPick={(v) => go(v, String(length))} /><Choice label="Length" value={String(length)} items={LENGTHS.map((l) => [l as string, `${l} candles`] as const)} onPick={(v) => go(base[0], v)} /><span className="muted">out of {base[3]}</span></div>
+      <WindowTools info={<>
+        <span className="muted">out of {base[3]}</span>
+      </>}><Choice label="Candles" value={base[0]} items={BASES.map((b) => [b[0], { "5M": "5m", "1H": "1h", "4H": "4h", "1D": "1D" }[b[0]]] as const)} onPick={(v) => go(v, String(length))} /><Choice label="Length" value={String(length)} items={LENGTHS.map((l) => [l as string, `${l} candles`] as const)} onPick={(v) => go(base[0], v)} /></WindowTools>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
         {!data && !error && <Loading what="candles" />}
@@ -242,7 +247,7 @@ export function Pair({ i, page, meta, symbol, zone, visible }: ScreenProps) {
   const unit = interval === "1h" ? "hours" : "days", good = views.filter(({ v }) => (v.first?.t ?? 0) < BELONG).length;
   return (
     <div className="term-screen">
-      <div className="term-tools"><Choice label="Candles" value={term[0]} items={TERMS.map((t) => [t[0], t[1]] as const)} onPick={(v) => go(other?.symbol ?? "", v)} /><PickSecond id={`pair-with-${i}`} meta={meta} value={other} self={symbol.symbol} onPick={(s) => go(s, term[0])} /></div>
+      <WindowTools><Choice label="Candles" value={term[0]} items={TERMS.map((t) => [t[0], t[1]] as const)} onPick={(v) => go(other?.symbol ?? "", v)} /><PickSecond id={`pair-with-${i}`} meta={meta} value={other} self={symbol.symbol} onPick={(s) => go(s, term[0])} /></WindowTools>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
         {!data && !error && <Loading what={other ? "both markets" : `${OTHERS + 1} markets`} />}

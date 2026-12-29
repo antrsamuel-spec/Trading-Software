@@ -1,189 +1,186 @@
-/** One desktop for charts and every tool: what was saved before is taken over, windows open, shrink and come back. */
-import { beforeEach, describe, expect, it } from "vitest";
+/** The desktop: a main desktop that starts empty, saved desktops that keep themselves, at most six windows, and what was stored before. */
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { cleanWorkspace, defaultCell, type Workspace } from "./chart/layouts";
+import { DESKS } from "./terminal/desks";
 import { FN } from "./terminal/functions";
 import {
-  addSpace, closePanel, closeSpace, frontTool, migrateDesk, minimizePanel, openCells, openTool, openWindow, patchTerminal, place, primaryChart, shownTools,
-  cleanTerminal, evenPanels, openView, resetTerminalStore, restorePanel, saveView, setLayout, showAlone, switchSpace, terminal,
+  BACKUP_KEY, closePanel, deleteDesktop, frontTool, MAIN, MAX_WINDOWS, openCells, openDesktop, openReady, openTool, openWindow, place, primaryChart,
+  renameDesktop, resetTerminalStore, saveAsDesktop, setChart, showAlone, shownTools, terminal, TERMINAL_KEY,
 } from "./terminal/store";
 
-const cells = Array.from({ length: 8 }, () => defaultCell({ symbol: "BTC", interval: "5m", source: "binance", days: 20 }));
-const charts = (patch: Partial<Workspace>, symbol = "ETH", type: "candles" | "footprint" = "candles"): Workspace => {
-  const w = cleanWorkspace(null, cells);
-  return { ...w, ...patch, cells: w.cells.map((c, k) => (k === 0 ? { ...c, chartType: type, selection: { ...c.selection, symbol, interval: "15m" } } : c)) };
-};
-const tile = { cell: 0, x: 0, y: 0, w: 1, h: 1 }, float = { cell: 1, x: 0.1, y: 0.1, w: 0.5, h: 0.5 };
+const kept = new Map<string, string>();
+beforeEach(() => {
+  kept.clear();
+  vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); }, removeItem: (k: string) => { kept.delete(k); } });
+  resetTerminalStore();
+});
 const command = (symbol: string | null, fn: string | null) => ({ symbol, fn: fn ? FN(fn) : null, arg: "" });
+const shown = () => openCells(terminal()).map((i) => terminal().panels[i]!.fn);
+const reload = () => resetTerminalStore();
 
-beforeEach(() => { globalThis.localStorage?.clear(); resetTerminalStore(); });
-
-describe("taking over what was saved before", () => {
-  it("turns each chart tab into a desktop tab with the same windows and charts", () => {
-    const got = migrateDesk(null, charts({ tiles: [tile], floats: [float], link: true }, "ETH", "footprint"), {
-      v: 1, active: "t0", tabs: [{ id: "t0", name: "Main" }, { id: "t1", name: "Scalping", workspace: charts({ tiles: [tile] }, "SOL") }], closed: [],
-    });
-    expect(got.spaces.tabs.map((t) => t.name)).toEqual(["Main", "Scalping"]);
-    expect(got.tiles).toEqual([tile]);
-    expect(got.floats).toEqual([float]);
-    expect([got.panels[0]!.fn, got.panels[0]!.symbol, got.panels[0]!.arg, got.panels[0]!.group]).toEqual(["FPC", "ETH", "15M", "a"]);
-    expect((got.panels[0]!.chart as { chartType: string }).chartType).toBe("footprint");
-    const other = got.spaces.tabs[1]!.workspace!;
-    expect([other.panels[0]!.fn, other.panels[0]!.symbol, other.panels[0]!.group]).toEqual(["GP", "SOL", "none"]);
+describe("the main desktop", () => {
+  it("is empty at the start, and empty again after a reload", () => {
+    expect([terminal().current, shown()]).toEqual([MAIN, []]);
+    openWindow("GP");
+    reload();
+    expect(shown()).toEqual([]);
   });
 
-  it("keeps the terminal's panels in a tab of their own, beside the charts", () => {
-    const kept = { layout: "custom", tiles: [tile], floats: [], active: 0, panels: [{ fn: "MAP", symbol: "BTC", arg: "", group: "a" }] };
-    const got = migrateDesk(kept, charts({ tiles: [tile] }), null);
-    expect(got.spaces.tabs.map((t) => t.name)).toEqual(["Main", "Terminal"]);
-    expect(got.panels[0]!.fn).toBe("GP");
-    expect(got.spaces.tabs[1]!.workspace!.panels[0]!.fn).toBe("MAP");
+  it("cannot be deleted or renamed", () => {
+    deleteDesktop(MAIN);
+    renameDesktop(MAIN, "x");
+    expect([terminal().current, terminal().desktops]).toEqual([MAIN, []]);
   });
 
-  it("shows the terminal's panels alone when there were no charts, and starts empty for a newcomer", () => {
-    const kept = { layout: "custom", tiles: [tile], floats: [], active: 0, panels: [{ fn: "MAP", symbol: "BTC", arg: "", group: "a" }] };
-    expect(migrateDesk(kept, null, null).panels[0]!.fn).toBe("MAP");
-    const fresh = migrateDesk(null, null, null);
-    expect([openCells(fresh), fresh.spaces.tabs.length]).toEqual([[], 1]);
+  it("keeps its windows while another desktop is open", () => {
+    openWindow("GP");
+    saveAsDesktop("Scalp");
+    expect([terminal().current === MAIN, shown()]).toEqual([false, ["GP"]]);
+    openDesktop(MAIN);
+    expect(shown()).toEqual([]);   // its windows moved to the new desktop
+    openWindow("MAP");
+    openDesktop(terminal().desktops[0]!.id);
+    openDesktop(MAIN);
+    expect(shown()).toEqual(["MAP"]);
   });
 });
 
-describe("windows on the desktop", () => {
-  it("opens a new floating window that is linked to nothing", () => {
-    const first = openWindow("GP", "", "ETH")!, second = openWindow("FPC")!;
-    expect(terminal().floats.map((f) => f.cell)).toEqual([first, second]);
-    expect([terminal().panels[second]!.symbol, terminal().panels[second]!.group, terminal().active]).toEqual(["ETH", "none", second]);
+describe("saved desktops", () => {
+  it("keep every change by themselves, also over a reload", () => {
+    openWindow("GP");
+    saveAsDesktop("Scalp");
+    openWindow("MDM");
+    closePanel(openCells(terminal())[0]!);
+    const id = terminal().current;
+    reload();
+    expect(terminal().current).toBe(MAIN);
+    openDesktop(id);
+    expect(shown()).toEqual(["MDM"]);
   });
 
-  it("gives a command a window of its own, unless asked to use the one in front", () => {
+  it("can be renamed and deleted; deleting the one on screen goes to Main", () => {
+    openWindow("GP");
+    saveAsDesktop("Scalp");
+    const id = terminal().current;
+    renameDesktop(id, "Morning");
+    expect(terminal().desktops.map((d) => d.name)).toEqual(["Morning"]);
+    saveAsDesktop("Morning");   // the same name replaces
+    expect(terminal().desktops).toHaveLength(1);
+    deleteDesktop(terminal().current);
+    expect([terminal().current, terminal().desktops]).toEqual([MAIN, []]);
+  });
+
+  it("come ready-made too, for the coin in front, and keep their changes", () => {
+    openReady("world");
+    expect([terminal().current, shown()]).toEqual(["ready-world", ["GLOB", "SHIP", "ENRG"]]);
+    closePanel(openCells(terminal())[2]!);
+    openDesktop(MAIN);
+    openReady("world");
+    expect(shown()).toEqual(["GLOB", "SHIP"]);
+    for (const d of DESKS) expect(d.pages.length).toBeLessThanOrEqual(MAX_WINDOWS);
+  });
+
+  it("remembers how a chart was set for the next new one, also after a reload", () => {
+    const i = openWindow("GP")!;
+    setChart(i, { chartType: "candles", mark: 7 });
+    reload();
+    const j = openWindow("GP")!;
+    expect(terminal().panels[j]!.chart).toEqual({ chartType: "candles", mark: 7 });
+  });
+});
+
+describe("at most six windows", () => {
+  const fill = () => { for (let k = 0; k < MAX_WINDOWS; k++) openWindow("DES"); };
+  it("refuses a seventh and says why", () => {
+    fill();
+    expect(openWindow("MAP")).toBeNull();
+    expect(place(command(null, "FUND"), true)).toMatch(/6 windows/);
+    expect(openTool("backtest")).toMatch(/6 windows/);
+    expect(openCells(terminal())).toHaveLength(6);
+  });
+
+  it("lets a lesson use the window in front when all are taken", () => {
+    saveAsDesktop("full"); fill();
+    showAlone(command(null, "HP"));
+    expect(terminal().current).toBe(MAIN);   // lessons never change a saved desktop
+    expect(shown()).toContain("HP");
+  });
+});
+
+describe("commands", () => {
+  it("open a window of their own; a coin alone changes the window in front", () => {
     place(command("ETH", "GP"), true);
     place(command("SOL", "GP"), true);
     expect(openCells(terminal()).map((i) => terminal().panels[i]!.symbol)).toEqual(["ETH", "SOL"]);
-    place(command("XRP", null), true); // a market alone changes the window in front
-    place(command(null, "MAP"), false);
-    expect(openCells(terminal()).map((i) => terminal().panels[i]!.fn)).toEqual(["GP", "MAP"]);
+    place(command("XRP", null), true);
+    expect(shown()).toEqual(["GP", "GP"]);
     expect(terminal().panels[terminal().active]!.symbol).toBe("XRP");
+    place(command(null, "MAP"), false);
+    expect(shown()).toEqual(["GP", "MAP"]);
   });
 
-  it("puts a window away and brings it back where it was", () => {
-    const i = openWindow("GP")!, j = openWindow("MAP")!, where = terminal().floats.find((f) => f.cell === j);
-    minimizePanel(j);
-    expect([terminal().min, terminal().active]).toEqual([[{ cell: j, docked: false }], i]);
-    restorePanel(j);
-    expect([terminal().min, terminal().active, terminal().floats.find((f) => f.cell === j)]).toEqual([[], j, where]);
-    minimizePanel(j);
-    closePanel(j);
-    expect([terminal().min, openCells(terminal())]).toEqual([[], [i]]);
+  it("open a price chart for a coin typed on an empty desktop", () => {
+    place(command("ETH", null), true);
+    expect([shown(), terminal().panels[terminal().active]!.symbol]).toEqual([["GP"], "ETH"]);
   });
 
-  it("docks a minimized window again that was docked", () => {
-    patchTerminal({ tiles: [{ cell: 0, x: 0, y: 0, w: 0.5, h: 1 }, { cell: 1, x: 0.5, y: 0, w: 0.5, h: 1 }], floats: [] });
-    minimizePanel(1);
-    expect(terminal().tiles.map((t) => t.cell)).toEqual([0]);
-    restorePanel(1);
-    expect(terminal().tiles.map((t) => t.cell).sort()).toEqual([0, 1]);
+  it("give each tool one window", () => {
+    place(command(null, "BTST"), true);
+    const i = terminal().active;
+    place(command(null, "SIG"), true);
+    place(command(null, "WHEN"), false);
+    expect(shown()).toEqual(["BTST", "WHEN"]);
+    expect(terminal().floats.find((f) => f.cell === i)!.w).toBeGreaterThan(0.6);
+    openTool("research");
+    expect([frontTool(), shownTools()]).toEqual(["research", "research,backtest"]);
   });
 
-  it("arranges the open windows into a layout and puts the rest away", () => {
-    for (const fn of ["GP", "MAP", "DES"]) openWindow(fn);
-    setLayout("2v");
-    expect([terminal().tiles.map((t) => t.cell), terminal().floats.map((f) => f.cell), terminal().min.map((m) => m.cell)]).toEqual([[0, 1], [2], [2]]);
-  });
-
-  it("keeps plain ids on the first chart window", () => {
+  it("keep plain ids on the first chart window", () => {
     openWindow("MAP");
     const chart = openWindow("GP")!;
     expect(primaryChart(terminal())).toBe(chart);
   });
 
-  it("does not let a lesson's page replace a chart", () => {
+  it("do not let a lesson's page replace a chart", () => {
     const chart = openWindow("GP")!;
     showAlone(command(null, "MAP"));
     expect(terminal().panels[chart]!.fn).toBe("GP");
     expect(terminal().panels[terminal().active]!.fn).toBe("MAP");
   });
-
-  it("keeps each desktop tab's windows to itself", () => {
-    openWindow("GP");
-    addSpace();
-    expect(openCells(terminal())).toEqual([]);
-    openWindow("MAP");
-    const [one, two] = terminal().spaces.tabs;
-    switchSpace(one!.id);
-    expect(openCells(terminal()).map((i) => terminal().panels[i]!.fn)).toEqual(["GP"]);
-    closeSpace(one!.id);
-    expect([terminal().spaces.active, openCells(terminal()).map((i) => terminal().panels[i]!.fn)]).toEqual([two!.id, ["MAP"]]);
-  });
 });
 
-describe("tools as windows", () => {
-  it("gives each tool one window, large, whichever of its functions asks", () => {
-    place(command(null, "BTST"), true);
-    const i = terminal().active;
-    expect([terminal().panels[i]!.fn, terminal().floats[0]!.w]).toEqual(["BTST", 0.9]);
-    place(command(null, "SIG"), true);
-    place(command(null, "WHEN"), false);
-    expect(openCells(terminal()).map((k) => terminal().panels[k]!.fn)).toEqual(["BTST", "WHEN"]);
-    minimizePanel(terminal().active);
-    openTool("research");
-    expect([terminal().min, terminal().panels[terminal().active]!.fn]).toEqual([[], "WHEN"]);
-    expect([frontTool(), shownTools()]).toEqual(["research", "research,backtest"]);
+describe("what the version before stored", () => {
+  const cells = Array.from({ length: 8 }, () => defaultCell({ symbol: "BTC", interval: "5m", source: "binance", days: 20 }));
+  const tile = { cell: 0, x: 0, y: 0, w: 1, h: 1 }, float = { cell: 1, x: 0.1, y: 0.1, w: 0.5, h: 0.5 };
+  const panels = [{ fn: "MAP", symbol: "BTC", arg: "", group: "a" }, { fn: "GP", symbol: "ETH", arg: "15M", group: "none", chart: { chartType: "candles", mark: 1 } }];
+  const old = { layout: "custom", tiles: [tile], floats: [float], active: 1, full: false, min: [], panels,
+    spaces: { v: 1, active: "t0", tabs: [{ id: "t0", name: "Main" }, { id: "t1", name: "Scalping", workspace: { layout: "custom", tiles: [], floats: [float], panels, active: 1 } }], closed: [] },
+    views: [{ name: "Evening", layout: "custom", tiles: [tile], floats: [], panels }],
+    lists: [{ name: "Mine", coins: ["SOL"] }], recent: ["BTC GP"], screens: [] };
+
+  it("becomes saved desktops, with a copy of the old data kept aside", () => {
+    const raw = JSON.stringify(old);
+    kept.set(TERMINAL_KEY, raw);
+    expect([terminal().current, shown()]).toEqual([MAIN, []]);
+    expect(kept.get(BACKUP_KEY)).toBe(raw);
+    expect(terminal().desktops.map((d) => d.name)).toEqual(["My desktop", "Scalping", "Evening"]);
+    expect([terminal().lists[0]!.name, terminal().recent]).toEqual(["Mine", ["BTC GP"]]);
+    openDesktop(terminal().desktops[0]!.id);
+    expect(shown()).toEqual(["MAP", "GP"]);
+    expect(terminal().floats[0]).toEqual(tile);   // docked windows keep their places
+    expect((terminal().panels[1]!.chart as { mark: number }).mark).toBe(1);
   });
-});
 
-describe("saved views", () => {
-  it("keep a window that was put away, also after a reload", () => {
-    const a = openWindow("GP")!, b = openWindow("DES")!;
-    minimizePanel(b);
-    saveView("mine");
-    restorePanel(b);
-    patchTerminal(cleanTerminal(JSON.parse(JSON.stringify(terminal()))));
-    openView("mine");
-    expect(terminal().min.map((m) => m.cell)).toEqual([b]);
-    expect(terminal().active).toBe(a);
+  it("takes over chart tabs from before there was one desktop", () => {
+    const w = cleanWorkspace(null, cells);
+    const charts: Workspace = { ...w, tiles: [{ cell: 0, x: 0, y: 0, w: 1, h: 1 }], floats: [], link: true };
+    kept.set("chart.workspace.v1", JSON.stringify(charts));
+    expect(terminal().desktops.map((d) => d.name)).toEqual(["My desktop"]);
   });
-});
 
-describe("with every window taken", () => {
-  const charts = () => openCells(terminal()).filter((i) => terminal().panels[i]!.fn === "GP").length;
-  const full = () => {
-    openWindow("GP");
-    for (let k = 1; k < 12; k++) openWindow("DES");
-    restorePanel(primaryChart(terminal())!);
-  };
-
-  it("gives up a page, not the chart in front", () => {
-    for (const open of [() => showAlone(command(null, "HP")), () => openTool("backtest"), () => place(command(null, "FUND"), true)]) {
-      resetTerminalStore();
-      full();
-      open();
-      expect(charts()).toBe(1);
-      expect(openCells(terminal()).length).toBe(12);
-      expect(["HP", "BTST", "FUND"]).toContain(terminal().panels[terminal().active]!.fn);
-    }
-  });
-});
-
-describe("floating windows and the chosen layout", () => {
-  it("leave the layout of the docked windows chosen", () => {
-    setLayout("2v");
-    const i = openWindow("DES")!;
-    expect(terminal().layout).toBe("2v");
-    minimizePanel(i);
-    expect(terminal().layout).toBe("2v");
-    restorePanel(i);
-    closePanel(i);
-    expect(terminal().layout).toBe("2v");
-  });
-});
-
-describe("equal sizes after a preset", () => {
-  it("keeps the same windows in their places", () => {
-    openWindow("GP"); openWindow("DES"); openWindow("HP");
-    closePanel(openCells(terminal())[0]!);
-    setLayout("2v");
-    const before = terminal().tiles.map((t) => t.cell);
-    evenPanels();
-    expect(terminal().tiles.map((t) => t.cell)).toEqual(before);
+  it("starts a newcomer with Main only", () => {
+    expect([terminal().desktops, shown()]).toEqual([[], []]);
+    expect(kept.has(BACKUP_KEY)).toBe(false);
   });
 });

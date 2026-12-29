@@ -55,6 +55,6 @@ describe("every indicator has its own box", () => {
   });
 
   it("keeps only valid choices from a saved chart", () => {
-    expect(cleanIndicatorStyle("macd", { "s.l0.color": "#112233", "s.l9.color": "#000000", "s.l0.width": 40, junk: 1 })).toEqual({ "s.l0.color": "#112233", "s.l0.width": 4 });
+    expect(cleanIndicatorStyle("macd", { "s.l0.color": "#112233", "s.l9.color": "#000000", "s.l0.width": 40, junk: 1 })).toEqual({ "s.l0.color": "#112233", "s.l0.width": 20 });
   });
 });

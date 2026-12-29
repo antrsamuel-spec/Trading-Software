@@ -20,6 +20,8 @@ interface Props {
   over?: boolean;
   /** Windows put away: they stay in the page, so nothing of them is lost, but are not shown. */
   away?: ReadonlySet<number>;
+  /** Arrangements offered in a bar while a floating window is dragged: dropping on one of its places fits the window there. */
+  zones?: Rect[][];
 }
 interface Drag { cell: number; drop: Drop | null; x: number; y: number }
 const NONE: Float[] = [];
@@ -40,11 +42,11 @@ export function Grip({ id, name }: { id?: string; name: string }) {
   );
 }
 
-export function Tiles({ tiles, alone, onTiles, renderCell, floats = NONE, onFloats, over = false, away }: Props) {
+export function Tiles({ tiles, alone, onTiles, renderCell, floats = NONE, onFloats, over = false, away, zones }: Props) {
   const flying = useRef(floats);
   flying.current = floats;
   /** Where the window being dragged would snap to. */
-  const [snap, setSnap] = useState<Rect | null>(null);
+  const [snap, setSnap] = useState<Rect | null>(null), [offered, setOffered] = useState(false);
   const box = useRef<HTMLDivElement>(null), latest = useRef({ tiles, onTiles }), stop = useRef<(() => void) | null>(null);
   latest.current = { tiles, onTiles };
   const [drag, setDrag] = useState<Drag | null>(null), [resizing, setResizing] = useState<"v" | "h" | "both" | null>(null);
@@ -109,12 +111,15 @@ export function Tiles({ tiles, alone, onTiles, renderCell, floats = NONE, onFloa
     follow(e, (x, y, ev) => {
       if (!now.moved && Math.hypot(ev.clientX - from.x, ev.clientY - from.y) < 4) return;
       now.moved = true;
+      if (zones) setOffered(true);
       const r = box.current!.getBoundingClientRect();
       put(moveFloat(begin, (ev.clientX - from.x) / r.width, (ev.clientY - from.y) / r.height));
-      now.snap = snapRect(x, y, { x: 16 / r.width, y: 16 / r.height });
+      // A place picked in the bar at the top wins over the edges of the screen.
+      const picked = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>("[data-zone]")?.dataset.zone?.split(".").map(Number);
+      now.snap = picked ? zones![picked[0]!]![picked[1]!]! : snapRect(x, y, { x: 16 / r.width, y: 16 / r.height });
       setSnap(now.snap);
     }, (done) => {
-      setSnap(null);
+      setSnap(null); setOffered(false);
       if (!now.moved) return;
       if (!done) put(begin);
       else if (now.snap) put({ cell: begin.cell, ...now.snap });
@@ -127,6 +132,14 @@ export function Tiles({ tiles, alone, onTiles, renderCell, floats = NONE, onFloa
     follow(e, (x, y) => put(stretchFloat(begin, edge, x, y)), (done) => { setResizing(null); if (!done) put(begin); });
   };
 
+  /** Ctrl (or Cmd) and drag moves a floating window from any place in it. */
+  const grabAnywhere = (e: React.PointerEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || e.button !== 0 || stop.current || alone !== null) return;
+    const cell = Number((e.target as Element).closest<HTMLElement>("[data-tile]")?.dataset.tile), float = flying.current.find((f) => f.cell === cell);
+    if (!float) return;
+    e.preventDefault(); e.stopPropagation();
+    fly(e, float);
+  };
   const grab = (e: React.PointerEvent) => {
     const at = e.target as Element, grip = at.closest<HTMLElement>("[data-grip]"), cell = Number(at.closest<HTMLElement>("[data-tile]")?.dataset.tile);
     const float = flying.current.find((f) => f.cell === cell);
@@ -174,7 +187,7 @@ export function Tiles({ tiles, alone, onTiles, renderCell, floats = NONE, onFloa
   const order = reading(shown).map((t) => t.cell);
   const result = drag?.drop ? dropTile(tiles, drag.cell, drag.drop)?.find((t) => t.cell === drag.cell) : undefined;
   return (
-    <div ref={box} className={`tiles${over ? " over" : ""}${drag ? " moving" : ""}${resizing ? ` sizing-${resizing}` : ""}`} onPointerDown={grab} onKeyDown={onKey}>
+    <div ref={box} className={`tiles${over ? " over" : ""}${drag ? " moving" : ""}${resizing ? ` sizing-${resizing}` : ""}`} onPointerDown={grab} onPointerDownCapture={grabAnywhere} onKeyDown={onKey}>
       {/* One list in the order of the numbers, tiled or floating: a window that changes between the two keeps running. */}
       {[...shown, ...(alone === null ? floats : [])].sort((a, b) => a.cell - b.cell).map((t) => {
         const level = alone === null ? floats.findIndex((f) => f.cell === t.cell) : -1;
@@ -188,6 +201,13 @@ export function Tiles({ tiles, alone, onTiles, renderCell, floats = NONE, onFloa
         );
       })}
       {snap && <div className="tile-drop snap" style={place(snap)} />}
+      {offered && zones && (
+        <div className="snap-bar" aria-hidden="true">
+          {zones.map((set, a) => (
+            <div key={a} className="snap-set">{set.map((z, b) => <i key={b} data-zone={`${a}.${b}`} style={place(z)} />)}</div>
+          ))}
+        </div>
+      )}
       {lines.map((b, n) => (
         <div key={`${b.vertical ? "v" : "h"}${b.before[0]}-${b.after[0]}`} className={`tile-line ${b.vertical ? "v" : "h"}`} role="separator" tabIndex={0}
           aria-label={`Border between ${names(b.before)} and ${names(b.after)}`} aria-orientation={b.vertical ? "vertical" : "horizontal"} aria-valuenow={Math.round(b.at * 100)}

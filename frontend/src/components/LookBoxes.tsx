@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { removeTemplate, saveTemplate, templatesFor } from "../chart/templates";
-import { lookFields, type Field, type Look, type Model } from "../chart/look";
+import { beyond, lookFields, type Field, type Look, type Model } from "../chart/look";
+import { NumberBox } from "./NumberBox";
 
 export interface LookStart { section: string | null; x: number; y: number }
 interface Box { id: string | null; x: number; y: number }
@@ -36,7 +37,7 @@ function Row({ f, look, model, themeColor, onChange }: { f: Field; look: Look; m
       {f.type === "toggle" ? <input id={id} type="checkbox" checked={v as boolean} onChange={(e) => set(e.target.checked)} />
         : f.type === "color" ? <span className="look-color">{!v && <small className="muted">theme</small>}<input id={id} type="color" value={(v as string) || themeColor(f.key)} onChange={(e) => set(e.target.value)} /></span>
           : f.type === "number" ? <span className="look-number"><input type="range" aria-hidden="true" tabIndex={-1} min={f.min} max={f.max} step={f.step} value={v as number} onChange={(e) => set(Number(e.target.value))} />
-            <input id={id} type="number" min={f.min} max={f.max} step={f.step} value={v as number} onChange={(e) => { if (e.target.value !== "") set(Number(e.target.value)); }} /></span>
+            <NumberBox id={id} min={f.min} max={beyond(f)} step={f.step} value={v as number} onChange={set} title={`Up to ${beyond(f)}`} /></span>
             : f.type === "select" ? <select id={id} value={v as string} onChange={(e) => set(e.target.value)}>{f.options.map(([k, text]) => <option key={k} value={k}>{text}</option>)}</select>
               : <input id={id} type="text" maxLength={f.max} value={v as string} onChange={(e) => set(e.target.value)} />}
       <button type="button" className="look-reset" aria-label={`${f.label}: back to the default`} title="Back to the default" style={{ visibility: f.key in look ? "visible" : "hidden" }}

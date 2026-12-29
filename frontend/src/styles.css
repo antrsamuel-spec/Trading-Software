@@ -623,7 +623,9 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 @container (max-width: 1210px) { .news-layout { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- Live prices in the top bar (D-107) ---- */
-.price-strip { display: flex; align-items: center; min-width: 0; overflow: hidden; }
+.price-strip { display: flex; align-items: center; flex: 0 20 auto; min-width: 0; overflow: hidden; }
+/* The function bar is how every page is opened: the prices give way to it (D-193). */
+@media (min-width: 761px) { .topbar .command-line { min-width: min(300px, 30vw); } }
 .price-strip.silent .price { color: var(--faint); }
 .price-chip { display: inline-flex; gap: 6px; align-items: center; height: var(--ctl); padding: 0 9px; border: 0;
   background: transparent; font: 500 11.5px var(--font-mono); color: var(--text); white-space: nowrap; cursor: pointer; }
@@ -763,8 +765,20 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .command-box input { width: 100%; padding: 0 10px; border: 0; background: none; box-shadow: none; font: 500 13px var(--font-mono); text-transform: uppercase; text-overflow: ellipsis; color: var(--accent); caret-color: var(--accent); }
 .command-box input:focus { box-shadow: none; }
 .command-box input::placeholder { text-transform: none; font: 400 12px var(--font-ui); color: var(--muted); }
-.command-box ul { position: absolute; z-index: 90; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 4px; list-style: none; background: var(--surface);
-  border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: 0 8px 24px var(--shadow); }
+.command-box ul { margin: 0; padding: 0; list-style: none; }
+.command-drop { position: absolute; z-index: 130; top: calc(100% + 4px); left: 0; right: 0; max-height: min(78vh, 760px); overflow-y: auto; padding: 4px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 16px 40px var(--shadow); font-size: 12px; }
+.command-drop.wide { right: auto; width: min(960px, calc(100vw - 90px)); }
+.command-about { margin: 6px 4px 0; padding-top: 6px; border-top: 1px solid var(--border); line-height: 1.45; }
+.command-about b { color: var(--accent); font-family: var(--font-mono); margin-right: 6px; }
+.command-hint { margin: 4px 4px 2px; color: var(--muted); }
+.catalogue-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 4px 8px; }
+.catalogue-recent button { padding: 1px 7px; font: 500 11.5px var(--font-mono); }
+.catalogue-groups { columns: 210px; column-gap: 10px; padding: 0 4px; }
+.catalogue-groups section { break-inside: avoid; margin-bottom: 10px; }
+.catalogue-groups h4 { margin: 0 0 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.catalogue-groups button { display: flex; justify-content: space-between; gap: 8px; width: 100%; height: auto; padding: 3px 6px; background: none; border: 0; border-radius: var(--radius); color: var(--text); text-align: left; font-weight: 400; white-space: normal; }
+.catalogue-groups button:hover, .catalogue-groups button:focus-visible { background: var(--accent-soft); }
+.catalogue-groups kbd { color: var(--accent); font: 600 11px var(--font-mono); }
 .command-box li { display: flex; gap: 12px; align-items: baseline; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
 .command-box li.active { background: var(--raised); }
 .command-box li b { min-width: 90px; font: 600 12.5px var(--font-mono); color: var(--accent); }
@@ -1267,27 +1281,10 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 .ui-size input { width: 220px; }
 .ui-size output { font-family: var(--font-mono); min-width: 48px; }
 .topbar-tools:empty { display: none; }
-#chart-layout-panel .layout-bar { flex-wrap: wrap; height: auto; padding: 6px; border: 0; background: none; white-space: normal; max-width: 360px; }
-#chart-layout-panel .layout-bar > .grow, #chart-layout-panel .layout-hint { display: none; }
 
-/* Chart tabs (D-173) */
+/* The top bar's own buttons for the desktop (D-193). */
 .topbar-tools { display: flex; align-items: center; gap: 6px; flex: none; }
-.ws-bar { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .topbar-tools > .pop-button { flex: none; }
-.ws-tabs { flex: 0 1 auto; display: flex; align-items: center; gap: 2px; min-width: 0; max-width: clamp(70px, calc(100vw - 920px), 26vw); overflow-x: auto; scrollbar-width: none; }
-.ws-tab { display: flex; align-items: center; flex: none; height: var(--ctl); border-radius: var(--radius); color: var(--muted); touch-action: none; }
-.ws-tab.active { background: var(--accent-soft); color: var(--accent); }
-.ws-tab button, .ws-add { height: 100%; padding: 0 9px; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
-.ws-tab .ws-close { padding: 0 6px 0 0; }
-.ws-add { flex: none; height: var(--ctl); color: var(--muted); }
-.ws-add:hover:not(:disabled), .ws-tab button:hover { color: var(--text); }
-.ws-tabs input { height: var(--ctl); }
-.dragging { opacity: 0.5; cursor: grabbing; }
-.tab-menu { position: fixed; z-index: 95; display: flex; flex-direction: column; min-width: 160px; padding: 4px 0; background: var(--raised); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: 0 10px 30px var(--shadow); }
-.tab-menu button { padding: 6px 12px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.tab-menu button:hover:not(:disabled) { background: var(--surface); color: var(--accent); }
-.tab-menu button:disabled { color: var(--faint); cursor: default; }
-@media (max-width: 760px) { .ws-tabs { max-width: 100%; } }
 
 /* Condition alerts in the bell's panel (D-175) */
 .alarm-panel { max-height: min(80vh, 640px); overflow-y: auto; }
@@ -1305,8 +1302,6 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 .stage-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .stage-words { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 32px 32px 80px; pointer-events: none; font-family: var(--font-ui); line-height: 1.1; text-align: center; }
 .stage-words b { white-space: nowrap; }
-.stage-bar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 16px); }
-.stage-sep { width: 1px; height: 18px; background: var(--border-strong); }
 .stage-problem { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 12px; background: var(--surface); border: 1px solid var(--down); border-radius: var(--radius); color: var(--down); font-size: 12px; }
 
 /* Floating windows (D-178) */
@@ -1419,22 +1414,74 @@ tr.clickable[aria-selected="true"] td { background: var(--accent-soft); }
 .forward-tests article button { margin-right: 8px; }
 .backup-reminder { position: fixed; right: 12px; bottom: 28px; z-index: 80; max-width: 360px; padding: 10px 14px; font-size: 12.5px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px var(--shadow); }
 
-/* The desktop: its taskbar and the list of everything that can be opened. */
-.desk-taskbar { display: flex; align-items: center; gap: 4px; flex: none; min-height: 32px; padding: 0 var(--side); background: var(--bg); border-top: 1px solid var(--border); font-size: 12px; overflow-x: auto; white-space: nowrap; }
-.desk-taskbar > .grow { flex: 1; }
-.desk-taskbar > button { flex: none; max-width: 210px; overflow: hidden; text-overflow: ellipsis; padding: 3px 9px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
-.desk-taskbar > button b { color: var(--muted); }
-.desk-taskbar > button.active { border-color: var(--accent-line); background: var(--accent-soft); }
-.desk-taskbar > button.away { opacity: 0.55; border-style: dashed; }
-.pop#desk-launcher { width: min(860px, 92vw); max-width: none; }
-.launcher { display: flex; flex-direction: column; gap: 8px; }
-.launcher input { width: 100%; }
-.launcher-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; align-items: start; }
-.launcher-groups h4 { margin: 0 0 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-.launcher-groups button { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 3px 6px; background: none; border: 0; border-radius: var(--radius); color: var(--text); text-align: left; cursor: pointer; }
-.launcher-groups button:hover, .launcher-groups button:focus-visible { background: var(--accent-soft); }
-.launcher-groups kbd { color: var(--accent); font: 600 11px var(--font-mono); }
+/* The desktop (D-188, D-193). */
 /* A tool in a window: its box fills the window and scrolls inside it. */
 .tool-window { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; }
 .tool-window > .tool-box { flex: 1; min-height: 0; container-type: inline-size; }
 .term-body:has(> .tool-window) { overflow: hidden; }
+
+/* The desktop's part of the top bar (D-193). */
+.desk-coin { flex: 0 0 150px; height: 30px; display: flex; align-items: center; background: var(--raised); border: 1px solid var(--border); border-radius: 6px; }
+.desk-coin:focus-within { border-color: var(--accent-line); }
+.desk-coin .tk { flex: 1; min-width: 0; }
+.desk-coin .tk-input { width: 100%; border: 0; background: none; box-shadow: none; font: 600 13px var(--font-mono); text-transform: uppercase; }
+.desk-coin .tk-current { display: none; }
+.desk-select { flex: 0 1 190px; min-width: 110px; height: 30px; }
+/* Places a window can be dropped into, shown while it is dragged. */
+.snap-bar { position: absolute; z-index: 95; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: 0 14px 34px var(--shadow); pointer-events: auto; }
+.snap-set { position: relative; width: 92px; height: 58px; }
+.snap-set i { position: absolute; box-sizing: border-box; border: 1px solid var(--border-strong); background: var(--raised); background-clip: padding-box; border-radius: 3px; }
+.snap-set i:hover { background: var(--accent-soft); border-color: var(--accent); }
+.tiles .snap-bar i { pointer-events: auto; }
+@media (max-width: 760px) { [data-layout="frame"] .topbar { height: auto; padding-top: 3px; padding-bottom: 3px; } .topbar .topbar-tools { flex: 1 1 100%; flex-wrap: wrap; } .topbar-tools .desk-coin { flex: 1 1 100px; } .topbar-tools .desk-select { flex: 1 1 130px; } }
+.stage-cities { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); }
+.ap-desktop { margin: 14px 0; }
+.stage-settings { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Narrow desktops: the top bar gives up words before it gives up its fit (D-193). */
+@media (max-width: 1280px) and (min-width: 761px) {
+  [data-layout="frame"] .topbar { gap: 4px; }
+  .topbar .command-line { min-width: 180px; flex: 1 1 200px; }
+  .topbar .topbar-tools { flex: 0 1 auto; min-width: 0; }
+  .topbar .desk-coin { flex: 0 1 110px; }
+  .topbar .desk-select { flex: 0 1 140px; min-width: 90px; }
+  .topbar .next-event span { display: none; }
+  .topbar #timezone { max-width: 116px; }
+}
+@media (max-width: 1100px) and (min-width: 761px) { .topbar .price-strip { display: none; } .topbar .command-line { min-width: 240px; } }
+
+/* A window's settings: the gear and status line at its bottom left, and the drawer that opens above them (D-193). */
+.term-panel { position: relative; }
+.term-foot { display: flex; align-items: center; gap: 8px; flex: none; height: 24px; padding: 0 16px 0 3px; border-top: 1px solid var(--border); background: var(--raised); font-size: 11.5px; white-space: nowrap; overflow: hidden; zoom: var(--ui-size, 1); }
+.term-gear { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 20px; padding: 0 7px; border: 0; border-radius: var(--radius); background: none; color: var(--muted); font: inherit; cursor: pointer; }
+.term-gear:hover, .term-gear[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
+.term-status { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; overflow: hidden; }
+.term-status > * { flex: none; }
+.term-status > :last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.term-status .bar-status { display: flex; align-items: center; gap: 8px; }
+.term-status .badge { padding: 0; border: 0; background: none; font-size: 11px; }
+.term-status .badge .badge-full { display: none; }
+.term-status .badge .badge-short { display: inline; }
+.term-status .badge.fresh { color: var(--muted); }
+.term-status .badge.fresh::before { content: ""; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--up); }
+.term-status .badge.stale { padding: 0 8px; background: var(--down-soft); }
+.term-status:has(.live-badge.live) .badge.fresh { display: none; }
+.term-status .up { color: var(--up); }
+.term-status .down { color: var(--down); }
+.term-status .warn, .term-status .live-status.warn { color: var(--down); }
+.term-panel > .window-drawer { position: absolute; top: auto; left: 4px; right: auto; bottom: calc(24px * var(--ui-size, 1) + 3px); z-index: 60; width: max-content; min-width: min(300px, calc(100% - 8px)); max-width: calc(100% - 8px); max-height: calc(100% - 66px); padding: 6px; }
+.window-drawer:empty::after { content: "This window has no settings of its own. Colours and fonts are under Appearance."; display: block; max-width: 280px; padding: 4px 6px; font-size: 12px; color: var(--muted); }
+.window-drawer .term-tools { flex-direction: column; align-items: flex-start; gap: 8px; padding: 4px; border: 0; }
+.window-drawer .term-tools + .term-tools { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 8px; }
+.window-drawer .term-tools.layer-row { flex-direction: row; max-width: 420px; }
+.window-drawer .chart-bar { flex-wrap: wrap; height: auto; max-width: 440px; padding: 4px; gap: 6px; border: 0; background: none; overflow: visible; white-space: normal; }
+.window-drawer .chart-bar .learn-link { display: none; }
+.window-drawer .chart-more { flex-basis: 100%; margin-top: 4px; padding: 6px 4px 0; border-top: 1px solid var(--border); }
+.window-drawer .chart-more .pop-grid > * { max-width: 420px; }
+.window-drawer .timeframes { flex-wrap: wrap; height: auto; max-width: 100%; }
+.window-drawer .timeframes button { min-height: 22px; }
+
+/* The typed number beside a slider (D-193). */
+.small-number { width: 62px; }
+.size-box { display: inline-flex; align-items: center; gap: 4px; }
+.size-box input { width: 62px; }

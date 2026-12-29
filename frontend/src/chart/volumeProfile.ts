@@ -3,6 +3,8 @@
  * number fits, as in the footprint (D-139). */
 import type { IChartApi, IPrimitivePaneRenderer, IPrimitivePaneView, ISeriesApi, ISeriesPrimitive, SeriesAttachedParameter, SeriesType, Time } from "lightweight-charts";
 
+import { backing } from "./backing";
+
 import type { FootprintBar } from "../api";
 import { compact } from "../footprintGrid";
 import { fonts, palette, rgba } from "../theme";
@@ -45,13 +47,13 @@ export function joined(height: number): number {
 }
 
 type Y = (price: number) => number | null;
-interface Paint { ctx: CanvasRenderingContext2D; width: number; height: number; hr: number; vr: number }
+interface Paint { ctx: CanvasRenderingContext2D; width: number; height: number; hr: number; vr: number; /** Filled under every bar, so that grid lines do not run through it. */ back?: string }
 
 /** The longest bar, in the units of `width`: a share of the chart, at most 420 pixels. */
-export const longest = (width: number, share: number, ratio = 1): number => Math.min(width * share, 420 * ratio);
+export const longest = (width: number, share: number, ratio = 1): number => Math.min(width * share, 420 * ratio * Math.max(1, share / 0.25));
 
 /** The bars, behind the candles. `share` is the longest bar's part of the chart; `busy` says whether a price lies in a high volume node. */
-export function drawBars({ ctx, width, hr, vr }: Paint, rows: readonly ProfileRow[], y: Y, share: number, busy: (price: number) => boolean, right: boolean, opacity = 1): void {
+export function drawBars({ ctx, width, hr, vr, back }: Paint, rows: readonly ProfileRow[], y: Y, share: number, busy: (price: number) => boolean, right: boolean, opacity = 1): void {
   const most = Math.max(...rows.map((r) => r.volume)), long = longest(width, share, hr);
   for (const r of rows) {
     const top = y(r.to), floor = y(r.from);
@@ -60,12 +62,14 @@ export function drawBars({ ctx, width, hr, vr }: Paint, rows: readonly ProfileRo
     if (r.buy !== undefined) {   // bought and sold side by side; the value area stays the stronger
       const whole = Math.max(1, Math.round(long * (r.volume / most))), bought = Math.round(whole * (r.buy / r.volume)), strength = (r.tag === "POC" ? 0.75 : r.area ? 0.5 : 0.28) * opacity;
       const x = right ? width - whole : 0;
+      if (back) { ctx.fillStyle = back; ctx.fillRect(x, y0, whole, h); }
       ctx.fillStyle = rgba(palette.up, strength); ctx.fillRect(x, y0, bought, h);
       ctx.fillStyle = rgba(palette.down, strength); ctx.fillRect(x + bought, y0, whole - bought, h);
       continue;
     }
-    ctx.fillStyle = r.tag === "POC" ? rgba(palette.accent, 0.75 * opacity) : busy((r.from + r.to) / 2) ? rgba(palette.accent, 0.5 * opacity) : rgba(palette.muted, (r.area ? 0.38 : 0.2) * opacity);
     const length = Math.max(1, Math.round(long * (r.volume / most)));
+    if (back) { ctx.fillStyle = back; ctx.fillRect(right ? width - length : 0, y0, length, h); }
+    ctx.fillStyle = r.tag === "POC" ? rgba(palette.accent, 0.75 * opacity) : busy((r.from + r.to) / 2) ? rgba(palette.accent, 0.5 * opacity) : rgba(palette.muted, (r.area ? 0.38 : 0.2) * opacity);
     ctx.fillRect(right ? width - length : 0, y0, length, h);
   }
 }
@@ -233,7 +237,7 @@ export class VolumeProfileLayer implements ISeriesPrimitive<Time> {
     if (!made || !series || !this.data) return;
     const set = this.data.settings, right = set.side === 1, y = (price: number) => series.priceToCoordinate(price);
     target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
-      const paint = { ctx, width: bitmapSize.width, height: bitmapSize.height, hr, vr };
+      const paint = { ctx, width: bitmapSize.width, height: bitmapSize.height, hr, vr, ...(this.chart ? { back: backing(this.chart) } : {}) };
       ctx.save();
       if (!front) {
         drawBars(paint, made.rows, y, set.width! / 100, () => false, right, set.opacity! / 100);

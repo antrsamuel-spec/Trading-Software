@@ -23,7 +23,7 @@ describe("what can be changed on a chart", () => {
     expect(changeLook({}, "candles.upBody", "#112233")).toEqual({ "candles.upBody": "#112233" });
     expect(changeLook({ "candles.upBody": "#112233" }, "candles.upBody", "")).toEqual({});
     expect(cleanLook({ "watermark.size": 9999, "watermark.text": "x".repeat(99), "grid.vertStyle": "wavy", nonsense: 1, "candles.upBody": "red; }" }))
-      .toEqual({ "watermark.size": 240, "watermark.text": "x".repeat(24) });
+      .toEqual({ "watermark.size": 1200, "watermark.text": "x".repeat(24) });
     expect(cleanLook(null)).toEqual({});
   });
 

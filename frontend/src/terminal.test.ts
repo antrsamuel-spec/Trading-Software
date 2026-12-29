@@ -13,8 +13,7 @@ import { alarmLevel } from "./live/alarms";
 import { foldStories } from "./news/classify";
 import { bySector, sectorOf, summary, type Market } from "./terminal/sectors";
 import { treemap } from "./terminal/treemap";
-import { addList, cleanTerminal, closePanel, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openBefore, openWindow, openDesk, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setLayout, setPage, terminal, toggleWatch } from "./terminal/store";
-import { fills } from "./chart/tiles";
+import { addList, cleanTerminal, closePanel, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openWindow, patchTerminal, pickSymbol, resetTerminalStore, runIn, setGroup, terminal, toggleWatch } from "./terminal/store";
 import { DESKS } from "./terminal/desks";
 import { presetById } from "./chart/layouts";
 
@@ -113,7 +112,7 @@ describe("the command line", () => {
 
 describe("panels", () => {
   // A new installation is empty (D-177): these start from the four panels.
-  beforeEach(() => { bag.clear(); resetTerminalStore(); setLayout("4"); });
+  beforeEach(() => { bag.clear(); resetTerminalStore(); patchTerminal({ floats: [0, 1, 2, 3].map((cell) => ({ cell, x: 0.1 * cell, y: 0, w: 0.5, h: 0.5 })) }); });
   it("panels of one colour share their market; others keep theirs", () => {
     setGroup(3, "none");
     loadSymbol(0, "ETH");
@@ -138,18 +137,12 @@ describe("panels", () => {
   });
   it("windows can be opened and closed; a window keeps its number (D-130)", () => {
     openWindow("HELP");
-    expect(terminal()).toMatchObject({ active: 4, layout: "4" });   // it floats: the four docked ones are as they were
+    expect(terminal().active).toBe(4);
     closePanel(2);
-    expect(terminal().tiles.map((t) => t.cell).sort()).toEqual([0, 1, 3]);
-    expect(fills(terminal().tiles)).toBe(true);
-    saveView("five"); setLayout("1"); openView("five");
-    expect([terminal().tiles.length, terminal().floats.length]).toEqual([3, 1]);
     openWindow("HELP");
     expect(terminal().active).toBe(2);   // the free number is used again
-    for (let i = 0; i < 20; i++) openWindow("HELP");
-    expect(terminal().tiles.length + terminal().floats.length).toBe(12);
     for (let i = 0; i < 12; i++) closePanel(i);
-    expect(terminal().tiles).toEqual([]);   // closing the last one leaves the empty screen (D-177)
+    expect(terminal().floats).toEqual([]);   // closing the last one leaves the empty desktop
   });
   it("a click in a list moves the linked panels, or opens the chart if there are none", () => {
     pickSymbol(0, "SOL");
@@ -160,45 +153,21 @@ describe("panels", () => {
     expect(terminal().panels[0]).toMatchObject({ fn: "GP", symbol: "ETH" });
     expect(terminal().panels[1]!.symbol).toBe("SOL");
   });
-  it("saves and reopens a view, and survives a reload", () => {
-    saveView("Morning");
-    setPage(0, { fn: "MOST", arg: "UP" });
-    openView("Morning");
-    expect(terminal().panels[0]!.fn).toBe("W");
-    resetTerminalStore();
-    expect(terminal().views[0]!.name).toBe("Morning");
-  });
-  it("opens a ready-made desk for the market of the active panel, and goes back", () => {
-    pickSymbol(0, "DOGE");
-    const was = terminal().panels.map((p) => p.fn);
-    openDesk("world");
-    expect(terminal().tiles).toHaveLength(3);
-    expect(terminal().panels.slice(0, 3).map((p) => [p.fn, p.symbol])).toEqual([["GLOB", "DOGE"], ["SHIP", "DOGE"], ["ENRG", "DOGE"]]);
-    openBefore();
-    expect(terminal().panels.map((p) => p.fn)).toEqual(was);
-    openDesk("options");
-    expect(terminal().panels.slice(0, 4).every((p) => p.symbol === "BTC" && p.group === "a")).toBe(true);   // DOGE has no options
-    // From desk to desk, also after a reload, the way back leads to the arrangement of one's own.
-    openDesk("economy"); setPage(0, { arg: "REAL" }); openDesk("chart"); resetTerminalStore(); openBefore();
-    expect(terminal().panels.map((p) => p.fn)).toEqual(was);
-    openBefore();
-    expect(terminal().panels[1]!.fn).toBe("MDM");
-    // A desk that was changed counts as one's own.
-    setPage(1, { fn: "HP" }); openDesk("world"); openBefore();
-    expect(terminal().panels[1]!.fn).toBe("HP");
+  it("has ready-made desktops whose pages exist and fit their layout", () => {
     for (const d of DESKS) for (const [fn] of d.pages) expect(FUNCTIONS.some((f) => f.code === fn && !f.tab), `${d.name}: ${fn}`).toBe(true);
     for (const d of DESKS) expect(d.pages.length).toBe(presetById(d.layout).cells);
   });
   it("repairs anything stored that is unknown", () => {
     expect(cleanTerminal(null)).toEqual(defaultTerminal());
-    const s = cleanTerminal({ layout: "99", active: 7, panels: [{ fn: "NOPE" }, { fn: "ACAD", symbol: "BTC" }, { fn: "DES", symbol: "<b>" }, { fn: "hp", symbol: "ETH", group: "z" }],
-      watch: ["BTC", "BTC", 3], views: [null, { name: 4 }] });
-    expect(s.active).toBe(0);
-    expect(s.panels.slice(0, 4).map((p) => p.fn)).toEqual(["W", "GP", "DES", "HP"]);
-    expect(s.panels[3]).toMatchObject({ symbol: "ETH", group: "none" });
+    const s = cleanTerminal({ desktops: [null, { id: 3 }, { id: "main", name: "x" }, { id: "d1", name: "Mine", workspace: { active: 7, floats: [{ cell: 1, x: 0, y: 0, w: 1, h: 1 }, { cell: 40 }],
+      panels: [{ fn: "NOPE" }, { fn: "ACAD", symbol: "BTC" }, { fn: "DES", symbol: "<b>" }, { fn: "hp", symbol: "ETH", group: "z" }] } }], watch: ["BTC", "BTC", 3] });
+    expect(s.desktops.map((d) => d.id)).toEqual(["d1"]);
+    const w = s.desktops[0]!.workspace;
+    expect([w.active, w.floats.length]).toEqual([1, 1]);
+    expect(w.panels.slice(0, 4).map((p) => p.fn)).toEqual(["W", "GP", "DES", "HP"]);
+    expect(w.panels[3]).toMatchObject({ symbol: "ETH", group: "none" });
     // The single list from before D-124 is kept.
     expect(s.lists).toEqual([{ name: "My list", coins: ["BTC"] }]);
-    expect(s.views).toEqual([]);
   });
 });
 

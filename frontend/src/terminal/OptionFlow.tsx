@@ -7,6 +7,7 @@ import { expiryLabel, hasOptions } from "../options/chain";
 import { DAY_MS, drift, leanOf, MINUTE, pressure, since, type Lean, type OptionTrade } from "../options/flow";
 import { writeLegs } from "../options/legs";
 import { COMPARE_COLORS, palette, useThemeVersion } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import { big, span as spanText, useTrades } from "./exposureParts";
 import { FN } from "./functions";
 import { Choice, compact, Foot, NoOptions, strikeText, vol } from "./optionParts";
@@ -53,12 +54,13 @@ export function OptionFlowScreen({ i, page, zone, visible }: ScreenProps) {
   const gains = (t: OptionTrade) => (t.call === t.buy ? "up" : "down"), money = (v: number) => (v ? big(v, "") : "–");
   return (
     <div className="term-screen">
-      <div className="term-tools">
-        <Choice label="Period of the charts" value={period} options={PERIODS} onPick={(v) => go(v, kind)} />
-        <Choice label="Which options" value={kind} options={KINDS} onPick={(v) => go(period, v)} />
+      <WindowTools info={<>
         <LiveState live={!feed.silent()} what="option trades from Deribit" />
         {!feed.complete && !feed.error && <span className="muted">Loading the past day: {spanText(have)} so far</span>}
-      </div>
+      </>}>
+        <Choice label="Period of the charts" value={period} options={PERIODS} onPick={(v) => go(v, kind)} />
+        <Choice label="Which options" value={kind} options={KINDS} onPick={(v) => go(period, v)} />
+      </WindowTools>
       {feed.error && <div className="banner" role="alert">{feed.error}</div>}
       <div className="term-scroll">
         <div className="flow-top">

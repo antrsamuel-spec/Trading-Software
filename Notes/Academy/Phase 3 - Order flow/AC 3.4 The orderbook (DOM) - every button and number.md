@@ -74,7 +74,7 @@ Above the orderbook you see:
 - **Spread**: lowest ask minus highest bid. A wide spread means trading costs more right now.
 - **Last minute**: dollars bought and sold by aggressive traders, and trades per second.
 
-The three settings below are under **Settings** in the chart's bar.
+The three settings below are in the chart's settings (the gear at the bottom left of its window).
 
 ## Step 3: Setting 1: Candles
 

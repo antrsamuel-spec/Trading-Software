@@ -108,7 +108,7 @@ export function cleanLive(raw: unknown): LiveSettings {
   const look = heatModel.clean(r.look);
   return {
     ...(Object.keys(look).length ? { look } : {}),
-    contrast: typeof r.contrast === "number" && Number.isFinite(r.contrast) ? Math.min(4, Math.max(0.25, r.contrast)) : DEFAULT_LIVE.contrast,
+    contrast: typeof r.contrast === "number" && Number.isFinite(r.contrast) ? Math.min(20, Math.max(0.05, r.contrast)) : DEFAULT_LIVE.contrast,
     group: (LIVE_GROUPS as readonly number[]).includes(r.group as number) ? (r.group as number) : DEFAULT_LIVE.group,
     trades: typeof r.trades === "boolean" ? r.trades : DEFAULT_LIVE.trades,
   };

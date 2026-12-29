@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E2.2 Expiries and coins side by side|Exp
 | Path | Reading the options market · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 26 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E2.3 · about the Desktop tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E2.3 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.9 The whole market at a glance|The who
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.10 · about the Desktop tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.10 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -82,8 +82,8 @@ Suppose 70 % of all accounts are long, but only 48 % of the largest accounts' po
 
 ## Step 5: Compare coins: COMP
 
-> [!example] In the app: Desktop tab
-> The *Show me* button opens the Desktop tab and outlines the part described here.
+> [!example] In the app: Terminal tab
+> The *Show me* button opens the Terminal tab and outlines the part described here.
 >
 > Type BTC COMP ETH SOL 90D and press Enter.
 

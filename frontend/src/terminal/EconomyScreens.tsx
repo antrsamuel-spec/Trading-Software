@@ -9,6 +9,7 @@ import { rateText } from "../economy/figures";
 import { cross, crossChange, DAY, dayText, monthText, quarterText, ratesAt, steps } from "../economy/measures";
 import { allInflation, allRates, allStrength, currencies, debtOf, housesOf, inflationOf, rateOf, strengthOf } from "../economy/sources";
 import { COMPARE_COLORS, palette, rgba } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import { Failed, Choice, daysTo, Head, HOUR, last, MoveCells, nextDecision, num, order, RangeCell, share, signed, Source, SPAN_NAMES, yearChange, type Sort, type Span } from "./economyParts";
 import { FN } from "./functions";
 import { side, useLoad, type ScreenProps } from "./parts";
@@ -35,10 +36,11 @@ export function World({ i, page, visible }: ScreenProps) {
   const error = rates.error ?? inflation.error ?? strength.error, newest = Math.max(0, ...list.map((r) => r.rate?.time ?? 0));
   return (
     <div className="term-screen">
-      <div className="term-tools">
-        <Choice label="Countries" value={all ? "ALL" : ""} options={[["", "Largest"], ["ALL", "All"]]} onPick={(v) => setPage(i, { arg: v })} />
+      <WindowTools info={<>
         <span className="muted">{newest ? `Rates up to ${dayText(newest)}` : error ? "" : "Loading…"}</span>
-      </div>
+      </>}>
+        <Choice label="Countries" value={all ? "ALL" : ""} options={[["", "Largest"], ["ALL", "All"]]} onPick={(v) => setPage(i, { arg: v })} />
+      </WindowTools>
       <Failed of={[rates, inflation, strength]} />
       <div className="term-scroll">
         <table className="term-table">
@@ -84,11 +86,12 @@ export function CountryPage({ i, page, zone, visible }: ScreenProps) {
   const old = !!r && now / 1000 - r.time > OLD, none = (x: { ready: boolean }) => (x.ready ? "–" : "…");
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <span className="muted">{c.bank}</span>
+      </>}>
         <label>Economy <select id={`coun-${i}`} value={c.code} onChange={(e) => setPage(i, { arg: `${e.target.value} ${span}` })}>{[...COUNTRIES].sort((a, b) => a.name.localeCompare(b.name)).map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select></label>
         <Choice label="Period" value={span} options={YEARS} onPick={(v) => setPage(i, { arg: `${c.code} ${v}` })} />
-        <span className="muted">{c.bank}</span>
-      </div>
+      </WindowTools>
       <Failed of={[rate, price, strength, debt, houses]} />
       <div className="term-scroll des">
         <dl className="des-facts coun-facts">
@@ -153,13 +156,14 @@ export function Currencies({ i, page, zone, visible }: ScreenProps) {
   const level = cross(now, base, quote) ?? 1;
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        {now && <span className="muted">Rates of {dayText(now.time)}</span>}
+      </>}>
         <label>Currency <select id={`fx-base-${i}`} value={base} onChange={(e) => go(e.target.value, e.target.value === quote ? base : quote)}>{all.map((x) => <option key={x} value={x}>{x} {names.of(x)}</option>)}</select></label>
         <Choice label="Period" value={five ? "5Y" : "1Y"} options={[["1Y", "1 year"], ["5Y", "5 years"]]} onPick={(v) => go(base, quote, { five: v === "5Y" })} />
         <Choice label="View" value={matrix ? "M" : "L"} options={[["L", "List"], ["M", "Matrix"]]} onPick={(v) => go(base, quote, { matrix: v === "M" })} />
         {matrix && <Choice label="Cells" value={cells[0]} options={CELLS.map(([id, name]) => [id, name])} onPick={(v) => go(base, quote, { cells: v })} />}
-        {now && <span className="muted">Rates of {dayText(now.time)}</span>}
-      </div>
+      </WindowTools>
       <Failed of={[got]} />
       {!data && !error && <p className="muted term-note">Loading…</p>}
       {data && now && (

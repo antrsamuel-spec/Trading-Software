@@ -80,7 +80,7 @@ export function GuideCard({ lesson, stops, index, result, activeTab, onIndex, on
             {stop.kind === "tour" && activeTab === shownOn(stop.tab) && missing && (
               <p className="muted small" id="guide-missing">{stop.run ? <>Loading, or another page is open. Type <code>{stop.run}</code> at the top to get this one back.</> : "That part is not on screen yet: it appears once you run this tab (or after the first result)."}</p>
             )}
-            {stop.kind === "tour" && stop.run && activeTab === shownOn(stop.tab) && panels.full && panels.tiles.length > 1 && (
+            {stop.kind === "tour" && stop.run && activeTab === shownOn(stop.tab) && panels.full && panels.floats.length > 1 && (
               <p className="muted small">Shown alone in panel {panels.active + 1}. The button ▣ in its title brings the others back.</p>
             )}
             {stop.kind === "tour" && activeTab !== shownOn(stop.tab) && (

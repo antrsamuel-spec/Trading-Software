@@ -1,5 +1,4 @@
 import { BackupReminder } from "./components/BackupReminder";
-import { moved, ordered, useReorder } from "./reorder";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { AcademyTab, type AcademyRoute } from "./academy/AcademyTab";
@@ -33,7 +32,7 @@ import { onCondition } from "./lab";
 import { ResearchModes, type ResearchMode } from "./components/ResearchModes";
 import type { Definition } from "./builder";
 import { BrandMark, ICONS } from "./components/Icons";
-import { belongs, type Place, placeOf } from "./account/places";
+import { type Place, placeOf } from "./account/places";
 import { StartPage } from "./account/StartPage";
 import { RobustnessTab } from "./components/RobustnessTab";
 import { ZONES, type Zone } from "./format";
@@ -43,9 +42,10 @@ import type { RobustnessSeed, Setup } from "./setup";
 import { runKept } from "./options/record";
 import { CommandLine } from "./terminal/CommandLine";
 import { parseCommand } from "./terminal/command";
-import { pickMenu, place as placeCommand, remember, showAlone, terminal } from "./terminal/store";
+import { MAIN, openDesktop, pickMenu, place as placeCommand, remember, showAlone, terminal } from "./terminal/store";
 import { TerminalTab } from "./terminal/TerminalTab";
 import { frontTool, openTool, shownTools, subscribeTerminal } from "./terminal/store";
+import { showDrawBar } from "./chart/drawbar";
 import { isTool, toolBox, type ToolId } from "./terminal/tools";
 import { applyAppearance, loadAppearance, ThemeVersionContext, themeVersion, type Appearance } from "./theme";
 import { coinName } from "./tickers";
@@ -53,7 +53,7 @@ import { coinName } from "./tickers";
 type Tab = "terminal" | "news" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "legal" | "academy" | "appearance";
 
 const TABS: { id: Tab; label: string; hint: string }[] = [
-  { id: "terminal", label: "Desktop", hint: "Charts and every market page, each in its own window" },
+  { id: "terminal", label: "Terminal", hint: "Charts and every market page, each in its own window" },
   { id: "news", label: "News", hint: "Latest headlines and the event calendar" },
   { id: "research", label: "Research", hint: "Does a signal predict anything?" },
   { id: "builder", label: "Builder", hint: "Build your own strategy" },
@@ -120,7 +120,7 @@ export function App() {
   // A tour stop may need another chart type on screen: handed over once per visit to the stop.
   const tourView = useMemo(() => (guide && guideStop?.kind === "tour" && guideStop.view ? { key: `${guide.lesson}:${guide.index}`, view: guideStop.view } : null), [guide, guideStop]);
   // A stop on the price chart needs a chart window to point into.
-  const tourChart = guide && guideStop?.kind === "tour" && guideStop.tab === "chart" ? `${guide.lesson}:${guide.index}` : null;
+  const tourChart = guide && guideStop?.kind === "tour" && guideStop.tab === "chart" ? `${guide.lesson}:${guide.index}:${guideStop.target}` : null;
   // Or a page of the desktop (D-144): opened once per visit to the stop, as soon as the markets are known.
   const tourRun = guide && guideStop?.kind === "tour" ? guideStop.run : null, tourKey = tourRun ? `${guide!.lesson}:${guide!.index}` : null, symbols = meta?.symbols, known = symbols !== undefined;
   useEffect(() => {
@@ -213,21 +213,24 @@ export function App() {
     const p = parseCommand(text, symbols), { active } = terminal();
     if (!p.ok) return p.message;
     if ("pick" in p) return pickMenu(active, p.pick) ? null : `The active panel has no line ${p.pick}.`;
+    if ("lesson" in p) { remember(text); academyNav.openLesson(p.lesson); return null; }
     const { symbol, fn } = p.command;
     remember(text);
     setGuide(null);
-    if (fn?.tab) {
-      if (isTool(fn.tab)) openTool(fn.tab, fn.code);
+    if (fn?.tab === "draw") { showDrawBar(true); setTab("terminal"); }
+    else if (fn?.tab) {
+      const wrong = isTool(fn.tab) ? openTool(fn.tab, fn.code) : null;
+      if (wrong) return wrong;
       if (symbol) setPick((was) => ({ symbol, key: (was?.key ?? 0) + 1 }));
       if (fn?.part) setResearchPart((was) => ({ mode: fn.part as ResearchMode, key: (was?.key ?? 0) + 1 }));
       setTab((isTool(fn.tab) ? "terminal" : fn.tab) as Tab);
     } else {
-      placeCommand(p.command, fresh);
+      const wrong = placeCommand(p.command, fresh);
+      if (wrong) return wrong;
       setTab("terminal");
     }
     return null;
-  }, [symbols, setTab]);
-  const openNew = useCallback((text: string) => { runCommand(text, true); }, [runCommand]);
+  }, [symbols, setTab, academyNav]);
   const runHere = useCallback((text: string) => { runCommand(text); }, [runCommand]);
   // The desktop starts when it is first opened; its windows then stay as they are.
   const [terminalUsed, setTerminalUsed] = useState(false);
@@ -239,26 +242,17 @@ export function App() {
   const current = TABS.find((x) => x.id === selected);
   /** A tool's screen, built from the start into the box that its window shows. */
   const tool = (id: ToolId, label: string, screen: () => ReactNode) => createPortal(<Guard label={label}>{screen()}</Guard>, toolBox(id), id);
-  // The sections can be dragged into another order (D-173); Legal and Appearance stay at the end.
-  const fixed = (id: Tab) => id === "legal" || id === "appearance";
-  const inPlace = TABS.filter((t) => belongs(t.id, place));
-  const movable = ordered(inPlace.filter((t) => !fixed(t.id)).map((t) => t.id), appearance.order);
-  // The fixed sections keep their own places; the others fill the rest in the user's order.
-  let taken = 0;
-  const listed = inPlace.map((t) => { if (fixed(t.id)) return t; const id = movable[taken++]; return inPlace.find((x) => x.id === id)!; });
-  const shiftSection = (id: string, to: number) => {
-    // The order covers every section, so moving one in one place keeps the others' places.
-    const all = ordered(TABS.filter((t) => !fixed(t.id)).map((t) => t.id), appearance.order);
-    const target = movable[Math.max(0, Math.min(movable.length - 1, to))]!;
-    changeAppearance({ ...appearance, order: moved(all, all.indexOf(id as Tab), all.indexOf(target)) });
-  };
-  const dragSection = useReorder("section", (id, over) => { if (movable.includes(over as Tab)) shiftSection(id, movable.indexOf(over as Tab)); });
+  // From Appearance or Legal back to where you were: the button in the top bar, or the same icon once more.
+  const aside = tab === "appearance" || tab === "legal", before = useRef<Tab>("terminal");
+  useEffect(() => { if (tab && tab !== "appearance" && tab !== "legal") before.current = tab; }, [tab]);
+  // The side bar holds the way home, Appearance and Legal (D-193). Every page is reached through the function bar.
+  const listed = TABS.filter((t) => t.id === "appearance" || t.id === "legal");
   const nav = (
     <nav className="tabs" role="tablist" aria-orientation={appearance.layout === "tabs" ? "horizontal" : "vertical"}>
-      <button type="button" id="go-start" title="Start page: choose the Desktop or the Academy" onClick={() => setTab(null)}>
+      <button type="button" id="go-start" title="Start page: choose the Terminal or the Academy" onClick={() => setTab(null)}>
         {ICONS.start}
-        <span>Start</span>
-        <span className="tab-hint">Desktop or Academy</span>
+        <span>Home</span>
+        <span className="tab-hint">Terminal or Academy</span>
       </button>
       {listed.map((t) => (
         <button
@@ -266,15 +260,10 @@ export function App() {
           id={`tab-${t.id}`}
           type="button"
           role="tab"
-          className={t.id === "appearance" ? "settings" : t.id === "academy" ? "academy" : t.id === "legal" ? "legal" : undefined}
+          className={t.id === "appearance" ? "settings" : "legal"}
           aria-selected={selected === t.id}
-          title={fixed(t.id) ? `${t.label}: ${t.hint}` : `${t.label}: ${t.hint} (drag to move)`}
-          onClick={() => setTab(t.id)}
-          {...(fixed(t.id) ? {} : dragSection(t.id))}
-          onKeyDown={(e) => {
-            const step = e.altKey && !fixed(t.id) ? ({ ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 } as Record<string, number>)[e.key] : undefined;
-            if (step) { e.preventDefault(); shiftSection(t.id, movable.indexOf(t.id) + step); }
-          }}
+          title={selected === t.id ? `Close ${t.label}` : `${t.label}: ${t.hint}`}
+          onClick={() => setTab(selected === t.id ? before.current : t.id)}
         >
           {ICONS[t.id]}
           <span>{t.label}</span>
@@ -299,11 +288,12 @@ export function App() {
       <div className="main arriving">
       {/* Names that the rule editors offer where a rule looks at another market (D-150). */}
       {meta && <datalist id="market-names">{meta.symbols.map((x) => <option key={x.symbol} value={x.symbol}>{coinName(x)}</option>)}</datalist>}
-      {!tab && <StartPage name={appearance.name} onGo={setTab} onAppearance={() => setTab("appearance")} />}
+      {!tab && <StartPage name={appearance.name} onGo={(to) => { if (to === "terminal") openDesktop(MAIN); setTab(to); }} onAppearance={() => setTab("appearance")} />}
       <header className="topbar" hidden={!tab}>
         <h1 className="sr-only">{current?.label}</h1>
         {appearance.layout === "tabs" && nav}
         {consented && meta && <CommandLine symbols={meta.symbols} inTerminal={tab === "terminal"} onRun={runCommand} />}
+        {aside && <button type="button" id="back-desk" className="btn ghost" onClick={() => setTab(before.current)}>← Back to the {before.current === "academy" ? "Academy" : "desktop"}</button>}
         {/* A section's own buttons, where the layout puts them in this bar (D-172). */}
         <span id="topbar-tools" className="topbar-tools" />
         <span className="grow" />
@@ -333,7 +323,7 @@ export function App() {
         <>
           <section className="tab-panel" hidden={tab !== "terminal"}>
         <Guard label="The Desktop tab">
-            {terminalUsed && <TerminalTab meta={meta} zone={zone} visible={tab === "terminal"} onRun={runHere} onOpen={openNew} demo={demo} tourView={tourView} tourChart={tourChart}
+            {terminalUsed && <TerminalTab meta={meta} zone={zone} visible={tab === "terminal"} onRun={runHere} demo={demo} tourView={tourView} tourChart={tourChart}
               execution={strategies.execution_defaults} onDemo={onDemo} onCharted={setCharted} pick={pick} />}</Guard>
       </section>
           {tool("research", "The Research window", () => (
@@ -397,7 +387,7 @@ export function App() {
           onClose={() => setGuide(null)} />
       )}
       <section className="tab-panel scroll" hidden={tab !== "appearance"}>
-        <AppearanceTab appearance={appearance} onChange={changeAppearance} />
+        <AppearanceTab appearance={appearance} onChange={changeAppearance} visible={tab === "appearance"} />
       </section>
       {consented && <NewsAlerts settings={news} zone={zone} onOpen={() => setTab("news")} />}
       <LegalFooter />

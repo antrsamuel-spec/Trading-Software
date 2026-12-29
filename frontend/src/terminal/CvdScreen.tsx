@@ -11,6 +11,7 @@ import { formatFull, formatTick } from "../format";
 import { meteredFetch } from "../live/budget";
 import { KLINES_URL } from "../live/candleFeed";
 import { chartLayout, crosshairColors, palette, useThemeVersion } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import { timeframe } from "./command";
 import { LiveState, type ScreenProps } from "./parts";
 import { spotPair } from "./SpotScreen";
@@ -116,17 +117,18 @@ export function CvdScreen({ i, page, zone, visible, symbol }: ScreenProps) {
   const unit = page.symbol;
   return (
     <div className="term-body cvd">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <span className="cvd-key" data-line="perp"><i />Perpetual <b className="mono">{amount(perp[perp.length - 1]?.value)}</b> {unit}</span>
+        {shown && <span className="cvd-key" data-line="spot"><i />Spot {shown.spot ? <><b className="mono">{amount(spot[spot.length - 1]?.value)}</b> {unit}</> : <span className="muted">no spot market</span>}</span>}
+        <LiveState live={live} what="trades as the exchange counts them, every 5 seconds" />
+        {!live && why && <span className="warn">{why}</span>}
+      </>}>
         <div className="timeframes" role="group" aria-label="Timeframe">{STEPS.map((s) => <button key={s} type="button" data-step={s} aria-pressed={s === step} onClick={() => set(s, reset)}>{s}</button>)}</div>
         <div className="timeframes" role="group" aria-label="Where the total starts">
           <button type="button" data-reset="day" aria-pressed={reset === "day"} disabled={step === "1d"} title="The total starts again at midnight UTC" onClick={() => set(step, "day")}>Each day</button>
           <button type="button" data-reset="all" aria-pressed={reset === "all"} title="One total over every candle loaded" onClick={() => set(step, "all")}>All loaded</button>
         </div>
-        <span className="cvd-key" data-line="perp"><i />Perpetual <b className="mono">{amount(perp[perp.length - 1]?.value)}</b> {unit}</span>
-        {shown && <span className="cvd-key" data-line="spot"><i />Spot {shown.spot ? <><b className="mono">{amount(spot[spot.length - 1]?.value)}</b> {unit}</> : <span className="muted">no spot market</span>}</span>}
-        <LiveState live={live} what="trades as the exchange counts them, every 5 seconds" />
-        {!live && why && <span className="warn">{why}</span>}
-      </div>
+      </WindowTools>
       <div ref={box} className="cvd-chart" />
       <p className="muted term-note">Bought minus sold, added up, in {unit}. Buying means the buyer took the price. Not trading advice.</p>
     </div>

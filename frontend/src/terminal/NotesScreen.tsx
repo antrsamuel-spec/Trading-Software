@@ -3,6 +3,7 @@ import { useState, useSyncExternalStore } from "react";
 
 import { formatFull } from "../format";
 import { priceBoard } from "../live/prices";
+import { WindowTools } from "../components/WindowTools";
 import { LiveState, pct, priceText, side, usePrices, type ScreenProps } from "./parts";
 import { addNote, deleteNote, editNote, findNotes, LONGEST, notes, subscribeNotes, type Note } from "./notes";
 import { pickSymbol, setPage } from "./store";
@@ -58,15 +59,16 @@ export function Notes({ i, page, meta, zone, visible, symbol }: ScreenProps) {
           {problem && <span className="down" role="alert">{problem}</span>}
         </div>
       </form>
-      <div className="term-tools">
+      <WindowTools info={<>
+        <span className="muted">{list.length} {list.length === 1 ? "note" : "notes"}</span>
+        {live.length > 0 && <LiveState live={!priceBoard().silent()} what="prices from Binance" />}
+      </>}>
         <div className="timeframes" role="group" aria-label="Which notes">
           <button type="button" aria-pressed={!everything} onClick={() => arg(false, words)}>{page.symbol}</button>
           <button type="button" aria-pressed={everything} onClick={() => arg(true, words)}>All notes</button>
         </div>
         <label>Search <input value={words} size={14} placeholder="words" aria-label="Search your notes" onChange={(e) => arg(everything, e.target.value.replace(/^\s+/, ""))} /></label>
-        <span className="muted">{list.length} {list.length === 1 ? "note" : "notes"}</span>
-        {live.length > 0 && <LiveState live={!priceBoard().silent()} what="prices from Binance" />}
-      </div>
+      </WindowTools>
       <div className="term-scroll term-notes">
         {list.map(card)}
         {!list.length && <p className="muted term-note">{words ? "No note holds these words." : everything ? "No notes yet." : `No notes about ${page.symbol} yet.`}</p>}

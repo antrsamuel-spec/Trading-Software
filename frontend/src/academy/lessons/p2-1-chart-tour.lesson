@@ -9,17 +9,17 @@ tools: chart
 summary: A guided tour of a chart window: chart type, market, timeframe, range, data source, the readout and the data's age.
 ---
 
-# The toolbar
+# The settings
 
-A chart window on the desktop is where you look at a market. Everything is set in the one bar above the chart, from left to right:
+A chart window on the desktop is where you look at a market. A window shows the chart and nothing else. Everything is set behind **Settings**, the gear at its bottom left:
 
 1. **Chart type**: candles, footprint (lesson [[footprint-app]]), orderbook or heatmap.
 2. **Symbol**: the market. Type a ticker or name; the box suggests matches and related coins (more than 500 perpetuals).
 3. **Timeframe buttons**: 1m to 1M and a box to type your own, the time each candle covers (lesson [[timeframes]]).
 4. **Indicators** and **Fit**: lines and panes on the chart, and every loaded candle in view (lesson [[chart-layouts]]).
-5. **Settings**: everything else, such as the **Range** (days of history), the **Source** of the prices and **Gamma levels** (lesson [[gamma]]).
+5. Below them everything else, such as the **Range** (days of history), the **Source** of the prices and **Gamma levels** (lesson [[gamma]]).
 
-On the right, **LIVE** counts down to the close of the newest candle. When the candle is not live, a green dot and a number of minutes say how old the data is (lesson [[freshness]]).
+Beside the gear, always in sight, **LIVE** counts down to the close of the newest candle. When the candle is not live, a green dot and a number of minutes say how old the data is (lesson [[freshness]]).
 
 Each of these is shown in the app in the tour below. Use the **Next** button on the guide card to move through it; you can click the real controls at any time.
 
@@ -28,7 +28,7 @@ Each of these is shown in the app in the tour below. Use the **Next** button on 
 :::
 
 :::tour chart #timeframes
-**Timeframe.** Each button sets how much time one candle covers. The range menu under Settings changes to what the data source offers for that timeframe.
+**Timeframe.** Each button sets how much time one candle covers. The range menu further down changes to what the data source offers for that timeframe.
 :::
 
 :::tour chart #range
@@ -54,7 +54,7 @@ The chart refreshes on its own every minute and keeps your view while it does.
 
 # The data's age and its details
 
-At the right of the chart's bar, the data's age is always there (LIVE, a number of minutes, or a red STALE). Point at it for the details:
+At the bottom of the window, beside Settings, the data's age is always there (LIVE, a number of minutes, or a red STALE). Point at it for the details:
 
 - the **freshness**: how old the newest price is;
 - the **continuity** line: for perpetuals, a single continuous contract (lesson [[rolls]]);
@@ -71,12 +71,12 @@ The bottom bar of the page names the data's source and its licence.
 The menu at the top right sets the time zone for every time shown in the app: Chicago, New York, UTC (the crypto day's own time) or your browser's local time. Prices and results are stored in UTC and never change when you switch; only the labels do.
 
 :::tip
-Every lesson in the Academy has a small cap button next to the matching tool, like the one in the bar of a chart. Click it any time to come back to the explanation.
+Every lesson in the Academy has a small cap button next to the matching tool, like the one in the chart's settings (the gear at the bottom left of its window). Click it any time to come back to the explanation.
 :::
 
 # Replay a past day
 
-**Replay** in the chart's top bar hides everything after a day you pick. Start, then step one candle at a time or play. **Practice buy** and **Practice sell** fill at the next candle's open, as a real order would, and are added up before costs. They are not saved and never go into your journal. The prices at the top of the app stay today's, so avoid looking there.
+**Replay** in the chart's settings (the gear at the bottom left of its window) hides everything after a day you pick. Start, then step one candle at a time or play. **Practice buy** and **Practice sell** fill at the next candle's open, as a real order would, and are added up before costs. They are not saved and never go into your journal. The prices at the top of the app stay today's, so avoid looking there.
 
 # Quiz
 
@@ -94,6 +94,6 @@ Every lesson in the Academy has a small cap button next to the matching tool, li
 
 ? Where can you see whether bars are missing from the data?
 - In the Range menu
-* In the details of the data's age, at the right of the chart's bar
+* In the details of the data's age, at the bottom of the chart's window
 - Nowhere: missing bars are filled in automatically
 > The data check counts expected and present bars and reports the longest gap. Missing bars are never invented.

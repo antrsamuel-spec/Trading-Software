@@ -2,6 +2,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 
 import type { SymbolInfo } from "../api";
+import { NumberBox } from "../components/NumberBox";
 import { priceBoard } from "../live/prices";
 import { hasOptions, type Chain } from "../options/chain";
 import { dvol, optionFeed } from "../options/feed";
@@ -95,7 +96,7 @@ export function Risk({ i, page, meta, visible }: ScreenProps) {
               <>
                 <div className="term-tools plain">
                   {several && <Choice label="Who moves" value={together ? "SAME" : ""} options={[["", "As usual with Bitcoin"], ["SAME", "All the same"]]} onPick={(v) => setTogether(v === "SAME")} />}
-                  {!onlyPerps && longest > 0 && <label>Days pass <input type="range" id={`risk-days-${i}`} min={0} max={longest} value={Math.min(days, longest)} onChange={(e) => setDays(Number(e.target.value))} /> <output>{Math.min(days, longest)}</output></label>}
+                  {!onlyPerps && longest > 0 && <label>Days pass <input type="range" id={`risk-days-${i}`} min={0} max={longest} value={Math.min(days, longest)} onChange={(e) => setDays(Number(e.target.value))} /> <NumberBox className="small-number" aria-label="Days that pass" min={0} max={longest} value={Math.min(days, longest)} onChange={setDays} /></label>}
                 </div>
                 {several && !together && !story ? wait("Loading how your markets moved with Bitcoin…") : (
                   <div className="wide-scroll"><table className="term-table shocks" id={`risk-grid-${i}`}>

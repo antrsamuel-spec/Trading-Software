@@ -81,7 +81,7 @@ export const TRACKS: Track[] = [
 ];
 
 export const TAB_LABELS: Record<string, string> = {
-  terminal: "Desktop", chart: "Chart window", news: "News window", research: "Research window", builder: "Builder window", backtest: "Backtest window", optimize: "Optimize window",
+  terminal: "Terminal", chart: "Chart window", news: "News window", research: "Research window", builder: "Builder window", backtest: "Backtest window", optimize: "Optimize window",
   robustness: "Robustness window", portfolio: "Portfolio window", appearance: "Appearance page", academy: "Academy page",
 };
 /** The tab of the app a tour stop is seen on: charts and tools are windows of the desktop. */

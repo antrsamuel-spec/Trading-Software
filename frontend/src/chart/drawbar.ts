@@ -24,6 +24,13 @@ export const DEFAULT_DRAWBAR: DrawBarPrefs = { x: null, y: null, horizontal: fal
 /** Everyday tools that did not exist before D-122. */
 const ADDED: Tool[] = ["arrow", "brush", "text", "long"];
 
+/** Whether the bar is out. It is opened from the function bar (DRAW) and starts closed on every load (D-193). */
+let out = false;
+const watchers = new Set<() => void>();
+export const drawBarShown = (): boolean => out;
+export function showDrawBar(open: boolean): void { if (out !== open) { out = open; watchers.forEach((w) => w()); } }
+export function subscribeDrawBar(watch: () => void): () => void { watchers.add(watch); return () => { watchers.delete(watch); }; }
+
 /** Accepts only known values; anything else falls back to the default (an old or edited entry cannot break the page). */
 export function cleanDrawBar(raw: unknown): DrawBarPrefs {
   const r = (raw && typeof raw === "object" ? raw : {}) as Partial<Record<keyof DrawBarPrefs, unknown>>;
@@ -63,7 +70,7 @@ export function panelPosition(bar: { left: number; top: number; right: number; b
 }
 
 /** Pixels of the bar that are not tools: handle, separators, undo, clear, customise, borders. */
-const BAR_REST = 158, BAR_STEP = 34, MIN_LINE = 4;
+const BAR_REST = 192, BAR_STEP = 34, MIN_LINE = 4;
 /**
  * Where an open bar with `n` tools sits, and how many tools fit in one line. Tools that do not fit continue in a
  * second line, so undo, clear and customise are always inside the window (D-122).
