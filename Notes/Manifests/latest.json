@@ -2205,9 +2205,9 @@
   "sha256": "25d80b87ac6a08d5133bcd52d968b0ceb4ddc9ffe11b8324a099d6ee55212373"
  },
  "Notes/Decisions/D-178 Floating windows.md": {
-  "bytes": 1003,
+  "bytes": 1036,
   "lines": 22,
-  "sha256": "4dae061cbc1f0ef8e747716d9550c7455794aacd9b7824faf899716371d6c00c"
+  "sha256": "0cc016ec5392e1cf1ea8a2766da7ae1469e5c88ed007b25d7a98390611e6b7ae"
  },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
@@ -4235,9 +4235,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 103503,
-  "lines": 845,
-  "sha256": "9534793b6dd7d68279b0b8472c2138629256e3afa1eab925c03115cfd3b75d0f"
+  "bytes": 103751,
+  "lines": 847,
+  "sha256": "ab54c38c024b25fcdec8c94366ac2195404a22d5c0f79de583d57e687dd2ac33"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5145,9 +5145,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 4082,
+  "bytes": 4119,
   "lines": 60,
-  "sha256": "eabe7c46ac69a23e782a99dd4fc77aa05932e5fcb59838c7fb63d3436a2c3050"
+  "sha256": "254d5db8b3237f4f54357601aa2fc9606fc9e958d2a14a199fa65a9a8904c4f0"
  },
  "docs/RECORDER.md": {
   "bytes": 3115,
@@ -5155,9 +5155,9 @@
   "sha256": "72209f704770801e4cde7fbd4b37903998a1764b3b5187f7dfb518ed9898c0c0"
  },
  "docs/WORKSPACE.md": {
-  "bytes": 1329,
+  "bytes": 1327,
   "lines": 18,
-  "sha256": "9c7b16865f91b15b217b4d5b35556f4a4cd03ed38be46cb91fece26aeeabfd42"
+  "sha256": "01811909df69f48a42a2b99c661e8032630b91aafd926b9f5f04f239dab8d0ab"
  },
  "frontend/api/energy.js": {
   "bytes": 1899,
@@ -7650,9 +7650,9 @@
   "sha256": "8f817039fdbef2fe023a414ccb59613949583bcc0f11297ce85e3047b1b4edc0"
  },
  "frontend/src/stage.test.ts": {
-  "bytes": 3597,
+  "bytes": 3630,
   "lines": 75,
-  "sha256": "176447f085c2283d5fb34787c8ee81d0c67d3c20c7418be7bcdfdf364df93713"
+  "sha256": "dedb0ab19e2f8d5ceb9cf2118cabe1ecee425cd6f59c680f08e34b6f87368f9a"
  },
  "frontend/src/styles.css": {
   "bytes": 99971,
@@ -7825,9 +7825,9 @@
   "sha256": "4c1c849ca0340436d1349d30f491073c40cc3a52fcee600f807d6f3b805f22fb"
  },
  "frontend/src/terminal/TerminalTab.tsx": {
-  "bytes": 10215,
-  "lines": 147,
-  "sha256": "14b1db53d787f80f69e6d3ec68f365726cc1b482acee8de73ddcd857ead3d6ee"
+  "bytes": 11240,
+  "lines": 160,
+  "sha256": "4cef5fd245126c2168fd70f0ed3aa3b2aa9c42b5a250ef835129147337f7b2b4"
  },
  "frontend/src/terminal/WorldScreens.tsx": {
   "bytes": 16387,
@@ -7930,9 +7930,9 @@
   "sha256": "99d9a4342088b0d6aeec3d009c624c3a4669ea86ec486cb51274eb186dd22c62"
  },
  "frontend/src/terminal/store.ts": {
-  "bytes": 16907,
-  "lines": 268,
-  "sha256": "f8ededbef9380c1d5cc8c5bae24b7cd642a4d668c3a0c8cf8a6a73b9cc651bfc"
+  "bytes": 18284,
+  "lines": 283,
+  "sha256": "4efb5120d346914299db8e9775b8ce747807bda104320adcd13f403b3804b543"
  },
  "frontend/src/terminal/strength.ts": {
   "bytes": 4764,
@@ -8000,9 +8000,9 @@
   "sha256": "b9711e9203520a659f9fe95dd37e2f4de216f7b088b2ba04e3b7a912244c38a5"
  },
  "frontend/src/windows.test.ts": {
-  "bytes": 3571,
-  "lines": 61,
-  "sha256": "1dd9ae0d389cbb701e5ac0f62957cfb7916d114d991871b6706e3bf64e072c30"
+  "bytes": 5322,
+  "lines": 100,
+  "sha256": "3bd6f218d77f0a250aa4b08610887aa39e28e6a914ecf83ffbd648543080f64a"
  },
  "frontend/src/workspaceTabs.test.ts": {
   "bytes": 3808,

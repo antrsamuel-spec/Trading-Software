@@ -53,15 +53,15 @@ describe("the Terminal's empty screen", () => {
     const t = await fresh();
     expect(t.terminal().tiles).toEqual([]);
     t.runIn(t.terminal().active, { symbol: "ETH", fn: null, arg: "" });
-    expect(t.terminal().tiles).toHaveLength(1);
+    expect(t.terminal().floats).toHaveLength(1);
   });
 
   it("allows closing the last panel, and stays empty", async () => {
     const t = await fresh();
     t.addPanel(2);
-    expect(t.terminal().tiles).toHaveLength(1);
-    t.closePanel(t.terminal().tiles[0]!.cell);
-    expect(t.terminal().tiles).toEqual([]);
+    expect(t.terminal().floats).toHaveLength(1);
+    t.closePanel(t.terminal().floats[0]!.cell);
+    expect([t.terminal().tiles, t.terminal().floats]).toEqual([[], []]);
     expect(t.cleanTerminal({ ...t.terminal() }).tiles).toEqual([]);
   });
 
@@ -70,6 +70,6 @@ describe("the Terminal's empty screen", () => {
     const now = t.terminal().panels[t.terminal().active]!;
     const { FN } = await import("./terminal/functions");
     t.showAlone({ symbol: null, fn: FN(now.fn), arg: now.arg });
-    expect(t.terminal().tiles).toHaveLength(1);
+    expect(t.terminal().floats).toHaveLength(1);
   });
 });

@@ -7,6 +7,7 @@ import { addTile, evenTiles, reading, removeTile, tilesOf, type Tile } from "../
 import type { Command } from "./command";
 import { DESKS, marketFor, type Desk } from "./desks";
 import { FN, findFn } from "./functions";
+import { cleanFloats, dock, openFloat, undock, type Float } from "../chart/windows";
 
 export const TERMINAL_KEY = "terminal.v1";
 export const GROUPS = ["none", "a", "b", "c", "d"] as const;
@@ -21,7 +22,7 @@ export interface Panel extends Page {
   /** Chart settings of this panel (indicators, style ...); cleaned by the chart when it opens. */
   chart?: unknown;
 }
-export interface View { name: string; layout: string; tiles: Tile[]; panels: Panel[] }
+export interface View { name: string; layout: string; tiles: Tile[]; floats?: Float[]; panels: Panel[] }
 type Arrangement = Omit<View, "name">;
 /** A named list of markets. */
 export interface WatchList { name: string; coins: string[] }
@@ -32,6 +33,8 @@ export interface TerminalState {
   layout: string;
   /** Where each open panel is. */
   tiles: Tile[];
+  /** Panels floating over the tiled area, the last one on top (D-178). */
+  floats: Float[];
   /** Every panel, also closed ones; a panel's number is its place in this list plus one. */
   panels: Panel[];
   active: number;
@@ -47,7 +50,7 @@ export interface TerminalState {
 
 const KEEP = 20, MAX_WATCH = 60, MAX_VIEWS = 12, MAX_LISTS = 12, MAX_SCREENS = 20;
 const panel = (fn: string, symbol: string, group: Group, arg = ""): Panel => ({ fn, arg, symbol, group, back: [], forward: [] });
-export const defaultTerminal = (): TerminalState => ({ layout: "4", tiles: tilesOf(presetById("4").tree), active: 1, full: false, views: [], before: null, recent: [], screens: [],
+export const defaultTerminal = (): TerminalState => ({ layout: "4", tiles: tilesOf(presetById("4").tree), floats: [], active: 1, full: false, views: [], before: null, recent: [], screens: [],
   panels: [panel("W", "BTC", "a"), panel("GP", "BTC", "a", "5M"), panel("DES", "BTC", "a"), panel("N", "BTC", "a"), panel("MOST", "BTC", "a"), panel("ECO", "BTC", "a"),
     ...Array.from({ length: MAX_PANELS - 6 }, () => panel("HELP", "BTC", "a"))],
   lists: [{ name: "My list", coins: ["BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "SUI"] }] });
@@ -81,16 +84,22 @@ function cleanLists(raw: unknown, single: unknown): WatchList[] {
   return out.length ? out.slice(0, MAX_LISTS) : [{ name: first.name, coins: coinsOf(single) ?? first.coins }];
 }
 
+const floatsOf = (r: { floats?: unknown }, tiles: Tile[]): Float[] => cleanFloats(r.floats, new Set(tiles.map((t) => t.cell)), MAX_PANELS);
+const arrangement = (v: Partial<Arrangement>): Arrangement => {
+  const s = savedTiles(v, "4", MAX_PANELS);
+  return { ...s, floats: floatsOf(v, s.tiles), panels: cleanPanels(v.panels) };
+};
+
 /** Accepts only known values: an old or edited entry cannot break the page. */
 export function cleanTerminal(raw: unknown): TerminalState {
   const r = (raw && typeof raw === "object" ? raw : {}) as Partial<TerminalState>, d = defaultTerminal();
-  const { layout, tiles } = savedTiles(r, d.layout, MAX_PANELS), open = (n: unknown) => tiles.some((t) => t.cell === n);
+  const { layout, tiles } = savedTiles(r, d.layout, MAX_PANELS), floats = floatsOf(r, tiles), open = (n: unknown) => [...tiles, ...floats].some((t) => t.cell === n);
   return {
-    layout, tiles, panels: cleanPanels(r.panels), full: r.full === true,
-    active: open(r.active) ? r.active! : open(d.active) ? d.active : tiles[0]?.cell ?? d.active,
+    layout, tiles, floats, panels: cleanPanels(r.panels), full: r.full === true,
+    active: open(r.active) ? r.active! : open(d.active) ? d.active : tiles[0]?.cell ?? floats[0]?.cell ?? d.active,
     views: (Array.isArray(r.views) ? r.views : []).filter((v): v is View => !!v && !!text(v.name, 40) && typeof v.layout === "string").slice(0, MAX_VIEWS)
-      .map((v) => ({ name: v.name, ...savedTiles(v, "4", MAX_PANELS), panels: cleanPanels(v.panels) })),
-    before: r.before && typeof r.before.layout === "string" ? { ...savedTiles(r.before, "4", MAX_PANELS), panels: cleanPanels(r.before.panels) } : null,
+      .map((v) => ({ name: v.name, ...arrangement(v) })),
+    before: r.before && typeof r.before.layout === "string" ? arrangement(r.before) : null,
     recent: (Array.isArray(r.recent) ? r.recent : []).filter((x): x is string => !!text(x, 80)).slice(0, KEEP),
     screens: (Array.isArray(r.screens) ? r.screens : []).filter((x): x is SavedScreen => !!x && !!text(x.name, 40) && !!text(x.arg, 240)).slice(0, MAX_SCREENS).map((x) => ({ name: x.name, arg: x.arg })),
     lists: cleanLists(r.lists, (r as { watch?: unknown }).watch),
@@ -104,7 +113,7 @@ export function terminal(): TerminalState {
     let kept: unknown = null;
     try { kept = JSON.parse(localStorage.getItem(TERMINAL_KEY) ?? "null"); } catch { /* unreadable: start as new */ }
     // A new installation starts on the empty screen (D-177); a saved arrangement comes back as it was.
-    state = kept ? cleanTerminal(kept) : { ...cleanTerminal(null), layout: CUSTOM, tiles: [] };
+    state = kept ? cleanTerminal(kept) : { ...cleanTerminal(null), layout: CUSTOM, tiles: [], floats: [] };
   }
   return state;
 }
@@ -133,7 +142,7 @@ export const loadSymbol = (i: number, symbol: string): void => patchTerminal({ p
 
 /** A click on a market in a list: linked panels follow. If none could show it, this panel opens its chart. */
 export function pickSymbol(i: number, symbol: string): void {
-  const s = terminal(), g = s.panels[i]!.group, open = new Set(s.tiles.map((t) => t.cell));
+  const s = terminal(), g = s.panels[i]!.group, open = new Set([...s.tiles, ...s.floats].map((t) => t.cell));
   const partner = !s.full && g !== "none" && s.panels.some((p, k) => k !== i && open.has(k) && p.group === g && FN(p.fn).market);
   if (partner) loadSymbol(i, symbol);
   else runIn(i, { symbol, fn: FN("GP"), arg: "" });
@@ -146,7 +155,7 @@ export const setPage = (i: number, to: Partial<Page>): void => change(i, (p) => 
 export const replaceArg = (i: number, arg: string): void => change(i, (p) => ({ ...p, arg }));
 
 /** On the empty screen, whatever is asked for gets panel `i` to show it in. */
-const ensure = (i: number): void => { if (!terminal().tiles.length) patchTerminal({ layout: CUSTOM, tiles: tilesOf({ cell: i }), active: i, full: false }); };
+const ensure = (i: number): void => { const s = terminal(); if (!s.tiles.length && !s.floats.length) patchTerminal({ layout: CUSTOM, floats: openFloat([], i), active: i, full: false }); };
 
 /** Runs a command in panel `i`. A market alone keeps the function if it shows one market, else opens the description. */
 export function runIn(i: number, c: Command): void {
@@ -193,7 +202,7 @@ export function setGroup(i: number, group: Group): void {
 export const setActive = (i: number): void => { if (terminal().active !== i) patchTerminal({ active: i }); };
 export function setLayout(id: string): void {
   const { tree, cells } = presetById(id);
-  patchTerminal({ layout: id, tiles: tilesOf(tree), full: false, active: Math.min(terminal().active, cells - 1) });
+  patchTerminal({ layout: id, tiles: tilesOf(tree), floats: [], full: false, active: Math.min(terminal().active, cells - 1) });
 }
 /** Every panel the same size: a starting layout as it was, an own arrangement in rows. */
 export function evenPanels(): void {
@@ -202,31 +211,37 @@ export function evenPanels(): void {
 }
 /** Opens a panel next to the active one, with the list of functions to choose from. It joins the active panel's market and colour. */
 export function addPanel(ratio: number): void {
-  const s = terminal(), free = s.panels.findIndex((_, i) => !s.tiles.some((t) => t.cell === i)), now = s.panels[s.active]!;
+  const s = terminal(), free = s.panels.findIndex((_, i) => ![...s.tiles, ...s.floats].some((t) => t.cell === i)), now = s.panels[s.active]!;
   if (free < 0) return;
-  patchTerminal({ layout: CUSTOM, full: false, active: free, tiles: s.tiles.length ? addTile(s.tiles, s.active, free, ratio) : tilesOf({ cell: free }),
+  // Floating while windows float or nothing is docked; otherwise into the tiled area, beside the panel in use.
+  const floating = !s.tiles.length || s.floats.length > 0, beside = s.tiles.some((t) => t.cell === s.active) ? s.active : s.tiles[0]?.cell ?? 0;
+  patchTerminal({ layout: CUSTOM, full: false, active: free, ...(floating ? { floats: openFloat(s.floats, free) } : { tiles: addTile(s.tiles, beside, free, ratio) }),
     panels: s.panels.map((p, i) => (i === free ? panel("HELP", now.symbol, now.group) : p)) });
+}
+/** Docks a floating panel into the tiled area, or lets a docked one float. */
+export function floatPanel(i: number, ratio: number): void {
+  const s = terminal();
+  patchTerminal({ layout: CUSTOM, full: false, active: i, ...(s.floats.some((f) => f.cell === i) ? dock(s.tiles, s.floats, i, ratio) : undock(s.tiles, s.floats, i)) });
 }
 /** Closes a panel; its neighbours fill the space. Closing the last one leaves the empty screen. */
 export function closePanel(i: number): void {
   const s = terminal();
-  if (s.tiles.length < 2) { patchTerminal({ layout: CUSTOM, full: false, tiles: [] }); return; }
-  const tiles = removeTile(s.tiles, i);
-  patchTerminal({ layout: CUSTOM, full: false, tiles, active: s.active === i ? reading(tiles)[0]!.cell : s.active });
+  const tiles = !s.tiles.some((t) => t.cell === i) ? s.tiles : s.tiles.length > 1 ? removeTile(s.tiles, i) : [], floats = s.floats.filter((f) => f.cell !== i);
+  patchTerminal({ layout: CUSTOM, full: false, tiles, floats, active: s.active === i ? floats[floats.length - 1]?.cell ?? reading(tiles)[0]?.cell ?? i : s.active });
 }
 export function saveView(name: string): void {
   const s = terminal(), n = name.trim().slice(0, 40);
   if (!n) return;
-  const v: View = { name: n, layout: s.layout, tiles: s.tiles, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
+  const v: View = { name: n, layout: s.layout, tiles: s.tiles, floats: s.floats, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
   patchTerminal({ views: [v, ...s.views.filter((x) => x.name !== n)].slice(0, MAX_VIEWS) });
 }
 const tilesFor = (d: Desk): Tile[] => tilesOf(presetById(d.layout).tree);
 /** A ready-made desk with its own pages in their places; what the pages show does not matter. */
-const isDesk = (s: Arrangement): boolean => DESKS.some((d) => JSON.stringify(s.tiles) === JSON.stringify(tilesFor(d)) && d.pages.every(([fn], k) => s.panels[k]!.fn === fn));
+const isDesk = (s: Arrangement): boolean => !s.floats?.length && DESKS.some((d) => JSON.stringify(s.tiles) === JSON.stringify(tilesFor(d)) && d.pages.every(([fn], k) => s.panels[k]!.fn === fn));
 /** Going from desk to desk keeps what was there before the first one: that is the user's own work. `swap`: going back, which can itself be taken back. */
 function arrange(v: Arrangement, swap = false): void {
-  const s = terminal(), now = { layout: s.layout, tiles: s.tiles, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
-  patchTerminal({ layout: v.layout, tiles: v.tiles, panels: v.panels, active: reading(v.tiles)[0]?.cell ?? s.active, full: false, before: swap || !s.before || !isDesk(s) ? now : s.before });
+  const s = terminal(), now = { layout: s.layout, tiles: s.tiles, floats: s.floats, panels: s.panels.map((p) => ({ ...p, back: [], forward: [] })) };
+  patchTerminal({ layout: v.layout, tiles: v.tiles, floats: v.floats ?? [], panels: v.panels, active: reading(v.tiles)[0]?.cell ?? v.floats?.[0]?.cell ?? s.active, full: false, before: swap || !s.before || !isDesk(s) ? now : s.before });
 }
 export function openView(name: string): void {
   const v = terminal().views.find((x) => x.name === name);

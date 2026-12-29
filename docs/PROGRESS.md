@@ -9,7 +9,7 @@
 
 ## Workspace (the owner's DeepCharts-style wish, `docs/WORKSPACE.md`)
 
-- W1, empty start screens (D-177): built on branch `w1-start-screen`, not pushed. W2 floating windows for Charts (D-178): built on `w2-windows`, not pushed. Next: the same for the Terminal.
+- W1, empty start screens (D-177): built on branch `w1-start-screen`, not pushed. W2 floating windows for Charts (D-178): built for Charts and the Terminal on `w2-windows`, not pushed. Next: W3, every kind of view as a window.
 
 ## Done (live)
 

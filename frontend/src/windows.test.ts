@@ -1,5 +1,5 @@
 /** Floating windows (W2, D-178): opening, stacking, moving, resizing, snapping and docking. */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { cleanWorkspace, defaultCell } from "./chart/layouts";
 import { dock, moveFloat, openFloat, raise, snapRect, stretchFloat, undock, type Float } from "./chart/windows";
@@ -57,5 +57,44 @@ describe("floating windows", () => {
     expect(cleanWorkspace({ layout: "1" }, defaults).floats).toEqual([]);
     // A window shown alone stays so if it floats.
     expect(cleanWorkspace({ tiles: [], floats: [{ cell: 0, x: 0, y: 0, w: 0.5, h: 0.5 }], maximized: 0 }, defaults).maximized).toBe(0);
+  });
+});
+
+describe("the Terminal's floating panels", () => {
+  const fresh = async () => {
+    const kept = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); } });
+    const store = await import("./terminal/store");
+    store.resetTerminalStore();
+    return store;
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("open floating, from a button or a command, and close again", async () => {
+    const t = await fresh();
+    t.runIn(t.terminal().active, { symbol: "ETH", fn: null, arg: "" });
+    expect([t.terminal().tiles.length, t.terminal().floats.length]).toEqual([0, 1]);
+    t.addPanel(2);
+    expect(t.terminal().floats).toHaveLength(2);
+    expect(t.terminal().active).toBe(t.terminal().floats[1]!.cell);
+    for (const f of [...t.terminal().floats]) t.closePanel(f.cell);
+    expect([t.terminal().tiles, t.terminal().floats]).toEqual([[], []]);
+  });
+
+  it("dock, float again, and are kept and saved in views", async () => {
+    const t = await fresh();
+    t.addPanel(2); t.addPanel(2);
+    const [a, b] = t.terminal().floats.map((f) => f.cell) as [number, number];
+    t.floatPanel(a, 2);
+    expect([t.terminal().tiles.map((x) => x.cell), t.terminal().floats.map((x) => x.cell)]).toEqual([[a], [b]]);
+    t.saveView("mine");
+    t.setLayout("4");
+    expect(t.terminal().floats).toEqual([]);
+    t.openView("mine");
+    expect(t.terminal().floats.map((x) => x.cell)).toEqual([b]);
+    expect(t.cleanTerminal(JSON.parse(JSON.stringify(t.terminal()))).floats.map((x) => x.cell)).toEqual([b]);
+    t.floatPanel(a, 2);
+    expect(t.terminal().tiles).toEqual([]);
+    expect(t.terminal().floats).toHaveLength(2);
   });
 });
