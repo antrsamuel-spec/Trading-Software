@@ -25,9 +25,9 @@
   "sha256": "c8e6dcc317e603b076daaa961938ad1efff587e2ee55990d52afe917ea6c75af"
  },
  "DECISIONS.md": {
-  "bytes": 30678,
-  "lines": 184,
-  "sha256": "6f7354692ce22c778d7cffdab392927b1f5a0be6f0d783a3534b3b29c41b4152"
+  "bytes": 30840,
+  "lines": 185,
+  "sha256": "1170437411042e514b0c1a029464248a9f3a6bf25d83bdf30e8dab428a9bafc4"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 30148,
@@ -2208,6 +2208,11 @@
   "bytes": 1036,
   "lines": 22,
   "sha256": "0cc016ec5392e1cf1ea8a2766da7ae1469e5c88ed007b25d7a98390611e6b7ae"
+ },
+ "Notes/Decisions/D-179 Footprint cell shapes, candle profile and value area.md": {
+  "bytes": 919,
+  "lines": 18,
+  "sha256": "4bc7c49de40cbf5b4d57e599b9bc480d61aad11d44512319469a1da6a7c57f4a"
  },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
@@ -6515,14 +6520,19 @@
   "sha256": "ab096e5d730433feff16e8645880bee5cc8aacf2c54575d388175647d1e00d04"
  },
  "frontend/src/chart/footprintLayer.ts": {
-  "bytes": 15445,
-  "lines": 238,
-  "sha256": "06ebff4eb244e48e0ef9628dc11dd4f6f93a475aade6dec089905e4bf9899957"
+  "bytes": 18431,
+  "lines": 275,
+  "sha256": "c9eab83bdea7c240a33bffa2f3c30f9d3597ba72590ada8a547c4cb08597d27b"
  },
  "frontend/src/chart/footprintSettings.ts": {
-  "bytes": 4442,
-  "lines": 51,
-  "sha256": "66f6589abb1efbe675a39a921a862bcddcba0f9536ac009ae8fc7cf2ee61862a"
+  "bytes": 5701,
+  "lines": 65,
+  "sha256": "164464c20b2865c23553216591c0642a9a9157cde5d47419ba3f7f5d1525b1fb"
+ },
+ "frontend/src/chart/footprintShapes.ts": {
+  "bytes": 2223,
+  "lines": 34,
+  "sha256": "7d8a9e752bd3a83aefefd28946f48ae64e5952db766a1633c4365c0a9072b20e"
  },
  "frontend/src/chart/glide.ts": {
   "bytes": 6507,
@@ -7163,6 +7173,11 @@
   "bytes": 2871,
   "lines": 48,
   "sha256": "aae282b8cde41bc0a92568feb3cbeb01e2f26b9093624344b978f7f05d13f999"
+ },
+ "frontend/src/footprintShapes.test.ts": {
+  "bytes": 2190,
+  "lines": 37,
+  "sha256": "70d3d83243b6f70f73235ceaec498dab98724f0129f29ceec536f7ad89e5f28f"
  },
  "frontend/src/format.ts": {
   "bytes": 6597,
@@ -8270,9 +8285,14 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 354660,
-  "lines": 3688,
-  "sha256": "3fbc3fc1e21fb9d3fbfbe5864db85a4d3dd534e5b2a6fb44d65c450bdad49473"
+  "bytes": 354822,
+  "lines": 3695,
+  "sha256": "ada5a7673719b96c852e68cb4b0149af83b569e867cfc1c5223e42d14ca0ef51"
+ },
+ "scripts/ui_check_parallel.mjs": {
+  "bytes": 2830,
+  "lines": 42,
+  "sha256": "c4adc2d04e37d3c7ce6ef8797da9effbeb39dd47969a97b6c736183b4bfb1db7"
  },
  "scripts/us_energy.py": {
   "bytes": 3658,

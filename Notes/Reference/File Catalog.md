@@ -561,6 +561,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/drawings.ts` | Drawings on the candle chart ([[D-108 Drawings alarms shortcuts setups\|D-108]], [[D-121 Chart names and one floating drawing bar\|D-121]], [[D-122 Clickable drawings and a tool catalogue\|D-122]]): storage, selection, undo, and the layer that paints them |
 | `frontend/src/chart/flow.ts` | Where footprint data is missing (OBRIUM item 3): lines break there, and the candles are hatched |
 | `frontend/src/chart/footprintSettings.ts` | The footprint's boxes ([[D-171 Footprint and heatmap have their own boxes\|D-171]]): which cells are drawn, what is written in them, what counts as an imbalance and how they are coloured |
+| `frontend/src/chart/footprintShapes.ts` | The geometry of a footprint candle (W4, [[D-179 Footprint cell shapes, candle profile and value area\|D-179]]): cell shapes, the profile beside it and its value area |
 | `frontend/src/chart/glide.ts` | Fluid live charts ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
 | `frontend/src/chart/heatSettings.ts` | The live heatmap's boxes ([[D-171 Footprint and heatmap have their own boxes\|D-171]]): what counts as bright, the colours, the quotes, the trades, the book and the opening view |
 | `frontend/src/chart/indicatorSettings.ts` | The boxes of each indicator ([[D-170 Each indicator has its own boxes for calculation and drawing\|D-170]]), made from its parameters and what it draws: how it is calculated, its shape, one box for every line, the histogram and the levels |
@@ -676,6 +677,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/flowLine.test.ts` | Tests: lines over footprint bars |
 | `frontend/src/footprintLive.test.ts` | Tests: live footprint ([[D-109 Live footprint\|D-109]]) |
 | `frontend/src/footprintSettings.test.ts` | Tests: footprint and heatmap settings |
+| `frontend/src/footprintShapes.test.ts` | Footprint cell shapes, the profile beside a candle and its value area (W4, [[D-179 Footprint cell shapes, candle profile and value area\|D-179]]) |
 | `frontend/src/forward.test.ts` | Locked tests: which candles count, what is kept and what the words say |
 | `frontend/src/forward.ts` | Locked tests ([[D-156 A locked test counts only what came after it\|D-156]]): a condition, its direction and the moment they were fixed |
 | `frontend/src/glide.test.ts` | Tests: fluid live candles ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
@@ -819,6 +821,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `scripts/outside_study.py` | What the measures from outside the market's own candles showed: the numbers that the lessons of phase 61 quote ([[D-150 Another market as a measure\|D-150]] to [[D-152 The spot market next to the contract\|D-152]]). python scripts/outside_study.py fetch <folder> # two years of hours of twelve coins with their spot candles, about ten minutes pyth |
 | `scripts/ranking_universe.py` | Writes config/ranking_universe.json: which coins were among the largest in each month, also those delisted since ([[D-135 Ranking backtest over the largest coins\|D-135]]). python scripts/ranking_universe.py <folder> # the folder made by `scripts/edge_study.py fetch` The ranking backtest needs this list becaus |
 | `scripts/sea_lanes.py` | Calculate the sea lanes drawn on the globe ([[D-144 Options desk, rates and the world\|D-144]]): the shortest way by water between large ports, through the straits. python scripts/sea_lanes.py # writes frontend/src/world/lanes.json The lanes are our own calculation on the app's own world map (Natural Ear |
+| `scripts/ui_check_parallel.mjs` | Runs the browser check (ui_check.mjs) as parts side by side, each in a browser of its own: about a third of the time |
 | `scripts/us_energy.py` | Loads the weekly history of US oil and gas that ships with the app: python scripts/us_energy.py ([[D-144 Options desk, rates and the world\|D-144]]) The source is the bulk download of the US Energy Information Administration (about 60 MB, made for programs; public domain) |
 | `scripts/us_prices.py` | Loads the history of the US figures that ship with the app: python scripts/us_prices.py ([[D-144 Options desk, rates and the world\|D-144]]) The US Bureau of Labor Statistics answers 25 questions a day per connection, too few for a table of all parts of inflation |
 | `scripts/world_map.mjs` | Makes frontend/src/news/world.json from world-atlas country shapes: simplified, date-line shapes kept whole ([[D-140 A globe, depth and quiet skies\|D-140]]) |

@@ -2,6 +2,7 @@
  * price rows tinted by who was aggressive there, with sold × bought volume written in; zoomed out it is an ordinary candle.
  * Like professional order-flow platforms, rows too thin for numbers are combined on screen, the numbers shrink and shorten
  * to fit narrow candles, and diagonal imbalances are written in bold buyer or seller colour. */
+import { bars, split, valueArea, type CellShape } from "./footprintShapes";
 import type { IChartApi, IPrimitivePaneRenderer, IPrimitivePaneView, ISeriesApi, ISeriesPrimitive, SeriesAttachedParameter, SeriesType, Time } from "lightweight-charts";
 
 import type { FootprintBar } from "../api";
@@ -172,13 +173,26 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
       const imbBuy = own("foot.imbBuy", palette.up), imbSell = own("foot.imbSell", palette.down), imbFill = this.opt<boolean>("foot.imbFill");
       const stack = Number(this.opt<string>("foot.imbStack")) || 0, imbLeast = maxTotal * (this.opt<number>("foot.imbMin") / 100);
       const written = maxTotal * (this.opt<number>("foot.minShare") / 100);
+      const shape = this.opt<CellShape>("foot.shape"), perCandle = this.opt<string>("foot.scale") === "candle";
+      const side = this.opt<"off" | "left" | "right">("foot.profile"), share = this.opt<number>("foot.profileShare");
+      const ofDelta = this.opt<string>("foot.profileShows") === "delta", profileColour = own("foot.profileColor", palette.neutral);
+      const vaShow = this.opt<boolean>("foot.va"), vaStyle = this.opt<string>("foot.vaStyle"), vaColour = own("foot.vaColor", palette.accent);
+      const busiestRow = (rows: MergedBar) => rows.levels.reduce((m, l) => Math.max(m, l.total), 0);
+      const busiestSide = (rows: MergedBar) => rows.levels.reduce((m, l) => Math.max(m, l.bid, l.ask), 0);
+      const screenRow = visible.reduce((m, v) => Math.max(m, busiestRow(v.rows)), 0), screenSide = visible.reduce((m, v) => Math.max(m, busiestSide(v.rows)), 0);
+      chart.chartElement().dataset.footprintShape = `${shape} ${side} ${vaShow ? this.opt<number>("foot.vaShare") : "off"}`;
       // For the check script: what is drawn (number size in CSS pixels, which numbers, rows combined, bar width).
       chart.chartElement().dataset.footprint = `${font.toFixed(1)} ${numbers}${format === tight ? "-short" : ""} ${factor} ${spacing.toFixed(0)}`;
       ctx.textBaseline = "middle";
 
       for (const { bar, centre, rows } of visible) {
         const left = Math.round((centre - half) * hr), right = Math.round((centre + half) * hr);
-        const candleWidth = candleShown ? Math.max(2, Math.round(candleCss * hr)) : 0, x0 = left + candleWidth + Math.round(2 * hr), width = right - x0;
+        const candleWidth = candleShown ? Math.max(2, Math.round(candleCss * hr)) : 0, start = left + candleWidth + Math.round(2 * hr);
+        const { cells, profile } = split(start, right - start, side, share), x0 = cells.x, width = cells.w;
+        const most = perCandle ? busiestRow(rows) : screenRow, mostSide = perCandle ? busiestSide(rows) : screenSide;
+        const area = vaShow ? valueArea(rows.levels, this.opt<number>("foot.vaShare")) : null;
+        // The longest delta of the candle fills the profile when it shows delta.
+        const mostShown = ofDelta ? rows.levels.reduce((m, l) => Math.max(m, Math.abs(l.delta)), 0) : busiestRow(rows);
         const now: Ohlc = this.tip?.time === bar.time ? this.tip : bar;
 
         // The candle underneath gives way to the cells.
@@ -194,8 +208,21 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
           if (a === null || b === null) return;
           const y0 = Math.round(a * vr) + 1, height = Math.max(1, Math.round(b * vr) - y0);
           if (colorBy !== "none") {
-            ctx.fillStyle = cellColor({ ...level, isPoc: false }, maxTotal, tint, colours, colorBy === "volume" ? Infinity : balanced);
-            ctx.fillRect(x0, y0, width, height);
+            const cell = cellColor({ ...level, isPoc: false }, maxTotal, tint, colours, colorBy === "volume" ? Infinity : balanced);
+            const outside = !!area && vaStyle !== "lines" && (i < area[0] || i > area[1]);
+            ctx.globalAlpha = outside ? 0.35 : 1;
+            for (const bar of bars(shape, level, most, mostSide, x0, width)) {
+              // Facing sides carry their own colour; a box or a bar the colour of the row.
+              ctx.fillStyle = bar.side === "both" ? cell : rgba(bar.side === "buy" ? up : down, Math.min(1, 0.45 * (this.opt<number>("foot.strength") / 100)));
+              ctx.fillRect(bar.x, y0, bar.w, height);
+            }
+            ctx.globalAlpha = 1;
+          }
+          if (profile && mostShown > 0) {
+            const value = ofDelta ? Math.abs(level.delta) : level.total, length = Math.round(profile.w * value / mostShown);
+            ctx.fillStyle = ofDelta ? rgba(level.delta >= 0 ? up : down, 0.75) : rgba(profileColour, 0.7);
+            // It grows away from the cells.
+            ctx.fillRect(side === "left" ? profile.x + profile.w - length : profile.x, y0, length, height);
           }
           // Stacked imbalances: a bar at the buyers' (right) or sellers' (left) edge of the cells.
           const bar3 = Math.max(2, Math.round(3 * hr));
@@ -223,6 +250,16 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
           write(format(level.ask), middle + gap, "left", flag.buy && imbBold, flag.buy ? imbBuy : textColour);
           if (times) write("×", middle, "center", false, palette.muted);
         });
+
+        if (area && vaStyle !== "dim") {
+          const top = y(rows.levels[area[0]]!.price + size), floor = y(rows.levels[area[1]]!.price);
+          if (top !== null && floor !== null) {
+            const line = Math.max(1, Math.round(hr));
+            ctx.fillStyle = vaColour;
+            ctx.fillRect(x0, Math.round(top * vr), width, line);
+            ctx.fillRect(x0, Math.round(floor * vr) - line, width, line);
+          }
+        }
 
         // Thin candle at the left edge: wick high-low, body open-close.
         const high = y(now.high), low = y(now.low), open = y(now.open), close = y(now.close);

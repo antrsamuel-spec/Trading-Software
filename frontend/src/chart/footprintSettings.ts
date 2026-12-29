@@ -29,6 +29,19 @@ export const FOOTPRINT: Section = { id: "foot", title: "Footprint", fields: [], 
     select("foot.colorBy", "Coloured by", "delta", [["delta", "Who was aggressive"], ["volume", "Volume only"], ["none", "No colour"]]),
     color("foot.up", "Buyers"), color("foot.down", "Sellers"), color("foot.neutral", "Balanced or volume"),
     number("foot.strength", "Strength %", 100, 20, 300, 10), number("foot.balanced", "Balanced below %", 5, 0, 50, 1, "Delta below this share of a row's volume counts as balanced")] },
+  { id: "foot.shapes", title: "Cell shape", fields: [
+    select("foot.shape", "Cells", "box", [["box", "Boxes"], ["histogram", "Bars by volume"], ["facing", "Sold left, bought right"]]),
+    select("foot.scale", "Bars measured against", "screen", [["screen", "The busiest row on screen"], ["candle", "The busiest row of the candle"]])] },
+  { id: "foot.profiles", title: "Profile beside each candle", fields: [
+    select("foot.profile", "Where", "off", [["off", "Not shown"], ["left", "Left of the cells"], ["right", "Right of the cells"]]),
+    number("foot.profileShare", "Width, % of the candle", 30, 10, 60, 5),
+    select("foot.profileShows", "Shows", "total", [["total", "Total volume"], ["delta", "Delta"]]),
+    color("foot.profileColor", "Colour")] },
+  { id: "foot.area", title: "Value area of a candle", fields: [
+    toggle("foot.va", "Show", false, "The rows around the busiest one that hold most of the candle's volume"),
+    number("foot.vaShare", "Share of volume %", 70, 30, 95, 5),
+    select("foot.vaStyle", "Shown as", "lines", [["lines", "Lines above and below"], ["dim", "Dim the rows outside"], ["both", "Both"]]),
+    color("foot.vaColor", "Colour")] },
   { id: "foot.candle", title: "Small candle beside the cells", fields: [toggle("foot.candleShow", "Show"), number("foot.candleWidth", "Widest, points", 5, 2, 14)] },
 ] };
 
@@ -47,5 +60,6 @@ export function footColor(key: string, p: Palette): string {
   if (key === "foot.up" || key === "foot.imbBuy") return p.up;
   if (key === "foot.down" || key === "foot.imbSell") return p.down;
   if (key === "foot.neutral") return p.neutral;
-  return key === "foot.pocColor" ? p.accent : p.text;
+  if (key === "foot.profileColor") return p.neutral;
+  return key === "foot.pocColor" || key === "foot.vaColor" ? p.accent : p.text;
 }
