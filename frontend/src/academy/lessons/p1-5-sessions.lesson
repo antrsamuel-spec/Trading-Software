@@ -20,7 +20,7 @@ The last full UTC day is shaded. The card gives its range and the busiest and qu
 :::
 
 :::tip
-The time-zone menu at the top right changes how times are shown (Chicago, New York, UTC or your browser's zone). The data is always stored in UTC, so changing the display never changes a result. For crypto, UTC is the most natural choice because days start at 00:00 UTC.
+The time-zone button at the top right changes how times are shown. It starts on your computer's own zone; press it and type a city, such as Berlin, to pick another. The data is always stored in UTC, so changing the display never changes a result. For crypto, UTC is the most natural choice because days start at 00:00 UTC.
 :::
 
 # Activity still has a rhythm

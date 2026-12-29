@@ -1,14 +1,35 @@
 // Display formatting. Data stays in UTC; only these functions convert (D-012).
 import type { PriceFormat } from "lightweight-charts";
 
-export type Zone = "America/Chicago" | "America/New_York" | "UTC" | "local";
+/** "local" (the browser's own), "UTC", or a zone's name such as "Europe/Berlin". */
+export type Zone = string;
 
-export const ZONES: { value: Zone; label: string }[] = [
-  { value: "America/Chicago", label: "Chicago (CT)" },
-  { value: "America/New_York", label: "New York (ET)" },
-  { value: "UTC", label: "UTC" },
-  { value: "local", label: "Browser local" },
-];
+export const ZONE_KEY = "zone.v1";
+/** Offered before anything is typed into the search. */
+export const QUICK_ZONES: readonly Zone[] = ["local", "Europe/Berlin", "UTC", "Europe/London", "America/New_York", "America/Chicago", "Asia/Singapore", "Asia/Tokyo"];
+
+const browserZone = (): string => new Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+const known = (zone: string): boolean => {
+  try { new Intl.DateTimeFormat("en-US", { timeZone: zone }); return true; } catch { return false; }
+};
+export function loadZone(): Zone {
+  try {
+    const kept = localStorage.getItem(ZONE_KEY);
+    return kept && (kept === "local" || known(kept)) ? kept : "local";
+  } catch { return "local"; }
+}
+export function saveZone(zone: Zone): void {
+  try { localStorage.setItem(ZONE_KEY, zone); } catch { /* private window: kept for this visit */ }
+}
+
+/** "New York" for "America/New_York"; for "local" the city of the browser's zone. */
+export const zoneCity = (zone: Zone): string => (zone === "local" ? browserZone() : zone).split("/").pop()!.replace(/_/g, " ");
+/** Every zone whose name has these words in it. */
+export function findZones(query: string): string[] {
+  const all = ["UTC", ...Intl.supportedValuesOf("timeZone").filter((z) => z !== "UTC")];
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return all.filter((z) => words.every((w) => z.toLowerCase().replace(/_/g, " ").includes(w)));
+}
 
 function zoneOption(zone: Zone): string | undefined {
   return zone === "local" ? undefined : zone;
@@ -26,7 +47,9 @@ function formatter(zone: Zone, kind: Kind): Intl.DateTimeFormat {
   const key = `${kind}:${zone === "local" ? new Date().getTimezoneOffset() : zone}`;
   let f = dates.get(key);
   if (!f) {
-    f = new Intl.DateTimeFormat(kind === "zone" ? "en-US" : "en-CA", { timeZone: zoneOption(zone), ...(kind === "zone" ? {} : { hourCycle: "h23" as const }), ...KINDS[kind] });
+    // British English knows Europe's short names (CET, BST); American English knows America's (CST).
+    const names = zone === "local" ? browserZone() : zone;
+    f = new Intl.DateTimeFormat(kind === "zone" ? (names.startsWith("Europe/") ? "en-GB" : "en-US") : "en-CA", { timeZone: zoneOption(zone), ...(kind === "zone" ? {} : { hourCycle: "h23" as const }), ...KINDS[kind] });
     dates.set(key, f);
   }
   return f;
@@ -41,9 +64,13 @@ export function grouped(v: number, least = 0, most = least): string {
   return f.format(v);
 }
 
+/** The zone's short name at that moment: "CET" in winter, "CEST" in summer, or "GMT+8" where there is none. */
+export const zoneShort = (zone: Zone, seconds = Date.now() / 1000): string =>
+  formatter(zone, "zone").formatToParts(seconds * 1000).find((p) => p.type === "timeZoneName")?.value ?? "";
+
 /** "2026-11-09 15:05 CST" in the chosen zone. */
 export function formatFull(seconds: number, zone: Zone): string {
-  const name = formatter(zone, "zone").formatToParts(seconds * 1000).find((p) => p.type === "timeZoneName")?.value ?? "";
+  const name = zoneShort(zone, seconds);
   return `${part(seconds, zone, "day")} ${part(seconds, zone, "clock")} ${name}`.trim();
 }
 

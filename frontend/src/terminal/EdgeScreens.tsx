@@ -5,7 +5,7 @@ import type { Meta, SymbolInfo } from "../api";
 import { classOf, isCoin } from "../assets";
 import { LinesChart } from "../components/LinesChart";
 import { XYChart } from "../components/XYChart";
-import { formatDay, formatFull, percent, zoneClock, type Zone } from "../format";
+import { formatDay, formatFull, percent, zoneCity, zoneClock, type Zone } from "../format";
 import { openCondition } from "../lab";
 import { budget } from "../live/budget";
 import { candles } from "../live/oneMarket";
@@ -38,7 +38,7 @@ const words = (arg: string) => arg.toUpperCase().split(/[\s,]+/).filter(Boolean)
 function Choice<T extends string>({ label, value, items, onPick }: { label: string; value: T; items: readonly (readonly [T, string])[]; onPick: (v: T) => void }) {
   return <div className="timeframes" role="group" aria-label={label}>{items.map(([id, name]) => <button key={id} type="button" data-choice={id} aria-pressed={id === value} onClick={() => onPick(id)}>{name}</button>)}</div>;
 }
-const zoneName = (zone: Zone) => ({ UTC: "world time (UTC)", "America/New_York": "New York time", "America/Chicago": "Chicago time", local: "your local time" })[zone];
+const zoneName = (zone: Zone) => (zone === "UTC" ? "world time (UTC)" : zone === "local" ? "your local time" : `${zoneCity(zone)} time`);
 
 // ---- SEAS -----------------------------------------------------------------------------------------------------------------------
 const YEARS = [["1Y", "1 year", 365], ["2Y", "2 years", 730], ["3Y", "3 years", 1095]] as const;

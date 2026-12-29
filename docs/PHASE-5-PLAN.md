@@ -30,7 +30,7 @@ Close calls you may want to swap in: Open interest (OI), Trade list (QR), Screen
 |---|---|---|---|
 | 31 Phone layout | Small header, drawing tools in a drawer, one window at a time with swipe, 44 px touch targets | Windows stand under each other on a narrow screen. No drawer, no swipe | Large |
 | 32 Speed | Less than 33 MB on a first visit; no minute-long waits | Not measured since the desktop change | Large |
-| 33 Time zone | Your browser's zone by default, Europe/Berlin, a searchable list, the zone shown beside times | Starts on Chicago time; four choices | Small |
+| 33 Time zone | Your browser's zone by default, Europe/Berlin, a searchable list, the zone shown beside times | **Built (D-191), not merged** | Small |
 | 34 Readability | WCAG AA contrast, nothing under 12 px, in every theme | About 40 style rules are under 12 px; contrast to check | Medium |
 | 35 Names | Plain names first, codes second; search by either; favourites | The list of everything shows names with codes and searches both. No favourites | Small |
 | 36 Empty screens | A useful default, a short explanation and one next action | To check | Medium |

@@ -36,7 +36,8 @@ import { BrandMark, ICONS } from "./components/Icons";
 import { belongs, type Place, placeOf } from "./account/places";
 import { StartPage } from "./account/StartPage";
 import { RobustnessTab } from "./components/RobustnessTab";
-import { ZONES, type Zone } from "./format";
+import { loadZone, saveZone, type Zone } from "./format";
+import { ZonePicker } from "./components/ZonePicker";
 import { setHomes } from "./homeHours";
 import { setSplits } from "./live/splits";
 import type { RobustnessSeed, Setup } from "./setup";
@@ -98,7 +99,7 @@ export function App() {
     window.addEventListener("popstate", step);
     return () => window.removeEventListener("popstate", step);
   }, []);
-  const [zone, setZone] = useState<Zone>("America/Chicago");
+  const [zone, setZone] = useState<Zone>(loadZone);
   // A setup handed from Backtest to Optimize; the version makes every hand-over count, even a repeat.
   const [seed, setSeed] = useState<{ setup: Setup; version: number } | null>(null);
   const [backtestSeed, setBacktestSeed] = useState<{ setup: Setup; version: number } | null>(null);
@@ -313,13 +314,7 @@ export function App() {
         {consented && meta && <AlarmCenter symbols={meta.symbols} zone={zone}
           onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("terminal"); }} />}
         {consented && <NextEvent onOpen={() => setTab("news")} />}
-          <select id="timezone" aria-label="Time zone" title="Time zone of every time in the app" value={zone} onChange={(e) => setZone(e.target.value as Zone)}>
-            {ZONES.map((z) => (
-              <option key={z.value} value={z.value}>
-                {z.label}
-              </option>
-            ))}
-          </select>
+        <ZonePicker zone={zone} onChange={(next) => { setZone(next); saveZone(next); }} />
       </header>
 
       <EngineBanner status={engine} waitingForConsent={engine.state === "ready" && !consented} />

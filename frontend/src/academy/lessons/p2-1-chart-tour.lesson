@@ -68,7 +68,7 @@ The bottom bar of the page names the data's source and its licence.
 
 # The time zone
 
-The menu at the top right sets the time zone for every time shown in the app: Chicago, New York, UTC (the crypto day's own time) or your browser's local time. Prices and results are stored in UTC and never change when you switch; only the labels do.
+The button at the top right sets the time zone for every time shown in the app, and shows the zone's short name, for example CET. It starts on your computer's own zone. Press it for a short list (Berlin, UTC, which is the crypto day's own time, New York and others) or type a city to find any zone; your choice is remembered. Prices and results are stored in UTC and never change when you switch; only the labels do.
 
 :::tip
 Every lesson in the Academy has a small cap button next to the matching tool, like the one in the bar of a chart. Click it any time to come back to the explanation.

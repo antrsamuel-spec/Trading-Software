@@ -112,6 +112,15 @@ const click = async (id) => {
   if (id === "tab-terminal") { await sleep(300); await putToolsAway(); await sleep(300); }
 };
 // React only notices changes on events that bubble; inputs also need the native value setter.
+// The zone menu is a search box: open it, type the zone's city, press the zone.
+const pickZone = async (zone) => {
+  await click("timezone");
+  await until(`!!document.getElementById("zone-search")`, 5000);
+  await setValue("zone-search", zone === "local" ? "" : zone.split("/").pop().replace(/_/g, " "));
+  await until(`!!document.querySelector('#zone-panel [data-zone="${zone}"]')`, 5000);
+  await js(`document.querySelector('#zone-panel [data-zone="${zone}"]').click()`);
+  await until(`!document.getElementById("zone-panel")`, 5000);
+};
 const setValue = (id, value) => js(`(() => {
   const el = document.getElementById(${JSON.stringify(id)});
   if (!el) throw new Error("no element " + ${JSON.stringify(id)});
@@ -422,10 +431,10 @@ try {
   check("Enter picks the highlighted coin", await until(`(document.getElementById("readout")?.textContent || "").includes("BTC 5m")`, 120000), await text("readout"));
   await sleep(400);
   const ct = await text("readout");
-  await setValue("timezone", "UTC");
+  await pickZone("UTC");
   await sleep(700);
   check("time zone switch changes display", ct !== await text("readout") && (await text("readout")).includes("UTC"), await text("readout"));
-  await setValue("timezone", "America/Chicago");
+  await pickZone("America/Chicago");
   check("source list offers only Binance", await js(`[...document.getElementById("source").options].map(o => o.value).join(",")`) === "binance",
     await js(`[...document.getElementById("source").options].map(o => o.value).join(",")`));
   
@@ -2550,8 +2559,8 @@ try {
     };
     const avg = (v) => v.reduce((a, b) => a + b, 0) / v.length, link = (a, b) => { const x = avg(a), y = avg(b); let xy = 0, xx = 0, yy = 0; a.forEach((v, i) => { xy += (v - x) * (b[i] - y); xx += (v - x) ** 2; yy += (b[i] - y) ** 2; }); return xy / Math.sqrt(xx * yy); };
     const pages = () => js(`[...document.querySelectorAll(".term-panel")].map((p) => p.dataset.fn).join()`);
-    const zoneBefore = await js(`document.getElementById("timezone")?.value ?? ""`);
-    if (zoneBefore) await setValue("timezone", "UTC");
+    const zoneBefore = await js(`document.getElementById("timezone")?.dataset.zone ?? ""`);
+    if (zoneBefore) await pickZone("UTC");
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
 
     // SEAS
@@ -2769,7 +2778,7 @@ try {
     await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
     await go("BTC SPOT"); await ready(3, `!!p.querySelector("#spot-verdict-2")`, 60000);
-    if (zoneBefore) await setValue("timezone", zoneBefore);
+    if (zoneBefore) await pickZone(zoneBefore);
     }
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
     {
