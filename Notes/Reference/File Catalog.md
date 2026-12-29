@@ -444,6 +444,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/SaveParts.tsx` | Taking things with you ([[D-128 Screener, news search, notes and files\|D-128]]): the save menu in every panel's title, and SAVE, everything you made as one file |
 | `frontend/src/terminal/ScreenerScreen.tsx` | EQS ([[D-128 Screener, news search, notes and files\|D-128]]): every market that fits your conditions, live |
 | `frontend/src/terminal/ShippingScreen.tsx` | SHIP ([[D-144 Options desk, rates and the world\|D-144]]): traffic through the world's straits, ports seen from space, and the ships in the Baltic Sea now |
+| `frontend/src/terminal/SizeScreen.tsx` | "BTC RISK SIZE": how large a position may be for the money one is prepared to lose (OBRIUM item 10) |
 | `frontend/src/terminal/SpotScreen.tsx` | SPOT: the spot market next to the perpetual contract ([[D-152 The spot market next to the contract\|D-152]]) |
 | `frontend/src/terminal/TerminalTab.tsx` | The Terminal tab ([[D-123 Terminal with a command line\|D-123]]): panels that can be moved and resized freely ([[D-130 Panels and charts in a free arrangement\|D-130]]), each showing one function for one market |
 | `frontend/src/terminal/WorldScreens.tsx` | GLOB ([[D-144 Options desk, rates and the world\|D-144]]): the world on one page: satellite pictures, day and night, sea lanes, straits, storms, earthquakes, ships |
@@ -484,6 +485,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/options/pricing.ts` | Option prices and Greeks ([[D-127 Options and stress tests in the browser\|D-127]]): Black's formula on the futures price of the same expiry, interest rate zero, 365-day years |
 | `frontend/src/options/record.ts` | A record of the options, written while the app is open ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/options/risk.ts` | Stress tests of your own positions ([[D-127 Options and stress tests in the browser\|D-127]]): every option is priced again for the changed market |
+| `frontend/src/options/sizing.ts` | Position size from the money at risk (OBRIUM item 10): size = risk / (distance to the stop + costs per unit) |
 
 ### World economy
 
@@ -731,6 +733,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/screener.test.ts` | Tests: the screener ([[D-128 Screener, news search, notes and files\|D-128]]); loading many markets; searching the news ([[D-128 Screener, news search, notes and files\|D-128]]); notes ([[D-128 Screener, news search, notes and files\|D-128]]); saving to files ([[D-128 Screener, news search, notes and files\|D-128]]) |
 | `frontend/src/shortcuts.test.ts` | Tests: keyboard shortcuts the user can change |
 | `frontend/src/signals.test.ts` | Tests: Builder strategy signals for alerts |
+| `frontend/src/sizing.test.ts` | Tests: position size |
 | `frontend/src/stage.test.ts` | The empty start screens of Charts and Terminal ([[D-177 The empty start screen\|D-177]]) |
 | `frontend/src/styles.css` | All styles; colours come from theme.ts ([[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]], [[D-087 Layout templates and colour customisation\|D-087]]) |
 | `frontend/src/tapeList.test.ts` | The trade-list window (W3, [[D-180 A trade-list window\|D-180]]): which trades are listed, merged and marked |
