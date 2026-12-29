@@ -208,8 +208,8 @@ describe("clicking drawings (D-122)", () => {
 });
 
 describe("chart names (D-121)", () => {
-  it("four chart types with distinct names and a description each (D-131)", () => {
-    expect(Object.values(CHART_VIEWS)).toEqual(["Candles", "Footprint", "Orderbook", "Heatmap"]);
+  it("five chart types with distinct names and a description each (D-131)", () => {
+    expect(Object.values(CHART_VIEWS)).toEqual(["Candles", "Footprint", "Orderbook", "Heatmap", "Trades"]);
     for (const v of Object.keys(CHART_VIEWS) as (keyof typeof CHART_VIEWS)[]) expect(CHART_VIEW_HINTS[v].length).toBeGreaterThan(20);
   });
 });

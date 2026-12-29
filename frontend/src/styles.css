@@ -1312,3 +1312,17 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 .float-edge.nw { top: 0; left: 0; cursor: nwse-resize; } .float-edge.se { bottom: 0; right: 0; cursor: nwse-resize; }
 .tile-drop.snap { z-index: 90; }
 @media (max-width: 720px) { .tiles.over { pointer-events: auto; background: var(--bg); } .tile.floating { box-shadow: none; } .float-edge { display: none; } }
+
+/* The trade-list window (D-180) */
+.tape { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; font-family: var(--font-mono); }
+.tape-set { align-self: flex-end; margin: 2px 4px; font-family: var(--font-ui); }
+.tape-list { flex: 1; min-height: 0; overflow: auto; }
+.tape-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: center; padding: 0 8px; white-space: nowrap; }
+.tape-row span { overflow: hidden; text-align: right; }
+.tape-row span:first-child { text-align: left; }
+.tape-head { color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: 2px; }
+
+/* Templates of a settings box (D-181) */
+.look-templates { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; border-top: 1px solid var(--border); }
+.look-templates select { flex: 1 1 100%; min-width: 0; }
+.look-templates input { flex: 1; min-width: 0; }

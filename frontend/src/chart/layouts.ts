@@ -1,4 +1,6 @@
 // Multi-chart layouts for the Chart tab (Phase 14, D-097; free arrangement D-130): starting layouts and the saved workspace.
+import type { Look } from "./look";
+import { tapeModel } from "./tapeSettings";
 import { cleanStyle, DEFAULT_STYLE, type ChartStyle } from "./style";
 import type { DataSelection } from "../api";
 import type { HeatmapMode } from "../components/HeatmapPanel";
@@ -6,7 +8,6 @@ import { BAR_MODES } from "../live/tape";
 import { footprintModel } from "./footprintSettings";
 import { heatModel } from "./heatSettings";
 import { cleanIndicatorStyle } from "./indicatorSettings";
-import type { Look } from "./look";
 import { cleanParams, DEF, DEFAULT_INDICATORS, type IndicatorConfig } from "./indicators";
 import { cleanTiles, tilesOf, type SplitNode, type Tile } from "./tiles";
 import { cleanFloats, type Float } from "./windows";
@@ -46,6 +47,8 @@ export interface CellSettings {
   ticking: boolean;
   /** Orderbook chart: bars, ladder, trade list (D-099) */
   screen: ScreenSettings;
+  /** The trade list's boxes (D-180). */
+  tape?: Look;
   /** Candle style, price scale, crosshair and grid (D-107) */
   style: ChartStyle;
   /** Footprint: price step of one row (0 = automatic) and its two panes (D-131) */
@@ -85,7 +88,7 @@ export function cleanScreen(raw: unknown): ScreenSettings {
 }
 
 /** Candles, footprint, heatmap (D-098) or orderbook (D-099). */
-export type ChartType = "candles" | "footprint" | "liveheat" | "livescreen";
+export type ChartType = "candles" | "footprint" | "liveheat" | "livescreen" | "tape";
 
 export interface LiveSettings {
   /** Brightness of thin liquidity, 0.25 to 4 */
@@ -146,7 +149,7 @@ export function cleanCell(raw: unknown, fallback: CellSettings): CellSettings {
       source: typeof s.source === "string" ? s.source : fallback.selection.source,
       days: typeof s.days === "number" ? s.days : fallback.selection.days,
     },
-    chartType: r.chartType === "footprint" || r.chartType === "liveheat" || r.chartType === "livescreen" ? r.chartType : "candles",
+    chartType: r.chartType === "footprint" || r.chartType === "liveheat" || r.chartType === "livescreen" || r.chartType === "tape" ? r.chartType : "candles",
     gamma: r.gamma === true,
     heatmap: r.heatmap === "book" ? "book" : "off",
     indicators,
@@ -157,6 +160,7 @@ export function cleanCell(raw: unknown, fallback: CellSettings): CellSettings {
     screen: cleanScreen(r.screen),
     style: cleanStyle(r.style),
     footprint: cleanFootprint(r.footprint),
+    ...(r.tape ? { tape: tapeModel.clean(r.tape) } : {}),
   };
 }
 

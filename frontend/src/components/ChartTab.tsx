@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { TradeTapePanel } from "./TradeTapePanel";
 import { createPortal } from "react-dom";
 
 import { CANDLE_DEMOS, FOOTPRINT_DEMOS, type DemoResult } from "../academy/demos";
@@ -88,7 +89,7 @@ export function defaultCells(meta: Meta, first: string): CellSettings[] {
 }
 
 /** What can be opened as a window from the start screen and the layout bar. */
-const WINDOWS = [["candles", "Chart"], ["footprint", "Footprint"], ["liveheat", "Heatmap"], ["livescreen", "Order book"]] as const;
+const WINDOWS = [["candles", "Chart"], ["footprint", "Footprint"], ["liveheat", "Heatmap"], ["livescreen", "Order book"], ["tape", "Trades"]] as const;
 
 /** The Chart tab: up to eight charts that can be moved and resized freely (D-097, D-130). */
 export function ChartTab({ meta, zone, visible, demo = null, tourView = null, execution, onDemo, initialSymbol, onCharted, pick = null }: Props) {
@@ -539,7 +540,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       const { selection: sel, intervals: ivs, chartType: type } = keyState.current;
       const k = e.key.toLowerCase();
       const n = Number(e.key);
-      if (Number.isInteger(n) && n >= 1 && n <= ivs.length && type !== "liveheat" && type !== "livescreen") {
+      if (Number.isInteger(n) && n >= 1 && n <= ivs.length && type !== "liveheat" && type !== "livescreen" && type !== "tape") {
         const interval = ivs[n - 1]!;
         onSettings({ selection: { ...sel, interval, days: normalizeDays(meta, interval, sel.days) } });
       } else if (e.key === "/") {
@@ -651,7 +652,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
             </>)}
           </div>
         </Pop>
-        <LearnLink lesson={isFootprint ? "footprint-buttons" : chartType === "livescreen" ? "dom-buttons" : chartType === "liveheat" ? "heatmap-buttons" : "chart-tour"} />
+        <LearnLink lesson={isFootprint ? "footprint-buttons" : chartType === "livescreen" ? "dom-buttons" : chartType === "liveheat" ? "heatmap-buttons" : chartType === "tape" ? "dom-buttons" : "chart-tour"} />
         <span className="bar-status" ref={statusSlot}>
           {candles && liveCandles && <LiveBadge id={pid("live-badge")} feed={liveCandles} loaded={shown} />}
           {candles && <FreshnessBadge id={pid("freshness")} freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone}
@@ -675,6 +676,9 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       {chartType === "livescreen" && (
         <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}:${chartType}`}><LiveScreenPanel symbol={symbolInfo} zone={zone} visible={visible} settings={screen}
           onSettings={(next) => onSettings({ screen: next })} slots={slots} /></Guard>
+      )}
+      {chartType === "tape" && (
+        <Guard label="This chart" resetKey={`${selection.symbol}:${chartType}`}><TradeTapePanel symbol={symbolInfo} zone={zone} visible={visible} look={settings.tape ?? {}} onLook={(tape) => onSettings({ tape })} /></Guard>
       )}
       {candles && (<>
       {(error || stale) && (

@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { removeTemplate, saveTemplate, templatesFor } from "../chart/templates";
 import { lookFields, type Field, type Look, type Model } from "../chart/look";
 
 export interface LookStart { section: string | null; x: number; y: number }
@@ -40,6 +41,25 @@ function Row({ f, look, model, themeColor, onChange }: { f: Field; look: Look; m
               : <input id={id} type="text" maxLength={f.max} value={v as string} onChange={(e) => set(e.target.value)} />}
       <button type="button" className="look-reset" aria-label={`${f.label}: back to the default`} title="Back to the default" style={{ visibility: f.key in look ? "visible" : "hidden" }}
         onClick={() => { const next = { ...look }; delete next[f.key]; onChange(next); }}>↺</button>
+    </div>
+  );
+}
+
+/** The choices of this kind of box, saved under a name and applied again. */
+function Templates({ model, look, onChange }: { model: Model; look: Look; onChange: (next: Look) => void }) {
+  const [name, setName] = useState(""), [, changed] = useState(0);
+  const saved = templatesFor(model), chosen = saved.find(([n]) => n === name.trim());
+  return (
+    <div className="look-templates">
+      <select aria-label="Apply a template" data-template="apply" value="" disabled={!saved.length}
+        onChange={(e) => { const t = saved.find(([n]) => n === e.target.value); if (t) { setName(t[0]); onChange(t[1]); } }}>
+        <option value="">{saved.length ? "Apply a template…" : "No templates yet"}</option>
+        {saved.map(([n]) => <option key={n} value={n}>{n}</option>)}
+      </select>
+      <input type="text" data-template="name" aria-label="Name of the template" placeholder="Name" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
+      <button type="button" className="btn ghost" data-template="save" disabled={!name.trim()} title="Save what these boxes are set to now"
+        onClick={() => { saveTemplate(model, name, look); changed((n) => n + 1); }}>Save</button>
+      {chosen && <button type="button" className="btn ghost" data-template="remove" onClick={() => { removeTemplate(model, chosen[0]); setName(""); changed((n) => n + 1); }}>Delete</button>}
     </div>
   );
 }
@@ -82,6 +102,7 @@ export function LookBoxes({ model, look, themeColor, title = "Customise", start,
             {parts.map((s) => <button key={s.id} type="button" className="look-part" data-part={s.id} aria-expanded={boxes[i + 1]?.id === s.id} onClick={() => open(i, s.id)}>
               <span>{s.title}</span><span>{lookFields([s]).some((f) => f.key in look) ? "● " : ""}›</span></button>)}
           </div>
+          {i === 0 && <Templates model={model} look={look} onChange={onChange} />}
           <footer>
             <button type="button" className="btn ghost" disabled={!changed} data-reset onClick={() => { const next = { ...look }; for (const k of keys) delete next[k]; onChange(next); }}>{section ? "Reset this box" : "Reset everything"}</button>
             {!section && onAll && <button type="button" className="btn ghost" data-all onClick={() => onAll(look)}>Use on all charts</button>}
