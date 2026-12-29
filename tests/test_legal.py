@@ -211,7 +211,8 @@ def test_every_address_the_browser_asks_is_allowed_and_disclosed():
     from pathlib import Path
     root = Path(__file__).resolve().parents[1] / "frontend" / "src"
     allowed = re.search(r"connect-src ([^;]+);", SECURITY_HEADERS["content-security-policy"]).group(1).split()
-    hosts = {a.split("://", 1)[1] for a in allowed if "://" in a}
+    hosts = {a.split("://", 1)[1].removesuffix(":*") for a in allowed if "://" in a}   # ":*" is any port of the user's own computer
+    assert {a for a in allowed if a.startswith("http://")} == {"http://127.0.0.1:*", "http://localhost:*"}   # unencrypted only to this computer
     links_only = {"bsky.app"}   # opened by the visitor, never asked by the app
     for f in root.rglob("*.ts"):
         if f.name.endswith(".test.ts") or "legal" in f.parts:

@@ -534,6 +534,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/live/oneMarket.ts` | Facts about one market for the terminal's pages ([[D-123 Terminal with a command line\|D-123]]): best bid and ask as they change, open interest, funding payments and the share of long accounts |
 | `frontend/src/live/prices.ts` | Live prices for the top bar and the browser tab ([[D-107 Chart style and live prices\|D-107]]): every trade as it happens, and Binance's mini-ticker (every 2 to 3 seconds) for the change over 24 hours ([[D-123 Terminal with a command line\|D-123]]) |
 | `frontend/src/live/recorderHistory.ts` | The recorder's saved order book, read into the heatmap's columns (OBRIUM item 4) |
+| `frontend/src/live/recorderSettings.ts` | Where the user's own recorder answers (OBRIUM item 4) |
 | `frontend/src/live/splits.ts` | Stock splits ([[D-146 Splits and payments count everywhere\|D-146]]): older prices converted, so that a split does not look like a crash |
 | `frontend/src/live/tickers24h.ts` | Prices and 24-hour change for every market at once ([[D-108 Drawings alarms shortcuts setups\|D-108]]), for the market search |
 | `frontend/src/live/watch.ts` | Condition alerts while the page is open (OBRIUM item 7, [[D-175 Condition alerts in the bell panel\|D-175]]): what is saved, which data each rule needs, and one pass of the rules (live/conditions.ts) over what the feeds hold |
@@ -613,6 +614,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/NewsTab.tsx` | News tab: headlines, and the notices on every tab ([[D-101 News tab and alerts\|D-101]], [[D-128 Screener, news search, notes and files\|D-128]]) |
 | `frontend/src/components/PriceStrip.tsx` | Live prices in the top bar ([[D-107 Chart style and live prices\|D-107]]) |
 | `frontend/src/components/RankingBacktest.tsx` | Backtest of a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]): rank, hold the top and the bottom, rebalance |
+| `frontend/src/components/RecorderHistory.tsx` | Reads the order book the user's own recorder saved into the heatmap (OBRIUM item 4) |
 | `frontend/src/components/ResearchLog.tsx` | Rule lock and trial counter on screen ([[D-134 One research log counts every try\|D-134]]): one line where a rule is run, and the whole log in the Robustness tab |
 | `frontend/src/components/ResearchModes.tsx` | The Research tab: one measure ([[D-081 Signal lab method\|D-081]]), one condition ([[D-147 One condition, every case\|D-147]]) or many ideas at once ([[D-148 Many ideas at once and what luck shows\|D-148]]) |
 | `frontend/src/components/RotationChart.tsx` | Who is strong and who is gaining ([[D-145 Every market, and the exchange behind it\|D-145]]): one point per market with its way of the last weeks |

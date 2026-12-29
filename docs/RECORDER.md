@@ -45,3 +45,7 @@ Read at the providers' pages on 28 December 2026. Anything that asks for a card 
 | Oracle Cloud Always Free | page not readable (403) | not checked | unknown |
 
 Size, estimated from one minute of recording: roughly 30 to 60 MB a day for three markets; more on busy days.
+
+## Seeing the history in the app
+
+Open the live heatmap, then Settings, then "Recorded history…". Type the address (`http://127.0.0.1:8787`) and the token, and press Show. The recorder must be started with `RECORDER_ORIGIN` set to the address of the site you open the app on. Only a recorder on this computer can be connected (D-185).

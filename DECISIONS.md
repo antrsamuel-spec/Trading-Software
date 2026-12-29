@@ -188,3 +188,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-182 Cumulative delta alerts\|D-182]] | Alerts on bought minus sold since midnight UTC | OBRIUM item 7 | Active |
 | [[D-183 Quiet headlines are not a stopped feed\|D-183]] | An answered headline request keeps the feed current | Data health | Active |
 | [[D-184 The browser check runs in parts\|D-184]] | The browser check runs as five parts side by side | Testing | Active |
+| [[D-185 The heatmap reads the recorder on this computer\|D-185]] | The heatmap reads your own recorder on this computer | Data | Active |

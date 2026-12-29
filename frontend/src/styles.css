@@ -1326,3 +1326,9 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 .look-templates { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; border-top: 1px solid var(--border); }
 .look-templates select { flex: 1 1 100%; min-width: 0; }
 .look-templates input { flex: 1; min-width: 0; }
+
+/* Recorded history of the heatmap */
+.rec { display: flex; flex-direction: column; gap: 6px; }
+.rec-box { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); white-space: normal; text-align: left; max-width: 300px; }
+.rec-box label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rec-box input, .rec-box select { flex: 1; min-width: 0; max-width: 170px; }
