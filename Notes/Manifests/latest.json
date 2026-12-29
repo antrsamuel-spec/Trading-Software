@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 108563,
-  "lines": 887,
-  "sha256": "02e22e159a8ea03e3f96ea181232b40f562916865d95523cdf82d932ced57bf4"
+  "bytes": 108665,
+  "lines": 888,
+  "sha256": "2a2c84b1a8438cf1f00161f923798ca2cfc0edae7c4fe169e1fb410042f7180e"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -6509,6 +6509,11 @@
   "lines": 87,
   "sha256": "246fe16dd81e2a8ae86be4209701b296f68dcb8f3f0baab4cdb45de2377520ba"
  },
+ "frontend/src/bubbles.test.ts": {
+  "bytes": 1630,
+  "lines": 34,
+  "sha256": "2736a260186f5bed1ba1b1d50baf6fa880e81e6c28308ccb6a5a3788a63dcd6d"
+ },
  "frontend/src/budget.test.ts": {
   "bytes": 3462,
   "lines": 72,
@@ -6543,6 +6548,11 @@
   "bytes": 3069,
   "lines": 71,
   "sha256": "cac55d339cbb1abab4c21168731421eb402ecc51b57a5e26a22bb7d8d2bc07e2"
+ },
+ "frontend/src/chart/bubbles.ts": {
+  "bytes": 2242,
+  "lines": 46,
+  "sha256": "553e180683dee98a886ba5fb42ffdc6d29792ad0414240ae7599d7d6cfa14dfb"
  },
  "frontend/src/chart/dayLayer.ts": {
   "bytes": 9264,
@@ -6615,9 +6625,9 @@
   "sha256": "de0a020718d094492ec9233c1b6ed89bcec5ff7bd11b5568e26000f243237a9a"
  },
  "frontend/src/chart/indicators.ts": {
-  "bytes": 22035,
-  "lines": 309,
-  "sha256": "d56f073221b823413caf1806c218dee80a5cfca6dee559184084fed2d98f05e2"
+  "bytes": 22541,
+  "lines": 315,
+  "sha256": "e1258f1d6fe075d5a80c9fc24291e2f36da82772f1fc8d8aa25a1b2d8c78efe0"
  },
  "frontend/src/chart/intervals.ts": {
   "bytes": 2614,
@@ -6710,9 +6720,9 @@
   "sha256": "06de076976a3e32408ba09243e53d00de4d627ee6194749862bdcca7d22ad230"
  },
  "frontend/src/chart/tapeSettings.ts": {
-  "bytes": 3832,
-  "lines": 71,
-  "sha256": "de23a3a104a59f2851632029af3f8c483fb2efa1649d0b33c14a07ac422ba76f"
+  "bytes": 4149,
+  "lines": 73,
+  "sha256": "dafe042919b6a869cdf75c8f80aec217ebe8c4e6b6bbae69f4f7150bb9f4e270"
  },
  "frontend/src/chart/templates.ts": {
   "bytes": 1479,
@@ -6990,9 +7000,9 @@
   "sha256": "982ec8e82f6ca49dd723289f67bcfeaddbc9238c15f191d79856fb8a8a84d58c"
  },
  "frontend/src/components/PriceChart.tsx": {
-  "bytes": 67010,
-  "lines": 1150,
-  "sha256": "c58bc2a26661eaed53b4e4170f0b52467d5ac85944b38d41822fdc3c9aad58e7"
+  "bytes": 68674,
+  "lines": 1174,
+  "sha256": "b8fcce17fa359baa4dd042ddf3b65105ef105854e5eec26f229801b94cc2ea67"
  },
  "frontend/src/components/PriceStrip.tsx": {
   "bytes": 3219,

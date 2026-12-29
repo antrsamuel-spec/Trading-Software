@@ -1,3 +1,5 @@
+import { BubbleLog, bubbleMarks } from "../chart/bubbles";
+import { liveFeed } from "../live/feed";
 import { ASK_AT, shifted } from "../chart/older";
 import { nextStart, secondsOf } from "../chart/intervals";
 import { derivFeed } from "../live/derivFeed";
@@ -21,6 +23,7 @@ import { type AutoscaleInfo,
   type Time,
   type UTCTimestamp,
 } from "lightweight-charts";
+import type { SeriesMarker } from "lightweight-charts";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { Annotations } from "../academy/demos";
@@ -280,6 +283,23 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
 
   // Forced orders are heard only while a chart shows them.
   const liqMarket = indicators.some((c) => c.kind === "liq") ? symbol?.binance_symbol ?? null : null;
+  // Large trades as circles (item 25), from the live trades while the indicator is on the chart.
+  const bubblesOf = indicators.find((c) => c.kind === "bubbles"), bubbleMarket = bubblesOf ? symbol?.binance_symbol ?? null : null;
+  const bubbleMin = bubblesOf ? cleanParams("bubbles", bubblesOf.params).min! : 0;
+  const bubbleRef = useRef<{ since: number | null; shown: number }>({ since: null, shown: 0 });
+  useEffect(() => {
+    const h = handles.current;
+    if (!h || !bubbleMarket) return;
+    const feed = liveFeed(bubbleMarket, symbol?.tick_size ?? 0.01), log = new BubbleLog(), layer = createSeriesMarkers(h.candles, []);
+    const off = feed.subscribe(() => log.add(feed.trades, feed.tradeCount));
+    const draw = () => {
+      const list = log.list(bubbleMin);
+      bubbleRef.current = { since: feed.trades.length ? bubbleRef.current.since ?? Date.now() : null, shown: list.length };
+      layer.setMarkers(bubbleMarks(list, payload?.interval ?? "5m", bubbleMin, rgba(palette.up, 0.55), rgba(palette.down, 0.55)) as SeriesMarker<Time>[]);
+    };
+    const timer = window.setInterval(draw, 1000);
+    return () => { window.clearInterval(timer); off(); layer.detach(); bubbleRef.current = { since: null, shown: 0 }; };
+  }, [bubbleMarket, bubbleMin, payload?.interval, symbol?.tick_size, themeVersion]);
   const liqRef = useRef<LiqData | null>(null);
   const [liqTick, setLiqTick] = useState(0);
   useEffect(() => {
@@ -1074,6 +1094,10 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       if (!cells) return "on footprint charts only";
       const holding = marks.filter((m) => !m.broken).length;
       return marks.length ? `${marks.length} ${marks.length === 1 ? "mark" : "marks"}, ${holding} still ${holding === 1 ? "holds" : "hold"}` : "no marks";
+    }
+    if (c.kind === "bubbles") {
+      const b = bubbleRef.current;
+      return b.since === null ? "waiting for trades" : `${b.shown} since ${formatClock(b.since / 1000, zone, false)}`;
     }
     if (c.kind === "liq") {
       const at = outputs.get(c.id)?.liquidations?.perBar[barIndex], heard = liqRef.current;
