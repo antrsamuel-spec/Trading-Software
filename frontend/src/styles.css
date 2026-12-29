@@ -1346,3 +1346,7 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 :root[data-hide~="event"] .topbar .next-event,
 :root[data-hide~="zone"] .topbar #timezone { display: none; }
 .top-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 12px; }
+
+/* Row height of every table, except the grids whose cells are one button */
+:root[data-rows="tight"] table:not(.corr, .seas) :is(th, td) { padding-top: 1px; padding-bottom: 1px; }
+:root[data-rows="airy"] table:not(.corr, .seas) :is(th, td) { padding-top: 9px; padding-bottom: 9px; }

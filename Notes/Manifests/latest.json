@@ -5170,9 +5170,9 @@
   "sha256": "cd9fe23b8dd1828b3887ed00f8bbc273fe4efba04c8fad682dd48529594c3b00"
  },
  "docs/CUSTOMIZATION.md": {
-  "bytes": 1645,
+  "bytes": 1667,
   "lines": 16,
-  "sha256": "a50944b5ceeda067c512d24d9c325e2743ba4e7d3649a5eea4a8fd2c8ab7478a"
+  "sha256": "8588b865671b30a04b42b00b91f9b57b2302926886f324f8c852d670f22381df"
  },
  "docs/DATA-RIGHTS.md": {
   "bytes": 5812,
@@ -6740,9 +6740,9 @@
   "sha256": "8d75a80b11c3a99240e0c29df146d648f9ec76ef8921df06cf32f030e7e46342"
  },
  "frontend/src/components/AppearanceTab.tsx": {
-  "bytes": 9664,
-  "lines": 186,
-  "sha256": "9c29dd41eda9c0448058794bf6407280fe073a62c437f0c7e88bf7c7f9b006e5"
+  "bytes": 9980,
+  "lines": 192,
+  "sha256": "e7dd0a7ebd4c39a89be4cfe24caac70ce55a9c488beec6ea7d1ce87c9f75d969"
  },
  "frontend/src/components/BacktestModes.tsx": {
   "bytes": 2627,
@@ -7780,9 +7780,9 @@
   "sha256": "dedb0ab19e2f8d5ceb9cf2118cabe1ecee425cd6f59c680f08e34b6f87368f9a"
  },
  "frontend/src/styles.css": {
-  "bytes": 102096,
-  "lines": 1348,
-  "sha256": "b91e4d94c6385e6f2754cfaa35f3e56034a747040021935f76ff3e1aa19125e7"
+  "bytes": 102381,
+  "lines": 1352,
+  "sha256": "5fcc0b4381bdc150b7f8e94d5a59e9f32716b59e63ac1319086859fb56158cf7"
  },
  "frontend/src/tapeList.test.ts": {
   "bytes": 1688,
@@ -8080,9 +8080,9 @@
   "sha256": "2996af45d2d8c5ea3986ae587b1b6b52ec42158eb1651c77f4ffa292ac6585d0"
  },
  "frontend/src/theme.ts": {
-  "bytes": 16196,
-  "lines": 274,
-  "sha256": "74fd51df4224ebc2904076a5ec0f04234decf4175a0dc25ff665ad29e988e1af"
+  "bytes": 16559,
+  "lines": 278,
+  "sha256": "d977d764fbdec63fec6dcc9d1e7de9b7d369b3d82e6d01574ebf42ee1dc74a44"
  },
  "frontend/src/tickers.test.ts": {
   "bytes": 2951,
@@ -8105,9 +8105,9 @@
   "sha256": "510f9ef2f925b33d276ac517bc3b72dc6416feaee97c9d51b8bc2ba2a246f34e"
  },
  "frontend/src/topbar.test.ts": {
-  "bytes": 1351,
-  "lines": 28,
-  "sha256": "398749395dcd04715737fa9f094894b15232093e9c76288464d7906be87a464d"
+  "bytes": 1901,
+  "lines": 41,
+  "sha256": "6182402aca0721d7528c4c468b879295044415e7f5cbeaf09a9329efc159336b"
  },
  "frontend/src/trials.test.ts": {
   "bytes": 4863,

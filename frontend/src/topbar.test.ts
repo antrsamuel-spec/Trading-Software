@@ -26,3 +26,16 @@ describe("what the top bar shows", () => {
     expect(TOPBAR_PARTS.map((p) => p.id)).toEqual(["command", "prices", "health", "bell", "event", "zone"]);
   });
 });
+
+describe("row height of tables", () => {
+  it("can be tight or airy, is remembered, and anything else means normal", () => {
+    browser();
+    applyAppearance({ ...DEFAULT_APPEARANCE, rows: "tight" });
+    expect(data.rows).toBe("tight");
+    expect(loadAppearance().rows).toBe("tight");
+    stored.set("appearance.v1", JSON.stringify({ preset: "obsidian", rows: "huge", v: 3 }));
+    expect(loadAppearance().rows).toBeUndefined();
+    applyAppearance({ ...DEFAULT_APPEARANCE, preset: "midnight" });
+    expect(data.rows).toBe("normal");
+  });
+});

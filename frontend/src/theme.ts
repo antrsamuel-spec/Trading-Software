@@ -68,7 +68,7 @@ export const LAYOUTS: LayoutTemplate[] = [
 ];
 
 /** `sky`: the moving background behind price charts (D-140), "none" for the plain colour. `name`: how the start page greets you (D-141). */
-export interface Appearance { layout: string; preset: string; overrides: Partial<Palette>; sky?: string; name?: string; size?: number; order?: string[]; uiFont?: string; numberFont?: string; hide?: string[] }
+export interface Appearance { layout: string; preset: string; overrides: Partial<Palette>; sky?: string; name?: string; size?: number; order?: string[]; uiFont?: string; numberFont?: string; hide?: string[]; rows?: string }
 /** How large the frame around the content is drawn, percent. Charts keep their own text size (their "Background and text" box). */
 export const UI_SIZE = { min: 70, max: 130, step: 5 };
 const uiSize = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? Math.min(UI_SIZE.max, Math.max(UI_SIZE.min, v)) : 100);
@@ -105,6 +105,9 @@ export const TOPBAR_PARTS = [
   { id: "bell", label: "Alerts bell" }, { id: "event", label: "Next event countdown" }, { id: "zone", label: "Time zone" },
 ];
 const hidden = (v: unknown): string[] => TOPBAR_PARTS.map((p) => p.id).filter((id) => Array.isArray(v) && v.includes(id));
+
+export const ROW_HEIGHTS = [{ id: "tight", label: "Tight (more rows)" }, { id: "normal", label: "Normal" }, { id: "airy", label: "Airy" }];
+const rowHeight = (v: unknown): string => ROW_HEIGHTS.find((r) => r.id === v)?.id ?? "normal";
 
 /** Fonts to choose from: the two bundled ones first, then ones the computer already has (nothing is downloaded). */
 export const UI_FONTS = [
@@ -214,6 +217,7 @@ export function applyAppearance(a: Appearance, persist = true): void {
   root.style.setProperty("--font-ui", fonts.ui);
   root.style.setProperty("--font-mono", fonts.mono);
   root.dataset.hide = hidden(a.hide).join(" ");
+  root.dataset.rows = rowHeight(a.rows);
   root.dataset.layout = LAYOUTS.some((l) => l.id === a.layout) ? a.layout : "frame";
   root.style.setProperty("--ui-size", String(uiSize(a.size) / 100));
   sky = (SKY_IDS as readonly string[]).includes(a.sky ?? "") ? a.sky! : "none";
@@ -236,7 +240,7 @@ export function loadAppearance(): Appearance {
     const layout = !parsed.layout || (saved < 3 && parsed.layout === "ribbon") ? "frame" : parsed.layout;
     const chosenSky = (SKY_IDS as readonly string[]).includes(parsed.sky ?? "") ? parsed.sky! : "none";
     const order = Array.isArray(parsed.order) ? parsed.order.filter((x): x is string => typeof x === "string").slice(0, 40) : [];
-    return { ...(order.length ? { order } : {}), ...(hidden(parsed.hide).length ? { hide: hidden(parsed.hide) } : {}), layout, size: uiSize(parsed.size), ...(fontOf(UI_FONTS, parsed.uiFont).id !== UI_FONTS[0]!.id ? { uiFont: parsed.uiFont } : {}), ...(fontOf(NUMBER_FONTS, parsed.numberFont).id !== NUMBER_FONTS[0]!.id ? { numberFont: parsed.numberFont } : {}), preset: old ? "obsidian" : parsed.preset ?? "obsidian", overrides, sky: chosenSky,
+    return { ...(order.length ? { order } : {}), ...(rowHeight(parsed.rows) !== "normal" ? { rows: parsed.rows } : {}), ...(hidden(parsed.hide).length ? { hide: hidden(parsed.hide) } : {}), layout, size: uiSize(parsed.size), ...(fontOf(UI_FONTS, parsed.uiFont).id !== UI_FONTS[0]!.id ? { uiFont: parsed.uiFont } : {}), ...(fontOf(NUMBER_FONTS, parsed.numberFont).id !== NUMBER_FONTS[0]!.id ? { numberFont: parsed.numberFont } : {}), preset: old ? "obsidian" : parsed.preset ?? "obsidian", overrides, sky: chosenSky,
       name: typeof parsed.name === "string" ? parsed.name.slice(0, NAME_LENGTH) : "" };
   } catch {
     return DEFAULT_APPEARANCE;
