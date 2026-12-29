@@ -46,7 +46,11 @@ Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed
 - Item 6, recorder: built; the 72-hour run is the owner's to do.
 - Item 7, condition alerts (D-174 to D-176, D-182, D-186): 13 kinds, each replayed in `alertsReplay.test.ts` with made-up messages in the exchange's format (its data may not be committed). Alerts are checked only while the page is open.
 - Item 5, Telegram: not started; needs a bot the owner creates.
-- Item 8, Bybit: not started; its terms have to be read first.
+- Item 8, Bybit: not started. Its terms could not be read (the pages time out for the automated reader); the owner has to paste or check them.
+
+## Phase 3 (started 29 December)
+
+- Item 10, position size and risk calculator (D-187): built (`BTC RISK SIZE`); liquidation is an estimate from a typed maintenance rate.
 
 Owner's rule since 29 December: finished, tested work is committed, merged and pushed without asking; Phase 5 needs a yes.
 

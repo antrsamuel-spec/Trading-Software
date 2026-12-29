@@ -25,9 +25,9 @@
   "sha256": "c8e6dcc317e603b076daaa961938ad1efff587e2ee55990d52afe917ea6c75af"
  },
  "DECISIONS.md": {
-  "bytes": 31720,
-  "lines": 192,
-  "sha256": "1c231e79e5cf3ac1b62415fb81ad09231e61c4944ae63d4aaa501ae04b34fd27"
+  "bytes": 31831,
+  "lines": 193,
+  "sha256": "0d8b586f4c6bc91aaeea22c6ab8ee6e0825e760e474f8dd1e0380249c86d7bd3"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 30148,
@@ -2249,6 +2249,11 @@
   "lines": 18,
   "sha256": "86c1ca7566c726fe40f28cdd0df3561a44398801907e7fdda2f1fffe4f8ddc05"
  },
+ "Notes/Decisions/D-187 Position size lives in RISK.md": {
+  "bytes": 696,
+  "lines": 18,
+  "sha256": "a9f81220edb86ab3f9600977ba824b26eb4cf26546145176aac6369630189ec9"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -4275,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 106662,
-  "lines": 868,
-  "sha256": "bab12997fc49b7bc5059eaf3afb7df3b50f4d915fdc0eab0c428133baeb57bdb"
+  "bytes": 106844,
+  "lines": 870,
+  "sha256": "cee722323a50a2b5df45ffc3548e672bbfb61d4fe925a9ec1778c4868577af80"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5185,9 +5190,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 4110,
-  "lines": 64,
-  "sha256": "6ebf60052090df6b9b5557bce2e48e8e9e8ab48d8ede745b430463f51a75fa24"
+  "bytes": 4362,
+  "lines": 68,
+  "sha256": "d5ae145ae92742267d3782a3078272b39a9333326ebef11ec276e3088bcfacac"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -7694,6 +7699,11 @@
   "lines": 153,
   "sha256": "fd4704c0dda946e0e6c1f37bd4bfa9c1c211e95822b18f87cd7744dc0f25746e"
  },
+ "frontend/src/options/sizing.ts": {
+  "bytes": 4039,
+  "lines": 58,
+  "sha256": "66fa0e396090fac4d3944986f9678fda19f14a2403a6006d1af0e301991457a5"
+ },
  "frontend/src/orderflow.test.ts": {
   "bytes": 1755,
   "lines": 38,
@@ -7784,15 +7794,20 @@
   "lines": 44,
   "sha256": "767c680d443e7c0e63fe6825c3f82cde18fe5e93e151e5e3a1d652274692bb5b"
  },
+ "frontend/src/sizing.test.ts": {
+  "bytes": 3398,
+  "lines": 51,
+  "sha256": "9ea2c354d86c9554f7f1090d22c9d488003d85aaa7939d2927e651e128019df0"
+ },
  "frontend/src/stage.test.ts": {
   "bytes": 3630,
   "lines": 75,
   "sha256": "dedb0ab19e2f8d5ceb9cf2118cabe1ecee425cd6f59c680f08e34b6f87368f9a"
  },
  "frontend/src/styles.css": {
-  "bytes": 104321,
-  "lines": 1380,
-  "sha256": "7ba300798627784800f2e70d6d068b1359a27227e534aee09070412c9044347b"
+  "bytes": 104760,
+  "lines": 1387,
+  "sha256": "03a5b1713b6a1ae0afa88d9f662c1d5ad1b25c545cb695b0033f99231620fb05"
  },
  "frontend/src/tapeList.test.ts": {
   "bytes": 1688,
@@ -7945,9 +7960,9 @@
   "sha256": "4040cb25c8ae5e62c078078ae0002cfcf5c76f4e2747df54f49da263a5c0984c"
  },
  "frontend/src/terminal/RiskScreen.tsx": {
-  "bytes": 17808,
-  "lines": 180,
-  "sha256": "d1de06bf2e3a2a2aa8b354cb942a080098ce5db191edae725a34ef4aa7e66677"
+  "bytes": 18296,
+  "lines": 189,
+  "sha256": "61d93458a26af58e430802cc5fd94fc5a8325a14eaf05802daa751dbc5708be2"
  },
  "frontend/src/terminal/SaveParts.tsx": {
   "bytes": 8635,
@@ -7963,6 +7978,11 @@
   "bytes": 15179,
   "lines": 154,
   "sha256": "212a5d5d6e222cff462f5be4c9348705c7cc860d2592576599d172e0d33c391c"
+ },
+ "frontend/src/terminal/SizeScreen.tsx": {
+  "bytes": 5500,
+  "lines": 62,
+  "sha256": "04dbd57296fd3b5ba117f176ef2d94ba491be900b952b42244c6a2cacc6faefa"
  },
  "frontend/src/terminal/SpotScreen.tsx": {
   "bytes": 7278,
@@ -8025,9 +8045,9 @@
   "sha256": "aa1227fa2c0b950deae69010b1c0b4370e438f949853478ed738995d0d194fa8"
  },
  "frontend/src/terminal/functions.ts": {
-  "bytes": 34031,
+  "bytes": 34123,
   "lines": 218,
-  "sha256": "f7f77f44924752ff1714e9b1671043b3cbe125cf452beda1678dfda835d0cac4"
+  "sha256": "b65e22e68671d5a0330fd6d34c926f7a2b70d464adde97b00e230c2dbc357b0b"
  },
  "frontend/src/terminal/journal.test.ts": {
   "bytes": 4895,

@@ -1378,3 +1378,10 @@ table[data-cols-off~="24"] tr > :nth-child(24):not([colspan]) { display: none; }
 .col-menu { position: fixed; z-index: 90; display: flex; flex-direction: column; min-width: 160px; padding: 4px; background: var(--raised); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: 0 6px 20px var(--shadow); }
 .col-menu button { padding: 5px 10px; text-align: left; background: none; border: 0; color: var(--text); font: inherit; cursor: pointer; }
 .col-menu button:hover { background: var(--accent-soft); }
+
+/* Position size calculator */
+.size-screen { padding: 6px 10px; }
+.size-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 14px; margin-bottom: 8px; }
+.size-form label { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.size-form input, .size-form select { flex: 0 1 100px; min-width: 0; text-align: right; }
+.size-form small { width: 34px; color: var(--muted); }

@@ -13,9 +13,10 @@ import { palette, rgba } from "../theme";
 import { FN } from "./functions";
 import { Choice, digits, Foot, money, num, signed, strikeText } from "./optionParts";
 import { side, useFeed, useLoad, usePrices, type ScreenProps } from "./parts";
+import { SizeScreen } from "./SizeScreen";
 import { runIn, setPage } from "./store";
 
-const VIEWS: [string, string][] = [["", "Shocks"], ["PAST", "Past moves"], ["DAYS", "Ordinary days"]];
+const VIEWS: [string, string][] = [["", "Shocks"], ["PAST", "Past moves"], ["DAYS", "Ordinary days"], ["SIZE", "Position size"]];
 const PRICES = [-0.5, -0.3, -0.2, -0.1, -0.05, 0, 0.05, 0.1, 0.2, 0.3], VOLS = [0.4, 0.2, 0, -0.2];
 const dayText = (t: number): string => new Date(t * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -52,13 +53,21 @@ export function Risk({ i, page, meta, visible }: ScreenProps) {
   const tone = (v: number) => ({ background: rgba(v >= 0 ? palette.up : palette.down, 0.06 + 0.4 * Math.min(1, Math.abs(v) / most)) });
   const longest = Math.floor(Math.min(90, ...held.filter((h) => h.p.kind !== "perp").map((h) => h.q.years * 365)));
   const wait = (what: string) => <p className="muted term-note">{past.error ?? (waiting ? "Waiting for prices…" : what)}</p>;
+  if (view === "SIZE") {
+    return (
+      <div className="term-screen">
+        <div className="term-bar"><Choice label="View" value={view} options={VIEWS} onPick={(v) => setPage(i, { arg: v })} /></div>
+        <SizeScreen i={i} symbol={page.symbol} />
+      </div>
+    );
+  }
   return (
     <div className="term-screen">
       <AddPosition i={i} meta={meta.symbols} onProblem={setProblem} />
       {problem && <div className="banner" role="alert">{problem}</div>}
       <div className="term-scroll">
         {!list.length ? (
-          <p className="muted term-note">No positions yet. Type a market and an amount above, or build an option in OVME and press "Add to RISK". Below zero means sold (short). Your positions stay in this browser; nothing is read from an exchange and no orders are sent.</p>
+          <p className="muted term-note">No positions yet. Type a market and an amount above, or build an option in OVME and press "Add to RISK". Below zero means sold (short). Your positions stay in this browser; nothing is read from an exchange and no orders are sent. <button type="button" className="link" data-risk="size" onClick={() => setPage(i, { arg: "SIZE" })}>How large may a position be?</button></p>
         ) : (
           <>
             <table className="term-table" id={`risk-table-${i}`}>
