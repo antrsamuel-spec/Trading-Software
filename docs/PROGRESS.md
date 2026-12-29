@@ -79,6 +79,8 @@ Owner's rule since 29 December: finished, tested work is committed, merged and p
 
 - Item 13, forward testing (in the Backtest tab): a frozen rule, only later trades, a hash-chained log, comparison with the backtest and warnings. **Differs from the brief:** checks run in the app when asked, not by the recorder (it does not carry the engine); slippage is simulated on both sides, so it is not compared. Checked in the browser at 1440x900 (start and check; no new trade had happened yet, the counting is covered by unit tests).
 
+- Item 29, sync and backup (in SAVE): encrypted in the browser, kept on the own recorder (new /sync endpoint, last 10 revisions), refuses to overwrite a newer copy, restore test, reminder after two weeks without a copy. Checked in the browser at 1440x900 against a recorder on a test port. The owner's recorder has to be restarted to get the new endpoint.
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.

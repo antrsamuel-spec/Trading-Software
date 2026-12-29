@@ -61,6 +61,8 @@ All you make here lives in this browser: notes, lists, screens, alarms, drawings
 
 `SAVE` writes all of it into one file and can put it back, on this computer or another one.
 
+If you run your own recorder, `SAVE` can also keep an encrypted copy there: type a passphrase, **Send a copy**, then **Test the copy** to see that it opens. The passphrase is stored nowhere, so write it down. If another device saved a newer copy, the app says so and does not write over it unasked.
+
 - Putting it back **replaces** your settings and notes of now.
 - The file is readable text. Keep it where you would keep a diary.
 
