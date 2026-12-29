@@ -15,7 +15,7 @@ The Chart tab is where you look at a market. Everything is set in the one bar ab
 
 1. **Chart type**: candles, footprint (lesson [[footprint-app]]), orderbook or heatmap.
 2. **Symbol**: the market. Type a ticker or name; the box suggests matches and related coins (more than 500 perpetuals).
-3. **Timeframe buttons**: 1m to 1D, the time each candle covers (lesson [[timeframes]]).
+3. **Timeframe buttons**: 1m to 1M and a box to type your own, the time each candle covers (lesson [[timeframes]]).
 4. **Indicators** and **Fit**: lines and panes on the chart, and every loaded candle in view (lesson [[chart-layouts]]).
 5. **Settings**: everything else, such as the **Range** (days of history), the **Source** of the prices and **Gamma levels** (lesson [[gamma]]).
 

@@ -11,7 +11,7 @@ summary: The same market at different zoom levels, from 1-minute to daily candle
 
 # One market, many zoom levels
 
-A **timeframe** is how much time each candle covers. The Chart tab offers 1m, 5m, 15m, 30m, 1h, 2h, 4h and 1D (one trading day) using the buttons in the toolbar.
+A **timeframe** is how much time each candle covers. The Chart tab offers 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 12h, 1D (one trading day), 1w (from Monday) and 1M (a calendar month) using the buttons in the toolbar. In the box after them you can type any other number of minutes or hours under a day, such as 7m or 8h, and press Enter (the , key jumps to the box). A day that does not divide evenly ends with a shorter candle.
 
 Longer candles are built from shorter ones. A 1-hour candle is exactly the combination of the twelve 5-minute candles inside that hour:
 
@@ -58,11 +58,14 @@ Every bar is downloaded by your browser, so the **Range** menu keeps short timef
 
 Binance's history goes back several years for the major coins; newly listed coins have less.
 
+On the chart the range is only where it starts: scroll or zoom to the left and older candles are loaded, back to the first one there is.
+
 :::deeper How the app builds 30m, 2h, 4h and daily bars
 Not every timeframe is downloaded directly. The app builds some itself from shorter bars it already has (a technique called **resampling**):
 
-- 30-minute bars from 15-minute bars;
-- 2-hour, 4-hour and daily bars from 1-hour bars.
+- 3-minute bars from 1-minute bars, and 30-minute bars from 15-minute bars;
+- 2-hour to weekly and monthly bars from 1-hour bars;
+- a typed length from the longest of 1m, 5m, 15m or 1h that fits it a whole number of times.
 
 For crypto the buckets are aligned to the UTC day: a 4-hour bar starts at 00:00, 04:00, 08:00 UTC and so on. A derived bar is only published once every shorter bar inside it has finished, so a backtest never sees a half-built bar.
 
