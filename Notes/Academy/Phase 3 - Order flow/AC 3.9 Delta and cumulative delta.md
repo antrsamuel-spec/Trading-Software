@@ -29,13 +29,15 @@ Up: [[Academy Index]] · Previous: [[AC 3.8 Reading a footprint chart|Reading a 
 > - **Ask**: A waiting order to sell.
 > - **Bid**: A waiting order to buy.
 > - **Footprint**: A candle that shows what was bought and sold at each price.
+> - **Perpetual**: A futures contract that never ends.
 
 ## What you will learn
 
 1. Delta: one number per bar
 2. Cumulative delta
 3. Agreement and divergence
-4. Check yourself (3 questions)
+4. Reading it on a candle chart
+5. Check yourself (3 questions)
 
 ## Step 1: Delta: one number per bar
 
@@ -101,6 +103,14 @@ The app includes an example strategy built on this idea: **Delta divergence, ord
 
 > [!question] Practice: Delta as a share of volume
 > In the app this gives a new task with new numbers each time.
+
+## Step 4: Reading it on a candle chart
+
+Three entries under **Indicators** work without a footprint:
+
+- **Spot and perp delta**: the running totals for the perpetual contract and for the spot market, from the exchange's own candles. One rising while the other falls says the two markets' buyers disagree.
+- **Delta divergence**: an arrow where a candle makes a new high of the last 20 candles while the perpetual's running total stays below its high of them (or the mirror image at a low). You can change the 20.
+- **Large trades**: a circle for each order above the size you set, green bought and red sold. It only knows what happened while the page was open.
 
 ## Check yourself
 

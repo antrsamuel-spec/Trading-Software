@@ -235,9 +235,9 @@
   "sha256": "846bb7cf170de56c919d95211965cbeb00d5880257cedef1d41676be199c72b1"
  },
  "Notes/Academy/Phase 1 - Market foundations/AC 1.4 Timeframes.md": {
-  "bytes": 6698,
-  "lines": 128,
-  "sha256": "5036631eb805321ee22fe8df4b4fab2d1f1838204d6bcd4cc317fc23d6ad9d68"
+  "bytes": 7238,
+  "lines": 131,
+  "sha256": "c29eb905b9dc0eff78925a854819f4f3aa6a456411db0088352a99f1f8555fec"
  },
  "Notes/Academy/Phase 1 - Market foundations/AC 1.5 Trading hours and the crypto day.md": {
   "bytes": 6143,
@@ -250,9 +250,9 @@
   "sha256": "9d723b659c5ef1cccf2d68f9e323a0c7140ce291a37bb969c0b25f2226157b6f"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.1 The chart screen, piece by piece.md": {
-  "bytes": 6923,
+  "bytes": 6950,
   "lines": 134,
-  "sha256": "0012ac794c309184fd853862b227b19718d0fd9e02e37847b68ff0bc30e27995"
+  "sha256": "532a5059bdb352919eb644ff0145d40fb1ac773cf22f35cf50409671c875e223"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.10 Know the coin, and compare it.md": {
   "bytes": 8371,
@@ -395,9 +395,9 @@
   "sha256": "e401245cde098848d0cfbc8a7aacfc655d311a6f282212f6069c0d7408618906"
  },
  "Notes/Academy/Phase 3 - Order flow/AC 3.9 Delta and cumulative delta.md": {
-  "bytes": 6375,
-  "lines": 136,
-  "sha256": "a048c73b17d0445841b663a83de8caeab71bfc2075e106468e08e02a67d488ce"
+  "bytes": 7125,
+  "lines": 146,
+  "sha256": "c3efac6faf8a437ad4532821dc1b088ad09a9f91ef1a698c8295712fc5cfb951"
  },
  "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.1 Orders and how the backtester fills them.md": {
   "bytes": 6929,
@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 108815,
-  "lines": 890,
-  "sha256": "cbc65bfa74258acf10000742bac7d338f9f227c4b2c31387ae722824f562aecf"
+  "bytes": 109199,
+  "lines": 892,
+  "sha256": "dc180e8555b5194cbcfc0a1efa1ac2a46be552efe73b1428a8cd758fb08cb04f"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5630,9 +5630,9 @@
   "sha256": "510e645887299bbd006b145287f8a9d34a27da157889350e94f5ff0f7628e388"
  },
  "frontend/src/academy/lessons/p1-4-timeframes.lesson": {
-  "bytes": 4675,
-  "lines": 94,
-  "sha256": "06088dcb7de7e2fd2bb2adb3426de40671aae0012ed4794615e27c3e306d6a19"
+  "bytes": 5213,
+  "lines": 97,
+  "sha256": "5ffa185b7a9909011384e3c7c2d743b27f99f689e81d4209c0e42445ed01b7d7"
  },
  "frontend/src/academy/lessons/p1-5-sessions.lesson": {
   "bytes": 4039,
@@ -5645,9 +5645,9 @@
   "sha256": "5672b93b85454133fd9322f2853c9b42e21ae7b095e3723f473fd5daed3b14cc"
  },
  "frontend/src/academy/lessons/p2-1-chart-tour.lesson": {
-  "bytes": 4669,
+  "bytes": 4696,
   "lines": 95,
-  "sha256": "4578606a4fd5a609fb9aaf4dfec1975eac37ba308428a6bf28c6873d8e87cf07"
+  "sha256": "441a6b8df5f1d4d1e93b9549c945ecb35acdf74972c0ec8f51d0a63c86eb7fc4"
  },
  "frontend/src/academy/lessons/p2-10-coin-pages.lesson": {
   "bytes": 6567,
@@ -5750,9 +5750,9 @@
   "sha256": "62633c4d0b81bbdfded39fadc2cafa2c8d63653929eecf7c83f85c1671eb7591"
  },
  "frontend/src/academy/lessons/p3-09-delta.lesson": {
-  "bytes": 4137,
-  "lines": 97,
-  "sha256": "ee554c7dd54d482598bc0da182d4083a50b541cac0bc40045e3150e86261b0ae"
+  "bytes": 4791,
+  "lines": 105,
+  "sha256": "23951b35043cc2b1b687fec559871d67b2afb26b8c18d34f6ca260649b270976"
  },
  "frontend/src/academy/lessons/p3-10-imbalances.lesson": {
   "bytes": 4470,

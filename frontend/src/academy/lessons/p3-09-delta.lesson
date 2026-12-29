@@ -76,6 +76,14 @@ Order-flow indicators need the full trade history, so they use whole past days o
 :::drill delta-percent
 :::
 
+# Reading it on a candle chart
+
+Three entries under **Indicators** work without a footprint:
+
+- **Spot and perp delta**: the running totals for the perpetual contract and for the spot market, from the exchange's own candles. One rising while the other falls says the two markets' buyers disagree.
+- **Delta divergence**: an arrow where a candle makes a new high of the last 20 candles while the perpetual's running total stays below its high of them (or the mirror image at a low). You can change the 20.
+- **Large trades**: a circle for each order above the size you set, green bought and red sold. It only knows what happened while the page was open.
+
 # Quiz
 
 ? A bar has 420 traded at the ask and 300 at the bid. What is its delta?
