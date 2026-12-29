@@ -6,7 +6,17 @@ export const DERIV_URL = (s: string) => `${STREAM_HOST}/market/stream?streams=${
 export const OI_HISTORY_URL = (s: string) => `https://fapi.binance.com/futures/data/openInterestHist?symbol=${s.toUpperCase()}&period=5m&limit=288`;
 export const OI_URL = (s: string) => `https://fapi.binance.com/fapi/v1/openInterest?symbol=${s.toUpperCase()}`;
 
-const SILENT_MS = 10_000, OI_EVERY_MS = 60_000, DAY_MS = 86_400_000;
+/** The day's 5-minute candles of the perpetual, which say how much of each was bought by those who did not wait. */
+export const DELTA_URL = (s: string, now: number) => `https://fapi.binance.com/fapi/v1/klines?symbol=${s.toUpperCase()}&interval=5m&startTime=${now - (now % 86_400_000)}&limit=288`;
+
+const SILENT_MS = 10_000, OI_EVERY_MS = 60_000, DAY_MS = 86_400_000, DELTA_EVERY_MS = 20_000;
+
+/** Bought minus sold, in coins, over candle rows (volume in place 5, taker buy volume in place 9); null without figures. */
+export function cumDeltaOf(rows: readonly unknown[][]): number | null {
+  let sum = 0;
+  for (const r of rows) sum += 2 * Number(r[9]) - Number(r[5]);
+  return rows.length && Number.isFinite(sum) ? Number(sum.toFixed(6)) : null;
+}
 export interface Sample { time: number; value: number }
 export interface Liquidation { time: number; usd: number }
 
@@ -44,6 +54,9 @@ export class DerivFeed {
   private retries = 0;
   private retry: ReturnType<typeof setTimeout> | null = null;
   private poll: ReturnType<typeof setInterval> | null = null;
+  private delta: number | null = null;
+  private lastDelta = 0;
+  private deltaPoll: ReturnType<typeof setInterval> | null = null;
 
   constructor(readonly symbol: string, private withInterest: boolean,
     private d: FeedDeps = { WebSocket: globalThis.WebSocket, fetch: globalThis.fetch.bind(globalThis), now: () => Date.now() }) {}
@@ -53,10 +66,17 @@ export class DerivFeed {
   /** The newest open-interest figure was fetched recently. */
   interestLive(): boolean { return this.d.now() - this.lastInterest <= 3 * OI_EVERY_MS; }
 
-  subscribe(interest: boolean): () => void {
+  /** Cumulative delta since midnight UTC, if fetched recently and today. */
+  cumDelta(): number | null {
+    const now = this.d.now();
+    return now - this.lastDelta <= 3 * DELTA_EVERY_MS && Math.floor(now / DAY_MS) === Math.floor(this.lastDelta / DAY_MS) ? this.delta : null;
+  }
+
+  subscribe(interest: boolean, delta = false): () => void {
     this.refs += 1;
     if (this.refs === 1) this.connect();
     if ((interest || this.withInterest) && !this.poll) { this.withInterest = true; void this.history(); this.poll = setInterval(() => void this.interest(), OI_EVERY_MS); void this.interest(); }
+    if (delta && !this.deltaPoll) { this.deltaPoll = setInterval(() => void this.deltaNow(), DELTA_EVERY_MS); void this.deltaNow(); }
     return () => { if (--this.refs <= 0) this.stop(); };
   }
 
@@ -96,6 +116,8 @@ export class DerivFeed {
     this.refs = 0;
     this.close();
     if (this.poll) { clearInterval(this.poll); this.poll = null; }
+    if (this.deltaPoll) { clearInterval(this.deltaPoll); this.deltaPoll = null; }
+    this.lastDelta = 0;
     this.funding = null;
     quit(`deriv:${this.symbol}`);
   }
@@ -111,6 +133,14 @@ export class DerivFeed {
       const rows = await this.json(OI_HISTORY_URL(this.symbol)) as { timestamp: number; sumOpenInterest: string }[];
       this.openInterest = addInterest(this.openInterest, rows.map((r) => ({ time: r.timestamp, value: Number(r.sumOpenInterest) })));
     } catch { /* the figures polled from now on are enough, only later */ }
+  }
+
+  private async deltaNow(): Promise<void> {
+    try {
+      const now = this.d.now();
+      this.delta = cumDeltaOf(await this.json(DELTA_URL(this.symbol, now)) as unknown[][]);
+      this.lastDelta = now;
+    } catch { /* unknown after three misses */ }
   }
 
   private async interest(): Promise<void> {

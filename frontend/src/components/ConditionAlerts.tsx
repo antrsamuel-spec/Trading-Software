@@ -34,7 +34,7 @@ export function useConditionAlerts(symbols: SymbolInfo[], onFired: (f: Fired[]) 
       if (!sym?.binance_symbol) continue;
       if (want.bars) off.push(candleFeed(sym.binance_symbol, a.interval).subscribe(() => {}));
       if (want.market) off.push(liveFeed(sym.binance_symbol, sym.tick_size).subscribe(() => {}));
-      if (want.deriv) off.push(derivFeed(sym.binance_symbol).subscribe(want.interest));
+      if (want.deriv) off.push(derivFeed(sym.binance_symbol).subscribe(want.interest, want.delta));
     }
     return () => { for (const stop of off) stop(); };
   }, [wanted, symbols]);
@@ -53,6 +53,7 @@ export function useConditionAlerts(symbols: SymbolInfo[], onFired: (f: Fired[]) 
         openInterest: deriv?.interestLive() ? deriv.openInterest : [],
         // Forced orders already seen are facts: they stay counted while the stream reconnects.
         liquidations: deriv?.liquidations ?? [],
+        cumDelta: deriv?.cumDelta() ?? null,
         // A feed that is not current counts as no data, never as the last data.
         bars: candles && candles.seeded && !candles.silent() ? [...candles.bars.values()] : [],
         trades: live ? market!.trades.slice(-2000) : [],
@@ -96,6 +97,7 @@ function ConditionFields({ c, set }: { c: Condition; set: (c: Condition) => void
       {numberField("Length", c.config.params.length ?? NaN, (length) => set({ ...c, config: { ...c.config, params: { ...c.config.params, length } } }), "1")}
       {direction(c.dir, (dir) => set({ ...c, dir }))}{numberField("Value", c.level, (level) => set({ ...c, level }))}</>;
     case "volume": return <>{numberField("Times the usual", c.times, (times) => set({ ...c, times }))}{numberField("Usual = candles", c.bars, (bars) => set({ ...c, bars }), "1")}</>;
+    case "cumdelta": return <>{direction(c.dir, (dir) => set({ ...c, dir }))}{numberField("Coins bought minus sold today", c.level, (level) => set({ ...c, level }))}</>;
     case "funding": return <>{direction(c.dir, (dir) => set({ ...c, dir }))}{numberField("Rate %", c.level, (level) => set({ ...c, level }))}</>;
     case "oi": return <>{numberField("Change % (− for a fall)", c.pct, (pct) => set({ ...c, pct }))}{numberField("Within minutes", c.minutes, (minutes) => set({ ...c, minutes }), "1")}</>;
     case "liquidations": return <>{numberField("At least $", c.minUsd, (minUsd) => set({ ...c, minUsd }))}{numberField("Within minutes", c.minutes, (minutes) => set({ ...c, minutes }), "1")}<p className="muted small">Counts only what Binance reports while this page is open.</p></>;

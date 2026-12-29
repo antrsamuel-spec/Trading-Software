@@ -14,6 +14,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `chart.workspace.v1` | The Chart tab's layout: how many charts, their places and sizes, and each chart's market, timeframe, heatmap, indicators and pane heights | To show your charts as you left them |
 | `chart.tabs.v1` | The names and order of your chart tabs, the charts of the tabs not on screen, and the last few closed tabs | To show your tabs as you left them and bring back a closed one |
 | `stage.v1` | How you set up the empty start screen: words, colours, background | To show it as you chose |
+| `templates.v1` | Settings you saved under a name | To apply them again |
 | `academy.v1` | Lessons completed, quiz scores, best result of each final test, last step viewed | For the Academy's progress feature |
 | `academy.guideSide` | Whether the lesson guide sits on the left or right | To keep your choice |
 | `trials.v1` | The research log: which rules you tested or locked in the Research, Backtest, Optimize, Portfolio and Robustness tabs, when, and the names of your research questions | To count your tries, which sets how strong a result must be, and to show if the log was changed |

@@ -25,7 +25,7 @@ import { LiveState, priceText, useFeed, usePrices, useTerminal, type ScreenProps
 import { loadSymbol, patchTerminal, pickSymbol, setChart, setMenu, setPage } from "./store";
 
 const TYPE_OF: Record<string, ChartType> = { GP: "candles", FPC: "footprint", HEAT: "liveheat", MDM: "livescreen" };
-const CODE_OF: Record<ChartType, string> = { candles: "GP", footprint: "FPC", liveheat: "HEAT", livescreen: "MDM" };
+const CODE_OF: Record<ChartType, string> = { candles: "GP", footprint: "FPC", liveheat: "HEAT", livescreen: "MDM", tape: "QR" };
 
 /** GP, FPC, HEAT, MDM: the same charts as in the Chart tab. */
 export function ChartScreen({ i, page, meta, zone, visible }: ScreenProps) {

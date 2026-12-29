@@ -182,3 +182,9 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-176 Alerts on funding, open interest and liquidations\|D-176]] | Three more kinds; the same event never fires twice after a feed drops | OBRIUM item 7 | Active |
 | [[D-177 The empty start screen\|D-177]] | Charts and Terminal start empty; the screen is the user's to set up | Workspace W1 | Active |
 | [[D-178 Floating windows\|D-178]] | Charts open as floating windows that snap to edges or dock into tiles | Workspace W2 | Active |
+| [[D-179 Footprint cell shapes, candle profile and value area\|D-179]] | Three cell shapes, a side profile and a value area per candle | Workspace W4 | Active |
+| [[D-180 A trade-list window\|D-180]] | A trade list as a window, set up in boxes | Workspace W3 | Active |
+| [[D-181 Settings templates\|D-181]] | Settings boxes save and apply named templates | Workspace W4 | Active |
+| [[D-182 Cumulative delta alerts\|D-182]] | Alerts on bought minus sold since midnight UTC | OBRIUM item 7 | Active |
+| [[D-183 Quiet headlines are not a stopped feed\|D-183]] | An answered headline request keeps the feed current | Data health | Active |
+| [[D-184 The browser check runs in parts\|D-184]] | The browser check runs as five parts side by side | Testing | Active |

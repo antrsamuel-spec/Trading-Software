@@ -6,6 +6,7 @@ import type { FeedDeps } from "./live/feed";
 import { classify, sameStory } from "./news/classify";
 import { NewsFeed, safeUrl, SOURCES, toItem } from "./news/feed";
 import { MoveWatch } from "./news/moves";
+import { forgetAll, readHealth } from "./live/health";
 import { MORE_NAMES, newsNames } from "./news/names";
 
 let last: FakeWS | null = null;
@@ -96,6 +97,17 @@ describe("news feed (D-101)", () => {
     expect(alerts).toEqual([]);
     f.onMessage(post(NBC, "2", "Tesla acquires robot maker Figure for $10 billion"));
     expect(alerts).toEqual(["Reuters reported it too"]);
+    off();
+  });
+
+  it("counts as current while the newsrooms answer, even when nobody posts (D-183)", async () => {
+    const now = 1_800_000_000_000;
+    forgetAll();
+    const f = new NewsFeed(deps(() => now));
+    const off = f.subscribe(() => { /* */ });
+    await settle();
+    // No message on the stream at all: the answered questions are what was heard.
+    expect(readHealth(now, true).rows.find((r) => r.id === "news")).toMatchObject({ heard: true, stale: false });
     off();
   });
 

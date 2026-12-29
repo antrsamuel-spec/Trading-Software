@@ -11,6 +11,9 @@
 
 - W1, empty start screens (D-177): built on branch `w1-start-screen`, not pushed. W2 floating windows for Charts (D-178): built for Charts and the Terminal on `w2-windows`, not pushed. Next: W3, every kind of view as a window.
 
+- W3 trade-list window (D-180), W4 footprint shapes (D-179) and settings templates (D-181); item 7 cumulative delta alerts (D-182).
+- Item 4, heatmap history: the recorder client is written and tested (`live/recorderHistory.ts`); the connect screen and drawing are next.
+
 ## Done (live)
 
 | Item | What | Checked by |
