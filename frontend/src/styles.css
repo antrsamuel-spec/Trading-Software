@@ -1337,3 +1337,12 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 .key-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; }
 .key-grid label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .key-grid input { width: 44px; text-align: center; text-transform: uppercase; }
+
+/* Pieces of the top bar the user left out */
+:root[data-hide~="command"] .topbar .command-line,
+:root[data-hide~="prices"] .topbar .price-strip,
+:root[data-hide~="health"] .topbar .health,
+:root[data-hide~="bell"] .topbar .alarm-bell,
+:root[data-hide~="event"] .topbar .next-event,
+:root[data-hide~="zone"] .topbar #timezone { display: none; }
+.top-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 12px; }
