@@ -25,9 +25,9 @@
   "sha256": "b60fc5a79c36a55af8848c6836a9f2ae9d9315ca7310bd2f699edd9ee5cf3c57"
  },
  "DECISIONS.md": {
-  "bytes": 32361,
-  "lines": 197,
-  "sha256": "c34d4ea98fd211991013dc801847dbc96361418c0f1ff64d635df4a15335e716"
+  "bytes": 32545,
+  "lines": 198,
+  "sha256": "fe9acd6291b183fb19489da2be1ce5a63adc4b254502c41221e76a682bc18c7c"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 30152,
@@ -300,9 +300,9 @@
   "sha256": "3d55c2725977669636c400cfe6d1f2111766f5c8144ad29aef13840f7c4f2f6a"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.7 The desktop and its command line.md": {
-  "bytes": 8959,
+  "bytes": 9101,
   "lines": 177,
-  "sha256": "2239401a9cd6874d72a695fc4f7d313007061ae15d19bf2758a57f1a6a954ca4"
+  "sha256": "6520f0bd7008c3937cb9793391f01ab0d63ea8858a9eb1158c79908facae407f"
  },
  "Notes/Academy/Phase 2 - Reading this app's chart/AC 2.8 The terminal's functions.md": {
   "bytes": 9318,
@@ -2274,6 +2274,11 @@
   "lines": 20,
   "sha256": "6f52b17c8a9defb76ec4e6e6b3d9efd747df16009dc9c4890dd51146f4015c8c"
  },
+ "Notes/Decisions/D-192 The list of everything shows the main pages first.md": {
+  "bytes": 911,
+  "lines": 20,
+  "sha256": "cf268ccacbedf93a999c449815b7dba2a32201c8d7a9a3328dae68a728f4c55e"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -3190,9 +3195,9 @@
   "sha256": "b461dc286ff59a44e990589454795860a2d58f4f7e3b5f69bcd53a4d4db83525"
  },
  "Notes/Legal/Texts/LT 07 Browser storage.md": {
-  "bytes": 8063,
-  "lines": 70,
-  "sha256": "c82bd3881db285ebcbd7f71a2c93e0e3c5326ba53bee862d192f8e47e9a27e92"
+  "bytes": 8158,
+  "lines": 71,
+  "sha256": "9d35bfc1498a1eac87e65e2c039679bf7a9af489428d08ff8f19f2169ce3d1d4"
  },
  "Notes/Legal/Texts/LT 08 Data sources.md": {
   "bytes": 9873,
@@ -4300,9 +4305,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 114433,
-  "lines": 931,
-  "sha256": "5569ced3028eef3002601abe3fbbce482861dc25e3b0994fe2c00d19b47753d6"
+  "bytes": 114755,
+  "lines": 933,
+  "sha256": "5af59063bc5ff12b24a58b9e1222bbe683f0962e66d0b8b9c10759de3871ea89"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5210,9 +5215,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PHASE-5-PLAN.md": {
-  "bytes": 3365,
+  "bytes": 3411,
   "lines": 52,
-  "sha256": "41f22cad3a924caa18b1b8b378f5770d11ff9ec03d4e70fc38d2383a678b66e8"
+  "sha256": "9aad7ed5bb6fefc59ccd5c80c28de3f65a283d9d4726194967685bda73461322"
  },
  "docs/PROGRESS.md": {
   "bytes": 10261,
@@ -5720,9 +5725,9 @@
   "sha256": "63a021a49f17751e1e5a971e0a36df2350444e43a5934397ade3d8024fc998da"
  },
  "frontend/src/academy/lessons/p2-7-terminal-commands.lesson": {
-  "bytes": 7216,
+  "bytes": 7358,
   "lines": 138,
-  "sha256": "65939da7128981bae688596e9dd9d01fa3cc19f27a2c9688bd3799a9a27043bc"
+  "sha256": "0bd977f973422cf1b80842cca187f46c5b4ac933267df574b3eb6d457ba75f92"
  },
  "frontend/src/academy/lessons/p2-8-terminal-functions.lesson": {
   "bytes": 6885,
@@ -7525,9 +7530,9 @@
   "sha256": "b3c64dcb93a39357eabd1240b30c9df896af19ba49173a76c2b65c67f2fc2678"
  },
  "frontend/src/legal/access.ts": {
-  "bytes": 3087,
+  "bytes": 3104,
   "lines": 61,
-  "sha256": "8e57f58b0313f7e95e11bcf9981c2b4dc9acfe0c775663695aa50618398a87b3"
+  "sha256": "ab04b5408528d25ed0b475b97a0c15ace68bc85535f6b480590293417f27fda2"
  },
  "frontend/src/legal/docs.ts": {
   "bytes": 2068,
@@ -7565,9 +7570,9 @@
   "sha256": "58d1da47cb406b989b63b501e21fc8f83ea2de87a10db2a3c51d607d5aed56b9"
  },
  "frontend/src/legal/docs/07-storage.legal": {
-  "bytes": 7682,
-  "lines": 62,
-  "sha256": "9e99ad45ebf6c5371055363005e30232d639693e925c80399cb5c689a024df20"
+  "bytes": 7777,
+  "lines": 63,
+  "sha256": "74bd32451ffb0e6a95298ab67554884e955792132a4ba9361304414cd2c4d78f"
  },
  "frontend/src/legal/docs/08-data-sources.legal": {
   "bytes": 9463,
@@ -8000,9 +8005,9 @@
   "sha256": "19a21eff717261dd809a1af31a094a66926eb33d36c11eb4e4a9f97f47e4e9e0"
  },
  "frontend/src/styles.css": {
-  "bytes": 110446,
-  "lines": 1451,
-  "sha256": "d550fbff1d6a874c0687de6f5c1419b22a6245c178eafbd6902e4693b9b089c8"
+  "bytes": 110876,
+  "lines": 1457,
+  "sha256": "61ea8674543a374f99e586b1bc5a5c422ec8e63b8abea0dd1845ca837c1a5c58"
  },
  "frontend/src/sync.test.ts": {
   "bytes": 2612,
@@ -8135,9 +8140,9 @@
   "sha256": "65e838a5b2fa03560e71943561893fa3a5e27ed48deb6e11ed6bc287e41385bc"
  },
  "frontend/src/terminal/Launcher.tsx": {
-  "bytes": 1992,
-  "lines": 34,
-  "sha256": "b4a96562e87c1e371cbf1a00def88d07af0c45dc21193a27286ff69136e9ba1d"
+  "bytes": 3074,
+  "lines": 50,
+  "sha256": "ca5e5eb2677853ea36a0fc23a244b2a224b96f16759365e32e04e78ae9aeb346"
  },
  "frontend/src/terminal/LiqScreen.tsx": {
   "bytes": 4512,
@@ -8205,9 +8210,9 @@
   "sha256": "61d93458a26af58e430802cc5fd94fc5a8325a14eaf05802daa751dbc5708be2"
  },
  "frontend/src/terminal/SaveParts.tsx": {
-  "bytes": 12692,
+  "bytes": 12728,
   "lines": 148,
-  "sha256": "fc0b07666f92ef51bd9fdc6a55eb6250fda46afd70dc8167e4c48a4ac801e6c6"
+  "sha256": "59f67b973b63bd4c3effcd05b516bf78e3d70300baa2f2a49027b88bfad04914"
  },
  "frontend/src/terminal/ScreenerScreen.tsx": {
   "bytes": 11784,
@@ -8358,6 +8363,16 @@
   "bytes": 4980,
   "lines": 67,
   "sha256": "99d9a4342088b0d6aeec3d009c624c3a4669ea86ec486cb51274eb186dd22c62"
+ },
+ "frontend/src/terminal/shelves.test.ts": {
+  "bytes": 1901,
+  "lines": 41,
+  "sha256": "86c38313265ce207b24c34782679f69d5b2f177296fa01b3cc0b7c5b49238dcd"
+ },
+ "frontend/src/terminal/shelves.ts": {
+  "bytes": 2116,
+  "lines": 32,
+  "sha256": "06e22e5d1a3a3ad2b505daa76d5fd419235be2937e3d3c340f72ad66a12937fd"
  },
  "frontend/src/terminal/store.ts": {
   "bytes": 29570,

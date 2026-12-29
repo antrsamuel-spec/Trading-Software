@@ -195,3 +195,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-189 The tool tabs are desktop windows too\|D-189]] | The tool tabs are windows of the desktop | Workspace | Active |
 | [[D-190 Cumulative volume delta has its own window\|D-190]] | Cumulative volume delta has a window of its own | Workspace | Active |
 | [[D-191 Times start on the computer's own zone\|D-191]] | Times start on the computer's own zone; any zone can be searched | Display | Active |
+| [[D-192 The list of everything shows the main pages first\|D-192]] | The list of everything shows favourites and the main pages first, the rest under Advanced | Workspace | Active |

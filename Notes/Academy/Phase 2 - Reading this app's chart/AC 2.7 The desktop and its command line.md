@@ -36,7 +36,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the orderbook|Live 
 
 Professional market terminals are driven from the keyboard. You type **what** you want to look at and **how** you want to see it, and press Enter. Once you know ten short codes, this is faster than any menu.
 
-The command line sits in the top bar on every tab. If you prefer clicking, **+ Open** next to it lists every chart and page, with a field to search them.
+The command line sits in the top bar on every tab. If you prefer clicking, **+ Open** next to it lists every chart and page, with a field to search them by name or code. The main ones come first and the rest are under **Advanced**; the star beside a name puts it under **Favourites** at the top.
 
 > [!example] In the app: Desktop tab
 > The *Show me* button opens the Desktop tab and outlines the part described here.

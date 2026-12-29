@@ -1442,8 +1442,14 @@ tr.clickable[aria-selected="true"] td { background: var(--accent-soft); }
 .launcher input { width: 100%; }
 .launcher-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; align-items: start; }
 .launcher-groups h4 { margin: 0 0 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-.launcher-groups button { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 3px 6px; background: none; border: 0; border-radius: var(--radius); color: var(--text); text-align: left; cursor: pointer; }
-.launcher-groups button:hover, .launcher-groups button:focus-visible { background: var(--accent-soft); }
+.launcher-row button[data-fn] { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 3px 6px; background: none; border: 0; border-radius: var(--radius); color: var(--text); text-align: left; cursor: pointer; }
+.launcher-row button:hover, .launcher-row button:focus-visible { background: var(--accent-soft); }
+.launcher-row { display: flex; align-items: center; }
+.launcher-star { flex: none; padding: 3px 6px; background: none; border: 0; border-radius: var(--radius); color: var(--muted); }
+.launcher-star[aria-pressed="true"] { color: var(--accent); }
+.launcher-shelf .launcher-groups { row-gap: 0; }
+.launcher-shelf h3, #launcher-advanced summary { margin: 10px 0 6px; font-size: 12px; }
+#launcher-advanced summary { cursor: pointer; }
 .launcher-groups kbd { color: var(--accent); font: 600 11px var(--font-mono); }
 /* A tool in a window: its box fills the window and scrolls inside it. */
 .tool-window { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; }
