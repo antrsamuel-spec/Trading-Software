@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 7.5 The mental side of trading|The menta
 | Path | Phase 7 · Working as a trader · required, in order |
 | Kind | General trading knowledge |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 7.6 · about the News and Chart tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 7.6 · about the News window and Chart window tabs |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -57,13 +57,13 @@ A good trading day looks the same every day. Most of it is waiting. Many days en
 | 2 | Read the plan and the limits | Plan |
 | 2 | Open positions and their stops really there? | Exchange |
 
-> [!example] In the app: News tab
-> The *Show me* button opens the News tab and outlines the part described here.
+> [!example] In the app: News window tab
+> The *Show me* button opens the News window tab and outlines the part described here.
 >
 > Start here: is there a date today that changes everything?
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Candles) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Candles) and outlines the part described here.
 >
 > Check that the chart says LIVE. If it does not, wait.
 

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 1.6 Volume|Volume]] · Next: [[AC 2.2 Fr
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 6 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.1 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.1 · about the Chart window tab |
 | Demonstrations | 0 on the chart, 6 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -45,23 +45,23 @@ On the right, **LIVE** counts down to the close of the newest candle. When the c
 
 Each of these is shown in the app in the tour below. Use the **Next** button on the guide card to move through it; you can click the real controls at any time.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > **Symbol.** Type a ticker ("sol"), a name ("solana", "nvidia", "gold") or a category ("ai", "chips"). Matches come first, related markets from the same categories below them; ↑ ↓ and Enter pick one. With an empty box it lists the most followed coins and category chips.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > **Timeframe.** Each button sets how much time one candle covers. The range menu under Settings changes to what the data source offers for that timeframe.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > **Range.** How many days of history to load. Longer timeframes allow longer ranges: up to two years of hourly bars, but only 29 days of 1-minute bars.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > **Source.** Where the prices come from: Binance's perpetual futures, downloaded by your browser.
 
@@ -74,8 +74,8 @@ Each of these is shown in the app in the tour below. Use the **Next** button on 
 
 The chart refreshes on its own every minute and keeps your view while it does.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > **The readout.** Shows the candle under your mouse: market and timeframe, its time in your chosen time zone, open, high, low, close, volume and session. With no candle hovered, it shows the newest one.
 
@@ -89,8 +89,8 @@ At the right of the chart's bar, the data's age is always there (LIVE, a number 
 
 The bottom bar of the page names the data's source and its licence.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > **Freshness.** A green dot and the minutes mean the newest price is within 60 minutes of the market; a red STALE adds a warning banner. Point at it for the data check. The next lesson explains it in detail.
 

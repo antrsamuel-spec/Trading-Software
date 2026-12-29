@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q5.1 Mean–variance portfolios|Mean–v
 | Path | Quant 5 · Portfolios and risk · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q5.2 · about the Portfolio tab |
+| In the app | Academy (cap icon above the settings gear) → lesson Q5.2 · about the Portfolio window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

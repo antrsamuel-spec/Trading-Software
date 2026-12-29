@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.2 Itô's lemma and geometric Brownian
 | Path | Quant 4 · Stochastic calculus and derivatives · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 45 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q4.3 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson Q4.3 · about the Chart window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

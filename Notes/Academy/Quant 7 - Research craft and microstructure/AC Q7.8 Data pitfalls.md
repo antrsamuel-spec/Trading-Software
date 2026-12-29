@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q7.7 Research design and the research lo
 | Path | Quant 7 · Research craft and microstructure · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 48 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q7.8 · about the Research and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q7.8 · about the Research window and Backtest window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

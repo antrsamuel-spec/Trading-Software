@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Next: [[AC 1.2 Ticks, points and what a move is worth|T
 | Path | Phase 1 · Market foundations · required, in order |
 | Kind | General trading knowledge |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 1.1 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 1.1 · about the Chart window tab |
 | Demonstrations | 2 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

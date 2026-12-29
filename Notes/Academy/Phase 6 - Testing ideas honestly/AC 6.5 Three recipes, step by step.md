@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.4 The Builder - every button and choic
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 10 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.5 · about the Builder and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.5 · about the Builder window and Backtest window tabs |
 | Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

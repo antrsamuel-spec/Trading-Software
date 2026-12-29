@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.14 From idea to evidence - a research 
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 26 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.15 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.15 · about the Chart window tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -41,8 +41,8 @@ Up: [[Academy Index]] · Previous: [[AC 6.14 From idea to evidence - a research 
 
 Often called *quarterly theory*: the day has four quarters of six hours, each of them four quarters of 90 minutes, and every quarter has a role. The first one builds a range, the second one fakes a move, the third makes the real one, and the fourth goes on or turns back.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Bitcoin, with the indicator Time quarters) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Bitcoin, with the indicator Time quarters) and outlines the part described here.
 >
 > Bitcoin on 15-minute candles with the indicator Time quarters. The boxes below the candles are the day, its quarters, and the quarters of those.
 

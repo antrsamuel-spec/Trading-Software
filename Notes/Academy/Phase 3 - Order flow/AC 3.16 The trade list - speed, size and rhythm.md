@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.15 Footprint patterns, and how to test
 | Path | Phase 3 · Order flow · required, in order |
 | Kind | A tool of this app |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 3.16 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 3.16 · about the Chart window tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -48,8 +48,8 @@ The trade list is also called the **tape**. Do not try to read each line. Listen
 2. **Size**: how large single entries are.
 3. **Side**: more green or more red.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Orderbook) and outlines the part described here.
 >
 > The last minute in one line: dollars bought, dollars sold, trades per second.
 
@@ -68,8 +68,8 @@ Speed changes with the hour. Compare 15:00 with 15:00, not with 04:00.
 
 ## Step 3: Size
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Orderbook) and outlines the part described here.
 >
 > Entries of $100,000 or more are highlighted.
 
@@ -98,8 +98,8 @@ These are hints. Different people can create the same picture by chance.
 
 If ten 200-trade candles go sideways within one minute, a lot of effort had no result. On the 5-second candles the same minute looks boring.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Orderbook) and outlines the part described here.
 >
 > Switch between seconds and trades and compare the same few minutes.
 

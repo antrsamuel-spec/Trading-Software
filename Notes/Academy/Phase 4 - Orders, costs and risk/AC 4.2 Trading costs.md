@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.1 Orders and how the backtester fills 
 | Path | Phase 4 · Orders, costs and risk · required, in order |
 | Kind | General trading knowledge |
 | Time | about 6 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 4.2 · about the Backtest and Research tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 4.2 · about the Backtest window and Research window tabs |
 | Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

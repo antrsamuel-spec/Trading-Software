@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.3 Who is trading, and why they do it|W
 | Path | Phase 3 · Order flow · required, in order |
 | Kind | A tool of this app |
 | Time | about 13 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 3.4 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 3.4 · about the Chart window tab |
 | Demonstrations | 0 on the chart, 6 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -48,15 +48,15 @@ Up: [[Academy Index]] · Previous: [[AC 3.3 Who is trading, and why they do it|W
 
 The **orderbook** lists the orders waiting at each price. Traders also call it the DOM (depth of market) or the ladder. Choose **Orderbook** as the chart type: it shows candles of a few seconds, the orderbook and a list of trades.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Orderbook) and outlines the part described here.
 >
 > The guide has switched the first chart to the Orderbook chart. You can always change it back in this menu.
 
 ## Step 2: The status line: look here first
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Orderbook) and outlines the part described here.
 >
 > If this is not "Live from Binance", do not trust anything else on the screen.
 
@@ -78,8 +78,8 @@ The three settings below are under **Settings** in the chart's bar.
 
 ## Step 3: Setting 1: Candles
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Orderbook) and outlines the part described here.
 >
 > Choose how long each small candle lasts, in seconds or in trades.
 
@@ -98,8 +98,8 @@ The bars below the candles are **delta**: bought minus sold in that candle.
 
 ## Step 4: Setting 2: Price rows
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Orderbook) and outlines the part described here.
 >
 > Choose how many price steps one row of the orderbook covers.
 
@@ -123,8 +123,8 @@ Bigger rows **add up** all orders inside them. A number like 80 may be one order
 
 ## Step 5: Setting 3: Trades from
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Orderbook) and outlines the part described here.
 >
 > Hide small trades from the list. This changes only the list. Candles, orderbook and totals still count everything.
 
@@ -136,8 +136,8 @@ A hidden small trade is not unimportant. A big trader can split one order into h
 
 ## Step 6: The five columns of the orderbook
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Orderbook) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Orderbook) and outlines the part described here.
 >
 > Read it from the middle: the price, waiting orders beside it, finished trades outside.
 

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.1 Where an edge can come from|Where an
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 15 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.2 · about the Research tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.2 · about the Research window tab |
 | Demonstrations | 0 on the chart, 4 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -61,8 +61,8 @@ The app decides at a candle's close, enters at the **next** open and leaves at t
 
 ## Step 1: market and window
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > Symbol, timeframe, source and range.
 
@@ -74,15 +74,15 @@ The app decides at a candle's close, enters at the **next** open and leaves at t
 
 Pick **one** number with its settings. Write your prediction down before you press the button: "higher values are followed by higher returns" or the opposite. A prediction made afterwards does not count.
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > Step 2: the signal. Type to search, exactly like in the builder.
 
 ## Step 3: settings
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > How many bars later the result is measured. Several values are tested at once.
 
@@ -110,8 +110,8 @@ Pick **one** number with its settings. Write your prediction down before you pre
 
 ## The verdict and the table
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > Run the test. The results appear below this step.
 

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.10 Optimizing without fooling yourself
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 14 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.11 · about the Robustness tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.11 · about the Robustness window tab |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -49,13 +49,13 @@ A profitable backtest can come from three very different things:
 
 The Robustness window runs four kinds of checks on any setup. Send one there with **Test robustness** in the Backtest window, or from the optimizer.
 
-> [!example] In the app: Robustness tab
-> The *Show me* button opens the Robustness tab and outlines the part described here.
+> [!example] In the app: Robustness window tab
+> The *Show me* button opens the Robustness window tab and outlines the part described here.
 >
 > Step 1 shows the setup that was handed over. You cannot edit it here, so what is tested is exactly what was backtested.
 
-> [!example] In the app: Robustness tab
-> The *Show me* button opens the Robustness tab and outlines the part described here.
+> [!example] In the app: Robustness window tab
+> The *Show me* button opens the Robustness window tab and outlines the part described here.
 >
 > Step 2: how many random runs, the seed (same seed, same numbers) and how many rules you tried before choosing this one. The last number comes from the research log at the bottom of this tab.
 
@@ -102,8 +102,8 @@ The same trades in a different **order** give a different worst losing streak. T
 
 The same backtest re-runs with fees and slippage **doubled and tripled**. If the profit disappears at double costs, the edge is thinner than the uncertainty in costs (lesson [[AC 4.2 Trading costs|Trading costs]]).
 
-> [!example] In the app: Robustness tab
-> The *Show me* button opens the Robustness tab and outlines the part described here.
+> [!example] In the app: Robustness window tab
+> The *Show me* button opens the Robustness window tab and outlines the part described here.
 >
 > Step 3: run. Every number repeats exactly with the same seed, so results can be checked and shared.
 

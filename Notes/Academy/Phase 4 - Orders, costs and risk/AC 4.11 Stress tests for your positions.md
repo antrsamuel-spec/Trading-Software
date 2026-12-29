@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.10 News and sudden moves|News and sudd
 | Path | Phase 4 · Orders, costs and risk · required, in order |
 | Kind | A tool of this app |
 | Time | about 10 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 4.11 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 4.11 · about the Desktop tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -48,8 +48,8 @@ Most people ask "how much can I gain?". The better first question is: **what hap
 
 `RISK` answers it for positions you type in. They stay in this browser. The app reads nothing from an exchange and sends no orders.
 
-> [!example] In the app: Terminal tab
-> The *Show me* button opens the Terminal tab and outlines the part described here.
+> [!example] In the app: Desktop tab
+> The *Show me* button opens the Desktop tab and outlines the part described here.
 >
 > Type RISK and press Enter. Enter a coin and an amount, and press Add. A minus in front of the amount means short.
 

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.9 Robust statistics and tail estimati
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 46 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q2.10 · about the Backtest and Robustness tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q2.10 · about the Backtest window and Robustness window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

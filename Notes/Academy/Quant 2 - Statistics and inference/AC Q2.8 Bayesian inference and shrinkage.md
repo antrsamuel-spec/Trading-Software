@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q2.7 Multiple testing and data snooping|
 | Path | Quant 2 · Statistics and inference · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 46 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q2.8 · about the Backtest tab |
+| In the app | Academy (cap icon above the settings gear) → lesson Q2.8 · about the Backtest window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

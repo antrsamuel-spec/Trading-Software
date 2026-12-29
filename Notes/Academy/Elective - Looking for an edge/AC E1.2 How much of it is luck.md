@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E1.1 What followed every time|What follo
 | Path | Looking for an edge · optional · essential for this app |
 | Kind | A tool of this app |
 | Time | about 50 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E1.2 · about the Research and Robustness tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E1.2 · about the Research window and Robustness window tabs |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -153,8 +153,8 @@ So the bar has to rise with the number of attempts. The simplest rule divides th
 
 The app keeps this count for you. Every different rule you test, in the lab, the backtest or the optimiser, goes into the **research log** (Robustness window, at the bottom), and **Rules tried so far** is filled in from there. The honest version of our idea: it was not the first we tried. As the fifth idea it needs 2.58, and 2.1 and 2.4 are both below that.
 
-> [!example] In the app: Research tab
-> The *Show me* button opens the Research tab and outlines the part described here.
+> [!example] In the app: Research window tab
+> The *Show me* button opens the Research window tab and outlines the part described here.
 >
 > **Rules tried so far.** The number comes from the research log. **New question** starts a new count, but only do that for a really new idea, not for the old one with another setting.
 

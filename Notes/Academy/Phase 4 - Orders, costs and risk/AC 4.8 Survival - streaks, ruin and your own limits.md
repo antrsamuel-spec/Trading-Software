@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.7 Drawdowns and losing streaks|Drawdow
 | Path | Phase 4 · Orders, costs and risk · required, in order |
 | Kind | General trading knowledge |
 | Time | about 11 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 4.8 · about the Robustness tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 4.8 · about the Robustness window tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -120,8 +120,8 @@ Set a limit for the total risk in the same direction, for example 2 %.
 
 The numbers are examples. What matters is that they are written down, and that you obey them **without thinking**.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > The daily loss limit can be tested here. It closes everything and stops until the next day.
 

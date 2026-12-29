@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q7.5 Market making and adverse selection
 | Path | Quant 7 · Research craft and microstructure · quant track, in order |
 | Kind | A tool of this app |
 | Time | about 48 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q7.6 · about the Backtest tab |
+| In the app | Academy (cap icon above the settings gear) → lesson Q7.6 · about the Backtest window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

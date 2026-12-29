@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E3.3 The yield curve in two and three di
 | Path | Reading the world economy · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 24 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E3.4 · about the Terminal tab |
+| In the app | Academy (cap icon above the settings gear) → lesson E3.4 · about the Desktop tab |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

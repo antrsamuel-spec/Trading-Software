@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q6.7 From predictions to profits|From pr
 | Path | Quant 6 · Machine learning · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 52 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q6.8 · about the Robustness and Optimize tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q6.8 · about the Robustness window and Optimize window tabs |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.2 Trading costs|Trading costs]] · Nex
 | Path | Phase 4 · Orders, costs and risk · required, in order |
 | Kind | General trading knowledge |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 4.3 · about the Backtest and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 4.3 · about the Backtest window and Builder window tabs |
 | Demonstrations | 1 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -95,8 +95,8 @@ The Backtest window's risk step and the builder offer:
 
 The builder adds a **trailing stop**, which follows the price at a set distance and only ever moves in your favour, and a **time exit** after N bars.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > The risk step: stop, target, position sizing, time exit and daily loss limit, applied to every entry of the chosen strategy.
 

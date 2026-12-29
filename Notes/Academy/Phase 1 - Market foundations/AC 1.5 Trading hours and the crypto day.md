@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 1.4 Timeframes|Timeframes]] · Next: [[A
 | Path | Phase 1 · Market foundations · required, in order |
 | Kind | General trading knowledge |
 | Time | about 6 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 1.5 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 1.5 · about the Chart window tab |
 | Demonstrations | 1 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

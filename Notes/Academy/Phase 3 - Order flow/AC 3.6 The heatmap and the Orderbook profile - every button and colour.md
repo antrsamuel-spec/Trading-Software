@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 3.5 Reading the orderbook like a profess
 | Path | Phase 3 · Order flow · required, in order |
 | Kind | A tool of this app |
 | Time | about 13 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 3.6 · about the Chart tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 3.6 · about the Chart window tab |
 | Demonstrations | 0 on the chart, 7 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -64,8 +64,8 @@ Neither can show the time before you opened it. Binance offers no free history o
 
 ## Step 3: The parts of the live heatmap
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Heatmap) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Heatmap) and outlines the part described here.
 >
 > Time runs to the right and price runs upwards. Bright means many orders waiting there at that moment.
 
@@ -79,8 +79,8 @@ Read a row like this: a bright line that goes on for minutes is an order, or a g
 
 ## Step 4: Control 1: Contrast
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Heatmap) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Heatmap) and outlines the part described here.
 >
 > Right makes smaller orders brighter. Left shows only the largest ones.
 
@@ -97,8 +97,8 @@ The app looks at everything on the screen. Cells in the **brightest 1 %** get fu
 
 ## Step 5: Control 2: Rows
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Heatmap) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Heatmap) and outlines the part described here.
 >
 > Add neighbouring prices together into thicker rows.
 
@@ -109,8 +109,8 @@ The finest row is about 0.002 % of the price, for example $2 on Bitcoin. The cho
 
 ## Step 6: Control 3: Trades
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Heatmap) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Heatmap) and outlines the part described here.
 >
 > Switch the circles on or off.
 
@@ -123,8 +123,8 @@ Circle sizes are compared with the other circles on the screen, so zooming chang
 
 ## Step 7: Back to live
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Heatmap) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Heatmap) and outlines the part described here.
 >
 > The heatmap follows the newest moment. When you drag it away, a button **Back to live** appears at its lower right. A double-click does the same.
 
@@ -139,8 +139,8 @@ Circle sizes are compared with the other circles on the screen, so zooming chang
 
 ## Step 8: The readout: the most useful part
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab (Chart: Heatmap) and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab (Chart: Heatmap) and outlines the part described here.
 >
 > Hover anywhere and read the exact numbers here.
 
@@ -150,8 +150,8 @@ It gives the time, the price range, the dollars and coins waiting, the side, and
 
 Open **Indicators** on a candle or footprint chart and add **Orderbook profile**. The order book then appears behind the candles.
 
-> [!example] In the app: Chart tab
-> The *Show me* button opens the Chart tab and outlines the part described here.
+> [!example] In the app: Chart window tab
+> The *Show me* button opens the Chart window tab and outlines the part described here.
 >
 > The line below the chart says how many minutes were recorded.
 

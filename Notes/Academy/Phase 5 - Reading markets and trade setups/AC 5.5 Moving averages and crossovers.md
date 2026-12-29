@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 5.4 Context - what kind of market is thi
 | Path | Phase 5 · Reading markets and trade setups · required, in order |
 | Kind | General trading knowledge |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 5.5 · about the Chart and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 5.5 · about the Chart window and Builder window tabs |
 | Demonstrations | 2 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

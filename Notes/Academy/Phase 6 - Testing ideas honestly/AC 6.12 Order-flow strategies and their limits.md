@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.11 Robustness - skill, luck or fragile
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.12 · about the Backtest and Builder tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.12 · about the Backtest window and Builder window tabs |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -56,8 +56,8 @@ The Backtest window includes three examples, all clearly marked as examples:
 
 Stops and targets from the risk step can be added to any of them.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > Choose one of the order-flow examples here. When one is selected, the market step switches to whole past days, up to 14.
 

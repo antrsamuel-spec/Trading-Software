@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q8.5 Two legs, one position - spot plus 
 | Path | Quant 8 · Documented edges · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 55 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q8.6 · about the Terminal and Backtest tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson Q8.6 · about the Desktop and Backtest window tabs |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -197,8 +197,8 @@ There is one more way to lose the hedge. If the traders on the other side are li
 
 The Backtest window, part **Spot + perpetual**, does all of this with real hourly prices.
 
-> [!example] In the app: Backtest tab
-> The *Show me* button opens the Backtest tab and outlines the part described here.
+> [!example] In the app: Backtest window tab
+> The *Show me* button opens the Backtest window tab and outlines the part described here.
 >
 > Change the **leverage** and run again: 2, then 5. Then set **Refill at** to 0 and see what a strong rise does to the short.
 

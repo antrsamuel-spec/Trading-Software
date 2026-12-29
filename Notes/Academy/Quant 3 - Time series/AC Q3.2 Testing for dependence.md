@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC Q3.1 Stationarity and random walks|Stati
 | Path | Quant 3 · Time series · quant track, in order |
 | Kind | General trading knowledge |
 | Time | about 45 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson Q3.2 · about the Research tab |
+| In the app | Academy (cap icon above the settings gear) → lesson Q3.2 · about the Research window tab |
 | Demonstrations | 0 on the chart, 0 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
