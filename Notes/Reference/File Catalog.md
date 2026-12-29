@@ -737,7 +737,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/tickers.test.ts` | Tests: ticker search |
 | `frontend/src/tiles.test.ts` | Tests: free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]) |
 | `frontend/src/timeframes.test.ts` | Tests: timeframes and live windows |
-| `frontend/src/topbar.test.ts` | Tests: what the top bar shows |
+| `frontend/src/topbar.test.ts` | Tests: what the top bar shows; row height of tables |
 | `frontend/src/trials.test.ts` | Tests: research log |
 | `frontend/src/trials.ts` | The research log ([[D-134 One research log counts every try\|D-134]]): every different rule tested in the Research tab, Backtest, Optimize, Portfolio and Robustness, per research question |
 | `frontend/src/vite-env.d.ts` | Types of the build tool |
