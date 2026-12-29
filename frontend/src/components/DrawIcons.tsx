@@ -19,6 +19,8 @@ export const TOOL_ICONS: Record<Tool, ReactNode> = {
   arrow: <Icon><path d="M5 19 19 5M11 5h8v8" /></Icon>,
   hline: <Icon><path d="M3 12h7.2M13.8 12H21" /><End x={12} y={12} /></Icon>,
   ray: <Icon><End x={5} y={12} /><path d="M6.8 12H21" /></Icon>,
+  avwap: <Icon><path d="M4 18c4-1 5-8 9-8s4-2 7-4" /><circle cx="4" cy="18" r="1.6" /></Icon>,
+  avwapbands: <Icon><path d="M4 18c4-1 5-8 9-8s4-2 7-4" /><path d="M5 13c3-1 4-7 8-7s4-1 6-3M7 21c3-1 4-6 8-6s3-2 5-3" opacity=".5" /><circle cx="4" cy="18" r="1.6" /></Icon>,
   vline: <Icon><path d="M12 3v7.2M12 13.8V21" /><End x={12} y={12} /></Icon>,
   cross: <Icon><path d="M12 3v18M3 12h18" /></Icon>,
   channel: <Icon><path d="M3.5 14.5 15 4M9 20 20.5 9.5" /><path d="m6.5 17 11.3-10.3" strokeDasharray="1.5 2.5" /></Icon>,

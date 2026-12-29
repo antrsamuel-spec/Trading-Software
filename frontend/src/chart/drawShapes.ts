@@ -2,6 +2,7 @@
  * The shape of a drawing in pixels (D-122): lines, filled areas and texts. The chart draws this list and the mouse is
  * tested against the same list, so what can be clicked is exactly what can be seen. No canvas in here: it can be tested.
  */
+import type { VwapPoint } from "./anchoredVwap";
 import type { Drawing, Point } from "./drawings";
 
 export type Xy = [number, number];
@@ -21,6 +22,8 @@ export interface ShapeContext {
   price: (v: number) => string;
   /** Bars between two moments, or null while no bars are loaded. */
   bars: (from: number, to: number) => number | null;
+  /** The volume-weighted average from a moment on (anchored VWAP). */
+  anchored?: (from: number) => VwapPoint[] | null;
 }
 
 /** Retracement levels of the Fibonacci tool: 0 at the end of the move, 1 at its start. */
@@ -100,6 +103,14 @@ const label = (x: number, y: number, text: string, tone: Tone = "main", align: "
 function simpleShape(d: Drawing, xy: Xy[], ctx: ShapeContext): Prim[] | null {
   const a = xy[0]!;
   switch (d.kind) {
+    case "avwap": case "avwapbands": {
+      const points = ctx.anchored?.(d.a.time);
+      if (!points?.length) return [label(a[0], a[1], "VWAP: its start is older than the loaded candles", "main", "left", true)];
+      const along = (times: number) => points.map((p) => ctx.xy({ time: p.time, price: p.mean + times * p.spread })).filter((p): p is Xy => p !== null);
+      const last = points[points.length - 1]!, end = along(0)[along(0).length - 1];
+      return [...(d.kind === "avwapbands" ? [-2, -1, 1, 2] : []).map((k) => L(along(k), { dash: true, alpha: 0.6 })), L(along(0)),
+        ...(end ? [label(Math.min(end[0] + 4, ctx.width - 56), end[1] - 16, ctx.price(last.mean))] : [])];
+    }
     case "hline": return [L([[0, a[1]], [ctx.width, a[1]]])];
     case "ray": return [L([a, [Math.max(ctx.width, a[0]), a[1]]]), { t: "dot", at: a, tone: "main" }];
     case "vline": return [L([[a[0], 0], [a[0], ctx.height]])];
@@ -248,6 +259,10 @@ export function gripsOf(d: Drawing, ctx: ShapeContext): Xy[] {
   const pts = pointsOf(d).map(ctx.xy);
   if (pts.some((p) => p === null)) return [];
   const at = pts as Xy[], clamp = (v: number, hi: number) => Math.max(12, Math.min(hi - 12, v));
+  if (d.kind === "avwap" || d.kind === "avwapbands") {
+    const first = ctx.anchored?.(d.a.time)?.[0], xy = first && ctx.xy({ time: first.time, price: first.mean });
+    return [xy ?? at[0]!];
+  }
   if (d.kind === "hline") return [[clamp(at[0]![0], ctx.width), at[0]![1]]];
   if (d.kind === "vline") return [[at[0]![0], clamp(at[0]![1], ctx.height)]];
   return at;
