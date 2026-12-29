@@ -716,6 +716,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/fixedProfile.test.ts` | Tests: fixed range volume profile |
 | `frontend/src/flowLine.test.ts` | Tests: lines over footprint bars |
 | `frontend/src/fonts.test.ts` | Tests: chosen fonts |
+| `frontend/src/footprintColumns.test.ts` | Footprint columns, single prints and volume clusters (the workspace wish, W4) |
 | `frontend/src/footprintLive.test.ts` | Tests: live footprint ([[D-109 Live footprint\|D-109]]) |
 | `frontend/src/footprintSettings.test.ts` | Tests: footprint and heatmap settings |
 | `frontend/src/footprintShapes.test.ts` | Footprint cell shapes, the profile beside a candle and its value area (W4, [[D-179 Footprint cell shapes, candle profile and value area\|D-179]]) |

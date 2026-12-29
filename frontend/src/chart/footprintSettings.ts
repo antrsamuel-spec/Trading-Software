@@ -7,6 +7,8 @@ const toggle = (key: string, label: string, def = true, help?: string): Field =>
 const number = (key: string, label: string, def: number, min: number, max: number, step = 1, help?: string): Field => ({ key, label, type: "number", def, min, max, step, ...(help ? { help } : {}) });
 const select = (key: string, label: string, def: string, options: [string, string][], help?: string): Field => ({ key, label, type: "select", def, options, ...(help ? { help } : {}) });
 
+const COLUMNS: [string, string][] = [["off", "None"], ["delta", "Delta"], ["total", "Total volume"], ["bid", "Sold"], ["ask", "Bought"]];
+
 export const FOOTPRINT: Section = { id: "foot", title: "Footprint", fields: [], sections: [
   { id: "foot.cells", title: "When cells appear", fields: [
     number("foot.fromPx", "Cells from, points wide", 14, 8, 60, 1, "Narrower than this, a candle stays an ordinary candle"),
@@ -42,6 +44,14 @@ export const FOOTPRINT: Section = { id: "foot", title: "Footprint", fields: [], 
     number("foot.vaShare", "Share of volume %", 70, 30, 95, 5),
     select("foot.vaStyle", "Shown as", "lines", [["lines", "Lines above and below"], ["dim", "Dim the rows outside"], ["both", "Both"]]),
     color("foot.vaColor", "Colour")] },
+  { id: "foot.columns", title: "Columns beside the cells", fields: [
+    select("foot.col2", "Second column", "off", COLUMNS), select("foot.col3", "Third column", "off", COLUMNS)] },
+  { id: "foot.singles", title: "Single prints", fields: [
+    toggle("foot.single", "Mark them", false, "Price rows only one candle of the day (UTC) has traded at, counted over the candles whose trades are loaded"),
+    color("foot.singleColor", "Colour")] },
+  { id: "foot.clusters", title: "Volume clusters", fields: [
+    toggle("foot.cluster", "Frame them", false, "Neighbouring rows of a candle that each hold several times its average row"),
+    number("foot.clusterTimes", "At least × the average row", 2, 1.2, 10, 0.2), number("foot.clusterRows", "Rows in a row", 2, 1, 6), color("foot.clusterColor", "Colour")] },
   { id: "foot.candle", title: "Small candle beside the cells", fields: [toggle("foot.candleShow", "Show"), number("foot.candleWidth", "Widest, points", 5, 2, 14)] },
 ] };
 
@@ -61,5 +71,7 @@ export function footColor(key: string, p: Palette): string {
   if (key === "foot.down" || key === "foot.imbSell") return p.down;
   if (key === "foot.neutral") return p.neutral;
   if (key === "foot.profileColor") return p.neutral;
+  if (key === "foot.singleColor") return p.text;
+  if (key === "foot.clusterColor") return p.orange;
   return key === "foot.pocColor" || key === "foot.vaColor" ? p.accent : p.text;
 }

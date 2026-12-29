@@ -32,3 +32,38 @@ export function valueArea(rows: readonly { total: number }[], percent: number): 
   }
   return [low, high];
 }
+
+/** The cells' width shared between the first column (two parts) and `extra` more (one part each), `gap` apart. */
+export function columns(x: number, width: number, extra: number, gap: number): { x: number; w: number }[] {
+  const part = Math.floor((width - gap * extra) / (extra + 2)), first = width - (part + gap) * extra;
+  return [{ x, w: first }, ...Array.from({ length: extra }, (_, k) => ({ x: x + first + gap + k * (part + gap), w: part }))];
+}
+
+interface Rows { time: number; levels: readonly { price: number; total: number }[] }
+/**
+ * For each candle, the row prices no other candle of the same UTC day has traded at: passed through once. A day with one
+ * candle has none, since there is nothing to compare with.
+ */
+export function singlePrints(list: readonly Rows[], size: number): Map<number, Set<number>> {
+  const day = (t: number) => Math.floor(t / 86_400), key = (p: number) => Math.round(p / size);
+  const seen = new Map<string, number>(), candles = new Map<number, number>();
+  for (const bar of list) {
+    candles.set(day(bar.time), (candles.get(day(bar.time)) ?? 0) + 1);
+    for (const l of bar.levels) { const k = `${day(bar.time)}:${key(l.price)}`; seen.set(k, (seen.get(k) ?? 0) + 1); }
+  }
+  return new Map(list.map((bar) => [bar.time, new Set((candles.get(day(bar.time))! > 1 ? bar.levels : []).filter((l) => seen.get(`${day(bar.time)}:${key(l.price)}`) === 1).map((l) => l.price))]));
+}
+
+/** Runs of at least `least` neighbouring rows, each holding `times` the candle's average row or more: [first, last]. */
+export function clusters(rows: readonly { price: number; total: number }[], size: number, times: number, least: number): [number, number][] {
+  const average = rows.length ? rows.reduce((s, r) => s + r.total, 0) / rows.length : 0, out: [number, number][] = [];
+  let from = -1;
+  const close = (to: number) => { if (from >= 0 && to - from + 1 >= least) out.push([from, to]); from = -1; };
+  rows.forEach((r, i) => {
+    const big = r.total >= average * times, next = from >= 0 && Math.abs(r.price - rows[i - 1]!.price - size) < size / 2;
+    if (from >= 0 && (!big || !next)) close(i - 1);
+    if (big && from < 0) from = i;
+  });
+  close(rows.length - 1);
+  return out;
+}
