@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import type { SymbolInfo } from "../api";
 import { compactUsd } from "../chart/liveHeatmap";
 import type { Look } from "../chart/look";
-import { tapeModel, tapeRows } from "../chart/tapeSettings";
+import { forMarket, fromMarket, tapeModel, tapeRows } from "../chart/tapeSettings";
 import { formatClock, pricePrecision, type Zone } from "../format";
 import { liveFeed, type LiveFeed } from "../live/feed";
+import { flow } from "../live/tape";
 import { palette, rgba, useThemeVersion } from "../theme";
 import { LookBoxes, type LookStart } from "./LookBoxes";
 
@@ -30,7 +31,9 @@ export function TradeTapePanel({ symbol, zone, visible, look, onLook }: { symbol
     });
   }, [binance, visible, tick]);
 
-  const v = <T,>(key: string) => tapeModel.value(look, key) as T;
+  const market = symbol?.symbol ?? "", mine = forMarket(look, market);
+  const v = <T,>(key: string) => tapeModel.value(mine, key) as T;
+  const newest = feed?.trades[feed.trades.length - 1], speed = feed && newest ? flow(feed.trades, newest.t, 10_000) : null;
   const rows = feed ? tapeRows(feed.trades, { min: v<number>("tape.min"), big: v<number>("tape.big"), merge: Number(v<string>("tape.merge")), most: v<number>("tape.most") }) : [];
   const precision = symbol ? pricePrecision(symbol.tick_size) : 2, up = v<string>("tape.up") || palette.up, down = v<string>("tape.down") || palette.down;
   const most = rows.reduce((m, r) => Math.max(m, r.usd), 0);
@@ -42,6 +45,8 @@ export function TradeTapePanel({ symbol, zone, visible, look, onLook }: { symbol
     <div className="tape" data-rows={rows.length} style={{ fontSize: v<number>("tape.font") }}
       onContextMenu={(e) => { e.preventDefault(); setBoxes({ section: null, x: e.clientX, y: e.clientY }); }}>
       <button type="button" className="btn ghost tape-set" onClick={(e) => setBoxes({ section: null, x: e.clientX, y: e.clientY })}>Settings…</button>
+      {v<boolean>("tape.speed") && speed && newest && <div className="tape-speed muted" title="Every trade in the 10 seconds up to the newest one, before any are hidden: how many a second, and the value bought and sold at the newest price.">
+        {speed.perSecond.toFixed(1)} trades a second · bought {compactUsd(speed.buy * newest.p)} · sold {compactUsd(speed.sell * newest.p)} (10 s)</div>}
       {v<boolean>("tape.head") && <div className="tape-row tape-head">{columns.map(([k, label]) => <span key={k}>{label}</span>)}</div>}
       <div className="tape-list">
         {rows.map((r) => {
@@ -55,7 +60,7 @@ export function TradeTapePanel({ symbol, zone, visible, look, onLook }: { symbol
         })}
         {!rows.length && <p className="muted">{feed ? "Waiting for trades…" : "Not available for this market."}</p>}
       </div>
-      {boxes && visible && <LookBoxes model={tapeModel} look={look} title="Trade list" start={boxes} name={symbol?.symbol ?? ""} onClose={() => setBoxes(null)} onChange={onLook}
+      {boxes && visible && <LookBoxes model={tapeModel} look={mine} title="Trade list" start={boxes} name={symbol?.symbol ?? ""} onClose={() => setBoxes(null)} onChange={(next) => onLook(fromMarket(next, market))}
         themeColor={(key) => (key === "tape.up" ? palette.up : palette.down)} />}
     </div>
   );

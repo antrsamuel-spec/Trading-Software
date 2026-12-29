@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 108034,
-  "lines": 882,
-  "sha256": "399a4805a4e2017afcbc6cfd7f292c3fd36f89e36468b614d9ee77b5d3a244e6"
+  "bytes": 108563,
+  "lines": 887,
+  "sha256": "02e22e159a8ea03e3f96ea181232b40f562916865d95523cdf82d932ced57bf4"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -6640,9 +6640,9 @@
   "sha256": "87e19355f883874c3a4c75de4bddf0e42266506ecf0a1806685a4e66979d725d"
  },
  "frontend/src/chart/layouts.ts": {
-  "bytes": 10827,
+  "bytes": 10821,
   "lines": 213,
-  "sha256": "66a37507a7236d144c02f060232de5c52151617d521b2e1b3e956b048e7361f0"
+  "sha256": "81ccc9ce5e966ae4b3d779bb7c851b216435cc2d08fc6be2cea805987d7b71c0"
  },
  "frontend/src/chart/liquidations.ts": {
   "bytes": 1353,
@@ -6710,9 +6710,9 @@
   "sha256": "06de076976a3e32408ba09243e53d00de4d627ee6194749862bdcca7d22ad230"
  },
  "frontend/src/chart/tapeSettings.ts": {
-  "bytes": 2755,
-  "lines": 43,
-  "sha256": "9ffc723a8452b547d947340492542d205dbcbae4a5840fc76debe352aba0b4d1"
+  "bytes": 3832,
+  "lines": 71,
+  "sha256": "de23a3a104a59f2851632029af3f8c483fb2efa1649d0b33c14a07ac422ba76f"
  },
  "frontend/src/chart/templates.ts": {
   "bytes": 1479,
@@ -7090,9 +7090,9 @@
   "sha256": "cd0bdaaa6c2d75d8333c4b816274bc02b4fa8b4bbe5e1b512c0912a80adbd39d"
  },
  "frontend/src/components/TradeTapePanel.tsx": {
-  "bytes": 3973,
-  "lines": 62,
-  "sha256": "3cde5ab35e66a94dc9df603adad5e356339cca00d6af09a5d1d88ce20ee18b36"
+  "bytes": 4662,
+  "lines": 67,
+  "sha256": "0342058fe3f9a27ea0a6b0d7e94c90bb0ddcb4faceff09ec6602a283612b2ecf"
  },
  "frontend/src/components/TwoLegBacktest.tsx": {
   "bytes": 12806,
@@ -7855,14 +7855,19 @@
   "sha256": "dedb0ab19e2f8d5ceb9cf2118cabe1ecee425cd6f59c680f08e34b6f87368f9a"
  },
  "frontend/src/styles.css": {
-  "bytes": 105039,
-  "lines": 1389,
-  "sha256": "75f1c6217cb11fec3752b2921d2b27c24d3ecf2c5c8bf3420ebc2cbaf05c4f02"
+  "bytes": 105185,
+  "lines": 1390,
+  "sha256": "5ebdfea7dd5659310b8d3bbf50cf641a3405ab331056b621db391635f62e784a"
  },
  "frontend/src/tapeList.test.ts": {
   "bytes": 1688,
   "lines": 27,
   "sha256": "04494afef851429bb5d2e2c05b5effc5baf19edbadc4ecd4cf926adbae460a5b"
+ },
+ "frontend/src/tapeMarket.test.ts": {
+  "bytes": 1080,
+  "lines": 18,
+  "sha256": "ce6b7e35605e1601291ed532b59b2dd90ce4a5427702da0ea78ef50e40176d5e"
  },
  "frontend/src/templates.test.ts": {
   "bytes": 1981,
