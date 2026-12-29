@@ -15,7 +15,7 @@ export function recorderUrl(typed: string): string | null {
   }
 }
 
-export async function fetchRows(base: string, token: string, kind: "book" | "trades", symbol: string, from: number, to: number, ask: typeof fetch = globalThis.fetch.bind(globalThis)): Promise<Row[]> {
+export async function fetchRows(base: string, token: string, kind: "book" | "trades" | "liquidations", symbol: string, from: number, to: number, ask: typeof fetch = globalThis.fetch.bind(globalThis)): Promise<Row[]> {
   const rows: Row[] = [];
   let next = from;
   for (let page = 0; page < MOST_PAGES; page++) {
