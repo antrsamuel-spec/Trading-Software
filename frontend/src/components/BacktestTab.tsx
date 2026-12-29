@@ -19,6 +19,7 @@ import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { FreshnessBadge } from "./FreshnessBadge";
 import { BenchmarkLine, CostLine, SplitTable } from "./BesideResults";
 import { MetricsGrid } from "./MetricsGrid";
+import { TradeChart } from "./TradeChart";
 import { SeriesChart } from "./SeriesChart";
 import { defaultParamText, parseParams, StrategyPicker, type ParamText } from "./StrategyForm";
 import { palette } from "../theme";
@@ -60,6 +61,8 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
   const [risk, setRisk] = useState<RiskSettings | null>(null);
   const [costs, setCosts] = useState<Costs>(standard);
   const [result, setResult] = useState<BacktestResponse | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  useEffect(() => setPicked(null), [result?.fingerprint]);
   const [previousFingerprint, setPreviousFingerprint] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -287,6 +290,8 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
               <span className="muted small">Showing the first {MAX_TRADE_ROWS}; the CSV has all of them.</span>
             )}
           </div>
+          {picked !== null && result.trades[picked] && <TradeChart result={result} meta={meta} zone={zone} chosen={picked} />}
+          {result.trades.length > 0 && picked === null && <p className="muted small">Click a trade to see it on the price chart.</p>}
           <div className="table-wrap">
             <table id="bt-trades">
               <thead>
@@ -297,7 +302,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
               </thead>
               <tbody>
                 {trades.map((t, i) => (
-                  <tr key={`${t.entry_time}-${i}`}>
+                  <tr key={`${t.entry_time}-${i}`} className="clickable" title="Show this trade on the chart" aria-selected={picked === i} onClick={() => setPicked(i)}>
                     <td>{i + 1}</td><td>{t.direction}</td><td>{t.quantity}</td>
                     <td>{formatIso(t.entry_time, zone)}</td><td>{t.entry_price.toFixed(2)}</td>
                     <td>{formatIso(t.exit_time, zone)}</td><td>{t.exit_price.toFixed(2)}</td>

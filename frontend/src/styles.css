@@ -1388,3 +1388,6 @@ table[data-cols-off~="24"] tr > :nth-child(24):not([colspan]) { display: none; }
 .size-form label { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .size-form input, .size-form select { flex: 0 1 100px; min-width: 0; text-align: right; }
 .size-form small { width: 34px; color: var(--muted); }
+tr.clickable { cursor: pointer; }
+tr.clickable[aria-selected="true"] td { background: var(--accent-soft); }
+.series-canvas.trade-canvas { height: 340px; }

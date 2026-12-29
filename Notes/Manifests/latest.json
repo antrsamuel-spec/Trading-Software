@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 110157,
-  "lines": 899,
-  "sha256": "810e2393b85eaa569575c245e794b6579c6faebf9d98325f27b6d05f79a6739b"
+  "bytes": 110233,
+  "lines": 900,
+  "sha256": "9c53a8b0252e1fbff93cab25cc166ee7a9b4d1449358fc46573481f4d502ecf8"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -6739,6 +6739,11 @@
   "lines": 228,
   "sha256": "b9f870db4bd433bde295667bf5f23c29d8ed193e042f3dfa1dac617481deec21"
  },
+ "frontend/src/chart/trades.ts": {
+  "bytes": 1764,
+  "lines": 24,
+  "sha256": "c96f861afc5a39a967a13c6988cd970966616a3984d3a0d9b968ac74781682d7"
+ },
  "frontend/src/chart/useRoom.ts": {
   "bytes": 1468,
   "lines": 24,
@@ -6810,9 +6815,9 @@
   "sha256": "e0e32ad5a72ebc43578ffd2c7bc33aa8860f4aa63adb5f66fdd635d5562a02c8"
  },
  "frontend/src/components/BacktestTab.tsx": {
-  "bytes": 16186,
-  "lines": 338,
-  "sha256": "5538ee0dce42e982e7386ab09bf287b5e0f66bb34d4bd83acf2269cfc32aaf35"
+  "bytes": 16727,
+  "lines": 343,
+  "sha256": "9308fc9d0eb85e81e9e9b6b469d939fc99f913af1edf3107c5cff7b7340e4260"
  },
  "frontend/src/components/BandChart.tsx": {
   "bytes": 4690,
@@ -7108,6 +7113,11 @@
   "bytes": 13015,
   "lines": 209,
   "sha256": "cd0bdaaa6c2d75d8333c4b816274bc02b4fa8b4bbe5e1b512c0912a80adbd39d"
+ },
+ "frontend/src/components/TradeChart.tsx": {
+  "bytes": 3984,
+  "lines": 57,
+  "sha256": "0410cdf807da0ea968bbd2d3c6d4705b085c595e71957832331edd8a60eebd35"
  },
  "frontend/src/components/TradeTapePanel.tsx": {
   "bytes": 4662,
@@ -7895,9 +7905,9 @@
   "sha256": "dedb0ab19e2f8d5ceb9cf2118cabe1ecee425cd6f59c680f08e34b6f87368f9a"
  },
  "frontend/src/styles.css": {
-  "bytes": 105185,
-  "lines": 1390,
-  "sha256": "5ebdfea7dd5659310b8d3bbf50cf641a3405ab331056b621db391635f62e784a"
+  "bytes": 105340,
+  "lines": 1393,
+  "sha256": "072ce10cc2accb21fb8aed90e705478a15107f2768b648407b6a65435917bb15"
  },
  "frontend/src/takerDelta.test.ts": {
   "bytes": 1623,
@@ -8238,6 +8248,11 @@
   "bytes": 1901,
   "lines": 41,
   "sha256": "6182402aca0721d7528c4c468b879295044415e7f5cbeaf09a9329efc159336b"
+ },
+ "frontend/src/tradeChart.test.ts": {
+  "bytes": 1483,
+  "lines": 20,
+  "sha256": "f2632019808867c75d5d0370a98385a78299a1c0a3bbcc41962857a212c1494d"
  },
  "frontend/src/trials.test.ts": {
   "bytes": 4863,
