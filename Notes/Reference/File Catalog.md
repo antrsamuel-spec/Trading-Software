@@ -560,6 +560,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | File | Purpose |
 |---|---|
 | `frontend/src/chart/anchoredVwap.ts` | Volume-weighted average price from a candle the user chose (OBRIUM item 21): sum of price × volume ÷ sum of volume |
+| `frontend/src/chart/bubbles.ts` | Large trades as circles on the candles (brief item 25) |
 | `frontend/src/chart/dayLayer.ts` | Two layers for whole days on the price chart ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/chart/drawShapes.ts` | The shape of a drawing in pixels ([[D-122 Clickable drawings and a tool catalogue\|D-122]]): lines, filled areas and texts |
 | `frontend/src/chart/drawTools.ts` | The catalogue of drawing tools ([[D-108 Drawings alarms shortcuts setups\|D-108]], [[D-121 Chart names and one floating drawing bar\|D-121]], [[D-122 Clickable drawings and a tool catalogue\|D-122]]): what each is called, how it is placed and what can be changed later |
@@ -676,6 +677,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/anchoredVwap.test.ts` | Tests: anchored VWAP |
 | `frontend/src/appearance.test.ts` | Tests: appearance |
 | `frontend/src/assets.ts` | What the contracts on stocks, funds, metals, energy and currencies follow ([[D-145 Every market, and the exchange behind it\|D-145]]): a readable name, a sector and, for funds that multiply a daily move, what they follow and how many times |
+| `frontend/src/bubbles.test.ts` | Tests: large trades |
 | `frontend/src/budget.test.ts` | Tests: what the page may still ask Binance ([[F-117 Too many requests and no brake\|F-117]]); the metered fetch |
 | `frontend/src/builder.test.ts` | Tests: strategy builder helpers |
 | `frontend/src/chartStyle.test.ts` | Tests: chart style ([[D-107 Chart style and live prices\|D-107]]); live prices ([[D-107 Chart style and live prices\|D-107]]) |

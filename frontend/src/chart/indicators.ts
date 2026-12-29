@@ -10,7 +10,7 @@ import { palette, type TokenKey } from "../theme";
 import { type Absorbed, heavyAbsorption, highVolumeNodes, type Node, volumeByPrice } from "./volumeNodes";
 import type { Profile, ProfileData } from "./volumeProfile";
 
-export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "vp" | "hvn" | "absorption" | "expected" | "quarters" | "levels" | "liq";
+export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "vp" | "hvn" | "absorption" | "expected" | "quarters" | "levels" | "liq" | "bubbles";
 
 export interface ParamDef { key: string; label: string; value: number; min: number; max: number; step?: number; /** Only about looks: left out of the title. */ looks?: boolean; /** Picked from a list: the value is the place in it. */ choices?: string[]; /** Named in the title only when changed. */ quiet?: boolean }
 
@@ -72,6 +72,9 @@ export const INDICATORS: IndicatorDef[] = [
       onOff("newYork", "New York range", 0), hour("newYorkFrom", "New York from", 9), hour("newYorkTo", "New York until", 16),
       { key: "openingRange", label: "Opening range, minutes (0: off)", value: 0, min: 0, max: 720, step: 5, quiet: true },
       onOff("round", "Round numbers", 0), { key: "roundStep", label: "Round step (0: automatic)", value: 0, min: 0, max: 100_000, quiet: true }] },
+  { kind: "bubbles", label: "Large trades", placement: "overlay",
+    description: "A circle for each large order, at its price, while this page is open: green bought, red sold, bigger for more money. Trades of one side at the same moment count as one order",
+    params: [{ key: "min", label: "From, USDT", value: 100_000, min: 1000, max: 50_000_000, step: 1000 }] },
   { kind: "liq", label: "Liquidations", placement: "pane",
     description: "Positions the exchange closed by force: shorts above zero, longs below, netted per candle. Binance reports only the largest one each second, and only while this page is open, so the real amounts are higher",
     params: [{ key: "min", label: "Leave out under, USDT", value: 0, min: 0, max: 10_000_000, step: 1000, quiet: true }] },
@@ -252,6 +255,9 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
     }
     case "levels":
       return { lines: levelSeries(bars, interval, p).map((l, i) => ({ ...l, color: LEVEL_COLOURS[i % LEVEL_COLOURS.length]!, dashed: /open|Round/.test(l.name) })), precision: priceDigits };
+    // Circles from the live trades, drawn by the price chart.
+    case "bubbles":
+      return { lines: [], precision: 2 };
     case "liq": {
       const b = liqBuckets(bars, secondsOf(interval) ?? 60, liq?.list ?? [], liq?.since ?? null, p.min!);
       const net = b.perBar.map((c) => (c ? c.short - c.long : null));
