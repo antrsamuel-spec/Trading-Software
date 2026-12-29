@@ -595,9 +595,9 @@
   "sha256": "d99b7c806adb7d86dd5335fab1f0bd381c1831cca2c1318876a1cb37b3b12bb5"
  },
  "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.8 Reading backtest results.md": {
-  "bytes": 8936,
-  "lines": 151,
-  "sha256": "0cdf1a3b239c0fc72d755c3a071498516a020ac4d66eafbea07a6d415219cc1e"
+  "bytes": 9298,
+  "lines": 153,
+  "sha256": "1a5541784d76df839068aa6e06a27db487d18d0c85574cca652747ac278b6365"
  },
  "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.9 The statistics you need.md": {
   "bytes": 6304,
@@ -3170,9 +3170,9 @@
   "sha256": "e02be90bd790da46d70add5d0bef9f290abc5ba89e04d6204ab14b15b88e87b0"
  },
  "Notes/Legal/Texts/LT 07 Browser storage.md": {
-  "bytes": 7613,
-  "lines": 67,
-  "sha256": "73a4ae78c1f9999b535c27966ae2696ef15af5b043d5c334e40eeb851ec196ec"
+  "bytes": 7759,
+  "lines": 68,
+  "sha256": "2b533cb6c9fcd2ff9a6ec23e8f5ecf254d388798aba2b0bbeb1ea9056e6bac42"
  },
  "Notes/Legal/Texts/LT 08 Data sources.md": {
   "bytes": 9873,
@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 111404,
-  "lines": 909,
-  "sha256": "6fde23006f29e924f7cb40900e1e9df159ff66cadaa077a2a5bf7d98324dddd7"
+  "bytes": 111735,
+  "lines": 912,
+  "sha256": "36e1cd624b999cdca1cb74f44e3329fd0b84641db922f108df315214285117cc"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5190,9 +5190,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 7543,
-  "lines": 90,
-  "sha256": "24418e8492a279e54045c8f9df0d608750cfea9c7bd1198e314c00e119180ec5"
+  "bytes": 7989,
+  "lines": 92,
+  "sha256": "f0752e0c5a090a1aa87e6a566ee55a5c3a26c9ffb5c48bd90f452f3a56e4c3c3"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -5955,9 +5955,9 @@
   "sha256": "e77fded9c8157ccf0fccbf913d12621d54a7cbda0fa10bf9b8ad22a2ff115ff1"
  },
  "frontend/src/academy/lessons/p6-08-backtest-results.lesson": {
-  "bytes": 6258,
-  "lines": 107,
-  "sha256": "490f1c949e6bf8407f42246a28fa5463837c832c7b45e41da4786b2f31e84d97"
+  "bytes": 6620,
+  "lines": 109,
+  "sha256": "40c68462804f0ec5a71c85295977abe9cc01ad721e0bd28683af12c13eed8097"
  },
  "frontend/src/academy/lessons/p6-09-statistics.lesson": {
   "bytes": 4196,
@@ -6820,9 +6820,9 @@
   "sha256": "e0e32ad5a72ebc43578ffd2c7bc33aa8860f4aa63adb5f66fdd635d5562a02c8"
  },
  "frontend/src/components/BacktestTab.tsx": {
-  "bytes": 16727,
-  "lines": 343,
-  "sha256": "9308fc9d0eb85e81e9e9b6b469d939fc99f913af1edf3107c5cff7b7340e4260"
+  "bytes": 17038,
+  "lines": 347,
+  "sha256": "6711184782b5f6683f509e5709868c44773568cb0634b47f590f7e844a950593"
  },
  "frontend/src/components/BandChart.tsx": {
   "bytes": 4690,
@@ -6908,6 +6908,11 @@
   "bytes": 8629,
   "lines": 147,
   "sha256": "618007e1ebab754ce4d840e1a7914129ca6089bce24d6cadb32179aefdc09cd5"
+ },
+ "frontend/src/components/ForwardTest.tsx": {
+  "bytes": 4904,
+  "lines": 62,
+  "sha256": "9e5229bc62f2674aba499132073a978589287920788eeada566af0ee10799fe3"
  },
  "frontend/src/components/FreshnessBadge.tsx": {
   "bytes": 1840,
@@ -7369,6 +7374,16 @@
   "lines": 100,
   "sha256": "dd84a198525c4d539fb2bda7831a4f2d86388c5bc55aa89fa851ce3805f37535"
  },
+ "frontend/src/forwardRun.test.ts": {
+  "bytes": 2323,
+  "lines": 37,
+  "sha256": "eb1e7c276b679129165ab5064c523284ca7e96b302a9992662201715ef673277"
+ },
+ "frontend/src/forwardRun.ts": {
+  "bytes": 5268,
+  "lines": 64,
+  "sha256": "a2bc75d3cbd8f3dacfc9dce0389b2ebb6bc3a984f6dcf86a731a98bfd6fe16f3"
+ },
  "frontend/src/glide.test.ts": {
   "bytes": 3560,
   "lines": 76,
@@ -7450,9 +7465,9 @@
   "sha256": "b3c64dcb93a39357eabd1240b30c9df896af19ba49173a76c2b65c67f2fc2678"
  },
  "frontend/src/legal/access.ts": {
-  "bytes": 3048,
+  "bytes": 3065,
   "lines": 61,
-  "sha256": "734054b7c13670e98ac140ae75ab2d35e592278d051f5ea93de1bbec5d405400"
+  "sha256": "f527f8dc72f488a93996b3ee15ba52473b38f6b9e90c70a178daa661bef52610"
  },
  "frontend/src/legal/docs.ts": {
   "bytes": 2068,
@@ -7490,9 +7505,9 @@
   "sha256": "211e0d634161e7f84f44927610f9b78f0e78f3d4d008d021f3f6c72fb2f7524c"
  },
  "frontend/src/legal/docs/07-storage.legal": {
-  "bytes": 7232,
-  "lines": 59,
-  "sha256": "1802dfa99ccfbdd62864ab72d1434a93026646af326535df564dc0f0eda9920c"
+  "bytes": 7378,
+  "lines": 60,
+  "sha256": "fcb830d1ca7d268cbd9aa1618d606d400cbdc8013a54f7eda1c93b6d7242825a"
  },
  "frontend/src/legal/docs/08-data-sources.legal": {
   "bytes": 9463,
@@ -7920,9 +7935,9 @@
   "sha256": "dedb0ab19e2f8d5ceb9cf2118cabe1ecee425cd6f59c680f08e34b6f87368f9a"
  },
  "frontend/src/styles.css": {
-  "bytes": 106376,
-  "lines": 1407,
-  "sha256": "2e871b13d31faf569eb7867d90758a0cb42158547ab8377397d0852711715fff"
+  "bytes": 106827,
+  "lines": 1413,
+  "sha256": "641ba0b40966686d1c2a10b12e4faeee7b6d76427654f8fd6c4e07e1f39304f3"
  },
  "frontend/src/takerDelta.test.ts": {
   "bytes": 1623,
@@ -8100,9 +8115,9 @@
   "sha256": "61d93458a26af58e430802cc5fd94fc5a8325a14eaf05802daa751dbc5708be2"
  },
  "frontend/src/terminal/SaveParts.tsx": {
-  "bytes": 9935,
+  "bytes": 9983,
   "lines": 118,
-  "sha256": "8a55c52f1c6367a100e6adb202a372af41583834884e4edc86baa55d92a6bb9c"
+  "sha256": "3edfaa9081bd4deb33c34fdbd4cb75a06eab8ab44e9184ce135330f440787460"
  },
  "frontend/src/terminal/ScreenerScreen.tsx": {
   "bytes": 11784,

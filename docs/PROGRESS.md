@@ -77,6 +77,8 @@ Owner's rule since 29 December: finished, tested work is committed, merged and p
 
 - Item 19, chart replay: pick a day, step or play; later candles, live data, gamma levels and feed indicators are hidden; practice trades are not saved. Not on footprint charts. Checked in the browser at 1440x900.
 
+- Item 13, forward testing (in the Backtest tab): a frozen rule, only later trades, a hash-chained log, comparison with the backtest and warnings. **Differs from the brief:** checks run in the app when asked, not by the recorder (it does not carry the engine); slippage is simulated on both sides, so it is not compared. Checked in the browser at 1440x900 (start and check; no new trade had happened yet, the counting is covered by unit tests).
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.

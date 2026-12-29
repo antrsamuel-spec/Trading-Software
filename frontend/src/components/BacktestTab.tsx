@@ -20,6 +20,7 @@ import { FreshnessBadge } from "./FreshnessBadge";
 import { BenchmarkLine, CostLine, SplitTable } from "./BesideResults";
 import { MetricsGrid } from "./MetricsGrid";
 import { TradeChart } from "./TradeChart";
+import { ForwardTest } from "./ForwardTest";
 import { SeriesChart } from "./SeriesChart";
 import { defaultParamText, parseParams, StrategyPicker, type ParamText } from "./StrategyForm";
 import { palette } from "../theme";
@@ -62,6 +63,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
   const [costs, setCosts] = useState<Costs>(standard);
   const [result, setResult] = useState<BacktestResponse | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
+  const [ran, setRan] = useState<{ body: BacktestRequest; words: string } | null>(null);
   useEffect(() => setPicked(null), [result?.fingerprint]);
   const [previousFingerprint, setPreviousFingerprint] = useState<string | null>(null);
   const [status, setStatus] = useState("");
@@ -128,6 +130,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
       const response = await api.backtest(body);
       setPreviousFingerprint(sameData && result ? result.fingerprint : null);
       setResult(response);
+      setRan({ body, words: words || inWords(currentSetup()) });
       setTested(rule);
       if (!sameData && rule) {
         const t = sharpeT(response.metrics.sharpe, response.data_window.start, response.data_window.end);
@@ -324,6 +327,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
           </details>
         </section>
       )}
+      <ForwardTest meta={meta} zone={zone} result={result} body={ran?.body ?? null} words={ran?.words ?? ""} />
     </div>
   );
 }

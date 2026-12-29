@@ -77,7 +77,7 @@ function Downloaded() {
 
 const NAMES: Record<string, string> = { "appearance.v1": "Appearance", "chart.workspace.v1": "Chart layout", "chart.tabs.v1": "Chart tabs", "stage.v1": "Start screen", "templates.v1": "Settings templates", "recorder.v1": "Recorder address", "keys.v1": "Keyboard shortcuts", "columns.v1": "Hidden table columns", "academy.v1": "Progress in the Academy", "academy.guideSide": "Side of the lesson guide", "research.trials": "Number of signals tested", "trials.v1": "Research log",
   "alerts.v1": "Condition alerts", "news.v1": "News alerts", "chart.drawings.v1": "Drawings", "chart.drawbar.v1": "Drawing bar", "chart.setups.v1": "Chart setups", "alarms.v1": "Price alarms", "terminal.v1": "Terminal: panels, lists, views and screens", "risk.v1": "Positions in RISK", "options.v1": "Coins whose options are recorded",
-  "notes.v1": "Notes", "news.searches.v1": "News searches", "forward.v1": "Locked tests", "journal.v1": "Trade journal", "prop.v1": "Prop firm rules" };
+  "notes.v1": "Notes", "news.searches.v1": "News searches", "forward.v1": "Locked tests", "forwardrun.v1": "Forward tests of strategies", "journal.v1": "Trade journal", "prop.v1": "Prop firm rules" };
 
 /** SAVE: a copy of everything you made, and putting it back. */
 export function SaveAll({ zone }: ScreenProps) {

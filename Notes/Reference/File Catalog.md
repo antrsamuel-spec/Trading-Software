@@ -624,6 +624,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/DrawingOptions.tsx` | Colour, width, text and delete for a chosen drawing ([[D-122 Clickable drawings and a tool catalogue\|D-122]]) |
 | `frontend/src/components/EventLab.tsx` | "One condition" of the Research tab ([[D-147 One condition, every case\|D-147]]): what followed every time a condition came true, against any other moment |
 | `frontend/src/components/FieldChart.tsx` | Strikes over time behind the price: strips for strength, lines for levels, candles in front ([[D-144 Options desk, rates and the world\|D-144]]) |
+| `frontend/src/components/ForwardTest.tsx` | Forward tests beside the backtest (brief item 13) |
 | `frontend/src/components/GammaPanel.test.ts` | Tests: gamma display |
 | `frontend/src/components/Guard.tsx` | Keeps a fault in one panel from taking the page down |
 | `frontend/src/components/LabCharts.tsx` | Charts of the edge lab ([[D-147 One condition, every case\|D-147]], [[D-148 Many ideas at once and what luck shows\|D-148]]): the way after a case, what luck gives, and all ideas against luck |
@@ -718,6 +719,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/footprintShapes.test.ts` | Footprint cell shapes, the profile beside a candle and its value area (W4, [[D-179 Footprint cell shapes, candle profile and value area\|D-179]]) |
 | `frontend/src/forward.test.ts` | Locked tests: which candles count, what is kept and what the words say |
 | `frontend/src/forward.ts` | Locked tests ([[D-156 A locked test counts only what came after it\|D-156]]): a condition, its direction and the moment they were fixed |
+| `frontend/src/forwardRun.test.ts` | Tests: a forward test |
+| `frontend/src/forwardRun.ts` | Forward tests of a strategy (brief item 13): the rule, its settings and costs are frozen; only trades entered afterwards are counted |
 | `frontend/src/glide.test.ts` | Tests: fluid live candles ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
 | `frontend/src/globe.test.ts` | Tests: globe; countries in headlines |
 | `frontend/src/gradual.ts` | Long calculations a few milliseconds at a time, so that prices keep moving on the page meanwhile |
