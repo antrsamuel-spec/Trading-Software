@@ -20,12 +20,15 @@ COLUMNS = [*PRICE_COLUMNS, "volume"]
 
 INTERVALS: dict[str, pd.Timedelta] = {
     "1m": pd.Timedelta(minutes=1),
+    "3m": pd.Timedelta(minutes=3),     # built from 1m
     "5m": pd.Timedelta(minutes=5),
     "15m": pd.Timedelta(minutes=15),
     "30m": pd.Timedelta(minutes=30),   # built from 15m (data/resample.py, D-085)
     "1h": pd.Timedelta(hours=1),
     "2h": pd.Timedelta(hours=2),       # built from 1h
     "4h": pd.Timedelta(hours=4),       # built from 1h
+    "6h": pd.Timedelta(hours=6),       # built from 1h
+    "12h": pd.Timedelta(hours=12),     # built from 1h
     "1d": pd.Timedelta(days=1),        # built from 1h: one bar per trading day
 }
 

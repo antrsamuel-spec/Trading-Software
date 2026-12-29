@@ -27,7 +27,7 @@ from ..contracts import SessionSpec
 from ..sessions import classify_bars, last_market_moment, session_open_utc
 from .schema import COLUMNS, interval_delta
 
-DERIVED = {"30m": "15m", "2h": "1h", "4h": "1h", "1d": "1h"}
+DERIVED = {"3m": "1m", "30m": "15m", "2h": "1h", "4h": "1h", "6h": "1h", "12h": "1h", "1d": "1h"}
 
 
 def is_derived(interval: str) -> bool:

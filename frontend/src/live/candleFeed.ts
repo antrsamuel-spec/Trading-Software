@@ -13,7 +13,7 @@ import { convert, type Kline as Row } from "./splits";
 
 export interface LiveBar { time: number; open: number; high: number; low: number; close: number; volume: number; closed: boolean }
 
-export const INTERVAL_S: Record<string, number> = { "1m": 60, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "1d": 86400 };
+export const INTERVAL_S: Record<string, number> = { "1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "6h": 21600, "12h": 43200, "1d": 86400 };
 export const CANDLES_URL = (s: string, i: string) => `${STREAM_HOST}/market/stream?streams=${s.toLowerCase()}@kline_${i}/${s.toLowerCase()}@aggTrade/${heartbeat(s)}`;
 export const KLINES_URL = (s: string, i: string, limit: number) => `https://fapi.binance.com/fapi/v1/klines?symbol=${s.toUpperCase()}&interval=${i}&limit=${limit}`;
 const SEED_BARS = 200;

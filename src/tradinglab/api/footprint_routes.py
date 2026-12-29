@@ -23,7 +23,7 @@ from ..freshness import assess
 from ..orderflow.footprint import build_footprint, row_ticks
 from ..orderflow.trades import HOUR, MAX_LIVE_WINDOW_MINUTES, MAX_NEW_LIVE_MINUTES, TradeService
 
-FOOTPRINT_INTERVALS = ("1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d")
+FOOTPRINT_INTERVALS = ("1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "12h", "1d")
 MAX_ROWS_PER_BAR = 400
 
 

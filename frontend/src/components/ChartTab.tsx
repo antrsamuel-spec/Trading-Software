@@ -74,6 +74,7 @@ interface Props {
 }
 
 /** Id prefix of chart `i`: the first chart keeps the plain ids (checks and Academy tours use them). */
+const NUMBERED = ["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d"];
 export function cellPrefix(i: number): string {
   return i === 0 ? "" : `c${i + 1}-`;
 }
@@ -539,7 +540,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
     if (!active || !visible) return;
     const onKey = (e: KeyboardEvent) => {
       if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-      const { selection: sel, intervals: ivs, chartType: type } = keyState.current;
+      const { selection: sel, intervals: all, chartType: type } = keyState.current;
+      const ivs = all.filter((v) => NUMBERED.includes(v));   // the number keys keep the timeframes they always had
       const k = e.key.toLowerCase();
       const n = Number(e.key);
       if (Number.isInteger(n) && n >= 1 && n <= ivs.length && type !== "liveheat" && type !== "livescreen" && type !== "tape") {
@@ -782,7 +784,7 @@ function typing(e: KeyboardEvent): boolean {
 
 function ShortcutHelp({ intervals, onClose }: { intervals: string[]; onClose: () => void }) {
   const rows: [string, string][] = [
-    [`1 – ${Math.min(9, intervals.length)}`, `Timeframe (${intervals.slice(0, 9).join(", ")})`],
+    [`1 – ${intervals.filter((v) => NUMBERED.includes(v)).length}`, `Timeframe (${intervals.filter((v) => NUMBERED.includes(v)).join(", ")})`],
     ["/", "Search a market"],
     ...TOOLS.filter((t) => t.key).map((t): [string, string] => [t.key, t.id === "none" ? "Stop drawing; let go of the selected drawing" : t.name]),
     ["Del", "Delete the selected drawing"],

@@ -25,7 +25,7 @@ def idx(*stamps):
 
 
 def test_all_timeframes_are_offered():
-    assert list(INTERVALS) == ["1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d"]
+    assert list(INTERVALS) == ["1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "12h", "1d"]
 
 
 def test_cme_two_hour_bars_start_at_the_session_open_in_summer_and_winter():
@@ -235,3 +235,13 @@ def test_crypto_forming_day_is_provisional_never_complete(tmp_path):
     times = [b["time"] for b in bars]
     assert times == sorted(set(times)), "every daily bar exactly once, in order (the chart rejects duplicates)"
     assert [b["trade_date"] for b in bars][-2:] == ["2026-11-29", "2026-11-30"] and bars[-1]["provisional"]
+
+
+def test_three_six_and_twelve_hour_bars_start_on_their_own_boundaries():
+    BTC = load_contracts()["BTC"]
+    three = bucket_starts(idx("2026-07-14T10:02Z", "2026-07-14T10:03Z", "2026-07-14T10:05Z"), "3m", BTC.session)
+    assert [str(t)[11:16] for t in three] == ["10:00", "10:03", "10:03"]
+    six = bucket_starts(idx("2026-07-14T05:00Z", "2026-07-14T06:00Z", "2026-07-14T23:00Z"), "6h", BTC.session)
+    assert [str(t)[11:16] for t in six] == ["00:00", "06:00", "18:00"]
+    half = bucket_starts(idx("2026-07-14T11:00Z", "2026-07-14T13:00Z"), "12h", BTC.session)
+    assert [str(t)[11:16] for t in half] == ["00:00", "12:00"]

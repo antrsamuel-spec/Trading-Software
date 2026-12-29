@@ -68,10 +68,11 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/javascript", ".mjs")
 mimetypes.add_type("text/css", ".css")
 
-DEFAULT_LOOKBACK_DAYS = {"1m": 5, "5m": 20, "15m": 45, "30m": 45, "1h": 180, "2h": 365, "4h": 365, "1d": 720}
+DEFAULT_LOOKBACK_DAYS = {"1m": 5, "3m": 10, "5m": 20, "15m": 45, "30m": 45, "1h": 180, "2h": 365, "4h": 365, "6h": 365, "12h": 720, "1d": 720}
 # Offered in the UI. Yahoo's limits cap each list (D-011).
 LOOKBACK_OPTIONS = {
     "1m": [1, 2, 5, 10, 20, 29],
+    "3m": [1, 2, 5, 10, 20],
     "5m": [2, 5, 10, 20, 40, 59],
     "15m": [5, 10, 20, 45, 59],
     # Built from shorter bars, which need a little history before the window: stay inside Yahoo's limits.
@@ -79,10 +80,12 @@ LOOKBACK_OPTIONS = {
     "1h": [30, 90, 180, 365, 729],
     "2h": [30, 90, 180, 365, 720],
     "4h": [90, 180, 365, 720],
+    "6h": [90, 180, 365, 720],
+    "12h": [180, 365, 720],
     "1d": [180, 365, 720],
 }
 # Binance has no such limit: longer tests on slower bars (D-137).
-LONG_LOOKBACK = {"1h": [1095, 2190], "2h": [1095, 2190], "4h": [1095, 2190], "1d": [1095, 2190]}
+LONG_LOOKBACK = {"1h": [1095, 2190], "2h": [1095, 2190], "4h": [1095, 2190], "6h": [1095, 2190], "12h": [1095, 2190], "1d": [1095, 2190]}
 
 
 def build_default_service() -> MarketDataService:

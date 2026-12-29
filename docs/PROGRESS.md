@@ -53,6 +53,7 @@ Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed
 - Item 10, position size and risk calculator (D-187): built (`BTC RISK SIZE`); liquidation is an estimate from a typed maintenance rate.
 - Item 22, key levels: the "Key levels" indicator. Not built: an alert on touching a level (a price alert does it by hand).
 - Item 21: built. VWAP by day, week, month with bands (indicator); "Anchored VWAP" drawing tools, with and without bands.
+- Item 23, part: 3m, 6h and 12h added (built from 1m and 1h, like 2h). Not built: weekly, monthly, custom lengths, keyboard entry of a timeframe.
 
 Owner's rule since 29 December: finished, tested work is committed, merged and pushed without asking; Phase 5 needs a yes.
 
