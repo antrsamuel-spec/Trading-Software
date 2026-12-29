@@ -613,6 +613,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/AbsorptionCard.tsx` | The numbers behind a heavy absorption mark ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]), beside the candle under the mouse |
 | `frontend/src/components/AlarmCenter.tsx` | Price alarms in the top bar ([[D-108 Drawings alarms shortcuts setups\|D-108]]): a bell with the number of waiting alarms, the list, sound on or off, and a notice when one goes off |
 | `frontend/src/components/BacktestModes.tsx` | The Backtest tab: one market, a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]), or spot against perpetual ([[D-136 Spot and perpetual as one position\|D-136]]) |
+| `frontend/src/components/BackupReminder.tsx` | After two weeks without a copy of what you made (brief item 29) |
 | `frontend/src/components/BandChart.tsx` | One year of a weekly figure against what is usual for the season ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/components/BesideResults.tsx` | Beside a backtest's figures: buying and holding over the same window (item 15), and the results split up (item 16) |
 | `frontend/src/components/ConditionAlerts.tsx` | Condition alerts in the bell's panel (OBRIUM item 7, [[D-175 Condition alerts in the bell panel\|D-175]]): the rules, a form for a new one, and what has fired |
@@ -768,6 +769,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/sizing.test.ts` | Tests: position size |
 | `frontend/src/stage.test.ts` | The empty start screens of Charts and Terminal ([[D-177 The empty start screen\|D-177]]) |
 | `frontend/src/styles.css` | All styles; colours come from theme.ts ([[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]], [[D-087 Layout templates and colour customisation\|D-087]]) |
+| `frontend/src/sync.test.ts` | Tests: sync to the own recorder |
+| `frontend/src/sync.ts` | The backup file, encrypted here and kept on the owner's own recorder (brief item 29) |
 | `frontend/src/takerDelta.test.ts` | Tests: delta from the exchange's candles; the spot and perpetual pane |
 | `frontend/src/tapeList.test.ts` | The trade-list window (W3, [[D-180 A trade-list window\|D-180]]): which trades are listed, merged and marked |
 | `frontend/src/tapeMarket.test.ts` | Tests: the smallest trade shown is remembered for each market |

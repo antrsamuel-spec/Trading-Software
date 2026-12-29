@@ -129,3 +129,29 @@ def test_nothing_is_answered_without_the_token(tmp_path):
 def test_a_short_token_is_refused(tmp_path):
     with pytest.raises(ValueError):
         make_server(Recorder(Store(tmp_path), ["BTCUSDT"]), "short", "127.0.0.1", 0)
+
+
+def test_the_copy_for_sync_is_stored_only_over_the_revision_it_was_made_from(tmp_path):
+    server = make_server(Recorder(Store(tmp_path), ["BTCUSDT"]), "s" * 32, "127.0.0.1", 0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}/sync"
+
+    def call(method="GET", query="", body=None, token="s" * 32):
+        request = urllib.request.Request(base + query, data=body, method=method, headers={"Authorization": "Bearer " + token})
+        return json.load(urllib.request.urlopen(request, timeout=5))
+
+    try:
+        with pytest.raises(urllib.error.HTTPError) as no:
+            call("PUT", "?base=0", b"x", token="wrong")
+        assert no.value.code == 401
+        assert call() == {"rev": 0, "blob": None}
+        assert call("PUT", "?base=0", b"first")["rev"] == 1
+        with pytest.raises(urllib.error.HTTPError) as stale:       # another device saved in between
+            call("PUT", "?base=0", b"late")
+        assert stale.value.code == 409 and json.load(stale.value)["rev"] == 1
+        for rev in range(1, 14):
+            call("PUT", f"?base={rev}", f"copy {rev + 1}".encode())
+        assert call()["blob"] == "copy 14"
+        assert len(list((tmp_path / "sync").glob("*.bin"))) == 10      # earlier ones are kept, but not for ever
+    finally:
+        server.shutdown()

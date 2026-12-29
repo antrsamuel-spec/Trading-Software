@@ -1,6 +1,7 @@
 """Reading what the recorder keeps: a health page and the history, for the owner only (D-169).
 
 Every request needs the token, as `Authorization: Bearer <token>` or as the password of the browser's sign-in box.
+The one thing that can be written is the app's own encrypted copy (`/sync`, item 29); the recorder cannot read it.
 """
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ import base64
 import hmac
 import html
 import json
+import threading
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
@@ -17,6 +19,8 @@ from .collect import KINDS, Recorder, now_ms
 
 MIN_TOKEN = 24
 MAX_ROWS = 200_000
+MAX_COPY = 30_000_000
+KEEP_COPIES = 10
 STALE_MS = {"trades": 60_000, "funding": 15_000, "book": 45_000, "oi": 180_000}
 
 
@@ -27,6 +31,26 @@ def health(recorder: Recorder) -> dict:
     days = store.days()
     return {"now": now, "startedAt": recorder.started_at, "bytes": store.size(), "capBytes": store.cap_bytes, "keepDays": store.keep_days,
             "days": [d.stem for d in days], "streams": streams, "gaps24h": store.gaps(now - 86_400_000, now)}
+
+
+def latest_copy(folder) -> tuple[int, str | None]:
+    revs = sorted(int(p.stem) for p in folder.glob("*.bin") if p.stem.isdigit())
+    return (revs[-1], (folder / f"{revs[-1]}.bin").read_text("utf-8")) if revs else (0, None)
+
+
+def keep_copy(folder, base: int, text: str) -> tuple[bool, int]:
+    """Stored only if `base` is the newest revision: a copy made from an older one would silently undo the newer."""
+    rev, _ = latest_copy(folder)
+    if base != rev:
+        return False, rev
+    folder.mkdir(parents=True, exist_ok=True)
+    part = folder / "new.part"
+    part.write_text(text, "utf-8")
+    part.replace(folder / f"{rev + 1}.bin")
+    for old in folder.glob("*.bin"):
+        if old.stem.isdigit() and int(old.stem) <= rev + 1 - KEEP_COPIES:
+            old.unlink()
+    return True, rev + 1
 
 
 def _when(ms: int | None) -> str:
@@ -49,6 +73,8 @@ def page(recorder: Recorder) -> str:
 def make_server(recorder: Recorder, token: str, host: str, port: int, origin: str = "") -> ThreadingHTTPServer:
     if len(token) < MIN_TOKEN:
         raise ValueError(f"The token must have at least {MIN_TOKEN} characters.")
+
+    copies, writing = recorder.store.root / "sync", threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args) -> None:   # no request lines in the log
@@ -78,8 +104,27 @@ def make_server(recorder: Recorder, token: str, host: str, port: int, origin: st
             self.wfile.write(data)
 
         def do_OPTIONS(self) -> None:
-            self._send(204, "", extra=(("Access-Control-Allow-Headers", "Authorization"), ("Access-Control-Allow-Methods", "GET"),
+            self._send(204, "", extra=(("Access-Control-Allow-Headers", "Authorization, Content-Type"), ("Access-Control-Allow-Methods", "GET, PUT"),
                                        ("Access-Control-Allow-Private-Network", "true")))
+
+        def do_PUT(self) -> None:
+            url = urlsplit(self.path)
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                base = int(parse_qs(url.query)["base"][0])
+                if not 0 < size <= MAX_COPY:
+                    raise ValueError
+                body = self.rfile.read(size)          # read before any answer, or the sender sees a broken connection
+                if not self._allowed():
+                    self._send(401, '{"error":"token needed"}')
+                elif url.path != "/sync":
+                    self._send(404, '{"error":"not found"}')
+                else:
+                    with writing:
+                        done, rev = keep_copy(copies, base, body.decode("utf-8"))
+                    self._send(200 if done else 409, json.dumps({"rev": rev}))
+            except (KeyError, ValueError, OverflowError):
+                self._send(400, '{"error":"bad request"}')
 
         def do_GET(self) -> None:
             if not self._allowed():
@@ -92,6 +137,9 @@ def make_server(recorder: Recorder, token: str, host: str, port: int, origin: st
                     self._send(200, page(recorder), "text/html")
                 elif url.path == "/health.json":
                     self._send(200, json.dumps(health(recorder)))
+                elif url.path == "/sync":
+                    rev, blob = latest_copy(copies)
+                    self._send(200, json.dumps({"rev": rev, "blob": blob}))
                 elif url.path == "/gaps":
                     self._send(200, json.dumps(recorder.store.gaps(int(query.get("from", 0)), int(query.get("to", now_ms())))))
                 elif url.path == "/history":
