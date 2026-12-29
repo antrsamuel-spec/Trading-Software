@@ -13,4 +13,4 @@ Asked for on 28 December 2026: change every single thing, its look and how it wo
 | C3 | Footprint, order book behind the price, live heatmap: what is shown, filters, imbalance rules, colour ramps, numbers and text (volume profile is an indicator, C2) | built |
 | Frame | A thin frame around the content as the default, and an interface-size slider | built |
 | C4 | Workspace: add, rename, reorder and drag tabs; place charts and tools freely; save and switch workspaces | built (chart tabs, movable rail) |
-| C5 | Everything else: table columns, fonts, sizes and spacing, the top bar, keyboard shortcuts, named templates, export and import | in part: templates, export and import, text and number fonts |
+| C5 | Everything else: table columns, fonts, sizes and spacing, the top bar, keyboard shortcuts, named templates, export and import | in part: templates, export and import, text and number fonts, keyboard shortcuts |

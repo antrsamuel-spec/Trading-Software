@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { actionFor } from "../chart/shortcuts";
 import { TradeTapePanel } from "./TradeTapePanel";
 import { createPortal } from "react-dom";
 
@@ -130,7 +131,8 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
       }
       if (typing(e) || e.ctrlKey || e.metaKey || e.altKey || !anyCandlesRef.current) return;
       // Tool keys work for every tool, also those hidden from the bar.
-      const t = TOOLS.find((x) => x.key.toLowerCase() === e.key.toLowerCase() && x.id !== "none");
+      const chosenKey = actionFor(e.key);
+      const t = TOOLS.find((x) => x.id === chosenKey && x.id !== "none");
       if (!t) return;
       e.preventDefault();
       setTool((cur) => (cur === t.id ? "none" : t.id));
@@ -543,10 +545,10 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
       if (Number.isInteger(n) && n >= 1 && n <= ivs.length && type !== "liveheat" && type !== "livescreen" && type !== "tape") {
         const interval = ivs[n - 1]!;
         onSettings({ selection: { ...sel, interval, days: normalizeDays(meta, interval, sel.days) } });
-      } else if (e.key === "/") {
+      } else if (actionFor(k) === "symbol") {
         e.preventDefault();
         (document.getElementById(pid("symbol")) as HTMLInputElement | null)?.focus();
-      } else if ((type === "candles" || type === "footprint") && k === "f") setFitKey((x) => x + 1);
+      } else if ((type === "candles" || type === "footprint") && actionFor(k) === "fit") setFitKey((x) => x + 1);
       else return;
       e.preventDefault();
     };

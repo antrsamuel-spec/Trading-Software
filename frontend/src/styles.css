@@ -1332,3 +1332,8 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 .rec-box { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); white-space: normal; text-align: left; max-width: 300px; }
 .rec-box label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .rec-box input, .rec-box select { flex: 1; min-width: 0; max-width: 170px; }
+
+/* Keyboard shortcuts */
+.key-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; }
+.key-grid label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.key-grid input { width: 44px; text-align: center; text-transform: uppercase; }

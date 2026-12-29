@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 
+import { keyFor } from "../chart/shortcuts";
 import { barLayout, clampPosition, DEFAULT_DRAWBAR, loadDrawBar, saveDrawBar, toggleTool, type DrawBarPrefs } from "../chart/drawbar";
 import { canUndo, subscribeDrawings, undoDrawing } from "../chart/drawings";
 import { TOOLS, toolTitle, type Tool } from "../chart/drawTools";
@@ -92,7 +93,7 @@ export function DrawingBar({ tool, onTool, market, drawCount, onClear, home }: P
       {!prefs.collapsed && (<>
         <div className="draw-btns" style={prefs.horizontal ? { gridTemplateColumns: tracks } : { gridTemplateRows: tracks }}>{shown.map((t) => (
           <button key={t.id} type="button" id={`tool-${t.id}`} className={`draw-btn${tool === t.id ? " active" : ""}`}
-            aria-pressed={tool === t.id} aria-label={toolTitle(t)} title={toolTitle(t) + (t.key ? ` (${t.key})` : "")}
+            aria-pressed={tool === t.id} aria-label={toolTitle(t)} title={toolTitle(t) + (keyFor(t.id) ? ` (${keyFor(t.id)})` : "")}
             onClick={() => onTool(tool === t.id ? "none" : t.id)}>{TOOL_ICONS[t.id]}</button>
         ))}</div>
         <span className="draw-sep" />

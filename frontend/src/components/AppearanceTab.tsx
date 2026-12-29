@@ -2,6 +2,7 @@ import {
   DEFAULT_APPEARANCE, LAYOUTS, NAME_LENGTH, PRESETS, TOKENS, NUMBER_FONTS, UI_FONTS, UI_SIZE, resolvePalette, useThemeVersion,
   type Appearance, type TokenKey,
 } from "../theme";
+import { ShortcutKeys } from "./ShortcutKeys";
 import { useEffect, useRef } from "react";
 
 import { LearnLink } from "../academy/LearnLink";
@@ -154,7 +155,11 @@ export function AppearanceTab({ appearance, onChange }: Props) {
         </div>
       </Step>
 
-      <Step n={6} title="Preview" hint="A sample of the main elements with the current settings." id="ap-step-preview">
+      <Step n={6} title="Keyboard shortcuts" hint="Single keys on the chart. Giving a key to one thing takes it from another." id="ap-step-keys">
+        <ShortcutKeys />
+      </Step>
+
+      <Step n={7} title="Preview" hint="A sample of the main elements with the current settings." id="ap-step-preview">
         <div className="preview-strip">
           <button type="button" className="primary">Primary button</button>
           <button type="button">Button</button>
