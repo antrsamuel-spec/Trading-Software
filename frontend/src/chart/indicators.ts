@@ -277,7 +277,7 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
     case "divergence":
       return { lines: [], precision: 2, divergences: takers ? divergences(bars, cumulative(bars, takers.perp), p.look!) : [] };
     case "liq": {
-      const b = liqBuckets(bars, secondsOf(interval) ?? 60, liq?.list ?? [], liq?.since ?? null, p.min!);
+      const b = liqBuckets(bars, secondsOf(interval) ?? 60, liq?.list ?? [], liq?.since ?? null, p.min!, liq?.recorded);
       const net = b.perBar.map((c) => (c ? c.short - c.long : null));
       return { lines: [], histogram: { name: "Liquidations", values: net, up: net.map((v) => (v ?? 0) >= 0) }, liquidations: b, precision: 0 };
     }

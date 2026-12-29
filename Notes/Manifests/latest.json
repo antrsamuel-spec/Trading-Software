@@ -435,9 +435,9 @@
   "sha256": "ca5487e3cc857ae62b92d95256fa66408e7ec81a35c4d58fcb4a019cd2c8ef41"
  },
  "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.5 Leverage, margin and liquidation.md": {
-  "bytes": 7032,
-  "lines": 165,
-  "sha256": "702d02de022c80e7772ac85a8cc26d41924565eb5184ab5a4821831ea6fa5a5a"
+  "bytes": 7550,
+  "lines": 170,
+  "sha256": "61ad326d16a4298ebbaffac1224027152ce5b70425ff012477ade1ab40e5b5a3"
  },
  "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.6 Expectancy - what one trade is worth on average.md": {
   "bytes": 5958,
@@ -5190,9 +5190,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 8800,
-  "lines": 96,
-  "sha256": "66d81cc2afe694f7481e6891d33dc62f0297bddc7bdf962f49dd5174ce030aa9"
+  "bytes": 9122,
+  "lines": 98,
+  "sha256": "a04c22bd17601ce357917bbeac01ad02ec001c275552a278cbdbd1efd118fa80"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -5815,9 +5815,9 @@
   "sha256": "0b2de06f84dc9f9f42610a7f53ba459fa779d5138c5115fca6c7e760f6c3df41"
  },
  "frontend/src/academy/lessons/p4-05-leverage.lesson": {
-  "bytes": 4812,
-  "lines": 121,
-  "sha256": "489ecd63e432a201d35ff394b87d7fd8f1ef23e993e1efe7d4091132d1404353"
+  "bytes": 5283,
+  "lines": 125,
+  "sha256": "1f96518e4fd178a4449eae6954e83f2f56446e958ef9ca6ca238615257de89d8"
  },
  "frontend/src/academy/lessons/p4-06-expectancy.lesson": {
   "bytes": 3862,
@@ -6625,9 +6625,9 @@
   "sha256": "399367dc0c8c067b334cf300b45b69a0edcf13966297e1b057570a81dc1eaed8"
  },
  "frontend/src/chart/indicators.ts": {
-  "bytes": 25067,
+  "bytes": 25082,
   "lines": 339,
-  "sha256": "9d3fda7f7a2dbcbd674313dc1ce0bf2ad1bcfc8c341f17cd2ce17b134fbc86bd"
+  "sha256": "5a6184346e9f259f49125ea5c8ec97221949aa8a20b2667187ebf10cccfc08a2"
  },
  "frontend/src/chart/intervals.ts": {
   "bytes": 2614,
@@ -6655,9 +6655,9 @@
   "sha256": "81ccc9ce5e966ae4b3d779bb7c851b216435cc2d08fc6be2cea805987d7b71c0"
  },
  "frontend/src/chart/liquidations.ts": {
-  "bytes": 1831,
-  "lines": 28,
-  "sha256": "c27d3fd15976e988d0dc267d910f5151acac5f4a523281ca59150a563613c9a7"
+  "bytes": 2261,
+  "lines": 32,
+  "sha256": "b66fd0f479795cda6028fe7ac2c1221aee7d3a5e00622c29078444b61b1a7b95"
  },
  "frontend/src/chart/liveHeatmap.ts": {
   "bytes": 20231,
@@ -6678,6 +6678,11 @@
   "bytes": 955,
   "lines": 21,
   "sha256": "db64b51854c1513f5a987d0c64c3545f8eedee73500d7c6f8b2eabb2e6747c68"
+ },
+ "frontend/src/chart/recordedLiq.ts": {
+  "bytes": 2277,
+  "lines": 36,
+  "sha256": "51d434ff9fbf99101f6a64055bfdb9f9defde93329d08e14f6e7caf7c197933c"
  },
  "frontend/src/chart/relief.ts": {
   "bytes": 14585,
@@ -7030,9 +7035,9 @@
   "sha256": "982ec8e82f6ca49dd723289f67bcfeaddbc9238c15f191d79856fb8a8a84d58c"
  },
  "frontend/src/components/PriceChart.tsx": {
-  "bytes": 73063,
-  "lines": 1232,
-  "sha256": "bc70c3c63ae6431b82f1b7386f1e7a82180745d0b4cf3f0370e00200ab00e61a"
+  "bytes": 74045,
+  "lines": 1243,
+  "sha256": "d344cd0953fde2c88ac60a6025ace3761b5343c933f9acec6913a27bd7b1c31e"
  },
  "frontend/src/components/PriceStrip.tsx": {
   "bytes": 3219,
@@ -7645,9 +7650,9 @@
   "sha256": "e1cc159f1596a1efc06298ad08583eb1c98a7fd3b7f34805d3bd132e69ac4cad"
  },
  "frontend/src/live/recorderHistory.ts": {
-  "bytes": 4179,
+  "bytes": 4196,
   "lines": 69,
-  "sha256": "210b67b7f342f1b02e97b5713140a713542a6ff6d6f1a47cb90b63823e560f2c"
+  "sha256": "3ca97604e4d504a5ec4f56a932432bb909d51c367ccc640684aa040d162bbeb9"
  },
  "frontend/src/live/recorderSettings.ts": {
   "bytes": 809,
@@ -7868,6 +7873,11 @@
   "bytes": 4346,
   "lines": 65,
   "sha256": "4a0fc6f99f16642d5b3b6a1ed8a3eab1e55d6dc86c0170e1310b299000627fb3"
+ },
+ "frontend/src/recordedLiq.test.ts": {
+  "bytes": 2400,
+  "lines": 39,
+  "sha256": "84a194967fb65d84005918d620c26390f5de27daa8c2cd3df1df8145b736a374"
  },
  "frontend/src/recorderHistory.test.ts": {
   "bytes": 4388,

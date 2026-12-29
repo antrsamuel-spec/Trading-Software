@@ -585,6 +585,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/liquidations.ts` | Forced orders per candle (OBRIUM item 9) |
 | `frontend/src/chart/look.ts` | Everything that can be changed about how a chart looks ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]) |
 | `frontend/src/chart/older.ts` | Older candles, loaded as the chart is scrolled left (brief item 24) |
+| `frontend/src/chart/recordedLiq.ts` | Forced orders from the owner's recorder (brief item 9), so the pane starts with history |
 | `frontend/src/chart/relief.ts` | Surfaces in three dimensions ([[D-144 Options desk, rates and the world\|D-144]]): one WebGL 2 painter for every surface in the app, no library |
 | `frontend/src/chart/replay.ts` | Replaying past candles one at a time, with practice trades that are kept apart from the journal (brief item 19) |
 | `frontend/src/chart/safeUpdate.ts` | Adds a live value to a chart; a value older than the last one is skipped instead of raising an error ([[F-076 Black screen when adding indicators\|F-076]]) |
@@ -755,6 +756,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/quant.test.ts` | Tests: quant track formulas and exercises ([[D-110 Quant track with Python exercises\|D-110]]) |
 | `frontend/src/quiet.test.ts` | A market nobody trades is not a dead connection ([[F-114 A quiet market was called not live\|F-114]]): Coca-Cola at Christmas sends no trade, no quote and no 24-hour figure for minutes |
 | `frontend/src/ranking.test.ts` | Tests: ranking backtest form; two-leg backtest form |
+| `frontend/src/recordedLiq.test.ts` | Tests: liquidations the recorder kept |
 | `frontend/src/recorderHistory.test.ts` | Reading the recorder's saved order book into the heatmap (OBRIUM item 4) |
 | `frontend/src/referencePrice.test.ts` | Tests: the reference price of the hedging screens |
 | `frontend/src/relief.test.ts` | Tests: surfaces in three dimensions ([[D-144 Options desk, rates and the world\|D-144]]) |

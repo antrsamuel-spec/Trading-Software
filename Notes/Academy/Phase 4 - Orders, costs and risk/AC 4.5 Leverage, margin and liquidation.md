@@ -37,8 +37,9 @@ Up: [[Academy Index]] · Previous: [[AC 4.4 Position sizing|Position sizing]] ·
 3. Isolated or cross
 4. The right order: stop first, leverage last
 5. Why high leverage loses even with the right direction
-6. What this app shows
-7. Check yourself (4 questions)
+6. Seeing other people's liquidations
+7. What this app shows
+8. Check yourself (4 questions)
 
 ## Step 1: Three numbers people mix up
 
@@ -115,7 +116,11 @@ Same idea, same market, opposite results. The path matters, not only the end.
 >
 > Funding works the same way. At 0.01 % per payment and 50 times, each payment is 0.5 % of the deposit.
 
-## Step 6: What this app shows
+## Step 6: Seeing other people's liquidations
+
+The indicator **Liquidations** adds a pane under the chart: shorts closed by force above zero, longs below, and markers on the price chart for large ones. The exchange reports only the largest order of each second, so every figure is a lower limit. Without a recorder the pane starts empty and fills while the chart is open. With your own recorder it starts with up to 14 days of history, and times the recorder was off stay blank.
+
+## Step 7: What this app shows
 
 The backtester for one market has no leverage setting and **no liquidation**. (The part **Spot + perpetual** has both, see [[AC Q8.6 A margin and liquidation simulator|A margin and liquidation simulator]].) A test can hold a position that a real exchange would have closed. Keep the position value close to your account value, or check by hand that liquidation lies beyond the stop.
 

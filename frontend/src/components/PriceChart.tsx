@@ -1,4 +1,7 @@
-import { liqMarks } from "../chart/liquidations";
+import { liqMarks, type Recorded } from "../chart/liquidations";
+import { fetchRecordedLiq, mergeLiq } from "../chart/recordedLiq";
+import { recorderUrl } from "../live/recorderHistory";
+import { loadRecorder } from "../live/recorderSettings";
 import { takerRows, type TakerData } from "../chart/takerDelta";
 import { NATIVE } from "../chart/intervals";
 import { KLINES_URL } from "../live/candleFeed";
@@ -327,15 +330,22 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const timer = window.setInterval(() => void ask(), 30_000);
     return () => { gone = true; window.clearInterval(timer); };
   }, [takerMarket, takerStep]);
+  const liqFrom = liqMarket ? payload?.bars[0]?.time ?? 0 : 0;
   const liqRef = useRef<LiqData | null>(null);
   const [liqTick, setLiqTick] = useState(0);
   useEffect(() => {
     liqRef.current = null;
     if (!liqMarket) return;
     const feed = derivFeed(liqMarket), off = feed.subscribe(false);
-    const timer = window.setInterval(() => { liqRef.current = { list: feed.liquidations, since: feed.since }; setLiqTick((n) => n + 1); }, 2000);
-    return () => { window.clearInterval(timer); off(); };
-  }, [liqMarket]);
+    // What the owner's recorder kept comes first, so the pane does not start empty (brief item 9).
+    let recorded: Recorded | null = null, gone = false;
+    const take = () => { liqRef.current = mergeLiq(recorded, { list: feed.liquidations, since: feed.since }); setLiqTick((n) => n + 1); };
+    const { url, token } = loadRecorder(), base = recorderUrl(url), now = Date.now();
+    if (base && token && liqFrom) fetchRecordedLiq(base, token, liqMarket, Math.max(liqFrom * 1000, now - 14 * 86_400_000), now)
+      .then((got) => { if (!gone) { recorded = got; take(); } }).catch(() => { /* no recorder running: the live stream alone */ });
+    const timer = window.setInterval(take, 2000);
+    return () => { gone = true; window.clearInterval(timer); off(); };
+  }, [liqMarket, liqFrom]);
 
   const outputs = useMemo(() => {
     const bars = payload?.bars ?? [];
@@ -1159,9 +1169,10 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     }
     if (c.kind === "liq") {
       const at = outputs.get(c.id)?.liquidations?.perBar[barIndex], heard = liqRef.current;
-      if (!heard?.since) return "waiting for the stream";
+      const began = heard?.recorded?.from ?? heard?.since;
+      if (!heard || !began) return "waiting for the stream";
       const min = cleanParams("liq", c.params).min!, total = (long: boolean) => compact(heard.list.reduce((a, x) => a + (x.long === long && x.usd >= min ? x.usd : 0), 0));
-      return `${at ? `this candle: longs $${compact(at.long)}, shorts $${compact(at.short)} · ` : ""}since ${formatClock(heard.since / 1000, zone, false)}: longs $${total(true)}, shorts $${total(false)}, at least`;
+      return `${at ? `this candle: longs $${compact(at.long)}, shorts $${compact(at.short)} · ` : ""}since ${heard.recorded ? `${formatFull(began / 1000, zone).slice(5, 16)} (your recorder; gaps left blank)` : formatClock(began / 1000, zone, false)}: longs $${total(true)}, shorts $${total(false)}, at least`;
     }
     if (c.kind === "quarters") return inDay ? "" : "on charts below one day only";
     if (c.kind === "expected") {

@@ -1,12 +1,16 @@
 /** Forced orders per candle (OBRIUM item 9). The exchange reports only the largest one per second, so this is a floor. */
 import type { Liquidation } from "../live/derivFeed";
 
-export interface LiqData { list: readonly Liquidation[]; since: number | null }
+/** The span the owner's recorder covered, the holes in it, and what it kept. */
+export interface Recorded { from: number; to: number; holes: [number, number][]; list: Liquidation[] }
+export interface LiqData { list: readonly Liquidation[]; since: number | null; recorded?: Recorded }
 export interface LiqBuckets { perBar: ({ long: number; short: number } | null)[]; long: number; short: number }
 
 /** `since` (ms) is when the stream was first heard: candles that ended before it are unknown, not empty. */
-export function liqBuckets(bars: readonly { time: number }[], step: number, list: readonly Liquidation[], since: number | null, minUsd: number): LiqBuckets {
-  const perBar = bars.map((b) => (since !== null && (b.time + step) * 1000 > since ? { long: 0, short: 0 } : null));
+export function liqBuckets(bars: readonly { time: number }[], step: number, list: readonly Liquidation[], since: number | null, minUsd: number, recorded?: Recorded): LiqBuckets {
+  const known = (start: number, end: number) => (since !== null && end > since)
+    || (!!recorded && end > recorded.from && start <= recorded.to && !recorded.holes.some(([a, b]) => a <= start && b >= end));
+  const perBar = bars.map((b) => (known(b.time * 1000, (b.time + step) * 1000) ? { long: 0, short: 0 } : null));
   let long = 0, short = 0;
   for (const x of list) {
     if (x.usd < minUsd) continue;
