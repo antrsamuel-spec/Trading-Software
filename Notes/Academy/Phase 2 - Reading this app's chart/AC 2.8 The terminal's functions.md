@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-8-terminal-functions.lesson
 
 > **In plain words:** What each function shows, how to read its numbers, and what they cannot tell you.
 
-Up: [[Academy Index]] · Previous: [[AC 2.7 The terminal and its command line|The terminal and its command line]] · Next: [[AC 2.9 The whole market at a glance|The whole market at a glance]]
+Up: [[Academy Index]] · Previous: [[AC 2.7 The desktop and its command line|The desktop and its command line]] · Next: [[AC 2.9 The whole market at a glance|The whole market at a glance]]
 
 | | |
 |---|---|
@@ -22,7 +22,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.7 The terminal and its command line|Th
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
-**Learn these first:** [[AC 2.7 The terminal and its command line|The terminal and its command line]]
+**Learn these first:** [[AC 2.7 The desktop and its command line|The desktop and its command line]]
 
 ## What you will learn
 
@@ -148,4 +148,4 @@ Every live panel says **Live** or **Not live**. If the connection drops, the pan
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.7 The terminal and its command line|The terminal and its command line]] · Next: [[AC 2.9 The whole market at a glance|The whole market at a glance]]
+Up: [[Academy Index]] · Previous: [[AC 2.7 The desktop and its command line|The desktop and its command line]] · Next: [[AC 2.9 The whole market at a glance|The whole market at a glance]]

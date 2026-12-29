@@ -171,7 +171,7 @@ Practical consequences:
 
 # Build it in the app
 
-- **See it:** `FUND` in the Terminal shows the funding history of a coin, and the watchlist has a funding column ([[terminal-functions]]).
+- **See it:** `FUND` on the desktop shows the funding history of a coin, and the watchlist has a funding column ([[terminal-functions]]).
 - **Test it as a signal:** in Research, choose **Funding rate (annualised %)** and look at the returns after high and low values ([[signal-lab]], [[positioning]]).
 - **Hedged carry:** Backtest, part **Spot + perpetual**, with every payment and the margin of the short ([[q-two-legs]]).
 - **Ranked carry:** Backtest, part **Ranking of many coins**, sorted by **funding paid**.

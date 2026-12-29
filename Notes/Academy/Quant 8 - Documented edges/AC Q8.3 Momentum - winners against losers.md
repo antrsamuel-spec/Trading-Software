@@ -206,7 +206,7 @@ The **Backtest** tab has a part for this: **Ranking of many coins**. Its startin
 
 The rest of the app helps around it:
 
-- `MOST` in the Terminal ranks the market by its moves, `EQS` filters it, and `SECT` shows whole groups ([[AC 2.9 The whole market at a glance|The whole market at a glance]], [[AC 2.13 Finding markets with a screener|Finding markets with a screener]]).
+- `MOST` on the desktop ranks the market by its moves, `EQS` filters it, and `SECT` shows whole groups ([[AC 2.9 The whole market at a glance|The whole market at a glance]], [[AC 2.13 Finding markets with a screener|Finding markets with a screener]]).
 - `CORR` shows how much the coins you picked move together.
 - In Research you can test **ROC** on several coins, one at a time. This is trend and not ranking, but it shows whether the past return says anything at all.
 

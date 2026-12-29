@@ -2,8 +2,8 @@
  * Every function of the terminal (D-123): one list for the command line, the panels, the help pages and the
  * Academy. A function is typed after a market ("BTC GP") and opens in the active panel; some open a tab instead.
  */
-export type FnGroup = "Markets" | "One market" | "Looking for an edge" | "Charts" | "Live trading activity" | "Options and risk" | "Economy" | "News and events" | "Research tools" | "Terminal";
-export const FN_GROUPS: FnGroup[] = ["Markets", "One market", "Looking for an edge", "Charts", "Live trading activity", "Options and risk", "Economy", "News and events", "Research tools", "Terminal"];
+export type FnGroup = "Markets" | "One market" | "Looking for an edge" | "Charts" | "Live trading activity" | "Options and risk" | "Economy" | "News and events" | "Research tools" | "The app";
+export const FN_GROUPS: FnGroup[] = ["Markets", "One market", "Looking for an edge", "Charts", "Live trading activity", "Options and risk", "Economy", "News and events", "Research tools", "The app"];
 
 export interface Fn {
   code: string;
@@ -74,7 +74,7 @@ export const FUNCTIONS: Fn[] = [
     how: ["BTC COMP ETH SOL 1Y compares three coins over a year, NVDA COMP AMD GOLD two stocks with gold; up to six fit.", "The newest point moves with the live price."] },
   { code: "GP", name: "Price chart", group: "Charts", also: ["CHART", "GRAPH", "G", "GIP", "INTRADAY"], market: true, arg: "a timeframe: 1M, 5M, 1H, 1D ...", lesson: "chart-tour",
     about: "Candles with indicators and your drawings. The newest candle moves with every trade.",
-    how: ["GP 5M sets the timeframe; GIP is short for GP 1M.", "Settings opens styles, scales and the range.", "To draw on it, open the Chart tab with CHARTS."] },
+    how: ["GP 5M sets the timeframe; GIP is short for GP 1M.", "Settings opens styles, scales and the range.", "Draw on it with the drawing bar; press ? with a chart in front for the keys."] },
   { code: "FPC", name: "Footprint", group: "Charts", also: ["FOOTPRINT"], market: true, arg: "a timeframe: 1M, 5M, 15M ...", lesson: "footprint-reading",
     about: "The same live candles, opened into price rows of bought and sold volume.", how: ["Zoom in to read the numbers; drag to go back, up to 24 hours."] },
   { code: "HEAT", name: "Heatmap", group: "Charts", also: ["HEATMAP"], market: true, lesson: "heatmap-reading",
@@ -164,7 +164,6 @@ export const FUNCTIONS: Fn[] = [
   { code: "HIST", name: "Your own data history", group: "Research tools", also: ["OWNDATA", "ARCHIVE"], market: true, lesson: "q-locked-rules",
     about: "Years of open interest and funding, kept on your computer, added to while the app is open and never overwritten.",
     how: ["Press Keep once for each coin. The first load takes a few minutes while this panel is open, and longer in the background.", "Tests with open interest on 1h candles or longer use it and can then go back to 2020.", "The CSV buttons save a copy outside the browser."] },
-  { code: "CHARTS", name: "Chart tab", group: "Research tools", also: ["GRAPHS"], market: true, tab: "chart", about: "The full Chart tab with up to eight charts, the drawing bar and gamma levels.", how: [] },
   { code: "SEAS", name: "Hours, weekdays and months", group: "Looking for an edge", also: ["SEASON", "SEASONS", "SEASONALITY", "HOURS"], market: true, arg: "SIZE or VOLUME, 1Y, 2Y or 3Y, or MONTHS", lesson: "edge-seasons",
     about: "What a market did in every hour of the week and in every month, how large the moves were, and whether the pattern came back in the second half of the time.",
     how: ["BTC SEAS SIZE shows when it moves, whichever way.", "Click an hour to test it with costs.", "Direction by the hour is mostly luck; the size of the moves is not."] },
@@ -199,17 +198,17 @@ export const FUNCTIONS: Fn[] = [
   { code: "OPT", name: "Optimize", group: "Research tools", also: ["OPTIMIZE"], market: false, tab: "optimize", about: "Compare settings, in-sample and unseen.", how: [] },
   { code: "ROB", name: "Robustness", group: "Research tools", also: ["ROBUSTNESS"], market: false, tab: "robustness", about: "Was a result skill, luck or fragile?", how: [] },
   { code: "PORT", name: "Portfolio", group: "Research tools", also: ["PORTFOLIO"], market: false, tab: "portfolio", about: "Several strategies together.", how: [] },
-  { code: "HELP", name: "Help", group: "Terminal", also: ["FUNCTIONS", "?"], market: false, arg: "a function", lesson: "terminal-commands",
+  { code: "HELP", name: "Help", group: "The app", also: ["FUNCTIONS", "?"], market: false, arg: "a function", lesson: "terminal-commands",
     about: "The list of every function, or the page of one function.", how: ["GP HELP explains GP. F1 explains what the active panel shows."] },
-  { code: "SAVE", name: "Save everything to a file", group: "Terminal", also: ["BACKUP", "EXPORT", "RESTORE"], market: false, lesson: "notes-and-files",
+  { code: "SAVE", name: "Save everything to a file", group: "The app", also: ["BACKUP", "EXPORT", "RESTORE"], market: false, lesson: "notes-and-files",
     about: "A copy of everything you made in this app as one file, and putting it back here or on another computer.",
     how: ["To save only what one panel shows, use ⤓ in its title bar."] },
-  { code: "DATA", name: "Data as files", group: "Terminal", also: ["CSV", "DOWNLOAD"], market: true, arg: "a set such as CANDLES, FUNDING, CHAIN, TRADES, YIELDS, FIGURES, OIL or STRAITS, a time step and days", lesson: "data-files",
+  { code: "DATA", name: "Data as files", group: "The app", also: ["CSV", "DOWNLOAD"], market: true, arg: "a set such as CANDLES, FUNDING, CHAIN, TRADES, YIELDS, FIGURES, OIL or STRAITS, a time step and days", lesson: "data-files",
     about: "Candles, funding, options, recorded levels, yields, inflation, oil and shipping as files for a spreadsheet or your own programs.",
     how: ["BTC DATA CANDLES 5M 30 loads 30 days of five-minute candles.", "Look at the first and last lines, then save the file.", "BOOKS and LEVELS hold what this app wrote down itself while it was open."] },
-  { code: "ACAD", name: "Academy", group: "Terminal", also: ["ACADEMY", "LEARN"], market: false, tab: "academy", about: "Lessons on trading and every tool.", how: [] },
-  { code: "PDF", name: "Appearance", group: "Terminal", also: ["APPEARANCE", "SETTINGS", "COLORS"], market: false, tab: "appearance", about: "Layout and colours of the app.", how: [] },
-  { code: "LAW", name: "Legal", group: "Terminal", also: ["LEGAL"], market: false, tab: "legal", about: "Imprint, terms, privacy and data sources.", how: [] },
+  { code: "ACAD", name: "Academy", group: "The app", also: ["ACADEMY", "LEARN"], market: false, tab: "academy", about: "Lessons on trading and every tool.", how: [] },
+  { code: "PDF", name: "Appearance", group: "The app", also: ["APPEARANCE", "SETTINGS", "COLORS"], market: false, tab: "appearance", about: "Layout and colours of the app.", how: [] },
+  { code: "LAW", name: "Legal", group: "The app", also: ["LEGAL"], market: false, tab: "legal", about: "Imprint, terms, privacy and data sources.", how: [] },
 ];
 
 const BY_WORD = new Map<string, Fn>();

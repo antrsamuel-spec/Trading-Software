@@ -85,7 +85,7 @@ describe("accounts (D-138)", () => {
 describe("the three places (D-138)", () => {
   it("puts every tab into one place and shares Legal and Appearance", () => {
     expect(["terminal", "news", "research", "builder", "backtest", "optimize", "robustness", "portfolio"].map(placeOf)).toEqual(Array(8).fill("terminal"));
-    expect(placeOf("chart")).toBe("chart"); expect(placeOf("academy")).toBe("academy"); expect(placeOf("legal")).toBeNull();
-    expect(belongs("news", "chart")).toBe(false); expect(belongs("legal", "chart")).toBe(true); expect(belongs("appearance", null)).toBe(true); expect(belongs("chart", null)).toBe(false);
+    expect(placeOf("academy")).toBe("academy"); expect(placeOf("legal")).toBeNull();
+    expect(belongs("news", "academy")).toBe(false); expect(belongs("legal", "academy")).toBe(true); expect(belongs("appearance", null)).toBe(true); expect(belongs("terminal", null)).toBe(false);
   });
 });

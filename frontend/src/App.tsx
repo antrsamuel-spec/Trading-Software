@@ -23,7 +23,6 @@ import { NextEvent } from "./components/CalendarTab";
 import { AlarmCenter } from "./components/AlarmCenter";
 import { DataHealth } from "./components/DataHealth";
 import { PriceStrip } from "./components/PriceStrip";
-import { ChartTab } from "./components/ChartTab";
 import { Guard } from "./components/Guard";
 import { loadNewsSettings, NewsAlerts, NewsTab, saveNewsSettings, type NewsSettings } from "./components/NewsTab";
 import { OptimizeTab } from "./components/OptimizeTab";
@@ -42,16 +41,15 @@ import type { RobustnessSeed, Setup } from "./setup";
 import { runKept } from "./options/record";
 import { CommandLine } from "./terminal/CommandLine";
 import { parseCommand } from "./terminal/command";
-import { pickMenu, remember, runIn, showAlone, terminal } from "./terminal/store";
+import { pickMenu, place as placeCommand, remember, showAlone, terminal } from "./terminal/store";
 import { TerminalTab } from "./terminal/TerminalTab";
 import { applyAppearance, loadAppearance, ThemeVersionContext, themeVersion, type Appearance } from "./theme";
 import { coinName } from "./tickers";
 
-type Tab = "terminal" | "chart" | "news" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "legal" | "academy" | "appearance";
+type Tab = "terminal" | "news" | "research" | "builder" | "backtest" | "optimize" | "robustness" | "portfolio" | "legal" | "academy" | "appearance";
 
 const TABS: { id: Tab; label: string; hint: string }[] = [
-  { id: "terminal", label: "Terminal", hint: "Type a market and a function" },
-  { id: "chart", label: "Chart", hint: "Candles, footprints and gamma levels" },
+  { id: "terminal", label: "Desktop", hint: "Charts and every market page, each in its own window" },
   { id: "news", label: "News", hint: "Latest headlines and the event calendar" },
   { id: "research", label: "Research", hint: "Does a signal predict anything?" },
   { id: "builder", label: "Builder", hint: "Build your own strategy" },
@@ -114,7 +112,9 @@ export function App() {
   const demo = useMemo(() => (demoKey && guideStop?.kind === "chart" ? { stop: guideStop, key: demoKey } : null), [demoKey, guideStop]);
   // A tour stop may need another chart type on screen: handed over once per visit to the stop.
   const tourView = useMemo(() => (guide && guideStop?.kind === "tour" && guideStop.view ? { key: `${guide.lesson}:${guide.index}`, view: guideStop.view } : null), [guide, guideStop]);
-  // Or a page of the terminal (D-144): opened once per visit to the stop, as soon as the markets are known.
+  // A stop on the price chart needs a chart window to point into.
+  const tourChart = guide && guideStop?.kind === "tour" && guideStop.tab === "chart" ? `${guide.lesson}:${guide.index}` : null;
+  // Or a page of the desktop (D-144): opened once per visit to the stop, as soon as the markets are known.
   const tourRun = guide && guideStop?.kind === "tour" ? guideStop.run : null, tourKey = tourRun ? `${guide!.lesson}:${guide!.index}` : null, symbols = meta?.symbols, known = symbols !== undefined;
   useEffect(() => {
     if (!tourKey || !tourRun || !symbols) return;
@@ -127,7 +127,8 @@ export function App() {
     const stop = target ? lessonStops(target)[index]?.stop : undefined;
     if (!stop) return;
     setGuide({ lesson, index });
-    setTab((stop.kind === "chart" ? "chart" : stop.tab) as Tab);
+    // "chart" is what older lessons call the price chart: it is a window of the desktop now.
+    setTab((stop.kind === "chart" || stop.tab === "chart" ? "terminal" : stop.tab) as Tab);
   }, [setTab]);
   const academyNav: AcademyNav = useMemo(() => ({
     openLesson: (id, step) => {
@@ -154,7 +155,7 @@ export function App() {
   useEffect(() => { startEngine(); void engineReady().then(refreshLegal).catch(() => {}); }, [refreshLegal]);
   // Market data only after the visitor confirmed the notice, which says their browser contacts Binance, Deribit and Bluesky (D-094).
   const [consented, setConsented] = useState(false);
-  const [charted, setCharted] = useState<string[]>([]);
+  const [charted, setCharted] = useState<string[] | null>([]);
   const [pick, setPick] = useState<{ symbol: string; key: number } | null>(null);
   const legalState: LegalState = useMemo(() => ({
     ...legalInfo,
@@ -199,8 +200,8 @@ export function App() {
   // The record of the open options (D-144), for the coins that were asked for.
   useEffect(() => { if (consented) runKept(); }, [consented]);
 
-  // The command line (D-123). Some functions open a tab; the others run in the terminal's active panel.
-  const runCommand = useCallback((text: string): string | null => {
+  // The command line (D-123). Some functions open a tab; the others run on the desktop, in a new window when `fresh`.
+  const runCommand = useCallback((text: string, fresh = false): string | null => {
     if (!symbols) return "The list of markets is still loading.";
     const p = parseCommand(text, symbols), { active } = terminal();
     if (!p.ok) return p.message;
@@ -208,22 +209,21 @@ export function App() {
     const { symbol, fn } = p.command;
     remember(text);
     setGuide(null);
-    // On the Chart tab a market alone changes the chart in front of you.
-    if (fn?.tab || (!fn && tab === "chart")) {
+    if (fn?.tab) {
       if (symbol) setPick((was) => ({ symbol, key: (was?.key ?? 0) + 1 }));
       if (fn?.part) setResearchPart((was) => ({ mode: fn.part as ResearchMode, key: (was?.key ?? 0) + 1 }));
-      setTab((fn?.tab ?? "chart") as Tab);
+      setTab(fn.tab as Tab);
     } else {
-      runIn(active, p.command);
+      placeCommand(p.command, fresh);
       setTab("terminal");
     }
     return null;
-  }, [symbols, tab, setTab]);
+  }, [symbols, setTab]);
+  const openNew = useCallback((text: string) => { runCommand(text, true); }, [runCommand]);
   const runHere = useCallback((text: string) => { runCommand(text); }, [runCommand]);
-  // The terminal starts when it is first opened; its panels then stay as they are.
+  // The desktop starts when it is first opened; its windows then stay as they are.
   const [terminalUsed, setTerminalUsed] = useState(false);
-  const [chartUsed, setChartUsed] = useState(false);
-  useEffect(() => { if (tab === "terminal") setTerminalUsed(true); if (tab === "chart") setChartUsed(true); }, [tab]);
+  useEffect(() => { if (tab === "terminal") setTerminalUsed(true); }, [tab]);
 
   const current = TABS.find((x) => x.id === tab);
   // The sections can be dragged into another order (D-173); Legal and Appearance stay at the end.
@@ -242,10 +242,10 @@ export function App() {
   const dragSection = useReorder("section", (id, over) => { if (movable.includes(over as Tab)) shiftSection(id, movable.indexOf(over as Tab)); });
   const nav = (
     <nav className="tabs" role="tablist" aria-orientation={appearance.layout === "tabs" ? "horizontal" : "vertical"}>
-      <button type="button" id="go-start" title="Start page: choose Terminal, Charts or Academy" onClick={() => setTab(null)}>
+      <button type="button" id="go-start" title="Start page: choose the Desktop or the Academy" onClick={() => setTab(null)}>
         {ICONS.start}
         <span>Start</span>
-        <span className="tab-hint">Terminal, Charts or Academy</span>
+        <span className="tab-hint">Desktop or Academy</span>
       </button>
       {listed.map((t) => (
         <button
@@ -294,11 +294,11 @@ export function App() {
         {/* A section's own buttons, where the layout puts them in this bar (D-172). */}
         <span id="topbar-tools" className="topbar-tools" />
         <span className="grow" />
-        {consented && meta && <PriceStrip charted={charted} place={tab === "chart" || tab === "terminal" ? tab : "other"} symbols={meta.symbols} title="OBRIUM"
-          onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}
+        {consented && meta && <PriceStrip charted={charted ?? []} place={tab !== "terminal" ? "other" : charted ? "chart" : "terminal"} symbols={meta.symbols} title="OBRIUM"
+          onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("terminal"); }} />}
         {consented && <DataHealth />}
         {consented && meta && <AlarmCenter symbols={meta.symbols} zone={zone}
-          onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("chart"); }} />}
+          onPick={(symbol) => { setPick((p) => ({ symbol, key: (p?.key ?? 0) + 1 })); setTab("terminal"); }} />}
         {consented && <NextEvent onOpen={() => setTab("news")} />}
           <select id="timezone" aria-label="Time zone" title="Time zone of every time in the app" value={zone} onChange={(e) => setZone(e.target.value as Zone)}>
             {ZONES.map((z) => (
@@ -319,12 +319,8 @@ export function App() {
       {meta && strategies && (
         <>
           <section className="tab-panel" hidden={tab !== "terminal"}>
-        <Guard label="The Terminal tab">
-            {terminalUsed && <TerminalTab meta={meta} zone={zone} visible={tab === "terminal"} onRun={runHere} />}</Guard>
-      </section>
-          <section className="tab-panel" hidden={tab !== "chart"}>
-        <Guard label="The Chart tab">
-            {chartUsed && <ChartTab meta={meta} zone={zone} visible={tab === "chart"} demo={demo} tourView={tourView}
+        <Guard label="The Desktop tab">
+            {terminalUsed && <TerminalTab meta={meta} zone={zone} visible={tab === "terminal"} onRun={runHere} onOpen={openNew} demo={demo} tourView={tourView} tourChart={tourChart}
               execution={strategies.execution_defaults} onDemo={onDemo} onCharted={setCharted} pick={pick} />}</Guard>
       </section>
           <section className="tab-panel scroll" hidden={tab !== "research"}>

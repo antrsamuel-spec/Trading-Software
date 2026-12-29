@@ -43,7 +43,7 @@ Freshness, provisional bars, contract rolls and data checks. The chart tells you
 | 2.4 | [[AC 2.4 Where the data comes from and how it is checked\|Where the data comes from and how it is checked]] | This app | 6 |
 | 2.5 | [[AC 2.5 Several charts, indicators and resizing\|Several charts, indicators and resizing]] | This app | 9 |
 | 2.6 | [[AC 2.6 Live candles and the orderbook\|Live candles and the orderbook]] | This app | 9 |
-| 2.7 | [[AC 2.7 The terminal and its command line\|The terminal and its command line]] | This app | 7 |
+| 2.7 | [[AC 2.7 The desktop and its command line\|The desktop and its command line]] | This app | 7 |
 | 2.8 | [[AC 2.8 The terminal's functions\|The terminal's functions]] | This app | 9 |
 | 2.9 | [[AC 2.9 The whole market at a glance\|The whole market at a glance]] | This app | 7 |
 | 2.10 | [[AC 2.10 Know the coin, and compare it\|Know the coin, and compare it]] | This app | 9 |

@@ -74,7 +74,7 @@ describe("the Terminal's floating panels", () => {
     const t = await fresh();
     t.runIn(t.terminal().active, { symbol: "ETH", fn: null, arg: "" });
     expect([t.terminal().tiles.length, t.terminal().floats.length]).toEqual([0, 1]);
-    t.addPanel(2);
+    t.openWindow("HELP");
     expect(t.terminal().floats).toHaveLength(2);
     expect(t.terminal().active).toBe(t.terminal().floats[1]!.cell);
     for (const f of [...t.terminal().floats]) t.closePanel(f.cell);
@@ -83,7 +83,7 @@ describe("the Terminal's floating panels", () => {
 
   it("dock, float again, and are kept and saved in views", async () => {
     const t = await fresh();
-    t.addPanel(2); t.addPanel(2);
+    t.openWindow("HELP"); t.openWindow("HELP");
     const [a, b] = t.terminal().floats.map((f) => f.cell) as [number, number];
     t.floatPanel(a, 2);
     expect([t.terminal().tiles.map((x) => x.cell), t.terminal().floats.map((x) => x.cell)]).toEqual([[a], [b]]);

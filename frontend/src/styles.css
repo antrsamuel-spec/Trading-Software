@@ -1412,3 +1412,19 @@ tr.clickable[aria-selected="true"] td { background: var(--accent-soft); }
 .forward-tests thead th { color: var(--muted); }
 .forward-tests article button { margin-right: 8px; }
 .backup-reminder { position: fixed; right: 12px; bottom: 28px; z-index: 80; max-width: 360px; padding: 10px 14px; font-size: 12.5px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px var(--shadow); }
+
+/* The desktop: its taskbar and the list of everything that can be opened. */
+.desk-taskbar { display: flex; align-items: center; gap: 4px; flex: none; min-height: 32px; padding: 0 var(--side); background: var(--bg); border-top: 1px solid var(--border); font-size: 12px; overflow-x: auto; white-space: nowrap; }
+.desk-taskbar > .grow { flex: 1; }
+.desk-taskbar > button { flex: none; max-width: 210px; overflow: hidden; text-overflow: ellipsis; padding: 3px 9px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
+.desk-taskbar > button b { color: var(--muted); }
+.desk-taskbar > button.active { border-color: var(--accent-line); background: var(--accent-soft); }
+.desk-taskbar > button.away { opacity: 0.55; border-style: dashed; }
+.pop#desk-launcher { width: min(860px, 92vw); max-width: none; }
+.launcher { display: flex; flex-direction: column; gap: 8px; }
+.launcher input { width: 100%; }
+.launcher-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; align-items: start; }
+.launcher-groups h4 { margin: 0 0 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.launcher-groups button { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 3px 6px; background: none; border: 0; border-radius: var(--radius); color: var(--text); text-align: left; cursor: pointer; }
+.launcher-groups button:hover, .launcher-groups button:focus-visible { background: var(--accent-soft); }
+.launcher-groups kbd { color: var(--accent); font: 600 11px var(--font-mono); }

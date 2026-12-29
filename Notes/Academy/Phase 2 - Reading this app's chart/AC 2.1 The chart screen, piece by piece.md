@@ -8,7 +8,7 @@ source: frontend/src/academy/lessons/p2-1-chart-tour.lesson
 
 # 2.1 The chart screen, piece by piece
 
-> **In plain words:** A guided tour of the Chart tab: chart type, market, timeframe, range, data source, the readout and the data's age.
+> **In plain words:** A guided tour of a chart window: chart type, market, timeframe, range, data source, the readout and the data's age.
 
 Up: [[Academy Index]] · Previous: [[AC 1.6 Volume|Volume]] · Next: [[AC 2.2 Fresh, stale and provisional data|Fresh, stale and provisional data]]
 
@@ -33,7 +33,7 @@ Up: [[Academy Index]] · Previous: [[AC 1.6 Volume|Volume]] · Next: [[AC 2.2 Fr
 
 ## Step 1: The toolbar
 
-The Chart tab is where you look at a market. Everything is set in the one bar above the chart, from left to right:
+A chart window on the desktop is where you look at a market. Everything is set in the one bar above the chart, from left to right:
 
 1. **Chart type**: candles, footprint (lesson [[AC 3.13 The footprint - every button and number|The footprint: every button and number]]), orderbook or heatmap.
 2. **Symbol**: the market. Type a ticker or name; the box suggests matches and related coins (more than 500 perpetuals).

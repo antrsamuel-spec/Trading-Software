@@ -1,4 +1,9 @@
 /** Small parts shared by the terminal's screens (D-123). */
+import type { ExecutionSettings } from "../api";
+import type { DemoResult } from "../academy/demos";
+import type { DemoRequest } from "../academy/guide";
+import type { Tool } from "../chart/drawTools";
+import type { Look } from "../chart/look";
 import { record } from "../errorLog";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -8,7 +13,21 @@ import { priceBoard } from "../live/prices";
 import { nextTry } from "../nextTry";
 import { subscribeTerminal, terminal, type Page } from "./store";
 
-export interface ScreenProps { i: number; page: Page; meta: Meta; zone: Zone; visible: boolean; symbol: SymbolInfo | undefined }
+/** What the desktop hands to its chart windows. */
+export interface ChartHost {
+  /** Start of the element ids: the first chart has the plain ones. */
+  prefix: string;
+  /** The window in front: its keyboard shortcuts are on. */
+  active: boolean;
+  tool: Tool;
+  onToolDone: () => void;
+  demo: DemoRequest | null;
+  onDemo?: (key: string, result: DemoResult | "loading") => void;
+  execution?: ExecutionSettings;
+  /** Gives every chart window the same look. */
+  onLookAll: (look: Look) => void;
+}
+export interface ScreenProps { i: number; page: Page; meta: Meta; zone: Zone; visible: boolean; symbol: SymbolInfo | undefined; host?: ChartHost }
 
 export const useTerminal = () => useSyncExternalStore(subscribeTerminal, terminal);
 

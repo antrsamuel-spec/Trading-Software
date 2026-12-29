@@ -1,6 +1,6 @@
 /**
- * Live prices in the top bar (D-107). Nothing is shown twice (D-124): on the Chart tab the charted markets are left
- * out, because their charts show the price; on the Terminal tab there is no strip, because its panels show prices.
+ * Live prices in the top bar (D-107). Nothing is shown twice (D-124): with only chart windows open the charted markets are left
+ * out, because their charts show the price; with other pages open there is no strip, because they show prices.
  */
 import { useEffect, useState } from "react";
 

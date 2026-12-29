@@ -13,7 +13,7 @@ import { alarmLevel } from "./live/alarms";
 import { foldStories } from "./news/classify";
 import { bySector, sectorOf, summary, type Market } from "./terminal/sectors";
 import { treemap } from "./terminal/treemap";
-import { addList, addPanel, cleanTerminal, closePanel, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openBefore, openDesk, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setLayout, setPage, terminal, toggleWatch } from "./terminal/store";
+import { addList, cleanTerminal, closePanel, defaultTerminal, deleteList, goBack, listNamed, loadSymbol, openBefore, openWindow, openDesk, openView, pickSymbol, resetTerminalStore, runIn, saveView, setGroup, setLayout, setPage, terminal, toggleWatch } from "./terminal/store";
 import { fills } from "./chart/tiles";
 import { DESKS } from "./terminal/desks";
 import { presetById } from "./chart/layouts";
@@ -136,19 +136,18 @@ describe("panels", () => {
     runIn(0, { symbol: "SOL", fn: null, arg: "" });
     expect(terminal().panels[0]!.fn).toBe("DES");
   });
-  it("panels can be added and closed; a panel keeps its number (D-130)", () => {
-    addPanel(2);
+  it("windows can be opened and closed; a window keeps its number (D-130)", () => {
+    openWindow("HELP");
     expect(terminal()).toMatchObject({ active: 4, layout: "custom" });
-    expect(terminal().panels[4]).toMatchObject({ fn: "HELP", group: terminal().panels[0]!.group });
     closePanel(2);
-    expect(terminal().tiles.map((t) => t.cell).sort()).toEqual([0, 1, 3, 4]);
+    expect(terminal().tiles.map((t) => t.cell).sort()).toEqual([0, 1, 3]);
     expect(fills(terminal().tiles)).toBe(true);
     saveView("five"); setLayout("1"); openView("five");
-    expect(terminal().tiles).toHaveLength(4);
-    addPanel(2);
+    expect([terminal().tiles.length, terminal().floats.length]).toEqual([3, 1]);
+    openWindow("HELP");
     expect(terminal().active).toBe(2);   // the free number is used again
-    for (let i = 0; i < 20; i++) addPanel(2);
-    expect(terminal().tiles).toHaveLength(12);
+    for (let i = 0; i < 20; i++) openWindow("HELP");
+    expect(terminal().tiles.length + terminal().floats.length).toBe(12);
     for (let i = 0; i < 12; i++) closePanel(i);
     expect(terminal().tiles).toEqual([]);   // closing the last one leaves the empty screen (D-177)
   });

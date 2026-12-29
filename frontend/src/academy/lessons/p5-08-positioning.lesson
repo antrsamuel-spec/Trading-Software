@@ -87,7 +87,7 @@ The app therefore:
 
 Today's statistics come from Binance's live endpoints (its daily file appears the next morning); the app's check script `scripts/verify_alt_data.py` confirmed that both give the same numbers. The first run downloads about a minute of data per year of 5-minute history, then uses the local cache.
 
-For longer tests, keep a coin in the Terminal function `HIST`: rules that use only open interest and funding then run over up to six years on candles of 1 hour or longer. The ratios stay limited to about three years per test.
+For longer tests, keep a coin in the desktop function `HIST`: rules that use only open interest and funding then run over up to six years on candles of 1 hour or longer. The ratios stay limited to about three years per test.
 :::
 
 # The raw number, its change, or its z-score?

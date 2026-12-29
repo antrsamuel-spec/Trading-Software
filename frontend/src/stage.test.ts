@@ -58,7 +58,7 @@ describe("the Terminal's empty screen", () => {
 
   it("allows closing the last panel, and stays empty", async () => {
     const t = await fresh();
-    t.addPanel(2);
+    t.openWindow("HELP");
     expect(t.terminal().floats).toHaveLength(1);
     t.closePanel(t.terminal().floats[0]!.cell);
     expect([t.terminal().tiles, t.terminal().floats]).toEqual([[], []]);

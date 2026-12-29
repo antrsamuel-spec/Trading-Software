@@ -1,4 +1,5 @@
 /** The terminal's charts, news, calendar, alarms and help (D-123). */
+import type { Meta } from "../api";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { LearnLink } from "../academy/LearnLink";
@@ -6,7 +7,7 @@ import { countdown, ECONOMY, KIND_LABELS, officialEvents, visible as matching } 
 import { calendarFeed } from "../calendar/live";
 import { cleanCell, defaultCell, type CellSettings, type ChartType } from "../chart/layouts";
 import { useAlarms } from "../components/AlarmCenter";
-import { ChartPanel } from "../components/ChartTab";
+import { ChartPanel } from "../components/ChartPanel";
 import { normalizeDays, sourceFor } from "../components/DataSelector";
 import { noResult, resultOf } from "../economy/figures";
 import { useResults } from "../economy/useResults";
@@ -22,36 +23,44 @@ import { coinName } from "../tickers";
 import { timeframe } from "./command";
 import { FN, FN_GROUPS, FUNCTIONS, type Fn } from "./functions";
 import { LiveState, priceText, useFeed, usePrices, useTerminal, type ScreenProps } from "./parts";
-import { loadSymbol, patchTerminal, pickSymbol, setChart, setMenu, setPage } from "./store";
+import { loadSymbol, patchTerminal, pickSymbol, setChart, setMenu, setPage, terminal, type Page } from "./store";
 
 const TYPE_OF: Record<string, ChartType> = { GP: "candles", FPC: "footprint", HEAT: "liveheat", MDM: "livescreen" };
-const CODE_OF: Record<ChartType, string> = { candles: "GP", footprint: "FPC", liveheat: "HEAT", livescreen: "MDM", tape: "QR" };
+const CODE_OF: Record<ChartType, string> = { candles: "GP", footprint: "FPC", liveheat: "HEAT", livescreen: "MDM", tape: "GP" };
 
-/** GP, FPC, HEAT, MDM: the same charts as in the Chart tab. */
-export function ChartScreen({ i, page, meta, zone, visible }: ScreenProps) {
+/** The settings of a chart window: what was saved for it, with the window's market, function and timeframe. */
+export function chartSettings(page: Page & { chart?: unknown }, meta: Meta): CellSettings {
+  const at = (interval: string, source: string) => ({ symbol: page.symbol, interval, source: sourceFor(meta, page.symbol, source),
+    days: normalizeDays(meta, interval, meta.default_lookback_days[interval] ?? 20) });
+  const c = cleanCell(page.chart, defaultCell(at("5m", meta.default_source)));
+  const interval = timeframe(page.arg, meta.intervals) ?? c.selection.interval;
+  const days = c.selection.interval === interval ? c.selection.days : meta.default_lookback_days[interval] ?? 20;
+  // The trade list of a chart is a view of the price chart window.
+  const type = page.fn === "GP" && c.chartType === "tape" ? "tape" : TYPE_OF[page.fn] ?? "candles";
+  return { ...c, chartType: type, selection: { ...at(interval, c.selection.source), days: normalizeDays(meta, interval, days) } };
+}
+
+/** Saves a chart window's settings; a changed market, view or timeframe changes the window with them. */
+export function changeChart(i: number, meta: Meta, patch: Partial<CellSettings>): void {
+  const page = terminal().panels[i]!, before = chartSettings(page, meta), next = { ...before, ...patch }, s = next.selection;
+  setChart(i, next);
+  if (s.symbol !== page.symbol) loadSymbol(i, s.symbol);
+  const fn = next.chartType !== before.chartType ? CODE_OF[next.chartType] : page.fn;
+  const arg = s.interval !== before.selection.interval ? s.interval.toUpperCase() : page.arg;
+  if (fn !== page.fn || arg !== page.arg) setPage(i, { fn, arg });
+}
+
+/** GP, FPC, HEAT, MDM: the charts, with everything they can do. */
+export function ChartScreen({ i, page, meta, zone, visible, host }: ScreenProps) {
   const { panels, full, active } = useTerminal();
-  const saved = panels[i]!.chart, type = TYPE_OF[page.fn] ?? "candles";
-  const settings = useMemo((): CellSettings => {
-    const at = (interval: string, source: string) => ({ symbol: page.symbol, interval, source: sourceFor(meta, page.symbol, source),
-      days: normalizeDays(meta, interval, meta.default_lookback_days[interval] ?? 20) });
-    const c = cleanCell(saved, defaultCell(at("5m", meta.default_source)));
-    const interval = timeframe(page.arg, meta.intervals) ?? c.selection.interval;
-    const days = c.selection.interval === interval ? c.selection.days : meta.default_lookback_days[interval] ?? 20;
-    return { ...c, chartType: type, selection: { ...at(interval, c.selection.source), days: normalizeDays(meta, interval, days) } };
-  }, [saved, type, page.fn, page.arg, page.symbol, meta]);
-  const change = (patch: Partial<CellSettings>) => {
-    const next = { ...settings, ...patch }, s = next.selection;
-    setChart(i, next);
-    if (s.symbol !== page.symbol) loadSymbol(i, s.symbol);
-    const fn = next.chartType !== type ? CODE_OF[next.chartType] : page.fn;
-    const arg = s.interval !== settings.selection.interval ? s.interval.toUpperCase() : page.arg;
-    if (fn !== page.fn || arg !== page.arg) setPage(i, { fn, arg });
-  };
+  const saved = panels[i]!.chart;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const settings = useMemo(() => chartSettings({ ...page, chart: saved }, meta), [saved, page.fn, page.arg, page.symbol, meta]);
   return (
-    <IdPrefix.Provider value={`t${i + 1}-`}>
-      {/* Single-key shortcuts are off here: every key goes to the command line. */}
-      <ChartPanel active={false} onActivate={() => { /* the panel does it */ }} meta={meta} zone={zone} visible={visible} index={i + 10} settings={settings} onSettings={change}
-        demo={null} multi maximized={false} tool="none" onToolDone={() => { /* no drawing here */ }} onMaximize={() => patchTerminal({ full: !(full && active === i), active: i })} />
+    <IdPrefix.Provider value={host?.prefix ?? `t${i + 1}-`}>
+      <ChartPanel active={!!host?.active} onActivate={() => { /* the window does it */ }} meta={meta} zone={zone} visible={visible} index={i} settings={settings}
+        onSettings={(patch) => changeChart(i, meta, patch)} onLookAll={host?.onLookAll} demo={host?.demo ?? null} execution={host?.execution} onDemo={host?.onDemo}
+        multi={false} maximized={false} tool={host?.tool ?? "none"} onToolDone={host?.onToolDone ?? (() => {})} onMaximize={() => patchTerminal({ full: !(full && active === i), active: i })} />
     </IdPrefix.Provider>
   );
 }
@@ -188,8 +197,8 @@ export function Help({ i, page, onRun }: ScreenProps & { onRun: (command: string
       </div>
       <h4>Keys</h4>
       <table className="term-table keys"><tbody>
-        {[["Any letter", "Starts typing on the command line (in the Terminal tab)"], ["Ctrl+K", "Goes to the command line from any tab"], ["Enter", "Runs the command"], ["↑ ↓", "Moves through the suggestions, or through earlier commands"],
-          ["Esc", "Clears the command line"], ["Alt+1 to Alt+4", "Chooses a panel"], ["Backspace", "Goes back one page in the active panel"], ["F1", "Explains the active panel"]].map(([k, v]) => <tr key={k}><th scope="row"><kbd>{k}</kbd></th><td className="wide">{v}</td></tr>)}
+        {[["Any letter", "Starts typing on the command line (on the desktop)"], ["Ctrl+K", "Goes to the command line from any tab"], ["Enter", "Opens the command in a new window"], ["Shift+Enter", "Runs it in the window in front"], ["↑ ↓", "Moves through the suggestions, or through earlier commands"],
+          ["Esc", "Clears the command line"], ["Alt+1 to Alt+9", "Chooses a docked window"], ["Backspace", "Goes back one page in the active panel"], ["F1", "Explains the active panel"]].map(([k, v]) => <tr key={k}><th scope="row"><kbd>{k}</kbd></th><td className="wide">{v}</td></tr>)}
       </tbody></table>
     </div>
   );

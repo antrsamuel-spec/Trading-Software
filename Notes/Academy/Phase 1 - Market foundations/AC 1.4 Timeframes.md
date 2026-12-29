@@ -32,7 +32,7 @@ Up: [[Academy Index]] · Previous: [[AC 1.3 Reading a candlestick|Reading a cand
 
 ## Step 1: One market, many zoom levels
 
-A **timeframe** is how much time each candle covers. The Chart tab offers 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 12h, 1D (one trading day), 1w (from Monday) and 1M (a calendar month) using the buttons in the toolbar. In the box after them you can type any other number of minutes or hours under a day, such as 7m or 8h, and press Enter (the , key jumps to the box). A day that does not divide evenly ends with a shorter candle.
+A **timeframe** is how much time each candle covers. A chart window offers 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 12h, 1D (one trading day), 1w (from Monday) and 1M (a calendar month) using the buttons in the toolbar. In the box after them you can type any other number of minutes or hours under a day, such as 7m or 8h, and press Enter (the , key jumps to the box). A day that does not divide evenly ends with a shorter candle.
 
 Longer candles are built from shorter ones. A 1-hour candle is exactly the combination of the twelve 5-minute candles inside that hour:
 

@@ -8,7 +8,7 @@ source: frontend/src/academy/lessons/p2-5-chart-layouts.lesson
 
 # 2.5 Several charts, indicators and resizing
 
-> **In plain words:** Show up to eight charts at once, move and resize them freely, tell them apart, add indicators, and draw on any chart from one floating bar.
+> **In plain words:** Open many charts as windows, move, resize and put them away, add indicators, and draw on any chart from one floating bar.
 
 Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]] · Next: [[AC 2.6 Live candles and the orderbook|Live candles and the orderbook]]
 
@@ -33,14 +33,14 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 
 ## Step 1: Why more than one chart
 
-Traders often watch the same market on several timeframes at once: a 1-hour chart for the bigger picture and a 5-minute chart for detail. Others compare two markets, such as Bitcoin and Ether, side by side. The Chart tab can show up to eight charts.
+Traders often watch the same market on several timeframes at once: a 1-hour chart for the bigger picture and a 5-minute chart for detail. Others compare two markets, such as Bitcoin and Ether, side by side. The desktop holds up to twelve windows, charts or other pages.
 
 > [!example] In the app: Chart tab
 > The *Show me* button opens the Chart tab and outlines the part described here.
 >
-> Pick a layout here: one chart, two side by side, two stacked, one large with two small, three side by side, two by two, or three by two. It is only a start: you can change everything afterwards.
+> Pick a layout here: one window, two side by side, two stacked, one large with two small, three side by side, two by two, or three by two. The open windows take its places; any more wait in the bar at the bottom. It is only a start: you can change everything afterwards.
 
-Each chart has its own market, timeframe, chart type, gamma levels and indicators. Each chart has one bar. It starts with the chart type; with more than one chart, also with its number. The number of the chart you clicked last is highlighted; keyboard shortcuts act on that chart. Everything that is not in the bar is under **Settings**.
+The desktop is empty at first. Open a chart with the buttons in the middle, with **+ Open**, or by typing a command such as `ETH GP`. Each window has a title bar with its number, its colour group, its market and its name, and a chart has its own bar under it, which starts with the chart type. The outlined window is in front; keyboard shortcuts act on it. Everything that is not in a chart's bar is under **Settings**.
 
 There are four chart types:
 
@@ -51,20 +51,21 @@ There are four chart types:
 | **Orderbook** | The orders waiting at each price, candles of a few seconds and the list of trades, live |
 | **Heatmap** | How the waiting orders change over time, live, kept only while the chart is open |
 
- Tick **Same market in all charts** to change the market everywhere at once while each chart keeps its timeframe. The square button in a bar shows one chart alone; press it again for the others.
+ Give charts the same **colour** in their title bars to change the market in all of them at once, while each keeps its timeframe. The square button in a title bar lets one window fill the desktop; press it again for the others.
 
 ## Step 2: Moving and resizing
 
-The charts always fill the whole area. Change one, and its neighbours adjust by themselves.
+A new window floats: drag its title bar to move it and any edge or corner to resize it, and click it to bring it to the front. Drag it to an edge of the screen and it takes that half or quarter. Docked windows (the ⧉ button, or a layout) fill their area together: change one, and its neighbours adjust by themselves.
 
 | You want to | Do this |
 |---|---|
-| Resize one chart | Drag the line beside or below it. Where four corners meet, only the two charts at that piece of line change |
-| Change width and height together | Drag the corner where the lines meet, at the bottom right of a chart |
+| Resize a docked chart | Drag the line beside or below it. Where four corners meet, only the two windows at that piece of line change |
+| Change width and height together | Drag the corner where the lines meet, at the bottom right of a window |
 | Move a whole line across all charts | Hold **Shift** while you drag |
-| Move a chart | Drag the dotted handle at the start of its bar. Drop it in the **middle** of another chart to change places, near a **side** to put it there, or at the outer **edge** to give it the whole side. The yellow area shows where it will go; **Esc** cancels |
-| Open another chart | **+ Add chart**. It appears next to the chart in use, on the next longer timeframe |
-| Close a chart | **×** in its bar. The others fill its space |
+| Move a docked chart | Drag its title bar. Drop it in the **middle** of another window to change places, near a **side** to put it there, or at the outer **edge** to give it the whole side. The coloured area shows where it will go; **Esc** cancels |
+| Open another chart | **+ Open**, or a command such as `BTC GP 1H`. It takes over the look of the chart in front |
+| Put a window away | **–** in its title bar. It waits in the bar at the bottom; click it there to bring it back |
+| Close a window | **×** in its title bar |
 | Start again | Double-click a line, press **Equal sizes**, or choose a layout |
 
 With the keyboard: move to a line or a handle with Tab, then press an arrow key. The app remembers your arrangement in this browser.
@@ -179,7 +180,7 @@ Press **?** for the keyboard shortcuts: 1 to 9 for the timeframe, / to search a 
 - C. Switch the timeframe back and forth
 
 > [!success]- Answer
-> **A. Choose a two-chart layout, set one chart to 4h and the other to 5m** Each chart in a layout keeps its own timeframe; "Same market in all charts" keeps them on one coin.
+> **A. Choose a two-chart layout, set one chart to 4h and the other to 5m** Each chart window keeps its own timeframe; giving them one colour keeps them on one coin.
 
 **2. How do you make the RSI pane taller?**
 

@@ -33,7 +33,7 @@ Up: [[Academy Index]] · Previous: [[AC 1.5 Trading hours and the crypto day|Tra
 
 **Volume** is the total quantity traded during a candle: the number of coins for a crypto perpetual (or of contracts on classic futures). Every trade has a buyer and a seller, so one coin changing hands counts once, not twice.
 
-On the Chart tab, volume is the histogram in the small pane under the candles. Each bar is coloured like its candle: green when the candle closed up, red when it closed down. The colour does not mean buyers or sellers did the trading (every trade has both); it only repeats the candle's direction.
+In a chart window, volume is the histogram in the small pane under the candles. Each bar is coloured like its candle: green when the candle closed up, red when it closed down. The colour does not mean buyers or sellers did the trading (every trade has both); it only repeats the candle's direction.
 
 ## Step 2: Why volume matters
 

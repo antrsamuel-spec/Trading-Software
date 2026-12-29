@@ -118,7 +118,7 @@ The headline came about seven minutes after the jump began. The price alarm is b
 
 ## Step 5: Searching
 
-`N` in the Terminal tab shows the headlines about the loaded market. Type words to search instead:
+`N` on the desktop opens a window with the headlines about the loaded market. Type words to search instead:
 
 | You type | You get |
 |---|---|

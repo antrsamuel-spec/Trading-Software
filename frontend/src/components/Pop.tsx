@@ -16,7 +16,8 @@ interface Props {
   title?: string;
   keep?: boolean;
   visible?: boolean;
-  children: ReactNode;
+  /** As a function it is handed the way to close the panel. */
+  children: ReactNode | ((close: () => void) => ReactNode);
 }
 
 export function Pop({ id, panelId, label, name, title, keep = false, visible = true, children }: Props) {
@@ -64,7 +65,7 @@ export function Pop({ id, panelId, label, name, title, keep = false, visible = t
       <button ref={button} type="button" id={id} className="btn ghost pop-button" aria-expanded={open} aria-haspopup="dialog" title={title} onClick={() => setOpen(!open)}>{label}</button>
       {(open || keep) && createPortal(
         <div ref={panel} id={panelId} className="pop" role="dialog" aria-label={name} hidden={!open}
-          style={{ left: at.left, top: at.top, maxHeight: at.height }}>{children}</div>,
+          style={{ left: at.left, top: at.top, maxHeight: at.height }}>{typeof children === "function" ? children(() => setOpen(false)) : children}</div>,
         document.body,
       )}
     </>
