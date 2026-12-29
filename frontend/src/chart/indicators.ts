@@ -1,6 +1,7 @@
 // Indicators drawn on the candle chart (Phase 14, D-097): overlays on the price pane and their own panes below.
 // Every value is causal: it uses only its own bar and earlier ones (the same maths as the Academy demos).
 // Display only: strategies compute their indicators in the engine (builder catalogue), not here.
+import { cumulative, divergences, type TakerData } from "./takerDelta";
 import { secondsOf } from "../chart/intervals";
 import { liqBuckets, type LiqBuckets, type LiqData } from "./liquidations";
 import { levelSeries } from "./keyLevels";
@@ -10,7 +11,7 @@ import { palette, type TokenKey } from "../theme";
 import { type Absorbed, heavyAbsorption, highVolumeNodes, type Node, volumeByPrice } from "./volumeNodes";
 import type { Profile, ProfileData } from "./volumeProfile";
 
-export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "vp" | "hvn" | "absorption" | "expected" | "quarters" | "levels" | "liq" | "bubbles";
+export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "vp" | "hvn" | "absorption" | "expected" | "quarters" | "levels" | "liq" | "bubbles" | "spotdelta" | "divergence";
 
 export interface ParamDef { key: string; label: string; value: number; min: number; max: number; step?: number; /** Only about looks: left out of the title. */ looks?: boolean; /** Picked from a list: the value is the place in it. */ choices?: string[]; /** Named in the title only when changed. */ quiet?: boolean }
 
@@ -75,6 +76,12 @@ export const INDICATORS: IndicatorDef[] = [
   { kind: "bubbles", label: "Large trades", placement: "overlay",
     description: "A circle for each large order, at its price, while this page is open: green bought, red sold, bigger for more money. Trades of one side at the same moment count as one order",
     params: [{ key: "min", label: "From, USDT", value: 100_000, min: 1000, max: 50_000_000, step: 1000 }] },
+  { kind: "spotdelta", label: "Spot and perp delta", placement: "pane",
+    description: "Running total of buying minus selling, in coins, for the perpetual contract and for the spot market, from the exchange's own candles. Counted from the oldest candle it has (up to 1000)",
+    params: [] },
+  { kind: "divergence", label: "Delta divergence", placement: "overlay",
+    description: "An arrow where the price makes a new high of the last candles while the perpetual's running delta stays below its high of them (less buying), or the mirror image at a new low. Finished candles only",
+    params: [{ key: "look", label: "Candles looked back", value: 20, min: 3, max: 200 }] },
   { kind: "liq", label: "Liquidations", placement: "pane",
     description: "Positions the exchange closed by force: shorts above zero, longs below, netted per candle. Binance reports only the largest one each second, and only while this page is open, so the real amounts are higher",
     params: [{ key: "min", label: "Leave out under, USDT", value: 0, min: 0, max: 10_000_000, step: 1000, quiet: true }] },
@@ -148,6 +155,7 @@ export interface IndicatorOutput {
   volumeProfile?: ProfileData;
   absorbed?: Absorbed[];
   liquidations?: LiqBuckets;
+  divergences?: { index: number; side: 'buy' | 'sell' }[];
   precision: number;
 }
 
@@ -231,7 +239,7 @@ function emaOfNullable(values: (number | null)[], n: number): (number | null)[] 
 }
 
 export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: string, alwaysOpen: boolean, priceDigits: number,
-  trades?: { byTime: ReadonlyMap<number, FootprintBar>; bars: readonly FootprintBar[]; rowSize: number } | null, liq?: LiqData | null): IndicatorOutput {
+  trades?: { byTime: ReadonlyMap<number, FootprintBar>; bars: readonly FootprintBar[]; rowSize: number } | null, liq?: LiqData | null, takers?: TakerData | null): IndicatorOutput {
   const p = cleanParams(c.kind, c.params);
   const closes = bars.map((b) => priceFrom(b, p.source ?? 0));
   switch (c.kind) {
@@ -258,6 +266,12 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
     // Circles from the live trades, drawn by the price chart.
     case "bubbles":
       return { lines: [], precision: 2 };
+    case "spotdelta": {
+      // Both lines always exist (the chart makes its series before anything is loaded); a missing one stays empty.
+      return { lines: [{ name: "Perp", values: cumulative(bars, takers?.perp ?? new Map()), color: "accent" }, { name: "Spot", values: cumulative(bars, takers?.spot ?? new Map()), color: "orange" }], precision: 1 };
+    }
+    case "divergence":
+      return { lines: [], precision: 2, divergences: takers ? divergences(bars, cumulative(bars, takers.perp), p.look!) : [] };
     case "liq": {
       const b = liqBuckets(bars, secondsOf(interval) ?? 60, liq?.list ?? [], liq?.since ?? null, p.min!);
       const net = b.perBar.map((c) => (c ? c.short - c.long : null));

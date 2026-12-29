@@ -1,3 +1,7 @@
+import { takerRows, type TakerData } from "../chart/takerDelta";
+import { NATIVE } from "../chart/intervals";
+import { KLINES_URL } from "../live/candleFeed";
+import { meteredFetch } from "../live/budget";
 import { BubbleLog, bubbleMarks } from "../chart/bubbles";
 import { liveFeed } from "../live/feed";
 import { ASK_AT, shifted } from "../chart/older";
@@ -300,6 +304,28 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const timer = window.setInterval(draw, 1000);
     return () => { window.clearInterval(timer); off(); layer.detach(); bubbleRef.current = { since: null, shown: 0 }; };
   }, [bubbleMarket, bubbleMin, payload?.interval, symbol?.tick_size, themeVersion]);
+  // Delta from the exchange's candles (item 25), asked for again every half minute.
+  const takerWanted = indicators.some((c) => c.kind === "spotdelta" || c.kind === "divergence");
+  const takerMarket = takerWanted ? symbol?.binance_symbol ?? null : null, takerStep = payload && NATIVE.includes(payload.interval) ? payload.interval : null;
+  const takerRef = useRef<TakerData | null>(null);
+  const [takerTick, setTakerTick] = useState(0);
+  useEffect(() => {
+    takerRef.current = null;
+    setTakerTick((n) => n + 1);
+    if (!takerMarket || !takerStep) return;
+    let gone = false;
+    const ask = async () => {
+      const rows = async (url: string) => { const r = await meteredFetch(url); if (!r.ok) throw new Error(String(r.status)); return takerRows((await r.json()) as unknown[][]); };
+      const [perp, spot] = await Promise.allSettled([rows(KLINES_URL(takerMarket, takerStep, 1000)),
+        rows(`https://data-api.binance.vision/api/v3/klines?symbol=${takerMarket.toUpperCase()}&interval=${takerStep}&limit=1000`)]);
+      if (gone || perp.status !== "fulfilled") return;
+      takerRef.current = { perp: perp.value, spot: spot.status === "fulfilled" ? spot.value : null };
+      setTakerTick((n) => n + 1);
+    };
+    void ask();
+    const timer = window.setInterval(() => void ask(), 30_000);
+    return () => { gone = true; window.clearInterval(timer); };
+  }, [takerMarket, takerStep]);
   const liqRef = useRef<LiqData | null>(null);
   const [liqTick, setLiqTick] = useState(0);
   useEffect(() => {
@@ -313,9 +339,20 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   const outputs = useMemo(() => {
     const bars = payload?.bars ?? [];
     const out = new Map<string, IndicatorOutput>();
-    for (const c of indicators) out.set(c.id, computeIndicator(c, bars, payload?.interval ?? "5m", symbol?.always_open ?? true, digits, tradesRef.current, liqRef.current));
+    for (const c of indicators) out.set(c.id, computeIndicator(c, bars, payload?.interval ?? "5m", symbol?.always_open ?? true, digits, tradesRef.current, liqRef.current, takerRef.current));
     return out;
-  }, [payload, indicators, symbol?.always_open, digits, footprint?.base, liqTick]);
+  }, [payload, indicators, symbol?.always_open, digits, footprint?.base, liqTick, takerTick]);
+
+  // Delta divergence: an arrow beside each candle it was found on.
+  useEffect(() => {
+    const h = handles.current, found = indicators.filter((c) => c.kind === "divergence").flatMap((c) => outputs.get(c.id)?.divergences ?? []);
+    if (!h || !found.length) return;
+    const bars = payload?.bars ?? [];
+    const layer = createSeriesMarkers(h.candles, found.map((d) => (d.side === "sell"
+      ? { time: bars[d.index]!.time as Time, position: "aboveBar" as const, shape: "arrowDown" as const, color: palette.down }
+      : { time: bars[d.index]!.time as Time, position: "belowBar" as const, shape: "arrowUp" as const, color: palette.up })).sort((a, b) => Number(a.time) - Number(b.time)));
+    return () => { try { layer.detach(); } catch { /* the chart is gone already */ } };
+  }, [outputs, themeVersion]);
 
   const lookAt = (e: React.MouseEvent) => {
     const h = handles.current, el = container.current;
@@ -855,7 +892,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       for (const d of drawn.current) {
         const c = indicators.find((x) => x.id === d.id);
         if (!c) continue;
-        const out = computeIndicator(c, all, payload.interval, symbol?.always_open ?? true, digits, tradesRef.current, liqRef.current);
+        const out = computeIndicator(c, all, payload.interval, symbol?.always_open ?? true, digits, tradesRef.current, liqRef.current, takerRef.current);
         outs.set(c.id, out);
         for (let k = kept; k < all.length; k++) {
           if (all[k]!.time < indicatorsTo) continue;
@@ -1094,6 +1131,13 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       if (!cells) return "on footprint charts only";
       const holding = marks.filter((m) => !m.broken).length;
       return marks.length ? `${marks.length} ${marks.length === 1 ? "mark" : "marks"}, ${holding} still ${holding === 1 ? "holds" : "hold"}` : "no marks";
+    }
+    if (c.kind === "spotdelta" || c.kind === "divergence") {
+      if (!takerStep) return "only on the exchange's own timeframes";
+      if (!takerRef.current) return "loading";
+      if (c.kind === "divergence") return `${outputs.get(c.id)?.divergences?.length ?? 0} found`;
+      const [perp, spot] = outputs.get(c.id)!.lines.map((l) => l.values[barIndex]);
+      return `perp ${perp == null ? "not loaded" : compact(perp)} · spot ${!takerRef.current.spot ? "no spot market" : spot == null ? "not loaded" : compact(spot)}`;
     }
     if (c.kind === "bubbles") {
       const b = bubbleRef.current;
