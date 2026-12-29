@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { LearnLink } from "../academy/LearnLink";
 import { countdown, KIND_LABELS, officialEvents, rateText, SCHEDULE_CHECKED, SCHEDULE_MAX_AGE_MS, visible, type CalEvent, type EventKind } from "../calendar/events";
 import { calendarFeed, WATCH, type CalendarFeed, type Reaction } from "../calendar/live";
-import { noResult, resultOf } from "../economy/figures";
+import { noResult, resultOf, sideBySide, type Compared } from "../economy/figures";
 import { useResults } from "../economy/useResults";
 import { formatFull, type Zone } from "../format";
 
@@ -78,7 +78,7 @@ export function CalendarTab({ zone, active }: { zone: Zone; active: boolean }) {
   return (
     <div className="panel" id="calendar">
       <h2>Calendar <LearnLink lesson="calendar" /></h2>
-      <p className="muted">Dates that can move markets, with a countdown and the coins, stocks or metals they are likely to affect. This shows when something happens, not which way prices will go.</p>
+      <p className="muted">Dates that can move markets, with a countdown and the coins, stocks or metals they are likely to affect. This shows when something happens, not which way prices will go. US releases show the previous and the actual figure; there is no forecast, because no free source was found whose terms allow showing one.</p>
       <div id="cal-status" className={`live-status${silent ? " warn" : " muted"}`} data-state={silent ? "silent" : "live"}>
         {silent ? (feed?.lastMessage ? "Live prices stopped: the prices below are not current." : "Connecting to live prices…") : "Live: countdowns and prices update every second"}
         {" · "}{["funding rates", "option expiries", "opening and closing markets"].map((name, i) => {
@@ -135,12 +135,13 @@ export function CalendarTab({ zone, active }: { zone: Zone; active: boolean }) {
       <h4>Coming up</h4>
       <div id="cal-list" className="cal-list">
         {upcoming.length === 0 && <p className="muted">Nothing matches these filters.</p>}
-        {upcoming.map((e) => <Row key={e.id} e={e} now={now} zone={zone} feed={feed} />)}
+        {/* The previous figure only on the next release of each kind: a later one has another one before it. */}
+        {upcoming.map((e, k) => <Row key={e.id} e={e} now={now} zone={zone} feed={feed} figures={upcoming.findIndex((x) => x.id.split("-")[0] === e.id.split("-")[0]) === k ? sideBySide(e, known, now) : undefined} />)}
       </div>
       {past.length > 0 && <>
         <h4>What came out <span className="muted">(economy: 14 days, the rest: 24 hours)</span></h4>
         {missing.length > 0 && <p className="muted" id="cal-missing">{missing.join(" ")}</p>}
-        <div id="cal-past" className="cal-list">{past.map((e) => <Row key={e.id} e={e} now={now} zone={zone} feed={feed} result={resultOf(e, known, now) ?? noResult(e.id)} />)}</div>
+        <div id="cal-past" className="cal-list">{past.map((e) => <Row key={e.id} e={e} now={now} zone={zone} feed={feed} result={resultOf(e, known, now) ?? noResult(e.id)} figures={sideBySide(e, known, now)} />)}</div>
       </>}
 
       <p className="muted" id="cal-notes">
@@ -153,7 +154,7 @@ export function CalendarTab({ zone, active }: { zone: Zone; active: boolean }) {
   );
 }
 
-function Row({ e, now, zone, feed, result }: { e: CalEvent; now: number; zone: Zone; feed: CalendarFeed | null; result?: string }) {
+function Row({ e, now, zone, feed, result, figures }: { e: CalEvent; now: number; zone: Zone; feed: CalendarFeed | null; result?: string; figures?: Compared[] }) {
   const [reaction, setReaction] = useState<Reaction[] | string | null>(null);
   const market = e.coins === "market";
   // Whole-market events: the coins that moved most per 1 % of Bitcoin come first.
@@ -171,7 +172,12 @@ function Row({ e, now, zone, feed, result }: { e: CalEvent; now: number; zone: Z
       </div>
       <div className="cal-what">
         <div><span className="cal-kind">{KIND_LABELS[e.kind]}</span> <b>{e.title}</b> <span className="cal-imp" title="Rough judgement of this app">{STARS[e.importance]}</span></div>
-        {result && <p className="cal-result">Result: {result}</p>}
+        {figures && figures.length > 0 ? (
+          <table className="cal-figures">
+            <thead><tr><th>Figure</th><th>Previous</th><th>Actual</th></tr></thead>
+            <tbody>{figures.map((f) => <tr key={f.name}><th scope="row">{f.name}</th><td>{f.previous}{f.month && <span className="muted"> ({f.month})</span>}</td><td>{f.actual ?? <span className="muted">not out yet</span>}</td></tr>)}</tbody>
+          </table>
+        ) : result && <p className="cal-result">Result: {result}</p>}
         <p className="muted">{e.why} <span className="cal-source">Source: {e.source}.</span></p>
         <div className="cal-coins">
           <span className="muted">{market ? "Whole market, strongest movers first:" : "Likely affects:"}</span>

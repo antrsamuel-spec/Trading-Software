@@ -892,6 +892,9 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .term-table.fx td button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
 .coun-facts { padding: 8px 12px; }
 .cal-result { margin: 2px 0; font-weight: 600; }
+.cal-figures { border-collapse: collapse; font-size: 12.5px; margin: 2px 0 6px; }
+.cal-figures th, .cal-figures td { padding: 2px 14px 2px 0; text-align: left; font-weight: 400; }
+.cal-figures thead th { color: var(--muted); }
 .term-table tr.on th[scope="row"] { background: none; }
 .coun-facts ~ .des-more { margin: 4px 12px; }
 /* Options and risk (D-127) */

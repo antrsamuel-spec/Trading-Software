@@ -85,6 +85,7 @@ Under **What came out**, past economic events show their result next to the valu
 
 - **Official dates** come from the US Federal Reserve, the Bureau of Labor Statistics, the Bureau of Economic Analysis, the European Central Bank, the Bank of England and the Bank of Japan. They are stored in the app with the day they were checked. After 45 days the app asks you to check the official pages.
 - **Live data** comes from Binance and Deribit: prices every second, funding every minute, options every five minutes, markets every hour.
+- US releases show the **previous and the actual** figure side by side; before the release only the previous one. There is no forecast: no free source was found whose terms allow showing the expected figure, so look it up yourself if you need it.
 - **Results** of inflation and jobs come from the Bureau of Labor Statistics. Key rates come from the Bank for International Settlements, some days after the decision.
 - **Not included**: what experts expected, and the results of US growth and spending. Headlines are next to the calendar ([[AC 4.10 News and sudden moves|News and sudden moves]]).
 
