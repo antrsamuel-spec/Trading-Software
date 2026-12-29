@@ -260,6 +260,7 @@ try {
   check("stage: the picture is kept after reload", await js(`document.querySelector("#chart-stage img.stage-layer")?.naturalWidth === 400`), "");
   await js(`document.querySelector('#chart-stage [data-stage="remove"]').click()`); await sleep(400);
   await js(`document.querySelector('#chart-stage [data-open="candles"]').click()`);
+  await sleep(500); await js(`document.getElementById("dock")?.click()`);   // it opens floating; the checks want it filling the screen
   }
   // Live candles would change the newest candle while the checks below compare it with the engine: off until the Phase 16 section.
   await until(`!!document.getElementById("live-candles")`, 180000);
@@ -3582,6 +3583,7 @@ try {
   await click("tab-chart");
   await until(`!!document.querySelector("#chart-stage, #freshness")`, 120000);
   await js(`document.querySelector('#chart-stage [data-open="candles"]')?.click()`);   // empty again after "delete everything" (D-177)
+  await sleep(500); await js(`document.getElementById("dock")?.click()`);   // it opens floating; the checks want it filling the screen
   check("markets load again after confirming", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000));
   // Binance cannot be reached when the app starts, and comes back later (F-116): no reload may be needed.
   {
@@ -3606,7 +3608,7 @@ try {
     await snap("99-no-connection");
     blocked = []; await send("Network.setBlockedURLs", { urls: [] }); for (const s of sessions) raw(s, "Network.setBlockedURLs", { urls: [] });
     check("when Binance is back the market list and the chart arrive without a reload", await until(`!document.body.textContent.includes("the app keeps trying")`, 120000)
-      && (await click("tab-chart"), await js(`document.querySelector('#chart-stage [data-open="candles"]')?.click()`), await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000)));
+      && (await click("tab-chart"), await js(`document.querySelector('#chart-stage [data-open="candles"]')?.click()`), await sleep(500), await js(`document.getElementById("dock")?.click()`), await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000)));
     await send("Target.setAutoAttach", { autoAttach: false, waitForDebuggerOnStart: false, flatten: true });
     problems.splice(before); // the blocked requests are the point of this check
   }
@@ -3624,7 +3626,7 @@ try {
     await rc("#chart"); const foot = await boxes();
     await part("foot.numbers"); await setValue("look-foot-content", "total"); await sleep(800);
     const drawn = await js(`document.querySelector("[data-footprint]")?.dataset.footprint ?? "none"`);
-    check("a right click on a footprint opens its boxes, and the numbers follow them", foot === "foot" && / total /.test(drawn), `${foot} | ${drawn} | ${await js(`document.getElementById("chart-cell")?.textContent.slice(-300)`)}`);
+    check("a right click on a footprint opens its boxes, and the numbers follow them", foot === "foot" && / total(-short)? /.test(drawn), `${foot} | ${drawn} | ${await js(`document.getElementById("chart-cell")?.textContent.slice(-300)`)}`);
     await setValue("look-foot-content", "auto"); await closeAll();
     await setValue("chart-type", "liveheat"); await sleep(8000);
     await rc("#live-heatmap"); const heat = await boxes();

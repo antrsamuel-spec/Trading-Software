@@ -9,6 +9,7 @@ import { cleanIndicatorStyle } from "./indicatorSettings";
 import type { Look } from "./look";
 import { cleanParams, DEF, DEFAULT_INDICATORS, type IndicatorConfig } from "./indicators";
 import { cleanTiles, tilesOf, type SplitNode, type Tile } from "./tiles";
+import { cleanFloats, type Float } from "./windows";
 
 export interface LayoutPreset { id: string; label: string; cells: number; tree: SplitNode }
 
@@ -116,6 +117,8 @@ export interface Workspace {
   /** Where each visible chart is (D-130). */
   tiles: Tile[];
   cells: CellSettings[];
+  /** Windows that float over the tiled area, the last one on top (D-178). */
+  floats: Float[];
   /** Changing the market in one chart changes it in all of them. */
   link: boolean;
   /** A chart shown alone (the others keep their settings), or null. */
@@ -180,9 +183,11 @@ export function cleanWorkspace(raw: unknown, defaults: CellSettings[]): Workspac
   const cells = defaults.map((d, i) => cleanCell(Array.isArray(r.cells) ? r.cells[i] : undefined, d));
   const { layout, tiles } = savedTiles(r, "1", MAX_CHARTS);
   // The first chart is always there: the Academy's demonstrations and tours play in it.
-  const first = tiles.some((t) => t.cell === 0), alone = typeof r.maximized === "number" && tiles.length > 1 && tiles.some((t) => t.cell === r.maximized) ? r.maximized : null;
-  if (!tiles.length) return { layout: CUSTOM, tiles, cells, link: r.link === true, maximized: null };
-  return { layout: first ? layout : "1", tiles: first ? tiles : tilesOf({ cell: 0 }), cells, link: r.link === true, maximized: first ? alone : null };
+  const floats = cleanFloats(r.floats, new Set(tiles.map((t) => t.cell)), MAX_CHARTS), all = [...tiles, ...floats], link = r.link === true;
+  const alone = typeof r.maximized === "number" && (all.length > 1 || floats.length > 0) && all.some((t) => t.cell === r.maximized) ? r.maximized : null;
+  if (!all.length) return { layout: CUSTOM, tiles, floats, cells, link, maximized: null };
+  if (all.some((t) => t.cell === 0)) return { layout, tiles, floats, cells, link, maximized: alone };
+  return { layout: "1", tiles: tilesOf({ cell: 0 }), floats: [], cells, link, maximized: null };
 }
 
 export function loadWorkspace(defaults: CellSettings[]): Workspace {
@@ -192,7 +197,7 @@ export function loadWorkspace(defaults: CellSettings[]): Workspace {
   } catch {
     // unreadable: start empty, as a new installation does
   }
-  return { ...cleanWorkspace(null, defaults), layout: CUSTOM, tiles: [] };
+  return { ...cleanWorkspace(null, defaults), layout: CUSTOM, tiles: [], floats: [] };
 }
 
 export function saveWorkspace(w: Workspace): void {

@@ -1297,3 +1297,18 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 .stage-bar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 16px); }
 .stage-sep { width: 1px; height: 18px; background: var(--border-strong); }
 .stage-problem { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 12px; background: var(--surface); border: 1px solid var(--down); border-radius: var(--radius); color: var(--down); font-size: 12px; }
+
+/* Floating windows (D-178) */
+.chart-grid { position: relative; }
+.tiles.over { position: absolute; inset: 0; pointer-events: none; }
+.tiles.over .tile { pointer-events: auto; }
+.tile.floating { background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55); }
+.float-edge { position: absolute; z-index: 30; touch-action: none; }
+.float-edge.n, .float-edge.s { left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+.float-edge.e, .float-edge.w { top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+.float-edge.n { top: 0; } .float-edge.s { bottom: 0; } .float-edge.e { right: 0; } .float-edge.w { left: 0; }
+.float-edge.ne, .float-edge.nw, .float-edge.se, .float-edge.sw { width: 12px; height: 12px; }
+.float-edge.ne { top: 0; right: 0; cursor: nesw-resize; } .float-edge.sw { bottom: 0; left: 0; cursor: nesw-resize; }
+.float-edge.nw { top: 0; left: 0; cursor: nwse-resize; } .float-edge.se { bottom: 0; right: 0; cursor: nwse-resize; }
+.tile-drop.snap { z-index: 90; }
+@media (max-width: 720px) { .tiles.over { pointer-events: auto; background: var(--bg); } .tile.floating { box-shadow: none; } .float-edge { display: none; } }
