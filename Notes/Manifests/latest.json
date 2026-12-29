@@ -535,9 +535,9 @@
   "sha256": "36808a36522d8628098057687b4492b3c3a2015cdbbf35d721fd94fdfac96f90"
  },
  "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.11 Robustness - skill, luck or fragile.md": {
-  "bytes": 9149,
+  "bytes": 9359,
   "lines": 171,
-  "sha256": "d3e0f19bb9d68e002c7ff00c4e2088b832fdeb4d9737c41d7374431da0d3ab78"
+  "sha256": "afa2a7a73491088aec1f8f82788755965eb518dd88d1d06ba568a357d44c4291"
  },
  "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.12 Order-flow strategies and their limits.md": {
   "bytes": 8045,
@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 109359,
-  "lines": 894,
-  "sha256": "e151d165446aaeeae7b68351aa63e8445d92321e6f957aaafd0a180d33ae3f98"
+  "bytes": 109490,
+  "lines": 895,
+  "sha256": "8fae14d564eda12b81ba59ab5663dedfed52370ec2af1f6d1ec2edf94e420100"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5190,9 +5190,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 5994,
-  "lines": 77,
-  "sha256": "9febc7f45f6f85d302e1017af24204d4a84adff1194b840ca828abe81b475427"
+  "bytes": 5832,
+  "lines": 78,
+  "sha256": "ce193f756205b2ef4b6abdd7e4b04016934337be91c9a77977590b3d8c11e904"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -5970,9 +5970,9 @@
   "sha256": "b4ef3c8ae2bfa2a310344105b451cb1cbba6d3d694f816954c84ea0a08623f63"
  },
  "frontend/src/academy/lessons/p6-11-robustness.lesson": {
-  "bytes": 6414,
+  "bytes": 6624,
   "lines": 121,
-  "sha256": "bf0bbce017264c6d793ddbabbb9e337d772b95351ee6329cec39e9f6cdd42860"
+  "sha256": "e232e82b4ed8e0f383c4a5a50fe71d4ac0de49bea815519d5e6557aa83bda340"
  },
  "frontend/src/academy/lessons/p6-12-orderflow-strategies.lesson": {
   "bytes": 5175,
@@ -6975,9 +6975,9 @@
   "sha256": "74c94779412b55f090938036de3b6b61436e9bdce8582c6d84262ebbcd5dfcdc"
  },
  "frontend/src/components/MetricsGrid.tsx": {
-  "bytes": 2433,
+  "bytes": 2496,
   "lines": 30,
-  "sha256": "fb00bc02cfb8ed8d24aa56e7741bf0da4b152c40c5f78643947b6814f9d365ea"
+  "sha256": "9939e6d99b3375709673af34bc9ad88dd2a173a91a71b87e1a9417d1cef5ff52"
  },
  "frontend/src/components/MiniCharts.tsx": {
   "bytes": 4060,
@@ -7040,9 +7040,9 @@
   "sha256": "50d5060382cf425b45bf77d4dafb0c27b1b78f2a8eabb075f4a1aef8a82cd759"
  },
  "frontend/src/components/RobustnessTab.tsx": {
-  "bytes": 11239,
+  "bytes": 11500,
   "lines": 214,
-  "sha256": "99efd87fc80eb9f56e320b7ac29f913924bf10cd79e5eb5760a4596e729c7552"
+  "sha256": "ad84147aff1d0eaca25fb25cb534abb0d5cdc0077202d183ef6f55b42da91f3b"
  },
  "frontend/src/components/RotationChart.tsx": {
   "bytes": 4863,
@@ -9133,6 +9133,11 @@
   "bytes": 2696,
   "lines": 77,
   "sha256": "3e2947c5c614257e8031e1bd19c79d38259842fabb627c575c431406bd7a2fd2"
+ },
+ "tests/test_drawdowns.py": {
+  "bytes": 605,
+  "lines": 13,
+  "sha256": "f9dfbf6cec91cd0b0400cf91fde99efd2c3dd0ea9855b5772d99ca4507e8ec9f"
  },
  "tests/test_economy.py": {
   "bytes": 4632,

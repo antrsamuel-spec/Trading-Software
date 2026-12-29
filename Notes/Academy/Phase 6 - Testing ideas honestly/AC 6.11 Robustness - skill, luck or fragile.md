@@ -93,7 +93,7 @@ This test cannot invent trades you never had. If your past had no crash, neither
 
 ## Step 4: C. How bad could the drawdown have been?
 
-The same trades in a different **order** give a different worst losing streak. The app reshuffles the order many times and reports the median and the worst 5% of maximum drawdowns, and how many orders were worse than the actual one. Plan for the worse number (lesson [[AC 4.7 Drawdowns and losing streaks|Drawdowns and losing streaks]]).
+The same trades in a different **order** give a different worst losing streak. The app reshuffles the order many times and reports the median and the worst 5% of maximum drawdowns, and how many orders were worse than the actual one. Plan for the worse number (lesson [[AC 4.7 Drawdowns and losing streaks|Drawdowns and losing streaks]]). These reshuffled figures are counted only from one closed trade to the next, so they are smaller than the drawdown the Backtest shows, which is checked at every candle and includes losses of trades still open.
 
 > [!info] Why trades in a row matter
 > Tests B and C treat trades as independent. If your losses come in clusters, for example in certain market phases, the real drop can be **worse** than shown. Look for clusters in the equity curve.

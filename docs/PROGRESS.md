@@ -57,9 +57,11 @@ Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed
 - Item 20, volume profile: built (on screen, last candles, day, week, several days together, fixed range as a drawing; POC, value area, HVN, low volume nodes, bought and sold, developing POC; says when estimated).
 - Item 22, level touch alert: built (condition alert "Price touches a key level"). Item 9, markers: liquidations from a chosen size are marked on the price chart; recorded history for liquidations is not built.
 - Item 10, position size and risk calculator (D-187): built (`BTC RISK SIZE`); liquidation is an estimate from a typed maintenance rate.
-- Item 22, key levels: the "Key levels" indicator. Not built: an alert on touching a level (a price alert does it by hand).
 - Item 21: built. VWAP by day, week, month with bands (indicator); "Anchored VWAP" drawing tools, with and without bands.
-- Item 23, part: 3m, 6h and 12h added (built from 1m and 1h, like 2h). Not built: weekly, monthly, custom lengths, keyboard entry of a timeframe.
+
+## Phase 4 (started 29 December)
+
+- Item 17: the two drawdowns are explained and labelled (candle by candle against trade by trade; `tests/test_drawdowns.py`).
 
 Owner's rule since 29 December: finished, tested work is committed, merged and pushed without asking; Phase 5 needs a yes.
 
@@ -71,7 +73,6 @@ Owner's rule since 29 December: finished, tested work is committed, merged and p
 
 ## Not done
 
-- Item 20: drag-to-fix range, composite, developing POC, buy/sell split.
+- Item 5 (Telegram) and item 8 (Bybit; may not store or relay data until its terms are read).
+- Phases 4 (started) and 5 (needs a yes before it is merged).
 - Item 12: Deribit, Bybit, IMF, NASA EONET, Bluesky and the Copernicus legal notice were not readable.
-- Phase 2 items 4, 5, 7, 8. Item 8 (Bybit) may not store or relay data until Bybit's terms are read.
-- Phases 3 to 5. Customisation C5.
