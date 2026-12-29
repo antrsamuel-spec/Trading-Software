@@ -856,7 +856,7 @@ try {
     // The engine tops up its trades at most every 30 seconds and marks a candle "incomplete" until then (F-089).
     let own;
     for (let k = 0; k < 10; k++) {
-      own = JSON.parse((await engine(`/api/footprint?symbol=BTC&interval=1m&minutes=30&row_size=10`)).body).bars.find((b) => b.time * 1000 === minute);
+      own = JSON.parse((await engine(`/api/footprint?symbol=BTC&interval=1m&minutes=30&row_size=10`)).body).bars?.find((b) => b.time * 1000 === minute);
       if (own?.complete) break;
       await sleep(4000);
     }
