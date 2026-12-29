@@ -25,9 +25,9 @@
   "sha256": "c8e6dcc317e603b076daaa961938ad1efff587e2ee55990d52afe917ea6c75af"
  },
  "DECISIONS.md": {
-  "bytes": 30238,
-  "lines": 181,
-  "sha256": "5c76dd463d73fdd70a7c99d07ac929df0452f45fc3f3b3d1e80dfc5f9729d675"
+  "bytes": 30406,
+  "lines": 182,
+  "sha256": "3b4ad924bdc66431aae3473776792e025d5e7bda9e1a5a94e184576d356fed4c"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 30148,
@@ -2193,6 +2193,11 @@
   "bytes": 1137,
   "lines": 21,
   "sha256": "57c305d78a85e3043670262d8c087bd7432ad93e5f75f5c17828d60687fcfb90"
+ },
+ "Notes/Decisions/D-176 Alerts on funding, open interest and liquidations.md": {
+  "bytes": 668,
+  "lines": 17,
+  "sha256": "4a2356193707930136e1448c2dc7b709ae13a0f2c6cb884d5c6822551e41188f"
  },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
@@ -5130,14 +5135,19 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 3575,
-  "lines": 52,
-  "sha256": "d6dddd424c79b9a9324db3420a7270c3721c4e26176c0e9ddf443d9654688f1d"
+  "bytes": 3820,
+  "lines": 56,
+  "sha256": "a88162dac1c72291271428970b6b70d05fefdd0f061e9f5370bedd7c0bff4c64"
  },
  "docs/RECORDER.md": {
   "bytes": 3115,
   "lines": 47,
   "sha256": "72209f704770801e4cde7fbd4b37903998a1764b3b5187f7dfb518ed9898c0c0"
+ },
+ "docs/WORKSPACE.md": {
+  "bytes": 1272,
+  "lines": 18,
+  "sha256": "01b1f70fa596f19847506bd21d7180b3b6fec1b4441a80170f01cd60a9665bd9"
  },
  "frontend/api/energy.js": {
   "bytes": 1899,
@@ -6685,9 +6695,9 @@
   "sha256": "4f35cb6c16f9831f4477a7398203c319dbf5e2069a7898331699165dff2c79f2"
  },
  "frontend/src/components/ConditionAlerts.tsx": {
-  "bytes": 12421,
-  "lines": 173,
-  "sha256": "f112bad08ee56e8179f77083895fec9881fc28887727078a3483f818b58ad721"
+  "bytes": 13503,
+  "lines": 183,
+  "sha256": "bf4fc58f81a5b3696382744498a496820b561e89d45f6b36c32da29be4bf96ce"
  },
  "frontend/src/components/CurveChart.tsx": {
   "bytes": 5511,
@@ -6965,9 +6975,9 @@
   "sha256": "3c420a3ff9ad4d19b94caef301501b4064c96c1ab42c3f81931e9b7067862eef"
  },
  "frontend/src/conditions.test.ts": {
-  "bytes": 6345,
-  "lines": 67,
-  "sha256": "5bb6d73fad62a315937e440376cf34f1d6d7ea12a8e892f044032f10e008bba4"
+  "bytes": 6661,
+  "lines": 72,
+  "sha256": "a6df8a5d4680b69dd938f49948af21c3d0f28fe62662d0c0ae84e3808553842a"
  },
  "frontend/src/datasets.test.ts": {
   "bytes": 3031,
@@ -6978,6 +6988,11 @@
   "bytes": 3226,
   "lines": 51,
   "sha256": "0c2253ba911231816103a9ff39b491e2dd90ae04e7b8ce42cfb4bd4d594acde2"
+ },
+ "frontend/src/derivFeed.test.ts": {
+  "bytes": 1275,
+  "lines": 20,
+  "sha256": "7b75047804066f3651cb2374fd608ef9be8cc4129610a38befa7aad5da2daa89"
  },
  "frontend/src/drawBar.test.ts": {
   "bytes": 14315,
@@ -7320,14 +7335,19 @@
   "sha256": "7a8a93e5092848dce75b03b1b433628b4f8f3e0bc633f4ae5cea392e1ad065fb"
  },
  "frontend/src/live/conditions.ts": {
-  "bytes": 8143,
-  "lines": 149,
-  "sha256": "fe234b3196313f906b2b8c65bb99dd33f3ddb09480c2518e2ab787916c90f2c3"
+  "bytes": 8343,
+  "lines": 151,
+  "sha256": "cee597658ad6a8229ab0c6d05876e062f11eaceeca2afdf9dddf916bb3924c1e"
  },
  "frontend/src/live/dailyStore.ts": {
   "bytes": 4198,
   "lines": 81,
   "sha256": "702525d660741964f179aea40ba4b81c46e0d2e2e494510a160583317d00d74e"
+ },
+ "frontend/src/live/derivFeed.ts": {
+  "bytes": 5955,
+  "lines": 130,
+  "sha256": "8a7eceb51eb01f2e32df26738e28ee2e0d37a7e4e5069c639735bdeb55e64cc0"
  },
  "frontend/src/live/feed.ts": {
   "bytes": 16185,
@@ -7390,9 +7410,9 @@
   "sha256": "dd32088de80aef8e46ab27c348f55c97493b893b427e84b94a011320db09bcdd"
  },
  "frontend/src/live/watch.ts": {
-  "bytes": 8834,
-  "lines": 150,
-  "sha256": "2b0c6ffb00102baf0d77fa4f3fc72c9b8fc7d06fb8fbd74faa8f9fa6a6e4e114"
+  "bytes": 9983,
+  "lines": 165,
+  "sha256": "23f575ac641e294641136163d759bd2f3a3d159198b1f8ba7d57f1ac861379a4"
  },
  "frontend/src/liveHeatmap.test.ts": {
   "bytes": 8130,
@@ -7945,9 +7965,9 @@
   "sha256": "ecaca0c0eba2746bfe4beb07b4a211dc37e5998fbae991f8ad6e32fe6836914e"
  },
  "frontend/src/watch.test.ts": {
-  "bytes": 3468,
-  "lines": 52,
-  "sha256": "874347df14dc822deae20e35566a686e70d7df677493208fd142bb46545aa7e2"
+  "bytes": 3829,
+  "lines": 54,
+  "sha256": "b9711e9203520a659f9fe95dd37e2f4de216f7b088b2ba04e3b7a912244c38a5"
  },
  "frontend/src/workspaceTabs.test.ts": {
   "bytes": 3808,

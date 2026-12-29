@@ -8,6 +8,7 @@ import { formatFull, type Zone } from "../format";
 import { chime, alarmState } from "../live/alarms";
 import { candleFeed, INTERVAL_S } from "../live/candleFeed";
 import { fresh, type Condition } from "../live/conditions";
+import { derivFeed } from "../live/derivFeed";
 import { liveFeed } from "../live/feed";
 import { ALERT_INDICATORS, bookNear, cleanAlerts, describeAlert, KINDS, loadAlerts, MAX_ALERTS, needs, newCondition, pass, saveAlerts, type Alert, type AlertState, type Fired, type Sources } from "../live/watch";
 import { newsFeed } from "../news/feed";
@@ -33,6 +34,7 @@ export function useConditionAlerts(symbols: SymbolInfo[], onFired: (f: Fired[]) 
       if (!sym?.binance_symbol) continue;
       if (want.bars) off.push(candleFeed(sym.binance_symbol, a.interval).subscribe(() => {}));
       if (want.market) off.push(liveFeed(sym.binance_symbol, sym.tick_size).subscribe(() => {}));
+      if (want.deriv) off.push(derivFeed(sym.binance_symbol).subscribe(want.interest));
     }
     return () => { for (const stop of off) stop(); };
   }, [wanted, symbols]);
@@ -44,8 +46,13 @@ export function useConditionAlerts(symbols: SymbolInfo[], onFired: (f: Fired[]) 
       const candles = want.bars && sym?.binance_symbol ? candleFeed(sym.binance_symbol, a.interval) : null;
       const market = want.market && sym?.binance_symbol ? liveFeed(sym.binance_symbol, sym.tick_size) : null;
       const live = market?.status.state === "live";
+      const deriv = want.deriv && sym?.binance_symbol ? derivFeed(sym.binance_symbol) : null;
       return {
         now: time, events,
+        funding: deriv?.live() ? deriv.funding : null,
+        openInterest: deriv?.interestLive() ? deriv.openInterest : [],
+        // Forced orders already seen are facts: they stay counted while the stream reconnects.
+        liquidations: deriv?.liquidations ?? [],
         // A feed that is not current counts as no data, never as the last data.
         bars: candles && candles.seeded && !candles.silent() ? [...candles.bars.values()] : [],
         trades: live ? market!.trades.slice(-2000) : [],
@@ -89,6 +96,9 @@ function ConditionFields({ c, set }: { c: Condition; set: (c: Condition) => void
       {numberField("Length", c.config.params.length ?? NaN, (length) => set({ ...c, config: { ...c.config, params: { ...c.config.params, length } } }), "1")}
       {direction(c.dir, (dir) => set({ ...c, dir }))}{numberField("Value", c.level, (level) => set({ ...c, level }))}</>;
     case "volume": return <>{numberField("Times the usual", c.times, (times) => set({ ...c, times }))}{numberField("Usual = candles", c.bars, (bars) => set({ ...c, bars }), "1")}</>;
+    case "funding": return <>{direction(c.dir, (dir) => set({ ...c, dir }))}{numberField("Rate %", c.level, (level) => set({ ...c, level }))}</>;
+    case "oi": return <>{numberField("Change % (− for a fall)", c.pct, (pct) => set({ ...c, pct }))}{numberField("Within minutes", c.minutes, (minutes) => set({ ...c, minutes }), "1")}</>;
+    case "liquidations": return <>{numberField("At least $", c.minUsd, (minUsd) => set({ ...c, minUsd }))}{numberField("Within minutes", c.minutes, (minutes) => set({ ...c, minutes }), "1")}<p className="muted small">Counts only what Binance reports while this page is open.</p></>;
     case "trade": return numberField("At least $", c.minUsd, (minUsd) => set({ ...c, minUsd }));
     case "imbalance": return <>
       <label>Heavier side<select value={c.side} onChange={(e) => set({ ...c, side: e.target.value as "bids" | "asks" })}><option value="bids">bids</option><option value="asks">asks</option></select></label>
@@ -167,7 +177,7 @@ export function ConditionAlerts({ state, add, remove, clearLog, symbols, zone, o
           {state.log.slice(0, 10).map((f, i) => <li key={`${f.time}-${i}`}><button type="button" className="link" onClick={() => onPick(f.symbol)}>{f.symbol}</button><span>{f.text} <small className="muted">{formatFull(f.time / 1000, zone)}{f.value !== null ? ` · price ${f.value}` : ""}</small></span></li>)}
         </ul>
       </>)}
-      <p className="muted small">Checked only while this page is open. An alert never fires at the moment you create it. Funding, open interest, delta, liquidations and strategies cannot be watched yet. Not a trading signal.</p>
+      <p className="muted small">Checked only while this page is open. An alert never fires at the moment you create it. Delta and strategies cannot be watched yet. Not a trading signal.</p>
     </div>
   );
 }

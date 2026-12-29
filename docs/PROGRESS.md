@@ -38,6 +38,10 @@ Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed
 
 - Item 7 (D-174, D-175), branch `item-7-condition-alerts`, not pushed: usable in the bell's panel for price, move, indicator, volume, large trade, book imbalance, headline and calendar; checked in Chrome with live data. Open: funding, open interest, cumulative delta, liquidations, strategy signals, and tests on recorded market data. Full browser check, 29 December: 734 passed, 1 failed (the new footprint check did not wait for the trades to load; it now waits, and passed twice run on its own).
 
+## Workspace (requested 29 December)
+
+Plan in `docs/WORKSPACE.md`: empty start screen, floating and snapping windows, deepest settings. Condition alerts are live (`baf49c6`); funding, open interest and liquidation alerts are on a local branch.
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.
