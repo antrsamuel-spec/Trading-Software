@@ -1,5 +1,5 @@
 import {
-  DEFAULT_APPEARANCE, LAYOUTS, NAME_LENGTH, PRESETS, TOKENS, NUMBER_FONTS, TOPBAR_PARTS, UI_FONTS, UI_SIZE, resolvePalette, useThemeVersion,
+  DEFAULT_APPEARANCE, LAYOUTS, NAME_LENGTH, PRESETS, TOKENS, NUMBER_FONTS, ROW_HEIGHTS, TOPBAR_PARTS, UI_FONTS, UI_SIZE, resolvePalette, useThemeVersion,
   type Appearance, type TokenKey,
 } from "../theme";
 import { ShortcutKeys } from "./ShortcutKeys";
@@ -87,6 +87,12 @@ export function AppearanceTab({ appearance, onChange }: Props) {
           </label>
         ))}
       </Step>
+
+      <label className="ui-size">Rows in tables
+        <select id="ap-rows" value={appearance.rows ?? "normal"} onChange={(e) => onChange({ ...appearance, rows: e.target.value })}>
+          {ROW_HEIGHTS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+        </select>
+      </label>
 
       <div className="top-parts" id="ap-top">
         <b>In the top bar</b>
