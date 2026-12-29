@@ -10,7 +10,7 @@ import { ACK_KEY, STORAGE_KEYS } from "../legal/access";
 const MARK = "obrium-backup", OLD_MARK = "trading-research-backup";
 /** Never in the file: the sign-in (whoever holds it is signed in as you, F-093), the confirmation of this browser, and figures that are only
  * a copy of public data. */
-const LEFT_OUT = [ACCOUNT_KEY, ACK_KEY, "economy.v1"];
+const LEFT_OUT = [ACCOUNT_KEY, ACK_KEY, "economy.v1", "recorder.v1"];   // recorder.v1 holds the user's recorder token
 export const BACKUP_KEYS = STORAGE_KEYS.filter((k) => !LEFT_OUT.includes(k));
 const MOST_BYTES = 20e6;
 

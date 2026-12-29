@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { RecorderHistory } from "./RecorderHistory";
 import { createPortal } from "react-dom";
 
 import type { SymbolInfo } from "../api";
@@ -255,6 +256,7 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, 
         <button type="button" id={pid("live-customise")} className="btn" title="Every setting of the heatmap, each in its own small box. A right click on the heatmap opens them too."
           onClick={(e) => setLooking({ section: null, x: e.clientX, y: e.clientY })}>Customise the heatmap…</button>
         <LiveHeatmapControls settings={settings} onSettings={onSettings} />
+        <RecorderHistory feed={feed} symbol={binance} zone={zone} onLoaded={() => { schedule(); setTick((n) => n + 1); }} />
       </>, slots.settings)}
       {looking && visible && <LookBoxes model={heatModel} look={settings.look ?? {}} themeColor={(key) => heatThemeColor(key, palette)} title="Heatmap" start={looking} name={symbol?.symbol ?? ""}
         onClose={() => setLooking(null)} onChange={(look) => onSettings({ ...settings, look })} />}
@@ -281,7 +283,7 @@ export function LiveHeatmapPanel({ symbol, zone, visible, settings, onSettings, 
         <span className="legend"><i className="swatch live-key" style={{ background: `linear-gradient(90deg, ${ramp(settings.look ?? {}).join(", ")})` }} />Resting orders: dark = few, bright = many</span>
         <span className="legend"><i className="swatch up-dot" />Bought at the ask</span>
         <span className="legend"><i className="swatch down-dot" />Sold at the bid</span>
-        <span className="muted">Recorded only while open, up to 4 hours, never stored</span>
+        <span className="muted">Records only while open, up to 4 hours, never stored{feed?.store?.recorded ? " · older columns are from your recorder" : ""}</span>
       </div>
     </>
   );

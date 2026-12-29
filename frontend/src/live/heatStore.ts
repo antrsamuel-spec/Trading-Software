@@ -51,6 +51,11 @@ export class HeatStore {
   /** Start of the column being collected */
   openT = 0;
 
+  /** How long columns are kept: longer once recorded history was read in (item 4). */
+  keepMs = KEEP_MS;
+  /** Whether some columns came from the user's recorder. */
+  recorded = false;
+
   constructor(readonly rowSize: number) {}
 
   rowOf(price: number): number {
@@ -134,7 +139,7 @@ export class HeatStore {
   compact(now: number): void {
     const c = this.columns;
     let drop = 0;
-    while (drop < c.length && c[drop]!.t + c[drop]!.dt < now - KEEP_MS) drop += 1;
+    while (drop < c.length && c[drop]!.t + c[drop]!.dt < now - this.keepMs) drop += 1;
     if (drop) c.splice(0, drop);
     const limit = Math.floor((now - FINE_KEEP_MS) / COARSE_MS) * COARSE_MS;
     let i = 0;

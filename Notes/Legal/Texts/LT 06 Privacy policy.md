@@ -80,6 +80,8 @@ Each receives your IP address, browser details and which picture, strait, sea ar
 - Legal basis: as for market data above.
 - Bluesky Social, PBC (USA) is an independent controller: bsky.social/about/support/privacy-policy.
 
+**Your own recorder.** Only if you type its address into the heatmap's "Recorded history" box, your browser asks that program, which you run yourself (127.0.0.1 or localhost), for the order book it saved. The token you type is kept in your browser, is sent only to that address, and is left out of backups.
+
 **Everything else stays on your device.** Calculations, downloaded prices, saved strategies and portfolios, your settings and a log of errors the app ran into are stored only in your browser. See [[LT 07 Browser storage|Browser storage]].
 
 ## 3. Service providers

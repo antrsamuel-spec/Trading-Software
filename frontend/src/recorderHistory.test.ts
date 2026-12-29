@@ -1,7 +1,10 @@
 /** Reading the recorder's saved order book into the heatmap (OBRIUM item 4). */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { HeatStore } from "./live/heatStore";
+import { STORAGE_KEYS } from "./legal/access";
+import { HALF_ROWS, HeatStore } from "./live/heatStore";
+import { loadRecorder, RECORDER_KEY, saveRecorder } from "./live/recorderSettings";
+import { BACKUP_KEYS } from "./terminal/backup";
 import { addHistory, columnsFrom, fetchRows, recorderUrl } from "./live/recorderHistory";
 
 // [time, price step, bids [price, quantity], asks]
@@ -50,5 +53,30 @@ describe("recorded order book", () => {
     expect(recorderUrl("127.0.0.1:8200")).toBeNull();
     expect(recorderUrl("javascript:alert(1)")).toBeNull();
     expect(recorderUrl("http://127.0.0.1:8200/x?y=1")).toBe("http://127.0.0.1:8200");
+  });
+});
+
+describe("connecting the recorder", () => {
+  it("keeps far-off orders out, and older columns as long as they were asked for", () => {
+    const [c] = columnsFrom([[1000, 2, [[2, 9], [100_000, 1]], [[100_002, 1], [900_000, 9]]]], 1);
+    expect(c!.qty.length).toBeLessThanOrEqual(2 * HALF_ROWS + 1);
+    expect(c!.qty.reduce((a, b) => a + b, 0)).toBeCloseTo(2);
+    const store = new HeatStore(1);
+    store.keepMs = 24 * 3_600_000;
+    store.columns.push(...columnsFrom([row(0)], 1));
+    store.compact(5 * 3_600_000);
+    expect(store.columns).toHaveLength(1);
+  });
+
+  it("keeps the address and token in the browser, out of every backup", () => {
+    const kept = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); } });
+    saveRecorder({ url: "http://127.0.0.1:8787", token: "secret-token-123456" });
+    expect(loadRecorder()).toEqual({ url: "http://127.0.0.1:8787", token: "secret-token-123456" });
+    kept.set(RECORDER_KEY, "{broken");
+    expect(loadRecorder()).toEqual({ url: "http://127.0.0.1:8787", token: "" });
+    expect(STORAGE_KEYS).toContain(RECORDER_KEY);
+    expect(BACKUP_KEYS).not.toContain(RECORDER_KEY);
+    vi.unstubAllGlobals();
   });
 });
