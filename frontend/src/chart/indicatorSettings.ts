@@ -9,7 +9,7 @@ import { LINE_STYLES, makeModel, STYLE_NUMBER, type Field, type Look, type Secti
 
 const LINES: Partial<Record<IndicatorKind, string[]>> = { sma: [""], ema: [""], bb: ["Upper", "Middle", "Lower"], vwap: ["VWAP", "Upper band", "Lower band"], levels: LEVEL_LINES,
   volume: ["Average"], rsi: [""], macd: ["MACD", "Signal"], atr: [""], stoch: ["%K", "%D"], cumdelta: [""] };
-const HISTOGRAM: Partial<Record<IndicatorKind, number>> = { volume: 45, macd: 45, delta: 70 };
+const HISTOGRAM: Partial<Record<IndicatorKind, number>> = { volume: 45, macd: 45, delta: 70, liq: 80 };
 const LEVELS: IndicatorKind[] = ["rsi", "macd", "stoch"];
 export const INDICATORS_WITH_BOXES: IndicatorKind[] = [...INDICATORS, ...TRADE_PANES].map((d) => d.kind);
 

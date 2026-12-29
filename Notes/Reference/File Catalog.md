@@ -574,6 +574,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/keepFitted.ts` | Shows the whole history of a small chart, and keeps showing it when the chart gets a new size ([[D-142 High volume nodes and heavy absorption\|D-142]]): the chart library keeps the bar width instead, which left half of an enlarged panel empty |
 | `frontend/src/chart/keyLevels.ts` | Automatic key levels (OBRIUM item 22), one value per candle so that no level is shown before it was known |
 | `frontend/src/chart/labels.ts` | Names beside points without covering each other ([[D-145 Every market, and the exchange behind it\|D-145]]) |
+| `frontend/src/chart/liquidations.ts` | Forced orders per candle (OBRIUM item 9) |
 | `frontend/src/chart/look.ts` | Everything that can be changed about how a chart looks ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]) |
 | `frontend/src/chart/relief.ts` | Surfaces in three dimensions ([[D-144 Options desk, rates and the world\|D-144]]): one WebGL 2 painter for every surface in the app, no library |
 | `frontend/src/chart/safeUpdate.ts` | Adds a live value to a chart; a value older than the last one is skipped instead of raising an error ([[F-076 Black screen when adding indicators\|F-076]]) |
@@ -711,6 +712,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/lab.ts` | The edge lab ([[D-147 One condition, every case\|D-147]], [[D-148 Many ideas at once and what luck shows\|D-148]]): one condition, or many ideas at once |
 | `frontend/src/layouts.test.ts` | Tests: chart layouts ([[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]]); chart indicators ([[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]]) |
 | `frontend/src/legal.test.ts` | Tests: legal texts |
+| `frontend/src/liqPane.test.ts` | Tests: liquidations under the chart |
 | `frontend/src/live.test.ts` | Tests: live candles ([[D-099 Live candles and the live screen\|D-099]]); live screen ([[D-099 Live candles and the live screen\|D-099]]); calendar ([[D-100 Event calendar\|D-100]]) |
 | `frontend/src/liveHeatmap.test.ts` | Tests: local order book (Binance futures sync rules); heatmap recording; live feed; drawing helpers |
 | `frontend/src/logic.test.ts` | Tests: time formatting; number formatting; session shading runs; roll markers; footprint grid; error messages |

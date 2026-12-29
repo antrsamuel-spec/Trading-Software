@@ -8,7 +8,7 @@ describe("funding, liquidations and open interest", () => {
   });
   it("reads funding in percent and a forced order in dollars, and ignores what it does not know", () => {
     expect(readDeriv({ data: { e: "markPriceUpdate", E: 5, r: "0.0001" } })).toEqual({ funding: 0.01 });
-    expect(readDeriv({ data: { e: "forceOrder", E: 9, o: { T: 7, q: "2", ap: "100.5", S: "SELL" } } })).toEqual({ liquidation: { time: 7, usd: 201 } });
+    expect(readDeriv({ data: { e: "forceOrder", E: 9, o: { T: 7, q: "2", ap: "100.5", S: "SELL" } } })).toEqual({ liquidation: { time: 7, usd: 201, long: true } });
     for (const bad of [null, {}, { data: { e: "forceOrder", o: {} } }, { data: { e: "markPriceUpdate", r: "" } }]) expect(readDeriv(bad)).toBeNull();
   });
   it("keeps one open-interest figure per moment, oldest first, for a day", () => {
