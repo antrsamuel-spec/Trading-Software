@@ -137,7 +137,7 @@ export function RobustnessTab({ meta, strategies, zone, seed }: Props) {
           <HypotheticalNotice />
           <p className="small muted">
             {r.trades} trades over {r.days} days, {formatIso(r.data_window.start, zone)} to {formatIso(r.data_window.end, zone)} ·
-            actual net {money(r.actual.net_pnl)}, max drawdown {money(r.actual.max_drawdown)} · fingerprint {r.fingerprint.slice(0, 12)}
+            actual net {money(r.actual.net_pnl)}, max drawdown {money(r.actual.max_drawdown)} (candle by candle, as in the Backtest) · fingerprint {r.fingerprint.slice(0, 12)}
           </p>
           {(r.warnings.length > 0 || r.data_warnings.length > 0) && (
             <ul id="rb-warnings" className="warnings">{[...r.warnings, ...r.data_warnings].map((w) => <li key={w}>{w}</li>)}</ul>
@@ -184,9 +184,9 @@ export function RobustnessTab({ meta, strategies, zone, seed }: Props) {
           <h4>C. How bad could the drawdown have been? (reshuffled order)</h4>
           {r.reshuffle ? (
             <p id="rb-reshuffle">
-              Same trades in random order: max drawdown median {money(Math.abs(r.reshuffle.max_drawdown.p50))}, worst 5%{" "}
-              {money(Math.abs(r.reshuffle.max_drawdown.p5))} (actual {money(Math.abs(r.reshuffle.actual_max_drawdown))};{" "}
-              {percent(r.reshuffle.worse_than_actual_pct)} of orders were worse). Plan for the worse number, not the actual one.
+              Same trades in random order, counted only from one closed trade to the next: max drawdown median {money(Math.abs(r.reshuffle.max_drawdown.p50))}, worst 5%{" "}
+              {money(Math.abs(r.reshuffle.max_drawdown.p5))} (in the order they happened, counted the same way: {money(Math.abs(r.reshuffle.actual_max_drawdown))};{" "}
+              {percent(r.reshuffle.worse_than_actual_pct)} of orders were worse). Plan for the worse number, not the actual one. These leave out how far trades fell while still open, so they are smaller than the {money(Math.abs(r.actual.max_drawdown))} above.
             </p>
           ) : <p className="muted">Needs at least 2 trades.</p>}
 

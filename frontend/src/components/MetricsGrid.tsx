@@ -8,7 +8,7 @@ export const METRIC_ROWS: { key: keyof Metrics; label: string; show: (m: Metrics
   { key: "average_win", label: "Average win", show: (m) => money(m.average_win), help: "Mean net P&L of winners" },
   { key: "average_loss", label: "Average loss", show: (m) => money(m.average_loss), help: "Mean net P&L of the rest (≤ 0)" },
   { key: "profit_factor", label: "Profit factor", show: (m) => (m.profit_factor === null ? "n/a (no losers)" : ratio(m.profit_factor)), help: "Sum of wins / sum of losses" },
-  { key: "max_drawdown", label: "Max drawdown", show: (m) => `${money(m.max_drawdown)} (${percent(m.max_drawdown_pct)})`, help: "Largest fall from a previous equity peak" },
+  { key: "max_drawdown", label: "Max drawdown", show: (m) => `${money(m.max_drawdown)} (${percent(m.max_drawdown_pct)})`, help: "Largest fall from a previous equity peak, checked at every candle, so losses of trades still open count" },
   { key: "sharpe", label: "Sharpe ratio", show: (m) => ratio(m.sharpe), help: "Daily returns, annualized with √252, risk-free 0" },
   { key: "time_in_market_pct", label: "Time in market", show: (m) => percent(m.time_in_market_pct), help: "Share of bars with a position open" },
   { key: "total_commission", label: "Commission paid", show: (m) => money(m.total_commission), help: "All fills" },

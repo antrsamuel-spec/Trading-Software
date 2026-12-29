@@ -824,6 +824,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/test_bis_snapshot.py` | The script that makes the stored copy of BIS statistics (scripts/bis_snapshot.py) |
 | `tests/test_brand.py` | The product's name (OBRIUM, item 0) and the imprint values from the environment ([[D-159 The imprint comes from the environment\|D-159]]) |
 | `tests/test_cftc.py` | CFTC positions ([[D-151 Futures positions count from their publication\|D-151]]): a report may only be used from the moment it was public |
+| `tests/test_drawdowns.py` | Why the Backtest and Robustness pages showed two different "actual" drawdowns (brief item 17) |
 | `tests/test_economy.py` | US Treasury yields and the energy agency's week passed on by the server ([[D-126 World economy from official sources\|D-126]], [[D-144 Options desk, rates and the world\|D-144]]) |
 | `tests/test_events.py` | What followed after a condition ([[D-147 One condition, every case\|D-147]]): the cases are the trades of a backtest, and the measure of luck is right |
 | `tests/test_fileio.py` | [[F-054 Two requests writing the same file could crash on Windows\|F-054]]: concurrent writers of the same file must not crash on Windows |
