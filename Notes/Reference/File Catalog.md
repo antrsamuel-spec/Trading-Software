@@ -590,6 +590,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/tapeSettings.ts` | The trade-list window's boxes and which trades it lists (W3, [[D-180 A trade-list window\|D-180]]) |
 | `frontend/src/chart/templates.ts` | A settings box's choices saved under a name, to be applied again ([[D-181 Settings templates\|D-181]]) |
 | `frontend/src/chart/tiles.ts` | Free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]): rectangles that always fill the whole area, without gaps or overlaps |
+| `frontend/src/chart/trades.ts` | A backtest's trades on the price chart (brief item 14) |
 | `frontend/src/chart/useRoom.ts` | The room a drawing has: its width, and a height at which the whole of it is seen without scrolling the panel ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/chart/volumeNodes.ts` | High volume nodes and heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]): two order-flow readings, worked out and drawn on the price pane |
 | `frontend/src/chart/volumeNodesGolden.json` | Expected HVN and absorption values, made by the chart code; the chart and the engine are both tested against it ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
@@ -637,6 +638,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/Stage.tsx` | The empty start screen (W1, [[D-177 The empty start screen\|D-177]]): the user's background and words, and the buttons that open the first window |
 | `frontend/src/components/SurfaceChart.tsx` | Volatility surface that can be turned ([[D-127 Options and stress tests in the browser\|D-127]]) |
 | `frontend/src/components/Tiles.tsx` | Panels that can be moved and resized freely ([[D-130 Panels and charts in a free arrangement\|D-130]]), used by the Chart tab and the Terminal |
+| `frontend/src/components/TradeChart.tsx` | The run's candles with its trades marked; the chosen trade has its entry, stop and target drawn and is in view (item 14) |
 | `frontend/src/components/TradeTapePanel.tsx` | The trade-list window (W3, [[D-180 A trade-list window\|D-180]]): every trade as it happens, set up in boxes |
 | `frontend/src/components/TwoLegBacktest.tsx` | Backtest of a hedged trade ([[D-136 Spot and perpetual as one position\|D-136]]): buy the coin, short its perpetual, collect the funding |
 | `frontend/src/components/WorkspaceTabs.tsx` | The chart tabs ([[D-173 Chart tabs and a movable rail\|D-173]]): choose, add, rename (double-click), drag into order, duplicate, close and bring back |
@@ -763,6 +765,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/tiles.test.ts` | Tests: free arrangement of panels ([[D-130 Panels and charts in a free arrangement\|D-130]]) |
 | `frontend/src/timeframes.test.ts` | Tests: timeframes and live windows |
 | `frontend/src/topbar.test.ts` | Tests: what the top bar shows; row height of tables |
+| `frontend/src/tradeChart.test.ts` | Tests: trades on a chart |
 | `frontend/src/trials.test.ts` | Tests: research log |
 | `frontend/src/trials.ts` | The research log ([[D-134 One research log counts every try\|D-134]]): every different rule tested in the Research tab, Backtest, Optimize, Portfolio and Robustness, per research question |
 | `frontend/src/vite-env.d.ts` | Types of the build tool |
