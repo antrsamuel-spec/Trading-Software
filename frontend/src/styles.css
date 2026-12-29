@@ -1399,3 +1399,9 @@ tr.clickable[aria-selected="true"] td { background: var(--accent-soft); }
 .journal-extra .journal-form { margin-top: 6px; }
 .journal-extra ul { margin: 0 0 8px; padding-left: 18px; }
 .warn-text { color: var(--accent); }
+.replay-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 8px; font-size: 12px; border-bottom: 1px solid var(--border); }
+.replay-bar label { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+.replay-bar input, .replay-bar select { height: 24px; font-size: 12px; }
+.replay-bar .btn { padding: 2px 8px; font-size: 12px; }
+.replay-practice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bar-key.bar-word { width: auto; padding: 0 8px; font-size: 12px; }

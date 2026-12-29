@@ -31,6 +31,8 @@ import { FreshnessBadge } from "./FreshnessBadge";
 import { IndicatorMenu, type Extra } from "./IndicatorMenu";
 import { Pop } from "./Pop";
 import { LiveBadge, useCandleFeed } from "./LiveBadge";
+import { REPLAY_HIDDEN } from "../chart/replay";
+import { ReplayBar } from "./ReplayBar";
 import { LiveHeatmapPanel, type Slots } from "./LiveHeatmapPanel";
 import { LiveScreenPanel } from "./LiveScreenPanel";
 import { LayoutIcon } from "./LayoutIcon";
@@ -434,6 +436,13 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
   };
   const shownRef = useRef(shown);
   shownRef.current = shown;
+  // Replay (item 19): while it runs the chart gets the replayed candles only, and nothing live.
+  const [replaying, setReplaying] = useState(false), [frame, setFrame] = useState<BarsResponse | null>(null);
+  useEffect(() => { setReplaying(false); setFrame(null); }, [selection.symbol, selection.interval, selection.source, chartType]);
+  const replay = replaying ? frame : null;
+  // The first replayed frame opens a fresh view at its newest candle; later ones keep the view.
+  const followed = useRef(false);
+  useEffect(() => { followed.current = !!replay; if (!replaying) setKeepView(false); }, [replay, replaying]);
 
   const load = useCallback(
     async (refresh: boolean) => {
@@ -689,6 +698,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
           </div>
         </Pop>
         <LearnLink lesson={isFootprint ? "footprint-buttons" : chartType === "livescreen" ? "dom-buttons" : chartType === "liveheat" ? "heatmap-buttons" : chartType === "tape" ? "dom-buttons" : "chart-tour"} />
+        {candles && !isFootprint && !demo && <button type="button" id={pid("replay")} className="bar-key bar-word" aria-pressed={replaying} title="Step through past candles as if live"
+          onClick={() => { setReplaying(!replaying); setFrame(null); }}>Replay</button>}
         <span className="bar-status" ref={statusSlot}>
           {candles && liveCandles && <LiveBadge id={pid("live-badge")} feed={liveCandles} loaded={shown} />}
           {candles && <FreshnessBadge id={pid("freshness")} freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone}
@@ -734,20 +745,22 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         look={{ ...style.look, ...fp.look }} start={looking} name={`${selection.symbol} ${selection.interval}`} onClose={closeLooking}
         onChange={(all) => { const { look, foot } = splitLook(all); onSettings({ style: { ...style, look }, footprint: { ...fp, look: foot } }); }}
         {...(onLookAll ? { onAll: (all: Look) => onLookAll(splitLook(all).look) } : {})} />}
+      {replaying && shown && <ReplayBar base={shown} selection={selection} zone={zone} onFrame={setFrame} onClose={() => { setReplaying(false); setFrame(null); }} />}
+      {replay && <div className="draw-hint muted" id={pid("replay-note")}>Replay: live data, the order book, gamma levels and feed indicators are off. The prices at the top of the app are still today's.</div>}
       <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}`}>
       <PriceChart
-        payload={full}
+        payload={replay ?? full}
         symbol={meta.symbols.find((s) => s.symbol === selection.symbol)}
         zone={zone}
-        keepView={keepView}
-        onOlder={demo ? undefined : loadOlder}
-        live={liveCandles}
-        footprint={footView}
-        levels={levels}
+        keepView={replay ? followed.current : keepView}
+        onOlder={demo || replay ? undefined : loadOlder}
+        live={replay ? null : liveCandles}
+        footprint={replay ? null : footView}
+        levels={replay ? [] : levels}
         annotations={demoResult?.annotations ?? null}
         annotationKey={demo ? `${demo.key}:${selection.symbol}:${selection.interval}` : null}
-        heatmap={heatProps}
-        indicators={drawnIndicators}
+        heatmap={replay ? null : heatProps}
+        indicators={replay ? drawnIndicators.filter((c) => !REPLAY_HIDDEN.includes(c.kind)) : drawnIndicators}
         paneSizes={paneSizes}
         onPaneSizes={(sizes) => onSettings({ paneSizes: { ...paneSizes, ...sizes } })}
         chartStyle={isFootprint ? plain : style}
@@ -762,8 +775,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         <div className="draw-hint muted" id={pid("draw-hint")}>{toolTitle(TOOL[tool])}. Works in any candle chart. Esc to stop.</div>
       )}
       {past?.note && <div className="draw-hint muted" id={pid("older-note")} role="status">{past.note === "loading" ? "Loading older candles…" : past.note === "start" ? "There is nothing older: this is the first candle." : past.note === "full" ? "That is as far back as one chart holds. Use longer candles to see further." : "Older candles could not be loaded. Scroll again to retry."}</div>}
-      <HeatmapStatus mode={heatMode} state={heat} zone={zone} {...(style.look ? { look: style.look } : {})} />
-      {showGamma && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
+      {!replay && <HeatmapStatus mode={heatMode} state={heat} zone={zone} {...(style.look ? { look: style.look } : {})} />}
+      {showGamma && !replay && <GammaPanel symbol={selection.symbol} zone={zone} visible={visible} onData={setGamma} />}
       {/* A line under the chart only when there is something to say about this chart (D-132). */}
       {(isFootprint || !alwaysOpen || provisional) && <div className="footer">
         {!alwaysOpen && (<>

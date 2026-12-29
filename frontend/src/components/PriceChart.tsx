@@ -728,7 +728,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   }, [paneSizes]);
 
   /** Whether the view on screen was chosen for a footprint: changing to or from it opens a fitting view. */
-  const viewFor = useRef<boolean | null>(null), wasFirst = useRef<{ key: string; time: number | undefined }>({ key: "", time: undefined });
+  const viewFor = useRef<boolean | null>(null), wasFirst = useRef<{ key: string; time: number | undefined; count?: number }>({ key: "", time: undefined });
   const olderRef = useRef(onOlder);
   olderRef.current = onOlder;
   useEffect(() => {
@@ -737,9 +737,12 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const bars = payload?.bars ?? [];
     const key = `${payload?.symbol}|${payload?.interval}`;
     const added = wasFirst.current.key === key ? shifted(wasFirst.current.time, bars) : 0;   // older candles put in front
-    wasFirst.current = { key, time: bars[0]?.time };
+    // Candles added at the end while the newest was in view (a replay stepping on): the view moves with them.
+    const appended = wasFirst.current.key === key && !added ? bars.length - (wasFirst.current.count ?? bars.length) : 0, had = wasFirst.current.count ?? 0;
+    wasFirst.current = { key, time: bars[0]?.time, count: bars.length };
     let view = (keepView || added > 0) && viewFor.current === cells ? h.chart.timeScale().getVisibleLogicalRange() : null;
     if (view && added) view = { from: (view.from + added) as typeof view.from, to: (view.to + added) as typeof view.to };
+    else if (view && appended > 0 && view.to >= had - 1) view = { from: (view.from + appended) as typeof view.from, to: (view.to + appended) as typeof view.to };
     if (bars.length) viewFor.current = cells;
     if (symbol) {
       h.candles.applyOptions({
