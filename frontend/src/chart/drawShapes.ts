@@ -3,6 +3,7 @@
  * tested against the same list, so what can be clicked is exactly what can be seen. No canvas in here: it can be tested.
  */
 import type { VwapPoint } from "./anchoredVwap";
+import type { ProfileRow } from "./volumeProfile";
 import type { Drawing, Point } from "./drawings";
 
 export type Xy = [number, number];
@@ -24,6 +25,8 @@ export interface ShapeContext {
   bars: (from: number, to: number) => number | null;
   /** The volume-weighted average from a moment on (anchored VWAP). */
   anchored?: (from: number) => VwapPoint[] | null;
+  /** How much traded at each price between two moments. */
+  profile?: (from: number, to: number) => { rows: ProfileRow[]; used: number } | null;
 }
 
 /** Retracement levels of the Fibonacci tool: 0 at the end of the move, 1 at its start. */
@@ -148,6 +151,26 @@ function rangeShape(d: Drawing, a: Xy, b: Xy, to: Point, ctx: ShapeContext): Pri
     L(dates ? [[a[0], my], [b[0], my]] : [[mx, a[1]], [mx, b[1]]], { tone }), label(mx, y, text, tone, "center", true)];
 }
 
+/** Bars from the left edge of the range, as long as the range is wide at most, and the point of control across it. */
+function profileShape(d: Drawing, a: Xy, b: Xy, to: Point, ctx: ShapeContext): Prim[] {
+  const left = Math.min(a[0], b[0]), right = Math.max(a[0], b[0]), edges: Prim[] = [a[0], b[0]].map((x) => ({ t: "line", pts: [[x, 0], [x, ctx.height]], tone: "main", alpha: 0.35, dash: true }));
+  const got = ctx.profile?.(d.a.time, to.time);
+  if (!got) return [...edges, { t: "text", at: [left, a[1]], lines: ["no loaded candles in this range"], size: 11, tone: "main", align: "left", boxed: true }];
+  const most = Math.max(...got.rows.map((r) => r.volume)), out: Prim[] = [...edges];
+  for (const r of got.rows) {
+    const top = ctx.xy({ time: d.a.time, price: r.to })?.[1], floor = ctx.xy({ time: d.a.time, price: r.from })?.[1];
+    if (top === undefined || floor === undefined || r.volume <= 0) continue;
+    const end = left + (right - left) * (r.volume / most), low = Math.max(top + 1, floor - 1);
+    out.push({ t: "area", pts: [[left, top], [end, top], [end, low], [left, low]], tone: "main", alpha: r.tag === "POC" ? 0.6 : r.area ? 0.32 : 0.16 });
+    if (r.tag === "POC") {
+      const price = (r.from + r.to) / 2, y = (top + floor) / 2;
+      out.push({ t: "line", pts: [[left, y], [right, y]], tone: "main", dash: true },
+        { t: "text", at: [left + 4, top - 15], lines: [`POC ${ctx.price(price)} · ${got.used} candles, estimated`], size: 11, tone: "main", align: "left", boxed: true });
+    }
+  }
+  return out;
+}
+
 export function shapeOf(d: Drawing, ctx: ShapeContext): Prim[] {
   const pts = pointsOf(d), placed = pts.map(ctx.xy);
   if (placed.some((p) => p === null)) return [];
@@ -179,6 +202,7 @@ export function shapeOf(d: Drawing, ctx: ShapeContext): Prim[] {
       })];
     }
     case "measure": case "pricerange": case "daterange": return rangeShape(d, a, b, to, ctx);
+    case "frvp": return profileShape(d, a, b, to, ctx);
   }
   if (!c || !third) return [L([a, b])];   // the third point is still to be clicked
   switch (d.kind) {

@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 109199,
-  "lines": 892,
-  "sha256": "dc180e8555b5194cbcfc0a1efa1ac2a46be552efe73b1428a8cd758fb08cb04f"
+  "bytes": 109283,
+  "lines": 893,
+  "sha256": "def5fd6fe88f75659944042a1e877bdc124e623bb45dee819a3de66ba1afb043"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5190,9 +5190,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 5569,
-  "lines": 75,
-  "sha256": "c2bb7cfd473196713bc241d19cad2f4af17efbf9d30cc50ec2c110e179547a01"
+  "bytes": 5783,
+  "lines": 76,
+  "sha256": "ea75789549df194bb2f68a2377d609d3e175c0de7ef88104b4ca21bb7a0b32a0"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -6560,14 +6560,14 @@
   "sha256": "206a2b55f5af7d5bb13b2ec06e0f5bd6b0d90205c93d647039a0746ba7200d7a"
  },
  "frontend/src/chart/drawShapes.ts": {
-  "bytes": 15520,
-  "lines": 269,
-  "sha256": "9cde0e751c26f43d2a69c891630ac0b796ed388a8ef257e1d11d11cb45c5d1ee"
+  "bytes": 17319,
+  "lines": 293,
+  "sha256": "90b846f3df099fa09cb1c606b98a7fde83171d07c5b0d228d05da27cca8b53d1"
  },
  "frontend/src/chart/drawTools.ts": {
-  "bytes": 6734,
-  "lines": 76,
-  "sha256": "aaf2e1b117b0dcd5fa4b1561648138ba3c792ae31e455aafb1461740aecd28b9"
+  "bytes": 6982,
+  "lines": 77,
+  "sha256": "c9f113bdf99be5f72e676c68af6bc7526e5343ee83729c9d4a50697372a15e27"
  },
  "frontend/src/chart/drawbar.ts": {
   "bytes": 5892,
@@ -6575,9 +6575,9 @@
   "sha256": "5f5d7854132fb3f1eff6afc184c02719641cae14f340ac40e3e1b87b23976fe3"
  },
  "frontend/src/chart/drawings.ts": {
-  "bytes": 16837,
-  "lines": 383,
-  "sha256": "0df6d8732b5efae1cdae54126918e6a90a706921eb7b7fde881b970d2a8a5f4c"
+  "bytes": 16954,
+  "lines": 385,
+  "sha256": "d29c68dc0f91fc343226150d4bf867163f00601e82f78418491a8afac2865c82"
  },
  "frontend/src/chart/flow.ts": {
   "bytes": 3110,
@@ -6755,9 +6755,9 @@
   "sha256": "b4cd857d64fbacdc40407c970e314c10c2743b2242915f410287afa3b32898b3"
  },
  "frontend/src/chart/volumeProfile.ts": {
-  "bytes": 16376,
-  "lines": 250,
-  "sha256": "83e20264c1aa86fa9230d6317ce44a9dd0b0669be7c04b420dd465fbff05f60d"
+  "bytes": 16822,
+  "lines": 257,
+  "sha256": "c2284ec6e322cf94b95376fc47b9f70e464a17468d124a3faf48c143e70204df"
  },
  "frontend/src/chart/windows.ts": {
   "bytes": 3733,
@@ -6865,9 +6865,9 @@
   "sha256": "a9b5943683d9c01cba501377778598321e771aa28773470bbc82012bcd2031fa"
  },
  "frontend/src/components/DrawIcons.tsx": {
-  "bytes": 5132,
-  "lines": 66,
-  "sha256": "423800ad8e87d66468e064a7b86fd974c0cab85dc4a1e620312d5fa18adfdb82"
+  "bytes": 5204,
+  "lines": 67,
+  "sha256": "0b3eceb2e50a4dc7cb6945c8fcbc77947dad6dc21a4733566e48e9de89244365"
  },
  "frontend/src/components/DrawingBar.tsx": {
   "bytes": 6916,
@@ -7288,6 +7288,11 @@
   "bytes": 5771,
   "lines": 82,
   "sha256": "61d2203935e7bb8ab52a92bf0eba8237cc547d5335d46a76804120f4c2ea6285"
+ },
+ "frontend/src/fixedProfile.test.ts": {
+  "bytes": 1381,
+  "lines": 26,
+  "sha256": "d1dff4fd1fff30b9119318440638b08db98da0d77b747be82a04c36f3adc4764"
  },
  "frontend/src/flowLine.test.ts": {
   "bytes": 1420,
