@@ -55,6 +55,15 @@ class Metrics:
     bars: int
     trading_days: int
     total_funding: float = 0.0
+    expectancy: float | None = None       # average net result of a trade
+    average_r: float | None = None        # average of result / money risked, over trades entered with a stop
+    trades_with_risk: int = 0
+    sortino: float | None = None
+    calmar: float | None = None
+    longest_losing_streak: int = 0
+    longest_underwater_days: float = 0.0
+    average_mae: float | None = None
+    average_mfe: float | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -83,6 +92,29 @@ def sharpe_ratio(equity: pd.Series, initial: float, session: SessionSpec, annual
     return float(returns.mean() / deviation * math.sqrt(annualization_days))
 
 
+CALMAR_DAYS = 30   # fewer trading days say nothing about a year
+
+
+def _sortino(equity: pd.Series, initial: float, session: SessionSpec, annualization_days: int) -> float | None:
+    """Like the Sharpe ratio, but only days that lost count as risk."""
+    per_day = daily_equity(equity, session)
+    if len(per_day) < 2:
+        return None
+    levels = np.concatenate([[initial], per_day.to_numpy()])
+    returns = levels[1:] / levels[:-1] - 1.0
+    downside = math.sqrt(float(np.mean(np.minimum(returns, 0.0) ** 2)))
+    return float(returns.mean() / downside * math.sqrt(annualization_days)) if downside > 0 else None
+
+
+def _underwater_days(equity: pd.Series) -> float:
+    """The longest stretch from an equity peak to the next new one (or to the end)."""
+    peaks = equity.index[equity.to_numpy() >= equity.cummax().to_numpy()]
+    ends = list(peaks[1:]) + [equity.index[-1]]
+    spans = [(b - a).total_seconds() for a, b in zip(peaks, ends)
+             if equity.loc[a:b].min() < equity.loc[a]]
+    return max(spans, default=0.0) / 86_400
+
+
 def compute_metrics(trades: list[Trade], fills: list[Fill], equity: pd.Series, position: pd.Series,
                     initial: float, session: SessionSpec, annualization_days: int = 252, funding: float = 0.0) -> Metrics:
     net = [t.net_pnl for t in trades]
@@ -91,6 +123,16 @@ def compute_metrics(trades: list[Trade], fills: list[Fill], equity: pd.Series, p
     gross_losses = sum(x for x in net if x < 0)
     final = float(equity.iloc[-1])
     dd = drawdown(equity)
+    risked = [t.net_pnl / t.risk for t in trades if t.risk > 0]
+    streak = longest = 0
+    for x in net:
+        streak = streak + 1 if x <= 0 else 0
+        longest = max(longest, streak)
+    days = len(daily_equity(equity, session))
+    worst_pct = float(-dd["drawdown_pct"].min())
+    calmar = None
+    if days >= CALMAR_DAYS and worst_pct > 0 and final > 0:
+        calmar = ((final / initial) ** (annualization_days / days) - 1.0) * 100.0 / worst_pct
     return Metrics(
         net_pnl=final - initial,
         return_pct=(final - initial) / initial * 100.0,
@@ -110,4 +152,13 @@ def compute_metrics(trades: list[Trade], fills: list[Fill], equity: pd.Series, p
         bars=len(equity),
         trading_days=len(daily_equity(equity, session)),
         total_funding=funding,
+        expectancy=sum(net) / len(net) if net else None,
+        average_r=sum(risked) / len(risked) if risked else None,
+        trades_with_risk=len(risked),
+        sortino=_sortino(equity, initial, session, annualization_days),
+        calmar=calmar,
+        longest_losing_streak=longest,
+        longest_underwater_days=_underwater_days(equity),
+        average_mae=sum(t.mae for t in trades) / len(trades) if trades else None,
+        average_mfe=sum(t.mfe for t in trades) / len(trades) if trades else None,
     )

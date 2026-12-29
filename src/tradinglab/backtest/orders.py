@@ -89,6 +89,9 @@ class Trade:
     exit_reason: str
     entry_tag: str
     funding: float = 0.0    # payments of the perpetual contract while it was held: received (+) or paid (-)
+    risk: float = 0.0       # money at risk to the first protective stop when entered; 0: entered without one
+    mae: float = 0.0        # the worst it stood while open, as money (brief item 16)
+    mfe: float = 0.0        # the best it stood while open
 
     def to_dict(self) -> dict:
         return asdict(self)
