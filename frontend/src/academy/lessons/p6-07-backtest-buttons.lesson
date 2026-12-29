@@ -2,7 +2,7 @@
 id: backtest-buttons
 track: p6
 order: 7
-title: The Backtest tab: every setting and what it changes
+title: The Backtest window: every setting and what it changes
 minutes: 13
 scope: app
 tools: backtest
@@ -47,7 +47,7 @@ Study ideas with a fixed size. Add risk sizing later.
 
 # Exit after bars and daily loss limit
 
-- **Exit after bars**: closes after N candles. Useful when the Research tab showed an effect that lasts N candles. 0 is off.
+- **Exit after bars**: closes after N candles. Useful when the Research window showed an effect that lasts N candles. 0 is off.
 - **Daily loss limit**: closes everything and stops until the next day. It protects a nervous trader and rarely improves a bad strategy. 0 is off.
 
 # Step 4: costs

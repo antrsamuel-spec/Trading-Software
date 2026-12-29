@@ -127,7 +127,7 @@ The numbers are examples. What matters is that they are written down, and that y
 
 ## Step 7: Check your own plan
 
-1. Take the worst 5 % drawdown from the Robustness tab ([[AC 6.11 Robustness - skill, luck or fragile|Robustness: skill, luck or fragile?]]).
+1. Take the worst 5 % drawdown from the Robustness window ([[AC 6.11 Robustness - skill, luck or fragile|Robustness: skill, luck or fragile?]]).
 2. Would it break your drawdown limit? Then your size is too big.
 3. Could you really watch that happen without changing anything?
 

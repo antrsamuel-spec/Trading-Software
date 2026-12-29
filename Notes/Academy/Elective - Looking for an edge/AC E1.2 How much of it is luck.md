@@ -151,7 +151,7 @@ So the bar has to rise with the number of attempts. The simplest rule divides th
 > [!question] Practice: How likely is a lucky hit?
 > In the app this gives a new task with new numbers each time.
 
-The app keeps this count for you. Every different rule you test, in the lab, the backtest or the optimiser, goes into the **research log** (Robustness tab, at the bottom), and **Rules tried so far** is filled in from there. The honest version of our idea: it was not the first we tried. As the fifth idea it needs 2.58, and 2.1 and 2.4 are both below that.
+The app keeps this count for you. Every different rule you test, in the lab, the backtest or the optimiser, goes into the **research log** (Robustness window, at the bottom), and **Rules tried so far** is filled in from there. The honest version of our idea: it was not the first we tried. As the fifth idea it needs 2.58, and 2.1 and 2.4 are both below that.
 
 > [!example] In the app: Research tab
 > The *Show me* button opens the Research tab and outlines the part described here.

@@ -1,4 +1,4 @@
-/** Rule lock and trial counter on screen (D-134): one line where a rule is run, and the whole log in the Robustness tab. */
+/** Rule lock and trial counter on screen (D-134): one line where a rule is run, and the whole log in the Robustness window. */
 import { useMemo, useState } from "react";
 
 import { formatFull, ratio, type Zone } from "../format";
@@ -8,7 +8,7 @@ import { brokenAt, questions, requiredT, setTried, startQuestion, useQuestion, u
 export function TrialLine({ id }: { id: string }) {
   const q = useQuestion();
   return (
-    <p id={id} className="muted small" title="Counted by the research log (Robustness tab). Every different rule raises the bar for all results of this question.">
+    <p id={id} className="muted small" title="Counted by the research log (Robustness window). Every different rule raises the bar for all results of this question.">
       {q.name}: {q.tried} different {q.tried === 1 ? "rule" : "rules"} tried so far. A result now needs |t| ≥ {requiredT(q.tried).toFixed(2)}.
     </p>
   );

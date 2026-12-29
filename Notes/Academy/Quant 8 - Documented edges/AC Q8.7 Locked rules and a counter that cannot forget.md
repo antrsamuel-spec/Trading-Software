@@ -194,11 +194,11 @@ Two honest details:
 
 ## Step 5: What this app counts for you
 
-The app keeps the three pieces for you in one **research log**, at the bottom of the Robustness tab.
+The app keeps the three pieces for you in one **research log**, at the bottom of the Robustness window.
 
 | Piece | In the app |
 |---|---|
-| Lock | **Lock this rule** in the Backtest tab writes the fingerprint and the time into the log before you run. After a run it tells you how much of the data is newer than the lock |
+| Lock | **Lock this rule** in the Backtest window writes the fingerprint and the time into the log before you run. After a run it tells you how much of the data is newer than the lock |
 | Log | Signal lab, Backtest, Optimize, Portfolio and Robustness add a row each time. Every row holds the hash of the one before, and the app checks the chain |
 | Counter | Each **different** rule counts once, whichever tab it came from. The sum sets the required $t$ and the deflated Sharpe ratio |
 
@@ -257,7 +257,7 @@ Three rules for your own archive:
 
 ## Step 7: Your archive in the app
 
-The Terminal function `HIST` follows these three rules for open interest and funding. Type `BTC HIST` and press **Keep the history of BTC**.
+The desktop function `HIST` follows these three rules for open interest and funding. Type `BTC HIST` and press **Keep the history of BTC**.
 
 - It loads everything Binance's archive still offers: one value of open interest per hour, and every funding payment. For the oldest coins the files begin in September 2020, for others later (Solana: December 2021). The first time takes a few minutes for each coin. Keep the panel open for that: in the background it goes on more slowly.
 - After that it adds the newest values whenever the app is open. If you stay away for months, the archive fills the hole, as long as it exists.

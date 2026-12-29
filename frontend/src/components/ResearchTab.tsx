@@ -123,10 +123,10 @@ export function ResearchTab({ meta, zone, onUseInBuilder }: Props) {
             <select id="rs-oos" value={oos} onChange={(e) => setOos(Number(e.target.value))}>
               {[0.2, 0.3, 0.4, 0.5].map((v) => <option key={v} value={v}>last {v * 100}%</option>)}
             </select></label>
-          <label title="Every different rule raises the bar for the next one. Counted by the research log (Robustness tab), together with Backtest, Optimize and Portfolio; raise it if you tried others elsewhere.">
+          <label title="Every different rule raises the bar for the next one. Counted by the research log (Robustness window), together with Backtest, Optimize and Portfolio; raise it if you tried others elsewhere.">
             Rules tried so far
             <TriedInput id="rs-trials" /></label>
-          <button type="button" id="rs-reset-trials" onClick={() => startQuestion("")} title="One question is one idea. The old one stays in the research log (Robustness tab).">New question</button>
+          <button type="button" id="rs-reset-trials" onClick={() => startQuestion("")} title="One question is one idea. The old one stays in the research log (Robustness window).">New question</button>
         </div>
       </Step>
 

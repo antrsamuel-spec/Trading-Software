@@ -223,7 +223,7 @@ function BlockView({ block, lesson, stopIndex }: { block: Block; lesson: Lesson;
         <div className="ac-demo tour">
           <div className="ac-demo-icon">◎</div>
           <div className="ac-demo-text">
-            <b>In the app · {block.run ? <>Terminal, <kbd>{block.run}</kbd></> : `${TAB_LABELS[block.tab] ?? block.tab} tab`}</b>
+            <b>In the app · {block.run ? <>Desktop, <kbd>{block.run}</kbd></> : TAB_LABELS[block.tab] ?? block.tab}</b>
             <span className="muted small">Opens the {block.run ? "page" : "tab"} and highlights the part this step is about.</span>
           </div>
           <button type="button" id={`ac-show-${stopIndex}`} onClick={() => nav.startGuide(lesson.id, stopIndex)}>Show me ▸</button>

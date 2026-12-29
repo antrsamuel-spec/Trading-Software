@@ -16,7 +16,7 @@ At a 5 % significance level, one useless idea has a 5 % chance of looking good. 
 
 $$ 1 - 0.95^{100} \approx 99.4\% $$
 
-Every parameter combination in the Optimize tab, every indicator you tried and dropped, every timeframe you glanced at, is a test. Most researchers run hundreds without counting them. This is **data snooping**, and it is the single largest source of false strategies (lesson [[overfitting]] showed the practical side).
+Every parameter combination in the Optimize window, every indicator you tried and dropped, every timeframe you glanced at, is a test. Most researchers run hundreds without counting them. This is **data snooping**, and it is the single largest source of false strategies (lesson [[overfitting]] showed the practical side).
 
 # Controlling the family-wise error rate
 
@@ -124,7 +124,7 @@ Bailey and López de Prado's **deflated Sharpe ratio** turns this into a test: i
 
 Practical rules that follow:
 
-- Keep a log of every variant you test, including failures. The Optimize tab's grid size is your \( N \).
+- Keep a log of every variant you test, including failures. The Optimize window's grid size is your \( N \).
 - Demand a higher bar when \( N \) is large. Harvey, Liu and Zhu (2016) argue that new factors in finance need \( t > 3 \), not 2.
 - Keep a final **holdout** period that you test **once**. One test has \( N = 1 \).
 

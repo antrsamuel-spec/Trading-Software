@@ -17,7 +17,7 @@ Lesson [[q-multiple-testing]] showed that the best of many useless backtests loo
 - every feature added or dropped, every model type, every hyperparameter setting, every label definition;
 - every time you look at a validation score and change something.
 
-A random search over 200 settings, each scored by cross-validation, is 200 trials, even if the final report shows one model. The number of trials must be **counted**, honestly, including the ones that were thrown away. The app's Robustness tab asks for this number when it computes the deflated Sharpe ratio, and when you send the Optimize tab's best setting there, it passes on how many settings were tried.
+A random search over 200 settings, each scored by cross-validation, is 200 trials, even if the final report shows one model. The number of trials must be **counted**, honestly, including the ones that were thrown away. The app's Robustness window asks for this number when it computes the deflated Sharpe ratio, and when you send the Optimize window's best setting there, it passes on how many settings were tried.
 
 # The best of a grid on noise
 
@@ -123,7 +123,7 @@ A simple correction (Harvey and Liu) treats the best Sharpe ratio as a test stat
 2. Bonferroni: \( p_\text{adj} = \min(1, N \cdot p) \) for \( N \) trials.
 3. Haircut Sharpe ratio: \( SR_\text{adj} = \Phi^{-1}(1 - p_\text{adj}/2)/\sqrt{T} \).
 
-Bonferroni is conservative when the trials are correlated (similar parameter settings), so the true haircut lies between none and this one. The deflated Sharpe ratio in the Robustness tab is a more refined version of the same idea.
+Bonferroni is conservative when the trials are correlated (similar parameter settings), so the true haircut lies between none and this one. The deflated Sharpe ratio in the Robustness window is a more refined version of the same idea.
 
 :::exercise haircut A haircut Sharpe ratio
 Write `haircut(sr, T, N)` following the three steps above, using `statistics.NormalDist`. Return 0 if \( p_\text{adj} = 1 \).

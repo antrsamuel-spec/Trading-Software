@@ -6,9 +6,9 @@ minutes: 7
 source: frontend/src/academy/lessons/p2-7-terminal-commands.lesson
 ---
 
-# 2.7 The terminal and its command line
+# 2.7 The desktop and its command line
 
-> **In plain words:** Reach every market and every tool by typing a few letters, arrange the panels freely, link them by colour and save the result.
+> **In plain words:** Reach every market and every tool by typing a few letters or from one list, arrange the windows freely, link them by colour and save the result.
 
 Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the orderbook|Live candles and the orderbook]] · Next: [[AC 2.8 The terminal's functions|The terminal's functions]]
 
@@ -28,7 +28,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the orderbook|Live 
 
 1. Why type instead of click
 2. Keys
-3. The panels
+3. The windows
 4. Moving candles
 5. Check yourself (4 questions)
 
@@ -36,12 +36,12 @@ Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the orderbook|Live 
 
 Professional market terminals are driven from the keyboard. You type **what** you want to look at and **how** you want to see it, and press Enter. Once you know ten short codes, this is faster than any menu.
 
-The command line sits in the top bar on every tab.
+The command line sits in the top bar on every tab. If you prefer clicking, **+ Open** next to it lists every chart and page, with a field to search them.
 
 > [!example] In the app: Terminal tab
 > The *Show me* button opens the Terminal tab and outlines the part described here.
 >
-> Type here. The small text on the left says which panel the command goes to and what that panel shows now.
+> Type here. **Enter** opens what you asked for in a new window; **Shift + Enter** shows it in the window in front, whose number is on the left.
 
 A command has two parts, a market and a function:
 
@@ -51,7 +51,7 @@ A command has two parts, a market and a function:
 | `ETH DES` | Ether's description: price, range, funding, open interest |
 | `GP ETH` | The order does not matter |
 | `GP 5M` | The chart of the market that is loaded, on 5-minute candles |
-| `SOL` | Loads Solana and keeps the function, if it shows a single market |
+| `SOL` | Loads Solana into the window in front and keeps its function, if it shows a single market |
 | `N ETF` | Searches the loaded headlines for "etf" |
 | `GP HELP` | Explains the function GP |
 | `HELP` | The list of all functions |
@@ -65,38 +65,41 @@ Capital letters do not matter. Coin names work too: `bitcoin gp`. While you type
 
 | Key | What it does |
 |---|---|
-| Any letter | Starts typing on the command line (in the Terminal tab) |
+| Any letter | Starts typing on the command line (on the desktop; with a chart in front, the letters that are its shortcuts belong to it) |
 | **Ctrl+K** | Goes to the command line from any tab |
-| **Enter** | Runs the command |
+| **Enter** | Opens the command in a new window |
+| **Shift + Enter** | Runs it in the window in front |
 | **↑ ↓** | Moves through the suggestions; with an empty line, through your earlier commands |
 | **Tab** | Completes the suggestion |
 | **Esc** | Clears the line |
-| **Alt+1** to **Alt+4** | Chooses a panel |
-| **Backspace** | One page back in the active panel |
-| **F1** | Explains the active panel |
+| **Alt+1** to **Alt+9** | Chooses a docked window |
+| **Backspace** | One page back in the window in front |
+| **F1** | Explains the window in front |
 
 Some pages end with a numbered list, such as the description. Type the number and press Enter to open that line.
 
-## Step 3: The panels
+## Step 3: The windows
 
 > [!example] In the app: Terminal tab
 > The *Show me* button opens the Terminal tab and outlines the part described here.
 >
-> Each panel shows one function. The outlined one is active: commands run there. Click a panel to make it active, drag a line to resize, and drag a title bar to move a panel.
+> Each window shows one function. The outlined one is in front. Click a window to bring it to the front, drag its title bar to move it and its edges to resize it.
 
-The terminal starts with a watchlist, a chart, a description and the news. The buttons at the top choose a starting arrangement of one to six panels. The square in a panel's title bar shows that panel alone.
+The desktop starts empty. The layout buttons place the open windows in set areas, one to six of them; with fewer windows open, a watchlist, a chart, a description and the news fill the rest. The square in a window's title bar lets it fill the desktop, and the dash puts it away into the bar at the bottom.
 
 ### Your own arrangement
 
-- **+ Add panel** opens another panel next to the active one, up to twelve. It starts with the list of functions: click one, or type a command.
-- **Drag a title bar** to move a panel: into the middle of another panel to change places, near a side to put it there, or to the outer edge to give it the whole side.
-- **Drag a line** to resize. Only the panels at that line change; with **Shift** the whole line moves. The corner at the bottom right of a panel changes width and height together.
-- **×** closes a panel. The others fill its space. **Equal sizes** shares the space evenly.
-- **Alt + 1 to 9** makes a panel active by its number.
+- **+ Open** opens another window, up to twelve: pick from the list, or search it.
+- **The tools** open as windows too: News, Research, Builder, Backtest, Optimize, Robustness and Portfolio, from the buttons at the side, from **+ Open** or by command (`NEWS`, `SIG`, `BLD`, `BTST`, `OPT`, `ROB`, `PORT`). Each has one window: asking again brings it to the front.
+- **Drag a title bar** to move a window. A docked one can be dropped into the middle of another to change places, near a side to put it there, or at the outer edge to give it the whole side. **⧉** lets a docked window float; **⊞** docks it.
+- **Drag a line** between docked windows to resize. Only those at that line change; with **Shift** the whole line moves. The corner at the bottom right of a window changes width and height together.
+- **×** closes a window. **Equal sizes** shares the space of the docked ones evenly.
+- **Alt + 1 to 9** brings a docked window to the front by its number.
+- The **tabs** next to the command line are whole desktops: keep one for the morning and one for trading. Double-click a tab to rename it.
 
 ### Linked by colour
 
-Panels of the same colour always show the same market. Click Ether in the watchlist, and the chart, the description and the news change with it. The coloured square in the title bar sets the group. Choose **On its own** for a panel that should stay on its market, for example a Bitcoin chart that stays while you look through other coins.
+Windows of the same colour always show the same market. Click Ether in the watchlist, and a chart, a description and the news of its colour change with it. The coloured square in the title bar sets the group. A new window is **On its own** and stays on its market until you give it a colour.
 
 ### Saved views
 

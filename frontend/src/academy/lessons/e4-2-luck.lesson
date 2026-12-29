@@ -118,7 +118,7 @@ So the bar has to rise with the number of attempts. The simplest rule divides th
 :::drill lucky-ideas
 :::
 
-The app keeps this count for you. Every different rule you test, in the lab, the backtest or the optimiser, goes into the **research log** (Robustness tab, at the bottom), and **Rules tried so far** is filled in from there. The honest version of our idea: it was not the first we tried. As the fifth idea it needs 2.58, and 2.1 and 2.4 are both below that.
+The app keeps this count for you. Every different rule you test, in the lab, the backtest or the optimiser, goes into the **research log** (Robustness window, at the bottom), and **Rules tried so far** is filled in from there. The honest version of our idea: it was not the first we tried. As the fifth idea it needs 2.58, and 2.1 and 2.4 are both below that.
 
 :::tour research #ev-trials
 **Rules tried so far.** The number comes from the research log. **New question** starts a new count, but only do that for a really new idea, not for the old one with another setting.

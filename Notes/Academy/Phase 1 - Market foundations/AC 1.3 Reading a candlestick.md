@@ -61,7 +61,7 @@ The colour says nothing about the previous candle. A green candle can still clos
 > **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 5m.
 
 > [!tip] Tip
-> Hover over any candle on the Chart tab: the readout at the top left shows its exact O, H, L, C and volume, in the time zone you chose at the top right.
+> Hover over any candle of a chart on the desktop: the readout at the top left shows its exact O, H, L, C and volume, in the time zone you chose at the top right.
 
 ## Step 3: Bodies and wicks tell a short story
 

@@ -81,7 +81,7 @@ You cannot win a speed race from a home computer. Data reaches you late, and you
 | How fast and how big are the trades? | Trade list and small candles | [[AC 3.16 The trade list - speed, size and rhythm\|The trade list: speed, size and rhythm]] |
 | Who is crowded on one side? | Funding, open interest, gamma | [[AC 5.8 Positioning - funding, open interest, ratios and DVOL\|Positioning: funding, open interest, ratios and DVOL]] |
 | Does this number predict anything? | Research | [[AC 6.2 Signal research - does this number predict anything\|Signal research: does this number predict anything?]] |
-| Would a full set of rules have paid? | Backtest | [[AC 6.7 The Backtest tab - every setting and what it changes\|The Backtest tab: every setting and what it changes]] |
+| Would a full set of rules have paid? | Backtest | [[AC 6.7 The Backtest window - every setting and what it changes\|The Backtest window: every setting and what it changes]] |
 | Was it skill, luck or a fluke? | Optimize and Robustness | [[AC 6.10 Optimizing without fooling yourself\|Optimizing without fooling yourself]] |
 
 The first five help you **notice** things. The last three tell you whether what you noticed is **real**.

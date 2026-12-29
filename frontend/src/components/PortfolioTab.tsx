@@ -66,13 +66,13 @@ export function PortfolioTab({ meta, strategies, zone, legSeed }: Props) {
   const refreshSaved = async () => setSaved((await api.portfolioList()).portfolios);
   useEffect(() => { void refreshSaved().catch(() => undefined); }, []);
 
-  // "Add to portfolio" in the Backtest tab.
+  // "Add to portfolio" in the Backtest window.
   useEffect(() => {
     if (!legSeed) return;
     const replace = placeholder.current;
     placeholder.current = false;
     setLegs((current) => [...(replace ? [] : current), newLeg(legSeed.setup)]);
-    setStatus(`Added ${legSeed.setup.strategy} on ${legSeed.setup.selection.symbol} from the Backtest tab.`);
+    setStatus(`Added ${legSeed.setup.strategy} on ${legSeed.setup.selection.symbol} from the Backtest window.`);
     setResult(null);
   }, [legSeed]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -152,7 +152,7 @@ export function PortfolioTab({ meta, strategies, zone, legSeed }: Props) {
         equity curve, how correlated the legs are, and how much diversification reduces drawdowns. Research only.
       </p>
 
-      <Step n={1} title="Legs" hint="Each leg is a strategy on a market. 'Add to portfolio' in the Backtest tab adds the setup you tested." id="pf-step-legs">
+      <Step n={1} title="Legs" hint="Each leg is a strategy on a market. 'Add to portfolio' in the Backtest window adds the setup you tested." id="pf-step-legs">
         {legs.map((l, i) => {
           const info = strategies.strategies.find((s) => s.name === l.strategy) ?? strategies.strategies[0]!;
           return (
@@ -186,7 +186,7 @@ export function PortfolioTab({ meta, strategies, zone, legSeed }: Props) {
                   </label>
                 ))}
                 {info.parameters.length > 12 && <span className="muted small">+{info.parameters.length - 12} more at their saved values</span>}
-                {l.risk && <span className="muted small">with risk management from the Backtest tab</span>}
+                {l.risk && <span className="muted small">with risk management from the Backtest window</span>}
                 {!l.risk && l.strategy.startsWith("builder:") && <span className="muted small">uses the builder strategy's own stops and sizing</span>}
               </div>
             </div>

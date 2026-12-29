@@ -176,7 +176,7 @@ There is one more way to lose the hedge. If the traders on the other side are li
 
 # The simulator in the app
 
-The Backtest tab, part **Spot + perpetual**, does all of this with real hourly prices.
+The Backtest window, part **Spot + perpetual**, does all of this with real hourly prices.
 
 :::tour backtest #tl-step-margin
 Change the **leverage** and run again: 2, then 5. Then set **Refill at** to 0 and see what a strong rise does to the short.

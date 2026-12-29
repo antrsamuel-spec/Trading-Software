@@ -73,7 +73,7 @@ For crypto every minute is expected (the market never closes), so any gap is rea
 A backtest is only as good as its data. A missing hour can hide a large move. Before trusting any result, look at:
 
 1. the **data check** for the period you tested;
-2. the backtest's own **warnings** (the Backtest tab repeats any data problem it found);
+2. the backtest's own **warnings** (the Backtest window repeats any data problem it found);
 3. the **freshness** of the newest bar (lesson [[AC 2.2 Fresh, stale and provisional data|Fresh, stale and provisional data]]).
 
 ## Check yourself

@@ -164,7 +164,7 @@ assert np.allclose(book([1, 1, 1, 1], p, m, [(-5, 0.01), (0, 0.01), (240, 0.01)]
 Trust grows from checking one trade by hand. Take a trade of any backtest on Bitcoin that was open overnight:
 
 1. Note entry, exit, quantity and side.
-2. Open `BTC FUND` in the Terminal and find the payments between the two times. They are at 00:00, 08:00 and 16:00 UTC.
+2. Open `BTC FUND` on the desktop and find the payments between the two times. They are at 00:00, 08:00 and 16:00 UTC.
 3. Add up the rates, multiply by quantity and price, and turn the sign for a long position.
 4. Compare with the column **Funding** of that trade. Because the price changed on the way, expect a difference of a percent or so of the payment, not more.
 

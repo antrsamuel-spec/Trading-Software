@@ -196,7 +196,7 @@ Practical consequences:
 
 ## Step 7: Build it in the app
 
-- **See it:** `FUND` in the Terminal shows the funding history of a coin, and the watchlist has a funding column ([[AC 2.8 The terminal's functions|The terminal's functions]]).
+- **See it:** `FUND` on the desktop shows the funding history of a coin, and the watchlist has a funding column ([[AC 2.8 The terminal's functions|The terminal's functions]]).
 - **Test it as a signal:** in Research, choose **Funding rate (annualised %)** and look at the returns after high and low values ([[AC 6.2 Signal research - does this number predict anything|Signal research: does this number predict anything?]], [[AC 5.8 Positioning - funding, open interest, ratios and DVOL|Positioning: funding, open interest, ratios and DVOL]]).
 - **Hedged carry:** Backtest, part **Spot + perpetual**, with every payment and the margin of the short ([[AC Q8.5 Two legs, one position - spot plus perpetual|Two legs, one position: spot plus perpetual]]).
 - **Ranked carry:** Backtest, part **Ranking of many coins**, sorted by **funding paid**.

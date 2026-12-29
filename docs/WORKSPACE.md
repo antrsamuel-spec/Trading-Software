@@ -16,3 +16,7 @@ Asked for on 29 December 2026. The model is how professional order-flow platform
 ## Rules
 - Saved charts and tabs from before stay as they are; nothing is thrown away.
 - Uploaded pictures and videos stay in this browser only; they are never sent anywhere.
+
+## One desktop (29 December 2026, D-188)
+
+Charts and market pages are windows of one desktop, with minimize, a taskbar, desktop tabs, a searchable list of everything and colour-linked windows. Footprint columns, single prints and volume clusters are built. The tools (News, Research, Builder, Backtest, Optimize, Robustness, Portfolio) open as windows too (D-189). Cumulative volume delta has a window of its own (D-190).

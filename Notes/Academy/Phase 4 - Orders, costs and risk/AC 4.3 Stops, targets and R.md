@@ -84,7 +84,7 @@ A bigger target needs fewer winners, but is reached less often. Neither choice i
 
 ## Step 4: Ways to place a stop
 
-The Backtest tab's risk step and the builder offer:
+The Backtest window's risk step and the builder offer:
 
 | Stop type | Distance | Good for |
 |---|---|---|

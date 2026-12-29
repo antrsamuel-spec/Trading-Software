@@ -168,7 +168,7 @@ Equal weights estimate nothing, so they have no estimation error. They are biase
 
 - Treat equal weights (or inverse volatility, which only needs risks) as the **benchmark** any optimiser must beat out of sample.
 - If you optimise, constrain it: no short positions, maximum weights, shrunk inputs (lesson [[q-construction]]).
-- The Portfolio tab's inverse-volatility weights are estimated on the same period they are applied to, and the app says so: a fair test applies weights estimated on an earlier period to a later one.
+- The Portfolio window's inverse-volatility weights are estimated on the same period they are applied to, and the app says so: a fair test applies weights estimated on an earlier period to a later one.
 
 # Work it by hand
 
@@ -210,7 +210,7 @@ Equal weights estimate nothing, so they have no estimation error. They are biase
 - Optimisers cannot handle many assets
 > A bias–variance trade-off.
 
-? The Portfolio tab estimates inverse-volatility weights on the same period it tests them. Why does the app warn about it?
+? The Portfolio window estimates inverse-volatility weights on the same period it tests them. Why does the app warn about it?
 - Inverse volatility is wrong
 * Weights fitted and tested on the same data look better than they will on new data
 - It uses too few legs

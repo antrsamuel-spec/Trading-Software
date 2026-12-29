@@ -620,7 +620,7 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .news-x { float: right; padding: 0 6px; border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
 .news-x:hover { color: var(--text); }
 .news-moved { padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); }
-@media (max-width: 1250px) { .news-layout { grid-template-columns: 1fr; } }
+@container (max-width: 1210px) { .news-layout { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- Live prices in the top bar (D-107) ---- */
 .price-strip { display: flex; align-items: center; min-width: 0; overflow: hidden; }
@@ -803,6 +803,11 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .term-tools .timeframes button { padding: 0 8px; font-size: 11.5px; }
 .term-tools .live-status.warn { color: var(--down); }
 .term-help .term-tools { padding: 8px 0; border: 0; }
+.cvd-chart { flex: 1; min-height: 120px; }
+.cvd-key { display: inline-flex; align-items: center; gap: 5px; }
+.cvd-key i { width: 10px; height: 2px; border-radius: 1px; }
+.cvd-key[data-line="perp"] i { background: var(--orange); }
+.cvd-key[data-line="spot"] i { background: var(--accent); }
 .term-table { width: 100%; border-collapse: collapse; font: 400 12px var(--font-mono); font-variant-numeric: tabular-nums; }
 .term-table th, .term-table td { padding: 3px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
 .term-table th:first-child, .term-table td:first-child, .term-table th[scope="row"], .term-table .wide, .term-table .left { text-align: left; }
@@ -869,9 +874,10 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .term-table.keys td { font-family: var(--font-ui); }
 .flow-bar { height: 4px; background: var(--down); }
 .flow-bar i { display: block; height: 100%; background: var(--up); transition: width 0.3s; }
-/* A chart inside a panel: the panel's title replaces the chart's own. */
+/* A chart inside a window: the title bar replaces the chart's own heading. The market and the chart type stay: they are how
+   a chart is changed where it stands. */
 .term-body .chart-cell { flex: 1; min-height: 0; border: 0; }
-.term-body .cell-no, .term-body .chart-type, .term-body .chart-bar .learn-link, .term-body [id$="-maximize"], .term-body .chart-bar > label:has(.tk), .term-body .footer .legend, .term-body [id$="-continuity"],
+.term-body .cell-no, .term-body .chart-bar .learn-link, .term-body [id$="-maximize"], .term-body .footer .legend, .term-body [id$="-continuity"],
 .term-body [id$="-quality-info"], .term-body [id$="-cache-info"] { display: none; }
 .term-body .chart-bar { height: 34px; background: var(--surface); }
 .term-body .chart-bar :is(.btn, .timeframes, select) { height: 24px; background: none; }
@@ -1412,3 +1418,23 @@ tr.clickable[aria-selected="true"] td { background: var(--accent-soft); }
 .forward-tests thead th { color: var(--muted); }
 .forward-tests article button { margin-right: 8px; }
 .backup-reminder { position: fixed; right: 12px; bottom: 28px; z-index: 80; max-width: 360px; padding: 10px 14px; font-size: 12.5px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px var(--shadow); }
+
+/* The desktop: its taskbar and the list of everything that can be opened. */
+.desk-taskbar { display: flex; align-items: center; gap: 4px; flex: none; min-height: 32px; padding: 0 var(--side); background: var(--bg); border-top: 1px solid var(--border); font-size: 12px; overflow-x: auto; white-space: nowrap; }
+.desk-taskbar > .grow { flex: 1; }
+.desk-taskbar > button { flex: none; max-width: 210px; overflow: hidden; text-overflow: ellipsis; padding: 3px 9px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
+.desk-taskbar > button b { color: var(--muted); }
+.desk-taskbar > button.active { border-color: var(--accent-line); background: var(--accent-soft); }
+.desk-taskbar > button.away { opacity: 0.55; border-style: dashed; }
+.pop#desk-launcher { width: min(860px, 92vw); max-width: none; }
+.launcher { display: flex; flex-direction: column; gap: 8px; }
+.launcher input { width: 100%; }
+.launcher-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; align-items: start; }
+.launcher-groups h4 { margin: 0 0 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.launcher-groups button { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 3px 6px; background: none; border: 0; border-radius: var(--radius); color: var(--text); text-align: left; cursor: pointer; }
+.launcher-groups button:hover, .launcher-groups button:focus-visible { background: var(--accent-soft); }
+.launcher-groups kbd { color: var(--accent); font: 600 11px var(--font-mono); }
+/* A tool in a window: its box fills the window and scrolls inside it. */
+.tool-window { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; }
+.tool-window > .tool-box { flex: 1; min-height: 0; container-type: inline-size; }
+.term-body:has(> .tool-window) { overflow: hidden; }

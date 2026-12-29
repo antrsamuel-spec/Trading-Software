@@ -6,12 +6,12 @@ title: The chart screen, piece by piece
 minutes: 6
 scope: app
 tools: chart
-summary: A guided tour of the Chart tab: chart type, market, timeframe, range, data source, the readout and the data's age.
+summary: A guided tour of a chart window: chart type, market, timeframe, range, data source, the readout and the data's age.
 ---
 
 # The toolbar
 
-The Chart tab is where you look at a market. Everything is set in the one bar above the chart, from left to right:
+A chart window on the desktop is where you look at a market. Everything is set in the one bar above the chart, from left to right:
 
 1. **Chart type**: candles, footprint (lesson [[footprint-app]]), orderbook or heatmap.
 2. **Symbol**: the market. Type a ticker or name; the box suggests matches and related coins (more than 500 perpetuals).

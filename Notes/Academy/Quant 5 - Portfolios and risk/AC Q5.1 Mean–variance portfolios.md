@@ -45,7 +45,7 @@ Up: [[Academy Index]] · Previous: [[AC Q4.10 Futures, basis and perpetual fundi
 
 ## Step 1: Why combine at all?
 
-The core path's lesson [[AC 6.13 Combining strategies|Combining strategies]] showed in the Portfolio tab that two strategies with imperfectly correlated results give a smoother combined equity curve than either alone. This part of the track makes that exact, and turns it into a method for choosing weights.
+The core path's lesson [[AC 6.13 Combining strategies|Combining strategies]] showed in the Portfolio window that two strategies with imperfectly correlated results give a smoother combined equity curve than either alone. This part of the track makes that exact, and turns it into a method for choosing weights.
 
 Harry Markowitz (1952) framed the problem: an investor cares about **expected return** and **risk** (variance) of the whole portfolio, not of each holding alone. The question becomes: which combinations give the most return for a given risk?
 

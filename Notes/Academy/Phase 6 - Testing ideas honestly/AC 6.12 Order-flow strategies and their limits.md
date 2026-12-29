@@ -46,7 +46,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.11 Robustness - skill, luck or fragile
 
 Most strategies only see prices. In this app, strategies can also see **order flow** for every coin: in every bar, how much was bought by aggressive buyers and sold by aggressive sellers, the delta, and the stacked imbalances (Phase 3).
 
-The Backtest tab includes three examples, all clearly marked as examples:
+The Backtest window includes three examples, all clearly marked as examples:
 
 | Example | Rule | Holds |
 |---|---|---|

@@ -195,7 +195,7 @@ There is one more way to lose the hedge. If the traders on the other side are li
 
 ## Step 6: The simulator in the app
 
-The Backtest tab, part **Spot + perpetual**, does all of this with real hourly prices.
+The Backtest window, part **Spot + perpetual**, does all of this with real hourly prices.
 
 > [!example] In the app: Backtest tab
 > The *Show me* button opens the Backtest tab and outlines the part described here.

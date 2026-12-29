@@ -41,7 +41,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.2 Signal research - does this number p
 
 ## Step 1: What the builder is
 
-The **Builder** tab turns trading ideas into strategies the backtester can run, without writing code. You pick indicators from a searchable list (141 indicators, 185 choices counting their separate outputs) and combine them into rules such as "RSI is below 30" or "Close crosses above the 50-bar EMA".
+The **Builder** window turns trading ideas into strategies the backtester can run, without writing code. You pick indicators from a searchable list (141 indicators, 185 choices counting their separate outputs) and combine them into rules such as "RSI is below 30" or "Close crosses above the 50-bar EMA".
 
 A strategy is organised into **stages**, from top to bottom, matching the life of a trade:
 
@@ -108,9 +108,9 @@ An empty entry stage means "never enter on this side", so a long-only strategy s
 
 ## Step 4: Saving, testing, optimising
 
-- **Save** writes the strategy to the project's `strategies` folder, one file each, so it is kept with the project and appears in the Backtest tab's strategy list.
-- **Backtest** opens the Backtest tab with the strategy and its own risk settings filled in.
-- **Optimize** opens the Optimize tab, where any number in your rules can be varied.
+- **Save** writes the strategy to the project's `strategies` folder, one file each, so it is kept with the project and appears in the Backtest window's strategy list.
+- **Backtest** opens the Backtest window with the strategy and its own risk settings filled in.
+- **Optimize** opens the Optimize window, where any number in your rules can be varied.
 
 Every backtest of a builder strategy also runs the look-ahead check and shows **Look-ahead check passed**. Every indicator in the catalogue is tested automatically to make sure it only uses past bars.
 

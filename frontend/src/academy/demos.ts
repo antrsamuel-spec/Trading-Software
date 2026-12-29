@@ -300,7 +300,7 @@ const wicks: CandleDemo = (input) => {
     `Longest upper wick in the last ${bars.length} bars: ${c.points(uw)} (${formatFull(bu.time, input.zone)}). Buyers pushed up to ${c.price(bu.high)}, ` +
       `but the bar closed ${c.points(bu.high - bu.close)} lower: higher prices were rejected.`,
     `Longest lower wick: ${c.points(dw)} (${formatFull(bd.time, input.zone)}). Sellers reached ${c.price(bd.low)}, then the price recovered by the close.`,
-    "A long wick alone is not a signal: test whether such bars were followed by anything (Research tab).",
+    "A long wick alone is not a signal: test whether such bars were followed by anything (Research window).",
   ]);
 };
 

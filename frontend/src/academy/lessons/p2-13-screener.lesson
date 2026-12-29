@@ -63,7 +63,7 @@ It gets worse if you try many conditions and keep the one that "would have worke
 
 - A screen tells you **where to look**, not what to do.
 - Coins that vanished from the exchange are not in the list. The past of those that are left looks better than it was (*survivorship bias*).
-- To learn whether a condition predicts anything, test it: the Research tab counts how often you tried ([[overfitting]]).
+- To learn whether a condition predicts anything, test it: the Research window counts how often you tried ([[overfitting]]).
 
 # Quiz
 

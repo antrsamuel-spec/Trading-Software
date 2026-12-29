@@ -197,7 +197,7 @@ Both are extra rules. Each needs its own lock and its own place in the count.
 
 ## Step 7: Build it in the app
 
-The **Backtest** tab has a part for this: **Ranking of many coins**. Its starting values are a smaller version of the rule above: 30 coins, 21 days of past return, 6 per side, once a week. Lesson [[AC Q8.4 Many small bets - ranking the top coins|Many small bets: ranking the top coins]] explains the result.
+The **Backtest** window has a part for this: **Ranking of many coins**. Its starting values are a smaller version of the rule above: 30 coins, 21 days of past return, 6 per side, once a week. Lesson [[AC Q8.4 Many small bets - ranking the top coins|Many small bets: ranking the top coins]] explains the result.
 
 > [!example] In the app: Backtest tab
 > The *Show me* button opens the Backtest tab and outlines the part described here.
@@ -206,7 +206,7 @@ The **Backtest** tab has a part for this: **Ranking of many coins**. Its startin
 
 The rest of the app helps around it:
 
-- `MOST` in the Terminal ranks the market by its moves, `EQS` filters it, and `SECT` shows whole groups ([[AC 2.9 The whole market at a glance|The whole market at a glance]], [[AC 2.13 Finding markets with a screener|Finding markets with a screener]]).
+- `MOST` on the desktop ranks the market by its moves, `EQS` filters it, and `SECT` shows whole groups ([[AC 2.9 The whole market at a glance|The whole market at a glance]], [[AC 2.13 Finding markets with a screener|Finding markets with a screener]]).
 - `CORR` shows how much the coins you picked move together.
 - In Research you can test **ROC** on several coins, one at a time. This is trend and not ranking, but it shows whether the past return says anything at all.
 

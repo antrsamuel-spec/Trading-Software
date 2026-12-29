@@ -138,7 +138,7 @@ The absolute-value penalty creates a **no-trade region**: small deviations from 
 
 ## Step 5: Weights without look-ahead
 
-Every input to the weights, whether volatilities, correlations or expected returns, must come from data **before** the period the weights are applied to. The Portfolio tab's inverse-volatility option estimates on the same period it tests, and it says so; a fair test estimates on a window, applies the weights to the next period, and rolls forward (lesson [[AC Q3.4 Forecasting honestly|Forecasting honestly]]).
+Every input to the weights, whether volatilities, correlations or expected returns, must come from data **before** the period the weights are applied to. The Portfolio window's inverse-volatility option estimates on the same period it tests, and it says so; a fair test estimates on a window, applies the weights to the next period, and rolls forward (lesson [[AC Q3.4 Forecasting honestly|Forecasting honestly]]).
 
 The difference is not cosmetic. In-sample weights know which strategy will be calm and which will blow up; walk-forward weights must find out.
 

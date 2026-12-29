@@ -43,7 +43,7 @@ Freshness, provisional bars, contract rolls and data checks. The chart tells you
 | 2.4 | [[AC 2.4 Where the data comes from and how it is checked\|Where the data comes from and how it is checked]] | This app | 6 |
 | 2.5 | [[AC 2.5 Several charts, indicators and resizing\|Several charts, indicators and resizing]] | This app | 9 |
 | 2.6 | [[AC 2.6 Live candles and the orderbook\|Live candles and the orderbook]] | This app | 9 |
-| 2.7 | [[AC 2.7 The terminal and its command line\|The terminal and its command line]] | This app | 7 |
+| 2.7 | [[AC 2.7 The desktop and its command line\|The desktop and its command line]] | This app | 7 |
 | 2.8 | [[AC 2.8 The terminal's functions\|The terminal's functions]] | This app | 9 |
 | 2.9 | [[AC 2.9 The whole market at a glance\|The whole market at a glance]] | This app | 7 |
 | 2.10 | [[AC 2.10 Know the coin, and compare it\|Know the coin, and compare it]] | This app | 9 |
@@ -126,7 +126,7 @@ Research, Builder, Backtest, Optimize, Robustness and Portfolio: every button, a
 | 6.4 | [[AC 6.4 The Builder - every button and choice\|The Builder: every button and choice]] | This app | 12 |
 | 6.5 | [[AC 6.5 Three recipes, step by step\|Three recipes, step by step]] | This app | 10 |
 | 6.6 | [[AC 6.6 What a backtest is, and the no-peeking rule\|What a backtest is, and the no-peeking rule]] | This app | 8 |
-| 6.7 | [[AC 6.7 The Backtest tab - every setting and what it changes\|The Backtest tab: every setting and what it changes]] | This app | 13 |
+| 6.7 | [[AC 6.7 The Backtest window - every setting and what it changes\|The Backtest window: every setting and what it changes]] | This app | 13 |
 | 6.8 | [[AC 6.8 Reading backtest results\|Reading backtest results]] | This app | 8 |
 | 6.9 | [[AC 6.9 The statistics you need\|The statistics you need]] | General | 8 |
 | 6.10 | [[AC 6.10 Optimizing without fooling yourself\|Optimizing without fooling yourself]] | This app | 13 |

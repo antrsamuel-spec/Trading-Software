@@ -122,7 +122,7 @@ The app therefore:
 >
 > Today's statistics come from Binance's live endpoints (its daily file appears the next morning); the app's check script `scripts/verify_alt_data.py` confirmed that both give the same numbers. The first run downloads about a minute of data per year of 5-minute history, then uses the local cache.
 >
-> For longer tests, keep a coin in the Terminal function `HIST`: rules that use only open interest and funding then run over up to six years on candles of 1 hour or longer. The ratios stay limited to about three years per test.
+> For longer tests, keep a coin in the desktop function `HIST`: rules that use only open interest and funding then run over up to six years on candles of 1 hour or longer. The ratios stay limited to about three years per test.
 
 ## Step 8: The raw number, its change, or its z-score?
 
@@ -149,7 +149,7 @@ A **z-score** says how far a value is from its recent average, measured in typic
 4. **Large versus all.** `Top traders vs crowd` high, then higher returns.
 5. **Fear too high.** `Implied minus realised volatility` high, then a calmer market than options expected.
 
-Idea 2 is about the **size** of the move, not its direction. The Research tab measures direction, so it cannot confirm idea 2. Choose a test that fits the question.
+Idea 2 is about the **size** of the move, not its direction. The Research window measures direction, so it cannot confirm idea 2. Choose a test that fits the question.
 
 > [!example] In the app: Research tab
 > The *Show me* button opens the Research tab and outlines the part described here.

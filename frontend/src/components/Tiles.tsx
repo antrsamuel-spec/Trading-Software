@@ -18,6 +18,8 @@ interface Props {
   onFloats?: (floats: Float[]) => void;
   /** Lies over the start screen: clicks between the windows go through. */
   over?: boolean;
+  /** Windows put away: they stay in the page, so nothing of them is lost, but are not shown. */
+  away?: ReadonlySet<number>;
 }
 interface Drag { cell: number; drop: Drop | null; x: number; y: number }
 const NONE: Float[] = [];
@@ -38,7 +40,7 @@ export function Grip({ id, name }: { id?: string; name: string }) {
   );
 }
 
-export function Tiles({ tiles, alone, onTiles, renderCell, floats = NONE, onFloats, over = false }: Props) {
+export function Tiles({ tiles, alone, onTiles, renderCell, floats = NONE, onFloats, over = false, away }: Props) {
   const flying = useRef(floats);
   flying.current = floats;
   /** Where the window being dragged would snap to. */
@@ -178,7 +180,7 @@ export function Tiles({ tiles, alone, onTiles, renderCell, floats = NONE, onFloa
         const level = alone === null ? floats.findIndex((f) => f.cell === t.cell) : -1;
         return (
           <div key={t.cell} className={`tile${level >= 0 ? " floating" : ""}${drag?.cell === t.cell ? " lifted" : ""}${area.w && (t.w * area.w < SMALL.w || t.h * area.h < SMALL.h) ? " small" : ""}${area.w && t.w * area.w < 330 ? " narrow" : ""}`} data-tile={t.cell}
-            style={{ ...place(t), order: level >= 0 ? order.length + level : order.indexOf(t.cell), ...(level >= 0 ? { zIndex: 30 + level } : {}) }}
+            style={{ ...place(t), order: level >= 0 ? order.length + level : order.indexOf(t.cell), ...(level >= 0 ? { zIndex: 30 + level } : {}), ...(away?.has(t.cell) ? { display: "none" } : {}) }}
             onPointerDownCapture={level >= 0 && level < floats.length - 1 ? () => { flying.current = raise(floats, t.cell); onFloats?.(flying.current); } : undefined}>
             {renderCell(t.cell)}
             {level >= 0 && EDGES.map((edge) => <div key={edge} className={`float-edge ${edge}`} data-edge={edge} aria-hidden="true" onPointerDown={(e) => stretch(e, t, edge)} />)}

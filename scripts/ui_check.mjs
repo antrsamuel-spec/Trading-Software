@@ -94,7 +94,11 @@ const until = async (expression, ms = 60000) => {
 };
 const mouse = (type, x, y, extra = {}) => send("Input.dispatchMouseEvent", { type, x, y, ...extra });
 const hover = async (x, y) => { await mouse("mouseMoved", x, y); await sleep(350); return text("readout"); };
-const placeOf = (tab) => (["chart", "academy"].includes(tab) ? tab : "terminal");
+const placeOf = (tab) => (tab === "academy" ? tab : "terminal");
+/** Tool windows stay on the desktop until closed (D-189). Going back to the charts puts them away, so that they neither
+ *  cover a chart nor take its place in a layout. */
+const putToolsAway = () => js(`[...document.querySelectorAll("#term-grid .term-panel")].filter((p) => ["NEWS", "SIG", "WHEN", "SCAN", "BLD", "BTST", "OPT", "ROB", "PORT"].includes(p.dataset.fn))
+  .forEach((p) => p.querySelector('[aria-label="Close this panel"]').click()); true`);
 /** A tab of another place (D-138) is reached the way a visitor does it: Start, then the place. */
 const click = async (id) => {
   const tab = /^tab-(\w+)$/.exec(id)?.[1];
@@ -104,11 +108,13 @@ const click = async (id) => {
     if (tab === "legal") await js(`document.getElementById("footer-imprint").click()`); else await js(`document.getElementById("go-${placeOf(tab)}").click()`);
     await until(`!!document.getElementById(${JSON.stringify(id)})`, 5000);
   }
-  return js(`document.getElementById(${JSON.stringify(id)}).click()`);
+  await js(`document.getElementById(${JSON.stringify(id)}).click()`);
+  if (id === "tab-terminal") { await sleep(300); await putToolsAway(); await sleep(300); }
 };
 // React only notices changes on events that bubble; inputs also need the native value setter.
 const setValue = (id, value) => js(`(() => {
   const el = document.getElementById(${JSON.stringify(id)});
+  if (!el) throw new Error("no element " + ${JSON.stringify(id)});
   const proto = el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
   Object.getOwnPropertyDescriptor(proto, "value").set.call(el, ${JSON.stringify(String(value))});
   el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
@@ -134,7 +140,16 @@ const engine = (url, init) => js(`window.__engineFetch(${JSON.stringify(url)}, $
 const clickTimeframe = (tf) => js(`[...document.querySelectorAll("#timeframes button")].find(b => b.textContent === "${tf}").click()`);
 
 /** Charts load when they are first opened, also after a reload (D-138). */
-const openCharts = async () => { await until(`!!document.querySelector(".start, .tabs")`, 30000); await click("tab-chart"); };
+const openCharts = async () => { await until(`!!document.querySelector(".start, .tabs")`, 30000); await js(`(document.getElementById("go-terminal") || document.getElementById("tab-terminal")).click()`); await sleep(300); await putToolsAway(); };
+/** A button in a window's title bar, window numbers starting at 1. */
+const windowKey = (n, sel) => js(`document.querySelector('#term-panel-${n} ${sel}').click()`);
+const closeWindow = (n) => windowKey(n, '[aria-label="Close this panel"]');
+/** Another price chart from the list of everything, docked beside the rest. */
+const addChart = async () => { await js(`document.querySelector('#desk-launcher [data-fn="GP"]').click()`); await sleep(500); await js(`document.querySelector("#term-grid .term-panel.active [data-dock]").click()`); await sleep(400); };
+/** A page from the list of everything, docked beside the rest. */
+const addPage = async (fn) => { await js(`document.querySelector('#desk-launcher [data-fn="${fn}"]').click()`); await sleep(400); await js(`document.querySelector("#term-grid .term-panel.active [data-dock]")?.click()`); await sleep(300); };
+/** Gives every window the same colour (they then show one market), or none. */
+const linkWindows = async (group) => { await js(`document.querySelectorAll("#term-grid .term-group").forEach((s) => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(s, "${group}"); s.dispatchEvent(new Event("change", { bubbles: true })); })`); await sleep(400); };
 // A small stand-in for the sign-in service (D-138), so that no real account is ever made. Start the app with
 // SUPABASE_URL=http://127.0.0.1:8125 SUPABASE_PUBLISHABLE_KEY=sb_publishable_check, and this script with AUTH_MOCK=8125.
 const people = new Map([["confirm@example.com", { password: "three words here", confirmed: false }]]), asked = [];
@@ -219,7 +234,7 @@ try {
   consented = true;
   await click("first-visit-ok");
   await sleep(400);
-  check("start page: three places, nothing else of the app", (await js(`[...document.querySelectorAll(".start-places button")].map((b) => b.id).join()`)) === "go-terminal,go-chart,go-academy" && !(await js(`!!document.querySelector(".ribbon")`)));
+  check("start page: two places, nothing else of the app", (await js(`[...document.querySelectorAll(".start-places button")].map((b) => b.id).join()`)) === "go-terminal,go-academy" && !(await js(`!!document.querySelector(".ribbon")`)));
   await snap("00c-start");
   check("start page: no scroll bar when everything fits", await js(`(() => { const el = document.getElementById("start"); return el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth; })()`), await js(`(() => { const el = document.getElementById("start"); return el.scrollHeight + " / " + el.clientHeight; })()`));
   // D-140: the start page stands in 3D: the earth turns behind, cards lean towards the pointer.
@@ -227,9 +242,9 @@ try {
   await sleep(1200);
   check("start page: the earth turns behind the cards", turn1 !== "" && (await turned()) !== turn1, `${turn1} -> ${await turned()}`);
   {
-    const card = await js(`(() => { const r = document.getElementById("go-chart").getBoundingClientRect(); return { x: r.x + r.width * 0.85, y: r.y + r.height * 0.2 }; })()`);
+    const card = await js(`(() => { const r = document.getElementById("go-terminal").getBoundingClientRect(); return { x: r.x + r.width * 0.85, y: r.y + r.height * 0.2 }; })()`);
     await mouse("mouseMoved", card.x, card.y); await sleep(300);
-    const leaned = await js(`getComputedStyle(document.getElementById("go-chart")).transform`);
+    const leaned = await js(`getComputedStyle(document.getElementById("go-terminal")).transform`);
     check("start page: a card leans towards the pointer in 3D", /^matrix3d/.test(leaned), leaned);
     await mouse("mouseMoved", 5, 5);
   }
@@ -244,18 +259,18 @@ try {
   check("terminal: a new installation opens an empty screen", await js(`!!document.querySelector("#term-stage .stage-words b")`));
   await snap("00d-terminal-empty");
   await js(`document.querySelector('#term-stage [data-open="four"]').click()`);
-  check("terminal: four panels open from the empty screen", await until(`document.querySelectorAll("#term-grid .term-panel").length === 4`, 10000));
+  check("desktop: four windows open from the empty screen", await until(`document.querySelectorAll("#term-grid .term-panel").length === 4`, 10000));
+  for (let k = 4; k >= 1; k--) { await closeWindow(k); await sleep(150); }
   check("each place shows only its own tabs", inAcademy === "legal,academy,appearance" && inTerminal === "terminal,news,research,builder,backtest,optimize,robustness,portfolio,legal,appearance", `${inAcademy} | ${inTerminal}`);
   await js(`history.back()`);
   check("the browser's back button leads to the start page", await until(`!!document.getElementById("start")`, 5000));
-  await click("go-chart");
-  check("Charts stands alone", (await tabsShown()) === "chart,legal,appearance", await tabsShown());
-  // D-177: Charts opens as an empty screen; a window is opened from it.
+  await click("go-terminal");
+  // D-177: the desktop opens as an empty screen; a window is opened from it.
   {
-  const stage = () => js(`!!document.querySelector("#chart-stage")`);
-  await until(`!!document.querySelector("#chart-stage")`, 30000);
+  const stage = () => js(`!!document.querySelector("#term-stage")`);
+  await until(`!!document.querySelector("#term-stage")`, 30000);
   check("stage: a new installation opens an empty screen", await stage(), "");
-  check("stage: it says OBRIUM", await js(`document.querySelector("#chart-stage .stage-words b")?.textContent === "OBRIUM"`), "");
+  check("stage: it says OBRIUM", await js(`document.querySelector("#term-stage .stage-words b")?.textContent === "OBRIUM"`), "");
   for (const [w, h] of [[1440, 900], [1024, 700], [375, 812]]) {
     await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }); await sleep(500);
     check(`stage: fits ${w}`, await js(`document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".stage-bar button")].every((b) => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight + 1; })`), "");
@@ -265,18 +280,18 @@ try {
   // An uploaded picture, made in the page.
   await js(`(async () => { const c = document.createElement("canvas"); c.width = 400; c.height = 250; const x = c.getContext("2d"); x.fillStyle = "#1b3a5c"; x.fillRect(0, 0, 400, 250);
     const blob = await new Promise((ok) => c.toBlob(ok, "image/png")); const t = new DataTransfer(); t.items.add(new File([blob], "a.png", { type: "image/png" }));
-    const input = document.querySelector("#chart-stage input[type=file]"); input.files = t.files; input.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+    const input = document.querySelector("#term-stage input[type=file]"); input.files = t.files; input.dispatchEvent(new Event("change", { bubbles: true })); })()`);
   await sleep(1500);
-  check("stage: the uploaded picture shows", await js(`document.querySelector("#chart-stage img.stage-layer")?.naturalWidth === 400`), "");
+  check("stage: the uploaded picture shows", await js(`document.querySelector("#term-stage img.stage-layer")?.naturalWidth === 400`), "");
   await snap("stage-picture");
-  await js(`document.querySelector('#chart-stage [data-stage="look"]').click()`); await sleep(500);
+  await js(`document.querySelector('#term-stage [data-stage="look"]').click()`); await sleep(500);
   await snap("stage-boxes");
-  await send("Page.reload"); await until(`!!document.querySelector("#chart-stage, #go-chart")`, 30000); await sleep(1000);
-  if (!(await stage())) { await click("go-chart"); await sleep(1500); }
-  check("stage: the picture is kept after reload", await js(`document.querySelector("#chart-stage img.stage-layer")?.naturalWidth === 400`), "");
-  await js(`document.querySelector('#chart-stage [data-stage="remove"]').click()`); await sleep(400);
-  await js(`document.querySelector('#chart-stage [data-open="candles"]').click()`);
-  await sleep(500); await js(`document.getElementById("dock")?.click()`);   // it opens floating; the checks want it filling the screen
+  await send("Page.reload"); await until(`!!document.querySelector("#term-stage, #go-terminal")`, 30000); await sleep(1000);
+  if (!(await stage())) { await click("go-terminal"); await sleep(1500); }
+  check("stage: the picture is kept after reload", await js(`document.querySelector("#term-stage img.stage-layer")?.naturalWidth === 400`), "");
+  await js(`document.querySelector('#term-stage [data-stage="remove"]').click()`); await sleep(400);
+  await js(`document.querySelector('#term-stage [data-open="candles"]').click()`);
+  await sleep(500); await js(`document.querySelector("#term-panel-1 [data-dock]")?.click()`);   // it opens floating; the checks want it filling the screen
   }
   // Live candles would change the newest candle while the checks below compare it with the engine: off until the Phase 16 section.
   await until(`!!document.getElementById("live-candles")`, 180000);
@@ -797,7 +812,7 @@ try {
   await engine("/api/builder/strategies/ui-check-signal", { method: "DELETE" });
 
   // ---- footprint: the candle chart with the trades inside each candle, live (D-131) ---------
-  await click("tab-chart");
+  await click("tab-terminal");
   await setValue("chart-type", "footprint");
   const tradesIn = `/trades since/.test(document.getElementById("fp-info")?.textContent || "")`;
   check("footprint: no separate modes or loading buttons, the candle chart's own bar", await js(`!document.querySelector("#fp-mode, #fp-load, #fp-minutes, #fp-day") && !!document.querySelector("#timeframes, .timeframes") && !!document.getElementById("indicators-button") && !!document.getElementById("draw-tools")`));
@@ -1072,14 +1087,14 @@ try {
   check("orderbook: small trades can be hidden", sizes.every((s) => dollars(s) >= 9900), sizes.slice(0, 6).join(" "));
   check("orderbook: says it cannot send orders", /no orders can be sent/.test(await text("chart-cell")));
   await setValue("screen-min", "0");
-  await click("chart-layout-2v");
-  await until(`!!document.getElementById("c2-chart-cell")`, 10000);
+  await click("term-layout-2v");
+  await until(`!!document.getElementById("t2-chart-cell")`, 10000);
   await sleep(1500);
   await snap("12i-live-screen-two-charts");
   check("orderbook: fits next to a second chart", await js(`(() => { const a = document.getElementById("screen-ladder").getBoundingClientRect(), b = document.getElementById("chart-cell").getBoundingClientRect();
     return a.width > 150 && a.right <= b.right + 1; })()`));
-  await click("chart-layout-1");
-  await until(`!document.getElementById("c2-chart-cell")`, 10000);
+  await click("term-layout-1");
+  await until(`!document.getElementById("t2-chart-cell")`, 10000);
   await setValue("chart-type", "candles");
   await until(`!!document.getElementById("live-candles")`, 20000);
   if (await js(`document.getElementById("live-candles").checked`)) await click("live-candles");
@@ -1112,7 +1127,7 @@ try {
   check("calendar: past economic events show their result", await until(`/Result: /.test(document.getElementById("cal-past")?.textContent ?? "")`, 60000), (await text("cal-past")).slice(0, 200));
   check("calendar: the euro area, Britain and Japan are listed", ["(ECB)", "(Bank of England)", "(Bank of Japan)"].every((x) => listed.includes(x)) || /ECB/.test(await js(`(() => document.getElementById("calendar").textContent)()`)));
   check("calendar: says what is missing and that it is no advice", /Published results/.test(await text("cal-notes")) && /trading advice/.test(await text("cal-notes")));
-  await click("tab-chart");
+  await click("tab-terminal");
   await clickTimeframe("5m");
   await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 5m")`, 120000);
 
@@ -1156,14 +1171,14 @@ try {
       await js(`document.getElementById("news-country-clear")?.click()`);
     } else console.log("NOTE  no country named in the current headlines: the country filter was not checked");
     const send1 = (rkey, body) => js(`window.__news.news(${JSON.stringify(JSON.stringify({ payload: { did: "did:plc:wmho6q2uiyktkam3jsvrms3s", rkey, operation: "create", collection: "app.bsky.feed.post", record: body } }))})`);
-    for (const [tab, words] of [["chart", "Nvidia reinstates imaginary chief"], ["academy", "Bitcoin wallet thieves vanish quietly"], ["backtest", "Tariffs raised tomorrow everywhere suddenly"]]) {
+    for (const [tab, words] of [["terminal", "Nvidia reinstates imaginary chief"], ["academy", "Bitcoin wallet thieves vanish quietly"], ["backtest", "Tariffs raised tomorrow everywhere suddenly"]]) {
       await click(`tab-${tab}`);
       await send1(`test-${tab}`, { text: `BREAKING: TEST ${tab}: ${words}`, embed: { external: { uri: "https://example.com/test", title: `TEST ${tab}: ${words}`, description: "First lines of the test story." } } });
       const up = await until(`!!document.getElementById("news-panel")`, 5000);
       const p = await js(`(() => { const e = document.getElementById("news-panel"); if (!e) return null; const r = e.getBoundingClientRect(); return { share: r.width / innerWidth, right: Math.round(innerWidth - r.right), top: r.top, height: r.height / innerHeight, text: e.textContent, link: e.querySelector(".news-alert a")?.href }; })()`);
       check(`news: major news fills a quarter of the right side on the ${tab} tab, with title, summary and link`, up && p && p.share > 0.24 && p.share < 0.3 && p.right === 0 && p.height > 0.99
         && p.text.includes(`TEST ${tab}`) && p.text.includes("First lines of the test story") && p.link === "https://example.com/test", JSON.stringify(p));
-      if (tab === "chart") await snap("12l-news-panel");
+      if (tab === "terminal") await snap("12l-news-panel");
       await click("news-panel-close");
     }
     await send1("test-none", { text: "BREAKING: TEST a parade is postponed" });
@@ -1180,7 +1195,7 @@ try {
     await sleep(500);
     check("news: pop-ups can be switched off", !(await js(`!!document.getElementById("news-panel")`)));
     await click("news-moves");
-    await click("tab-chart");
+    await click("tab-terminal");
   }
 
   // ---- Phase 15: live order-book heatmap (D-098) ---------------------------------------------
@@ -1246,17 +1261,17 @@ try {
   check("live heatmap: dragging leaves live mode, 'Back to live' returns to it and goes away",
     panned && await js(hidden), String(panned));
   // A second chart of the same market shares the connection and the recording.
-  await click("chart-layout-2v");
-  await until(`!!document.getElementById("c2-chart-cell")`, 10000);
-  await pickTicker("c2-symbol", "btc", "BTC");
-  await setValue("c2-chart-type", "liveheat");
-  const shared = await until(`document.getElementById("c2-live-status")?.dataset.state === "live"`, 15000);
+  await click("term-layout-2v");
+  await until(`!!document.getElementById("t2-chart-cell")`, 10000);
+  await pickTicker("t2-symbol", "btc", "BTC");
+  await setValue("t2-chart-type", "liveheat");
+  const shared = await until(`document.getElementById("t2-live-status")?.dataset.state === "live"`, 15000);
   const since = (id) => text(id).then((t) => (t.match(/recording since ([\d:]+)/) || [])[1]);
-  check("live heatmap: a second chart of the same market shares the recording", shared && (await since("c2-live-status")) === (await since("live-status")),
-    `${await text("live-status")} | ${await text("c2-live-status")}`);
-  await setValue("c2-chart-type", "candles");
-  await click("chart-layout-1");
-  await until(`!document.getElementById("c2-chart-cell")`, 10000);
+  check("live heatmap: a second chart of the same market shares the recording", shared && (await since("t2-live-status")) === (await since("live-status")),
+    `${await text("live-status")} | ${await text("t2-live-status")}`);
+  await setValue("t2-chart-type", "candles");
+  await click("term-layout-1");
+  await until(`!document.getElementById("t2-chart-cell")`, 10000);
   await setValue("chart-type", "candles");
   const backToCandles = await until(`(document.getElementById("readout")?.textContent || "").length > 10`, 60000);
   check("live heatmap: switching back to candles restores the candle chart", backToCandles && await js(`!document.getElementById("live-heatmap")`));
@@ -1366,18 +1381,20 @@ try {
   await mouse("mouseReleased", chartBox.left + 300, dividerY - 80, { button: "left", clickCount: 1 });
   await sleep(600);
   const after = await paneLabel("rsi1");
-  const savedWs = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1") || "{}")`);
+  const savedWs = await js(`JSON.parse(localStorage.getItem("terminal.v1") || "{}")`);
   check("panes: dragging the divider resizes the RSI pane", after && after.top < before.top - 40, `${before?.top} -> ${after?.top}`);
-  check("panes: the new pane sizes are remembered", !!savedWs.cells?.[0]?.paneSizes?.rsi1, JSON.stringify(savedWs.cells?.[0]?.paneSizes));
+  check("panes: the new pane sizes are remembered", !!savedWs.panels?.[0]?.chart?.paneSizes?.rsi1, JSON.stringify(savedWs.panels?.[0]?.chart?.paneSizes));
   // Free arrangement of charts and panels (Phase 44, D-130): where each one is, in hundredths of the area.
   // Layouts: two charts side by side, each with its own timeframe; drag the divider; link the market.
-  await click("chart-layout-2v");
-  const second = await until(`(document.getElementById("c2-readout")?.textContent || "").startsWith("BTC 1h")`, 120000);
-  check("layouts: two charts side by side, the second on its own timeframe", second && (await text("readout")).startsWith("BTC 5m"), await text("c2-readout"));
-  check("layouts: each chart keeps its own indicators", (await paneLabel("rsi1")) !== null && (await paneLabel("rsi1", "c2-")) === null);
-  const widths = () => js(`[document.getElementById("chart-cell"), document.getElementById("c2-chart-cell")].map(e => Math.round(e.getBoundingClientRect().width))`);
+  await click("term-layout-2v");
+  await until(`!!document.querySelector("#t2-timeframes button")`, 30000);
+  await js(`[...document.querySelectorAll("#t2-timeframes button")].find((b) => b.textContent === "1h").click()`);
+  const second = await until(`(document.getElementById("t2-readout")?.textContent || "").startsWith("BTC 1h")`, 120000);
+  check("layouts: two charts side by side, the second on its own timeframe", second && (await text("readout")).startsWith("BTC 5m"), await text("t2-readout"));
+  check("layouts: each chart keeps its own indicators", (await paneLabel("rsi1")) !== null && (await paneLabel("rsi1", "t2-")) === null);
+  const widths = () => js(`[document.getElementById("chart-cell"), document.getElementById("t2-chart-cell")].map(e => Math.round(e.getBoundingClientRect().width))`);
   const w0 = await widths();
-  const handle = await js(`(() => { const r = document.querySelector('#chart-grid [data-line="1|2"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  const handle = await js(`(() => { const r = document.querySelector('#term-grid [data-line="1|2"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   await mouse("mouseMoved", handle.x, handle.y);
   await mouse("mousePressed", handle.x, handle.y, { button: "left", clickCount: 1 });
   for (let dx = 20; dx <= 200; dx += 20) { await mouse("mouseMoved", handle.x + dx, handle.y, { button: "left", buttons: 1 }); await sleep(25); }
@@ -1385,66 +1402,66 @@ try {
   await sleep(500);
   const w1 = await widths();
   check("layouts: dragging the divider between charts resizes them", w1[0] > w0[0] + 150 && w1[1] < w0[1] - 150, `${w0} -> ${w1}`);
-  await click("link-markets");
+  await linkWindows("a");
   await pickTicker("symbol", "eth");
-  const linked = await until(`(document.getElementById("c2-readout")?.textContent || "").startsWith("ETH 1h")`, 120000);
-  check("layouts: 'same market in all charts' moves the other chart to ETH, keeping its timeframe", linked, await text("c2-readout"));
-  await click("link-markets");
-  await click("chart-layout-4");
-  const four = await until(`["readout", "c2-readout", "c3-readout", "c4-readout"].every((id) => (document.getElementById(id)?.textContent || "").length > 10)`, 180000);
-  check("layouts: two by two shows four charts with data", four, await js(`["readout", "c2-readout", "c3-readout", "c4-readout"].map((id) => (document.getElementById(id)?.textContent || "").slice(0, 12)).join(" | ")`));
+  const linked = await until(`(document.getElementById("t2-readout")?.textContent || "").startsWith("ETH 1h")`, 120000);
+  check("layouts: 'same market in all charts' moves the other chart to ETH, keeping its timeframe", linked, await text("t2-readout"));
+  await linkWindows("none");
+  await addChart(); await addChart();
+  await click("term-layout-4");
+  const four = await until(`["readout", "t2-readout", "t3-readout", "t4-readout"].every((id) => (document.getElementById(id)?.textContent || "").length > 10)`, 180000);
+  check("layouts: two by two shows four charts with data", four, await js(`["readout", "t2-readout", "t3-readout", "t4-readout"].map((id) => (document.getElementById(id)?.textContent || "").slice(0, 12)).join(" | ")`));
   // The chart library adds its logo link ("tv-attr-logo", with an id inside its picture) once per chart; every id of ours must be unique.
-  check("layouts: element ids are unique across charts", await js(`(() => { const ids = [...document.querySelectorAll("#chart-grid [id]")].filter(e => !e.closest("#tv-attr-logo")).map(e => e.id); return ids.length === new Set(ids).size; })()`));
+  check("layouts: element ids are unique across charts", await js(`(() => { const ids = [...document.querySelectorAll("#term-grid [id]")].filter(e => !e.closest("#tv-attr-logo")).map(e => e.id); return ids.length === new Set(ids).size; })()`));
   // Small charts keep one line; everything else is in the Settings panel.
-  await click("c2-settings");
+  await click("t2-settings");
   await sleep(300);
-  check("layouts: a small chart's Settings panel holds the rest and lies inside the window", await js(`(() => { const p = document.getElementById("c2-chart-settings"), r = p?.getBoundingClientRect();
-    return !!p && r.width > 200 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && ["c2-range", "c2-source", "c2-gamma-toggle", "c2-candle-style"].every((id) => p.contains(document.getElementById(id))); })()`));
+  check("layouts: a small chart's Settings panel holds the rest and lies inside the window", await js(`(() => { const p = document.getElementById("t2-chart-settings"), r = p?.getBoundingClientRect();
+    return !!p && r.width > 200 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && ["t2-range", "t2-source", "t2-gamma-toggle", "t2-candle-style"].every((id) => p.contains(document.getElementById(id))); })()`));
   await snap("12e-settings-small");
-  await click("c2-settings");
+  await click("t2-settings");
   await snap("12e-layout-four");
-  await click("c3-maximize");
+  await windowKey(3, "[data-full]");
   await sleep(500);
-  check("layouts: Enlarge shows one chart alone", (await js(`document.querySelectorAll("#chart-grid .chart-cell").length`)) === 1 && await js(`!!document.getElementById("c3-chart-cell")`));
-  await click("c3-maximize");
+  check("layouts: Enlarge shows one chart alone", (await js(`document.querySelectorAll("#term-grid .chart-cell").length`)) === 1 && await js(`!!document.getElementById("t3-chart-cell")`));
+  await windowKey(3, "[data-full]");
   await sleep(500);
-  check("layouts: Back to layout restores all four", (await js(`document.querySelectorAll("#chart-grid .chart-cell").length`)) === 4);
+  check("layouts: Back to layout restores all four", (await js(`document.querySelectorAll("#term-grid .chart-cell").length`)) === 4);
   {
-    const at = () => boxes("chart-grid"), mark = () => js(`document.querySelector("#c2-chart canvas").__kept = 1`), kept = () => js(`document.querySelector("#c2-chart canvas")?.__kept === 1`);
+    const at = () => boxes("term-grid"), mark = () => js(`document.querySelector("#t2-chart canvas").__kept = 1`), kept = () => js(`document.querySelector("#t2-chart canvas")?.__kept === 1`);
     await mark();
-    await dragTo("chart-grid", '#chart-grid [data-line="1|3"]', 0.2, 0.7);
+    await dragTo("term-grid", '#term-grid [data-line="1|3"]', 0.2, 0.7);
     const one = await at();
     check("arrange: one chart is resized, only its neighbour gives way", one[1][3] === 70 && one[3][3] === 30 && one[2][3] === 50 && one[4][3] === 50 && filled(one), JSON.stringify(one));
-    await click("chart-add");
-    const readable = await until(`(document.getElementById("c5-readout")?.textContent || "").length > 10`, 120000), five = await at();
+    await addChart();
+    const readable = await until(`(document.getElementById("t5-readout")?.textContent || "").length > 10`, 120000), five = await at();
     check("arrange: a fifth chart opens beside the one in use, with data", readable && Object.keys(five).length === 5 && filled(five), JSON.stringify(five));
-    await dragTo("chart-grid", "#c2-grip", 0.2, 0.85, () => snap("12f-move-chart"));
+    await dragTo("term-grid", "#term-panel-2 .tile-grip", 0.2, 0.85, () => snap("12f-move-chart"));
     const moved = await at();
     check("arrange: a chart dropped on another changes places with it", String(moved[2]) === String(five[3]) && String(moved[3]) === String(five[2]) && filled(moved), JSON.stringify(moved));
     check("arrange: moving a chart does not restart it", await kept());
-    for (const n of [6, 7, 8]) { await click("chart-add"); await sleep(400); }
-    const eight = await until(`[5, 6, 7, 8].every((n) => (document.getElementById("c" + n + "-readout")?.textContent || "").length > 10)`, 180000);
-    check("arrange: eight charts have data and fill the area", eight && Object.keys(await at()).length === 8 && filled(await at()) && await js(`document.getElementById("chart-add").disabled`), JSON.stringify(await at()));
+    for (const n of [6, 7, 8]) await addChart();
+    const eight = await until(`[5, 6, 7, 8].every((n) => (document.getElementById("t" + n + "-readout")?.textContent || "").length > 10)`, 180000);
+    check("arrange: eight charts have data and fill the area", eight && Object.keys(await at()).length === 8 && filled(await at()), JSON.stringify(await at()));
     await sleep(1500);
     await snap("12g-eight-charts");
-    const spilled = await js(`[...document.querySelectorAll("#chart-grid .tile")].map((t) => { const r = t.getBoundingClientRect(), bar = t.querySelector(".chart-bar").getBoundingClientRect(), c = t.querySelector(".chart-wrap").getBoundingClientRect();
+    const spilled = await js(`[...document.querySelectorAll("#term-grid .tile")].map((t) => { const r = t.getBoundingClientRect(), bar = t.querySelector(".chart-bar").getBoundingClientRect(), c = t.querySelector(".chart-wrap").getBoundingClientRect();
       const wide = [...t.querySelectorAll(".chart-bar button")].some((b) => b.offsetWidth && b.getBoundingClientRect().right > r.right + 1); return { n: Number(t.dataset.tile) + 1, bar: Math.round(bar.height), chart: Math.round(c.height), ok: c.bottom <= r.bottom + 1 && bar.height < 45 && c.height > 90 && !wide }; })`);
     check("arrange: small charts have a one-line bar and stay inside their frame", spilled.every((x) => x.ok), JSON.stringify(spilled));
-    const market2 = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[1].selection.interval`);
-    await click("close"); await sleep(800);
+    const market2 = await js(`JSON.parse(localStorage.getItem("terminal.v1")).panels[1].chart.selection.interval`);
+    await closeWindow(1); await sleep(800);
     const seven = await at();
-    check("arrange: closing chart 1 makes the next one chart 1 and fills the space", Object.keys(seven).length === 7 && !!seven[1] && !seven[2] && filled(seven)
-      && (await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0].selection.interval`)) === market2, JSON.stringify(seven));
-    for (const n of [3, 4, 5, 6, 7, 8]) { await click(`c${n}-close`); await sleep(150); }
-    check("arrange: the last chart fills everything and can still be closed", JSON.stringify(await at()) === '{"1":[0,0,100,100]}' && await js(`!!document.getElementById("close")`), JSON.stringify(await at()));
-    // Put the first two charts back on their usual timeframes for the checks that follow.
-    const back = await js(`(() => { const w = JSON.parse(localStorage.getItem("chart.workspace.v1")); return w.cells.slice(0, 2).map((c) => c.selection.interval).join(); })()`);
-    if (back === "1h,5m") { await click("chart-layout-2v"); await until(`!!document.getElementById("c2-close")`, 10000); await js(`(() => { const g = document.getElementById("grip"); g.focus(); g.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true })); })()`); await sleep(300);
-      check("arrange: an arrow key on the handle changes places", (await at())[1][0] === 50, JSON.stringify(await at())); await click("close"); await sleep(300); }
+    check("arrange: closing window 1 leaves the others their numbers, fills the space, and the next chart takes the plain ids", Object.keys(seven).length === 7 && !seven[1] && !!seven[2] && filled(seven)
+      && await js(`!!document.getElementById("chart-cell")`) && (await js(`JSON.parse(localStorage.getItem("terminal.v1")).panels[1].chart.selection.interval`)) === market2, JSON.stringify(seven));
+    for (const n of [3, 4, 5, 6, 7, 8]) { await closeWindow(n); await sleep(150); }
+    check("arrange: the last chart fills everything and can still be closed", JSON.stringify(await at()) === '{"2":[0,0,100,100]}' && await js(`!!document.querySelector('#term-panel-2 [aria-label="Close this panel"]')`), JSON.stringify(await at()));
+    await click("term-layout-2v"); await until(`!!document.getElementById("t2-chart-cell")`, 10000);
+    await js(`(() => { const g = document.querySelector("#term-panel-1 .tile-grip"); g.focus(); g.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); })()`); await sleep(400);
+    check("arrange: an arrow key on the handle changes places", (await at())[1][0] === 50, JSON.stringify(await at()));
   }
-  await click("chart-layout-2v");   // kept through the reload below to check that the layout is remembered
-  await until(`(document.getElementById("c2-readout")?.textContent || "").length > 10`, 60000);
-  await dragTo("chart-grid", '#chart-grid [data-line="1|2"]', 0.65, 0.5);
+  await click("term-layout-2v");   // kept through the reload below to check that the layout is remembered
+  await until(`(document.getElementById("t2-readout")?.textContent || "").length > 10`, 60000);
+  await dragTo("term-grid", '#term-grid [data-line="1|2"]', 0.65, 0.5);
   // ---- Phase 8: portfolio --------------------------------------------------------------------
   await click("tab-backtest");
   await setValue("bt-strategy", "sma_crossover");
@@ -1506,7 +1523,7 @@ try {
     `${await js(`document.querySelector(".ribbon").getBoundingClientRect().width`)} px`);
   // D-140: moving chart backgrounds sit behind the candles and move.
   await click("sky-night");
-  await click("tab-chart");
+  await click("tab-terminal");
   await sleep(1200);
   const skyFrame = () => js(`(() => { const c = document.querySelector("#chart-cell .chart-sky") || document.querySelector(".chart-sky"); if (!c) return ""; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 97) h = (h * 31 + d[i] + d[i + 3]) | 0; return String(h); })()`);
   const sky1 = await skyFrame(); await sleep(700); const sky2 = await skyFrame();
@@ -1514,7 +1531,7 @@ try {
   await snap("24c-chart-night-sky");
   await click("tab-appearance");
   await click("sky-none");
-  await click("tab-chart"); await sleep(300);
+  await click("tab-terminal"); await sleep(300);
   check("chart background: None removes it", !(await js(`!!document.querySelector(".chart-sky")`)));
   await click("tab-appearance");
   // D-141: the start page greets by name; restoring the defaults keeps the name.
@@ -1529,13 +1546,13 @@ try {
     await setValue("ap-name", ""); await click("go-start"); await until(`!!document.getElementById("start")`, 5000);
     const plain = await title();
     check("start page: greets by the name from Appearance, plainly without one", named === "Where do you want to go, Ada?" && kept === "Ada" && afterReset === "Ada" && plain === "Where do you want to go?", `${named} | ${kept} | ${afterReset} | ${plain}`);
-    await click("go-chart"); await click("tab-appearance");
+    await click("go-terminal"); await click("tab-appearance");
   }
   await click("theme-paper");
   await sleep(300);
   check("light theme applies to the page", (await cssVar("--bg")) === "#f6f5f1" && (await js(`getComputedStyle(document.body).backgroundColor`)) === "rgb(246, 245, 241)",
     `${await cssVar("--bg")} | ${await js(`getComputedStyle(document.body).backgroundColor`)}`);
-  await click("tab-chart");
+  await click("tab-terminal");
   await sleep(1500);
   const chartBg = await js(`(() => {
     const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
@@ -1546,7 +1563,7 @@ try {
   await click("tab-terminal");
   await sleep(4000);
   await snap("25b-terminal-light");
-  await click("tab-chart");
+  await click("tab-terminal");
   await sleep(500);
   await snap("25-theme-paper-chart");
   await click("tab-appearance");
@@ -1562,13 +1579,13 @@ try {
   const saved = await engine("/api/portfolios");
   check("saved portfolio is still there after a reload (engine storage in IndexedDB)", saved.body.includes("ui-check-portfolio"), saved.body.slice(0, 120));
   await engine("/api/portfolios/ui-check-portfolio", { method: "DELETE" });
-  const restored = await until(`(document.getElementById("c2-readout")?.textContent || "").length > 10`, 120000);
-  const restoredWidths = await js(`[document.getElementById("chart-cell"), document.getElementById("c2-chart-cell")].map(e => e ? Math.round(e.getBoundingClientRect().width) : 0)`);
+  const restored = await until(`(document.getElementById("t2-readout")?.textContent || "").length > 10`, 120000);
+  const restoredWidths = await js(`[document.getElementById("chart-cell"), document.getElementById("t2-chart-cell")].map(e => e ? Math.round(e.getBoundingClientRect().width) : 0)`);
   check("layouts: the chart layout, its sizes and the RSI pane are remembered after a reload",
-    restored && (await js(`document.getElementById("chart-layout-2v").getAttribute("aria-checked")`)) === "true" && restoredWidths[0] > restoredWidths[1] + 100
+    restored && (await js(`document.getElementById("term-layout-2v").getAttribute("aria-checked")`)) === "true" && restoredWidths[0] > restoredWidths[1] + 100
       && (await paneLabel("rsi1")) !== null, `${restoredWidths}`);
-  await click("chart-layout-1");
-  await until(`!document.getElementById("c2-chart-cell")`, 10000);
+  await click("term-layout-1");
+  await until(`!document.getElementById("t2-chart-cell")`, 10000);
   check("layout and colours are remembered after a reload",
     (await js(`document.documentElement.dataset.layout`)) === "sidebar" && (await cssVar("--accent")) === "#ff00ff" && (await cssVar("--bg")) === "#f6f5f1");
   await click("tab-appearance");
@@ -1580,8 +1597,8 @@ try {
 
   // ---- Phase 21: chart style and live prices (D-107) -----------------------------------------
   {
-    await click("tab-chart");
-    await click("chart-layout-1");
+    await click("tab-terminal");
+    await click("term-layout-1");
     await setValue("chart-type", "candles");
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 60000);
     await mouse("mouseMoved", 5, 5);
@@ -1599,7 +1616,7 @@ try {
     await click("magnet");
     await click("grid");
     await sleep(500);
-    const saved = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0].style`);
+    const saved = await js(`JSON.parse(localStorage.getItem("terminal.v1")).panels[0].chart.style`);
     check("chart style: hollow candles, log scale, magnet and grid are remembered", saved.candle === "hollow" && saved.scale === "log" && saved.magnet && !saved.grid, JSON.stringify(saved));
     await snap("37-chart-style");
     await click("fit");
@@ -1619,8 +1636,8 @@ try {
   }
   // ---- Black screen when adding indicators with live candles on (F-076) -------------------------
   {
-    await click("tab-chart");
-    await click("chart-layout-1");
+    await click("tab-terminal");
+    await click("term-layout-1");
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 60000);
     if (!(await js(`!!document.getElementById("live-candles")?.checked`))) await click("live-candles");
     await sleep(3000);
@@ -1646,8 +1663,8 @@ try {
   }
   // ---- Phase 22: search prices, drawings, alarms, shortcuts, setups (D-108) ------------------
   {
-    await click("tab-chart");
-    await click("chart-layout-1");
+    await click("tab-terminal");
+    await click("term-layout-1");
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 60000);
     await js(`document.getElementById("symbol").focus()`);
     await setValue("symbol", "eth");
@@ -1716,10 +1733,10 @@ try {
     check("shortcuts: ? shows the list of shortcuts", await until(`!!document.getElementById("shortcut-help")`, 3000));
     await key("Escape");
     check("shortcuts: Esc closes it", await until(`!document.getElementById("shortcut-help")`, 3000));
-    const savedWs = await js(`localStorage.getItem("chart.workspace.v1")`);
+    const savedWs = await js(`localStorage.getItem("terminal.v1")`);
     await setValue("setup", "swing");
     await sleep(800);
-    const cell = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0]`);
+    const cell = await js(`JSON.parse(localStorage.getItem("terminal.v1")).panels[0].chart`);
     check("setups: Swing sets 4h, log scale, EMA 20 and 50, volume and RSI",
       cell.selection.interval === "4h" && cell.style.scale === "log" && cell.indicators.map((i) => i.kind).join() === "ema,ema,volume,rsi", JSON.stringify([cell.selection.interval, cell.style, cell.indicators.map((i) => i.kind)]));
     await js(`window.prompt = () => "Check setup"`);
@@ -1727,35 +1744,38 @@ try {
     await sleep(300);
     check("setups: the chart can be saved as a named setup", (await js(`JSON.parse(localStorage.getItem("chart.setups.v1") || "[]").map((s) => s.name).join()`)) === "Check setup");
     // Back to how the charts were, for the checks that follow.
-    await js(`localStorage.removeItem("chart.setups.v1"); localStorage.removeItem("chart.drawings.v1"); localStorage.setItem("chart.workspace.v1", ${JSON.stringify(savedWs)})`);
+    await js(`localStorage.removeItem("chart.setups.v1"); localStorage.removeItem("chart.drawings.v1"); localStorage.setItem("terminal.v1", ${JSON.stringify(savedWs)})`);
     await js(`location.reload()`);
     await sleep(2000); await openCharts();
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 180000);
   }
   // ---- Phase 35: chart titles and one floating drawing bar (D-121) ---------------------------
   {
-    await click("tab-chart");
-    const savedWs = await js(`localStorage.getItem("chart.workspace.v1")`);
+    await click("tab-terminal");
+    const savedWs = await js(`localStorage.getItem("terminal.v1")`);
     await js(`localStorage.removeItem("chart.drawbar.v1"); localStorage.removeItem("chart.drawings.v1")`);
-    await click("chart-layout-4");
-    await until(`["readout", "c2-readout", "c3-readout", "c4-readout"].every((id) => (document.getElementById(id)?.textContent || "").length > 10)`, 180000);
+    await click("term-layout-4");
+    // A preset arranges windows, whatever they show: make each of the four a price chart.
+    for (let n = 1; n <= 4; n++) await js(`(() => { const p = document.getElementById("term-panel-${n}"); if (["GP", "FPC", "HEAT", "MDM"].includes(p.dataset.fn)) return; p.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); const c = document.getElementById("command"), set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; c.focus(); set.call(c, "BTC GP"); c.dispatchEvent(new Event("input", { bubbles: true })); })()`).then(() => sleep(300)).then(() => js(`(() => { const c = document.getElementById("command"); if (c.value) c.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, shiftKey: true })); })()`)).then(() => sleep(500));
+    await until(`["readout", "t2-readout", "t3-readout", "t4-readout"].every((id) => (document.getElementById(id)?.textContent || "").length > 10)`, 180000);
     // Each chart has its number and its type in its own bar.
-    await setValue("c2-chart-type", "liveheat");
-    await setValue("c3-chart-type", "livescreen");
+    await setValue("t2-chart-type", "liveheat");
+    await setValue("t3-chart-type", "livescreen");
     await sleep(1500);
-    const menu = await js(`[...document.getElementById("c3-chart-type").options].map((o) => o.textContent).join("|")`);
-    const titles = await js(`["", "c2-", "c3-", "c4-"].map((p) => { const t = document.getElementById(p + "chart-type"); return document.getElementById(p + "cell-title").textContent + t.options[t.selectedIndex].textContent; })`);
+    const menu = await js(`[...document.getElementById("t3-chart-type").options].map((o) => o.textContent).join("|")`);
+    // The number is on the window's title bar, the type in the chart's own menu.
+    const titles = await js(`[1, 2, 3, 4].map((n) => { const p = document.getElementById("term-panel-" + n), t = p.querySelector("select.chart-type"); return p.querySelector(".term-no").textContent + t.options[t.selectedIndex].textContent; })`);
     check("chart names: each chart of a layout shows its number and type", titles.join("|") === "1Candles|2Heatmap|3Orderbook|4Candles", titles.join(" | "));
     check("chart names: five types, each with one short name", menu === "Candles|Footprint|Orderbook|Heatmap|Trades", menu);
-    const bars = await js(`[...document.querySelectorAll("#chart-grid .chart-bar")].map((b) => b.getBoundingClientRect().height)`);
+    const bars = await js(`[...document.querySelectorAll("#term-grid .chart-bar")].map((b) => b.getBoundingClientRect().height)`);
     check("one design: every chart has the same bar height", new Set(bars).size === 1 && bars.length === 4, bars.join());
     check("drawing bar: one bar for all four charts, floating above them",
       (await js(`document.querySelectorAll("#draw-tools").length`)) === 1 && ["fixed", "static"].includes(await js(`getComputedStyle(document.getElementById("draw-tools")).position`))
-      && (await js(`!document.querySelector("#chart-grid #draw-tools, #chart-grid [id$='tool-trend']")`)));
+      && (await js(`!document.querySelector("#term-grid #draw-tools, #term-grid [id$='tool-trend']")`)));
     // Draw a trend line in chart 4 with the shared bar.
-    const sym4 = await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[3].selection.symbol`);
+    const sym4 = await js(`JSON.parse(localStorage.getItem("terminal.v1")).panels[3].symbol`);
     const count = (sym) => js(`(JSON.parse(localStorage.getItem("chart.drawings.v1") || "{}")[${JSON.stringify(sym)}] || []).length`);
-    const box4 = await js(`(() => { const r = document.getElementById("c4-chart").getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()`);
+    const box4 = await js(`(() => { const r = document.getElementById("t4-chart").getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()`);
     const at4 = async (fx, fy) => {
       const x = box4.x + box4.w * fx, y = box4.y + box4.h * fy;
       await mouse("mouseMoved", x, y); await sleep(120);
@@ -1764,7 +1784,7 @@ try {
     };
     await click("tool-trend");
     check("drawing bar: picking a tool shows the hint in every candle chart",
-      (await js(`["draw-hint", "c4-draw-hint"].every((id) => !!document.getElementById(id)) && !document.getElementById("c2-draw-hint") && !document.getElementById("c3-draw-hint")`)));
+      (await js(`["draw-hint", "t4-draw-hint"].every((id) => !!document.getElementById(id)) && !document.getElementById("t2-draw-hint") && !document.getElementById("t3-draw-hint")`)));
     await at4(0.3, 0.6); await at4(0.6, 0.35);
     check("drawing bar: a tool picked on the bar draws in chart 4", (await count(sym4)) === 1
       && (await js(`document.getElementById("tool-none").getAttribute("aria-pressed") === "true"`)), `${sym4}: ${await count(sym4)}`);
@@ -1801,10 +1821,10 @@ try {
       && document.getElementById("draw-tools").getBoundingClientRect().width > document.getElementById("draw-tools").getBoundingClientRect().height`));
     await js(`window.dispatchEvent(new KeyboardEvent("keydown", { key: "g", bubbles: true }))`);
     await sleep(200);
-    check("drawing bar: a hidden tool still works with its key", (await text("c4-draw-hint")).startsWith("Fibonacci"), await text("c4-draw-hint"));
+    check("drawing bar: a hidden tool still works with its key", (await text("t4-draw-hint")).startsWith("Fibonacci"), await text("t4-draw-hint"));
     await js(`window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
     await sleep(200);
-    check("drawing bar: Esc stops drawing", await js(`!document.getElementById("c4-draw-hint")`));
+    check("drawing bar: Esc stops drawing", await js(`!document.getElementById("t4-draw-hint")`));
     check("drawing bar: Esc closes the catalogue", await js(`!document.getElementById("draw-edit-panel")`));
     await click("draw-edit");
     await sleep(200);
@@ -1812,21 +1832,21 @@ try {
     await sleep(200);
     check("drawing bar: Reset brings back the usual tools, upright", await js(`!!document.getElementById("tool-fib") && !document.getElementById("draw-tools").classList.contains("horizontal")`));
     // A chart without candles takes no drawings: with only live views the bar goes away.
-    await click("chart-layout-1");
+    await click("term-layout-1");
     await setValue("chart-type", "livescreen");
     await sleep(500);
     check("drawing bar: hidden when no chart shows candles", await js(`!document.getElementById("draw-tools")`));
     await setValue("chart-type", "candles");
-    await js(`localStorage.removeItem("chart.drawbar.v1"); localStorage.removeItem("chart.drawings.v1"); localStorage.setItem("chart.workspace.v1", ${JSON.stringify(savedWs)})`);
+    await js(`localStorage.removeItem("chart.drawbar.v1"); localStorage.removeItem("chart.drawings.v1"); localStorage.setItem("terminal.v1", ${JSON.stringify(savedWs)})`);
     await js(`location.reload()`);
     await sleep(2000); await openCharts();
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 180000);
   }
   // ---- Phase 36: catalogue of tools, clickable drawings, text, undo (D-122) ------------------
   {
-    await click("tab-chart");
-    const savedWs = await js(`localStorage.getItem("chart.workspace.v1")`);
-    await click("chart-layout-1");
+    await click("tab-terminal");
+    const savedWs = await js(`localStorage.getItem("terminal.v1")`);
+    await click("term-layout-1");
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 60000);
     await sleep(800);
     const list = () => js(`JSON.parse(localStorage.getItem("chart.drawings.v1") || "{}").BTC || []`);
@@ -1926,7 +1946,7 @@ try {
     const copies = (await list()).filter((d) => d.kind === "ellipse").length;
     await click("draw-delete"); await sleep(200);
     check("drawings: copy and delete work from the options", kind === "ellipse" && copies === 2 && (await list()).filter((d) => d.kind === "ellipse").length === 1, `${kind} ${copies}`);
-    await js(`localStorage.removeItem("chart.drawbar.v1"); localStorage.removeItem("chart.drawings.v1"); localStorage.setItem("chart.workspace.v1", ${JSON.stringify(savedWs)})`);
+    await js(`localStorage.removeItem("chart.drawbar.v1"); localStorage.removeItem("chart.drawings.v1"); localStorage.setItem("terminal.v1", ${JSON.stringify(savedWs)})`);
     await js(`location.reload()`);
     await sleep(2000); await openCharts();
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 180000);
@@ -1937,13 +1957,15 @@ try {
     // @helpers
     const press = (k, extra = {}) => js(`(document.activeElement || document.body).dispatchEvent(new KeyboardEvent("keydown", { key: ${JSON.stringify(k)}, code: ${JSON.stringify(extra.code ?? "")}, bubbles: true, cancelable: true, ...${JSON.stringify(extra)} }))`);
     const type = async (t) => { await js(`document.getElementById("command").focus()`); await setValue("command", t); await sleep(150); };
-    const go = async (t) => { await type(t); await press("Enter"); await sleep(500); };
+    const go = async (t) => { await type(t); await press("Enter", { shiftKey: true }); await sleep(500); };   // in the window in front
     const panel = (n) => js(`(() => { const p = document.getElementById("term-panel-${n}"); return p ? p.dataset.symbol + " " + p.dataset.fn : null; })()`);
     const inPanel = (n, sel) => js(`document.querySelector('#term-panel-${n} ${sel}')?.textContent ?? ""`);
     const ready = (n, expr, ms = 30000) => until(`(() => { const p = document.getElementById("term-panel-${n}"); return !!p && !!(${expr}); })()`, ms);
     // @helpers-end
+    // The four windows of a first visit, for what follows: an empty store gives them.
+    await js(`localStorage.setItem("terminal.v1", "{}")`); await js(`location.reload()`); await sleep(2000); await openCharts();
+    await until(`(document.getElementById("readout")?.textContent || "").length > 10`, 180000);
     // The live candle: between two trades the drawing keeps moving, and ends at the real price.
-    await click("tab-chart");
     await js(`(() => { const t = [...document.querySelectorAll("#timeframes button")].find((b) => b.textContent === "1m"); t.click(); })()`);
     const wasLive = await js(`document.getElementById("live-candles").checked`);
     if (!wasLive) await click("live-candles");
@@ -1971,7 +1993,7 @@ try {
     await go("xyzzy");
     check("command line: says what it does not know", /No market or function/.test(await text("command-message")), await text("command-message"));
     await go("HELP");
-    check("terminal: HELP from the Chart tab opens the list of functions in the active panel", (await panel(2))?.endsWith("HELP") && (await js(`document.querySelectorAll("#term-panel-2 [data-fn]").length`)) >= 25, await panel(2));
+    check("terminal: HELP opens the list of functions in the active panel", (await panel(2))?.endsWith("HELP") && (await js(`document.querySelectorAll("#term-panel-2 [data-fn]").length`)) >= 25, await panel(2));
     await snap("64-terminal-help");
     await press("Backspace");
     await sleep(400);
@@ -2018,12 +2040,13 @@ try {
       await js(`window.dispatchEvent(new PointerEvent("pointermove", { pointerId: 1, buttons: 0, clientX: 300, clientY: 300 }))`); await sleep(100);
       check("arrange: a release outside the window ends the move", held && !(await js(`!!document.querySelector("#term-grid .tiles.moving")`)) && JSON.stringify(await at()) === was);
       await mouse("mouseReleased", hold.x + 200, hold.y + 250, { button: "left", clickCount: 1 });
-      await click("term-add"); await sleep(600);
-      check("arrange: a new panel opens with the list of functions and is active", (await panel(5)) === `${(await panel(1)).split(" ")[0]} HELP` && await js(`document.getElementById("term-panel-5").classList.contains("active")`) && filled(await at()), await panel(5));
+      await addPage("DES"); await sleep(400);
+      check("arrange: a page picked from the list opens beside the rest, with the same market, and is in front", (await panel(5)) === `${(await panel(1)).split(" ")[0]} DES` && await js(`document.getElementById("term-panel-5").classList.contains("active")`) && filled(await at()), await panel(5));
       await go("ETH MOST");
       check("arrange: commands run in the new panel", (await panel(5)) === "ETH MOST", await panel(5));
-      for (let k = 6; k <= 12; k++) { await click("term-add"); await sleep(150); }
-      check("arrange: up to twelve panels, none too small", await js(`document.getElementById("term-add").disabled`) && filled(await at()) && Object.values(await at()).every((r) => r[2] >= 10 && r[3] >= 12), JSON.stringify(await at()));
+      for (let k = 6; k <= 12; k++) { await addPage("DES"); await sleep(150); }
+      await js(`document.querySelector('#desk-launcher [data-fn="DES"]').click()`); await sleep(400);
+      check("arrange: up to twelve windows, none too small", Object.keys(await at()).length === 12 && filled(await at()) && Object.values(await at()).every((r) => r[2] >= 10 && r[3] >= 12), JSON.stringify(await at()));
       await click("term-even"); await sleep(1200); await snap("65c-twelve-panels");
       const even = Object.values(await at());
       check("arrange: equal sizes", even.length === 12 && even.every((r) => Math.abs(r[2] - 25) <= 1 && Math.abs(r[3] - 33) <= 1), JSON.stringify(even));
@@ -2038,7 +2061,7 @@ try {
       await until(`(document.getElementById("readout")?.textContent || "").length > 10`, 180000);
       await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
     }
-    const fill = () => js(`(() => { const p = document.getElementById("term-panel-2").getBoundingClientRect(), c = document.getElementById("t2-chart").getBoundingClientRect(); return [Math.round(p.bottom - c.bottom), Math.round(c.height)]; })()`);
+    const fill = () => js(`(() => { const p = document.getElementById("term-panel-2").getBoundingClientRect(), c = document.getElementById("chart").getBoundingClientRect(); return [Math.round(p.bottom - c.bottom), Math.round(c.height)]; })()`);
     const small = await fill();
     check("terminal: the chart fills its panel", small[0] < 45 && small[1] >= 120, small.join(" px below, height "));
     const credit = await text("data-credit");
@@ -2070,7 +2093,7 @@ try {
     {
     // Phase 40: the world economy (D-126)
     const cells = (sel) => js(`[...document.querySelectorAll("#term-panel-3 ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`);
-    const big3 = async (name) => { await js(`document.querySelector('#term-panel-3 [aria-label="Enlarge"]').click()`); await sleep(1200); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
+    const big3 = async (name) => { await js(`document.querySelector('#term-panel-3 [data-full]').click()`); await sleep(1200); await snap(name); await js(`document.querySelector('.term-panel.active [data-full]').click()`); await sleep(300); };
     // The BIS is out of service now and then. The pages then show a dated stored copy (D-166), and the same checks hold for it.
     const bisDown = !(await bisUp()); bisTrouble ||= bisDown;
     await go("ECON");
@@ -2157,7 +2180,7 @@ try {
     {
     // Phase 42: options and risk (D-127)
     const p3 = "#term-panel-3", grab = (sel) => js(`[...document.querySelectorAll("${p3} ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`), n = (t) => parseFloat(String(t).replace(/,/g, "").replace("−", "-").replace(/^[+±] ?/, ""));
-    const big3 = async (name) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(1400); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
+    const big3 = async (name) => { await js(`document.querySelector('${p3} [data-full]').click()`); await sleep(1400); await snap(name); await js(`document.querySelector('.term-panel.active [data-full]').click()`); await sleep(300); };
     const facts = () => js(`Object.fromEntries([...document.querySelectorAll("${p3} .des-facts div")].map((d) => [d.children[0].textContent, d.children[1].textContent]))`);
     const pickIn = (sel, value) => js(`(() => { const e = document.querySelector('${p3} ${sel}'), set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), "value").set; set.call(e, ${JSON.stringify(value)}); e.dispatchEvent(new Event(e.tagName === "SELECT" ? "change" : "input", { bubbles: true })); e.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); })()`);
     const tool = (t) => js(`[...document.querySelectorAll("${p3} .term-tools button")].find((b) => b.textContent === ${JSON.stringify(t)}).click()`);
@@ -2254,7 +2277,7 @@ try {
     // Phase 58: what open options make hedging firms do (D-144). The same number on two pages, and in the Python engine, must agree.
     const p3 = "#term-panel-3", cells = (sel) => js(`[...document.querySelectorAll("${p3} ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`);
     const n = (t) => { const m = /([+−-]?)\s*([\d.,]+)\s*([KMB]?)/.exec(String(t)); return m ? (m[1] && m[1] !== "+" ? -1 : 1) * Number(m[2].replace(/,/g, "")) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[3]] ?? 1) : NaN; };
-    const big3 = async (name, wait = 1500) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
+    const big3 = async (name, wait = 1500) => { await js(`document.querySelector('${p3} [data-full]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel.active [data-full]').click()`); await sleep(300); };
     const tool = (t) => js(`[...document.querySelectorAll("${p3} .term-tools button")].find((b) => b.textContent === ${JSON.stringify(t)}).click()`);
     const tile = (id) => js(`[...(document.querySelector("${p3} [data-tile=${id}]")?.children ?? [])].map((c) => c.textContent)`);
     const drawn = (sel) => js(`(() => { const c = document.querySelector("${p3} ${sel}"); if (!c) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) k++; return k / (d.length / 4); })()`);
@@ -2352,7 +2375,7 @@ try {
     {
     // Phase 58: oil, the world and ships, data as files, clocks and desks (D-144)
     const p3 = "#term-panel-3", cells = (sel) => js(`[...document.querySelectorAll("${p3} ${sel}")].map((r) => [...r.children].map((c) => c.textContent))`), n = (t) => parseFloat(String(t).replace(/,/g, "").replace("−", "-"));
-    const big3 = async (name, wait = 1500) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
+    const big3 = async (name, wait = 1500) => { await js(`document.querySelector('${p3} [data-full]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel.active [data-full]').click()`); await sleep(300); };
     const tap = (sel) => js(`document.querySelector('${p3} ${sel}').click()`), pick = (sel, value) => js(`(() => { const e = document.querySelector('${p3} ${sel}'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(e, ${JSON.stringify(value)}); e.dispatchEvent(new Event("change", { bubbles: true })); })()`);
     const pixels = (sel) => js(`(() => { const c = document.querySelector("${sel}"); if (!c) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, seen = new Set(); let k = 0; for (let i = 0; i < d.length; i += 16) { if (d[i + 3]) k++; seen.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4)); } return { full: k / (d.length / 16), colours: seen.size }; })()`);
 
@@ -2437,7 +2460,7 @@ try {
     {
     // Phase 59: every market (D-145, D-146). Stocks, metals and currencies next to coins; compared with Binance's own data.
     const p3 = "#term-panel-3", rowsOf = (sel) => js(`[...document.querySelectorAll(${JSON.stringify(`${p3} ${sel}`)})].map((r) => [...r.children].map((c) => c.textContent))`), num = (t) => parseFloat(String(t).replace(/[,$±+%]/g, "").replace("−", "-"));
-    const big3 = async (name, wait = 1200) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(500); };
+    const big3 = async (name, wait = 1200) => { await js(`document.querySelector('${p3} [data-full]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel.active [data-full]').click()`); await sleep(500); };
     const futures = (path) => fetch(`https://fapi.binance.com/fapi/v1/${path}`).then((r) => r.json());
     const kindOf = new Map((await futures("exchangeInfo")).symbols.map((s) => [s.symbol, s.underlyingType]));
     const near = (a, b, share) => Math.abs(a - b) <= Math.abs(b) * share + 1e-9;
@@ -2519,7 +2542,7 @@ try {
     {
     // Phase 60: looking for an edge (D-147, D-148, D-149). The pages are compared with numbers worked out here from Binance's own candles.
     const p3 = "#term-panel-3", num = (t) => parseFloat(String(t).replace(/[,$±+%×]/g, "").replace("−", "-")), rowsOf = (sel) => js(`[...document.querySelectorAll(${JSON.stringify(`${p3} ${sel}`)})].map((r) => [...r.children].map((c) => c.textContent))`);
-    const big3 = async (name, wait = 1200) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(500); };
+    const big3 = async (name, wait = 1200) => { await js(`document.querySelector('${p3} [data-full]').click()`); await sleep(wait); await snap(name); await js(`document.querySelector('.term-panel.active [data-full]').click()`); await sleep(500); };
     const klines = async (s, interval, count, step) => {
       const now = Date.now(), from = Math.floor(now / step) * step - count * step, out = new Map();
       for (let t = from; t < now; t += 1500 * step) for (const r of await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${s}&interval=${interval}&limit=1500&startTime=${t}`).then((x) => x.json())) if (Number(r[6]) < now) out.set(Number(r[0]) / 1000, { o: Number(r[1]), c: Number(r[4]) });
@@ -2752,7 +2775,7 @@ try {
     {
     // Phase 43: screener, news search, notes, saving (D-128)
     const p3 = "#term-panel-3", cells = (sel) => js(`[...document.querySelectorAll("${p3} ${sel}")].map((r) => [...r.children].map((c) => c.dataset.v ?? c.textContent))`);
-    const big3 = async (name) => { await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(1400); await snap(name); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(300); };
+    const big3 = async (name) => { await js(`document.querySelector('${p3} [data-full]').click()`); await sleep(1400); await snap(name); await js(`document.querySelector('.term-panel.active [data-full]').click()`); await sleep(300); };
     const fill = (sel, value) => js(`(() => { const e = document.querySelector('${p3} ${sel}'), set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), "value").set; set.call(e, ${JSON.stringify(value)}); e.dispatchEvent(new Event(e.tagName === "SELECT" ? "change" : "input", { bubbles: true })); if (e.tagName === "INPUT") e.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); })()`);
     const tap = (sel) => js(`document.querySelector('${p3} ${sel}').click()`);
     const saved = async (what, ms = 20000) => {
@@ -2826,8 +2849,8 @@ try {
     check("notes: a note keeps the price of its moment", await ready(3, `/Funding is high/.test(p.querySelector("[data-note]")?.textContent ?? "") && /at [\\d,.]+, since then [+-]/.test(p.querySelector("[data-note]").textContent)`, 8000), await inPanel(3, "[data-note] header"));
     await js(`(() => { const e = document.querySelector("${p3} textarea"); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(e, "half a thought"); e.dispatchEvent(new Event("input", { bubbles: true })); })()`); await sleep(100);
     const draft = () => js(`document.querySelector("${p3} textarea").value`);
-    await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(500);
-    const large = await draft(); await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`); await sleep(400);
+    await js(`document.querySelector('${p3} [data-full]').click()`); await sleep(500);
+    const large = await draft(); await js(`document.querySelector('.term-panel.active [data-full]').click()`); await sleep(400);
     await go("ETH NOTE");
     const other = await draft(); await go("BTC NOTE"); await sleep(200);
     check("notes: unsaved text stays with its coin when the panel changes", large === "half a thought" && other === "" && (await draft()) === "half a thought", `${large} / ${other}`);
@@ -2873,7 +2896,7 @@ try {
     const load = (t) => js(`(() => { const e = document.getElementById("load-file"), d = new DataTransfer(); d.items.add(new File([${JSON.stringify(t)}], "b.json")); e.files = d.files; e.dispatchEvent(new Event("change", { bubbles: true })); })()`);
     await load("something else");
     check("saving: a wrong file is refused in plain words", await ready(3, `/not a backup of this app/.test(p.textContent)`));
-    await js(`document.querySelector('${p3} [aria-label="Enlarge"]').click()`); await sleep(600);
+    await js(`document.querySelector('${p3} [data-full]').click()`); await sleep(600);
     await load(copy.bytes.toString("utf8"));
     check("saving: the file says what it holds before anything is replaced", await ready(3, `/Notes/.test(p.querySelector("#load-found")?.textContent ?? "")`) && (await js(`localStorage.getItem("notes.v1")`)) === "[]");
     check("terminal: the saved file never holds the sign-in (F-093)", !!all.settings && !("account.v1" in all.settings) && !/"refresh"|refresh_token/.test(copy.bytes.toString("utf8")), Object.keys(all.settings ?? {}).join());
@@ -2888,7 +2911,7 @@ try {
     check("notes: a note can be deleted", await ready(3, `p.querySelectorAll("[data-note]").length === 0`));
     }
     // Phase 39: coin pages (D-125)
-    const enlarge = (n) => js(`document.querySelector('#term-panel-${n} [aria-label="Enlarge"]').click()`), all4 = () => js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`);
+    const enlarge = (n) => js(`document.querySelector('#term-panel-${n} [data-full]').click()`), all4 = () => js(`document.querySelector('.term-panel.active [data-full]').click()`);
     const factsOf = () => js(`Object.fromEntries([...document.querySelectorAll("#term-panel-3 .des-facts div")].map((d) => [d.children[0].textContent, d.children[1].textContent]))`);
     await go("BTC DES");
     check("coins: performance over a year and the supply", await ready(3, `/Market value/.test(p.textContent) && /1 year/.test(p.textContent)`, 40000), (await inPanel(3, ".des-source")));
@@ -2946,10 +2969,10 @@ try {
       const out = t.filter(([, r]) => r.left < box.left - 1 || r.top < box.top - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1).length, area = (s) => { const r = t.find((x) => x[0] === s)?.[1]; return r ? r.width * r.height : 0; };
       return { out, names: new Set(t.map((x) => x[0])).size, btc: area("BTC"), sol: area("SOL") }; })()`);
     check("monitor: tiles fill the map, once per market, larger for more volume", map.out === 0 && map.names === 80 && map.btc > map.sol, JSON.stringify(map));
-    await js(`document.querySelector('#term-panel-3 [aria-label="Enlarge"]').click()`);
+    await js(`document.querySelector('#term-panel-3 [data-full]').click()`);
     await sleep(1200);
     await snap("70-terminal-map");
-    await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`);
+    await js(`document.querySelector('.term-panel.active [data-full]').click()`);
     await ready(3, `p.querySelector('.market-map [data-market="SOL"]')`);
     await js(`document.querySelector('#term-panel-3 .market-map [data-market="SOL"]').click()`);
     await sleep(400);
@@ -2990,15 +3013,15 @@ try {
     await press("F1");
     await sleep(300);
     check("terminal: F1 explains the active panel", /Footprint/.test(await js(`document.getElementById("term-panel-3").textContent`)) && (await panel(3)).endsWith("HELP"));
-    await js(`document.querySelector('#term-panel-2 [aria-label="Enlarge"]').dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); document.querySelector('#term-panel-2 [aria-label="Enlarge"]').click()`);
+    await js(`document.querySelector('#term-panel-2 [data-full]').dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); document.querySelector('#term-panel-2 [data-full]').click()`);
     await sleep(500);
     check("terminal: a panel can be shown alone", (await js(`document.querySelectorAll(".term-panel").length`)) === 1);
     const large = await fill();
     check("terminal: the enlarged chart fills the window", large[0] < 45 && large[1] > small[1] + 150, large.join(" px below, height "));
     await snap("68-terminal-one-panel");
-    await js(`document.querySelector('.term-panel [aria-label="Show all panels"]').click()`);
+    await js(`document.querySelector('.term-panel.active [data-full]').click()`);
     await js(`document.getElementById("command").blur()`);
-    await press("b", {});
+    await press("q", {});   // a chart in front keeps its own shortcut letters (D-188); "q" is none of them
     check("terminal: a letter goes to the command line", await js(`document.activeElement?.id === "command"`));
     await press("Escape"); await press("Escape");
     await go("BTST");
@@ -3006,9 +3029,9 @@ try {
     await press("k", { ctrlKey: true });
     check("command line: Ctrl+K works on every tab", await js(`document.activeElement?.id === "command"`));
     await press("Escape"); await press("Escape");
-    await click("tab-chart");
+    await click("tab-terminal");
     await go("BTC");
-    check("command line: on the Chart tab a market alone changes the chart", (await js(`document.querySelector('[role="tab"][aria-selected="true"]')?.id`)) === "tab-chart" && (await symbolValue("symbol")) === "BTC");
+    check("command line: a market alone changes the chart in front", (await js(`document.querySelector('[role="tab"][aria-selected="true"]')?.id`)) === "tab-terminal" && (await symbolValue("symbol")) === "BTC");
     await js(`localStorage.setItem("terminal.v1", "{}")`);
     await js(`location.reload()`);
     await sleep(2000); await openCharts();
@@ -3053,7 +3076,7 @@ try {
       for (let k = 0; k < stops.length; k++) {
         if (stops[k].kind !== "tour") continue;
         await js(`window.__academy.show(${JSON.stringify(id)}, ${k})`);
-        const ok = await until(`(() => { const e = document.querySelector(${JSON.stringify(stops[k].target)}), s = document.getElementById("spotlight"); return !!e && e.getBoundingClientRect().width > 0 && !!s; })()`, id.startsWith("edge-") ? 90000 : 25000);   // large loads may wait their turn (F-117)
+        const ok = await until(`(() => { const e = document.querySelector(window.__academy.stops(${JSON.stringify(id)})[${k}].target), s = document.getElementById("spotlight"); return !!e && e.getBoundingClientRect().width > 0 && !!s; })()`, id.startsWith("edge-") ? 90000 : 25000);   // large loads may wait their turn (F-117)
         if (!ok) missed.push(stops[k].target);
       }
       check(`Academy: every guided stop of "${id}" opens its chart and finds its control`, stops.length > 0 && missed.length === 0, `${stops.length} stops; missing: ${missed.join(" ") || "none"}`);
@@ -3066,7 +3089,9 @@ try {
       }
       await js(`document.getElementById("guide-close")?.click()`);
     }
-    await click("tab-chart");
+    await click("tab-terminal");
+    // A tour leaves its window filling the desktop; the chart behind is not on the page until that ends.
+    await js(`document.querySelector('.term-panel.active [data-full][aria-pressed="true"]')?.click(); true`); await sleep(600);
     await setValue("chart-type", "candles");
     await click("tab-academy");
     await js(`document.getElementById("ac-home")?.click()`);
@@ -3587,10 +3612,10 @@ try {
   if (process.env.AUTH_MOCK) await signInAs("me@example.com", "three other words");
   check("first-visit notice returns after the storage was cleared", await until(`!!document.getElementById("first-visit")`, 240000));
   await click("first-visit-ok");
-  await click("tab-chart");
-  await until(`!!document.querySelector("#chart-stage, #freshness")`, 120000);
-  await js(`document.querySelector('#chart-stage [data-open="candles"]')?.click()`);   // empty again after "delete everything" (D-177)
-  await sleep(500); await js(`document.getElementById("dock")?.click()`);   // it opens floating; the checks want it filling the screen
+  await click("tab-terminal");
+  await until(`!!document.querySelector("#term-stage, #freshness")`, 120000);
+  await js(`document.querySelector('#term-stage [data-open="candles"]')?.click()`);   // empty again after "delete everything" (D-177)
+  await sleep(500); await js(`document.querySelector("#term-panel-1 [data-dock]")?.click()`);   // it opens floating; the checks want it filling the screen
   check("markets load again after confirming", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000));
   // Binance cannot be reached when the app starts, and comes back later (F-116): no reload may be needed.
   {
@@ -3615,7 +3640,7 @@ try {
     await snap("99-no-connection");
     blocked = []; await send("Network.setBlockedURLs", { urls: [] }); for (const s of sessions) raw(s, "Network.setBlockedURLs", { urls: [] });
     check("when Binance is back the market list and the chart arrive without a reload", await until(`!document.body.textContent.includes("the app keeps trying")`, 120000)
-      && (await click("tab-chart"), await js(`document.querySelector('#chart-stage [data-open="candles"]')?.click()`), await sleep(500), await js(`document.getElementById("dock")?.click()`), await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000)));
+      && (await click("tab-terminal"), await js(`document.querySelector('#term-stage [data-open="candles"]')?.click()`), await sleep(500), await js(`document.querySelector("#term-grid .term-panel.active [data-dock]")?.click()`), await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000)));
     await send("Target.setAutoAttach", { autoAttach: false, waitForDebuggerOnStart: false, flatten: true });
     problems.splice(before); // the blocked requests are the point of this check
   }
@@ -3626,9 +3651,9 @@ try {
     const part = async (id) => { await js(`document.querySelector('.look-box [data-part="${id}"]')?.click()`); await sleep(300); };
     const closeAll = async () => { await js(`document.querySelector(".look-box header button")?.click()`); await sleep(300); };
     const rail = () => js(`Math.round(document.querySelector(".ribbon")?.getBoundingClientRect().width ?? 0)`);
-    await click("tab-chart"); await sleep(2000);
+    await click("tab-terminal"); await sleep(2000);
     check("the frame layout puts a thin rail at the side and the layout row into the top bar",
-      (await js(`document.documentElement.dataset.layout`)) === "frame" && (await rail()) === 40 && (await js(`!!document.querySelector("#topbar-tools #chart-layout-menu")`)), `${await rail()}`);
+      (await js(`document.documentElement.dataset.layout`)) === "frame" && (await rail()) === 40 && (await js(`!!document.querySelector("#topbar-tools #desk-menu")`)), `${await rail()}`);
     await setValue("chart-type", "footprint"); await until(`!!document.querySelector("[data-footprint]")`, 90000); await sleep(1000);
     await rc("#chart"); const foot = await boxes();
     await part("foot.numbers"); await setValue("look-foot-content", "total"); await sleep(800);
@@ -3655,11 +3680,11 @@ try {
     const large = await rail();
     await setValue("ap-size", 100); await sleep(600);
     check("the interface size makes the frame larger and back", large === 52 && (await rail()) === 40, `${large} ${await rail()}`);
-    await click("tab-chart"); await sleep(1000);
+    await click("tab-terminal"); await sleep(1000);
   }
   // Chart tabs (D-173) and condition alerts (D-175).
   {
-    await click("tab-chart"); await sleep(1500);
+    await click("tab-terminal"); await sleep(1500);
     const tabs = () => js(`[...document.querySelectorAll("#chart-tabs [role=tab]")].map((b) => b.textContent + (b.getAttribute("aria-selected") === "true" ? "*" : "")).join("|")`);
     const before = await tabs();
     await click("chart-tab-add"); await sleep(1500); const added = await tabs();
@@ -3673,64 +3698,123 @@ try {
     await js(`document.querySelector("#condition-alerts .alert-rules li button[title=Remove]").click()`); await click("alarm-bell");
   }
   // @part
-  // ---- Floating windows on Charts (D-178) ----------------------------------------
+  // ---- Floating chart windows on the desktop (D-178) ----------------------------------------
 {
   await click("chart-tab-add"); await sleep(600);
-  const open = (t) => js(`document.querySelector('#chart-stage [data-open="${t}"]').click()`);
-  const boxes = () => js(`Object.fromEntries([...document.querySelectorAll("#chart-grid .tile")].map((t) => { const r = t.getBoundingClientRect(), g = document.getElementById("chart-grid").getBoundingClientRect(); return [t.dataset.tile, [(r.left - g.left) / g.width, (r.top - g.top) / g.height, r.width / g.width, r.height / g.height].map((v) => Math.round(v * 100)).concat(t.classList.contains("floating") ? 1 : 0)]; }))`);
+  const open = (t) => js(`document.querySelector('#term-stage [data-open="${t}"]').click()`);
+  const boxes = () => js(`Object.fromEntries([...document.querySelectorAll("#term-grid .tile")].map((t) => { const r = t.getBoundingClientRect(), g = document.getElementById("term-grid").getBoundingClientRect(); return [t.dataset.tile, [(r.left - g.left) / g.width, (r.top - g.top) / g.height, r.width / g.width, r.height / g.height].map((v) => Math.round(v * 100)).concat(t.classList.contains("floating") ? 1 : 0)]; }))`);
   await open("candles"); await sleep(2500);
   let b = await boxes();
-  check("window: a chart opens as a floating window over the start screen", b["0"]?.[4] === 1 && b["0"][2] === 60 && await js(`!!document.querySelector("#chart-stage .stage-words")`), JSON.stringify(b));
+  check("window: a chart opens as a floating window over the start screen", b["0"]?.[4] === 1 && b["0"][2] === 60 && await js(`!!document.querySelector("#term-stage .stage-words")`), JSON.stringify(b));
   await open("footprint"); await sleep(2500);
   b = await boxes();
   check("window: a second opens beside it", Object.keys(b).length === 2 && b["1"][0] > b["0"][0], JSON.stringify(b));
   await snap("win-two");
   const pointAt = (sel, fx, fy) => js(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return [r.left + r.width * ${fx}, r.top + r.height * ${fy}]; })()`);
-  const grid = () => js(`(() => { const r = document.getElementById("chart-grid").getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()`);
-  const drag = async (from, to, during) => { await mouse("mouseMoved", ...from); await mouse("mousePressed", ...from, { button: "left", clickCount: 1 }); for (let k = 1; k <= 8; k++) { await mouse("mouseMoved", from[0] + (to[0] - from[0]) * k / 8, from[1] + (to[1] - from[1]) * k / 8, { button: "left", buttons: 1 }); await sleep(30); } await sleep(200); if (during) await during(); await mouse("mouseReleased", ...to, { button: "left", clickCount: 1 }); await sleep(600); };
-  await js(`document.querySelector("#chart-grid canvas").__kept = 1`);
-  let g = await grid(), at = await pointAt("#c2-grip", 0.5, 0.5);
+  const grid = () => js(`(() => { const r = document.getElementById("term-grid").getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()`);
+  const drag = async (from, to, during) => { await mouse("mouseMoved", ...from); await mouse("mousePressed", ...from, { button: "left", clickCount: 1 }); for (let k = 1; k <= 8; k++) { await mouse("mouseMoved", from[0] + (to[0] - from[0]) * k / 8, from[1] + (to[1] - from[1]) * k / 8, { button: "left", buttons: 1 }); await sleep(30); } if (during) await during(); await mouse("mouseReleased", ...to, { button: "left", clickCount: 1 }); await sleep(500); };
+  await js(`document.querySelector("#term-grid canvas").__kept = 1`);
+  let g = await grid(), at = await pointAt("#term-panel-2 .tile-grip", 0.5, 0.5);
   await drag(at, [at[0] + 120, at[1] + 80]);
   const moved = await boxes();
-  check("window: dragged by its handle it moves freely", moved["1"][0] > b["1"][0] + 4 && moved["1"][1] > b["1"][1] + 4 && moved["1"][4] === 1, JSON.stringify(moved));
-  at = await pointAt("#c2-grip", 0.5, 0.5); g = await grid();
+  check("window: dragged by its title it moves freely", moved["1"][0] > b["1"][0] + 4 && moved["1"][1] > b["1"][1] + 4 && moved["1"][4] === 1, JSON.stringify(moved));
+  at = await pointAt("#term-panel-2 .tile-grip", 0.5, 0.5); g = await grid();
   let preview = false;
   await drag(at, [g[0] + 3, g[1] + g[3] / 2], async () => { preview = await js(`!!document.querySelector(".tile-drop.snap")`); await snap("win-snapping"); });
   b = await boxes();
   check("window: let go at the left edge it takes the left half, shown beforehand", preview && b["1"].join() === "0,0,50,100,1", `${preview} ${JSON.stringify(b)}`);
-  await js(`document.getElementById("grip").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 2 }))`); await sleep(300);
+  await js(`document.querySelector("#term-panel-1 header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 2 }))`); await sleep(300);
   check("window: touching a window brings it to the front", await js(`Number(document.querySelector('[data-tile="0"]').style.zIndex) > Number(document.querySelector('[data-tile="1"]').style.zIndex)`), "");
   at = await pointAt('[data-tile="0"] .float-edge.se', 0.5, 0.5);
   const before = (await boxes())["0"];
   await drag(at, [at[0] - 150, at[1] - 100]);
   b = await boxes();
   check("window: its corner resizes it", b["0"][2] < before[2] - 5 && b["0"][3] < before[3] - 5 && b["0"][0] === before[0], JSON.stringify([before, b["0"]]));
-  await click("dock"); await sleep(1000); await click("c2-dock"); await sleep(1500);
+  await windowKey(1, "[data-min]"); await sleep(600);
+  check("window: put away it waits in the taskbar", await js(`getComputedStyle(document.querySelector('[data-tile="0"]')).display === "none" && !!document.querySelector('#desk-taskbar [data-window="1"].away')`), "");
+  await snap("win-away");
+  await js(`document.querySelector('#desk-taskbar [data-window="1"]').click()`); await sleep(600);
+  check("window: and comes back where it was", JSON.stringify((await boxes())["0"]) === JSON.stringify(b["0"]), JSON.stringify([b["0"], (await boxes())["0"]]));
+  await windowKey(1, "[data-full]"); await sleep(600);
+  check("window: maximized it fills the desktop", String((await boxes())["0"].slice(0, 4)) === "0,0,100,100", JSON.stringify(await boxes()));
+  await windowKey(1, "[data-full]"); await sleep(600);
+  await windowKey(1, "[data-dock]"); await sleep(1000); await windowKey(2, "[data-dock]"); await sleep(1500);
   b = await boxes();
-  check("window: docked windows share the screen as tiles", b["0"][4] === 0 && b["1"][4] === 0 && b["0"][2] + b["1"][2] === 100 && await js(`!document.querySelector("#chart-stage")`), JSON.stringify(b));
-  check("window: moving between floating and docked keeps the chart running", await js(`[...document.querySelectorAll("#chart-grid canvas")].some((c) => c.__kept === 1)`), "");
-  await click("c2-dock"); await sleep(800);
+  check("window: docked windows share the screen as tiles", b["0"][4] === 0 && b["1"][4] === 0 && b["0"][2] + b["1"][2] === 100 && await js(`!document.querySelector("#term-stage")`), JSON.stringify(b));
+  check("window: moving between floating and docked keeps the chart running", await js(`[...document.querySelectorAll("#term-grid canvas")].some((c) => c.__kept === 1)`), "");
+  await windowKey(2, "[data-dock]"); await sleep(800);
   await snap("win-docked-and-floating");
   const kept = await boxes();
-  await send("Page.reload"); await until(`!!document.querySelector("#chart-tabs, #chart-layout-menu, #tab-chart, #go-chart")`, 60000); await sleep(1000);
-  if (await js(`!!document.getElementById("go-chart")`)) await click("go-chart"); else await click("tab-chart");
-  await until(`document.querySelectorAll("#chart-grid .tile").length === 2`, 90000); await sleep(1500);
+  await send("Page.reload"); await until(`!!document.querySelector("#tab-terminal, #go-terminal")`, 60000); await sleep(1000);
+  await openCharts();
+  await until(`document.querySelectorAll("#term-grid .tile").length === 2`, 90000); await sleep(1500);
   b = await boxes();
   check("window: the arrangement comes back after a reload", JSON.stringify(b) === JSON.stringify(kept), JSON.stringify([kept, b]));
   await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 1, mobile: false }); await sleep(900);
   check("window: on a phone the windows stand below each other, nothing sideways", await js(`document.documentElement.scrollWidth <= innerWidth`), "");
   await snap("win-phone");
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(700);
-  await click("c2-close"); await sleep(500); await click("close"); await sleep(800);
-  check("window: closing everything leaves the empty screen", await js(`!!document.querySelector("#chart-stage") && !document.querySelector("#chart-grid .tile")`), "");
+  await closeWindow(2); await sleep(500); await closeWindow(1); await sleep(800);
+  check("window: closing everything leaves the empty screen", await js(`!!document.querySelector("#term-stage") && !document.querySelector("#term-grid .tile")`), "");
+}
+  // ---- One desktop: new windows, the list of everything, desktop tabs, and what was saved before -------------------
+{
+  await openCharts(); await sleep(800);
+  const shown = () => js(`[...document.querySelectorAll("#term-grid .term-panel")].map((p) => p.dataset.symbol + " " + p.dataset.fn).join()`);
+  const command = async (t, shift = false) => { await js(`document.getElementById("command").focus()`); await setValue("command", t); await sleep(200);
+    await js(`document.getElementById("command").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, shiftKey: ${shift} }))`); await sleep(900); };
+  await command("ETH GP"); await command("SOL FPC"); await command("BTC MAP");
+  check("desktop: every command opens its own window", (await shown()) === "ETH GP,SOL FPC,BTC MAP", await shown());
+  await command("XRP DES", true);
+  check("desktop: with Shift it takes the window in front", (await shown()) === "ETH GP,SOL FPC,XRP DES", await shown());
+  await js(`document.getElementById("term-add").click()`); await sleep(300);
+  await setValue("launcher-search", "funding"); await sleep(300);
+  await snap("desk-launcher");
+  const listed = await js(`[...document.querySelectorAll("#desk-launcher [data-fn]")].map((b) => b.dataset.fn).join()`);
+  await js(`document.querySelector('#desk-launcher [data-fn="FUND"]').click()`); await sleep(800);
+  check("desktop: the list of everything can be searched and opens what is picked", /FUND/.test(listed) && listed.split(",").length < 12 && (await shown()).endsWith("XRP FUND"), `${listed} | ${await shown()}`);
+  await snap("desk-windows");
+  // The tools are windows too, one each, and putting one away keeps what was on it (D-189).
+  await click("tab-backtest"); await sleep(2500);
+  check("desktop: a tool opens as a window", (await shown()).endsWith(" BTST") && await js(`!!document.querySelector("#term-grid .tool-window > #tool-backtest *")`), await shown());
+  await command("BTST");
+  check("desktop: asking for a tool again opens no second one", (await shown()).split(",").filter((w) => w.endsWith(" BTST")).length === 1, await shown());
+  await js(`window.__kept = document.querySelector("#tool-backtest *"); true`);
+  await closeWindow(5); await sleep(600);
+  await click("tab-backtest"); await sleep(1500);
+  check("desktop: a tool put away and opened again is the same screen", await js(`document.querySelector("#tool-backtest *") === window.__kept && window.__kept.isConnected`), "");
+  await snap("desk-tool");
+  await windowKey(5, "[data-full]"); await sleep(500);
+  check("desktop: a maximized window can still be minimized and closed", await js(`!!document.querySelector("#term-panel-5 [data-min]") && !!document.querySelector('#term-panel-5 [aria-label="Close this panel"]')`));
+  await windowKey(5, "[data-full]"); await sleep(500);
+  await closeWindow(5); await sleep(600);
+  // Cumulative volume delta in a window of its own; a market without spot says so instead of asking in vain.
+  await command("BTC CVD");
+  check("desktop: the cumulative delta window has both totals, live", await until(`/\\d/.test(document.querySelector('#term-grid .cvd-key[data-line="spot"] b')?.textContent ?? "") && document.querySelector("#term-grid .cvd .live-status")?.dataset.state === "live"`, 90000), await js(`document.querySelector("#term-grid .cvd .term-tools")?.textContent`));
+  await snap("desk-cvd");
+  await command("NVDA CVD", true); await sleep(2000);
+  check("desktop: a market without spot says so", await js(`/no spot market/.test(document.querySelector("#term-grid .cvd")?.textContent)`), await js(`document.querySelector("#term-grid .cvd .term-tools")?.textContent`));
+  await closeWindow(5); await sleep(600);
+  await click("chart-tab-add"); await sleep(600);
+  check("desktop: a new desktop tab is empty", (await shown()) === "" && await js(`!!document.querySelector("#term-stage")`), await shown());
+  await js(`document.querySelector("#chart-tabs .ws-close").click()`); await sleep(900);
+  check("desktop: closing it brings the windows back", (await shown()).split(",").length === 4, await shown());
+  // What was saved for the old Chart tab is taken over.
+  const old = JSON.stringify({ layout: "custom", tiles: [{ cell: 0, x: 0, y: 0, w: 0.5, h: 1 }, { cell: 1, x: 0.5, y: 0, w: 0.5, h: 1 }], floats: [], link: false, maximized: null,
+    cells: [{ selection: { symbol: "ETH", interval: "15m" }, chartType: "candles" }, { selection: { symbol: "SOL", interval: "5m" }, chartType: "footprint" }] });
+  await js(`localStorage.removeItem("terminal.v1"); localStorage.setItem("chart.workspace.v1", ${JSON.stringify(old)})`);
+  await send("Page.reload"); await sleep(1500); await openCharts();
+  await until(`document.querySelectorAll("#term-grid .term-panel").length === 2`, 90000); await sleep(1000);
+  check("desktop: the charts saved before come back as windows", (await shown()) === "ETH GP,SOL FPC", await shown());
+  await js(`localStorage.removeItem("chart.workspace.v1")`);
+  for (let k = 2; k >= 1; k--) await closeWindow(k);
 }
   // ---- Floating panels in the Terminal (D-178) ----------------------------------------
 {
-  await click("go-start"); await click("go-terminal"); await sleep(1500);
-  for (let k = 4; k >= 1; k--) { await js(`document.querySelector('#term-panel-${k} [aria-label="Close this panel"]').click()`); await sleep(200); }
+  await openCharts(); await sleep(800);
   const open = (t) => js(`document.querySelector('#term-stage [data-open="${t}"]').click()`);
   const boxes = () => js(`Object.fromEntries([...document.querySelectorAll("#term-grid .tile")].map((t) => { const r = t.getBoundingClientRect(), g = document.getElementById("term-grid").getBoundingClientRect(); return [t.dataset.tile, [(r.left - g.left) / g.width, (r.top - g.top) / g.height, r.width / g.width, r.height / g.height].map((v) => Math.round(v * 100)).concat(t.classList.contains("floating") ? 1 : 0)]; }))`);
-  await open("chart"); await sleep(2000); await open("panel"); await sleep(1500);
+  await open("candles"); await sleep(2000); await open("four"); await sleep(1500); for (let k = 4; k >= 1; k--) { await closeWindow(k); await sleep(150); } await open("candles"); await sleep(1500); await open("footprint"); await sleep(1500);
   let b = await boxes(); const cells = Object.keys(b);
   check("window: Terminal panels open floating over the start screen", cells.length === 2 && Object.values(b).every((r) => r[4] === 1) && await js(`!!document.querySelector("#term-stage .stage-words")`), JSON.stringify(b));
   await snap("term-float");
@@ -3754,8 +3838,8 @@ try {
 }
   // ---- The trade list (D-180) ----------------------------------------
 {
-  await click("tab-chart"); await sleep(800);
-  await js(`document.querySelector('#chart-stage [data-open="candles"]')?.click()`); await sleep(1500);
+  await click("tab-terminal"); await sleep(800);
+  await js(`document.querySelector('#term-stage [data-open="candles"]')?.click()`); await sleep(1500);
   await setValue("chart-type", "tape");
   const rows = () => js(`document.querySelectorAll(".tape-row[data-side]").length`);
   check("trades: the list fills with live trades", await until(`document.querySelectorAll(".tape-row[data-side]").length > 10`, 60000), String(await rows()));
@@ -3767,7 +3851,7 @@ try {
   await setValue("look-tape-min", 1000); await setValue("look-tape-merge", "1000"); await sleep(1200);
   await snap("tape-boxes");
   await js(`document.querySelector(".look-box header button")?.click()`);
-  await send("Page.reload"); await sleep(3000); if (await js(`!!document.getElementById("go-chart")`)) await click("go-chart");
+  await send("Page.reload"); await sleep(3000); if (await js(`!!document.getElementById("go-terminal")`)) await click("go-terminal");
   check("trades: the window and its filter come back after a reload", await until(`document.querySelectorAll(".tape-row[data-side]").length > 0`, 90000), "");
   await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 1, mobile: false }); await sleep(900);
   check("trades: fits a phone", await js(`document.documentElement.scrollWidth <= innerWidth`), "");
@@ -3784,7 +3868,7 @@ try {
   await snap("template-box");
   await js(`document.querySelector(".look-box [data-reset]").click()`); await sleep(300);
   await js(`(() => { const s = document.querySelector('[data-template="apply"]'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(s, "Mine"); s.dispatchEvent(new Event("change", { bubbles: true })); })()`); await sleep(400);
-  check("templates: applying brings the choices back", await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0].tape?.["tape.min@BTC"] === 1000`), await js(`JSON.stringify(JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0].tape)`));
+  check("templates: applying brings the choices back", await js(`((p) => p.chart.tape?.["tape.min@" + p.symbol] === 1000)(JSON.parse(localStorage.getItem("terminal.v1")).panels[0])`), await js(`JSON.stringify(JSON.parse(localStorage.getItem("terminal.v1")).panels[0].chart.tape)`));
   await js(`document.querySelector(".look-box header button")?.click()`);
   // Cumulative delta (D-182): a rule that is already true waits; its data arrives.
   await click("alarm-bell"); await click("alert-new"); await sleep(300);

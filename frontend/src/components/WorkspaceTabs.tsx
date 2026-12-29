@@ -1,4 +1,4 @@
-/** The chart tabs (D-173): choose, add, rename (double-click), drag into order, duplicate, close and bring back. */
+/** The desktop tabs (D-173): choose, add, rename (double-click), drag into order, duplicate, close and bring back. */
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -6,7 +6,7 @@ import { MAX_TABS, NAME_MAX, type TabsState } from "../chart/workspaceTabs";
 import { useReorder } from "../reorder";
 
 interface Props {
-  state: TabsState;
+  state: TabsState<unknown>;
   onSwitch: (id: string) => void;
   onAdd: () => void;
   onDuplicate: (id: string) => void;
@@ -49,7 +49,7 @@ export function WorkspaceTabs({ state, onSwitch, onAdd, onDuplicate, onClose, on
 
   return (
     <div className="ws-bar">
-    <div className="ws-tabs" role="tablist" aria-label="Chart tabs" id="chart-tabs" ref={strip}>
+    <div className="ws-tabs" role="tablist" aria-label="Desktop tabs" id="chart-tabs" ref={strip}>
       {state.tabs.map((t, i) => {
         const on = t.id === state.active;
         return editing?.id === t.id
@@ -69,7 +69,7 @@ export function WorkspaceTabs({ state, onSwitch, onAdd, onDuplicate, onClose, on
       })}
     </div>
       {/* Outside the scrolling strip, so they never slide out of sight. */}
-      <button type="button" id="chart-tab-add" className="ws-add" aria-label="New tab" title={full ? `${MAX_TABS} tabs are the most` : "New tab, starting with the chart in use"} disabled={full} onClick={onAdd}>+</button>
+      <button type="button" id="chart-tab-add" className="ws-add" aria-label="New tab" title={full ? `${MAX_TABS} tabs are the most` : "New, empty desktop tab"} disabled={full} onClick={onAdd}>+</button>
       {state.closed.length > 0 && <button type="button" id="chart-tab-reopen" className="ws-add" aria-label={`Bring back ${state.closed[0]!.name}`} title={`Bring back ${state.closed[0]!.name}`} disabled={full} onClick={onReopen}>↶</button>}
       {menu && createPortal(
         <div className="tab-menu" role="menu" style={{ left: Math.max(6, Math.min(menu.x, innerWidth - 180)), top: menu.y + 4 }}>

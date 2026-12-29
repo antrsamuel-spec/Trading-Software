@@ -48,7 +48,7 @@ The tools in this app can answer almost any "would this have worked?" question i
 ## Step 2: The routine, step by step
 
 1. **Write the idea in one sentence, with a reason.** "After a strong selling bar into the prior-day low, the price tends to bounce, because stops below the low get absorbed." No reason, no test.
-2. **Check the signal first** in the Research tab (lesson [[AC 6.2 Signal research - does this number predict anything|Signal research: does this number predict anything?]]). Is there any predictive value, in-sample and unseen, bigger than costs? If the verdict is noise, stop here, or rethink.
+2. **Check the signal first** in the Research window (lesson [[AC 6.2 Signal research - does this number predict anything|Signal research: does this number predict anything?]]). Is there any predictive value, in-sample and unseen, bigger than costs? If the verdict is noise, stop here, or rethink.
 3. **Build the simplest strategy** that expresses the idea, in the Builder (lesson [[AC 6.3 Building a strategy without code|Building a strategy without code]]). Few rules, standard settings.
 4. **Backtest with honest costs** (lessons [[AC 6.8 Reading backtest results|Reading backtest results]] and [[AC 4.2 Trading costs|Trading costs]]). Read the warnings, the number of trades and the drawdown before the profit.
 5. **Optimise a little**, only one or two settings, and look at the stability map, not the best cell (lesson [[AC 6.10 Optimizing without fooling yourself|Optimizing without fooling yourself]]).

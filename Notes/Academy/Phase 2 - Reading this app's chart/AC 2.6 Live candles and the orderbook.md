@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-6-live-charts.lesson
 
 > **In plain words:** Watch the newest candle move with every trade, and read the orderbook and the trade list.
 
-Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 2.7 The terminal and its command line|The terminal and its command line]]
+Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 2.7 The desktop and its command line|The desktop and its command line]]
 
 | | |
 |---|---|
@@ -130,4 +130,4 @@ All three are switched off until you turn them on.
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 2.7 The terminal and its command line|The terminal and its command line]]
+Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 2.7 The desktop and its command line|The desktop and its command line]]

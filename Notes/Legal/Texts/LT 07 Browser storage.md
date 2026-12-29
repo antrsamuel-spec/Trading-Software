@@ -19,8 +19,8 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | Name | What it stores | Why |
 |---|---|---|
 | `appearance.v1` | Your layout, colour theme, custom colours and chart background, and the name you entered for the start page, if any | To keep the look you chose and greet you by name |
-| `chart.workspace.v1` | The Chart tab's layout: how many charts, their places and sizes, and each chart's market, timeframe, heatmap, indicators and pane heights | To show your charts as you left them |
-| `chart.tabs.v1` | The names and order of your chart tabs, the charts of the tabs not on screen, and the last few closed tabs | To show your tabs as you left them and bring back a closed one |
+| `chart.workspace.v1` | The charts as they were arranged before charts and market pages shared one desktop. Read once to take them over; the app no longer changes it | So that nothing you had set up is lost |
+| `chart.tabs.v1` | The chart tabs from before the one desktop, with their charts. Read once to take them over; the app no longer changes it | So that nothing you had set up is lost |
 | `stage.v1` | How you set up the empty start screen: words, colours, background | To show it as you chose |
 | `templates.v1` | Settings you saved under a name | To apply them again |
 | `recorder.v1` | The address and token of your own recorder, if you connected one | To read its history. Left out of backups |
@@ -28,15 +28,15 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `columns.v1` | Which table columns you hid | So they stay hidden on your next visit |
 | `academy.v1` | Lessons completed, quiz scores, best result of each final test, last step viewed | For the Academy's progress feature |
 | `academy.guideSide` | Whether the lesson guide sits on the left or right | To keep your choice |
-| `trials.v1` | The research log: which rules you tested or locked in the Research, Backtest, Optimize, Portfolio and Robustness tabs, when, and the names of your research questions | To count your tries, which sets how strong a result must be, and to show if the log was changed |
+| `trials.v1` | The research log: which rules you tested or locked in the Research, Backtest, Optimize, Portfolio and Robustness windows, when, and the names of your research questions | To count your tries, which sets how strong a result must be, and to show if the log was changed |
 | `research.trials` | Number of signals tested, kept by older versions of the app | Moved into the research log on the next visit, then deleted |
-| `news.v1` | Whether news and price alerts pop up, and how the globe on the News tab looks | To keep your choice |
+| `news.v1` | Whether news and price alerts pop up, and how the globe on the News window looks | To keep your choice |
 | `chart.drawings.v1` | Everything you drew on the charts, per market: its position, colour and style, and any text you typed into it | To show your drawings again on every timeframe |
 | `chart.drawbar.v1` | Where the drawing bar sits, whether it is folded or lies flat, and which tools it shows | To keep the bar as you arranged it |
 | `chart.setups.v1` | Chart setups you saved (timeframe, style, indicators) | To apply them in one click |
 | `alarms.v1` | Your price alarms and whether they play a sound | To check them against live prices while the page is open |
 | `alerts.v1` | Your condition alerts and the last 50 times they fired | To check them against live data while the page is open and show what fired |
-| `terminal.v1` | The Terminal tab: its panels with their places, sizes, markets, functions and chart settings (also those you had open before you chose another view), your watchlists and their names, views and market screens you saved, and your last 20 commands | To show the terminal as you left it |
+| `terminal.v1` | The desktop: its tabs, and in each the windows with their places, sizes, markets, functions and chart settings (also those you had open before you chose another view), the last few closed tabs, your watchlists and their names, views and market screens you saved, and your last 20 commands | To show the desktop as you left it |
 | `economy.v1` | The last US inflation figures with their parts, jobs figures, the newest weeks of US oil and gas and the euro yields you loaded, with the time | These offices allow few requests, answer slowly or show only the newest week, so the same figures are not loaded again each time |
 | `options.v1` | The coins whose options you chose to keep recording on every screen | To go on recording on your next visit |
 | `risk.v1` | The positions you typed into RISK or added from the calculator: coin, amount, price paid, and for options kind, strike and expiry | To test them again on your next visit |

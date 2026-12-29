@@ -23,7 +23,7 @@ At the end you get every trade, the equity curve and the statistics (lesson [[ba
 
 A backtest cannot tell you what will happen. It can tell you whether an idea **would have worked** under realistic assumptions, and more importantly, it can quickly show that most ideas would not have.
 
-# The Backtest tab, step by step
+# The Backtest window, step by step
 
 The tab is laid out as numbered steps, top to bottom:
 

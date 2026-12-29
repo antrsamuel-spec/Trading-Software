@@ -195,7 +195,7 @@ Now the complete loop: at each rebalance, rank by the past return, set the weigh
 Breadth turned something invisible into something worth a careful look. It did not turn it into a certainty.
 
 > [!tip] Tip
-> The Terminal shows this kind of list live: `MOST` ranks by move and volume, `EQS` filters by your own conditions ([[AC 2.13 Finding markets with a screener|Finding markets with a screener]]). The Backtest tab runs the whole test of this lesson: see the next step.
+> The desktop shows this kind of list live: `MOST` ranks by move and volume, `EQS` filters by your own conditions ([[AC 2.13 Finding markets with a screener|Finding markets with a screener]]). The Backtest window runs the whole test of this lesson: see the next step.
 
 ## Step 8: The same test in the app
 

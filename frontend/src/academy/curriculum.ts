@@ -81,9 +81,11 @@ export const TRACKS: Track[] = [
 ];
 
 export const TAB_LABELS: Record<string, string> = {
-  terminal: "Terminal", chart: "Chart", news: "News", research: "Research", builder: "Builder", backtest: "Backtest", optimize: "Optimize",
-  robustness: "Robustness", portfolio: "Portfolio", appearance: "Appearance", academy: "Academy",
+  terminal: "Desktop", chart: "Chart window", news: "News window", research: "Research window", builder: "Builder window", backtest: "Backtest window", optimize: "Optimize window",
+  robustness: "Robustness window", portfolio: "Portfolio window", appearance: "Appearance page", academy: "Academy page",
 };
+/** The tab of the app a tour stop is seen on: charts and tools are windows of the desktop. */
+export const shownOn = (tab: string): string => (tab === "appearance" || tab === "academy" ? tab : "terminal");
 
 /** Core phases first (in phase order), then the quant track (D-110), then electives by relevance (highest first). */
 export function orderedTracks(): Track[] {

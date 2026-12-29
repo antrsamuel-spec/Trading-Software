@@ -140,7 +140,7 @@ Ask a second person to read it. If they cannot repeat your test from the report,
 > [!success]- Answer
 > **A. Yes, with an honest report** The work is judged, and not the luck of the idea.
 
-**2. Which tries go into the Robustness tab?**
+**2. Which tries go into the Robustness window?**
 
 - A. Only the last backtest
 - B. All signals, versions and combinations you tried

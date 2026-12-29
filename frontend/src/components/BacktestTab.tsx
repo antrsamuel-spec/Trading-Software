@@ -218,13 +218,13 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
             Lock this rule
           </button>
           <button id="bt-optimize" type="button" disabled={busy} onClick={optimize}
-            title="Open this exact setup in the Optimize tab">
+            title="Open this exact setup in the Optimize window">
             Optimize this setup →
           </button>
           <button id="bt-robustness" type="button" disabled={busy} title="Monte Carlo, deflated Sharpe and cost stress tests for this setup"
             onClick={() => {
               try {
-                onRobustness({ setup: currentSetup(), trials: 1, trialSharpes: null, origin: "the Backtest tab" });
+                onRobustness({ setup: currentSetup(), trials: 1, trialSharpes: null, origin: "the Backtest window" });
               } catch (e) {
                 setError((e as Error).message);
               }

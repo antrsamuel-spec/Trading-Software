@@ -53,7 +53,7 @@ Three things change around such a moment:
 > [!example] In the app: News tab
 > The *Show me* button opens the News tab and outlines the part described here.
 >
-> The calendar is on the News tab. Here is the next big date, counting down every second.
+> The calendar is on the News window. Here is the next big date, counting down every second.
 
 > [!example] In the app: News tab
 > The *Show me* button opens the News tab and outlines the part described here.

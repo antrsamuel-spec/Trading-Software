@@ -188,9 +188,9 @@ That is 0.6 % of 30,000 in a month, on about 45,000 of capital with twofold leve
 
 ## Step 6: The hedged trade in the app
 
-- In the Terminal, `FUND` shows the funding history of a coin and `GP` its price ([[AC 2.8 The terminal's functions|The terminal's functions]]).
+- On the desktop, `FUND` shows the funding history of a coin and `GP` its price ([[AC 2.8 The terminal's functions|The terminal's functions]]).
 - The Builder and the Signal lab can **use** funding as a signal ([[AC 5.8 Positioning - funding, open interest, ratios and DVOL|Positioning: funding, open interest, ratios and DVOL]]).
-- The **Backtest** tab runs the hedged trade of this lesson: switch to **Spot + perpetual**. Its part **One market** tests a single position and does not book funding.
+- The **Backtest** window runs the hedged trade of this lesson: switch to **Spot + perpetual**. Its part **One market** tests a single position and does not book funding.
 
 > [!example] In the app: Backtest tab
 > The *Show me* button opens the Backtest tab and outlines the part described here.

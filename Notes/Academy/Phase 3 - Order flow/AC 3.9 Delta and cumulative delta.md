@@ -61,6 +61,8 @@ In the footprint chart, delta is the histogram in the first pane under the footp
 
 **Cumulative delta** adds each bar's delta to a running total. It is the pink line in the lowest pane. In this app it **restarts at midnight UTC** each day.
 
+It also has a window of its own: **+ Open**, then **Cumulative volume delta** (or type `CVD`). It draws the perpetual contract and the spot market as two lines, so you can see which of the two is doing the pushing, and keeps the total per day or over everything loaded.
+
 > [!warning] Careful
 > The total is only as long as the trades behind it. If they do not reach back to midnight, the pane says **since** what time it counts. Where trades are missing, the line breaks and the total starts again after the hole. Two totals that start at different times cannot be compared.
 
@@ -86,7 +88,7 @@ Most of the time, price and cumulative delta move together: aggressive buying pu
 - The price makes a **new high**, but delta is negative or cumulative delta falls. The rise happened without aggressive buyers behind it, perhaps because sellers stepped away. Some traders read this as a weak rise.
 - The price makes a **new low**, but delta is positive. The mirror image.
 
-The app includes an example strategy built on this idea: **Delta divergence, order flow (example)** in the Backtest tab. It bets against a new high made with negative delta (and the mirror at lows) and holds for a set number of bars.
+The app includes an example strategy built on this idea: **Delta divergence, order flow (example)** in the Backtest window. It bets against a new high made with negative delta (and the mirror at lows) and holds for a set number of bars.
 
 > [!warning] Careful
 > A divergence is a description, not a prediction. Divergences can persist for hours while the price keeps going. The only way to know whether one has any value on a given market and timeframe is to test it over many days (lesson [[AC 6.12 Order-flow strategies and their limits|Order-flow strategies and their limits]]).
