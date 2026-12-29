@@ -970,7 +970,7 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 @container (max-width: 1000px) { .chart-bar .tk-current { display: none; } }
 @container (max-width: 820px) { .chart-bar > .learn-link { display: none; } .chart-bar { gap: 4px; padding: 0 6px; } .chart-bar .timeframes button { padding: 0 6px; } }
 @container (max-width: 700px) {
-  .chart-bar > [id$="fit"], .chart-bar .live-badge.live { display: none; }
+  .chart-bar > [id$="fit"], .chart-bar .live-badge.live, .chart-bar > [id$="replay"][aria-pressed="false"] { display: none; }
   /* Only the timeframe in use; all of them while pointing at it. */
   .chart-bar .timeframes:not(:hover):not(:has(:focus-visible)) button[aria-pressed="false"] { display: none; }
   .chart-bar .timeframes:is(:hover, :has(:focus-visible)) ~ * { visibility: hidden; }
