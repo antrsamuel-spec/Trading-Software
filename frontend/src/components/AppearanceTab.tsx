@@ -1,5 +1,5 @@
 import {
-  DEFAULT_APPEARANCE, LAYOUTS, NAME_LENGTH, PRESETS, TOKENS, UI_SIZE, resolvePalette, useThemeVersion,
+  DEFAULT_APPEARANCE, LAYOUTS, NAME_LENGTH, PRESETS, TOKENS, NUMBER_FONTS, UI_FONTS, UI_SIZE, resolvePalette, useThemeVersion,
   type Appearance, type TokenKey,
 } from "../theme";
 import { useEffect, useRef } from "react";
@@ -78,6 +78,13 @@ export function AppearanceTab({ appearance, onChange }: Props) {
           <button type="button" className="btn ghost" disabled={(appearance.size ?? 100) === 100} onClick={() => onChange({ ...appearance, size: 100 })}>Normal</button>
           <small className="muted">The bars around the content. Text inside a chart: right-click it, "Background and text".</small>
         </label>
+        {([["ap-ui-font", "Text font", "uiFont", UI_FONTS], ["ap-number-font", "Number font (prices and charts)", "numberFont", NUMBER_FONTS]] as const).map(([id, label, key, list]) => (
+          <label key={id} className="ui-size">{label}
+            <select id={id} value={appearance[key] ?? list[0]!.id} onChange={(e) => onChange({ ...appearance, [key]: e.target.value })}>
+              {list.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+            </select>
+          </label>
+        ))}
       </Step>
 
       <Step n={2} title="Colour theme" hint="A starting palette. Your own colour changes below are kept on top of it." id="ap-step-theme">
