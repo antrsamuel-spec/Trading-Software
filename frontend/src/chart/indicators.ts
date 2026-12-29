@@ -1,13 +1,14 @@
 // Indicators drawn on the candle chart (Phase 14, D-097): overlays on the price pane and their own panes below.
 // Every value is causal: it uses only its own bar and earlier ones (the same maths as the Academy demos).
 // Display only: strategies compute their indicators in the engine (builder catalogue), not here.
+import { levelSeries } from "./keyLevels";
 import { atr, ema, rsi, sma, stdev, tradingDays } from "../academy/demos";
 import type { FootprintBar } from "../api";
 import { palette, type TokenKey } from "../theme";
 import { type Absorbed, heavyAbsorption, highVolumeNodes, type Node, volumeByPrice } from "./volumeNodes";
 import type { Profile, ProfileData } from "./volumeProfile";
 
-export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "vp" | "hvn" | "absorption" | "expected" | "quarters";
+export type IndicatorKind = "sma" | "ema" | "bb" | "vwap" | "volume" | "rsi" | "macd" | "atr" | "stoch" | "delta" | "cumdelta" | "vp" | "hvn" | "absorption" | "expected" | "quarters" | "levels";
 
 export interface ParamDef { key: string; label: string; value: number; min: number; max: number; step?: number; /** Only about looks: left out of the title. */ looks?: boolean; /** Picked from a list: the value is the place in it. */ choices?: string[]; /** Named in the title only when changed. */ quiet?: boolean }
 
@@ -29,6 +30,9 @@ export interface IndicatorDef {
   /** Drawn only on footprint charts: it needs to know who was aggressive in every trade. */
   footprintOnly?: boolean;
 }
+
+const onOff = (key: string, label: string, value: number): ParamDef => ({ key, label, value, min: 0, max: 1, choices: ["Off", "On"], quiet: true });
+const hour = (key: string, label: string, value: number): ParamDef => ({ key, label: `${label}, hour`, value, min: 0, max: 24, step: 1, quiet: true });
 
 export const INDICATORS: IndicatorDef[] = [
   { kind: "sma", label: "SMA", placement: "overlay", description: "Simple moving average of the close",
@@ -58,6 +62,14 @@ export const INDICATORS: IndicatorDef[] = [
     description: "How far options expected the price to move on each day, around its opening price at midnight UTC: one and two usual moves, from Deribit's volatility index at the start of the day. For Bitcoin and Ether, on charts below one day" },
   { kind: "quarters", label: "Time quarters", placement: "overlay", description: "The day, its four parts of six hours and their four parts of 90 minutes, as boxes below the candles",
     params: [{ key: "ny", label: "New York day", value: 1, min: 0, max: 1, looks: true }] },
+  { kind: "levels", label: "Key levels", placement: "overlay",
+    description: "Previous day, week and month high, low and close; the opens; Asia, London and New York ranges; the opening range; round numbers. Days, weeks and months are UTC; sessions follow their town's clock",
+    params: [onOff("prevDay", "Previous day", 1), onOff("prevWeek", "Previous week", 0), onOff("prevMonth", "Previous month", 0), onOff("opens", "Day, week and month open", 1),
+      onOff("asia", "Asia range", 0), hour("asiaFrom", "Asia from (Tokyo)", 9), hour("asiaTo", "Asia until (Tokyo)", 15),
+      onOff("london", "London range", 0), hour("londonFrom", "London from", 8), hour("londonTo", "London until", 16),
+      onOff("newYork", "New York range", 0), hour("newYorkFrom", "New York from", 9), hour("newYorkTo", "New York until", 16),
+      { key: "openingRange", label: "Opening range, minutes (0: off)", value: 0, min: 0, max: 720, step: 5, quiet: true },
+      onOff("round", "Round numbers", 0), { key: "roundStep", label: "Round step (0: automatic)", value: 0, min: 0, max: 100_000, quiet: true }] },
   { kind: "volume", label: "Volume", placement: "pane", description: "Traded volume per bar",
     params: [{ key: "ma", label: "Average over (0: none)", value: 0, min: 0, max: 500, quiet: true }] },
   { kind: "rsi", label: "RSI", placement: "pane", description: "Wilder's relative strength index, 0 to 100",
@@ -131,6 +143,9 @@ export interface IndicatorOutput {
 }
 
 interface IBar { time: number; open: number; high: number; low: number; close: number; volume: number }
+
+// Three of a period (high, low, close) share a colour.
+const LEVEL_COLOURS: TokenKey[] = ["accent", "accent", "accent", "orange", "orange", "orange", "neutral", "neutral", "neutral"];
 
 const OVERLAY_COLOURS: TokenKey[] = ["accent", "orange", "neutral", "text", "muted"];
 
@@ -229,6 +244,8 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
       return { lines: [{ name: "VWAP", values: days.line, color: "orange" },
         ...(p.bands! > 0 ? [{ name: "VWAP upper", values: days.upper, color: "orange" as const, dashed: true }, { name: "VWAP lower", values: days.lower, color: "orange" as const, dashed: true }] : [])], precision: priceDigits };
     }
+    case "levels":
+      return { lines: levelSeries(bars, interval, p).map((l, i) => ({ ...l, color: LEVEL_COLOURS[i % LEVEL_COLOURS.length]!, dashed: /open|Round/.test(l.name) })), precision: priceDigits };
     case "volume":
       return { lines: p.ma! > 0 ? [{ name: "Volume average", values: sma(bars.map((b) => b.volume), p.ma!), color: "accent" }] : [],
         histogram: { name: "Volume", values: bars.map((b) => b.volume), up: bars.map((b) => b.close >= b.open) }, precision: 0 };
