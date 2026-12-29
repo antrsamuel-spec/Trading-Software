@@ -344,6 +344,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     candles.attachPrimitive(days);
     const markers = createSeriesMarkers(candles, []);
     const draw = new DrawingLayer();
+    draw.candles = () => [...barsByTime.current.values()];
     candles.attachPrimitive(draw);
     /** The chart point under the mouse: on a bar, or exactly there (`free`, for brush strokes); price from the price axis. */
     const pointAt = (x: number, y: number, free = false): Point | null => {

@@ -4,6 +4,7 @@
  * Points are (time, price); time is placed between the loaded bars, so a line drawn on 5m sits at the same moment on 1h.
  * The tools are listed in drawTools.ts; what each looks like is in drawShapes.ts.
  */
+import { anchoredVwap, type VwapBar } from "./anchoredVwap";
 import type { Rect } from "./drawbar";
 import type {
   IChartApi,
@@ -256,6 +257,9 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
     return hit && { externalId: hit.id, zOrder: "top", cursorStyle: hit.type === "grip" ? "grab" : "pointer" };
   }
 
+  /** The candles in use, asked again at every redraw so that live ones count. */
+  candles: () => readonly VwapBar[] = () => [];
+
   set(times: number[], items: Drawing[], alarms: { id: string; price: number }[], selected: string | null = null): void {
     this.times = times; this.items = items; this.alarms = alarms; this.selected = selected;
     this.requestUpdate?.();
@@ -283,6 +287,7 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
         const a = timeToLogical(this.times, from), b = timeToLogical(this.times, to);
         return a === null || b === null ? null : Math.round(b - a);
       },
+      anchored: (from) => anchoredVwap(this.candles(), from),
     };
   }
 
