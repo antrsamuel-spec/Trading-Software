@@ -574,6 +574,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/relief.ts` | Surfaces in three dimensions ([[D-144 Options desk, rates and the world\|D-144]]): one WebGL 2 painter for every surface in the app, no library |
 | `frontend/src/chart/safeUpdate.ts` | Adds a live value to a chart; a value older than the last one is skipped instead of raising an error ([[F-076 Black screen when adding indicators\|F-076]]) |
 | `frontend/src/chart/setups.ts` | Chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]): a timeframe, a chart style and a set of indicators saved under a name and applied to a chart in one click |
+| `frontend/src/chart/shortcuts.ts` | Single-key shortcuts of the chart, which the user can change (customisation C5) |
 | `frontend/src/chart/sky.ts` | Quiet moving backgrounds behind the price charts ([[D-140 A globe, depth and quiet skies\|D-140]]): a night sky, an aurora, slow constellations and a deep field of stars flying past |
 | `frontend/src/chart/stage.ts` | The empty start screen of Charts and Terminal (W1, [[D-177 The empty start screen\|D-177]]): what it shows, set in boxes like a chart's, and the user's own picture or video, which stays in this browser |
 | `frontend/src/chart/style.ts` | How a candle chart looks ([[D-107 Chart style and live prices\|D-107]]): candle style, price scale, crosshair and grid, per chart |
@@ -620,6 +621,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/ResearchModes.tsx` | The Research tab: one measure ([[D-081 Signal lab method\|D-081]]), one condition ([[D-147 One condition, every case\|D-147]]) or many ideas at once ([[D-148 Many ideas at once and what luck shows\|D-148]]) |
 | `frontend/src/components/RotationChart.tsx` | Who is strong and who is gaining ([[D-145 Every market, and the exchange behind it\|D-145]]): one point per market with its way of the last weeks |
 | `frontend/src/components/ScanLab.tsx` | "Many ideas at once" of the Research tab ([[D-148 Many ideas at once and what luck shows\|D-148]]): over a hundred known ideas on the same prices, against what luck alone shows |
+| `frontend/src/components/ShortcutKeys.tsx` | The list of keys, each changeable (customisation C5) |
 | `frontend/src/components/Spark.tsx` | A small line without scales: the shape of the past, beside a number that says the rest |
 | `frontend/src/components/StackChart.tsx` | Bars made of parts, with the sum as a line ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/components/Stage.tsx` | The empty start screen (W1, [[D-177 The empty start screen\|D-177]]): the user's background and words, and the buttons that open the first window |
@@ -725,6 +727,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/robustness.test.ts` | Tests: robustness display |
 | `frontend/src/room.test.ts` | Tests: the height of a large drawing in a panel ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/screener.test.ts` | Tests: the screener ([[D-128 Screener, news search, notes and files\|D-128]]); loading many markets; searching the news ([[D-128 Screener, news search, notes and files\|D-128]]); notes ([[D-128 Screener, news search, notes and files\|D-128]]); saving to files ([[D-128 Screener, news search, notes and files\|D-128]]) |
+| `frontend/src/shortcuts.test.ts` | Tests: keyboard shortcuts the user can change |
 | `frontend/src/signals.test.ts` | Tests: Builder strategy signals for alerts |
 | `frontend/src/stage.test.ts` | The empty start screens of Charts and Terminal ([[D-177 The empty start screen\|D-177]]) |
 | `frontend/src/styles.css` | All styles; colours come from theme.ts ([[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]], [[D-087 Layout templates and colour customisation\|D-087]]) |
