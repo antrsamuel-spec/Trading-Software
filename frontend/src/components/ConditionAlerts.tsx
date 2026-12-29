@@ -1,4 +1,5 @@
 /** Condition alerts in the bell's panel (OBRIUM item 7, D-175): the rules, a form for a new one, and what has fired. */
+import { LEVEL_LINES } from "../chart/keyLevels";
 import { useEffect, useRef, useState } from "react";
 
 import { api, type SymbolInfo } from "../api";
@@ -107,6 +108,7 @@ function ConditionFields({ c, set }: { c: Condition; set: (c: Condition) => void
       {direction(c.dir, (dir) => set({ ...c, dir }))}{numberField("Value", c.level, (level) => set({ ...c, level }))}</>;
     case "volume": return <>{numberField("Times the usual", c.times, (times) => set({ ...c, times }))}{numberField("Usual = candles", c.bars, (bars) => set({ ...c, bars }), "1")}</>;
     case "cumdelta": return <>{direction(c.dir, (dir) => set({ ...c, dir }))}{numberField("Coins bought minus sold today", c.level, (level) => set({ ...c, level }))}</>;
+    case "level": return <><label>Level<select id="alert-level-line" value={c.line} onChange={(e) => set({ ...c, line: e.target.value })}>{LEVEL_LINES.map((name) => <option key={name} value={name}>{name}</option>)}</select></label><p className="muted small">Uses the candles of the alert (the newest 200): pick a timeframe long enough to reach back to the level, or it stays unknown.</p></>;
     case "funding": return <>{direction(c.dir, (dir) => set({ ...c, dir }))}{numberField("Rate %", c.level, (level) => set({ ...c, level }))}</>;
     case "oi": return <>{numberField("Change % (− for a fall)", c.pct, (pct) => set({ ...c, pct }))}{numberField("Within minutes", c.minutes, (minutes) => set({ ...c, minutes }), "1")}</>;
     case "liquidations": return <>{numberField("At least $", c.minUsd, (minUsd) => set({ ...c, minUsd }))}{numberField("Within minutes", c.minutes, (minutes) => set({ ...c, minutes }), "1")}<p className="muted small">Counts only what Binance reports while this page is open.</p></>;

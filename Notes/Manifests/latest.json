@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 109283,
-  "lines": 893,
-  "sha256": "def5fd6fe88f75659944042a1e877bdc124e623bb45dee819a3de66ba1afb043"
+  "bytes": 109359,
+  "lines": 894,
+  "sha256": "e151d165446aaeeae7b68351aa63e8445d92321e6f957aaafd0a180d33ae3f98"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5190,9 +5190,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 5783,
-  "lines": 76,
-  "sha256": "ea75789549df194bb2f68a2377d609d3e175c0de7ef88104b4ca21bb7a0b32a0"
+  "bytes": 5994,
+  "lines": 77,
+  "sha256": "9febc7f45f6f85d302e1017af24204d4a84adff1194b840ca828abe81b475427"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -6485,9 +6485,9 @@
   "sha256": "5104b5266dd3bbd2a8e08ea4a18aa7365efbd31472dd4524ce0ac4ace1f8f112"
  },
  "frontend/src/alertsReplay.test.ts": {
-  "bytes": 7180,
-  "lines": 96,
-  "sha256": "68a0b19dae91181c88774e8d3f3434adb6513c891ebbfaa4f7a5fb08f2c01084"
+  "bytes": 7866,
+  "lines": 103,
+  "sha256": "e4687515a3b35f002e84a8c0bb7c8d409e517c95276b51a570cf81b0d8928362"
  },
  "frontend/src/anchoredVwap.test.ts": {
   "bytes": 2064,
@@ -6625,9 +6625,9 @@
   "sha256": "399367dc0c8c067b334cf300b45b69a0edcf13966297e1b057570a81dc1eaed8"
  },
  "frontend/src/chart/indicators.ts": {
-  "bytes": 24922,
-  "lines": 338,
-  "sha256": "0ff65647960127269d94b61dfefe0706cf157cffc794f23ed57e810db6c2466d"
+  "bytes": 25067,
+  "lines": 339,
+  "sha256": "9d3fda7f7a2dbcbd674313dc1ce0bf2ad1bcfc8c341f17cd2ce17b134fbc86bd"
  },
  "frontend/src/chart/intervals.ts": {
   "bytes": 2614,
@@ -6655,9 +6655,9 @@
   "sha256": "81ccc9ce5e966ae4b3d779bb7c851b216435cc2d08fc6be2cea805987d7b71c0"
  },
  "frontend/src/chart/liquidations.ts": {
-  "bytes": 1353,
-  "lines": 22,
-  "sha256": "46e7c0730d4a4a0d68850dbb5a161600085d10393e70e4caeff8d3bd8a3993e6"
+  "bytes": 1831,
+  "lines": 28,
+  "sha256": "c27d3fd15976e988d0dc267d910f5151acac5f4a523281ca59150a563613c9a7"
  },
  "frontend/src/chart/liveHeatmap.ts": {
   "bytes": 20231,
@@ -6840,9 +6840,9 @@
   "sha256": "4f35cb6c16f9831f4477a7398203c319dbf5e2069a7898331699165dff2c79f2"
  },
  "frontend/src/components/ConditionAlerts.tsx": {
-  "bytes": 15398,
-  "lines": 207,
-  "sha256": "cc03488411d2df0eb5e6a44694cd6e31b250e1cf889bce1362fb1ec2ce8b0592"
+  "bytes": 15840,
+  "lines": 209,
+  "sha256": "7a0b5a396a388d8889b7b6ae65e2280e167324cb80f949e28a79676d61643fec"
  },
  "frontend/src/components/CurveChart.tsx": {
   "bytes": 5511,
@@ -7005,9 +7005,9 @@
   "sha256": "982ec8e82f6ca49dd723289f67bcfeaddbc9238c15f191d79856fb8a8a84d58c"
  },
  "frontend/src/components/PriceChart.tsx": {
-  "bytes": 71729,
-  "lines": 1218,
-  "sha256": "80ddb97c40da85125a527d0eaf7b1b13ce36b95186e8b91eeb3bda3a76accc6b"
+  "bytes": 72598,
+  "lines": 1229,
+  "sha256": "1711f3b18fcc4c83b8c71000193b0b2e13021bdb424fe3418e770878d1423950"
  },
  "frontend/src/components/PriceStrip.tsx": {
   "bytes": 3219,
@@ -7499,6 +7499,11 @@
   "lines": 55,
   "sha256": "b79aabde38f700fbd858ba87fc7ad20749061d630ef569ccbf98443d4accf621"
  },
+ "frontend/src/levelAlert.test.ts": {
+  "bytes": 2710,
+  "lines": 41,
+  "sha256": "779876ac751e2171c68026db75ec97f742d08b3e38f8d8008348e6cffc83a8d7"
+ },
  "frontend/src/liqPane.test.ts": {
   "bytes": 1818,
   "lines": 29,
@@ -7535,9 +7540,9 @@
   "sha256": "7a8a93e5092848dce75b03b1b433628b4f8f3e0bc633f4ae5cea392e1ad065fb"
  },
  "frontend/src/live/conditions.ts": {
-  "bytes": 8343,
-  "lines": 151,
-  "sha256": "cee597658ad6a8229ab0c6d05876e062f11eaceeca2afdf9dddf916bb3924c1e"
+  "bytes": 8817,
+  "lines": 158,
+  "sha256": "0062640c3b69481e388fec0aadde98a34cbed4af35cf4da00ae9fe1c1a77d748"
  },
  "frontend/src/live/dailyStore.ts": {
   "bytes": 4198,
@@ -7625,9 +7630,9 @@
   "sha256": "d447f1db1701928f89f345986ba474f451bdb5c33ca256d018d310ebf2187bf7"
  },
  "frontend/src/live/watch.ts": {
-  "bytes": 10688,
-  "lines": 174,
-  "sha256": "91581351ea2c382002bd6ee87c06cffe8e369714d5f250e873bc928e0db58afe"
+  "bytes": 11011,
+  "lines": 178,
+  "sha256": "c9ac208943f40a7228ad23d4ed40da513eb00ee6a647c3d129ed80f547d44a1c"
  },
  "frontend/src/liveHeatmap.test.ts": {
   "bytes": 8130,

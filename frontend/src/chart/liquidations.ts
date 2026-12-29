@@ -20,3 +20,9 @@ export function liqBuckets(bars: readonly { time: number }[], step: number, list
   }
   return { perBar, long, short };
 }
+
+/** The candles to mark on the price chart: where one side was closed out for at least `from` USDT (0: none). */
+export function liqMarks(bars: readonly { time: number }[], buckets: LiqBuckets, from: number): { time: number; side: "long" | "short"; usd: number }[] {
+  if (!(from > 0)) return [];
+  return buckets.perBar.flatMap((c, i) => (["long", "short"] as const).filter((side) => (c?.[side] ?? 0) >= from).map((side) => ({ time: bars[i]!.time, side, usd: c![side] })));
+}

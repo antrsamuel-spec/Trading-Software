@@ -719,6 +719,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/lab.ts` | The edge lab ([[D-147 One condition, every case\|D-147]], [[D-148 Many ideas at once and what luck shows\|D-148]]): one condition, or many ideas at once |
 | `frontend/src/layouts.test.ts` | Tests: chart layouts ([[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]]); chart indicators ([[D-097 Multi-chart layouts, indicator panes and resizing\|D-097]]) |
 | `frontend/src/legal.test.ts` | Tests: legal texts |
+| `frontend/src/levelAlert.test.ts` | Tests: an alert when the price touches a key level; liquidations marked on the price chart |
 | `frontend/src/liqPane.test.ts` | Tests: liquidations under the chart |
 | `frontend/src/live.test.ts` | Tests: live candles ([[D-099 Live candles and the live screen\|D-099]]); live screen ([[D-099 Live candles and the live screen\|D-099]]); calendar ([[D-100 Event calendar\|D-100]]) |
 | `frontend/src/liveHeatmap.test.ts` | Tests: local order book (Binance futures sync rules); heatmap recording; live feed; drawing helpers |

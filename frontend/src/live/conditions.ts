@@ -5,11 +5,13 @@
  * A rule fires when it becomes true, not while it stays true. Its first look only records how things stand. Data that is
  * missing is unknown, never guessed: an unknown rule neither fires nor forgets that it was true.
  */
-import { computeIndicator, type IndicatorConfig } from "../chart/indicators";
+import { cleanParams, computeIndicator, type IndicatorConfig } from "../chart/indicators";
+import { levelSeries } from "../chart/keyLevels";
 
 export type Dir = "above" | "below";
 export type Condition =
   | { kind: "price"; dir: Dir; level: number }
+  | { kind: "level"; line: string }
   | { kind: "move"; pct: number; minutes: number }
   | { kind: "indicator"; config: IndicatorConfig; line: number; dir: Dir; level: number }
   | { kind: "funding"; dir: Dir; level: number }
@@ -77,6 +79,11 @@ function look(c: Condition, s: Snapshot, bars: Snapshot["bars"]): Seen | null {
   const last = bars[bars.length - 1];
   switch (c.kind) {
     case "price": return last ? side(last.close, c.dir, c.level) : unknown;
+    case "level": {
+      // The level as it stands at the newest candle; unknown where the candles do not reach back far enough.
+      const value = last && levelSeries(bars, s.interval, cleanParams("levels", {})).find((l) => l.name === c.line)?.values[bars.length - 1];
+      return last && value != null ? { met: last.low <= value && value <= last.high } : unknown;
+    }
     case "move": {
       if (!last) return unknown;
       const then = [...bars].reverse().find((b) => b.time <= last.time - c.minutes * 60);
