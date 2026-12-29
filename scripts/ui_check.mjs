@@ -1280,7 +1280,7 @@ try {
   check("indicators: volume pane by default, labelled; its figure stands above the chart only", /^Volume$/.test((await paneLabel("volume1"))?.text ?? ""), JSON.stringify(await paneLabel("volume1")));
   await click("indicators-button");
   check("indicators: menu opens with every indicator", (await js(`[...document.querySelectorAll("#indicators-menu [data-add]")].map(b => b.dataset.add).join(",")`))
-    === "book,sma,ema,bb,vwap,vp,hvn,absorption,expected,quarters,volume,rsi,macd,atr,stoch");
+    === "book,sma,ema,bb,vwap,vp,hvn,absorption,expected,quarters,levels,bubbles,spotdelta,divergence,liq,volume,rsi,macd,atr,stoch");
   await js(`document.querySelector('#indicators-menu [data-add="rsi"]').click()`);
   await js(`document.querySelector('#indicators-menu [data-add="sma"]').click()`);
   await js(`document.querySelector('#indicators-menu [data-add="macd"]').click()`);
@@ -1694,9 +1694,9 @@ try {
     await key("Escape");
     const tfBefore = await js(`[...document.querySelectorAll("#timeframes button")].find((b) => b.getAttribute("aria-pressed") === "true")?.textContent`);
     await key("4");
-    const tfAfter = await until(`[...document.querySelectorAll("#timeframes button")][3]?.getAttribute("aria-pressed") === "true"`, 5000);
-    check("shortcuts: number keys switch the timeframe", tfAfter, `${tfBefore} -> 4th button`);
-    await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC " + [...document.querySelectorAll("#timeframes button")][3].textContent)`, 60000);
+    const tfAfter = await until(`[...document.querySelectorAll("#timeframes button")].find((b) => b.textContent === "30m")?.getAttribute("aria-pressed") === "true"`, 5000);   // the keys skip the added timeframes
+    check("shortcuts: number keys switch the timeframe", tfAfter, `${tfBefore} -> 30m`);
+    await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC 30m")`, 60000);
     await sleep(800);
     await key("Escape");
     check("drawing: the other drawings stay on the new timeframe", (await drawings()) === n0 + 2);
@@ -1856,8 +1856,8 @@ try {
     const cat = await js(`(() => { const p = document.getElementById("draw-edit-panel"), r = p.getBoundingClientRect();
       return { tools: p.querySelectorAll("[data-pick]").length, groups: [...p.querySelectorAll("h4")].map((x) => x.textContent).join("|"),
         inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, last: document.querySelector("#draw-tools > button:last-of-type").id }; })()`);
-    check("customise: the last button of the bar opens a catalogue of 31 tools in six groups, inside the window",
-      cat.tools === 31 && cat.groups.split("|").length === 6 && cat.inside && cat.last === "draw-edit", JSON.stringify(cat));
+    check("customise: the last button of the bar opens a catalogue of 34 tools in six groups, inside the window",
+      cat.tools === 34 && cat.groups.split("|").length === 6 && cat.inside && cat.last === "draw-edit", JSON.stringify(cat));
     check("drawing bar: every button, also customise, is inside the window", await js(`[...document.querySelectorAll("#draw-tools .draw-btn")].every((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })`));
     await snap("61-drawing-catalogue");
     await js(`document.querySelector('#draw-edit-panel [data-pick="ellipse"]').click()`);
@@ -3775,7 +3775,7 @@ try {
   await snap("template-box");
   await js(`document.querySelector(".look-box [data-reset]").click()`); await sleep(300);
   await js(`(() => { const s = document.querySelector('[data-template="apply"]'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(s, "Mine"); s.dispatchEvent(new Event("change", { bubbles: true })); })()`); await sleep(400);
-  check("templates: applying brings the choices back", await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0].tape?.["tape.min"] === 1000`), await js(`JSON.stringify(JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0].tape)`));
+  check("templates: applying brings the choices back", await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0].tape?.["tape.min@BTC"] === 1000`), await js(`JSON.stringify(JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0].tape)`));
   await js(`document.querySelector(".look-box header button")?.click()`);
   // Cumulative delta (D-182): a rule that is already true waits; its data arrives.
   await click("alarm-bell"); await click("alert-new"); await sleep(300);

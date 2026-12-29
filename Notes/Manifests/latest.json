@@ -415,9 +415,9 @@
   "sha256": "4c24ce9999f2f473089dc7cea811514c6cb6217f74deff1bb19a1aad65c7e91d"
  },
  "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.12 Notes, files and a copy of everything.md": {
-  "bytes": 5567,
-  "lines": 132,
-  "sha256": "8559098d4dd129c1c1ec44a1b91fd5b64448e33cdac108613f3084ef039ec1b2"
+  "bytes": 5867,
+  "lines": 134,
+  "sha256": "70d736873347e2e80ebb454a7dbd7e436d26aa90b73bb1c4616bce804ea63379"
  },
  "Notes/Academy/Phase 4 - Orders, costs and risk/AC 4.2 Trading costs.md": {
   "bytes": 6721,
@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 112063,
-  "lines": 915,
-  "sha256": "b4093fd2e32709d59ba403e398af0a9c3a8a7de6e691590e25f140074b4d9920"
+  "bytes": 112358,
+  "lines": 918,
+  "sha256": "30069ae6ff3120a711b231ae2ae501fff73a649a03ec6bcaabd7526f24a594e4"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5190,9 +5190,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 7989,
-  "lines": 92,
-  "sha256": "f0752e0c5a090a1aa87e6a566ee55a5c3a26c9ffb5c48bd90f452f3a56e4c3c3"
+  "bytes": 8800,
+  "lines": 96,
+  "sha256": "66d81cc2afe694f7481e6891d33dc62f0297bddc7bdf962f49dd5174ce030aa9"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -5850,9 +5850,9 @@
   "sha256": "d28f75fe4ff71d987d11bd953c081026a9348dc75e75e1f399d397f355a364bb"
  },
  "frontend/src/academy/lessons/p4-12-notes.lesson": {
-  "bytes": 3706,
-  "lines": 91,
-  "sha256": "154a05f4508e8720d75e921d021e61cc2205a543ad1b6837aad4fae009839722"
+  "bytes": 4006,
+  "lines": 93,
+  "sha256": "bf2a9faff40df71f61c9e3b8be3a2329944c5da2d4c8c90bafd28b42193d5967"
  },
  "frontend/src/academy/lessons/p5-01-structure.lesson": {
   "bytes": 4057,
@@ -7940,9 +7940,9 @@
   "sha256": "dedb0ab19e2f8d5ceb9cf2118cabe1ecee425cd6f59c680f08e34b6f87368f9a"
  },
  "frontend/src/styles.css": {
-  "bytes": 107091,
+  "bytes": 107142,
   "lines": 1414,
-  "sha256": "ce7f7a4bd7c9817a24bc97976dd0435d8048e0c4f4795a7527b540f4f49d9049"
+  "sha256": "943e5824ea2d6be516b2c183908ce5677f4e982abaa5ba0f08056605cf18a134"
  },
  "frontend/src/sync.test.ts": {
   "bytes": 2612,
@@ -8630,9 +8630,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 367932,
+  "bytes": 367976,
   "lines": 3816,
-  "sha256": "a0a9bba1c14bac5a0a9d63fcaf08a4dac3465fdf178eb6b964f06de0c689ce24"
+  "sha256": "5caebe907552315d67bb39febc3a4f9a0c7a7d9aab7b4e4475aae4298a83d2c7"
  },
  "scripts/ui_check_parallel.mjs": {
   "bytes": 2830,

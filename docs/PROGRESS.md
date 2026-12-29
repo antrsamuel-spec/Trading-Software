@@ -81,6 +81,8 @@ Owner's rule since 29 December: finished, tested work is committed, merged and p
 
 - Item 29, sync and backup (in SAVE): encrypted in the browser, kept on the own recorder (new /sync endpoint, last 10 revisions), refuses to overwrite a newer copy, restore test, reminder after two weeks without a copy. Checked in the browser at 1440x900 against a recorder on a test port. The owner's recorder has to be restarted to get the new endpoint.
 
+- Full browser check, 29 December: run after Phase 4. Fixed: the Replay button stuck out of small charts. Four expectations were out of date (more indicators and tools, per-market trade size, number keys). After the fixes all parts pass, except that Binance refused a live-price connection twice (403, their server). Part 0 was not rerun; it had passed. New screens were looked at at 1440x900 only, not at 1024x700 or 375x812 (phone layout is Phase 5).
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.
