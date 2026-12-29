@@ -733,6 +733,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/outside.test.ts` | Tests: spot against the contract ([[D-152 The spot market next to the contract\|D-152]]); who holds the futures ([[D-151 Futures positions count from their publication\|D-151]]); liquidity and mood ([[D-153 Dollar liquidity counts late\|D-153]] to [[D-155 Attention is read from Wikipedia two days late\|D-155]]) |
 | `frontend/src/portfolio.test.ts` | Tests: portfolio display |
 | `frontend/src/proTools.test.ts` | Tests: market search prices ([[D-108 Drawings alarms shortcuts setups\|D-108]]); drawings ([[D-108 Drawings alarms shortcuts setups\|D-108]]); price alarms ([[D-108 Drawings alarms shortcuts setups\|D-108]]); chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]); one price connection for several users ([[D-108 Drawings alarms shortcuts setups\|D-108]]) |
+| `frontend/src/profileMore.test.ts` | Tests: volume profile: the rest of item 20 |
 | `frontend/src/quant.test.ts` | Tests: quant track formulas and exercises ([[D-110 Quant track with Python exercises\|D-110]]) |
 | `frontend/src/quiet.test.ts` | A market nobody trades is not a dead connection ([[F-114 A quiet market was called not live\|F-114]]): Coca-Cola at Christmas sends no trade, no quote and no 24-hour figure for minutes |
 | `frontend/src/ranking.test.ts` | Tests: ranking backtest form; two-leg backtest form |

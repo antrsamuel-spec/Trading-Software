@@ -8,9 +8,9 @@ import { compact } from "../footprintGrid";
 import { fonts, palette, rgba } from "../theme";
 
 /** Volume per price row: row k covers [first + k, first + k + 1) × step. */
-export interface Profile { first: number; step: number; volume: number[] }
+export interface Profile { first: number; step: number; volume: number[]; /** Bought by the side that took the price, per row; only when every candle says. */ buy?: number[] }
 /** One row as drawn. `area`: inside the value area. `tag`: point of control, value area high or low. */
-export interface ProfileRow { from: number; to: number; volume: number; share: number; area: boolean; tag: "" | "POC" | "VAH" | "VAL" }
+export interface ProfileRow { from: number; to: number; volume: number; buy?: number; share: number; area: boolean; tag: "" | "POC" | "VAH" | "VAL" }
 
 /** Usual share of the volume that makes the value area, and the smallest height of a row that carries a number. */
 const VALUE_AREA = 0.7, NUMBER_HEIGHT = 13;
@@ -23,6 +23,7 @@ export function profileRows(p: Profile, by: number, valueArea = VALUE_AREA): Pro
     const n = Math.floor((p.first + k) / by) - start;
     while (rows.length <= n) rows.push({ from: (start + rows.length) * by * p.step, to: (start + rows.length + 1) * by * p.step, volume: 0, share: 0, area: false, tag: "" });
     rows[n]!.volume += v;
+    if (p.buy) rows[n]!.buy = (rows[n]!.buy ?? 0) + p.buy[k]!;
   });
   for (const r of rows) r.share = r.volume / total;
   // From the point of control outwards, always towards the busier neighbour, until the value area holds its share.
@@ -56,6 +57,13 @@ export function drawBars({ ctx, width, hr, vr }: Paint, rows: readonly ProfileRo
     const top = y(r.to), floor = y(r.from);
     if (top === null || floor === null || r.volume <= 0) continue;
     const y0 = Math.round(top * vr), h = Math.max(1, Math.round(floor * vr) - y0 - Math.max(1, Math.round(vr)));
+    if (r.buy !== undefined) {   // bought and sold side by side; the value area stays the stronger
+      const whole = Math.max(1, Math.round(long * (r.volume / most))), bought = Math.round(whole * (r.buy / r.volume)), strength = (r.tag === "POC" ? 0.75 : r.area ? 0.5 : 0.28) * opacity;
+      const x = right ? width - whole : 0;
+      ctx.fillStyle = rgba(palette.up, strength); ctx.fillRect(x, y0, bought, h);
+      ctx.fillStyle = rgba(palette.down, strength); ctx.fillRect(x + bought, y0, whole - bought, h);
+      continue;
+    }
     ctx.fillStyle = r.tag === "POC" ? rgba(palette.accent, 0.75 * opacity) : busy((r.from + r.to) / 2) ? rgba(palette.accent, 0.5 * opacity) : rgba(palette.muted, (r.area ? 0.38 : 0.2) * opacity);
     const length = Math.max(1, Math.round(long * (r.volume / most)));
     ctx.fillRect(right ? width - length : 0, y0, length, h);
@@ -82,7 +90,7 @@ export function drawAmounts({ ctx, width, height, hr, vr }: Paint, rows: readonl
 // ---- The Volume profile indicator (D-161) ------------------------------------------------------------
 
 /** Ranges, in the order of the indicator's choices. */
-export const ON_SCREEN = 0, LAST = 1, TODAY = 2, WEEK = 3;
+export const ON_SCREEN = 0, LAST = 1, TODAY = 2, WEEK = 3, DAYS = 4;
 export type ProfileSettings = Record<string, number>;
 interface VBar { time: number; high: number; low: number; volume: number }
 export interface Summary { profile: Profile | null; used: number; /** The loaded candles start after the day or week did. */ partial: boolean; /** Candles whose rows came from real trades. */ traded: number; poc: number; vah: number; val: number }
@@ -95,39 +103,72 @@ export function niceStep(x: number): number {
 
 /** Volume per price row. A candle says how much traded but not at which price, so its volume is spread evenly from low to high;
  * candles with a footprint use their real rows instead. Row k covers [first + k, first + k + 1) × step. */
-export function spreadByPrice(used: readonly VBar[], rows: number, exact?: ReadonlyMap<number, FootprintBar>, rowSize = 0): Profile | null {
+export function spreadByPrice(used: readonly VBar[], rows: number, exact?: ReadonlyMap<number, FootprintBar>, rowSize = 0,
+  boughtShare?: (time: number) => number | undefined): Profile | null {
   let low = Infinity, high = -Infinity;
   for (const b of used) { low = Math.min(low, b.low); high = Math.max(high, b.high); }
   if (!(high > low)) return null;
   const step = niceStep((high - low) / rows), first = Math.floor(low / step + 1e-9), volume = new Array<number>(Math.floor(high / step + 1e-9) - first + 1).fill(0);
+  const buy = boughtShare && used.every((b) => boughtShare(b.time) !== undefined) ? volume.map(() => 0) : undefined;
+  let share = 0;
+  const add = (k: number, v: number) => { volume[k]! += v; if (buy) buy[k]! += v * share; };
   /** Spreads `v` evenly over the prices lo to hi. */
   const spread = (lo: number, hi: number, v: number) => {
     const a = Math.max(0, lo / step - first), b = Math.min(volume.length, hi / step - first);
-    if (b - a < 1e-9) { volume[Math.min(volume.length - 1, Math.max(0, Math.floor(a + 1e-9)))]! += v; return; }
-    for (let k = Math.floor(a); k < b; k++) volume[k]! += (v * (Math.min(b, k + 1) - Math.max(a, k))) / (b - a);
+    if (b - a < 1e-9) { add(Math.min(volume.length - 1, Math.max(0, Math.floor(a + 1e-9))), v); return; }
+    for (let k = Math.floor(a); k < b; k++) add(k, (v * (Math.min(b, k + 1) - Math.max(a, k))) / (b - a));
   };
   for (const b of used) {
+    share = buy ? boughtShare!(b.time)! : 0;
     const real = rowSize > 0 ? exact?.get(b.time) : undefined;
     if (real?.levels.length) for (const l of real.levels) spread(Math.max(l.price, b.low), Math.min(l.price + rowSize, b.high), l.total);
     else spread(b.low, b.high, b.volume);
   }
-  return { first, step, volume };
+  return buy ? { first, step, volume, buy } : { first, step, volume };
+}
+
+/** Thin places: a row with less than half the average volume and less than both neighbours. */
+export function lowRows(rows: readonly ProfileRow[]): ProfileRow[] {
+  const average = rows.reduce((a, r) => a + r.volume, 0) / (rows.length || 1);
+  return rows.filter((r, i) => i > 0 && i < rows.length - 1 && r.volume < average / 2 && r.volume < rows[i - 1]!.volume && r.volume < rows[i + 1]!.volume);
+}
+
+/**
+ * The busiest price so far, candle by candle, starting again each UTC day or week. Each candle's volume is spread
+ * over its range, in rows of one two-thousandth of the price, so nothing later changes an earlier value.
+ */
+export function developingPoc(bars: readonly VBar[], period: "day" | "week"): (number | null)[] {
+  let key = NaN, step = 0, best = -1, at = 0;
+  const volume = new Map<number, number>();
+  return bars.map((b) => {
+    const day = Math.floor(b.time / 86_400), now = period === "week" ? Math.floor((day + 3) / 7) : day;
+    if (now !== key) { key = now; volume.clear(); best = -1; step = niceStep((b.high || 1) / 2000); }
+    const lo = Math.floor(b.low / step), hi = Math.floor(b.high / step), part = b.volume / (hi - lo + 1);
+    for (let k = lo; k <= hi; k++) {
+      const v = (volume.get(k) ?? 0) + part;
+      volume.set(k, v);
+      if (v > best) { best = v; at = k; }
+    }
+    return best > 0 ? (at + 0.5) * step : null;
+  });
 }
 
 /** The profile of the chosen range. `view`: the candles on screen, as places on the time axis (only for "on screen"). */
-export function profileOf(bars: readonly VBar[], set: ProfileSettings, view: { from: number; to: number } | null, exact?: ReadonlyMap<number, FootprintBar>, rowSize = 0): Summary {
+export function profileOf(bars: readonly VBar[], set: ProfileSettings, view: { from: number; to: number } | null, exact?: ReadonlyMap<number, FootprintBar>, rowSize = 0,
+  boughtShare?: (time: number) => number | undefined): Summary {
   let used: readonly VBar[] = bars, partial = false;
   const newest = bars[bars.length - 1]?.time ?? 0, day = newest - (newest % 86_400), start = set.range === WEEK ? day - ((new Date(day * 1000).getUTCDay() + 6) % 7) * 86_400 : day;
   if (set.range === ON_SCREEN && view) used = bars.slice(Math.max(0, Math.round(view.from)), Math.max(0, Math.round(view.to) + 1));
   else if (set.range === LAST) used = bars.slice(-set.candles!);
+  else if (set.range === DAYS) { const from = day - (set.days! - 1) * 86_400; used = bars.filter((b) => b.time >= from); partial = (bars[0]?.time ?? 0) > from; }
   else if (set.range === TODAY || set.range === WEEK) { used = bars.filter((b) => b.time >= start); partial = (bars[0]?.time ?? 0) > start; }
-  const profile = spreadByPrice(used, set.rows!, exact, rowSize), rows = profile ? profileRows(profile, 1, set.area! / 100) : [];
+  const profile = spreadByPrice(used, set.rows!, exact, rowSize, set.split ? boughtShare : undefined), rows = profile ? profileRows(profile, 1, set.area! / 100) : [];
   const area = rows.filter((r) => r.area), poc = rows.find((r) => r.tag === "POC");
   return { profile, used: used.length, partial, traded: rowSize > 0 && exact ? used.filter((b) => exact.get(b.time)?.levels.length).length : 0,
     poc: poc ? (poc.from + poc.to) / 2 : NaN, vah: area.length ? area[area.length - 1]!.to : NaN, val: area.length ? area[0]!.from : NaN };
 }
 
-export interface ProfileData { bars: readonly VBar[]; settings: ProfileSettings; exact?: ReadonlyMap<number, FootprintBar>; rowSize: number }
+export interface ProfileData { bars: readonly VBar[]; settings: ProfileSettings; exact?: ReadonlyMap<number, FootprintBar>; rowSize: number; boughtShare?: (time: number) => number | undefined }
 
 /** The Volume profile indicator on the price pane. It follows the view, so it is worked out when drawn. */
 export class VolumeProfileLayer implements ISeriesPrimitive<Time> {
@@ -168,7 +209,7 @@ export class VolumeProfileLayer implements ISeriesPrimitive<Time> {
     const d = this.data, series = this.series, view = this.chart?.timeScale().getVisibleLogicalRange() ?? null;
     if (!d || !series) return null;
     const key = `${this.version} ${d.settings.range === ON_SCREEN && view ? `${Math.round(view.from)} ${Math.round(view.to)}` : ""}`;
-    if (this.made?.key !== key) this.made = { key, summary: profileOf(d.bars, d.settings, view, d.exact, d.rowSize), by: 0, rows: [] };
+    if (this.made?.key !== key) this.made = { key, summary: profileOf(d.bars, d.settings, view, d.exact, d.rowSize, d.boughtShare), by: 0, rows: [] };
     const made = this.made, p = made.summary.profile;
     this.tell(made.summary);
     if (!p) return null;
@@ -189,6 +230,12 @@ export class VolumeProfileLayer implements ISeriesPrimitive<Time> {
       ctx.save();
       if (!front) {
         drawBars(paint, made.rows, y, set.width! / 100, () => false, right, set.opacity! / 100);
+        if (set.lvn) for (const r of lowRows(made.rows)) {
+          const at = y((r.from + r.to) / 2);
+          if (at === null) continue;
+          ctx.fillStyle = rgba(palette.text, 0.45);
+          for (let x = 0; x < bitmapSize.width; x += 5 * hr) ctx.fillRect(x, Math.round(at * vr), 2 * hr, Math.max(1, Math.round(vr)));
+        }
         const levels = set.lines === 0 ? [] : set.lines === 1 ? [made.summary.poc] : [made.summary.poc, made.summary.vah, made.summary.val];
         levels.forEach((price, i) => {
           const at = y(price);

@@ -305,7 +305,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     return () => { window.clearInterval(timer); off(); layer.detach(); bubbleRef.current = { since: null, shown: 0 }; };
   }, [bubbleMarket, bubbleMin, payload?.interval, symbol?.tick_size, themeVersion]);
   // Delta from the exchange's candles (item 25), asked for again every half minute.
-  const takerWanted = indicators.some((c) => c.kind === "spotdelta" || c.kind === "divergence");
+  const takerWanted = indicators.some((c) => c.kind === "spotdelta" || c.kind === "divergence" || (c.kind === "vp" && (c.params.split ?? 0) > 0));
   const takerMarket = takerWanted ? symbol?.binance_symbol ?? null : null, takerStep = payload && NATIVE.includes(payload.interval) ? payload.interval : null;
   const takerRef = useRef<TakerData | null>(null);
   const [takerTick, setTakerTick] = useState(0);

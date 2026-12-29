@@ -6620,14 +6620,14 @@
   "sha256": "133b6d7dc14d6d5078304c7c7c8f8bcea2222e217fbacdaa7e69d7602b4eb0e4"
  },
  "frontend/src/chart/indicatorSettings.ts": {
-  "bytes": 6577,
-  "lines": 95,
-  "sha256": "288798c17d919a1568140a6acbc9d5341a09dff2fa2db6ff5be3054e4bf7aef8"
+  "bytes": 6671,
+  "lines": 96,
+  "sha256": "399367dc0c8c067b334cf300b45b69a0edcf13966297e1b057570a81dc1eaed8"
  },
  "frontend/src/chart/indicators.ts": {
-  "bytes": 23919,
-  "lines": 329,
-  "sha256": "df145fb8b8da03dd3a00a42c2b80e6daa902b4914c935d3d7ab86e508da7e49e"
+  "bytes": 24922,
+  "lines": 338,
+  "sha256": "0ff65647960127269d94b61dfefe0706cf157cffc794f23ed57e810db6c2466d"
  },
  "frontend/src/chart/intervals.ts": {
   "bytes": 2614,
@@ -6755,9 +6755,9 @@
   "sha256": "b4cd857d64fbacdc40407c970e314c10c2743b2242915f410287afa3b32898b3"
  },
  "frontend/src/chart/volumeProfile.ts": {
-  "bytes": 13271,
-  "lines": 203,
-  "sha256": "08e51d36b5bfc1cba8f90f4f107b1d805242c6678abb8eb587dbd2e483bb1261"
+  "bytes": 16376,
+  "lines": 250,
+  "sha256": "83e20264c1aa86fa9230d6317ce44a9dd0b0669be7c04b420dd465fbff05f60d"
  },
  "frontend/src/chart/windows.ts": {
   "bytes": 3733,
@@ -7005,9 +7005,9 @@
   "sha256": "982ec8e82f6ca49dd723289f67bcfeaddbc9238c15f191d79856fb8a8a84d58c"
  },
  "frontend/src/components/PriceChart.tsx": {
-  "bytes": 71679,
+  "bytes": 71729,
   "lines": 1218,
-  "sha256": "4b1b1be449ad190a90f40176ac64c3f6f47ab34acf3992465e536c5d97bfef5a"
+  "sha256": "80ddb97c40da85125a527d0eaf7b1b13ce36b95186e8b91eeb3bda3a76accc6b"
  },
  "frontend/src/components/PriceStrip.tsx": {
   "bytes": 3219,
@@ -7789,6 +7789,11 @@
   "lines": 117,
   "sha256": "d0f13a9b613be7bcdcc37b926aa110141d568de1176a62c670161441c3a2bae3"
  },
+ "frontend/src/profileMore.test.ts": {
+  "bytes": 1823,
+  "lines": 35,
+  "sha256": "51e73da9df4bfc9b9476fdc164497354b03cafbe0344ea50cdc0530aa57cac1d"
+ },
  "frontend/src/quant.test.ts": {
   "bytes": 14408,
   "lines": 217,
@@ -8235,9 +8240,9 @@
   "sha256": "4025f86af30c538cf80af30c87e74c0face75c220a63cb66e3f1d05a23fe455e"
  },
  "frontend/src/volumeProfileView.test.ts": {
-  "bytes": 2588,
+  "bytes": 2618,
   "lines": 36,
-  "sha256": "ecaca0c0eba2746bfe4beb07b4a211dc37e5998fbae991f8ad6e32fe6836914e"
+  "sha256": "8c7cad1566a1e7da33f5332bf8d32b1cb802f4f96fc5b7cf683ea3455b2c0fc3"
  },
  "frontend/src/watch.test.ts": {
   "bytes": 4072,
