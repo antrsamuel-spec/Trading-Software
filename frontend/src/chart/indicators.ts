@@ -1,6 +1,7 @@
 // Indicators drawn on the candle chart (Phase 14, D-097): overlays on the price pane and their own panes below.
 // Every value is causal: it uses only its own bar and earlier ones (the same maths as the Academy demos).
 // Display only: strategies compute their indicators in the engine (builder catalogue), not here.
+import { developingPoc } from "./volumeProfile";
 import { cumulative, divergences, type TakerData } from "./takerDelta";
 import { secondsOf } from "../chart/intervals";
 import { liqBuckets, type LiqBuckets, type LiqData } from "./liquidations";
@@ -50,7 +51,9 @@ export const INDICATORS: IndicatorDef[] = [
       { key: "bands", label: "Bands, std devs", value: 0, min: 0, max: 4, step: 0.5, quiet: true }] },
   { kind: "vp", label: "Volume profile", placement: "overlay",
     description: "How much traded at each price, as bars at the side of the chart, with the point of control (the busiest price) and the value area. Pick the range: the candles on screen, the last candles, today or this week (UTC). Estimated from the candles; a footprint chart uses its real trades where it has them",
-    params: [{ key: "range", label: "Range", value: 0, min: 0, max: 3, looks: true, choices: ["On screen", "Last candles", "Today (UTC)", "This week (UTC)"] },
+    params: [{ key: "range", label: "Range", value: 0, min: 0, max: 3, looks: true, choices: ["On screen", "Last candles", "Today (UTC)", "This week (UTC)", "Last days together"] },
+      { key: "days", label: "Last days", value: 5, min: 2, max: 60, looks: true }, { key: "split", label: "Bought and sold", value: 0, min: 0, max: 1, looks: true, choices: ["Off", "On"] },
+      { key: "developing", label: "Developing point of control", value: 0, min: 0, max: 1, looks: true, choices: ["Off", "On"] }, { key: "lvn", label: "Low volume nodes", value: 0, min: 0, max: 1, looks: true, choices: ["Off", "On"] },
       { key: "candles", label: "Last candles", value: 300, min: 20, max: 5000, step: 10, looks: true }, { key: "rows", label: "Price rows", value: 100, min: 20, max: 400, step: 10, looks: true },
       { key: "area", label: "Value area %", value: 70, min: 50, max: 95, step: 5, looks: true }, SIDE, { key: "width", label: "Width %", value: 25, min: 5, max: 60, step: 5, looks: true },
       NUMBERS, { key: "lines", label: "Lines", value: 1, min: 0, max: 2, looks: true, choices: ["None", "Point of control", "And value area"] }, OPACITY] },
@@ -301,7 +304,13 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
     }
     // Drawn by chart/volumeProfile.ts, which follows the view.
     case "vp":
-      return { lines: [], volumeProfile: { bars, settings: p, exact: trades?.byTime, rowSize: trades?.rowSize ?? 0 }, precision: priceDigits };
+      {
+      // Bought share of each candle, from the exchange's own candles.
+      const delta = takers?.perp, volumes = new Map(bars.map((b) => [b.time, b.volume]));
+      const boughtShare = (time: number) => { const d = delta?.get(time), v = volumes.get(time); return d === undefined || !v ? undefined : Math.min(1, Math.max(0, (v + d) / 2 / v)); };
+      return { lines: p.developing ? [{ name: "Developing POC", values: developingPoc(bars, p.range === 3 ? "week" : "day"), color: "orange" }] : [],
+        volumeProfile: { bars, settings: p, exact: trades?.byTime, rowSize: trades?.rowSize ?? 0, boughtShare }, precision: priceDigits };
+    }
     case "absorption":
       return { lines: [], absorbed: trades ? heavyAbsorption(trades.bars, p.strength!, p.before!, trades.rowSize) : [], precision: priceDigits };
     // Drawn by chart/dayLayer.ts.

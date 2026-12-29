@@ -8,7 +8,7 @@ import { DEF, INDICATORS, TRADE_PANES, type IndicatorConfig, type IndicatorKind,
 import { LINE_STYLES, makeModel, STYLE_NUMBER, type Field, type Look, type Section, type Value } from "./look";
 
 const LINES: Partial<Record<IndicatorKind, string[]>> = { sma: [""], ema: [""], bb: ["Upper", "Middle", "Lower"], vwap: ["VWAP", "Upper band", "Lower band"], levels: LEVEL_LINES,
-  volume: ["Average"], rsi: [""], macd: ["MACD", "Signal"], atr: [""], stoch: ["%K", "%D"], cumdelta: [""], spotdelta: ["Perp", "Spot"] };
+  volume: ["Average"], rsi: [""], macd: ["MACD", "Signal"], atr: [""], stoch: ["%K", "%D"], cumdelta: [""], spotdelta: ["Perp", "Spot"], vp: ["Developing POC"] };
 const HISTOGRAM: Partial<Record<IndicatorKind, number>> = { volume: 45, macd: 45, delta: 70, liq: 80 };
 const LEVELS: IndicatorKind[] = ["rsi", "macd", "stoch"];
 export const INDICATORS_WITH_BOXES: IndicatorKind[] = [...INDICATORS, ...TRADE_PANES].map((d) => d.kind);
@@ -43,6 +43,7 @@ export const cleanIndicatorStyle = (kind: IndicatorKind, raw: unknown): Look =>
 
 /** How many lines it draws as it is set up now. */
 export function lineCount(c: IndicatorConfig): number {
+  if (c.kind === "vp") return (c.params.developing ?? 0) > 0 ? 1 : 0;
   if (c.kind === "volume") return (c.params.ma ?? 0) > 0 ? 1 : 0;
   if (c.kind === "vwap") return (c.params.bands ?? 0) > 0 ? 3 : 1;
   return LINES[c.kind]?.length ?? 0;
