@@ -2,11 +2,12 @@
  * The boxes of each indicator (D-170), made from its parameters and what it draws: how it is calculated, its shape,
  * one box for every line, the histogram and the levels. Changed drawing is kept in the indicator's `style`.
  */
+import { LEVEL_LINES } from "./keyLevels";
 import { rgba, type Palette, type TokenKey } from "../theme";
 import { DEF, INDICATORS, TRADE_PANES, type IndicatorConfig, type IndicatorKind, type ParamDef } from "./indicators";
 import { LINE_STYLES, makeModel, STYLE_NUMBER, type Field, type Look, type Section, type Value } from "./look";
 
-const LINES: Partial<Record<IndicatorKind, string[]>> = { sma: [""], ema: [""], bb: ["Upper", "Middle", "Lower"], vwap: ["VWAP", "Upper band", "Lower band"],
+const LINES: Partial<Record<IndicatorKind, string[]>> = { sma: [""], ema: [""], bb: ["Upper", "Middle", "Lower"], vwap: ["VWAP", "Upper band", "Lower band"], levels: LEVEL_LINES,
   volume: ["Average"], rsi: [""], macd: ["MACD", "Signal"], atr: [""], stoch: ["%K", "%D"], cumdelta: [""] };
 const HISTOGRAM: Partial<Record<IndicatorKind, number>> = { volume: 45, macd: 45, delta: 70 };
 const LEVELS: IndicatorKind[] = ["rsi", "macd", "stoch"];

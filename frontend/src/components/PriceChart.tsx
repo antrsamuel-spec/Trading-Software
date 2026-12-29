@@ -687,7 +687,9 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       out.lines.forEach((line, i) => {
         const s = d.series[i] as ISeriesApi<"Line">;
         s.applyOptions({ ...drawnStyle(c, i, colourOf(line.color), !!line.dashed),
-          title: d.pane > 0 ? line.name : "", priceFormat: { type: "price", precision: out.precision, minMove: 10 ** -out.precision },
+          // Key levels are told apart by their names on the price scale.
+          ...(c.kind === "levels" ? { lastValueVisible: line.values[line.values.length - 1] != null } : {}),
+          title: d.pane > 0 || (c.kind === "levels" && line.values[line.values.length - 1] != null) ? line.name : "", priceFormat: { type: "price", precision: out.precision, minMove: 10 ** -out.precision },
           autoscaleInfoProvider: out.range ? () => ({ priceRange: { minValue: out.range![0], maxValue: out.range![1] } }) : undefined });
         s.setData(bars.map((b, k) => (line.values[k] == null ? { time: b.time as UTCTimestamp } : { time: b.time as UTCTimestamp, value: line.values[k]! })));
       });
@@ -1062,6 +1064,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     }
     const out = newestOut(c.id);
     if (!out || barIndex < 0) return "";
+    // Key levels carry their own names and values on the price scale.
+    if (c.kind === "levels") return "";
     const parts = out.lines.map((l) => l.values[barIndex]).concat(out.histogram ? [out.histogram.values[barIndex]] : []);
     return parts.map((v) => (v == null ? "–" : v.toFixed(out.precision))).join(" / ");
   };
