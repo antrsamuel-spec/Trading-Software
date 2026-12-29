@@ -68,6 +68,8 @@ Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed
 
 Owner's rule since 29 December: finished, tested work is committed, merged and pushed without asking; Phase 5 needs a yes.
 
+- Item 14, trades on the chart: click a row in the trade table. Checked in the browser at 1440x900 (entry line, markers); stop and target lines by unit test.
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.

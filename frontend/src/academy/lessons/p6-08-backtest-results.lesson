@@ -70,6 +70,8 @@ With little data the Sharpe is very uncertain: over 20 trading days, a Sharpe of
 
 Ask of every result: would I still believe it without the single best trade? What happened in the worst month?
 
+Click a row in the trade table to see that trade on the price chart: an arrow where it was entered, a dot where it was left, and lines for the entry, the stop and the target if it had them. Looking at a handful of winners and losers this way often shows what the numbers hide.
+
 # Proving a result can be repeated
 
 Each result has a **fingerprint**: a code built from all the inputs (data, strategy, parameters, risk settings, costs and engine version). **Re-run on the same data** runs the test again on exactly the same prices and shows **Identical** when everything matches.
