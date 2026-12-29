@@ -61,6 +61,11 @@ describe("alert rules", () => {
     const sig = { id: "s", time: M, side: "long" as const };
     expect(run(rule([{ kind: "strategy", id: "s", side: "long" }]), [snap(0), snap(M, { signals: [sig] }), snap(2 * M, { signals: [sig] })])).toEqual([false, true, false]);
   });
+  it("does not fire again for the same event after its feed was away", () => {
+    const t = { time: M, usd: 2000, buy: true };
+    expect(run(rule([{ kind: "trade", minUsd: 1000 }]), [snap(0), snap(M, { trades: [t] }), snap(M + 1000), snap(M + 2000, { trades: [t] })])).toEqual([false, true, false, false]);
+  });
+
   it("says which data is missing", () => {
     expect(check(rule([{ kind: "funding", dir: "above", level: 0 }, above]), fresh(), snap(0)).missing).toEqual(["funding"]);
   });

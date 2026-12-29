@@ -5,12 +5,12 @@ import { bookNear, cleanAlerts, describeAlert, KINDS, needs, newCondition, pass,
 const alert = (patch: Partial<Alert> = {}): Alert => ({ id: "a", name: "", symbol: "BTC", interval: "1m", conditions: [{ kind: "price", dir: "above", level: 105 }],
   join: "and", repeat: "always", cooldownMs: 0, expires: null, onClose: false, memory: { met: null, key: "", fired: null, candle: null, bar: null }, ...patch });
 const sources = (close: number, patch: Partial<Sources> = {}): Sources => ({ now: 1000, bars: [{ time: 0, open: close, high: close, low: close, close, volume: 1, closed: false }],
-  trades: [], book: null, news: [], events: [], ...patch });
+  trades: [], book: null, news: [], events: [], funding: null, openInterest: [], liquidations: [], ...patch });
 
 describe("watching alerts", () => {
   it("keeps only rules that can run, and starts each with no memory of the market", () => {
     const got = cleanAlerts({ rules: [alert({ memory: { met: false, key: "k", fired: 5, candle: 60, bar: 60 } }), { id: 1 }, alert({ id: "b", conditions: [] }),
-      { ...alert({ id: "c" }), conditions: [{ kind: "funding", dir: "above", level: 1 }] }, { ...alert({ id: "d" }), conditions: [{ kind: "price", dir: "up", level: "x" }] }] });
+      { ...alert({ id: "c" }), conditions: [{ kind: "cumdelta", dir: "above", level: 1 }] }, { ...alert({ id: "d" }), conditions: [{ kind: "price", dir: "up", level: "x" }] }] });
     expect(got.rules.map((r) => r.id)).toEqual(["a"]);
     expect(got.rules[0]!.memory).toEqual({ met: null, key: "", fired: 5, candle: 60, bar: null });
     expect(cleanAlerts("nonsense")).toEqual({ v: 1, rules: [], log: [] });
@@ -18,12 +18,14 @@ describe("watching alerts", () => {
 
   it("offers only kinds that have live data, each with a rule that survives saving", () => {
     for (const { kind } of KINDS) expect(cleanAlerts({ rules: [alert({ conditions: [newCondition(kind)] })] }).rules, kind).toHaveLength(1);
-    expect(KINDS.map((k) => k.kind)).not.toContain("funding");
+    expect(KINDS.map((k) => k.kind)).not.toContain("cumdelta");
+    expect(KINDS.map((k) => k.kind)).toEqual(expect.arrayContaining(["funding", "oi", "liquidations"]));
   });
 
   it("asks only for the data its conditions use", () => {
-    expect(needs(alert())).toEqual({ bars: true, market: false, news: false, events: false });
-    expect(needs(alert({ conditions: [newCondition("trade"), newCondition("news"), newCondition("event")] }))).toEqual({ bars: false, market: true, news: true, events: true });
+    expect(needs(alert())).toEqual({ bars: true, market: false, news: false, events: false, deriv: false, interest: false });
+    expect(needs(alert({ conditions: [newCondition("liquidations"), newCondition("oi")] }))).toMatchObject({ deriv: true, interest: true });
+    expect(needs(alert({ conditions: [newCondition("trade"), newCondition("news"), newCondition("event")] }))).toEqual({ bars: false, market: true, news: true, events: true, deriv: false, interest: false });
   });
 
   it("turns what the feeds hold into a snapshot", () => {

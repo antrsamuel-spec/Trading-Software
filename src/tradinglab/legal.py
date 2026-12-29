@@ -55,7 +55,7 @@ WRITE_ROUTES = (("PUT", "/api/builder/strategies"), ("DELETE", "/api/builder/str
 # and economic figures from the BIS, the ECB, Frankfurter and the US Bureau of Labor Statistics (D-126).
 SECURITY_HEADERS = {
     "content-security-policy": ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
-                                "img-src 'self' data:; font-src 'self' data:; "
+                                "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; "
                                 "connect-src 'self' https://fapi.binance.com wss://fstream.binance.com https://data.binance.vision https://data-api.binance.vision https://www.deribit.com wss://www.deribit.com https://api.coinlore.net https://stats.bis.org https://data-api.ecb.europa.eu https://api.frankfurter.dev https://publicreporting.cftc.gov https://api.fiscaldata.treasury.gov https://api.alternative.me https://wikimedia.org https://api.bls.gov"
                                 # Rates, growth, maps, pictures from space, straits and ships (D-144).
                                 " https://markets.newyorkfed.org https://api.db.nomics.world https://gibs.earthdata.nasa.gov https://eonet.gsfc.nasa.gov https://earthquake.usgs.gov"

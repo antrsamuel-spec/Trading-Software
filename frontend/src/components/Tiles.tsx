@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { EDGES, moveFloat, raise, snapRect, stretchFloat, type Edge, type Float, type Rect } from "../chart/windows";
 import { borderOf, borders, dropAt, dropTile, moveBorder, neighbour, reading, swapTiles, wholeLine, type Border, type Drop, type Side, type Tile } from "../chart/tiles";
 
 interface Props {
@@ -12,14 +13,20 @@ interface Props {
   alone: number | null;
   onTiles: (tiles: Tile[], moved: boolean) => void;
   renderCell: (cell: number) => ReactNode;
+  /** Windows floating over the tiles (W2, D-178), the last one on top. */
+  floats?: Float[];
+  onFloats?: (floats: Float[]) => void;
+  /** Lies over the start screen: clicks between the windows go through. */
+  over?: boolean;
 }
 interface Drag { cell: number; drop: Drop | null; x: number; y: number }
+const NONE: Float[] = [];
 
 const ARROWS: Record<string, Side> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "top", ArrowDown: "bottom" };
 /** Below this width or height in pixels a panel is small. */
 const SMALL = { w: 560, h: 270 };
 const pct = (v: number) => `${v * 100}%`;
-const place = (t: Tile) => ({ left: pct(t.x), top: pct(t.y), width: pct(t.w), height: pct(t.h) });
+const place = (t: Rect) => ({ left: pct(t.x), top: pct(t.y), width: pct(t.w), height: pct(t.h) });
 const names = (cells: number[]) => cells.map((c) => c + 1).join("+");
 
 /** The handle that moves a panel: drag it, or focus it and press an arrow key. */
@@ -31,7 +38,11 @@ export function Grip({ id, name }: { id?: string; name: string }) {
   );
 }
 
-export function Tiles({ tiles, alone, onTiles, renderCell }: Props) {
+export function Tiles({ tiles, alone, onTiles, renderCell, floats = NONE, onFloats, over = false }: Props) {
+  const flying = useRef(floats);
+  flying.current = floats;
+  /** Where the window being dragged would snap to. */
+  const [snap, setSnap] = useState<Rect | null>(null);
   const box = useRef<HTMLDivElement>(null), latest = useRef({ tiles, onTiles }), stop = useRef<(() => void) | null>(null);
   latest.current = { tiles, onTiles };
   const [drag, setDrag] = useState<Drag | null>(null), [resizing, setResizing] = useState<"v" | "h" | "both" | null>(null);
@@ -89,12 +100,39 @@ export function Tiles({ tiles, alone, onTiles, renderCell }: Props) {
     }, (done) => { setResizing(null); if (!done && moved) latest.current.onTiles(begin, false); });
   };
 
+  const put = (next: Float) => onFloats?.(flying.current.map((f) => (f.cell === next.cell ? next : f)));
+  /** Moves a floating window with the pointer; let go at an edge, it takes that half or quarter. */
+  const fly = (e: React.PointerEvent, begin: Float) => {
+    const from = { x: e.clientX, y: e.clientY }, now: { snap: Rect | null; moved: boolean } = { snap: null, moved: false };
+    follow(e, (x, y, ev) => {
+      if (!now.moved && Math.hypot(ev.clientX - from.x, ev.clientY - from.y) < 4) return;
+      now.moved = true;
+      const r = box.current!.getBoundingClientRect();
+      put(moveFloat(begin, (ev.clientX - from.x) / r.width, (ev.clientY - from.y) / r.height));
+      now.snap = snapRect(x, y, { x: 16 / r.width, y: 16 / r.height });
+      setSnap(now.snap);
+    }, (done) => {
+      setSnap(null);
+      if (!now.moved) return;
+      if (!done) put(begin);
+      else if (now.snap) put({ cell: begin.cell, ...now.snap });
+    });
+  };
+  const stretch = (e: React.PointerEvent, begin: Float, edge: Edge) => {
+    if (e.button !== 0 || stop.current) return;
+    e.preventDefault(); e.stopPropagation();
+    setResizing(edge === "n" || edge === "s" ? "h" : edge === "e" || edge === "w" ? "v" : "both");
+    follow(e, (x, y) => put(stretchFloat(begin, edge, x, y)), (done) => { setResizing(null); if (!done) put(begin); });
+  };
+
   const grab = (e: React.PointerEvent) => {
     const at = e.target as Element, grip = at.closest<HTMLElement>("[data-grip]"), cell = Number(at.closest<HTMLElement>("[data-tile]")?.dataset.tile);
-    if (!grip || e.button !== 0 || stop.current || alone !== null || tiles.length < 2 || !Number.isInteger(cell)) return;
+    const float = flying.current.find((f) => f.cell === cell);
+    if (!grip || e.button !== 0 || stop.current || alone !== null || (!float && tiles.length < 2) || !Number.isInteger(cell)) return;
     // The free part of a bar moves the panel; its buttons and fields do what they always do.
     const control = at.closest("button, select, input, label, a, [role=menu]");
     if (grip.dataset.grip === "self" ? at !== grip : control && control !== grip) return;
+    if (float) { fly(e, float); return; }
     const from = { x: e.clientX, y: e.clientY }, now: { drag: Drag | null } = { drag: null };
     follow(e, (x, y, ev) => {
       if (!now.drag && Math.hypot(ev.clientX - from.x, ev.clientY - from.y) < 6) return;
@@ -113,8 +151,10 @@ export function Tiles({ tiles, alone, onTiles, renderCell }: Props) {
     const side = ARROWS[e.key], at = e.target as HTMLElement;
     if (!side || alone !== null) return;
     if (at.matches("button[data-grip]")) {
-      const cell = Number(at.closest<HTMLElement>("[data-tile]")?.dataset.tile), other = neighbour(tiles, cell, side);
+      const cell = Number(at.closest<HTMLElement>("[data-tile]")?.dataset.tile), float = floats.find((f) => f.cell === cell);
       e.preventDefault();
+      if (float) { put(moveFloat(float, side === "left" ? -0.02 : side === "right" ? 0.02 : 0, side === "top" ? -0.02 : side === "bottom" ? 0.02 : 0)); return; }
+      const other = neighbour(tiles, cell, side);
       if (other !== null) onTiles(swapTiles(tiles, cell, other), true);
     } else if (at.matches(".tile-line")) {
       const line = lines[Number(at.dataset.n)];
@@ -132,10 +172,20 @@ export function Tiles({ tiles, alone, onTiles, renderCell }: Props) {
   const order = reading(shown).map((t) => t.cell);
   const result = drag?.drop ? dropTile(tiles, drag.cell, drag.drop)?.find((t) => t.cell === drag.cell) : undefined;
   return (
-    <div ref={box} className={`tiles${drag ? " moving" : ""}${resizing ? ` sizing-${resizing}` : ""}`} onPointerDown={grab} onKeyDown={onKey}>
-      {[...shown].sort((a, b) => a.cell - b.cell).map((t) => (
-        <div key={t.cell} className={`tile${drag?.cell === t.cell ? " lifted" : ""}${area.w && (t.w * area.w < SMALL.w || t.h * area.h < SMALL.h) ? " small" : ""}${area.w && t.w * area.w < 330 ? " narrow" : ""}`} data-tile={t.cell} style={{ ...place(t), order: order.indexOf(t.cell) }}>{renderCell(t.cell)}</div>
-      ))}
+    <div ref={box} className={`tiles${over ? " over" : ""}${drag ? " moving" : ""}${resizing ? ` sizing-${resizing}` : ""}`} onPointerDown={grab} onKeyDown={onKey}>
+      {/* One list in the order of the numbers, tiled or floating: a window that changes between the two keeps running. */}
+      {[...shown, ...(alone === null ? floats : [])].sort((a, b) => a.cell - b.cell).map((t) => {
+        const level = alone === null ? floats.findIndex((f) => f.cell === t.cell) : -1;
+        return (
+          <div key={t.cell} className={`tile${level >= 0 ? " floating" : ""}${drag?.cell === t.cell ? " lifted" : ""}${area.w && (t.w * area.w < SMALL.w || t.h * area.h < SMALL.h) ? " small" : ""}${area.w && t.w * area.w < 330 ? " narrow" : ""}`} data-tile={t.cell}
+            style={{ ...place(t), order: level >= 0 ? order.length + level : order.indexOf(t.cell), ...(level >= 0 ? { zIndex: 30 + level } : {}) }}
+            onPointerDownCapture={level >= 0 && level < floats.length - 1 ? () => { flying.current = raise(floats, t.cell); onFloats?.(flying.current); } : undefined}>
+            {renderCell(t.cell)}
+            {level >= 0 && EDGES.map((edge) => <div key={edge} className={`float-edge ${edge}`} data-edge={edge} aria-hidden="true" onPointerDown={(e) => stretch(e, t, edge)} />)}
+          </div>
+        );
+      })}
+      {snap && <div className="tile-drop snap" style={place(snap)} />}
       {lines.map((b, n) => (
         <div key={`${b.vertical ? "v" : "h"}${b.before[0]}-${b.after[0]}`} className={`tile-line ${b.vertical ? "v" : "h"}`} role="separator" tabIndex={0}
           aria-label={`Border between ${names(b.before)} and ${names(b.after)}`} aria-orientation={b.vertical ? "vertical" : "horizontal"} aria-valuenow={Math.round(b.at * 100)}

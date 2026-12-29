@@ -20,6 +20,7 @@ import { RatePath, YieldCurves } from "./RatesScreens";
 import { Calculator } from "./Calculator";
 import { DESKS } from "./desks";
 import { FN } from "./functions";
+import { Stage } from "../components/Stage";
 import { GammaField, GreekMap } from "./GammaField";
 import { GammaRegime } from "./GammaRegime";
 import { GammaLadder, GammaMatrix } from "./GammaScreens";
@@ -44,7 +45,7 @@ import { SpotScreen } from "./SpotScreen";
 import { LiqScreen } from "./LiqScreen";
 import { MoodScreen } from "./MoodScreen";
 import { Journal } from "./JournalScreen";
-import { addPanel, closePanel, deleteView, evenPanels, goBack, GROUP_NAMES, GROUPS, openBefore, openDesk, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
+import { addPanel, closePanel, deleteView, evenPanels, floatPanel, terminal, goBack, GROUP_NAMES, GROUPS, openBefore, openDesk, openView, patchTerminal, runIn, saveView, setActive, setGroup, setLayout, type Group } from "./store";
 
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   W: Watchlist, MOST: Movers, DES: Description, HP: PriceHistory, FUND: Funding, OI: OpenInterest, QR: TradeList,
@@ -59,7 +60,7 @@ const SCREENS: Record<string, ComponentType<ScreenProps>> = {
 interface Props { meta: Meta; zone: Zone; visible: boolean; onRun: (command: string) => void }
 
 export function TerminalTab({ meta, zone, visible, onRun }: Props) {
-  const s = useTerminal(), most = s.tiles.length >= MAX_PANELS;
+  const s = useTerminal(), open = s.tiles.length + s.floats.length, most = open >= MAX_PANELS;
   const cell = (i: number) => <PanelBox key={i} i={i} meta={meta} zone={zone} visible={visible} onRun={onRun} />;
   return (
     <div className="chart-tab terminal" id="terminal">
@@ -99,21 +100,38 @@ export function TerminalTab({ meta, zone, visible, onRun }: Props) {
         <LearnLink lesson="terminal-commands" />
       </div>
       <div className="chart-grid" id="term-grid">
-        <Tiles tiles={s.tiles} alone={s.full ? s.active : null} renderCell={cell} onTiles={(tiles, moved) => patchTerminal({ tiles, ...(moved ? { layout: CUSTOM } : {}) })} />
+        {s.tiles.length === 0 && (
+          <Stage id="term-stage" zone={zone} visible={visible}>
+            <button type="button" className="btn" data-open="panel" disabled={most} onClick={() => addWindow("HELP")}>+ Panel</button>
+            <button type="button" className="btn" data-open="chart" disabled={most} onClick={() => addWindow("GP")}>+ Chart</button>
+            <button type="button" className="btn" data-open="four" onClick={() => setLayout("4")}>+ Four panels</button>
+          </Stage>
+        )}
+        {open > 0 && <Tiles tiles={s.tiles} floats={s.floats} over={s.tiles.length === 0} alone={s.full ? s.active : null} renderCell={cell}
+          onTiles={(tiles, moved) => patchTerminal({ tiles, ...(moved ? { layout: CUSTOM } : {}) })} onFloats={(floats) => patchTerminal({ floats })} />}
       </div>
     </div>
   );
+}
+
+/** A new window showing the function; on a screen with nothing open the first one is the active panel. */
+function addWindow(fn: string): void {
+  const s = terminal();
+  if (s.tiles.length || s.floats.length) addPanel(2);
+  runIn(terminal().active, { symbol: null, fn: FN(fn), arg: "" });
 }
 
 function PanelBox({ i, meta, zone, visible, onRun }: Props & { i: number }) {
   const s = useTerminal(), p = s.panels[i]!, fn = FN(p.fn), on = s.active === i;
   const symbol = meta.symbols.find((x) => x.symbol === p.symbol), Screen = SCREENS[p.fn];
   const props: ScreenProps = { i, page: p, meta, zone, visible, symbol };
+  const floating = s.floats.some((f) => f.cell === i), several = s.tiles.length + s.floats.length > 1;
+  const toggle = () => { const r = document.getElementById("term-grid")?.getBoundingClientRect(); floatPanel(i, r ? r.width / Math.max(1, r.height) : 2); };
   return (
     <section className={`term-panel${on ? " active" : ""}`} id={`term-panel-${i + 1}`} data-fn={p.fn} data-symbol={p.symbol} aria-label={`Panel ${i + 1}: ${fn.name}`}
       onPointerDownCapture={() => setActive(i)}>
       <header data-grip="">
-        {s.tiles.length > 1 && !s.full && <Grip name={`panel ${i + 1}`} />}
+        {(several || floating) && !s.full && <Grip name={`panel ${i + 1}`} />}
         <b className="term-no">{i + 1}</b>
         <select className="term-group" aria-label="Colour group" title="Panels of one colour show the same market" value={p.group} onChange={(e) => setGroup(i, e.target.value as Group)}
           style={p.group === "none" ? undefined : { background: GROUP_COLORS[p.group], borderColor: GROUP_COLORS[p.group] }}>
@@ -128,7 +146,9 @@ function PanelBox({ i, meta, zone, visible, onRun }: Props & { i: number }) {
         <button type="button" className="term-key" aria-label="Help" title="What is this? (F1)" onClick={() => runIn(i, { symbol: null, fn: FN("HELP"), arg: p.fn === "HELP" ? "" : p.fn })}>?</button>
         <button type="button" className="term-key" aria-label={s.full ? "Show all panels" : "Enlarge"} title={s.full ? "Show all panels" : "Show this panel alone"} aria-pressed={s.full}
           onClick={() => patchTerminal({ full: !s.full, active: i })}>{s.full ? "▣" : "□"}</button>
-        {s.tiles.length > 1 && !s.full && <button type="button" className="term-key" aria-label="Close this panel" title="Close this panel; the others fill its space" onClick={() => closePanel(i)}>×</button>}
+        {!s.full && <button type="button" className="term-key" data-dock="" aria-label={floating ? "Dock this window" : "Let this window float"} aria-pressed={!floating}
+          title={floating ? "Dock: give it its own place in the layout" : "Float: move it freely over the screen"} onClick={toggle}>{floating ? "⊞" : "⧉"}</button>}
+        {!s.full && <button type="button" className="term-key" aria-label="Close this panel" title="Close this panel" onClick={() => closePanel(i)}>×</button>}
       </header>
       <div className="term-body" id={`term-body-${i}`}>
         <Guard label={`The panel "${fn.name}"`} resetKey={`${p.fn}:${p.symbol}`}>

@@ -1,0 +1,18 @@
+# The workspace
+
+> **In plain words:** Charts and Terminal start as an empty black screen with your own background. You open little windows, move them where you like, and set up everything about each one.
+
+Asked for on 29 December 2026. The model is how professional order-flow platforms work; no other product's name, logo or artwork is used.
+
+## Stages
+
+| Stage | What | State |
+|---|---|---|
+| W1 | Empty start screen for Charts and Terminal; its own boxes: text, colour, size, place, background preset, the user's own picture or video | built, not pushed |
+| W2 | Windows: open from a menu, close all of them, free floating with resize and stacking, snap into set areas (the tiling that exists), pop back and forth; saved with each tab | built for Charts and Terminal, not pushed |
+| W3 | Every kind of thing opens as a window: chart, footprint, heatmap, order book, trade list, terminal screens | |
+| W4 | Deep settings per window: what footprint cells show and how (histogram, facing, boxes), columns beside each other, profiles inside or beside with position and size, value area, single prints, clusters, ratios; templates; linked markets | |
+
+## Rules
+- Saved charts and tabs from before stay as they are; nothing is thrown away.
+- Uploaded pictures and videos stay in this browser only; they are never sent anywhere.

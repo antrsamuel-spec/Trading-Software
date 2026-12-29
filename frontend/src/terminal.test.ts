@@ -112,7 +112,8 @@ describe("the command line", () => {
 });
 
 describe("panels", () => {
-  beforeEach(() => { bag.clear(); resetTerminalStore(); });
+  // A new installation is empty (D-177): these start from the four panels.
+  beforeEach(() => { bag.clear(); resetTerminalStore(); setLayout("4"); });
   it("panels of one colour share their market; others keep theirs", () => {
     setGroup(3, "none");
     loadSymbol(0, "ETH");
@@ -149,8 +150,7 @@ describe("panels", () => {
     for (let i = 0; i < 20; i++) addPanel(2);
     expect(terminal().tiles).toHaveLength(12);
     for (let i = 0; i < 12; i++) closePanel(i);
-    expect(terminal().tiles).toHaveLength(1);
-    expect(terminal().tiles[0]!.cell).toBe(terminal().active);
+    expect(terminal().tiles).toEqual([]);   // closing the last one leaves the empty screen (D-177)
   });
   it("a click in a list moves the linked panels, or opens the chart if there are none", () => {
     pickSymbol(0, "SOL");

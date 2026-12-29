@@ -141,7 +141,9 @@ export function check(rule: Rule, state: Memory, snap: Snapshot): Checked {
   if (met === null) return { fired: false, state, missing };
 
   const key = met ? seen.map((x) => (x?.met ? x.key ?? "" : "")).join("|") : state.key;
-  const rose = state.met !== null && met && (!state.met || key !== state.key);
+  // Where something happened that has a name (a headline, a trade), only a new name fires: a feed that drops and returns does not repeat it.
+  const named = seen.some((x) => x?.met && x.key);
+  const rose = state.met !== null && met && (named ? key !== state.key : !state.met);
   const candle = snap.bars[snap.bars.length - 1]?.time ?? null;
   const held = (state.fired !== null && snap.now - state.fired < rule.cooldownMs) || (rule.repeat === "candle" && candle !== null && candle === state.candle);
   const fired = rose && !held;

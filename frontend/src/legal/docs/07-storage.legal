@@ -13,6 +13,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `appearance.v1` | Your layout, colour theme, custom colours and chart background, and the name you entered for the start page, if any | To keep the look you chose and greet you by name |
 | `chart.workspace.v1` | The Chart tab's layout: how many charts, their places and sizes, and each chart's market, timeframe, heatmap, indicators and pane heights | To show your charts as you left them |
 | `chart.tabs.v1` | The names and order of your chart tabs, the charts of the tabs not on screen, and the last few closed tabs | To show your tabs as you left them and bring back a closed one |
+| `stage.v1` | How you set up the empty start screen: words, colours, background | To show it as you chose |
 | `academy.v1` | Lessons completed, quiz scores, best result of each final test, last step viewed | For the Academy's progress feature |
 | `academy.guideSide` | Whether the lesson guide sits on the left or right | To keep your choice |
 | `trials.v1` | The research log: which rules you tested or locked in the Research, Backtest, Optimize, Portfolio and Robustness tabs, when, and the names of your research questions | To count your tries, which sets how strong a result must be, and to show if the log was changed |
@@ -46,6 +47,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | A record of the options of a coin: once an hour the open interest and volatility of every option near the price, every five minutes the levels that follow from it. Written while an options screen is open, or on every screen if you press "Keep recording" | To show earlier days, which the exchange does not offer. The hourly part is deleted after 45 days, the five-minute part after 400 |
 | Binance's list of markets (refreshed every six hours) | For the ticker search |
 | Order-book snapshots recorded while a chart shows the Orderbook profile (averaged per minute), | To draw it. Recordings older than 7 days are deleted automatically |
+| A picture or video you upload for the start screen. It stays in this browser and is never sent anywhere | To show it behind your start screen. Deleted when you press "Remove it" |
 
 The browser also caches the program files (including the Python runtime) like any website, so later visits start quickly.
 

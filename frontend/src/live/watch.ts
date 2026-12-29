@@ -14,11 +14,12 @@ export interface Alert extends Rule { name: string; memory: Memory }
 export interface Fired { rule: string; symbol: string; text: string; time: number; value: number | null }
 export interface AlertState { v: 1; rules: Alert[]; log: Fired[] }
 
-/** The kinds that have live data in the app. Funding, open interest, delta, liquidations and strategy signals do not yet. */
+/** The kinds that have live data in the app. Cumulative delta and strategy signals do not yet. */
 export const KINDS: { kind: Condition["kind"]; label: string }[] = [
   { kind: "price", label: "Price crosses" }, { kind: "move", label: "Price moves %" }, { kind: "indicator", label: "Indicator value" },
   { kind: "volume", label: "Volume spike" }, { kind: "trade", label: "Large trade" }, { kind: "imbalance", label: "Order book imbalance" },
   { kind: "news", label: "Headline with a word" }, { kind: "event", label: "Calendar event soon" },
+  { kind: "funding", label: "Funding rate" }, { kind: "oi", label: "Open interest change %" }, { kind: "liquidations", label: "Liquidations" },
 ];
 /** Indicators that draw a line a level can be compared with. */
 export const ALERT_INDICATORS = INDICATORS.filter((d) => ["sma", "ema", "bb", "vwap", "rsi", "macd", "atr", "stoch"].includes(d.kind));
@@ -33,6 +34,9 @@ export function newCondition(kind: Condition["kind"]): Condition {
     case "imbalance": return { kind, side: "bids", ratio: 3 };
     case "news": return { kind, keyword: "bitcoin" };
     case "event": return { kind, minutes: 15 };
+    case "funding": return { kind, dir: "above", level: 0.05 };
+    case "oi": return { kind, pct: 3, minutes: 60 };
+    case "liquidations": return { kind, minUsd: 1_000_000, minutes: 5 };
     default: return { kind: "price", dir: "above", level: 1 };
   }
 }
@@ -50,6 +54,9 @@ function sound(c: Condition): boolean {
     case "imbalance": return (c.side === "bids" || c.side === "asks") && num(c.ratio) && c.ratio > 0;
     case "news": return typeof c.keyword === "string" && c.keyword.trim().length > 0;
     case "event": return num(c.minutes) && c.minutes > 0 && (c.match === undefined || typeof c.match === "string");
+    case "funding": return dir(c.dir) && num(c.level);
+    case "oi": return num(c.pct) && c.pct !== 0 && num(c.minutes) && c.minutes > 0 && c.minutes <= 1440;
+    case "liquidations": return num(c.minUsd) && c.minUsd > 0 && num(c.minutes) && c.minutes > 0 && c.minutes <= 1440;
     default: return false;   // kinds without live data are not run
   }
 }
@@ -75,6 +82,8 @@ export const needs = (a: Rule) => ({
   market: a.conditions.some((c) => c.kind === "trade" || c.kind === "imbalance"),
   news: a.conditions.some((c) => c.kind === "news"),
   events: a.conditions.some((c) => c.kind === "event"),
+  deriv: a.conditions.some((c) => c.kind === "funding" || c.kind === "liquidations" || c.kind === "oi"),
+  interest: a.conditions.some((c) => c.kind === "oi"),
 });
 
 /** What the feeds hold right now; empty where a feed is not live, which the rules treat as unknown or quiet. */
@@ -85,6 +94,9 @@ export interface Sources {
   book: { bidUsd: number; askUsd: number } | null;
   news: Snapshot["news"];
   events: Snapshot["events"];
+  funding: Snapshot["funding"];
+  openInterest: Snapshot["openInterest"];
+  liquidations: Snapshot["liquidations"];
 }
 
 /** Money resting within 1 % of the middle price on each side. */
@@ -106,7 +118,7 @@ export function snapshot(a: Rule, s: Sources, digits: number): Snapshot {
     bars: s.bars.map((b) => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, provisional: !b.closed })),
     trades: s.trades.filter((t) => s.now - t.t <= 120_000).map((t) => ({ time: t.t, usd: t.p * t.q, buy: !t.sell })),
     book: s.book, news: s.news, events: s.events,
-    funding: null, openInterest: [], liquidations: [], signals: [], cumDelta: null,
+    funding: s.funding, openInterest: s.openInterest, liquidations: s.liquidations, signals: [], cumDelta: null,
   };
 }
 
@@ -121,6 +133,9 @@ function words(c: Condition): string {
     case "imbalance": return `${c.side} ${c.ratio}× the other side within 1 %`;
     case "news": return `a headline with "${c.keyword}"`;
     case "event": return `${c.match ? `"${c.match}"` : "an event"} within ${c.minutes} min`;
+    case "funding": return `funding ${c.dir} ${c.level} %`;
+    case "oi": return `open interest ${c.pct > 0 ? "up" : "down"} ${Math.abs(c.pct)} % in ${c.minutes} min`;
+    case "liquidations": return `${short(c.minUsd)} liquidated within ${c.minutes} min`;
     default: return c.kind;
   }
 }

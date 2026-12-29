@@ -223,11 +223,45 @@ try {
   await click("go-start");
   await click("go-terminal");
   const inTerminal = await tabsShown();
+  // D-177: the Terminal opens as an empty screen too; the four panels the checks below use are opened from it.
+  await until(`!!document.querySelector("#term-stage")`, 30000);
+  check("terminal: a new installation opens an empty screen", await js(`!!document.querySelector("#term-stage .stage-words b")`));
+  await snap("00d-terminal-empty");
+  await js(`document.querySelector('#term-stage [data-open="four"]').click()`);
+  check("terminal: four panels open from the empty screen", await until(`document.querySelectorAll("#term-grid .term-panel").length === 4`, 10000));
   check("each place shows only its own tabs", inAcademy === "legal,academy,appearance" && inTerminal === "terminal,news,research,builder,backtest,optimize,robustness,portfolio,legal,appearance", `${inAcademy} | ${inTerminal}`);
   await js(`history.back()`);
   check("the browser's back button leads to the start page", await until(`!!document.getElementById("start")`, 5000));
   await click("go-chart");
   check("Charts stands alone", (await tabsShown()) === "chart,legal,appearance", await tabsShown());
+  // D-177: Charts opens as an empty screen; a window is opened from it.
+  {
+  const stage = () => js(`!!document.querySelector("#chart-stage")`);
+  await until(`!!document.querySelector("#chart-stage")`, 30000);
+  check("stage: a new installation opens an empty screen", await stage(), "");
+  check("stage: it says OBRIUM", await js(`document.querySelector("#chart-stage .stage-words b")?.textContent === "OBRIUM"`), "");
+  for (const [w, h] of [[1440, 900], [1024, 700], [375, 812]]) {
+    await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }); await sleep(500);
+    check(`stage: fits ${w}`, await js(`document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".stage-bar button")].every((b) => { const r = b.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight + 1; })`), "");
+    await snap(`stage-${w}`);
+  }
+  await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(300);
+  // An uploaded picture, made in the page.
+  await js(`(async () => { const c = document.createElement("canvas"); c.width = 400; c.height = 250; const x = c.getContext("2d"); x.fillStyle = "#1b3a5c"; x.fillRect(0, 0, 400, 250);
+    const blob = await new Promise((ok) => c.toBlob(ok, "image/png")); const t = new DataTransfer(); t.items.add(new File([blob], "a.png", { type: "image/png" }));
+    const input = document.querySelector("#chart-stage input[type=file]"); input.files = t.files; input.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+  await sleep(1500);
+  check("stage: the uploaded picture shows", await js(`document.querySelector("#chart-stage img.stage-layer")?.naturalWidth === 400`), "");
+  await snap("stage-picture");
+  await js(`document.querySelector('#chart-stage [data-stage="look"]').click()`); await sleep(500);
+  await snap("stage-boxes");
+  await send("Page.reload"); await until(`!!document.querySelector("#chart-stage, #go-chart")`, 30000); await sleep(1000);
+  if (!(await stage())) { await click("go-chart"); await sleep(1500); }
+  check("stage: the picture is kept after reload", await js(`document.querySelector("#chart-stage img.stage-layer")?.naturalWidth === 400`), "");
+  await js(`document.querySelector('#chart-stage [data-stage="remove"]').click()`); await sleep(400);
+  await js(`document.querySelector('#chart-stage [data-open="candles"]').click()`);
+  await sleep(500); await js(`document.getElementById("dock")?.click()`);   // it opens floating; the checks want it filling the screen
+  }
   // Live candles would change the newest candle while the checks below compare it with the engine: off until the Phase 16 section.
   await until(`!!document.getElementById("live-candles")`, 180000);
   if (await js(`!!document.getElementById("live-candles")?.checked`)) await click("live-candles");
@@ -1438,7 +1472,7 @@ try {
     check("arrange: closing chart 1 makes the next one chart 1 and fills the space", Object.keys(seven).length === 7 && !!seven[1] && !seven[2] && filled(seven)
       && (await js(`JSON.parse(localStorage.getItem("chart.workspace.v1")).cells[0].selection.interval`)) === market2, JSON.stringify(seven));
     for (const n of [3, 4, 5, 6, 7, 8]) { await click(`c${n}-close`); await sleep(150); }
-    check("arrange: the last chart fills everything and has no close button", JSON.stringify(await at()) === '{"1":[0,0,100,100]}' && await js(`!document.getElementById("close")`), JSON.stringify(await at()));
+    check("arrange: the last chart fills everything and can still be closed", JSON.stringify(await at()) === '{"1":[0,0,100,100]}' && await js(`!!document.getElementById("close")`), JSON.stringify(await at()));
     // Put the first two charts back on their usual timeframes for the checks that follow.
     const back = await js(`(() => { const w = JSON.parse(localStorage.getItem("chart.workspace.v1")); return w.cells.slice(0, 2).map((c) => c.selection.interval).join(); })()`);
     if (back === "1h,5m") { await click("chart-layout-2v"); await until(`!!document.getElementById("c2-close")`, 10000); await js(`(() => { const g = document.getElementById("grip"); g.focus(); g.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true })); })()`); await sleep(300);
@@ -1994,7 +2028,7 @@ try {
       check("arrange: on a narrow screen panels stand below each other", tops.every((r) => r[0] === tops[0][0] && r[1] === tops[0][1] && r[2] >= 300), JSON.stringify(tops));
       await snap("65d-narrow");
       await send("Emulation.clearDeviceMetricsOverride"); await sleep(500);
-      await js(`localStorage.removeItem("terminal.v1")`); await js(`location.reload()`); await sleep(2000); await openCharts();
+      await js(`localStorage.setItem("terminal.v1", "{}")`); await js(`location.reload()`); await sleep(2000); await openCharts();
       await until(`(document.getElementById("readout")?.textContent || "").length > 10`, 180000);
       await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
     }
@@ -2969,11 +3003,11 @@ try {
     await click("tab-chart");
     await go("BTC");
     check("command line: on the Chart tab a market alone changes the chart", (await js(`document.querySelector('[role="tab"][aria-selected="true"]')?.id`)) === "tab-chart" && (await symbolValue("symbol")) === "BTC");
-    await js(`localStorage.removeItem("terminal.v1")`);
+    await js(`localStorage.setItem("terminal.v1", "{}")`);
     await js(`location.reload()`);
     await sleep(2000); await openCharts();
     await until(`(document.getElementById("readout")?.textContent || "").startsWith("BTC")`, 180000);
-    await js(`localStorage.removeItem("terminal.v1")`);
+    await js(`localStorage.setItem("terminal.v1", "{}")`);
   }
   // ---- Academy (D-090) ----------------------------------------------------------------------
   const accentPixels = () => js(`(() => {
@@ -3547,6 +3581,9 @@ try {
   check("first-visit notice returns after the storage was cleared", await until(`!!document.getElementById("first-visit")`, 240000));
   await click("first-visit-ok");
   await click("tab-chart");
+  await until(`!!document.querySelector("#chart-stage, #freshness")`, 120000);
+  await js(`document.querySelector('#chart-stage [data-open="candles"]')?.click()`);   // empty again after "delete everything" (D-177)
+  await sleep(500); await js(`document.getElementById("dock")?.click()`);   // it opens floating; the checks want it filling the screen
   check("markets load again after confirming", await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000));
   // Binance cannot be reached when the app starts, and comes back later (F-116): no reload may be needed.
   {
@@ -3571,7 +3608,7 @@ try {
     await snap("99-no-connection");
     blocked = []; await send("Network.setBlockedURLs", { urls: [] }); for (const s of sessions) raw(s, "Network.setBlockedURLs", { urls: [] });
     check("when Binance is back the market list and the chart arrive without a reload", await until(`!document.body.textContent.includes("the app keeps trying")`, 120000)
-      && (await click("tab-chart"), await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000)));
+      && (await click("tab-chart"), await js(`document.querySelector('#chart-stage [data-open="candles"]')?.click()`), await sleep(500), await js(`document.getElementById("dock")?.click()`), await until(`(document.getElementById("freshness")?.textContent || "").match(/FRESH|STALE/)`, 120000)));
     await send("Target.setAutoAttach", { autoAttach: false, waitForDebuggerOnStart: false, flatten: true });
     problems.splice(before); // the blocked requests are the point of this check
   }
@@ -3589,7 +3626,7 @@ try {
     await rc("#chart"); const foot = await boxes();
     await part("foot.numbers"); await setValue("look-foot-content", "total"); await sleep(800);
     const drawn = await js(`document.querySelector("[data-footprint]")?.dataset.footprint ?? "none"`);
-    check("a right click on a footprint opens its boxes, and the numbers follow them", foot === "foot" && / total /.test(drawn), `${foot} | ${drawn} | ${await js(`document.getElementById("chart-cell")?.textContent.slice(-300)`)}`);
+    check("a right click on a footprint opens its boxes, and the numbers follow them", foot === "foot" && / total(-short)? /.test(drawn), `${foot} | ${drawn} | ${await js(`document.getElementById("chart-cell")?.textContent.slice(-300)`)}`);
     await setValue("look-foot-content", "auto"); await closeAll();
     await setValue("chart-type", "liveheat"); await sleep(8000);
     await rc("#live-heatmap"); const heat = await boxes();

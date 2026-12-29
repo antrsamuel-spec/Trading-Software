@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 
 import { CANDLE_DEMOS, FOOTPRINT_DEMOS, type DemoResult } from "../academy/demos";
 import type { DemoRequest } from "../academy/guide";
+import { Stage } from "./Stage";
 import { LearnLink } from "../academy/LearnLink";
 import { BOOK_PROFILE, CHART_VIEW_HINTS, CHART_VIEWS, TOUR_INDICATORS, type ChartView, type TourView } from "../academy/parse";
 import { clearDrawings, drawingsFor, redoDrawing, removeDrawing, selectDrawing, selectedDrawing, subscribeDrawings, undoDrawing } from "../chart/drawings";
@@ -30,6 +31,7 @@ import { LiveHeatmapPanel, type Slots } from "./LiveHeatmapPanel";
 import { LiveScreenPanel } from "./LiveScreenPanel";
 import { LayoutIcon } from "./LayoutIcon";
 import { Grip, Tiles } from "./Tiles";
+import { dock, openFloat, undock, type Float } from "../chart/windows";
 import { addTile, evenTiles, reading, removeTile, tilesOf } from "../chart/tiles";
 import { newIndicator, type IndicatorConfig } from "../chart/indicators";
 import { useFootprint } from "../live/useFootprint";
@@ -85,17 +87,20 @@ export function defaultCells(meta: Meta, first: string): CellSettings[] {
     pick(first, "15m"), pick(other, "15m"), pick(first, "4h"), pick(other, "4h")].map(defaultCell);
 }
 
+/** What can be opened as a window from the start screen and the layout bar. */
+const WINDOWS = [["candles", "Chart"], ["footprint", "Footprint"], ["liveheat", "Heatmap"], ["livescreen", "Order book"]] as const;
+
 /** The Chart tab: up to eight charts that can be moved and resized freely (D-097, D-130). */
 export function ChartTab({ meta, zone, visible, demo = null, tourView = null, execution, onDemo, initialSymbol, onCharted, pick = null }: Props) {
   const defaults = useMemo(() => defaultCells(meta, initialSymbol ?? defaultSymbol(meta)), [meta, initialSymbol]);
   const [ws, setWs] = useState<Workspace>(() => loadWorkspace(defaults));
-  const open = ws.tiles.map((t) => t.cell).sort((a, b) => a - b), multi = open.length > 1;
+  const open = [...ws.tiles, ...ws.floats].map((t) => t.cell).sort((a, b) => a - b), multi = open.length > 1;
   /** The chart tabs (D-173); the one on screen is `ws`. */
   const [tabs, setTabs] = useState<TabsState>(() => loadTabs(defaults));
   /** The chart that keyboard shortcuts act on: the last one clicked (D-108). */
   const [active, setActive] = useState(0);
   const [help, setHelp] = useState(false);
-  const activeCell = ws.maximized ?? (open.includes(active) ? active : open[0]!);
+  const activeCell = ws.maximized ?? (open.includes(active) ? active : open[0] ?? 0);
   /** One drawing tool for every chart (D-121): picked on the floating bar, used in whichever candle chart is clicked. */
   const [tool, setTool] = useState<Tool>("none");
   const shownCells = ws.maximized !== null ? [ws.maximized] : open;
@@ -165,8 +170,16 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
   }, [meta.symbols, defaults]);
 
   // An Academy demonstration plays in the first chart, shown alone so it is large enough.
+  /** A demonstration or a market picked elsewhere needs a chart: on an empty screen it opens filling it. */
+  const openFirst = (type: ChartType) => setWs((w) => (w.tiles.length || w.floats.length ? w : { ...w, layout: CUSTOM, maximized: null, tiles: tilesOf({ cell: 0 }),
+    cells: w.cells.map((c, k) => (k === 0 ? { ...c, chartType: type } : c)) }));
   useEffect(() => {
-    if (demo && multi) setWs((w) => ({ ...w, maximized: 0 }));
+    // A demonstration or a tour needs a chart to play in.
+    if (demo || tourView) openFirst("candles");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo?.key, tourView?.key]);
+  useEffect(() => {
+    if (demo && (multi || ws.floats.length)) setWs((w) => ({ ...w, maximized: 0 }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo?.key]);
 
@@ -176,7 +189,7 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
     const kind = tourView.view in TOUR_INDICATORS ? tourView.view as keyof typeof TOUR_INDICATORS : null;
     const type: ChartType = tourView.view in CHART_VIEWS ? tourView.view as ChartView : "candles";
     setWs((w) => ({
-      ...w, maximized: w.tiles.length > 1 ? 0 : w.maximized,
+      ...w, maximized: w.tiles.length > 1 || w.floats.length ? 0 : w.maximized,
       cells: w.cells.map((c, k) => k !== 0 ? c : { ...c, chartType: type, ...(book ? { heatmap: "book" as const } : {}),
         ...(kind ? { selection: { ...c.selection, symbol: "BTC", source: sourceFor(meta, "BTC", c.selection.source), interval: TOUR_INDICATORS[kind] }, indicators: c.indicators.some((x) => x.kind === kind) ? c.indicators : [...c.indicators, newIndicator(kind, c.indicators)] } : {}) }),
     }));
@@ -200,38 +213,51 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
   }, [meta]);
 
   const charted = open.map((i) => ws.cells[i]!.selection.symbol).join();
-  useEffect(() => { onCharted?.(charted.split(",")); }, [charted, onCharted]);
+  useEffect(() => { onCharted?.(charted ? charted.split(",") : []); }, [charted, onCharted]);
   useEffect(() => {
+    if (pick) openFirst("candles");
     if (pick) updateCell(ws.maximized ?? 0, { selection: { ...ws.cells[ws.maximized ?? 0]!.selection, symbol: pick.symbol,
       source: sourceFor(meta, pick.symbol, ws.cells[ws.maximized ?? 0]!.selection.source) } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pick?.key]);
 
+  /** A new floating window showing `type`, with the market of the chart in use (D-178). */
+  const openWindow = (type: ChartType) => {
+    const free = ws.cells.findIndex((_, i) => !open.includes(i)), from = ws.cells[activeCell]!;
+    if (free < 0) return;
+    setWs((w) => ({ ...w, layout: CUSTOM, maximized: null, floats: openFloat(w.floats, free), cells: w.cells.map((c, k) => (k === free ? { ...from, chartType: type } : c)) }));
+    setActive(free);
+  };
+  const ratio = () => { const r = document.getElementById("chart-grid")?.getBoundingClientRect(); return r ? r.width / Math.max(1, r.height) : 2; };
+  /** Puts a floating window into the tiled area, or takes a tiled one out. */
+  const toggleFloat = (i: number) => setWs((w) => ({ ...w, layout: CUSTOM, maximized: null,
+    ...(w.floats.some((f) => f.cell === i) ? dock(w.tiles, w.floats, i, ratio()) : undock(w.tiles, w.floats, i)) }));
   /** A new chart: the market of the chart in use on the next longer timeframe, with the same look. */
   const add = () => {
-    const free = ws.cells.findIndex((_, i) => !open.includes(i)), from = ws.cells[activeCell]!, grid = document.getElementById("chart-grid")?.getBoundingClientRect();
+    const free = ws.cells.findIndex((_, i) => !open.includes(i)), from = ws.cells[activeCell]!;
     if (free < 0) return;
+    if (!ws.tiles.length || ws.floats.length) { openWindow(from.chartType); return; }
     const at = meta.intervals.indexOf(from.selection.interval), interval = meta.intervals[Math.min(at + 1, meta.intervals.length - 1)] ?? from.selection.interval;
     const cell = { ...from, selection: { ...from.selection, interval, days: normalizeDays(meta, interval, meta.default_lookback_days[interval] ?? from.selection.days) } };
-    setWs((w) => ({ ...w, layout: CUSTOM, maximized: null, tiles: addTile(w.tiles, activeCell, free, grid ? grid.width / Math.max(1, grid.height) : 2),
+    setWs((w) => ({ ...w, layout: CUSTOM, maximized: null, tiles: addTile(w.tiles, activeCell, free, ratio()),
       cells: w.cells.map((c, k) => (k === free ? cell : c)) }));
     setActive(free);
   };
   /** Closes a chart. Chart 1 always exists (the Academy plays in it): if it is closed, the next chart becomes chart 1. */
   const close = (i: number) => setWs((w) => {
-    if (w.tiles.length < 2) return w;
-    let tiles = removeTile(w.tiles, i), cells = w.cells;
-    if (i === 0) {
-      const next = Math.min(...tiles.map((t) => t.cell));
-      tiles = tiles.map((t) => (t.cell === next ? { ...t, cell: 0 } : t));
+    let tiles = !w.tiles.some((t) => t.cell === i) ? w.tiles : w.tiles.length > 1 ? removeTile(w.tiles, i) : [], floats = w.floats.filter((f) => f.cell !== i), cells = w.cells;
+    if (i === 0 && (tiles.length || floats.length)) {
+      const next = Math.min(...[...tiles, ...floats].map((t) => t.cell)), renumber = (t: Float) => (t.cell === next ? { ...t, cell: 0 } : t);
+      tiles = tiles.map(renumber); floats = floats.map(renumber);
       cells = cells.map((c, k) => (k === 0 ? w.cells[next]! : k === next ? w.cells[0]! : c));
     }
-    return { ...w, layout: CUSTOM, tiles, cells, maximized: null };
+    return { ...w, layout: CUSTOM, tiles, floats, cells, maximized: null };
   });
   const show = (next: Switched) => { setTabs(next.state); setWs(next.ws); setTool("none"); selectDrawing(null); };
   const newTab = () => {
     const blank = cleanWorkspace(null, defaults);
-    show(addTab(tabs, ws, { ...blank, cells: blank.cells.map((c, k) => (k === 0 ? ws.cells[activeCell]! : c)) }));
+    // A new tab is an empty screen; the first window opened on it starts from the chart in use.
+    show(addTab(tabs, ws, { ...blank, layout: CUSTOM, tiles: [], floats: [], cells: blank.cells.map((c, k) => (k === 0 ? ws.cells[activeCell]! : c)) }));
   };
   const tabStrip = (
     <WorkspaceTabs state={tabs} onSwitch={(id) => show(switchTab(tabs, id, ws, defaults))} onAdd={newTab}
@@ -246,7 +272,7 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
         onSettings={(patch) => updateCell(i, patch)}
         onLookAll={(look) => ws.cells.forEach((cell, k) => updateCell(k, { style: { ...cell.style, look } }))}
         demo={i === 0 ? demo : null} execution={execution} onDemo={i === 0 ? onDemo : undefined}
-        multi={multi} maximized={ws.maximized === i} tool={tool} onToolDone={() => setTool("none")}
+        multi={multi} maximized={ws.maximized === i} floating={ws.floats.some((f) => f.cell === i)} onFloat={() => toggleFloat(i)} tool={tool} onToolDone={() => setTool("none")}
         onMaximize={() => setWs((w) => ({ ...w, maximized: w.maximized === i ? null : i }))} onClose={() => close(i)} />
     </IdPrefix.Provider>
   );
@@ -264,20 +290,25 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
           {LAYOUT_PRESETS.map((p) => (
             <button key={p.id} type="button" id={`chart-layout-${p.id}`} role="radio" aria-checked={ws.layout === p.id}
               className={ws.layout === p.id ? "active" : ""} title={p.label}
-              onClick={() => setWs((w) => ({ ...w, layout: p.id, tiles: tilesOf(p.tree), maximized: null }))}>
+              onClick={() => setWs((w) => ({ ...w, layout: p.id, tiles: tilesOf(p.tree), floats: [], maximized: null }))}>
               <LayoutIcon node={p.tree} />
             </button>
           ))}
         </div>
         <button type="button" id="chart-add" className="btn ghost" disabled={open.length >= MAX_CHARTS} onClick={add}
           title={open.length >= MAX_CHARTS ? `${MAX_CHARTS} charts are the most` : "Open another chart next to the one in use"}>+ Add chart</button>
+        <select id="chart-open" className="btn ghost" aria-label="Open a floating window" value="" disabled={open.length >= MAX_CHARTS}
+          onChange={(e) => { if (e.target.value) openWindow(e.target.value as ChartType); }}>
+          <option value="">+ Window…</option>
+          {WINDOWS.map(([type, label]) => <option key={type} value={type}>{label}</option>)}
+        </select>
         {multi && (
           <label title="Changing the market in one chart changes it in all of them; each keeps its own timeframe">
             <input id="link-markets" type="checkbox" checked={ws.link} onChange={(e) => setWs((w) => ({ ...w, link: e.target.checked }))} />
             Same market in all charts
           </label>
         )}
-        {multi && (
+        {ws.tiles.length > 1 && (
           <button type="button" id="chart-layout-reset" className="btn ghost" title="Share the space equally again"
             onClick={() => setWs((w) => ({ ...w, tiles: w.layout === CUSTOM ? evenTiles(reading(w.tiles).map((t) => t.cell)) : tilesOf(presetById(w.layout).tree) }))}>Equal sizes</button>
         )}
@@ -304,7 +335,14 @@ export function ChartTab({ meta, zone, visible, demo = null, tourView = null, ex
             onClear={() => { if (drawMarket) clearDrawings(drawMarket); }} />
         )}
         <div className="chart-grid" id="chart-grid" data-layout={ws.layout}>
-          <Tiles tiles={ws.tiles} alone={ws.maximized} renderCell={renderCell} onTiles={(tiles, moved) => setWs((w) => ({ ...w, tiles, ...(moved ? { layout: CUSTOM } : {}) }))} />
+          {/* With nothing docked the start screen shows, and floating windows lie on it. */}
+          {ws.tiles.length === 0 && (
+            <Stage id="chart-stage" zone={zone} visible={visible}>
+              {WINDOWS.map(([type, label]) => <button key={type} type="button" className="btn" data-open={type} onClick={() => openWindow(type)}>+ {label}</button>)}
+            </Stage>
+          )}
+          {open.length > 0 && <Tiles tiles={ws.tiles} floats={ws.floats} over={ws.tiles.length === 0} alone={ws.maximized} renderCell={renderCell}
+            onTiles={(tiles, moved) => setWs((w) => ({ ...w, tiles, ...(moved ? { layout: CUSTOM } : {}) }))} onFloats={(floats) => setWs((w) => ({ ...w, floats }))} />}
         </div>
       </div>
     </div>
@@ -324,6 +362,8 @@ interface PanelProps {
   onDemo?: (key: string, result: DemoResult | "loading") => void;
   multi: boolean;
   maximized: boolean;
+  floating?: boolean;
+  onFloat?: () => void;
   onMaximize: () => void;
   onClose?: () => void;
   /** Keyboard shortcuts act on this chart (D-108) */
@@ -335,7 +375,7 @@ interface PanelProps {
 }
 
 /** One chart of the layout: its own market, timeframe, chart type, gamma, heatmap and indicators. */
-export function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, onMaximize, onClose, active, onActivate, onLookAll,
+export function ChartPanel({ meta, zone, visible, index, settings, onSettings, demo = null, execution, onDemo, multi, maximized, floating = false, onFloat, onMaximize, onClose, active, onActivate, onLookAll,
   tool, onToolDone }: PanelProps) {
   const pid = usePid();
   const { selection, chartType, gamma: showGamma, heatmap: heatMode, indicators, paneSizes, live, ticking, screen, style, footprint: fp } = settings;
@@ -544,7 +584,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
     <div className={`chart-cell${multi ? " framed" : ""}${multi && active ? " active" : ""}`} id={pid("chart-cell")} data-cell={index}
       onPointerDownCapture={onActivate}>
       <div className="toolbar chart-bar" data-grip={onClose ? "self" : undefined}>
-        {onClose && multi && !maximized && <Grip id={pid("grip")} name={`chart ${index + 1}`} />}
+        {onClose && (multi || floating) && !maximized && <Grip id={pid("grip")} name={`chart ${index + 1}`} />}
         {multi && <b id={pid("cell-title")} className={`cell-no${active ? " active" : ""}`} data-view={chartType}
           title={`Chart ${index + 1}: ${CHART_VIEWS[chartType]} of ${selection.symbol}. ${CHART_VIEW_HINTS[chartType]}.`}>{index + 1}</b>}
         <select id={pid("chart-type")} className="chart-type" aria-label="Chart type" title={CHART_VIEW_HINTS[chartType]} value={chartType}
@@ -618,11 +658,15 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
             detail={[shown?.continuity, quality && `Data check: ${quality.present_pct}% of expected bars present`,
               shown && `${shown.cache.days_from_cache} of ${shown.cache.days_total} days from this browser's saved copy`].filter(Boolean).join("\n")} />}
         </span>
-        {multi && (
+        {onFloat && !maximized && (
+          <button type="button" id={pid("dock")} className="bar-key" aria-pressed={!floating} aria-label={floating ? "Dock this window" : "Let this window float"}
+            title={floating ? "Dock: give it its own place in the layout" : "Float: move it freely over the screen"} onClick={onFloat}>{floating ? "⊞" : "⧉"}</button>
+        )}
+        {(multi || floating) && (
           <button type="button" id={pid("maximize")} className="bar-key" aria-pressed={maximized} aria-label={maximized ? "Back to layout" : "Enlarge"}
             title={maximized ? "Back to the layout" : "Show this chart alone"} onClick={onMaximize}>{maximized ? "▣" : "□"}</button>
         )}
-        {onClose && multi && !maximized && <button type="button" id={pid("close")} className="bar-key" aria-label={`Close chart ${index + 1}`} title="Close this chart; the others fill its space" onClick={onClose}>×</button>}
+        {onClose && !maximized && <button type="button" id={pid("close")} className="bar-key" aria-label={`Close chart ${index + 1}`} title="Close this window" onClick={onClose}>×</button>}
       </div>
       {chartType === "liveheat" && (
         <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}:${chartType}`}><LiveHeatmapPanel symbol={meta.symbols.find((s) => s.symbol === selection.symbol)} zone={zone} visible={visible}
