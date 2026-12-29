@@ -4,6 +4,23 @@ import { useState } from "react";
 import type { BacktestResponse } from "../api";
 import { money, percent } from "../format";
 
+/** Slippage is already inside the fill prices, so it is added back with the commission; funding received lowers the costs. */
+export function costBreakdown(m: { net_pnl: number; total_commission: number; total_slippage: number; total_funding?: number }) {
+  const costs = m.total_commission + m.total_slippage - (m.total_funding ?? 0), gross = m.net_pnl + costs;
+  return { gross, costs, warning: gross <= 0 ? "Lost money even before costs." : costs > gross ? "Costs are larger than the profit before costs: the trading itself made money and the fees took it." : "" };
+}
+
+export function CostLine({ result }: { result: BacktestResponse }) {
+  const m = result.metrics, c = costBreakdown(m);
+  if (!m.trades) return null;
+  return (
+    <p className="small" id="bt-costs-line">
+      Before costs {money(c.gross)} · commission {money(-m.total_commission)} · slippage {money(-m.total_slippage)}{m.total_funding ? ` · funding ${money(m.total_funding)}` : ""} · net <b className={m.net_pnl >= 0 ? "up" : "down"}>{money(m.net_pnl)}</b>
+      {c.warning && <span className="down"> · {c.warning}</span>}
+    </p>
+  );
+}
+
 export function BenchmarkLine({ result }: { result: BacktestResponse }) {
   const b = result.benchmark_metrics;
   if (!b) return null;

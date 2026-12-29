@@ -63,6 +63,7 @@ Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed
 
 - Item 15: buy and hold over the same window, capital and costs, funding included, as a line and in figures.
 - Item 16: expectancy, average R, Sortino, Calmar, losing streak, time under water, MAE and MFE, splits by hour, weekday, month, side and regime.
+- Item 18, part: before costs, costs and net side by side with a warning; maker and taker fee presets (from the example on Binance's help page; the live fee table could not be read). Not built: slippage that grows with size or follows a recorded spread.
 - Item 17: the two drawdowns are explained and labelled (candle by candle against trade by trade; `tests/test_drawdowns.py`).
 
 Owner's rule since 29 December: finished, tested work is committed, merged and pushed without asking; Phase 5 needs a yes.
