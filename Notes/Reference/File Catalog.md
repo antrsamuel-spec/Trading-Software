@@ -686,6 +686,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/columns.test.ts` | Tests: columns a table leaves out |
 | `frontend/src/columns.ts` | Choosing which columns a table shows (customisation C5): right-click a heading |
 | `frontend/src/conditions.test.ts` | Tests: alert rules |
+| `frontend/src/costs.test.ts` | Tests: gross, costs and net side by side |
 | `frontend/src/cumDelta.test.ts` | Cumulative delta for condition alerts ([[D-182 Cumulative delta alerts\|D-182]]): bought minus sold since midnight UTC, from the exchange's candles |
 | `frontend/src/datasets.test.ts` | Tests: data as files |
 | `frontend/src/dayLayer.test.ts` | Tests: the range that options expected ([[D-144 Options desk, rates and the world\|D-144]]); time quarters ([[D-144 Options desk, rates and the world\|D-144]]) |

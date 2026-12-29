@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 109616,
-  "lines": 896,
-  "sha256": "095a4d02f2cfa0d6a29870db022cb874c0ba8880d239d14fc3fb1de694e5f088"
+  "bytes": 110157,
+  "lines": 899,
+  "sha256": "810e2393b85eaa569575c245e794b6579c6faebf9d98325f27b6d05f79a6739b"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5190,9 +5190,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 6087,
-  "lines": 80,
-  "sha256": "cb9771697cda4b3969851b6dbb0d12830fefca564f933290e8a21bfcb3001a7a"
+  "bytes": 6341,
+  "lines": 81,
+  "sha256": "4729f73d0c22d88b5e764cc0c5c6aa9a26bfc57846e1a608282b60e149b710a3"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -6810,9 +6810,9 @@
   "sha256": "e0e32ad5a72ebc43578ffd2c7bc33aa8860f4aa63adb5f66fdd635d5562a02c8"
  },
  "frontend/src/components/BacktestTab.tsx": {
-  "bytes": 16137,
-  "lines": 337,
-  "sha256": "27fd38cded45d012cb13a360f269adc04c042ed6adec7200e837ccedfd2b81dc"
+  "bytes": 16186,
+  "lines": 338,
+  "sha256": "5538ee0dce42e982e7386ab09bf287b5e0f66bb34d4bd83acf2269cfc32aaf35"
  },
  "frontend/src/components/BandChart.tsx": {
   "bytes": 4690,
@@ -6820,9 +6820,9 @@
   "sha256": "87658947b11329c890bbe26c0cbae790d5308fac94cb6b340308d67b45390e1f"
  },
  "frontend/src/components/BesideResults.tsx": {
-  "bytes": 2002,
-  "lines": 40,
-  "sha256": "78d933ce996030a2d5c07c839ede8708bd44b572516c0a0cd2c2e42e7e8f08e7"
+  "bytes": 3122,
+  "lines": 57,
+  "sha256": "b69924e36d5f67fd125286d8137ba76ca8458a1bacef57889d6652eff7bf25b0"
  },
  "frontend/src/components/BuilderTab.tsx": {
   "bytes": 22357,
@@ -6895,9 +6895,9 @@
   "sha256": "79f74615f9ecc89a4a2e290616a985726725aae613d53a61e95320b3a493f571"
  },
  "frontend/src/components/Forms.tsx": {
-  "bytes": 7975,
-  "lines": 144,
-  "sha256": "8fe76b6985768d96e086cc79966840fbe3f15ea60757a4cda400a7157c0fc24f"
+  "bytes": 8629,
+  "lines": 147,
+  "sha256": "618007e1ebab754ce4d840e1a7914129ca6089bce24d6cadb32179aefdc09cd5"
  },
  "frontend/src/components/FreshnessBadge.tsx": {
   "bytes": 1840,
@@ -7148,6 +7148,11 @@
   "bytes": 6661,
   "lines": 72,
   "sha256": "a6df8a5d4680b69dd938f49948af21c3d0f28fe62662d0c0ae84e3808553842a"
+ },
+ "frontend/src/costs.test.ts": {
+  "bytes": 812,
+  "lines": 10,
+  "sha256": "7683d8260a78cc0c848e19173f4ba04f347484fcb7dbf5eb035a8027edfaa2d5"
  },
  "frontend/src/cumDelta.test.ts": {
   "bytes": 1954,

@@ -133,6 +133,9 @@ export function CostsForm({ meta, symbol, value, standard, onChange, idPrefix }:
       {percent
         ? field("ratePercent", "Commission", "% of value per side", "Binance's standard taker rate; change it if your fee tier differs", "commission-rate")
         : field("commission", "Commission", "$ per contract per side", "Placeholder until you set your broker's real figure", "commission")}
+      {percent && <span className="cost-presets">{([["0.05", "Market orders (taker) 0.05 %"], ["0.02", "Resting limit orders (maker) 0.02 %"]] as const).map(([rate, label]) => (
+        <button key={rate} type="button" className="btn ghost" id={`${idPrefix}-fee-${rate === "0.05" ? "taker" : "maker"}`} aria-pressed={value.ratePercent === rate}
+          title="Binance USDⓈ-M futures, regular user: the example on Binance's fee help page (updated 1 May 2026). The live fee table could not be read; check your own tier. The test's market orders pay the taker rate." onClick={() => onChange({ ...value, ratePercent: rate })}>{label}</button>))}</span>}
       {field("slippage", "Slippage", "ticks", "Ticks against you on market orders and triggered stops", "slippage")}
       {field("capital", "Starting capital", "$", "Used for % drawdown, % risk sizing and the Sharpe ratio", "capital")}
       <button id={`${idPrefix}-reset-costs`} type="button" disabled={!changed} onClick={() => onChange(standard)}>

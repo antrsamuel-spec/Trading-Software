@@ -17,7 +17,7 @@ import { costFields, orderflowSelection, ownRisk, positioningSelection, standard
 import { DataSelector, defaultSymbol } from "./DataSelector";
 import { CostsForm, describeRisk, RiskForm, Step } from "./Forms";
 import { FreshnessBadge } from "./FreshnessBadge";
-import { BenchmarkLine, SplitTable } from "./BesideResults";
+import { BenchmarkLine, CostLine, SplitTable } from "./BesideResults";
 import { MetricsGrid } from "./MetricsGrid";
 import { SeriesChart } from "./SeriesChart";
 import { defaultParamText, parseParams, StrategyPicker, type ParamText } from "./StrategyForm";
@@ -272,6 +272,7 @@ export function BacktestTab({ meta, strategies, zone, onOptimize, onRobustness, 
           {repro && <div id="bt-repro" className={repro.startsWith("Identical") ? "ok" : "banner"}>{repro}</div>}
 
           <MetricsGrid metrics={result.metrics} id="bt-metrics" />
+          <CostLine result={result} />
           <BenchmarkLine result={result} />
 
           <div className="chart-pair">
