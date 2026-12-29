@@ -74,6 +74,13 @@ const listed = <T,>(steps: T[][], key: keyof Omit<Sources, "now">) => {
 
 const replays: Record<Condition["kind"], () => Promise<number>> = {
   price: () => candles({ kind: "price", dir: "above", level: 105 }, [[100], [106], [107]]),
+  level: () => {
+    // Hourly candles: the whole day before reaches 110, then today comes up to it, twice.
+    const feed = new CandleFeed("BTCUSDT", "1h", deps()), midnight = T0 - (T0 % 86_400_000);
+    const hour = (h: number, high: number) => feed.onMessage(JSON.stringify({ data: { e: "kline", E: midnight + h * 3_600_000 + 1000, k: { t: midnight + h * 3_600_000, o: "100", h: String(high), l: "100", c: "100", v: "1", x: false } } }));
+    for (let h = -24; h < 0; h++) hour(h, h === -5 ? 110 : 105);
+    return fires({ kind: "level", line: "Previous day high" }, [108, 111, 112].map((high) => () => { hour(0, high); }), () => ({ ...quiet, bars: [...feed.bars.values()] }));
+  },
   move: () => candles({ kind: "move", pct: 5, minutes: 2 }, [[100], [101], [102], [110]]),
   indicator: () => candles({ kind: "indicator", config: { id: "a", kind: "sma", params: { length: 2 } }, line: 0, dir: "above", level: 105 }, [[100], [100], [120], [120]]),
   volume: () => candles({ kind: "volume", times: 3, bars: 2 }, [[100], [100], [100], [100, 90]]),

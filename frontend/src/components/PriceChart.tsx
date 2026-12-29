@@ -1,3 +1,4 @@
+import { liqMarks } from "../chart/liquidations";
 import { takerRows, type TakerData } from "../chart/takerDelta";
 import { NATIVE } from "../chart/intervals";
 import { KLINES_URL } from "../live/candleFeed";
@@ -351,6 +352,16 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const layer = createSeriesMarkers(h.candles, found.map((d) => (d.side === "sell"
       ? { time: bars[d.index]!.time as Time, position: "aboveBar" as const, shape: "arrowDown" as const, color: palette.down }
       : { time: bars[d.index]!.time as Time, position: "belowBar" as const, shape: "arrowUp" as const, color: palette.up })).sort((a, b) => Number(a.time) - Number(b.time)));
+    return () => { try { layer.detach(); } catch { /* the chart is gone already */ } };
+  }, [outputs, themeVersion]);
+
+  // Liquidations on the price chart: a square under the candle for closed longs, above it for closed shorts.
+  useEffect(() => {
+    const h = handles.current, bars = payload?.bars ?? [];
+    const found = indicators.filter((c) => c.kind === "liq").flatMap((c) => { const b = outputs.get(c.id)?.liquidations; return b ? liqMarks(bars, b, cleanParams("liq", c.params).mark!) : []; });
+    if (!h || !found.length) return;
+    const layer = createSeriesMarkers(h.candles, found.map((m) => ({ time: m.time as Time, position: m.side === "long" ? "belowBar" as const : "aboveBar" as const,
+      shape: "square" as const, color: m.side === "long" ? palette.down : palette.up, text: compact(m.usd) })));
     return () => { try { layer.detach(); } catch { /* the chart is gone already */ } };
   }, [outputs, themeVersion]);
 

@@ -6,6 +6,7 @@ import { INDICATORS, newIndicator, indicatorTitle } from "../chart/indicators";
 import type { Trade } from "./tape";
 import { check, fresh, type Condition, type Memory, type Rule, type Snapshot } from "./conditions";
 import { INTERVAL_S } from "./candleFeed";
+import { LEVEL_LINES } from "../chart/keyLevels";
 
 export const ALERTS_KEY = "alerts.v1";
 export const MAX_ALERTS = 30, LOG_KEPT = 50;
@@ -16,7 +17,7 @@ export interface AlertState { v: 1; rules: Alert[]; log: Fired[] }
 
 /** The kinds that have live data in the app. Strategy signals do not yet. */
 export const KINDS: { kind: Condition["kind"]; label: string }[] = [
-  { kind: "price", label: "Price crosses" }, { kind: "move", label: "Price moves %" }, { kind: "indicator", label: "Indicator value" },
+  { kind: "price", label: "Price crosses" }, { kind: "level", label: "Price touches a key level" }, { kind: "move", label: "Price moves %" }, { kind: "indicator", label: "Indicator value" },
   { kind: "volume", label: "Volume spike" }, { kind: "trade", label: "Large trade" }, { kind: "imbalance", label: "Order book imbalance" },
   { kind: "news", label: "Headline with a word" }, { kind: "event", label: "Calendar event soon" },
   { kind: "funding", label: "Funding rate" }, { kind: "oi", label: "Open interest change %" }, { kind: "liquidations", label: "Liquidations" },
@@ -28,6 +29,7 @@ export const ALERT_INDICATORS = INDICATORS.filter((d) => ["sma", "ema", "bb", "v
 export function newCondition(kind: Condition["kind"]): Condition {
   switch (kind) {
     case "price": return { kind, dir: "above", level: 1 };
+    case "level": return { kind, line: "Previous day high" };
     case "move": return { kind, pct: 2, minutes: 15 };
     case "indicator": return { kind, config: newIndicator("rsi", []), line: 0, dir: "above", level: 70 };
     case "volume": return { kind, times: 3, bars: 20 };
@@ -50,6 +52,7 @@ const dir = (x: unknown) => x === "above" || x === "below";
 function sound(c: Condition): boolean {
   switch (c?.kind) {
     case "price": return dir(c.dir) && num(c.level);
+    case "level": return LEVEL_LINES.includes(c.line);
     case "move": return num(c.pct) && c.pct !== 0 && num(c.minutes) && c.minutes > 0;
     case "indicator": return dir(c.dir) && num(c.level) && num(c.line) && ALERT_INDICATORS.some((d) => d.kind === c.config?.kind);
     case "volume": return num(c.times) && c.times > 0 && Number.isInteger(c.bars) && c.bars > 0;
@@ -80,7 +83,7 @@ export function cleanAlerts(raw: unknown): AlertState {
   return { v: 1, rules, log };
 }
 
-const BAR_KINDS = new Set(["price", "move", "indicator", "volume"]);
+const BAR_KINDS = new Set(["price", "level", "move", "indicator", "volume"]);
 export const needs = (a: Rule) => ({
   bars: a.conditions.some((c) => BAR_KINDS.has(c.kind)),
   market: a.conditions.some((c) => c.kind === "trade" || c.kind === "imbalance"),
@@ -135,6 +138,7 @@ function words(c: Condition): string {
   switch (c.kind) {
     case "strategy": return `strategy ${c.id}: ${c.side} entry`;
     case "price": return `price ${c.dir} ${c.level}`;
+    case "level": return `price touches the ${c.line[0]!.toLowerCase()}${c.line.slice(1)}`;
     case "move": return `${c.pct > 0 ? "up" : "down"} ${Math.abs(c.pct)} % in ${c.minutes} min`;
     case "indicator": return `${indicatorTitle(c.config)} ${c.dir} ${c.level}`;
     case "volume": return `volume ${c.times}× the last ${c.bars} candles`;
