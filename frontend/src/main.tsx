@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 
 import { AccountGate } from "./account/AccountGate";
 import { App } from "./App";
+import { watchColumns } from "./columns";
 import { watchErrors } from "./errorLog";
 import { applyAppearance, loadAppearance } from "./theme";
 import "@fontsource-variable/space-grotesk";
@@ -13,6 +14,7 @@ import "./legal/legal.css";
 import "./account/account.css";
 
 watchErrors(window);
+watchColumns();
 // Apply the saved layout and colours before the first paint (no flash of the default theme).
 applyAppearance(loadAppearance(), false);
 

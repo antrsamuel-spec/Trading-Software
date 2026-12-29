@@ -2,6 +2,7 @@ import {
   DEFAULT_APPEARANCE, LAYOUTS, NAME_LENGTH, PRESETS, TOKENS, NUMBER_FONTS, ROW_HEIGHTS, TOPBAR_PARTS, UI_FONTS, UI_SIZE, resolvePalette, useThemeVersion,
   type Appearance, type TokenKey,
 } from "../theme";
+import { showEveryColumn } from "../columns";
 import { ShortcutKeys } from "./ShortcutKeys";
 import { useEffect, useRef } from "react";
 
@@ -93,6 +94,9 @@ export function AppearanceTab({ appearance, onChange }: Props) {
           {ROW_HEIGHTS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
         </select>
       </label>
+
+      <p><button type="button" className="btn ghost" id="ap-columns" onClick={() => { showEveryColumn(); window.location.reload(); }}>Show every table column again</button>
+        <small className="muted"> Right-click a table heading to hide a column.</small></p>
 
       <div className="top-parts" id="ap-top">
         <b>In the top bar</b>
