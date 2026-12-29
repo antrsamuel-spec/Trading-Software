@@ -5,14 +5,11 @@
 - Brief: `docs/OBRIUM-BRIEF.md` (the owner's text; not in git, the repository is public).
 - Approved on 28 December 2026: Phase 0 and Phase 1 on local branches. On the owner's yes, both were pushed, merged into `main` and deployed (`10da0bf`), and the live site was checked.
 - Branches, stacked (now in `main`): `obrium-0-audit` → `phase-0-obrium` → `phase-1-trust`.
-- Rules: ask before pushing, deploying, deleting a feature, adding a large dependency or changing stored data formats; one commit per item with its number.
+- Rules: ask before deleting a feature, adding a large dependency or changing stored data formats; one commit per item with its number.
 
 ## Workspace (the owner's DeepCharts-style wish, `docs/WORKSPACE.md`)
 
-- W1, empty start screens (D-177): built on branch `w1-start-screen`, not pushed. W2 floating windows for Charts (D-178): built for Charts and the Terminal on `w2-windows`, not pushed. Next: W3, every kind of view as a window.
-
-- W3 trade-list window (D-180), W4 footprint shapes (D-179) and settings templates (D-181); item 7 cumulative delta alerts (D-182).
-- Item 4, heatmap history (D-185): connect screen and drawing built ("Recorded history…" in the live heatmap); only a recorder on this computer.
+- W1 empty start screens (D-177), W2 floating windows (D-178), trade-list window (D-180), footprint shapes (D-179), settings templates (D-181): all live.
 
 ## Done (live)
 
@@ -43,18 +40,20 @@ On the owner's yes, merged into `main` (`b326bfa`), pushed and deployed; the liv
 
 Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed; the news feed counted as stopped after 3 quiet minutes, open; a count of order book pixels that depends on the market).
 
-## In progress
+## Phase 2 now (29 December, all live)
 
-- Item 7 (D-174, D-175), branch `item-7-condition-alerts`, not pushed: usable in the bell's panel for price, move, indicator, volume, large trade, book imbalance, headline and calendar; checked in Chrome with live data. Open: funding, open interest, cumulative delta, liquidations, strategy signals, and tests on recorded market data. Full browser check, 29 December: 734 passed, 1 failed (the new footprint check did not wait for the trades to load; it now waits, and passed twice run on its own).
+- Item 4, heatmap history (D-185): the heatmap reads a recorder on this computer.
+- Item 6, recorder: built; the 72-hour run is the owner's to do.
+- Item 7, condition alerts (D-174 to D-176, D-182, D-186): 13 kinds, each replayed in `alertsReplay.test.ts` with made-up messages in the exchange's format (its data may not be committed). Alerts are checked only while the page is open.
+- Item 5, Telegram: not started; needs a bot the owner creates.
+- Item 8, Bybit: not started; its terms have to be read first.
 
-## Workspace (requested 29 December)
-
-Plan in `docs/WORKSPACE.md`: empty start screen, floating and snapping windows, deepest settings. Condition alerts are live (`baf49c6`); funding, open interest and liquidation alerts are on a local branch.
+Owner's rule since 29 December: finished, tested work is committed, merged and pushed without asking; Phase 5 needs a yes.
 
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.
-2. Decide whether a quiet news feed should still count as "Stopped" after 3 minutes.
+2. A Telegram bot, for alerts with the page closed.
 3. A 72-hour run of the recorder on their computer.
 
 ## Not done
