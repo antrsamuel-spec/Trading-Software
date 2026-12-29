@@ -14,12 +14,13 @@ export interface Alert extends Rule { name: string; memory: Memory }
 export interface Fired { rule: string; symbol: string; text: string; time: number; value: number | null }
 export interface AlertState { v: 1; rules: Alert[]; log: Fired[] }
 
-/** The kinds that have live data in the app. Cumulative delta and strategy signals do not yet. */
+/** The kinds that have live data in the app. Strategy signals do not yet. */
 export const KINDS: { kind: Condition["kind"]; label: string }[] = [
   { kind: "price", label: "Price crosses" }, { kind: "move", label: "Price moves %" }, { kind: "indicator", label: "Indicator value" },
   { kind: "volume", label: "Volume spike" }, { kind: "trade", label: "Large trade" }, { kind: "imbalance", label: "Order book imbalance" },
   { kind: "news", label: "Headline with a word" }, { kind: "event", label: "Calendar event soon" },
   { kind: "funding", label: "Funding rate" }, { kind: "oi", label: "Open interest change %" }, { kind: "liquidations", label: "Liquidations" },
+  { kind: "cumdelta", label: "Cumulative delta" },
 ];
 /** Indicators that draw a line a level can be compared with. */
 export const ALERT_INDICATORS = INDICATORS.filter((d) => ["sma", "ema", "bb", "vwap", "rsi", "macd", "atr", "stoch"].includes(d.kind));
@@ -37,6 +38,7 @@ export function newCondition(kind: Condition["kind"]): Condition {
     case "funding": return { kind, dir: "above", level: 0.05 };
     case "oi": return { kind, pct: 3, minutes: 60 };
     case "liquidations": return { kind, minUsd: 1_000_000, minutes: 5 };
+    case "cumdelta": return { kind, dir: "above", level: 1000 };
     default: return { kind: "price", dir: "above", level: 1 };
   }
 }
@@ -54,7 +56,7 @@ function sound(c: Condition): boolean {
     case "imbalance": return (c.side === "bids" || c.side === "asks") && num(c.ratio) && c.ratio > 0;
     case "news": return typeof c.keyword === "string" && c.keyword.trim().length > 0;
     case "event": return num(c.minutes) && c.minutes > 0 && (c.match === undefined || typeof c.match === "string");
-    case "funding": return dir(c.dir) && num(c.level);
+    case "funding": case "cumdelta": return dir(c.dir) && num(c.level);
     case "oi": return num(c.pct) && c.pct !== 0 && num(c.minutes) && c.minutes > 0 && c.minutes <= 1440;
     case "liquidations": return num(c.minUsd) && c.minUsd > 0 && num(c.minutes) && c.minutes > 0 && c.minutes <= 1440;
     default: return false;   // kinds without live data are not run
@@ -82,7 +84,8 @@ export const needs = (a: Rule) => ({
   market: a.conditions.some((c) => c.kind === "trade" || c.kind === "imbalance"),
   news: a.conditions.some((c) => c.kind === "news"),
   events: a.conditions.some((c) => c.kind === "event"),
-  deriv: a.conditions.some((c) => c.kind === "funding" || c.kind === "liquidations" || c.kind === "oi"),
+  deriv: a.conditions.some((c) => c.kind === "funding" || c.kind === "liquidations" || c.kind === "oi" || c.kind === "cumdelta"),
+  delta: a.conditions.some((c) => c.kind === "cumdelta"),
   interest: a.conditions.some((c) => c.kind === "oi"),
 });
 
@@ -97,6 +100,7 @@ export interface Sources {
   funding: Snapshot["funding"];
   openInterest: Snapshot["openInterest"];
   liquidations: Snapshot["liquidations"];
+  cumDelta?: number | null;
 }
 
 /** Money resting within 1 % of the middle price on each side. */
@@ -118,7 +122,7 @@ export function snapshot(a: Rule, s: Sources, digits: number): Snapshot {
     bars: s.bars.map((b) => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, provisional: !b.closed })),
     trades: s.trades.filter((t) => s.now - t.t <= 120_000).map((t) => ({ time: t.t, usd: t.p * t.q, buy: !t.sell })),
     book: s.book, news: s.news, events: s.events,
-    funding: s.funding, openInterest: s.openInterest, liquidations: s.liquidations, signals: [], cumDelta: null,
+    funding: s.funding, openInterest: s.openInterest, liquidations: s.liquidations, signals: [], cumDelta: s.cumDelta ?? null,
   };
 }
 
@@ -136,6 +140,7 @@ function words(c: Condition): string {
     case "funding": return `funding ${c.dir} ${c.level} %`;
     case "oi": return `open interest ${c.pct > 0 ? "up" : "down"} ${Math.abs(c.pct)} % in ${c.minutes} min`;
     case "liquidations": return `${short(c.minUsd)} liquidated within ${c.minutes} min`;
+    case "cumdelta": return `cumulative delta ${c.dir} ${c.level}`;
     default: return c.kind;
   }
 }
