@@ -70,6 +70,9 @@ Owner's rule since 29 December: finished, tested work is committed, merged and p
 
 - Item 14, trades on the chart: click a row in the trade table. Checked in the browser at 1440x900 (entry line, markers); stop and target lines by unit test.
 
+- Item 26, journal (the existing JRNL screen, extended): CSV import with column matching, fills merged into trades, fees, funding, planned against final stop, mistake and feeling tags, money results. Not built: read-only key import (a browser cannot keep such a key safely, and the CSV route needs none) and screenshots (they would not be in the save file yet).
+- Item 27, prop firm guard (in JRNL): own limits, room left, warnings. Counts closed trades in the journal only. Checked in the browser at 1440x900.
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.

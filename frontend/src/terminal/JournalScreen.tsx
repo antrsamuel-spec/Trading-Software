@@ -4,12 +4,14 @@ import { useState, useSyncExternalStore } from "react";
 import { formatFull } from "../format";
 import { priceBoard } from "../live/prices";
 import { download, fileName, toCsv } from "./export";
-import { ENOUGH_TRADES, deleteTrade, groups, journalTable, judgement, keepTrade, numbers, resultR, subscribeTrades, trades, type Draft, type Trade } from "./journal";
+import { JournalImport } from "./ImportBox";
+import { PropGuard } from "./PropGuard";
+import { ENOUGH_TRADES, deleteTrade, groups, journalTable, judgement, keepTrade, moneyOf, numbers, resultR, stopMoved, subscribeTrades, trades, type Draft, type Trade } from "./journal";
 import { LiveState, side, usePrices, type ScreenProps } from "./parts";
 import { pickSymbol } from "./store";
 
-interface Form { id: string | null; symbol: string | null; side: "long" | "short"; entry: string; stop: string; exit: string; opened: string; closed: string; setup: string; cost: string; risked: string; followed: boolean; note: string }
-const EMPTY: Form = { id: null, symbol: null, side: "long", entry: "", stop: "", exit: "", opened: "", closed: "", setup: "", cost: "0.1", risked: "", followed: true, note: "" };
+interface Form { id: string | null; symbol: string | null; side: "long" | "short"; entry: string; stop: string; exit: string; opened: string; closed: string; setup: string; cost: string; risked: string; followed: boolean; note: string; funding: string; stopEnd: string; mistake: string; emotion: string }
+const EMPTY: Form = { id: null, symbol: null, side: "long", entry: "", stop: "", exit: "", opened: "", closed: "", setup: "", cost: "0.1", risked: "", followed: true, note: "", funding: "", stopEnd: "", mistake: "", emotion: "" };
 /** What is typed but not saved stays until the page closes: enlarging a panel must not lose it. */
 const drafts = new Map<number, Form>();
 const num = (s: string): number | null => (s.trim() === "" ? null : Number(s.trim().replace(",", ".")));
@@ -18,14 +20,14 @@ const local = (ms: number) => new Date(ms - new Date(ms).getTimezoneOffset() * 6
 const r2 = (v: number | null) => (v === null ? "–" : `${v > 0 ? "+" : ""}${v.toFixed(2)} R`);
 
 function toDraft(f: Form, symbol: string, now: number): Draft {
-  const exit = num(f.exit);
-  return { symbol: (f.symbol ?? symbol).trim().toUpperCase(), side: f.side, entry: num(f.entry) ?? NaN, stop: num(f.stop) ?? NaN, exit, opened: f.opened ? Date.parse(f.opened) : now,
+  const exit = num(f.exit), before = f.id ? trades().find((t) => t.id === f.id) : undefined;
+  return { ...(before?.pnl !== undefined ? { pnl: before.pnl, fee: before.fee } : {}), funding: num(f.funding), stopEnd: num(f.stopEnd), mistake: f.mistake.trim().slice(0, 40), emotion: f.emotion.trim().slice(0, 40), symbol: (f.symbol ?? symbol).trim().toUpperCase(), side: f.side, entry: num(f.entry) ?? NaN, stop: num(f.stop), exit, opened: f.opened ? Date.parse(f.opened) : now,
     closed: exit === null ? null : f.closed ? Date.parse(f.closed) : null, setup: f.setup.trim().slice(0, 40), cost: num(f.cost) ?? 0, risked: num(f.risked), followed: f.followed, note: f.note.trim().slice(0, 500) };
 }
 
 /** The running total in R, trade by trade. */
 function Curve({ list }: { list: Trade[] }) {
-  const closed = list.filter((t) => t.exit !== null).sort((a, b) => (a.closed ?? a.opened) - (b.closed ?? b.opened));
+  const closed = list.filter((t) => resultR(t) !== null).sort((a, b) => (a.closed ?? a.opened) - (b.closed ?? b.opened));
   if (closed.length < 2) return null;
   let total = 0;
   const points = [0, ...closed.map((t) => (total += resultR(t)!))], high = Math.max(...points), low = Math.min(...points), span = high - low || 1;
@@ -54,13 +56,13 @@ export function Journal({ i, page, meta, zone, visible }: ScreenProps) {
   const clear = () => { drafts.delete(i); keep(EMPTY); setWrong(null); };
   const submit = () => { const problem = keepTrade(toDraft(form, page.symbol, Date.now()), form.id ?? undefined); if (problem) setWrong(problem); else clear(); };
   const edit = (t: Trade, closing = false) => {
-    set({ id: t.id, symbol: t.symbol, side: t.side, entry: String(t.entry), stop: String(t.stop), exit: t.exit !== null ? String(t.exit) : closing ? String(priceOf(t.symbol) ?? "") : "", opened: local(t.opened),
+    set({ id: t.id, symbol: t.symbol, side: t.side, entry: String(t.entry), stop: t.stop === null ? "" : String(t.stop), funding: String(t.funding ?? ""), stopEnd: String(t.stopEnd ?? ""), mistake: t.mistake ?? "", emotion: t.emotion ?? "", exit: t.exit !== null ? String(t.exit) : closing ? String(priceOf(t.symbol) ?? "") : "", opened: local(t.opened),
       closed: t.closed !== null ? local(t.closed) : "", setup: t.setup, cost: String(t.cost), risked: t.risked === null ? "" : String(t.risked), followed: t.followed, note: t.note });
     document.getElementById(`jrnl-form-${i}`)?.scrollIntoView({ block: "nearest" });
   };
   const save = () => { const table = journalTable(all); download(fileName(["journal"], new Date(), "csv"), new Blob([toCsv([table], ["Your trade journal. R: multiples of the planned risk, after the costs you gave."])], { type: "text/csv" })); };
   const rows = every ? all : all.slice(0, 50);
-  const box = (label: string, key: "entry" | "stop" | "exit" | "cost" | "risked", title: string, placeholder = "") => (
+  const box = (label: string, key: "entry" | "stop" | "exit" | "cost" | "risked" | "funding" | "stopEnd", title: string, placeholder = "") => (
     <label title={title}>{label}<input id={`jrnl-${key}-${i}`} value={form[key]} size={9} inputMode="decimal" placeholder={placeholder} onChange={(e) => set({ [key]: e.target.value })} /></label>
   );
   const tile = (label: string, value: string, hint: string, tone = "") => <div className="metric" title={hint}><dt>{label}</dt><dd className={tone}>{value}</dd></div>;
@@ -81,6 +83,12 @@ export function Journal({ i, page, meta, zone, visible }: ScreenProps) {
         <datalist id={`jrnl-setups-${i}`}>{[...new Set(all.map((t) => t.setup).filter(Boolean))].map((s) => <option key={s} value={s} />)}</datalist>
         {box("Costs %", "cost", "Fee and slippage of both orders together, as a share of the position")}
         {box("Money at risk", "risked", "Optional: what you lose if the stop is hit. Only then are money results shown")}
+        {box("Stop at the end", "stopEnd", "Only if you moved it: where the stop was when the trade ended")}
+        {box("Funding", "funding", "Funding paid (below 0) or received, in money")}
+        <label title="The same words every time, so they can be counted">Mistake<input id={`jrnl-mistake-${i}`} value={form.mistake} size={14} maxLength={40} list={`jrnl-mistakes-${i}`} onChange={(e) => set({ mistake: e.target.value })} /></label>
+        <datalist id={`jrnl-mistakes-${i}`}>{[...new Set(all.map((t) => t.mistake).filter(Boolean))].map((s) => <option key={s} value={s} />)}</datalist>
+        <label title="How you felt taking it, in a word">Feeling<input id={`jrnl-emotion-${i}`} value={form.emotion} size={10} maxLength={40} list={`jrnl-emotions-${i}`} onChange={(e) => set({ emotion: e.target.value })} /></label>
+        <datalist id={`jrnl-emotions-${i}`}>{[...new Set(all.map((t) => t.emotion).filter(Boolean))].map((s) => <option key={s} value={s} />)}</datalist>
         <label className="check"><input id={`jrnl-followed-${i}`} type="checkbox" checked={form.followed} onChange={(e) => set({ followed: e.target.checked })} /> Rules followed</label>
         <label className="wide">Note<input id={`jrnl-note-${i}`} value={form.note} maxLength={500} placeholder="Why you took it, or which rule you broke" onChange={(e) => set({ note: e.target.value })} /></label>
         <span className="wide">
@@ -91,7 +99,10 @@ export function Journal({ i, page, meta, zone, visible }: ScreenProps) {
         </span>
       </form>
 
-      {!all.length && <p className="muted term-note">No trades yet. One line per trade: where you got in, where your stop was, where you got out. R is the result measured in what you risked: +2 R won twice the planned loss.</p>}
+      <JournalImport i={i} meta={meta} />
+      <PropGuard i={i} trades={all} />
+
+      {!all.length && <p className="muted term-note">No trades yet. Type them in or bring them from a file. One line per trade: where you got in, where your stop was, where you got out. R is the result measured in what you risked: +2 R won twice the planned loss.</p>}
       {stats && said && <>
         <div id={`jrnl-verdict-${i}`} className={`verdict ${{ few: "", good: "good", open: "warn", bad: "bad" }[said.level]}`} data-level={said.level} data-count={stats.count}>{said.text}</div>
         <dl id={`jrnl-numbers-${i}`} className="metrics">
@@ -103,7 +114,8 @@ export function Journal({ i, page, meta, zone, visible }: ScreenProps) {
           {tile("Together", r2(stats.sum), "All results added", side(stats.sum))}
           {tile("Profit factor", stats.profitFactor === null ? "–" : stats.profitFactor.toFixed(2), "All wins divided by all losses")}
           {tile("Largest fall", r2(stats.fall ? -stats.fall : 0), "The deepest way down from a high of the running total")}
-          {stats.money !== null && tile("Money", `${stats.money > 0 ? "+" : ""}${stats.money.toFixed(2)}`, "Only trades with a money amount at risk", side(stats.money))}
+          {all.some((t) => stopMoved(t) !== null) && tile("Stop moved away", String(all.filter((t) => stopMoved(t) === "away").length), "Trades whose stop ended further from the entry than planned")}
+          {stats.money !== null && tile("Money", `${stats.money > 0 ? "+" : ""}${stats.money.toFixed(2)}`, "Trades with a money result: from the file, or from the money at risk; funding included", side(stats.money))}
         </dl>
         <Curve list={all} />
       </>}
@@ -122,10 +134,10 @@ export function Journal({ i, page, meta, zone, visible }: ScreenProps) {
               <tr key={t.id} data-trade={t.id}>
                 <td title={t.note}>{formatFull(t.opened / 1000, zone).slice(0, 16)}</td>
                 <td><button type="button" className="link" onClick={() => pickSymbol(i, t.symbol)}>{t.symbol}</button></td>
-                <td>{t.side}</td><td>{t.entry}</td><td>{t.stop}</td><td>{t.exit ?? "open"}</td>
-                <td className={side(done ?? running)} data-r={done === null ? "" : done.toFixed(3)}>{done === null ? (running === null ? "open" : `${r2(running)} now`) : r2(done)}</td>
+                <td>{t.side}</td><td>{Number(t.entry.toPrecision(10))}</td><td>{t.stop ?? "–"}</td><td>{t.exit === null ? "open" : Number(t.exit.toPrecision(10))}</td>
+                <td className={side(done ?? running)} data-r={done === null ? "" : done.toFixed(3)}>{done !== null ? r2(done) : moneyOf(t) !== null ? moneyOf(t)!.toFixed(2) : t.exit !== null ? "–" : running === null ? "open" : `${r2(running)} now`}</td>
                 <td className="left">{t.setup}</td><td className={t.followed ? "" : "down"}>{t.followed ? "yes" : "broken"}</td>
-                <td>{done === null && <button type="button" className="btn ghost" data-do="close" onClick={() => edit(t, true)}>Close</button>}
+                <td>{t.exit === null && <button type="button" className="btn ghost" data-do="close" onClick={() => edit(t, true)}>Close</button>}
                   <button type="button" className="btn ghost" data-do="edit" onClick={() => edit(t)}>Edit</button>
                   <button type="button" className="term-x" aria-label="Delete this trade" onClick={() => { if (window.confirm("Delete this trade? It cannot be brought back. A journal without its losses tells you nothing.")) deleteTrade(t.id); }}>×</button></td>
               </tr>

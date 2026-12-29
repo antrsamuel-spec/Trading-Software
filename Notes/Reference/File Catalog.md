@@ -428,6 +428,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/GroupPicker.tsx` | Which markets a page shows ([[D-145 Every market, and the exchange behind it\|D-145]]): a class with one click, a sector from the menu |
 | `frontend/src/terminal/HistoryScreen.tsx` | HIST ([[D-137 Your own long history\|D-137]]): your own long history of open interest and funding, added to while the app is open and never overwritten |
 | `frontend/src/terminal/HomeFacts.tsx` | The part of DES about a stock, fund, metal or currency ([[D-145 Every market, and the exchange behind it\|D-145]]): what the contract follows and whether that is open |
+| `frontend/src/terminal/ImportBox.tsx` | JRNL: trades from an exchange's CSV file, with the columns chosen by hand where the guess is wrong (brief item 26) |
 | `frontend/src/terminal/JournalScreen.tsx` | JRNL ([[D-157 The trade journal counts in R and stays in the browser\|D-157]]): your own trades, one line each, counted in R, and whether there are enough of them to say anything |
 | `frontend/src/terminal/LiqScreen.tsx` | LIQ: dollar liquidity ([[D-153 Dollar liquidity counts late\|D-153]]) |
 | `frontend/src/terminal/MarketScreens.tsx` | The terminal's lists and pages about markets ([[D-123 Terminal with a command line\|D-123]]): W, MOST, DES, HP, FUND, OI, QR |
@@ -439,6 +440,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/OptionScreens.tsx` | Options ([[D-127 Options and stress tests in the browser\|D-127]]): OMON the live chain, OVDV volatility by strike and expiry, GV past volatility against expected |
 | `frontend/src/terminal/OtherScreens.tsx` | The terminal's charts, news, calendar, alarms and help ([[D-123 Terminal with a command line\|D-123]]) |
 | `frontend/src/terminal/PerfScreen.tsx` | PERF ([[D-145 Every market, and the exchange behind it\|D-145]]): how the markets of a list or a sector did over days, weeks and months, who is strong, and who is gaining |
+| `frontend/src/terminal/PropGuard.tsx` | JRNL: the prop firm guard (brief item 27) |
 | `frontend/src/terminal/RatesScreens.tsx` | Interest rates ([[D-126 World economy from official sources\|D-126]], [[D-144 Options desk, rates and the world\|D-144]]): GC what governments pay for loans of every length, WIRP where the Fed's key rate may go |
 | `frontend/src/terminal/RiskScreen.tsx` | RISK ([[D-127 Options and stress tests in the browser\|D-127]]): your own positions, typed in, and what they would gain or lose in a changed market |
 | `frontend/src/terminal/SaveParts.tsx` | Taking things with you ([[D-128 Screener, news search, notes and files\|D-128]]): the save menu in every panel's title, and SAVE, everything you made as one file |
@@ -460,10 +462,14 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/functions.ts` | Every function of the terminal ([[D-123 Terminal with a command line\|D-123]]): one list for the command line, the panels, the help pages and the Academy |
 | `frontend/src/terminal/journal.test.ts` | The trade journal: R, the numbers of the lesson, groups and storage |
 | `frontend/src/terminal/journal.ts` | The trade journal ([[D-157 The trade journal counts in R and stays in the browser\|D-157]]): your own trades, typed in by you, counted in R (multiples of what was risked), with a plain statement of whether there are enough of them to mean anything |
+| `frontend/src/terminal/journalImport.test.ts` | Bringing trades in from a CSV file, and the money the journal can count with (brief item 26) |
+| `frontend/src/terminal/journalImport.ts` | Trades from a CSV file (brief item 26): either one row per trade, or one row per fill, which is merged into trades from flat to flat |
 | `frontend/src/terminal/lists.ts` | Lists of markets for W, CORR and PERF ([[D-145 Every market, and the exchange behind it\|D-145]]): your own, and ready-made ones with the busiest markets of a class or a sector |
 | `frontend/src/terminal/nights.ts` | What happens while the exchange behind a contract is closed ([[D-145 Every market, and the exchange behind it\|D-145]]): the move from its close to its next opening, and what the next session made of it |
 | `frontend/src/terminal/optionParts.tsx` | Parts and number formats shared by the option and risk screens ([[D-127 Options and stress tests in the browser\|D-127]]) |
 | `frontend/src/terminal/parts.tsx` | Small parts shared by the terminal's screens ([[D-123 Terminal with a command line\|D-123]]) |
+| `frontend/src/terminal/prop.test.ts` | The prop firm guard: the owner's own rules against the trades in the journal (brief item 27) |
+| `frontend/src/terminal/prop.ts` | The prop firm guard (brief item 27): the limits the owner typed in, against the trades in the journal |
 | `frontend/src/terminal/screen.ts` | The maths behind EQS, the market screener ([[D-128 Screener, news search, notes and files\|D-128]]): what can be asked, how a condition is written, and which markets fit |
 | `frontend/src/terminal/sectors.ts` | Sectors of the crypto market ([[D-124 Market monitor and fluid charts\|D-124]]), from the exchange's own categories, and of stocks, metals, energy and currencies ([[D-145 Every market, and the exchange behind it\|D-145]]), from the app's own table |
 | `frontend/src/terminal/store.ts` | The terminal's state ([[D-123 Terminal with a command line\|D-123]]): up to twelve panels in a free arrangement ([[D-130 Panels and charts in a free arrangement\|D-130]]), each with a market, a function and a colour |

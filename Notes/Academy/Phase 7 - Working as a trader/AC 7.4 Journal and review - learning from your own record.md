@@ -142,6 +142,10 @@ The terminal page **JRNL** keeps the list and does the counting.
 
 Below the form the page shows the numbers of this lesson for your closed trades: win rate, average win and loss, expectancy, profit factor, the running total with its largest fall, and the same split by setup, rules, side, weekday and hour. It says in words whether there are enough trades to tell the average from zero. Everything stays in your browser; **Save as a table** gives you a file, and SAVE keeps a copy with your other data.
 
+**Bring in trades from a file** reads an exchange's CSV export: check that each column is matched to the right field, then add them. Fills are merged into trades, and importing the same file twice adds nothing. An imported trade has no R until you add the stop you had planned. You can also note a mistake, a feeling, and where the stop really was at the end.
+
+**Prop firm rules** checks the journal against limits you type in from your firm's own rules: daily loss, drawdown, consistency, risk per trade and profit target. It only knows closed trades that are in the journal, so the firm's figure is the one that counts.
+
 > [!example] In the app: Backtest tab
 > The *Show me* button opens the Backtest tab and outlines the part described here.
 >
