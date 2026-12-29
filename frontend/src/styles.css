@@ -1391,3 +1391,8 @@ table[data-cols-off~="24"] tr > :nth-child(24):not([colspan]) { display: none; }
 tr.clickable { cursor: pointer; }
 tr.clickable[aria-selected="true"] td { background: var(--accent-soft); }
 .series-canvas.trade-canvas { height: 340px; }
+.journal-extra { margin: 0 0 8px; font-size: 12px; }
+.journal-extra summary { cursor: pointer; color: var(--muted); padding: 3px 0; }
+.journal-extra .journal-form { margin-top: 6px; }
+.journal-extra ul { margin: 0 0 8px; padding-left: 18px; }
+.warn-text { color: var(--accent); }

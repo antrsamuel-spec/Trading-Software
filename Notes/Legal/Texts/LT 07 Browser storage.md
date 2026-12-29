@@ -42,7 +42,8 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `risk.v1` | The positions you typed into RISK or added from the calculator: coin, amount, price paid, and for options kind, strike and expiry | To test them again on your next visit |
 | `notes.v1` | The notes you wrote: text, market, time, and the price at that moment | To show them on your next visit |
 | `forward.v1` | The tests you locked in Research: the condition, its markets and settings, when you locked it, and what the last check showed | To check them again later |
-| `journal.v1` | The trades you typed into JRNL: market, side, prices, times, money at risk, setup and note | To show and count them on your next visit |
+| `journal.v1` | The trades you typed into JRNL or brought in from a file: market, side, prices, times, money results, fees, funding, tags and note | To show and count them on your next visit |
+| `prop.v1` | The prop firm rules you typed into JRNL | To check your trades against them |
 | `errors.v1` | The last 200 errors the app ran into: where, the message, how often and when. Email addresses, keys, the queries of web addresses and your user folder are taken out | So a fault can be looked into. Nothing is sent; you export it yourself if you want to pass it on |
 | `health.v1` | Whether a sound plays when a live feed stops | To keep your choice |
 | `news.searches.v1` | News searches for which you pressed "Alert me" | To tell you when a new headline fits |

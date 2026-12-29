@@ -595,9 +595,9 @@
   "sha256": "d99b7c806adb7d86dd5335fab1f0bd381c1831cca2c1318876a1cb37b3b12bb5"
  },
  "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.8 Reading backtest results.md": {
-  "bytes": 8658,
-  "lines": 149,
-  "sha256": "b23d9078291c719e7da93bfacd3ac47aca3e66752c6177dfcb5d5e3e789b5976"
+  "bytes": 8936,
+  "lines": 151,
+  "sha256": "0cdf1a3b239c0fc72d755c3a071498516a020ac4d66eafbea07a6d415219cc1e"
  },
  "Notes/Academy/Phase 6 - Testing ideas honestly/AC 6.9 The statistics you need.md": {
   "bytes": 6304,
@@ -630,9 +630,9 @@
   "sha256": "39d0db6b9efdc7fb5ed306985f034ce4357860751c3a2b151855c5b0370abe79"
  },
  "Notes/Academy/Phase 7 - Working as a trader/AC 7.4 Journal and review - learning from your own record.md": {
-  "bytes": 7904,
-  "lines": 193,
-  "sha256": "ccc6b49f0789affbac8c4f63cc862fde4b87fe3d117502b0e089eeb30fe62a3f"
+  "bytes": 8527,
+  "lines": 197,
+  "sha256": "e0ce9146b6cd309bccaaeffc5a9d6e51c5cf6ea0b8c059f6220b1a80e21c4304"
  },
  "Notes/Academy/Phase 7 - Working as a trader/AC 7.5 The mental side of trading.md": {
   "bytes": 5737,
@@ -3170,9 +3170,9 @@
   "sha256": "e02be90bd790da46d70add5d0bef9f290abc5ba89e04d6204ab14b15b88e87b0"
  },
  "Notes/Legal/Texts/LT 07 Browser storage.md": {
-  "bytes": 7481,
-  "lines": 66,
-  "sha256": "8d8083e9a175311f592792dbed1593b8275dbae79c705df5f750004d51fbeb38"
+  "bytes": 7613,
+  "lines": 67,
+  "sha256": "73a4ae78c1f9999b535c27966ae2696ef15af5b043d5c334e40eeb851ec196ec"
  },
  "Notes/Legal/Texts/LT 08 Data sources.md": {
   "bytes": 9873,
@@ -4280,9 +4280,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 110233,
-  "lines": 900,
-  "sha256": "9c53a8b0252e1fbff93cab25cc166ee7a9b4d1449358fc46573481f4d502ecf8"
+  "bytes": 110558,
+  "lines": 903,
+  "sha256": "9f09518381b7bf86852a0b894cef168a25ef9c5a5f3fe5e962791175900f8719"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5190,9 +5190,9 @@
   "sha256": "67acdb4c5ef1b197e73bb5995a496b769dc98f322658b5269a55f6816508daa2"
  },
  "docs/PROGRESS.md": {
-  "bytes": 6341,
-  "lines": 81,
-  "sha256": "4729f73d0c22d88b5e764cc0c5c6aa9a26bfc57846e1a608282b60e149b710a3"
+  "bytes": 7012,
+  "lines": 86,
+  "sha256": "e77270ae8aa16f1f9ad129574b52bb9df3b6f7d63e4fd5be3cb2d0bacfa2efce"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -5955,9 +5955,9 @@
   "sha256": "e77fded9c8157ccf0fccbf913d12621d54a7cbda0fa10bf9b8ad22a2ff115ff1"
  },
  "frontend/src/academy/lessons/p6-08-backtest-results.lesson": {
-  "bytes": 5980,
-  "lines": 105,
-  "sha256": "b9b673caa07987d0d5b0baa00140be4fa3ca4f9accdaed1406ad4b82bf043424"
+  "bytes": 6258,
+  "lines": 107,
+  "sha256": "490f1c949e6bf8407f42246a28fa5463837c832c7b45e41da4786b2f31e84d97"
  },
  "frontend/src/academy/lessons/p6-09-statistics.lesson": {
   "bytes": 4196,
@@ -6015,9 +6015,9 @@
   "sha256": "a31b2f8a70b603408ff367ffb95f7607c8fa6247a13c53b49e15c3cdff35c1eb"
  },
  "frontend/src/academy/lessons/p7-04-journal.lesson": {
-  "bytes": 5307,
-  "lines": 141,
-  "sha256": "448b12cac2c0630b20b671d3ebe0c809fbe45dde327ce8aeacc3c840f5561cd2"
+  "bytes": 5930,
+  "lines": 145,
+  "sha256": "636504a2658982c0c7ff8e333d0fbd43713189aa2ddf83edaf975b4102a8ac3e"
  },
  "frontend/src/academy/lessons/p7-05-psychology.lesson": {
   "bytes": 3829,
@@ -7440,9 +7440,9 @@
   "sha256": "b3c64dcb93a39357eabd1240b30c9df896af19ba49173a76c2b65c67f2fc2678"
  },
  "frontend/src/legal/access.ts": {
-  "bytes": 3037,
+  "bytes": 3048,
   "lines": 61,
-  "sha256": "05cd0a5e2298a305ea1d471566fd1b05aa4774ae71d7228b84c611225680dd82"
+  "sha256": "734054b7c13670e98ac140ae75ab2d35e592278d051f5ea93de1bbec5d405400"
  },
  "frontend/src/legal/docs.ts": {
   "bytes": 2068,
@@ -7480,9 +7480,9 @@
   "sha256": "211e0d634161e7f84f44927610f9b78f0e78f3d4d008d021f3f6c72fb2f7524c"
  },
  "frontend/src/legal/docs/07-storage.legal": {
-  "bytes": 7100,
-  "lines": 58,
-  "sha256": "d13677d94b57d2078d19181c318e4f33a233b63f7e189af4c2cf16f283185296"
+  "bytes": 7232,
+  "lines": 59,
+  "sha256": "1802dfa99ccfbdd62864ab72d1434a93026646af326535df564dc0f0eda9920c"
  },
  "frontend/src/legal/docs/08-data-sources.legal": {
   "bytes": 9463,
@@ -7905,9 +7905,9 @@
   "sha256": "dedb0ab19e2f8d5ceb9cf2118cabe1ecee425cd6f59c680f08e34b6f87368f9a"
  },
  "frontend/src/styles.css": {
-  "bytes": 105340,
-  "lines": 1393,
-  "sha256": "072ce10cc2accb21fb8aed90e705478a15107f2768b648407b6a65435917bb15"
+  "bytes": 105620,
+  "lines": 1398,
+  "sha256": "d5144c3ca1479e636bb700c5a91c2afd547e3df5b24c25171a4e540c2a578d4d"
  },
  "frontend/src/takerDelta.test.ts": {
   "bytes": 1623,
@@ -8009,10 +8009,15 @@
   "lines": 60,
   "sha256": "20b366562e7073ba892f04f06fcaea5daca639f671db2dff235ef8b303b26b7a"
  },
+ "frontend/src/terminal/ImportBox.tsx": {
+  "bytes": 4131,
+  "lines": 55,
+  "sha256": "51132146652d7b632414ada760cde9350006636c0141010fc13e8edb13ab5bd9"
+ },
  "frontend/src/terminal/JournalScreen.tsx": {
-  "bytes": 13781,
-  "lines": 150,
-  "sha256": "6179132f98238c4aaf7804cce664403408fc7aac973376b70e907127dd464378"
+  "bytes": 15939,
+  "lines": 162,
+  "sha256": "65e838a5b2fa03560e71943561893fa3a5e27ed48deb6e11ed6bc287e41385bc"
  },
  "frontend/src/terminal/LiqScreen.tsx": {
   "bytes": 4512,
@@ -8064,6 +8069,11 @@
   "lines": 111,
   "sha256": "2f473b2bc06f110d2e4f744a6dcebe996f431f301f6dba1ee5d893bb8f9a3154"
  },
+ "frontend/src/terminal/PropGuard.tsx": {
+  "bytes": 3378,
+  "lines": 33,
+  "sha256": "c45d2fffb81a5cbe19f7f89d1e45076aaf4766cfaa92bd49a7052ac07bddaa6c"
+ },
  "frontend/src/terminal/RatesScreens.tsx": {
   "bytes": 18275,
   "lines": 171,
@@ -8075,9 +8085,9 @@
   "sha256": "61d93458a26af58e430802cc5fd94fc5a8325a14eaf05802daa751dbc5708be2"
  },
  "frontend/src/terminal/SaveParts.tsx": {
-  "bytes": 9905,
+  "bytes": 9935,
   "lines": 118,
-  "sha256": "b56f2b3bf9d9b3dd44ae8e7610cc3282b34b4d6fff0873d1a33640bec4cd60db"
+  "sha256": "8a55c52f1c6367a100e6adb202a372af41583834884e4edc86baa55d92a6bb9c"
  },
  "frontend/src/terminal/ScreenerScreen.tsx": {
   "bytes": 11784,
@@ -8165,9 +8175,19 @@
   "sha256": "c225d1c3963ba6f491d6cfdac2e84f53549f89f14f0acb03920287c2b7eca617"
  },
  "frontend/src/terminal/journal.ts": {
-  "bytes": 10103,
-  "lines": 148,
-  "sha256": "be35042cc6deacf9b0340704847e8d11a70ffcc1d73673b281ede8bc6353cbdc"
+  "bytes": 13102,
+  "lines": 190,
+  "sha256": "c76c075ee24a2329f9187684ba9a95c317adba205167ee9ebcc2058b16ddd7cd"
+ },
+ "frontend/src/terminal/journalImport.test.ts": {
+  "bytes": 4288,
+  "lines": 65,
+  "sha256": "651a7978402de1434223a5e6dcf15cd55e085118b2d870c2f330aabeb0da3e6c"
+ },
+ "frontend/src/terminal/journalImport.ts": {
+  "bytes": 9386,
+  "lines": 141,
+  "sha256": "5adab1dab9df7510467fd72c3230cfeed1e2d88baf7025090eb6140ed55e8aa9"
  },
  "frontend/src/terminal/lists.ts": {
   "bytes": 2362,
@@ -8193,6 +8213,16 @@
   "bytes": 4912,
   "lines": 86,
   "sha256": "6f671e1789e2f89a43cbaf79243eb08d134d3eadb873c00d623540fbcb373450"
+ },
+ "frontend/src/terminal/prop.test.ts": {
+  "bytes": 3201,
+  "lines": 53,
+  "sha256": "575b3436003236089b0a2c754ec8b73c264c816d18db3c084e438cc076c47b58"
+ },
+ "frontend/src/terminal/prop.ts": {
+  "bytes": 5583,
+  "lines": 81,
+  "sha256": "5c8539572ab6e6c68fa37b03d64bb624e36938278548d1fa43c447c39e312a3b"
  },
  "frontend/src/terminal/screen.ts": {
   "bytes": 9337,
