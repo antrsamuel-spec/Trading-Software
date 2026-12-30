@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { LearnLink } from "../academy/LearnLink";
 import { formatFull, type Zone } from "../format";
@@ -8,6 +8,8 @@ import { countByCountry, countryName, mentions } from "../news/countries";
 import { newsFeed, OFFICIAL, SOURCES } from "../news/feed";
 import { moveWatch, WATCHED, type Move } from "../news/moves";
 import { searchFor } from "../news/search";
+import { isMuted, newsFilter, subscribeNewsFilter } from "../news/rank";
+import { MutedWords } from "./MutedWords";
 import { CalendarTab } from "./CalendarTab";
 import { LOOKS, type LookId } from "../world/pictures";
 import { WorldGlobe } from "./WorldGlobe";
@@ -61,8 +63,9 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
   // The globe (D-140): headlines per country for the chosen kind of news; a chosen country narrows the list.
   const [naturals, setNaturals] = useState<string[]>([]);
   const [country, setCountry] = useState<string | null>(null);
-  const shown = feed.items.filter((i) => i.level >= min && (show !== "official" || OFFICIAL.has(i.source))).slice(0, 300);
-  const feedKey = `${feed.items.length}:${feed.items[0]?.id}:${feed.items[feed.items.length - 1]?.id}:${show}`;
+  const filter = useSyncExternalStore(subscribeNewsFilter, newsFilter);
+  const shown = feed.items.filter((i) => i.level >= min && (show !== "official" || OFFICIAL.has(i.source)) && !isMuted(i, filter.muted)).slice(0, 300);
+  const feedKey = `${feed.items.length}:${feed.items[0]?.id}:${feed.items[feed.items.length - 1]?.id}:${show}:${filter.muted.join()}`;
   // The feed changes its list in place, so the key says when to count again.
   const counts = useMemo(() => countByCountry(naturals, shown), [feedKey, naturals]);
   const onCountries = useCallback((list: string[]) => setNaturals(list), []);
@@ -81,6 +84,7 @@ function LatestNews({ zone, active, settings, onSettings }: Props) {
             <option value="major">Major only</option><option value="market">About markets</option><option value="official">Official voices</option><option value="all">Everything</option>
           </select>
         </label>
+        <MutedWords id="news-muted" />
         <label><input id="news-alerts" type="checkbox" checked={settings.alerts} onChange={(e) => onSettings({ ...settings, alerts: e.target.checked })} /> Pop up major news</label>
         <label><input id="news-moves" type="checkbox" checked={settings.moves} onChange={(e) => onSettings({ ...settings, moves: e.target.checked })} /> Pop up sudden price moves</label>
       </div>
@@ -135,11 +139,11 @@ export function NewsAlerts({ settings, zone, onOpen }: { settings: NewsSettings;
   useEffect(() => newsFeed().subscribe(() => { /* the second clock redraws */ }), []);
   useEffect(() => {
     if (!settings.alerts) return;
-    return newsFeed().onAlert((item) => push({ id: item.id, time: Date.now(), kind: "news", item }));
+    return newsFeed().onAlert((item) => { if (!isMuted(item, newsFilter().muted)) push({ id: item.id, time: Date.now(), kind: "news", item }); });
   }, [settings.alerts]);
   // Searches kept in N alert on their own: whoever asks for them wants them, even with major news switched off.
   useEffect(() => newsFeed().onFresh((item) => {
-    const search = searchFor(item);
+    const search = isMuted(item, newsFilter().muted) ? null : searchFor(item);
     if (search) push({ id: item.id, time: Date.now(), kind: "news", item, search });
   }), []);
   // Prices are watched for news alerts too: they show how far the price has moved already.

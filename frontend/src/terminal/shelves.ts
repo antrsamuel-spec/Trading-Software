@@ -15,12 +15,15 @@ export function saveFavourites(codes: string[]): void {
   try { localStorage.setItem(FAVOURITES_KEY, JSON.stringify(codes)); } catch { /* private window: kept for this visit */ }
 }
 
+/** Codes that are a shortcut into another page: they can still be typed, and are not listed a second time (brief item 44). */
+export const SHORTCUTS: readonly string[] = ["TOP"];
+
 export interface Shelf { name: "Favourites" | "Main" | "Advanced"; items: Fn[] }
 
 /** What the list shows for these words: each function once, empty shelves left out. */
 export function shelves(query: string, favourites: readonly string[]): Shelf[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const fits = (f: Fn) => f.code !== "HELP" && words.every((w) => [f.code, f.name, f.group, ...f.also].join(" ").toLowerCase().includes(w));
+  const fits = (f: Fn) => f.code !== "HELP" && !SHORTCUTS.includes(f.code) && words.every((w) => [f.code, f.name, f.group, ...f.also].join(" ").toLowerCase().includes(w));
   const byCode = new Map(FUNCTIONS.filter(fits).map((f) => [f.code, f]));
   const take = (codes: readonly string[]) => codes.flatMap((c) => { const f = byCode.get(c); byCode.delete(c); return f ? [f] : []; });
   const first = take(favourites), main = take(CORE);

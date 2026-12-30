@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FUNCTIONS } from "./functions";
-import { CORE, loadFavourites, saveFavourites, shelves } from "./shelves";
+import { CORE, loadFavourites, saveFavourites, SHORTCUTS, shelves } from "./shelves";
 
 beforeEach(() => {
   const kept = new Map<string, string>();
@@ -15,7 +15,8 @@ describe("the list of everything", () => {
     const [main, advanced] = codes("");
     expect(main).toEqual({ name: "Main", codes: [...CORE] });
     expect(advanced!.name).toBe("Advanced");
-    expect([...main!.codes, ...advanced!.codes].sort()).toEqual(FUNCTIONS.map((f) => f.code).filter((c) => c !== "HELP").sort());
+    expect([...main!.codes, ...advanced!.codes].sort()).toEqual(FUNCTIONS.map((f) => f.code).filter((c) => c !== "HELP" && !SHORTCUTS.includes(c)).sort());
+    expect(SHORTCUTS).toEqual(["TOP"]);   // a button inside Market news, not a page of its own (item 44)
   });
 
   it("puts favourites on top and does not repeat them below", () => {

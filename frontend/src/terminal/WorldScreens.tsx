@@ -1,5 +1,5 @@
 /** GLOB (D-144): the world on one page: satellite pictures, day and night, sea lanes, straits, storms, earthquakes, ships. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { WorldGlobe } from "../components/WorldGlobe";
 import { WorldMap } from "../components/WorldMap";
@@ -23,6 +23,7 @@ import { Choice, share, Source } from "./economyParts";
 import { FN } from "./functions";
 import { side, useLoad, type ScreenProps } from "./parts";
 import { runIn, setPage } from "./store";
+import { isMuted, newsFilter, subscribeNewsFilter } from "../news/rank";
 
 const LANES = lanesFile.lanes as Lane[], NO_LANES: Lane[] = [], NO_COUNTS = new Map<string, number>(), MINUTE = 60_000;
 const count = (v: number) => (v < 10 ? v.toFixed(1) : v.toFixed(0));
@@ -44,7 +45,8 @@ export function WorldPage({ i, page, visible, zone }: ScreenProps) {
   // Headlines per country, counted again when the feed brings something new.
   const [news, setNews] = useState(0), feed = newsFeed(), wantNews = visible && (has("news") || country !== null);
   useEffect(() => (wantNews ? newsFeed().subscribe(() => setNews(newsFeed().items.length)) : undefined), [wantNews]);
-  const items = useMemo(() => feed.items.filter((n) => n.level >= 1).slice(0, 300), [news, wantNews]);
+  const muted = useSyncExternalStore(subscribeNewsFilter, newsFilter).muted;
+  const items = useMemo(() => feed.items.filter((n) => n.level >= 1 && !isMuted(n, muted)).slice(0, 300), [news, wantNews, muted]);
   const counts = useMemo(() => (has("news") && names.length ? countByCountry(names, items) : NO_COUNTS), [items, names, v]);
 
   const marks = useMemo((): Mark[] => [

@@ -569,6 +569,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/news/globe.ts` | The News globe ([[D-140 A globe, depth and quiet skies\|D-140]]): a lit sphere drawn with WebGL 2, no library |
 | `frontend/src/news/moves.ts` | Sudden price moves ([[D-101 News tab and alerts\|D-101]]): prices often jump minutes before the first headline ([[F-073 Newsroom posts are live and free but later than the price\|F-073]]), so a jump is an alert of its own |
 | `frontend/src/news/names.ts` | More names in headlines and the contracts they belong to ([[D-145 Every market, and the exchange behind it\|D-145]]): companies, metals, energy and currencies |
+| `frontend/src/news/rank.ts` | The order of the headlines and the words the owner does not want to see (brief item 39) |
 | `frontend/src/news/search.ts` | Searching headlines ([[D-128 Screener, news search, notes and files\|D-128]]): words, "exact phrases", OR, -without, from:newsroom, from:official |
 | `frontend/src/news/world.json` | Country shapes for the News globe ([[D-140 A globe, depth and quiet skies\|D-140]]): Natural Earth via world-atlas, made by scripts/world_map.mjs |
 
@@ -649,6 +650,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/LinesChart.tsx` | Several lines over time on one scale ([[D-125 Coin pages and comparisons\|D-125]]) |
 | `frontend/src/components/LockedTests.tsx` | The locked tests under "One condition" ([[D-156 A locked test counts only what came after it\|D-156]]): check later what came after the day a rule was fixed |
 | `frontend/src/components/LookBoxes.tsx` | Small boxes that change a chart ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]): one box per thing, further boxes for its parts, all made from a Model (chart/look.ts) |
+| `frontend/src/components/MutedWords.tsx` | Words that hide a headline everywhere, typed with commas between them (brief item 39) |
 | `frontend/src/components/NewsTab.tsx` | News tab: headlines, and the notices on every tab ([[D-101 News tab and alerts\|D-101]], [[D-128 Screener, news search, notes and files\|D-128]]) |
 | `frontend/src/components/NumberBox.tsx` | The box beside a slider ([[D-193 The terminal is an empty desktop with windows\|D-193]]): what is typed here may go past the slider's end |
 | `frontend/src/components/PriceStrip.tsx` | Live prices in the top bar ([[D-107 Chart style and live prices\|D-107]]) |
@@ -768,6 +770,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/look.test.ts` | Tests: what can be changed on a chart |
 | `frontend/src/main.tsx` | Starts the page and loads the two fonts |
 | `frontend/src/news.test.ts` | Tests: news rules ([[D-101 News tab and alerts\|D-101]]); news feed ([[D-101 News tab and alerts\|D-101]]); sudden moves ([[D-101 News tab and alerts\|D-101]]) |
+| `frontend/src/newsRank.test.ts` | Brief item 39: the chosen market first, then the big news, and words the owner muted are gone |
 | `frontend/src/nextTry.ts` | How long to wait after the n-th failure in a row (ms), wherever the app asks a source again by itself: one minute, then three times as long. null: the usual next time (`every`, 0 = none) comes sooner, or it has been tried often enough |
 | `frontend/src/older.test.ts` | Tests: older candles |
 | `frontend/src/optionFlow.test.ts` | Tests: trades of options ([[D-144 Options desk, rates and the world\|D-144]]); the feed of option trades; the record of the options |
