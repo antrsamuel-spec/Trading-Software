@@ -178,7 +178,7 @@ def with_alt(app_state, spec, data, bars: pd.DataFrame, interval: str, sources=(
 
 def with_payments(app_state, spec, data, bars: pd.DataFrame, interval: str, source: str):
     """Adds the funding payments and dividends of a perpetual contract, so that a test pays and receives them (D-146)."""
-    if source != "binance" or spec.roll is not None or not spec.binance_symbol or bars.empty:
+    if source != "binance" or spec.roll is not None or spec.expires or not spec.binance_symbol or bars.empty:
         return data, bars
     delta, note = interval_delta(interval), None
     try:
@@ -261,7 +261,7 @@ def with_spot(app_state, spec, data, bars: pd.DataFrame, interval: str, source: 
     """The spot candles of the same market next to the contract's (D-152)."""
     if bars.empty:
         return data, bars
-    if source != "binance" or not spec.binance_symbol or spec.session.home is not None:
+    if source != "binance" or not spec.binance_symbol or spec.expires or spec.session.home is not None:
         raise InvalidRequest(f"A rule looks at the spot market, and {spec.symbol} has none here: it is offered for coins on Binance.")
     theirs = app_state.alt_service.spot(spec.binance_symbol, interval, bars.index[0], bars.index[-1] + interval_delta(interval))
     out = bars.copy()

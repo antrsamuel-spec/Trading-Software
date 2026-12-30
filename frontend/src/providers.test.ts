@@ -2,10 +2,21 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { CANDLES_URL, KLINES_URL } from "./live/candleFeed";
 import { TRADES_URL } from "./live/feed";
+import type { SymbolInfo } from "./api";
 import { market, setMarket } from "./providers";
 import { binance } from "./providers/binance";
+import { coinName, suggest } from "./tickers";
 
 afterEach(() => setMarket());
+
+describe("dated futures (D-196)", () => {
+  const coin = (symbol: string, expires: string | null): SymbolInfo => ({ symbol, base_asset: "BTC", expires, tags: [], underlying: "COIN" }) as unknown as SymbolInfo;
+
+  it("say when they end, and come after the perpetual of the same coin", () => {
+    expect(coinName(coin("BTC_261225", "2026-12-25"))).toBe("Bitcoin, ends 25 Dec 2026");
+    expect(suggest([coin("BTC_261225", "2026-12-25"), coin("BTC", null)], "btc").matches.map((s) => s.symbol)).toEqual(["BTC", "BTC_261225"]);
+  });
+});
 
 describe("data providers", () => {
   it("feeds ask whichever provider is chosen", () => {

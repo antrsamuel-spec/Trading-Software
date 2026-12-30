@@ -84,6 +84,7 @@ class ContractSpec:
     tags: tuple[str, ...] = ()                     # crypto: Binance's categories, e.g. ("Layer-1",) (D-093)
     underlying: str | None = None                  # Binance: what it follows, e.g. "COIN", "EQUITY", "COMMODITY" (D-145)
     listed: date | None = None                     # Binance: first day of trading (D-145)
+    expires: date | None = None                    # a dated future: the day it ends (D-196)
 
     @property
     def point_value(self) -> float:

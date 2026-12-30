@@ -100,6 +100,7 @@ export interface SymbolInfo {
   base_asset?: string;        // crypto: the coin, e.g. "SOL" (D-093)
   tags: string[];             // crypto: Binance's categories, e.g. ["Layer-1"] (D-093)
   binance_symbol?: string | null; // crypto: Binance's name, e.g. "BTCUSDT" (live heatmap, D-098)
+  expires?: string | null;        // a dated future: the day it ends, "2026-12-25" (D-196)
   underlying?: string | null;     // Binance: what it follows: COIN, INDEX, EQUITY, HK_EQUITY, COMMODITY, FX ... (D-145)
   home_market?: string | null;    // the exchange whose opening hours matter for it, a key of Meta.home_markets
   listed?: string | null;         // first day of trading, e.g. "2026-01-28"

@@ -7,7 +7,7 @@ export const EDITION: "own" | "empty" = typeof __EDITION__ === "string" && __EDI
 export interface Provider { id: string; name: string; gives: string; terms: string; hosts: string[] }
 
 export const PROVIDERS: Provider[] = [
-  { id: "binance", name: "Binance", gives: "Prices, trades, the order book, funding and open interest of perpetual futures",
+  { id: "binance", name: "Binance", gives: "Prices, trades, the order book, funding and open interest of perpetual and dated futures",
     terms: "https://www.binance.com/en/terms", hosts: ["fapi.binance.com", "fstream.binance.com", "data.binance.vision", "data-api.binance.vision"] },
   { id: "deribit", name: "Deribit", gives: "Options: chains, volatility and dealer positioning", terms: "https://www.deribit.com/pages/docs/terms", hosts: ["www.deribit.com"] },
   { id: "coinlore", name: "CoinLore", gives: "Coins in circulation and market value", terms: "https://www.coinlore.com/terms-of-use", hosts: ["api.coinlore.net"] },
