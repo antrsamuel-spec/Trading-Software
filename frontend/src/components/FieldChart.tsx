@@ -107,7 +107,7 @@ export function FieldChart({ id, title, zone, times, prices, values, peak, scale
       g.beginPath(); g.moveTo(x, Y(c.high)); g.lineTo(x, top); g.moveTo(x, bottom); g.lineTo(x, Y(c.low)); g.stroke();
       if (c.close >= c.open && wide > 2.5) { g.fillStyle = palette.surface; g.fillRect(x - wide / 2, top, wide, bottom - top); g.strokeRect(x - wide / 2, top, wide, bottom - top); } else g.fillRect(x - wide / 2, top, wide, bottom - top);
     }
-    g.font = `11px ${fonts.mono}`; g.textBaseline = "middle"; g.textAlign = "left";
+    g.font = `12px ${fonts.mono}`; g.textBaseline = "middle"; g.textAlign = "left";
     if (mark) { const x = Math.round(X(mark.time)) + 0.5; g.strokeStyle = palette.muted; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, PAD.top); g.lineTo(x, PAD.top + h); g.stroke(); g.setLineDash([]); g.fillStyle = rgba(palette.surface, 0.82); g.fillRect(x + 3, PAD.top + 3, mark.name.length * 6.7 + 9, 16); g.fillStyle = palette.text; g.fillText(mark.name, x + 8, PAD.top + 11.5); }
     // Names where the lines were last seen, mostly at the right end; one that would cover another moves down.
     const taken: { left: number; right: number; y: number }[] = [], ends = lines.filter((l) => !l.thin).flatMap((l) => { const p = l.points.filter((q) => q.value !== null && q.value > low && q.value < high && q.time <= times[last]! + step), e = p[p.length - 1]; return e ? [{ l, x: X(e.time), y: Y(e.value!) }] : []; }).sort((a, b) => a.y - b.y);
@@ -121,14 +121,14 @@ export function FieldChart({ id, title, zone, times, prices, values, peak, scale
     }
     g.restore();
     // Scales.
-    g.font = `11px ${fonts.mono}`; g.textBaseline = "middle"; g.fillStyle = palette.muted; g.textAlign = "left";
+    g.font = `12px ${fonts.mono}`; g.textBaseline = "middle"; g.fillStyle = palette.muted; g.textAlign = "left";
     const seen = candles.filter((c) => c.time + step / 2 <= times[last]! + 1), now = seen[seen.length - 1], tag = now && now.close < high && now.close > low ? Y(now.close) : null;
     for (const p of grid) if (Y(p) > PAD.top + 6 && Y(p) < PAD.top + h - 4 && (tag === null || Math.abs(Y(p) - tag) > 13)) g.fillText(priceText(p), w + 7, Y(p));
     g.textAlign = "center";
     const every = STEPS.find((s) => s / step * (w / n) > 74) ?? STEPS[STEPS.length - 1]!;
     for (let t = Math.ceil(first / every) * every; t < first + n * step; t += every) { const x = X(t), clock = formatClock(t, zone, false); if (x > 24 && x < w - 20) g.fillText(every >= 86_400 || clock === "00:00" ? formatTick(t, 2, zone) : clock, x, height - 9); }
     g.strokeStyle = palette.border; g.beginPath(); g.moveTo(0, PAD.top + h + 0.5); g.lineTo(w + 0.5, PAD.top + h + 0.5); g.lineTo(w + 0.5, PAD.top); g.stroke();
-    if (now && tag !== null) { g.fillStyle = palette.accent; g.fillRect(w + 1, tag - 8, PAD.right - 1, 16); g.fillStyle = palette.surface; g.font = `600 11px ${fonts.mono}`; g.textAlign = "left"; g.fillText(priceText(now.close), w + 7, tag + 0.5); }
+    if (now && tag !== null) { g.fillStyle = palette.accent; g.fillRect(w + 1, tag - 8, PAD.right - 1, 16); g.fillStyle = palette.surface; g.font = `600 12px ${fonts.mono}`; g.textAlign = "left"; g.fillText(priceText(now.close), w + 7, tag + 0.5); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [strips, candles, lines, low, high, width, height, zone, mark?.time, last, theme, solid]);
 
@@ -141,7 +141,7 @@ export function FieldChart({ id, title, zone, times, prices, values, peak, scale
     if (!inside || !at) return;
     const x = Math.round((column + 0.5) / n * w) + 0.5, y = Math.round(at.y) + 0.5;
     g.strokeStyle = palette.muted; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, PAD.top); g.lineTo(x, PAD.top + h); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); g.setLineDash([]);
-    g.fillStyle = palette.raised; g.fillRect(w + 1, y - 8, PAD.right - 1, 16); g.fillStyle = palette.text; g.font = `11px ${fonts.mono}`; g.textBaseline = "middle"; g.fillText(priceText(price), w + 7, y);
+    g.fillStyle = palette.raised; g.fillRect(w + 1, y - 8, PAD.right - 1, 16); g.fillStyle = palette.text; g.font = `12px ${fonts.mono}`; g.textBaseline = "middle"; g.fillText(priceText(price), w + 7, y);
     if (!solid && row >= 0) { const s = Y(prices[row]!); g.strokeStyle = rgba(palette.text, 0.5); g.beginPath(); g.moveTo(0, s); g.lineTo(w, s); g.stroke(); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at, inside, column, row, width, height, low, high, theme]);

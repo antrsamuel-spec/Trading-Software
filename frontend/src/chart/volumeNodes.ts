@@ -177,14 +177,14 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
     if (!series || !this.nodes.length) return;
     target.useBitmapCoordinateSpace(({ context: ctx, bitmapSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
       ctx.save();
-      ctx.font = `500 ${Math.round(10 * vr)}px ${fonts.mono}`;
+      ctx.font = `500 ${Math.round(12 * vr)}px ${fonts.mono}`;
       ctx.textAlign = "right"; ctx.textBaseline = "middle";
       for (const n of this.nodes) {
         const middle = series.priceToCoordinate(n.peak);
         if (middle === null || middle < 0 || middle * vr > bitmapSize.height) continue;
         const text = `HVN ${compact(n.volume)} ${(n.share * 100).toFixed(0)}%`, x = bitmapSize.width - Math.round(8 * hr) - (this.profile && this.look.right ? Math.round(longest(bitmapSize.width, this.share, hr)) : 0), y = Math.round((middle < 44 ? Math.max(middle + 9, 36) : middle - 8) * vr), w = ctx.measureText(text).width, pad = 3 * hr;
         ctx.fillStyle = rgba(palette.surface, 0.75);
-        ctx.fillRect(x - w - pad, y - 7 * vr, w + 2 * pad, 14 * vr);
+        ctx.fillRect(x - w - pad, y - 8 * vr, w + 2 * pad, 16 * vr);
         ctx.fillStyle = palette.text;
         ctx.fillText(text, x, y);
       }
@@ -218,18 +218,18 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
         ctx.lineWidth = Math.max(1, Math.round(1.5 * vr));
         ctx.stroke();
         const lines = [`${compact(m.volume)} ${sell ? "sold" : "bought"}`, `${m.times.toFixed(1)}× usual`];
-        ctx.font = `600 ${Math.round(10 * vr)}px ${fonts.mono}`;
-        const w = Math.max(...lines.map((t) => ctx.measureText(t).width)) / hr + 8, h = 26, box = { x: x - w / 2, y: sell ? cy + r + 3 : cy - r - 3 - h, w, h };
+        ctx.font = `600 ${Math.round(12 * vr)}px ${fonts.mono}`;
+        const w = Math.max(...lines.map((t) => ctx.measureText(t).width)) / hr + 8, h = 30, box = { x: x - w / 2, y: sell ? cy + r + 3 : cy - r - 3 - h, w, h };
         if (written.some((o) => box.x < o.x + o.w && o.x < box.x + box.w && box.y < o.y + o.h && o.y < box.y + box.h)) continue;
         written.push(box);
         ctx.fillStyle = rgba(palette.surface, 0.85);
         ctx.fillRect(box.x * hr, box.y * vr, w * hr, h * vr);
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillStyle = m.broken ? palette.muted : palette.text;
-        ctx.fillText(lines[0]!, x * hr, (box.y + 7) * vr);
-        ctx.font = `500 ${Math.round(9.5 * vr)}px ${fonts.mono}`;
+        ctx.fillText(lines[0]!, x * hr, (box.y + 8) * vr);
+        ctx.font = `500 ${Math.round(12 * vr)}px ${fonts.mono}`;
         ctx.fillStyle = palette.muted;
-        ctx.fillText(lines[1]!, x * hr, (box.y + 19) * vr);
+        ctx.fillText(lines[1]!, x * hr, (box.y + 22) * vr);
       }
       ctx.restore();
     });

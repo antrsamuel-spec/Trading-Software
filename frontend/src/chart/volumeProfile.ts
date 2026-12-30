@@ -76,16 +76,16 @@ export function drawBars({ ctx, width, hr, vr, back }: Paint, rows: readonly Pro
 
 /** The amounts, above the candles so that they stay readable; rows under the readout stay without one. */
 export function drawAmounts({ ctx, width, height, hr, vr }: Paint, rows: readonly ProfileRow[], y: Y, clear: number, right: boolean): void {
-  ctx.font = `500 ${Math.round(9.5 * vr)}px ${fonts.mono}`;
+  ctx.font = `500 ${Math.round(12 * vr)}px ${fonts.mono}`;
   ctx.textAlign = "left"; ctx.textBaseline = "middle";
   for (const r of rows) {
     const top = y(r.to), floor = y(r.from);
     if (top === null || floor === null || r.volume <= 0 || floor - top < NUMBER_HEIGHT - 2) continue;
     const middle = (top + floor) / 2;
-    if (middle < clear || (middle + 6) * vr > height) continue;
+    if (middle < clear || (middle + 7) * vr > height) continue;
     const text = `${compact(r.volume)}${r.tag && ` ${r.tag}`}`, w = ctx.measureText(text).width, x = right ? width - 4 * hr - w : 4 * hr;
     ctx.fillStyle = rgba(palette.surface, 0.6);
-    ctx.fillRect(x - 2 * hr, (middle - 5.5) * vr, w + 4 * hr, 11 * vr);
+    ctx.fillRect(x - 2 * hr, (middle - 6.5) * vr, w + 4 * hr, 13 * vr);
     ctx.fillStyle = r.area ? palette.text : palette.muted;
     ctx.fillText(text, x, middle * vr);
   }

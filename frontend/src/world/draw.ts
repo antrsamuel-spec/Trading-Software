@@ -84,7 +84,7 @@ export function drawScenery(ctx: CanvasRenderingContext2D, project: Project, s: 
   for (const { m, x, y } of seen) if (!lit(m)) sign(ctx, m, x, y, false);
   for (const { m, x, y } of seen) if (lit(m)) sign(ctx, m, x, y, true);
   // Names, the chosen one first, then in the order given; one that would cover another is left out.
-  ctx.font = `600 11px ${fonts.ui}`; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  ctx.font = `600 12px ${fonts.ui}`; ctx.textBaseline = "middle"; ctx.textAlign = "left";
   const taken: [number, number, number, number][] = [];
   for (const { m, x, y } of [...seen.filter((v) => lit(v.m)), ...seen.filter((v) => !lit(v.m))]) {
     const text = m.label ?? (lit(m) ? m.name : "");

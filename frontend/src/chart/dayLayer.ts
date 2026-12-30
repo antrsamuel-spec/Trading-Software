@@ -89,7 +89,7 @@ export class DayLayer implements ISeriesPrimitive<Time> {
     if (!x || !series || !this.ranges.length) return;
     target.useMediaCoordinateSpace(({ context: g, mediaSize }) => {
       const last = this.ranges[this.ranges.length - 1]!;
-      g.font = `10.5px ${fonts.mono}`; g.textBaseline = "middle";
+      g.font = `12px ${fonts.mono}`; g.textBaseline = "middle";
       for (const r of this.ranges) {
         const left = x(r.from), right = x(r.from + DAY), y = (s: number) => series.priceToCoordinate(r.open * Math.exp(s * r.move));
         if (right < 0 || left > mediaSize.width) continue;
@@ -117,7 +117,7 @@ export class DayLayer implements ISeriesPrimitive<Time> {
     target.useMediaCoordinateSpace(({ context: g, mediaSize }) => {
       // A level whose boxes would be narrower than a letter is left out.
       const wide = [0, 1, 2].map((l) => { const q = this.quarters.find((k) => k.level === l); return q ? x(q.to) - x(q.from) : 0; }), rows = [2, 1, 0].filter((l) => wide[l]! >= 16), top = mediaSize.height - rows.length * ROW - 2;
-      g.font = `10px ${fonts.mono}`; g.textBaseline = "middle"; g.textAlign = "center";
+      g.font = `12px ${fonts.mono}`; g.textBaseline = "middle"; g.textAlign = "center";
       for (const q of this.quarters) {
         const row = rows.indexOf(q.level), a = x(q.from), b = x(q.to);
         if (b < 0 || a > mediaSize.width) continue;

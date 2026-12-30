@@ -1,11 +1,9 @@
 /** Brief item 34: nothing under 12 px, and text that can be read (WCAG AA, 4.5 to 1) in every theme. */
 import { describe, expect, it } from "vitest";
 
-import academy from "./academy/academy.css?raw";
-import styles from "./styles.css?raw";
-import { PRESETS } from "./theme";
+import { cssVariables, PRESETS } from "./theme";
 
-const sheets = [{ f: "styles.css", css: styles }, { f: "academy/academy.css", css: academy }];
+const sheets = Object.entries(import.meta.glob<string>("./**/*.css", { query: "?raw", import: "default", eager: true })).map(([f, css]) => ({ f: f.slice(2), css }));
 const lines = sheets.flatMap(({ f, css }) => css.split("\n").map((text, i) => ({ at: `${f}:${i + 1}`, text })));
 
 function contrast(a: string, b: string): number {
@@ -18,6 +16,10 @@ function contrast(a: string, b: string): number {
 }
 
 describe("text size", () => {
+  it("reads every stylesheet", () => {
+    expect(sheets.map((s) => s.f).sort()).toEqual(["academy/academy.css", "account/account.css", "legal/legal.css", "styles.css"]);
+    expect(lines.length).toBeGreaterThan(1500);
+  });
   it("is never set below 12 px", () => {
     const small = lines.filter((l) => [...l.text.matchAll(/(?:font-size:\s*|font:\s*(?:[a-z0-9]+\s+)*?)(\d+(?:\.\d+)?)px/g)].some((m) => Number(m[1]) < 12));
     expect(small.map((l) => l.at)).toEqual([]);
@@ -40,6 +42,10 @@ describe("contrast", () => {
           if (ratio < 4.5) poor.push(`${ink} on ${ground} ${ratio.toFixed(2)}`);
         }
       expect(poor).toEqual([]);
+    });
+    it(`${theme.label}: writing on the accent colour reaches it too`, () => {
+      const vars = cssVariables(theme.colors);
+      expect(contrast(vars["--on-accent"]!, theme.colors.accent)).toBeGreaterThanOrEqual(4.5);
     });
   }
 });

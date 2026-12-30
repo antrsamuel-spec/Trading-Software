@@ -44,7 +44,7 @@ export const LOOK: Section[] = [
     { id: "candles.spacingBox", title: "Width and spacing", fields: [number("candles.spacing", "Points per candle", 6, 1, 60)] },
   ] },
   { id: "background", title: "Background and text", fields: [color("background.color", "Background"), color("background.text", "Axis text"),
-    number("background.fontSize", "Text size", 11, 8, 18), color("background.separator", "Lines between panes")] },
+    number("background.fontSize", "Text size", 12, 8, 18), color("background.separator", "Lines between panes")] },
   { id: "grid", title: "Grid", fields: [], sections: [
     { id: "grid.vertBox", title: "Vertical lines", fields: [toggle("grid.vert", "Show"), ...line("grid.vert", "solid")] },
     { id: "grid.horzBox", title: "Horizontal lines", fields: [toggle("grid.horz", "Show"), ...line("grid.horz", "solid")] },
