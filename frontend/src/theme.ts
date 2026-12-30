@@ -52,8 +52,8 @@ export const PRESETS: ThemePreset[] = [
   { id: "graphite", label: "Graphite", colors: { ...binance, bg: "#0e0e0f", surface: "#141416", raised: "#1b1b1e", border: "#242428",
     borderStrong: "#34343a", grid: "#19191c", text: "#ececec", muted: "#8e8e93", faint: "#5a5a60", accent: "#e5e5e5", orange: "#a1a1aa" } },
   { id: "paper", label: "Paper (light)", colors: { bg: "#f6f5f1", surface: "#ffffff", raised: "#efede7", border: "#e2dfd6", borderStrong: "#cdc9bd",
-    grid: "#f0eee8", text: "#1d1c19", muted: "#6b6860", faint: "#a29e94", accent: "#c98a00", orange: "#d9480f",
-    up: "#078a57", down: "#d6293e", neutral: "#8a877e" } },
+    grid: "#f0eee8", text: "#1d1c19", muted: "#6b6860", faint: "#a29e94", accent: "#855a00", orange: "#b83c0c",
+    up: "#066a44", down: "#bd1e31", neutral: "#8a877e" } },
 ];
 
 export interface LayoutTemplate { id: string; label: string; description: string }
@@ -170,6 +170,12 @@ export function resolvePalette(a: Appearance): Palette {
   return { ...preset.colors, ...a.overrides };
 }
 
+/** Near black or white, whichever reads better on this colour. */
+function inkOn(colour: string): string {
+  const l = luminance(colour), black = (l + 0.05) / (luminance("#0b0b0b") + 0.05), white = 1.05 / (l + 0.05);
+  return black > white ? "#0b0b0b" : "#ffffff";
+}
+
 /** CSS variables for a palette, including the derived tints the stylesheet uses. */
 export function cssVariables(p: Palette): Record<string, string> {
   const light = luminance(p.bg) > 0.5;
@@ -178,7 +184,7 @@ export function cssVariables(p: Palette): Record<string, string> {
     "--grid": p.grid, "--text": p.text, "--muted": p.muted, "--faint": p.faint,
     "--accent": p.accent, "--accent-hover": mix(p.accent, light ? "#000000" : "#ffffff", 0.18),
     "--accent-soft": rgba(p.accent, light ? 0.14 : 0.10), "--accent-line": rgba(p.accent, 0.45),
-    "--on-accent": luminance(p.accent) > 0.35 ? "#0b0b0b" : "#ffffff",
+    "--on-accent": inkOn(p.accent),
     "--orange": p.orange, "--up": p.up, "--down": p.down, "--neutral": p.neutral,
     "--up-soft": rgba(p.up, 0.10), "--down-soft": rgba(p.down, 0.10),
     "--up-line": rgba(p.up, 0.35), "--down-line": rgba(p.down, 0.40),
@@ -260,7 +266,7 @@ export function chartLayout() {
       background: { color: palette.surface },
       textColor: palette.muted,
       fontFamily: fonts.mono,
-      fontSize: 11,
+      fontSize: 12,
       // Panes (price, volume, indicators) are resized by dragging the line between them (D-097).
       panes: { separatorColor: palette.borderStrong, separatorHoverColor: rgba(palette.accent, 0.35), enableResize: true },
       attributionLogo: true,

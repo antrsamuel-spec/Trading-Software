@@ -18,13 +18,15 @@ import { priceBoard } from "../live/prices";
 import { foldStories } from "../news/classify";
 import { newsFeed } from "../news/feed";
 import { emptyQuery, matchesNews, parseNews, searches, subscribeSearches, toggleSearch } from "../news/search";
+import { isMuted, newsFilter, rankNews, setNewsFilter, subscribeNewsFilter } from "../news/rank";
+import { MutedWords } from "../components/MutedWords";
 import { newsNames } from "../news/names";
 import { coinName } from "../tickers";
 import { WindowTools } from "../components/WindowTools";
 import { timeframe } from "./command";
 import { FN, FN_GROUPS, FUNCTIONS, type Fn } from "./functions";
 import { LiveState, priceText, useFeed, usePrices, useTerminal, type ScreenProps } from "./parts";
-import { loadSymbol, patchTerminal, pickSymbol, setChart, setMenu, setPage, terminal, type Page } from "./store";
+import { loadSymbol, patchTerminal, pickSymbol, runIn, setChart, setMenu, setPage, terminal, type Page } from "./store";
 
 const TYPE_OF: Record<string, ChartType> = { GP: "candles", FPC: "footprint", HEAT: "liveheat", MDM: "livescreen" };
 const CODE_OF: Record<ChartType, string> = { candles: "GP", footprint: "FPC", liveheat: "HEAT", livescreen: "MDM", tape: "GP" };
@@ -73,15 +75,21 @@ export function Headlines({ i, page, zone, visible, symbol }: ScreenProps) {
   const feed = newsFeed(), top = page.fn === "TOP", query = parseNews(page.arg), searching = !top && !emptyQuery(query), saved = useSyncExternalStore(subscribeSearches, searches);
   useFeed(visible ? (fn) => feed.subscribe(fn) : null, `news${visible}`, 300);
   const coin = symbol?.base_asset ?? page.symbol, names = symbol ? newsNames(symbol) : [coin];
-  const list = feed.items.filter((n) => (top ? n.level === 2 : searching ? matchesNews(query, n)
+  const filter = useSyncExternalStore(subscribeNewsFilter, newsFilter);
+  const found = feed.items.filter((n) => !isMuted(n, filter.muted) && (top ? n.level === 2 : searching ? matchesNews(query, n)
     : n.level >= 1 && n.affects.some((a) => a === "market" || names.includes(a))));
+  // This market first, then the big news (brief item 39). A search and the major headlines stay in order of time.
+  const list = top || searching ? found : rankNews(found, names, Date.now(), filter.newest);
   const stories = foldStories(list.slice(0, 250)).slice(0, 100), oldest = feed.items[feed.items.length - 1]?.time;
   return (
     <div className="term-screen">
       <WindowTools info={<>
         <LiveState live={feed.live()} what="headlines from the newsrooms" />
       </>}>
+        <button type="button" className="btn ghost" data-do="major" aria-pressed={top} title="Only breaking news and things that happened (the same as typing TOP)" onClick={() => runIn(i, { symbol: null, fn: FN(top ? "N" : "TOP"), arg: "" })}>Major only</button>
+        {!top && <label>Order <select data-do="order" value={filter.newest ? "newest" : "market"} onChange={(e) => setNewsFilter({ newest: e.target.value === "newest" })}><option value="market">This market first</option><option value="newest">Newest first</option></select></label>}
         {!top && <label>Search <input value={page.arg} size={22} placeholder={'etf OR "rate cut" -japan'} title={'Words, "a phrase", OR, -without, from:reuters, from:official'} aria-label="Search the headlines" onChange={(e) => setPage(i, { arg: e.target.value.slice(0, 80) })} /></label>}
+        <MutedWords id={`muted-${i}`} />
         {!top && <button type="button" className="btn ghost" data-do="official" aria-pressed={query.from.includes("official")} title="Only what central banks and authorities say themselves" onClick={() => setPage(i, { arg: query.from.includes("official") ? "" : "from:official" })}>Official</button>}
         {searching && <button type="button" className="btn ghost" data-do="alert" aria-pressed={saved.includes(page.arg.trim())} title="Keep this search, and show a notice when a new headline fits" onClick={() => toggleSearch(page.arg)}>{saved.includes(page.arg.trim()) ? "Alert is on" : "Alert me"}</button>}
         {!top && saved.filter((x) => x !== page.arg.trim()).map((x) => <span key={x} className="chip"><button type="button" className="link" onClick={() => setPage(i, { arg: x })}>{x}</button><button type="button" className="term-x" aria-label={`Forget the search ${x}`} onClick={() => toggleSearch(x)}>×</button></span>)}
@@ -168,7 +176,13 @@ export function Alarms({ i, page, meta, zone, symbol, visible }: ScreenProps) {
               <td><button type="button" className="term-x" aria-label="Remove this alarm" onClick={(e) => { e.stopPropagation(); removeAlarm(a.id); }}>×</button></td></tr>
           ))}</tbody>
         </table>
-        {alarms.length === 0 && <p className="muted term-note">No alarms yet.</p>}
+        {alarms.length === 0 && (
+          <div className="term-empty" id={`alrt-empty-${i}`}>
+            <p>No alarms yet. An alarm makes a sound and shows a notice when the price reaches the level you choose. Type a price above, or start with one near today's:</p>
+            {[["+1%", "When it rises 1 %"], ["-1%", "When it falls 1 %"]].map(([typed, label]) => <button key={typed} type="button" className="btn" data-quick={typed} disabled={now === null}
+              onClick={() => { if (now === null) return; const level = alarmLevel(typed!, now, symbol?.tick_size ?? 0.01); addAlarm(page.symbol, level, now); setDone(`Alarm set: ${page.symbol} at ${priceText(level, symbol)}.`); }}>{label}</button>)}
+          </div>
+        )}
         {alarms.some((a) => a.fired) && <button type="button" className="btn ghost" onClick={clearFired}>Remove reached alarms</button>}
         <p className="muted term-note">Alarms sound only while this page is open. Not a trading signal.</p>
       </div>

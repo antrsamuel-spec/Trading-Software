@@ -29,7 +29,7 @@ export const HEAT: Section[] = [
     number("heat.bookOpacity", "Strength %", 70, 10, 100, 5), toggle("heat.bookLabel", "Label")] },
   { id: "heat.watermark", title: "Name in the background", fields: [toggle("heat.mark", "Show"), { key: "heat.markText", label: "Text", type: "text", def: "OBRIUM", max: 24 },
     color("heat.markColor", "Colour"), number("heat.markOpacity", "Strength %", 7, 1, 100), number("heat.markSize", "Size", 84, 12, 240, 2)] },
-  { id: "heat.axes", title: "Scales and crosshair", fields: [number("heat.text", "Text size", 11, 8, 18), color("heat.textColor", "Axis text"), toggle("heat.crosshair", "Crosshair")] },
+  { id: "heat.axes", title: "Scales and crosshair", fields: [number("heat.text", "Text size", 12, 8, 18), color("heat.textColor", "Axis text"), toggle("heat.crosshair", "Crosshair")] },
   { id: "heat.view", title: "View and following", fields: [
     number("heat.range", "Opens showing ± %", 0.3, 0.05, 3, 0.05, "Price range around the market price; double-click the heatmap to apply"),
     number("heat.msPerPx", "Opens at ms per point", 250, 25, 2000, 25),

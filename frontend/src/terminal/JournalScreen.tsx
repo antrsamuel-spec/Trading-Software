@@ -70,6 +70,13 @@ export function Journal({ i, page, meta, zone, visible }: ScreenProps) {
 
   return (
     <div className="term-screen term-scroll journal">
+      {!all.length && (
+        <div className="term-empty" id={`jrnl-empty-${i}`}>
+          <p>No trades yet. One line per trade: where you got in, where your stop was, where you got out. R is the result measured in what you risked: +2 R won twice the planned loss.</p>
+          <button type="button" className="btn primary" onClick={() => document.getElementById(`jrnl-entry-${i}`)?.focus()}>Type your first trade</button>
+          <button type="button" className="btn" onClick={() => { const d = document.getElementById(`jrnl-import-${i}`) as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ block: "nearest" }); } }}>Bring them from a file</button>
+        </div>
+      )}
       <form id={`jrnl-form-${i}`} className="journal-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <label>Market<input id={`jrnl-symbol-${i}`} value={form.symbol ?? page.symbol} size={7} list={`jrnl-symbols-${i}`} onChange={(e) => set({ symbol: e.target.value.toUpperCase() })} /></label>
         <datalist id={`jrnl-symbols-${i}`}>{meta.symbols.map((s) => <option key={s.symbol} value={s.symbol} />)}</datalist>
@@ -102,7 +109,6 @@ export function Journal({ i, page, meta, zone, visible }: ScreenProps) {
       <JournalImport i={i} meta={meta} />
       <PropGuard i={i} trades={all} />
 
-      {!all.length && <p className="muted term-note">No trades yet. Type them in or bring them from a file. One line per trade: where you got in, where your stop was, where you got out. R is the result measured in what you risked: +2 R won twice the planned loss.</p>}
       {stats && said && <>
         <div id={`jrnl-verdict-${i}`} className={`verdict ${{ few: "", good: "good", open: "warn", bad: "bad" }[said.level]}`} data-level={said.level} data-count={stats.count}>{said.text}</div>
         <dl id={`jrnl-numbers-${i}`} className="metrics">

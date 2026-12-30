@@ -37,8 +37,8 @@ function Histogram({ bins, actual }: { bins: { from: number; to: number; count: 
       ))}
       {lo < 0 && hi > 0 && <line x1={x(0)} x2={x(0)} y1={0} y2={h} stroke={palette.muted} strokeDasharray="3 3" />}
       {actual >= lo && actual <= hi && <line x1={x(actual)} x2={x(actual)} y1={0} y2={h} stroke={palette.accent} strokeWidth={2} />}
-      <text x={0} y={h + 13} fontSize={11} fill={palette.muted} fontFamily={fonts.mono}>{money(lo)}</text>
-      <text x={w} y={h + 13} fontSize={11} fill={palette.muted} fontFamily={fonts.mono} textAnchor="end">{money(hi)}</text>
+      <text x={0} y={h + 13} fontSize={12} fill={palette.muted} fontFamily={fonts.mono}>{money(lo)}</text>
+      <text x={w} y={h + 13} fontSize={12} fill={palette.muted} fontFamily={fonts.mono} textAnchor="end">{money(hi)}</text>
     </svg>
   );
 }

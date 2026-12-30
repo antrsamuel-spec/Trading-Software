@@ -49,6 +49,8 @@ export interface CellSettings {
   screen: ScreenSettings;
   /** The trade list's boxes (D-180). */
   tape?: Look;
+  /** Another market drawn over the price chart, both as percent (brief item 40). */
+  compare?: string;
   /** Candle style, price scale, crosshair and grid (D-107) */
   style: ChartStyle;
   /** Footprint: price step of one row (0 = automatic) and its two panes (D-131) */
@@ -161,6 +163,7 @@ export function cleanCell(raw: unknown, fallback: CellSettings): CellSettings {
     style: cleanStyle(r.style),
     footprint: cleanFootprint(r.footprint),
     ...(r.tape ? { tape: cleanTape(r.tape) } : {}),
+    ...(typeof r.compare === "string" && r.compare ? { compare: r.compare.slice(0, 30) } : {}),
   };
 }
 

@@ -15,6 +15,7 @@ import { BAR_MODES, barMode, flow, ladder, rowIndex, TapeBars, type TapeBar, typ
 import { chartLayout, crosshairColors, palette, rgba, useThemeVersion } from "../theme";
 import { calm, CandleGlide, PointGlide, slideIn } from "../chart/glide";
 import { safeUpdate } from "../chart/safeUpdate";
+import { sideMark } from "../chart/tapeSettings";
 
 const SILENT_MS = 10_000;
 const ROW_PX = 18;
@@ -262,7 +263,7 @@ export function LiveScreenPanel({ symbol, zone, visible, settings, onSettings, s
           <div className="tape-row head"><span>Time</span><span>Price</span><span>Size</span></div>
           {listed.map((t) => (
             <div key={t.id} className={`tape-row ${t.sell ? "down" : "up"}${t.p * t.q >= BIG_USD ? " big" : ""}`}>
-              <span>{formatClock(t.t / 1000, zone)}</span><span>{t.p.toFixed(precision)}</span><span>{compactUsd(t.p * t.q)}</span>
+              <span>{formatClock(t.t / 1000, zone)}</span><span><i className="side-mark" aria-label={t.sell ? "Sold" : "Bought"}>{sideMark(t.sell)}</i>{t.p.toFixed(precision)}</span><span>{compactUsd(t.p * t.q)}</span>
             </div>
           ))}
         </div>

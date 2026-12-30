@@ -62,7 +62,7 @@ export function SurfaceChart({ id, title, columns, rows, depth, across, values, 
     // The floor, with the names of rows and columns along its two near edges.
     g.strokeStyle = palette.borderStrong; g.lineWidth = 1;
     g.beginPath(); [floor(0, 0), floor(n, 0), floor(n, m), floor(0, m)].forEach((p, k) => (k ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.closePath(); g.stroke();
-    g.fillStyle = palette.muted; g.font = `11px ${fonts.mono}`; g.textBaseline = "middle";
+    g.fillStyle = palette.muted; g.font = `12px ${fonts.mono}`; g.textBaseline = "middle";
     const front = floor(n / 2, 0).far < floor(n / 2, m).far ? 0 : m, edge = floor(n, m / 2).far < floor(0, m / 2).far ? n : 0, outward = floor(edge, m / 2).x > width / 2 ? 1 : -1;
     let last = -999;
     for (const c of [...columns.keys()].sort((a, b) => floor(a, front).x - floor(b, front).x)) {

@@ -36,7 +36,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.6 Live candles and the orderbook|Live 
 
 Professional market terminals are driven from the keyboard. You type **what** you want to look at and **how** you want to see it, and press Enter. Once you know ten short codes, this is faster than any menu.
 
-The function bar sits in the top bar on every page. Click it and every page is listed with its code: click one to open it, or type.
+The function bar sits in the top bar on every page. Click it and every page is listed with its code: click one to open it, or type. The main pages come first and the rest are under **Advanced**; the star beside a name puts it under **Favourites** at the top.
 
 > [!example] In the app: Terminal tab
 > The *Show me* button opens the Terminal tab and outlines the part described here.

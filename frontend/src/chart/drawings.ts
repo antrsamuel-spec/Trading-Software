@@ -36,6 +36,8 @@ export interface DrawStyle {
   /** Text size in pixels. */
   size?: number;
   locked?: boolean;
+  /** Kept, and not drawn (brief item 40). */
+  hidden?: boolean;
 }
 export interface Drawing extends DrawStyle {
   id: string;
@@ -72,6 +74,7 @@ export function cleanDrawStyle(d: Partial<Record<keyof DrawStyle, unknown>>): Dr
   if (typeof d.text === "string" && d.text.trim()) out.text = d.text.slice(0, MAX_TEXT);
   if ((TEXT_SIZES as readonly unknown[]).includes(d.size)) out.size = d.size as number;
   if (d.locked === true) out.locked = true;
+  if (d.hidden === true) out.hidden = true;
   return out;
 }
 
@@ -264,7 +267,7 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
   candles: () => readonly VwapBar[] = () => [];
 
   set(times: number[], items: Drawing[], alarms: { id: string; price: number }[], selected: string | null = null): void {
-    this.times = times; this.items = items; this.alarms = alarms; this.selected = selected;
+    this.times = times; this.items = items.filter((d) => !d.hidden); this.alarms = alarms; this.selected = selected;
     this.requestUpdate?.();
   }
   setPreview(d: Drawing | null): void { this.preview = d; this.requestUpdate?.(); }

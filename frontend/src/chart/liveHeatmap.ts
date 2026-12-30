@@ -317,7 +317,10 @@ export class LiveHeatmapRenderer {
       if (!opt<boolean>(o, "heat.tradeRing")) continue;
       ctx.strokeStyle = rgba(palette.text, 0.55);
       ctx.lineWidth = 1;
+      // Broken when more was sold than bought, so that the two are told apart without colour (brief item 41).
+      ctx.setLineDash(b.sell > b.buy ? [2, 2] : []);
       ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.stroke();
+      ctx.setLineDash([]);
     }
   }
 
@@ -354,7 +357,7 @@ export class LiveHeatmapRenderer {
     ctx.fillStyle = palette.bg;
     ctx.fillRect(x0 + 1, ph - 14, 54, 14);
     ctx.fillStyle = palette.muted;
-    ctx.font = `10px ${fonts.mono}`;
+    ctx.font = `12px ${fonts.mono}`;
     ctx.textAlign = "left";
     ctx.fillText("Book now", x0 + 4, ph - 4);
   }

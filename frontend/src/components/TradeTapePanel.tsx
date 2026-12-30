@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import type { SymbolInfo } from "../api";
 import { compactUsd } from "../chart/liveHeatmap";
 import type { Look } from "../chart/look";
-import { forMarket, fromMarket, tapeModel, tapeRows } from "../chart/tapeSettings";
+import { forMarket, fromMarket, sideMark, tapeModel, tapeRows } from "../chart/tapeSettings";
 import { formatClock, pricePrecision, type Zone } from "../format";
 import { liveFeed, type LiveFeed } from "../live/feed";
 import { flow } from "../live/tape";
@@ -57,7 +57,7 @@ export function TradeTapePanel({ symbol, zone, visible, look, onLook, slots }: {
           return (
             <div key={r.id} className="tape-row" data-side={r.sell ? "sell" : "buy"} style={{ height: v<number>("tape.row"), color: colour, fontWeight: r.big && v<boolean>("tape.bigBold") ? 700 : 400,
               background: fill ? rgba(colour, 0.22) : bar ? `linear-gradient(90deg, ${rgba(colour, 0.14)} ${bar}%, transparent ${bar}%)` : undefined }}>
-              {columns.map(([k]) => <span key={k}>{cell(k, r)}</span>)}
+              {columns.map(([k]) => <span key={k}>{k === "tape.price" && <i className="side-mark" aria-label={r.sell ? "Sold" : "Bought"}>{sideMark(r.sell)}</i>}{cell(k, r)}</span>)}
             </div>
           );
         })}

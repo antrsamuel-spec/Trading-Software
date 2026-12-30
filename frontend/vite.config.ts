@@ -17,5 +17,6 @@ export default defineConfig({
   // The engine worker (D-092) loads Pyodide with a dynamic import, so it is built as an ES module.
   worker: { format: "es" },
   server: { proxy: { "/api": "http://127.0.0.1:8000", "/feeds": "http://127.0.0.1:8000" } },
-  test: { environment: "node", include: ["src/**/*.test.ts"] },
+  // Stylesheets are read as written (the readability test looks at them); without this the runner hands tests empty files.
+  test: { environment: "node", include: ["src/**/*.test.ts"], css: true },
 });

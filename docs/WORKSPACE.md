@@ -24,3 +24,7 @@ Charts and market pages are windows of one desktop, with minimize, a taskbar, de
 ## The second redesign (30 December 2026, D-193 and D-194)
 
 There are no tabs, taskbar or second toolbar any more. One top bar holds the function bar, a market box and the list of saved desktops; "Main" starts empty and cannot be deleted. Up to six windows, each with its settings behind a gear in the bottom left corner, and drawing tools that float over them (`DRAW`). The Academy has learning paths. The checklist is in `docs/DESKTOP-2.md`; the sections above describe the earlier steps.
+
+## Phase 5 (30 December 2026)
+
+On a phone the desktop shows one window at a time, with a switcher and swipe. In the function bar a star marks a page as a favourite, and the market box does the same for markets. A chart can show a second market over the first ("Compare with" in its settings), and the drawing bar has a list of what was drawn, to hide, lock or delete. News puts the chosen market first and can mute words. Details: `docs/PHASE-5-PLAN.md`.

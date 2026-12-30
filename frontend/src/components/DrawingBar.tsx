@@ -5,6 +5,7 @@ import { barLayout, clampPosition, DEFAULT_DRAWBAR, loadDrawBar, saveDrawBar, to
 import { canUndo, subscribeDrawings, undoDrawing } from "../chart/drawings";
 import { TOOLS, toolTitle, type Tool } from "../chart/drawTools";
 import { DrawCatalogue } from "./DrawCatalogue";
+import { DrawingList } from "./DrawingList";
 import { CUSTOMISE, GRIP, TOOL_ICONS, TRASH, UNDO } from "./DrawIcons";
 
 interface Props {
@@ -25,6 +26,7 @@ interface Props {
  * Until it is first dragged it stands upright at the left edge; "Reset" puts it back.
  */
 export function DrawingBar({ tool, onTool, market, drawCount, onClear, home, onClose }: Props) {
+  const [listed, setListed] = useState(false);
   const [prefs, setPrefs] = useState<DrawBarPrefs>(loadDrawBar);
   const [open, setOpen] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
@@ -99,6 +101,9 @@ export function DrawingBar({ tool, onTool, market, drawCount, onClear, home, onC
         <span className="draw-sep" />
         <button type="button" id="draw-undo" className="draw-btn" disabled={!canUndo()} aria-label="Undo" title="Undo the last change to the drawings (Ctrl+Z)"
           onClick={undoDrawing}>{UNDO}</button>
+        <button type="button" id="draw-list-button" className="draw-btn" disabled={!market} aria-expanded={listed} aria-label="List of drawings" title={market ? `The drawings on ${market}: hide, lock or delete each` : "Click a candle chart first"}
+          onClick={() => setListed((l) => !l)}>☰</button>
+        {listed && market && <DrawingList market={market} />}
         <button type="button" id="draw-clear" className="draw-btn" disabled={!market || drawCount === 0}
           aria-label="Remove drawings" title={market ? `Remove all ${drawCount} drawing${drawCount === 1 ? "" : "s"} on ${market} (the chart you clicked last)` : "Click a candle chart first"}
           onClick={() => { if (market && window.confirm(`Remove all ${drawCount} drawings on ${market}?`)) onClear(); }}>{TRASH}</button>

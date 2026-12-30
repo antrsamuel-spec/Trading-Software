@@ -40,7 +40,7 @@ export class BubbleLog {
 
 /** The circle's area grows with the money, from the smallest size shown, up to sixteen times as much. */
 export function bubbleMarks(bubbles: readonly Bubble[], interval: string, min: number, buy: string, sell: string) {
-  return bubbles.map((b) => ({ time: startOf(b.t / 1000, interval), position: "atPriceMiddle" as const, shape: "circle" as const, price: b.p,
+  return bubbles.map((b) => ({ time: startOf(b.t / 1000, interval), position: "atPriceMiddle" as const, shape: b.sell ? "square" as const : "circle" as const, price: b.p,
     color: b.sell ? sell : buy, size: Math.min(4, Math.max(1, Math.sqrt(b.usd / Math.max(1, min)))) }))
     .sort((a, b) => a.time - b.time);
 }

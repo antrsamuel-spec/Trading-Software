@@ -101,7 +101,7 @@ export function GammaPanel({ symbol, zone, visible, onData }: Props) {
                 <g key={r.strike}>
                   <rect x={mid - putW} y={y} width={putW} height={rowH - 3} fill={palette.down} opacity={0.75} />
                   <rect x={mid} y={y} width={callW} height={rowH - 3} fill={palette.up} opacity={0.75} />
-                  <text x={4} y={y + rowH - 5} fontSize={10} fill={near ? palette.accent : palette.muted} fontFamily={fonts.mono}>
+                  <text x={4} y={y + rowH - 5} fontSize={12} fill={near ? palette.accent : palette.muted} fontFamily={fonts.mono}>
                     {r.strike}{near ? " ◀ price" : ""}
                   </text>
                 </g>

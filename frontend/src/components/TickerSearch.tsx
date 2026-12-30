@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { SymbolInfo } from "../api";
 import { grouped, pricePrecision } from "../format";
 import { loadTickers, type Ticker24h } from "../live/tickers24h";
+import { favouriteMarkets, favouritesFirst, toggleFavouriteMarket } from "../symbolFavourites";
 import { categories, coinName, exactTicker, groupsOf, suggest } from "../tickers";
 
 interface Props {
@@ -24,7 +25,10 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const result = useMemo(() => suggest(symbols, query), [symbols, query]);
-  const list = useMemo(() => [...result.matches, ...result.related], [result]);
+  const [starred, setStarred] = useState(favouriteMarkets);
+  // With an empty box the starred markets come first; a search shows what it finds.
+  const top = useMemo(() => (query ? { favourites: [], rest: result.matches } : favouritesFirst(starred, symbols, result.matches)), [query, result, starred, symbols]);
+  const list = useMemo(() => [...top.favourites, ...top.rest, ...result.related], [top, result]);
   const cats = useMemo(() => categories(symbols), [symbols]), groups = useMemo(() => groupsOf(symbols), [symbols]);
   const selected = symbols.find((s) => s.symbol === value);
 
@@ -38,6 +42,7 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
     return () => { live = false; window.clearInterval(timer); };
   }, [open]);
   useEffect(() => setActive(0), [query]);
+  useEffect(() => { if (open) setStarred(favouriteMarkets()); }, [open]);
   useEffect(() => {
     const away = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) close(); };
     document.addEventListener("mousedown", away);
@@ -66,6 +71,8 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
     <li key={s.symbol} role="option" aria-selected={i === active} data-ticker={s.symbol}
       className={`tk-opt${i === active ? " active" : ""}${s.symbol === value ? " current" : ""}`}
       onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); pick(s); }}>
+      <button type="button" className="tk-star" tabIndex={-1} data-star={s.symbol} aria-pressed={starred.includes(s.symbol)} aria-label={`Favourite: ${s.symbol}`} title={starred.includes(s.symbol) ? "Remove from favourites" : "Keep on top of this list"}
+        onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); setStarred(toggleFavouriteMarket(s.symbol)); }}>{starred.includes(s.symbol) ? "★" : "☆"}</button>
       <b>{s.symbol}</b>
       <span className="tk-name">{coinName(s)}</span>
       {(() => {
@@ -117,15 +124,19 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
               ))}
             </div>
           )}
+          {top.favourites.length > 0 && (<>
+            <div className="tk-head">Favourites</div>
+            <ul role="listbox">{top.favourites.map((s, i) => row(s, i))}</ul>
+          </>)}
           <div className="tk-head">{!query ? "Most followed" : query.startsWith("cat:") ? query.slice(4) : "Matches"}</div>
           <ul role="listbox">
-            {result.matches.map((s, i) => row(s, i))}
+            {top.rest.map((s, i) => row(s, top.favourites.length + i))}
             {result.matches.length === 0 && <li className="tk-empty muted">No market matches "{query}". Try a ticker (sol, tsla) or a name (solana, tesla, gold).</li>}
           </ul>
           {result.related.length > 0 && (
             <>
               <div className="tk-head">Related · {result.relatedBy.slice(0, 3).join(", ")}</div>
-              <ul role="listbox">{result.related.map((s, i) => row(s, result.matches.length + i))}</ul>
+              <ul role="listbox">{result.related.map((s, i) => row(s, top.favourites.length + top.rest.length + i))}</ul>
             </>
           )}
           <div className="tk-foot muted">{symbols.length} perpetual futures on Binance · ↑ ↓ Enter</div>

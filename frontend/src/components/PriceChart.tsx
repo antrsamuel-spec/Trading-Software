@@ -110,6 +110,8 @@ interface Props {
   onPaneSizes?: (sizes: Record<string, number>) => void;
   /** Candle style, price scale, crosshair and grid (D-107) */
   chartStyle?: ChartStyle;
+  /** Another market drawn over this one; both are then read as percent from the first candle on screen (brief item 40). */
+  compare?: { symbol: string; bars: Bar[]; live: CandleFeed | null } | null;
   /** Changes once per press of "Fit": show all loaded bars, price scale back to automatic. */
   fitKey?: number;
   /** The chart was scrolled close to its first candle. */
@@ -227,7 +229,7 @@ function SkyCanvas({ kind, seed }: { kind: SkyId; seed: number }) {
 
 export function PriceChart({ payload, symbol, zone, keepView, levels, annotations = null, annotationKey = null, heatmap = null,
   live = null, footprint = null, indicators = DEFAULT_INDICATORS, paneSizes, onPaneSizes, chartStyle = DEFAULT_STYLE, fitKey = 0, onOlder,
-  tool = "none", onToolDone, onLook, onIndicator }: Props) {
+  tool = "none", onToolDone, onLook, onIndicator, compare = null }: Props) {
   const toolRef = useRef<Tool>(tool);
   toolRef.current = tool;
   const tickRef = useRef(symbol?.tick_size ?? 0);
@@ -1088,7 +1090,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       crosshair: { mode: chartStyle.magnet ? CrosshairMode.Magnet : CrosshairMode.Normal },
       grid: { vertLines: { visible: chartStyle.grid }, horzLines: { visible: chartStyle.grid } },
     });
-    h.chart.priceScale("right").applyOptions({ mode: SCALE_MODE[chartStyle.scale] });
+    h.chart.priceScale("right").applyOptions({ mode: compare ? PriceScaleMode.Percentage : SCALE_MODE[chartStyle.scale] });
     const bars = payload?.bars ?? [];
     if (bars.length) {
       const view = h.chart.timeScale().getVisibleLogicalRange();
@@ -1096,7 +1098,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       if (view) h.chart.timeScale().setVisibleLogicalRange(view);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [themeVersion, chartStyle.candle, chartStyle.scale, chartStyle.magnet, chartStyle.grid]);
+  }, [themeVersion, chartStyle.candle, chartStyle.scale, chartStyle.magnet, chartStyle.grid, !!compare]);
 
   const lookKey = JSON.stringify(chartStyle.look ?? {}), spacing = chartStyle.look?.["candles.spacing"];
   useEffect(() => {
@@ -1248,6 +1250,24 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const parts = out.lines.map((l) => l.values[barIndex]).concat(out.histogram ? [out.histogram.values[barIndex]] : []);
     return parts.map((v) => (v == null ? "–" : v.toFixed(out.precision))).join(" / ");
   };
+
+  // The other market's line. It follows its own live candles, so that both move together.
+  useEffect(() => {
+    const h = handles.current;
+    if (!h || !compare?.bars.length) return;
+    const line = h.chart.addSeries(LineSeries, { color: palette.orange, lineWidth: 2, priceLineVisible: false, title: compare.symbol });
+    line.setData(compare.bars.map((b) => ({ time: b.time as UTCTimestamp, value: b.close })));
+    let from = compare.bars[compare.bars.length - 1]!.time;
+    const feed = compare.live;
+    // The feed fills in older candles after newer ones have arrived: the line only takes what is as new as its end.
+    const off = feed?.subscribe(() => {
+      for (const b of [...feed.bars.values()].filter((x) => x.time >= from).sort((x, y) => x.time - y.time)) { line.update({ time: b.time as UTCTimestamp, value: b.close }); from = b.time; }
+    });
+    return () => {
+      off?.();
+      if (handles.current === h) h.chart.removeSeries(line);
+    };
+  }, [compare, themeVersion]);
 
   return (
     <div className="chart-wrap">

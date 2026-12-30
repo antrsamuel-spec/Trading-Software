@@ -110,7 +110,7 @@ export async function panelPicture(panel: HTMLElement, about: string): Promise<B
   g.fillRect(0, 0, w, h + foot);
   g.drawImage(img, 0, 0, w, h);
   g.fillStyle = root.getPropertyValue("--muted").trim();
-  g.font = `11px ${getComputedStyle(document.body).fontFamily}`;
+  g.font = `12px ${getComputedStyle(document.body).fontFamily}`;
   g.textBaseline = "middle";
   g.fillText(about, 8, h + foot / 2, w - 16);
   return new Promise((ok, no) => {

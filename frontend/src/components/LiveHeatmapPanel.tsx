@@ -49,7 +49,7 @@ export function LiveHeatmapControls({ settings, onSettings }: {
         {LIVE_GROUPS.map((g) => <option key={g} value={g}>{g === 1 ? "Finest" : `x${g}`}</option>)}
       </select>
     </label>
-    <label title="Trades as circles: size = volume, green = bought at the ask, red = sold at the bid">
+    <label title="Trades as circles: size = volume, green = bought at the ask, red = sold at the bid; a broken outline where more was sold">
       <input id={pid("live-trades")} type="checkbox" checked={settings.trades} onChange={(e) => onSettings({ ...settings, trades: e.target.checked })} />
       Trades
     </label>

@@ -139,6 +139,15 @@ const click = async (id) => {
   await js(`document.getElementById(${JSON.stringify(id)}).click()`);
 };
 // React only notices changes on events that bubble; inputs also need the native value setter.
+// The zone menu is a search box: open it, type the zone's city, press the zone.
+const pickZone = async (zone) => {
+  await click("timezone");
+  await until(`!!document.getElementById("zone-search")`, 5000);
+  await setValue("zone-search", zone === "local" ? "" : zone.split("/").pop().replace(/_/g, " "));
+  await until(`!!document.querySelector('#zone-panel [data-zone="${zone}"]')`, 5000);
+  await js(`document.querySelector('#zone-panel [data-zone="${zone}"]').click()`);
+  await until(`!document.getElementById("zone-panel")`, 5000);
+};
 const setValue = (id, value) => js(`(() => {
   const el = document.getElementById(${JSON.stringify(id)});
   if (!el) throw new Error("no element " + ${JSON.stringify(id)});
@@ -450,10 +459,10 @@ try {
   check("Enter picks the highlighted coin", await until(`(document.getElementById("readout")?.textContent || "").includes("BTC 5m")`, 120000), await text("readout"));
   await sleep(400);
   const ct = await text("readout");
-  await setValue("timezone", "UTC");
+  await pickZone("UTC");
   await sleep(700);
   check("time zone switch changes display", ct !== await text("readout") && (await text("readout")).includes("UTC"), await text("readout"));
-  await setValue("timezone", "America/Chicago");
+  await pickZone("America/Chicago");
   check("source list offers only Binance", await js(`[...document.getElementById("source").options].map(o => o.value).join(",")`) === "binance",
     await js(`[...document.getElementById("source").options].map(o => o.value).join(",")`));
   
@@ -2028,7 +2037,7 @@ try {
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
     await go("BTC DES"); await go("6");
     check("terminal: a number opens that line of the menu", (await panel(3)) === "BTC HP", await panel(3));
-    check("terminal: the price table has finished days, newest first", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`), (await inPanel(3, "tbody tr")).slice(0, 80));
+    check("terminal: the price table has finished days, newest first", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`, 60000), (await inPanel(3, "tbody tr")).slice(0, 80));
     await go("FUND");
     check("terminal: funding history with a yearly rate", await ready(3, `p.querySelectorAll("tbody tr").length >= 50 && /As a yearly rate/.test(p.textContent) && p.querySelector("canvas")`), (await inPanel(3, ".term-sum")).slice(0, 120));
     await snap("66-terminal-funding");
@@ -2435,14 +2444,16 @@ try {
     const month = last / Number(days[0][1]) - 1, week = last / Number(days.at(-8)[1]) - 1;
     check("strength: the changes of gold agree with Binance's candles", Math.abs(num(gold[4]) - week * 100) < 0.35 && Math.abs(num(gold[5]) - month * 100) < 0.35, `${gold.slice(0, 7).join(" | ")} against ${(week * 100).toFixed(2)} ${(month * 100).toFixed(2)}`);
 
+    await pickZone("UTC"); // the closing time is read off the page, so the check picks the zone itself
     await go("NITE US");
     check("nights: NITE compares with the last close", await ready(3, `p.querySelectorAll("#nite-table-2 tbody tr").length >= 30 && ![...p.querySelectorAll("#nite-table-2 tbody tr")].slice(0, 25).some((r) => r.children[2].textContent === "…")`, 90000), (await inPanel(3, ".nite-state")).slice(0, 140));
-    const said = (await inPanel(3, ".nite-state")).match(/last close on (\d{4}-\d\d-\d\d) (\d\d:\d\d) (C[DS]T)/), closed = said ? Date.parse(`${said[1]}T${said[2]}:00Z`) + (said[3] === "CDT" ? 5 : 6) * 3_600_000 : NaN;
+    const said = (await inPanel(3, ".nite-state")).match(/last close on (\d{4}-\d\d-\d\d) (\d\d:\d\d) (UTC)/), closed = said ? Date.parse(`${said[1]}T${said[2]}:00Z`) : NaN;
     const row = (await rowsOf('#nite-table-2 tr[data-market="NVDA"]'))[0] ?? [], candle = said ? (await futures(`klines?symbol=NVDAUSDT&interval=30m&endTime=${closed - 1}&limit=1`))[0] : null;
     check("nights: the price at the close is the last one before the exchange shut", !!candle && candle[6] === closed - 1 && near(num(row[2]), Number(candle[4]), 0.0001), `${row.slice(0, 5).join(" | ")} against ${candle?.[4]} at ${said?.slice(1).join(" ")}`);
     const ny = said && new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" }).format(closed);
     check("nights: New York closes at 16:00, on half days at 13:00", ny === "16:00" || ny === "13:00", String(ny));
     await big3("122-terminal-nights");
+    await pickZone("local");
     await go("TSLA GAPS");
     check("nights: GAPS cuts a year into nights and sessions", await ready(3, `p.querySelectorAll(".gaps-table tbody tr").length === 4 && !!p.querySelector("#gaps-dots-2 svg, #gaps-dots-2 canvas")`, 60000), (await inPanel(3, ".gaps-table tbody")).slice(0, 120));
     const cases = (await rowsOf(".gaps-table tbody tr")).reduce((a, r) => a + num(r[1]), 0), named = Number((await inPanel(3, ".term-status")).match(/(\d+) nights/)?.[1]);
@@ -2498,8 +2509,8 @@ try {
     };
     const avg = (v) => v.reduce((a, b) => a + b, 0) / v.length, link = (a, b) => { const x = avg(a), y = avg(b); let xy = 0, xx = 0, yy = 0; a.forEach((v, i) => { xy += (v - x) * (b[i] - y); xx += (v - x) ** 2; yy += (b[i] - y) ** 2; }); return xy / Math.sqrt(xx * yy); };
     const pages = () => js(`[...document.querySelectorAll(".term-panel")].map((p) => p.dataset.fn).join()`);
-    const zoneBefore = await js(`document.getElementById("timezone")?.value ?? ""`);
-    if (zoneBefore) await setValue("timezone", "UTC");
+    const zoneBefore = await js(`document.getElementById("timezone")?.dataset.zone ?? ""`);
+    if (zoneBefore) await pickZone("UTC");
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
 
     // SEAS
@@ -2717,7 +2728,7 @@ try {
     await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
     await go("BTC SPOT"); await ready(3, `!!p.querySelector("#spot-verdict-2")`, 60000);
-    if (zoneBefore) await setValue("timezone", zoneBefore);
+    if (zoneBefore) await pickZone(zoneBefore);
     }
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
     {
@@ -3783,6 +3794,85 @@ try {
   await pick("#alert-form select[data-kind]", "cumdelta"); await click("alert-save"); await sleep(4000);
   check("alerts: a cumulative delta rule is kept and its data is asked for", await js(`/cumulative delta above 1000/.test(document.getElementById("condition-alerts").textContent) && performance.getEntriesByType("resource").some((e) => /klines.*interval=5m.*startTime/.test(e.name))`), await js(`document.getElementById("condition-alerts").textContent.slice(0, 200)`));
   await snap("cumdelta-alert");
+}
+  // ---- OBRIUM Phase 5: phone, keyboard, colour not alone, favourites, compare, list of drawings ------
+{
+  await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await toDesk(); await sleep(500);
+  const key = async (k, code, vk, modifiers = 0) => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code, windowsVirtualKeyCode: vk, modifiers, text: k === "Enter" ? "\r" : undefined }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code, windowsVirtualKeyCode: vk, modifiers }); };
+  const run = async (t) => { await js(`document.getElementById("command").focus()`); await setValue("command", t); await sleep(300); await key("Enter", "Enter", 13); await sleep(2500); };
+  const closeEvery = async () => { for (const n of await js(`window.__desk.state().floats.map((f) => f.cell + 1)`)) { await closeWindow(n); await sleep(200); } };
+  const press = async (x, y) => { await mouse("mousePressed", x, y, { button: "left", clickCount: 1 }); await mouse("mouseReleased", x, y, { button: "left", clickCount: 1 }); };
+  const middle = (sel, fx = 0.5, fy = 0.5) => js(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return [r.x + r.width * ${fx}, r.y + r.height * ${fy}]; })()`);
+  await closeEvery();
+  // favourite markets
+  await press(...(await middle("#desk-coin"))); await until(`document.querySelectorAll("#desk-coin-list [data-star]").length > 2`, 30000);
+  const fav = await js(`[...document.querySelectorAll("#desk-coin-list [data-star]")][2].dataset.star`);
+  const star = () => js(`document.querySelector('#desk-coin-list [data-star="${fav}"]').dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }))`);
+  await star(); await sleep(400);
+  check("favourites: a starred market stands on top, listed once", await js(`document.querySelector("#desk-coin-list .tk-head").textContent === "Favourites" && document.querySelector("#desk-coin-list [role=option]").dataset.ticker === "${fav}" && document.querySelectorAll('#desk-coin-list [data-ticker="${fav}"]').length === 1`), fav);
+  await star(); await sleep(300); await key("Escape", "Escape", 27); await sleep(400);
+  // another market over the chart
+  await run("BTC GP"); await until(`!!document.querySelector("#chart canvas")`, 60000); await sleep(3000);
+  const gear = () => js(`document.querySelector("#term-grid .term-gear").click()`);
+  await gear(); await sleep(600);
+  // The second line is drawn in the theme's orange; its pixels are counted before and after.
+  const orange = () => js(`(() => { const probe = document.createElement("i"); probe.style.color = "var(--orange)"; document.body.append(probe); const want = getComputedStyle(probe).color.match(/\\d+/g).map(Number); probe.remove();
+    let n = 0; for (const c of document.querySelectorAll("#chart canvas")) { if (!c.width) continue; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && Math.abs(d[i] - want[0]) + Math.abs(d[i + 1] - want[1]) + Math.abs(d[i + 2] - want[2]) < 12) n++; } return n; })()`);
+  const before = await orange();
+  if (!(await js(`!!document.getElementById("compare")`))) { await setValue("chart-type", "candles"); await sleep(2500); }
+  await setValue("compare", "ETH"); await sleep(6000); await snap("p5-compare");
+  const after = await orange();
+  check("compare: a second line is drawn and the readout keeps real prices", after > before + 100 && await js(`/O \\d/.test(document.getElementById("readout")?.textContent ?? "")`), `${before} -> ${after} orange pixels`);
+  await setValue("compare", ""); await sleep(1000); await gear(); await sleep(400);
+  // a drawing: listed, hidden, shown, locked, deleted
+  await js(`localStorage.removeItem("chart.drawings.v1")`);
+  await run("DRAW"); await sleep(800);
+  await js(`document.getElementById("tool-hline").click()`); await sleep(400);
+  await press(...(await middle("#chart", 0.7, 0.4))); await sleep(800);
+  await key("Escape", "Escape", 27); await sleep(400);
+  await js(`document.getElementById("draw-list-button").click()`); await sleep(500);
+  const act = async (name) => { await js(`document.querySelector('#draw-list [data-do="${name}"]').click()`); await sleep(400); };
+  const drawn = () => js(`JSON.stringify((Object.values(JSON.parse(localStorage.getItem("chart.drawings.v1") ?? "{}"))[0] ?? []).map((d) => [!!d.hidden, !!d.locked]))`);
+  check("drawings: the list names what was drawn", (await js(`document.querySelectorAll("#draw-list li").length`)) === 1, await js(`document.getElementById("draw-list")?.textContent ?? "no list"`));
+  await act("hide"); check("drawings: hidden is kept", (await drawn()) === "[[true,false]]", await drawn()); await snap("p5-drawing-hidden");
+  await act("hide"); await act("lock"); check("drawings: shown again and locked", (await drawn()) === "[[false,true]]", await drawn());
+  await act("delete"); check("drawings: deleted from the list", (await js(`document.querySelectorAll("#draw-list li").length`)) === 0, "");
+  await js(`document.getElementById("draw-list-button").click()`); await run("DRAW");
+  // keyboard
+  await closeEvery(); await js(`document.activeElement.blur()`);
+  await key("k", "KeyK", 75, 2); await sleep(400);
+  check("keyboard: Ctrl+K reaches the function bar", await js(`document.activeElement.id === "command"`), await js(`document.activeElement.id`));
+  await run("MDM");
+  await js(`document.querySelector("#term-grid .tile-grip").focus()`);
+  const size = async () => (await js(`(() => { const r = document.querySelector("#term-grid .tile.floating").getBoundingClientRect(); return [r.x, r.width, r.height].map(Math.round); })()`));
+  const one = await size(); await key("ArrowRight", "ArrowRight", 39, 8); await key("ArrowDown", "ArrowDown", 40, 8); await sleep(400);
+  const two = await size(); await key("ArrowRight", "ArrowRight", 39); await sleep(400);
+  check("keyboard: Shift and the arrows resize a window, the arrows alone move it", two[1] > one[1] && two[2] > one[2] && two[0] === one[0] && (await size())[0] > two[0], JSON.stringify([one, two, await size()]));
+  await until(`!!document.querySelector(".screen-tape .side-mark")`, 40000);
+  check("colour: the order book's trades carry an arrow too", await js(`[...document.querySelectorAll(".screen-tape .side-mark")].slice(0, 20).every((e) => /[▲▼]/.test(e.textContent) && /Bought|Sold/.test(e.getAttribute("aria-label")))`), await js(`document.querySelector(".screen-tape")?.textContent.slice(0, 80) ?? "no list"`));
+  // text and prices
+  check("readability: no text under 12 px on the desktop", await js(`[...document.querySelectorAll("body *")].every((e) => e instanceof SVGElement || !e.getBoundingClientRect().width || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1) || parseFloat(getComputedStyle(e).fontSize) >= 11.9)`), "");
+  for (const width of [1440, 1280]) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(800);
+    check(`top bar at ${width}: no price is cut in half`, await js(`(() => { const s = document.getElementById("price-strip"); if (!s || !s.getBoundingClientRect().width) return true; const r = s.getBoundingClientRect(); return [...s.querySelectorAll(".price-chip")].every((c) => { const k = c.getBoundingClientRect(); return !k.width || k.top >= r.bottom - 1 || k.right <= r.right + 1; }); })()`), "");
+  }
+  // phone
+  await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 1, mobile: true }); await send("Emulation.setTouchEmulationEnabled", { enabled: true }); await sleep(800);
+  await closeEvery(); await run("BTC GP"); await run("W");
+  const head = await js(`Math.round(document.querySelector("#term-grid").getBoundingClientRect().top)`);
+  check("phone: the header takes two rows at most", head <= 104, `${head} px above the desktop`);
+  const tappable = await js(`["#go-start", "#command", "#desk-coin", "#desk-select", "#alarm-bell", "#data-health", "#timezone"].filter((s) => { const e = document.querySelector(s), r = e?.getBoundingClientRect(); return !e || !e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) || r.width < 43 || r.height < 43; }).join()`);
+  check("phone: every header control is finger sized and on top", tappable === "", tappable);
+  const visible = () => js(`[...document.querySelectorAll("#term-grid .term-panel")].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.dataset.fn).join()`);
+  check("phone: one window at a time, with a switcher", (await visible()) === "W" && /2 of 2/.test(await js(`document.getElementById("phone-switch").textContent`)), await visible());
+  const swipe = async (dx) => { const [x, y] = await middle("#phone-switch span"); await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }); await send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + dx, y: y + 3 }] }); await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(900); };
+  await swipe(-120); check("phone: a swipe goes to the other window", (await visible()) === "GP", await visible());
+  await js(`document.querySelector('#phone-switch [aria-label="Window before"]').click()`); await sleep(900);
+  check("phone: the arrows do the same", (await visible()) === "W", await visible());
+  check("phone: nothing sideways", await js(`document.documentElement.scrollWidth <= innerWidth`), ""); await snap("p5-phone");
+  await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }); await send("Emulation.setTouchEmulationEnabled", { enabled: false }); await sleep(1200);
+  check("phone: a wide screen shows all the windows again", (await visible()).split(",").length === 2 && !(await js(`!!document.getElementById("phone-switch")`)), await visible());
 }
 } catch (error) {
   check("checker ran to the end", false, error.message);

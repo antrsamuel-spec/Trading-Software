@@ -26,6 +26,10 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `recorder.v1` | The address and token of your own recorder, if you connected one | To read its history. Left out of backups |
 | `keys.v1` | Keyboard shortcuts you changed | So your keys work again on your next visit |
 | `columns.v1` | Which table columns you hid | So they stay hidden on your next visit |
+| `zone.v1` | The time zone you chose | So times stay in your zone on your next visit |
+| `favourites.v1` | The pages you marked as favourites | So they stay at the top of the list |
+| `symbols.favourite.v1` | The markets you starred in the search | So they stay at the top of it |
+| `news.filter.v1` | Words you muted and the order of the headlines | So the news is shown your way next time |
 | `academy.v1` | Lessons completed, quiz scores, best result of each final test, last step viewed, the learning path you chose | For the Academy's progress feature |
 | `academy.guideSide` | Whether the lesson guide sits on the left or right | To keep your choice |
 | `trials.v1` | The research log: which rules you tested or locked in the Research, Backtest, Optimize, Portfolio and Robustness windows, when, and the names of your research questions | To count your tries, which sets how strong a result must be, and to show if the log was changed |
