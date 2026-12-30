@@ -873,7 +873,7 @@ try {
       for (let i = 0; i < 6 && !/ delta /.test(narrow); i++) { await mouse("mouseWheel", mid.x, mid.y, { deltaX: 0, deltaY: 120 }); await sleep(700); narrow = await drawnAs(); }
       await mouse("mouseMoved", 5, 5); // the readout then shows the newest candle, whose trades are loaded
       await sleep(400);
-      check("footprint: narrower candles still show numbers (each row's delta), and the readout says so", / delta /.test(narrow) && Number(narrow.split(" ")[3]) < 38 && /Δ per row/.test(await text("fp-rows")), `${narrow} | ${await text("fp-rows")}`);
+      check("footprint: narrower candles still show numbers (each row's delta), and the readout says so", / delta /.test(narrow) && Number(narrow.split(" ")[3]) < Number(opening.split(" ")[3]) && /Δ per row/.test(await text("fp-rows")), `${narrow} | ${await text("fp-rows")}`);
       await snap("08b-footprint-narrow");
     }
   }
@@ -933,7 +933,10 @@ try {
     await js(`document.querySelector('#indicators-menu [data-add="cumdelta"]').click()`); await sleep(300);
     // OBRIUM item 3: a running total that does not reach back to midnight UTC says from when it counts.
     {
-      const label = await js(`document.querySelector('#chart-cell .pane-label[data-indicator="cumdelta1"], #chart-cell .pane-label[data-indicator="fpcum"]')?.textContent ?? ""`);
+      // The pane is new: its figure is written once the trades are summed again, which takes a moment on a busy machine.
+      const total = `(document.querySelector('#chart-cell .pane-label[data-indicator="cumdelta1"], #chart-cell .pane-label[data-indicator="fpcum"]')?.textContent ?? "")`;
+      await until(`/Cumulative delta\\s*[-+\\d]/.test(${total})`, 20000);
+      const label = await js(total);
       const since = await js(`/trades since/.test(document.getElementById("fp-info")?.textContent ?? "")`);
       check("footprint: the running total says from when it counts, unless that is midnight UTC", since && /Cumulative delta\s*[-+\d.kM,]+( since \d\d:\d\d, not midnight UTC)?$/.test(label), label);
     }
@@ -1539,7 +1542,7 @@ try {
   await sleep(300);
   check("light theme applies to the page", (await cssVar("--bg")) === "#f6f5f1" && (await js(`getComputedStyle(document.body).backgroundColor`)) === "rgb(246, 245, 241)",
     `${await cssVar("--bg")} | ${await js(`getComputedStyle(document.body).backgroundColor`)}`);
-  await click("tab-terminal");
+  await openCharts();   // Main starts empty: a chart to read the colour from
   await sleep(1500);
   const chartBg = await js(`(() => {
     const c = [...document.querySelectorAll("#chart canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0];

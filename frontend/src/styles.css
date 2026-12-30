@@ -1321,7 +1321,6 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 
 /* The trade-list window (D-180) */
 .tape { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; font-family: var(--font-mono); }
-.tape-set { align-self: flex-end; margin: 2px 4px; font-family: var(--font-ui); }
 .tape-speed { flex: none; padding: 3px 8px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tape-list { flex: 1; min-height: 0; overflow: auto; }
 .tape-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: center; padding: 0 8px; white-space: nowrap; }

@@ -23,7 +23,7 @@ export function DeskBar({ meta }: { meta: Meta }) {
         <TickerSearch id="desk-coin" symbols={meta.symbols} value={symbol} onChange={(x) => loadSymbol(s.active, x)} />
       </div>
       <select id="desk-select" className="desk-select" aria-label="Desktop" title="Your desktops. Changes to one are kept by themselves" value={s.current} onChange={(e) => choose(e.target.value)}>
-        <option value={MAIN}>Main (empty)</option>
+        <option value={MAIN}>Main</option>
         {s.desktops.length > 0 && <optgroup label="Your desktops">{s.desktops.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</optgroup>}
         {ready.length > 0 && <optgroup label="Ready-made">{ready.map((d) => <option key={d.id} value={`ready:${d.id}`} title={d.about}>{d.name}</option>)}</optgroup>}
         <optgroup label="This desktop">

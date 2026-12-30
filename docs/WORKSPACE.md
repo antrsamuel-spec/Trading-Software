@@ -1,6 +1,6 @@
 # The workspace
 
-> **In plain words:** Charts and Terminal start as an empty black screen with your own background. You open little windows, move them where you like, and set up everything about each one.
+> **In plain words:** The Terminal starts as an empty screen with your own background, like a computer desktop with nothing on it. You open little windows, move them where you like, and set up everything about each one.
 
 Asked for on 29 December 2026. The model is how professional order-flow platforms work; no other product's name, logo or artwork is used.
 
@@ -20,3 +20,7 @@ Asked for on 29 December 2026. The model is how professional order-flow platform
 ## One desktop (29 December 2026, D-188)
 
 Charts and market pages are windows of one desktop, with minimize, a taskbar, desktop tabs, a searchable list of everything and colour-linked windows. Footprint columns, single prints and volume clusters are built. The tools (News, Research, Builder, Backtest, Optimize, Robustness, Portfolio) open as windows too (D-189). Cumulative volume delta has a window of its own (D-190).
+
+## The second redesign (30 December 2026, D-193 and D-194)
+
+There are no tabs, taskbar or second toolbar any more. One top bar holds the function bar, a market box and the list of saved desktops; "Main" starts empty and cannot be deleted. Up to six windows, each with its settings behind a gear in the bottom left corner, and drawing tools that float over them (`DRAW`). The Academy has learning paths. The checklist is in `docs/DESKTOP-2.md`; the sections above describe the earlier steps.

@@ -436,7 +436,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
           onSettings={(next) => onSettings({ screen: next })} slots={slots} /></Guard>
       )}
       {chartType === "tape" && (
-        <Guard label="This chart" resetKey={`${selection.symbol}:${chartType}`}><TradeTapePanel symbol={symbolInfo} zone={zone} visible={visible} look={settings.tape ?? {}} onLook={(tape) => onSettings({ tape })} /></Guard>
+        <Guard label="This chart" resetKey={`${selection.symbol}:${chartType}`}><TradeTapePanel symbol={symbolInfo} zone={zone} visible={visible} look={settings.tape ?? {}} onLook={(tape) => onSettings({ tape })} slots={slots} /></Guard>
       )}
       {candles && (<>
       {(error || stale) && (
