@@ -623,7 +623,8 @@ label.mini { font-size: 12px; display: inline-flex; flex-direction: column; alig
 @container (max-width: 1210px) { .news-layout { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- Live prices in the top bar (D-107) ---- */
-.price-strip { display: flex; align-items: center; flex: 0 20 auto; min-width: 0; overflow: hidden; }
+/* A price that does not fit goes to a second line, out of sight: none is ever cut in half. */
+.price-strip { display: flex; flex-wrap: wrap; align-content: flex-start; height: var(--ctl); flex: 0 20 auto; min-width: 0; overflow: hidden; }
 /* The function bar is how every page is opened: the prices give way to it (D-193). */
 @media (min-width: 761px) { .topbar .command-line { min-width: min(300px, 30vw); } }
 .price-strip.silent .price { color: var(--muted); }
