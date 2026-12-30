@@ -7,7 +7,15 @@ import { coinName, exactTicker, suggest } from "../tickers";
 import { findFn, FUNCTIONS, type Fn } from "./functions";
 
 export interface Command { symbol: string | null; fn: Fn | null; arg: string }
-export type Parsed = { ok: true; command: Command } | { ok: true; pick: number } | { ok: false; message: string };
+export type Parsed = { ok: true; command: Command } | { ok: true; pick: number } | { ok: true; lesson: string } | { ok: false; message: string };
+
+const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+/** The page meant by these words: its name, its code, or another word for it. */
+function pageNamed(words: string[]): Fn | undefined {
+  const said = plain(words.join(" "));
+  return FUNCTIONS.find((f) => plain(f.name) === said) ?? (words.length === 1 ? findFn(words[0]!) : undefined)
+    ?? FUNCTIONS.find((f) => f.also.some((a) => plain(a) === said)) ?? FUNCTIONS.find((f) => plain(f.name).startsWith(said));
+}
 
 /** Words people add out of habit; every market here is a perpetual. */
 const FILLER = new Set(["GO", "<GO>", "CRYPTO", "CURNCY", "PERP"]);
@@ -26,6 +34,14 @@ export function parseCommand(text: string, symbols: readonly SymbolInfo[]): Pars
   if (!words.length) return { ok: false, message: "Type a market and a function, for example BTC GP." };
   const first = words[0]!, second = words[1];
   if (words.length === 1 && /^\d{1,2}$/.test(first)) return { ok: true, pick: Number(first) };
+  // "FPC academy", "footprint academy": the lesson of that page. A coin in front does not matter.
+  if (raw.length > 1 && /^(ACADEMY|LESSON)$/i.test(raw[raw.length - 1]!)) {
+    const before = raw.slice(0, -1);
+    const find = (words: string[]): Fn | undefined => pageNamed(words) ?? (words.length > 1 && /^(chart|window|page)$/i.test(words[words.length - 1]!) ? pageNamed(words.slice(0, -1)) : undefined);
+    const named = find(before) ?? (before.length > 1 && market(symbols, before[0]!) ? find(before.slice(1)) : undefined);
+    if (!named) return { ok: false, message: `No page is called "${before.join(" ")}". Click the function bar to see them all.` };
+    return named.lesson ? { ok: true, lesson: named.lesson } : { ok: false, message: `${named.name} has no lesson of its own.` };
+  }
   // Habit from other terminals: the intraday chart is the price chart on one-minute candles.
   const intraday = words.slice(0, 2).some((w) => /^(GIP|INTRADAY)$/i.test(w));
   const go = (symbol: string | null, fn: Fn | null, arg: string[]): Parsed => ({ ok: true, command: { symbol, fn, arg: arg.join(" ") || (intraday && fn?.code === "GP" ? "1M" : "") } });

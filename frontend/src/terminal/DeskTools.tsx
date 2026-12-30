@@ -1,6 +1,7 @@
 /** What the chart windows share on the desktop: the drawing tool's bar and the keyboard shortcuts (D-108, D-121, D-132). */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
+import { drawBarShown, showDrawBar, subscribeDrawBar } from "../chart/drawbar";
 import { clearDrawings, drawingsFor, redoDrawing, removeDrawing, selectDrawing, selectedDrawing, subscribeDrawings, undoDrawing } from "../chart/drawings";
 import { TOOLS, type Tool } from "../chart/drawTools";
 import { actionFor } from "../chart/shortcuts";
@@ -24,8 +25,6 @@ interface Props {
   market: string | null;
   /** The window in front is a candle chart, so the single keys belong to it. */
   chartInFront: boolean;
-  /** Id of the chart the drawing bar first sits beside. */
-  beside: string;
   intervals: string[];
   tool: Tool;
   onTool: (tool: Tool | ((now: Tool) => Tool)) => void;
@@ -33,8 +32,8 @@ interface Props {
   onHelp: (open: boolean | ((now: boolean) => boolean)) => void;
 }
 
-export function DeskTools({ visible, markets, market, chartInFront, beside, intervals, tool, onTool, help, onHelp }: Props) {
-  const any = markets.length > 0;
+export function DeskTools({ visible, markets, market, chartInFront, intervals, tool, onTool, help, onHelp }: Props) {
+  const any = markets.length > 0, barOut = useSyncExternalStore(subscribeDrawBar, drawBarShown);
   useEffect(() => {
     if (!visible) return;
     const onKey = (e: KeyboardEvent) => {
@@ -75,16 +74,17 @@ export function DeskTools({ visible, markets, market, chartInFront, beside, inte
     return subscribeDrawings(count);
   }, [market]);
   const home = useCallback(() => {
-    // Just inside the first chart's price area, below its toolbar, like a chart's own tool column.
-    const r = (document.getElementById(beside) ?? document.getElementById("term-grid"))?.getBoundingClientRect();
-    return r?.width ? { x: Math.round(r.left + 6), y: Math.round(r.top + 30) } : { x: 82, y: 152 };
-  }, [beside]);
+    // The first time it stands at the left edge of the desktop.
+    const r = document.getElementById("term-grid")?.getBoundingClientRect();
+    return r?.width ? { x: Math.round(r.left + 8), y: Math.round(r.top + 8) } : { x: 82, y: 152 };
+  }, []);
 
   return (
     <>
       {help && <ShortcutHelp intervals={intervals} onClose={() => onHelp(false)} />}
       {visible && any && <DrawingOptions markets={markets} />}
-      {visible && any && <DrawingBar tool={tool} onTool={onTool} market={market} drawCount={drawCount} home={home} onClear={() => { if (market) clearDrawings(market); }} />}
+      {visible && barOut && <DrawingBar tool={tool} onTool={onTool} market={market} drawCount={drawCount} home={home} onClear={() => { if (market) clearDrawings(market); }}
+        onClose={() => { showDrawBar(false); onTool("none"); }} />}
     </>
   );
 }

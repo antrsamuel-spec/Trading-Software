@@ -2,6 +2,7 @@
 // Every value is causal: it uses only its own bar and earlier ones (the same maths as the Academy demos).
 // Display only: strategies compute their indicators in the engine (builder catalogue), not here.
 import { developingPoc } from "./volumeProfile";
+import { beyond } from "./look";
 import { cumulative, divergences, type TakerData } from "./takerDelta";
 import { secondsOf } from "../chart/intervals";
 import { liqBuckets, type LiqBuckets, type LiqData } from "./liquidations";
@@ -128,7 +129,7 @@ export function newIndicator(kind: IndicatorKind, existing: readonly IndicatorCo
 export function cleanParams(kind: IndicatorKind, params: Record<string, number>): Record<string, number> {
   return Object.fromEntries(DEF[kind].params.map((p) => {
     const v = Number(params[p.key]);
-    return [p.key, Number.isFinite(v) ? Math.min(p.max, Math.max(p.min, v)) : p.value];
+    return [p.key, Number.isFinite(v) ? Math.min(beyond(p), Math.max(p.min, v)) : p.value];
   }));
 }
 

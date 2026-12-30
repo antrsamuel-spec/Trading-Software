@@ -9,6 +9,7 @@ import { percent } from "../format";
 import { openCondition } from "../lab";
 import { candles } from "../live/oneMarket";
 import { COMPARE_COLORS, palette } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import { useLoad, type ScreenProps } from "./parts";
 import { setPage } from "./store";
 
@@ -72,7 +73,7 @@ export function SpotScreen({ i, page, symbol, zone, visible }: ScreenProps) {
   });
   return (
     <div className="term-screen">
-      <div className="term-tools"><div className="timeframes" role="group" aria-label="Candles">{SPANS.map((s) => <button key={s[0]} type="button" data-choice={s[0]} aria-pressed={s === span} onClick={() => setPage(i, { arg: s[0] === "1H" ? "" : s[0] })}>{s[1]}</button>)}</div></div>
+      <WindowTools><div className="timeframes" role="group" aria-label="Candles">{SPANS.map((s) => <button key={s[0]} type="button" data-choice={s[0]} aria-pressed={s === span} onClick={() => setPage(i, { arg: s[0] === "1H" ? "" : s[0] })}>{s[1]}</button>)}</div></WindowTools>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
         {!data && !error && <p className="muted term-note">Loading both markets…</p>}

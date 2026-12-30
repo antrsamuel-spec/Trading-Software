@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E4.4 Three times a day is not three time
 | Path | Shares, gold and oil around the clock · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 45 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E4.5 · about the Desktop and Portfolio window tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E4.5 · about the Terminal and Portfolio window tabs |
 | Demonstrations | 0 on the chart, 2 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

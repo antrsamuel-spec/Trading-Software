@@ -11,6 +11,7 @@ import { ships, straitDays, straits } from "../world/load";
 import { PORTS, portPicture, portWeight, scenes, WIDE, type Port } from "../world/pictures";
 import { KINDS, type Ship, type ShipKind } from "../world/ships";
 import { smooth, STRAITS, wordOf } from "../world/straits";
+import { WindowTools } from "../components/WindowTools";
 import { Choice, Head, Loading, order, share, Source, type Sort } from "./economyParts";
 import { FN } from "./functions";
 import { side, useLoad, type ScreenProps } from "./parts";
@@ -54,11 +55,12 @@ function Straits({ i, visible, zone, tabs, words }: Part & { words: string[] }) 
   const now = data?.find((t) => t.strait.id === chosen.id);
   return (
     <div className="term-screen">
-      <div className="term-tools">{tabs}
-        <Choice label="Which ships" value={tankers ? "T" : ""} options={[["", "All ships"], ["T", "Tankers"]]} onPick={(v) => go(wordOf(chosen), v === "T")} />
+      <WindowTools info={<>
         <span className="muted">{until ? `Seven days up to ${dayText(Date.parse(`${until}T12:00:00Z`) / 1000)}` : ""}</span>
+      </>}>{tabs}
+        <Choice label="Which ships" value={tankers ? "T" : ""} options={[["", "All ships"], ["T", "Tankers"]]} onPick={(v) => go(wordOf(chosen), v === "T")} />
         <button type="button" className="btn ghost" onClick={() => runIn(i, { symbol: null, fn: FN("GLOB"), arg: `@${chosen.id}` })}>On the globe</button>
-      </div>
+      </WindowTools>
       {(error ?? days.error) && <div className="banner" role="alert">{error ?? days.error}</div>}
       {old && <div className="banner" role="alert">These numbers are old: the newest day is {dayText(Date.parse(until) / 1000)}.</div>}
       <div className="term-scroll">
@@ -98,11 +100,11 @@ function FromSpace({ i, visible, zone, tabs, word }: Part & { word: string }) {
   const move = (by: number) => setAt({ port: port.word, n: Math.max(0, Math.min((list.data?.length ?? 1) - 1, n + by)) }), error = list.error ?? shot.error, none = list.ready && !list.error && !list.data?.length;
   return (
     <div className="term-screen">
-      <div className="term-tools">{tabs}
+      <WindowTools>{tabs}
         <label className="muted">Port <select id={`ship-port-${i}`} value={port.word} onChange={(e) => setPage(i, { arg: `PORTS ${e.target.value}` })}>{PORTS.map((p) => <option key={p.word} value={p.word}>{p.name}</option>)}</select></label>
         <div className="timeframes" role="group" aria-label="Picture"><button type="button" data-do="older" disabled={!list.data || n >= list.data.length - 1} onClick={() => move(1)}>‹ Older</button><button type="button" data-do="newer" disabled={n === 0} onClick={() => move(-1)}>Newer ›</button></div>
         <button type="button" className="btn ghost" data-do="sharp" aria-pressed={sharp} title="10 metres to a dot instead of 20" onClick={() => setSharp(!sharp)}>{sharp ? "Smaller picture" : `Sharper${weight.data ? ` (loads ${Math.round(weight.data / 1e6)} MB)` : ""}`}</button>
-      </div>
+      </WindowTools>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
         <figure className="from-space" id={`ship-space-${i}`} data-state={shot.data ? "ready" : error || none ? "none" : "loading"} data-day={scene ? new Date(scene.time).toISOString().slice(0, 10) : ""}>
@@ -129,11 +131,12 @@ function ShipsNow({ i, visible, tabs, word }: Part & { word: string }) {
   const tally = (f: (s: Ship) => boolean) => list.filter(f).length, late = data && Date.now() - data.at > 5 * MINUTE, now = Date.now();
   return (
     <div className="term-screen">
-      <div className="term-tools">{tabs}
-        <Choice label="Which ships" value={only} options={FILTERS} onPick={(v) => setPage(i, { arg: `NOW ${v}` })} />
+      <WindowTools info={<>
         {data && <span className="muted" id={`ship-count-${i}`}>{list.length} in the Baltic Sea: {tally((s) => s.moving)} moving, {tally((s) => s.status === "At anchor")} at anchor, {tally((s) => s.status === "In port")} in port</span>}
+      </>}>{tabs}
+        <Choice label="Which ships" value={only} options={FILTERS} onPick={(v) => setPage(i, { arg: `NOW ${v}` })} />
         <button type="button" className="btn ghost" onClick={() => runIn(i, { symbol: null, fn: FN("GLOB"), arg: "MAP BALTIC" })}>On the map</button>
-      </div>
+      </WindowTools>
       {error && <div className="banner" role="alert">{error}</div>}
       {late && <div className="banner" role="alert">These positions are more than five minutes old.</div>}
       <div className="term-scroll">

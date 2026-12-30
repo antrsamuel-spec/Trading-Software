@@ -1,7 +1,8 @@
 /** One chart window: its own market, timeframe, chart type, gamma, heatmap, indicators and replay. */
 import type { Bar } from "../api";
 import { chunkDays, joinOlder, MOST_OLDER } from "../chart/older";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { createPortal } from "react-dom";
 import { actionFor } from "../chart/shortcuts";
 import { TradeTapePanel } from "./TradeTapePanel";
 import { CANDLE_DEMOS, FOOTPRINT_DEMOS, type DemoResult } from "../academy/demos";
@@ -25,7 +26,8 @@ import { GammaPanel, gammaLines } from "./GammaPanel";
 import { HeatmapStatus, useHeatmap } from "./HeatmapPanel";
 import { FreshnessBadge } from "./FreshnessBadge";
 import { IndicatorMenu, type Extra } from "./IndicatorMenu";
-import { Pop } from "./Pop";
+import { Pop, SHOW } from "./Pop";
+import { useWindowSlots } from "./WindowTools";
 import { LiveBadge, useCandleFeed } from "./LiveBadge";
 import { REPLAY_HIDDEN } from "../chart/replay";
 import { ReplayBar } from "./ReplayBar";
@@ -264,6 +266,13 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
     ] : []),
   ];
 
+  /** Puts the cursor into a field, opening the drawer it is in. */
+  const reach = (id: string) => {
+    const field = document.getElementById(id);
+    field?.closest(".pop[hidden]")?.dispatchEvent(new Event(SHOW));
+    window.setTimeout(() => field?.focus(), 0);
+  };
+
   // Keyboard shortcuts for the active chart (D-108). Ignored while typing in a field.
   const intervals = meta.intervals;
   const keyState = useRef({ selection, intervals, chartType });
@@ -280,10 +289,10 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         const interval = ivs[n - 1]!;
         onSettings({ selection: { ...sel, interval, days: normalizeDays(meta, interval, sel.days) } });
       } else if (actionFor(k) === "interval") {
-        (document.getElementById(pid("interval-type")) as HTMLInputElement | null)?.focus();
+        reach(pid("interval-type"));
       } else if (actionFor(k) === "symbol") {
         e.preventDefault();
-        (document.getElementById(pid("symbol")) as HTMLInputElement | null)?.focus();
+        reach(pid("symbol"));
       } else if ((type === "candles" || type === "footprint") && actionFor(k) === "fit") setFitKey((x) => x + 1);
       else return;
       e.preventDefault();
@@ -319,10 +328,26 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
   const alwaysOpen = meta.symbols.find((x) => x.symbol === selection.symbol)?.always_open ?? true;
   const provisional = !!shown?.bars[shown.bars.length - 1]?.provisional && !liveCandles;
 
+  // In a window of the desktop (D-193) the bar lives in the drawer behind the gear, and the badges on the line beside it.
+  const win = useWindowSlots();
+  const inWindow = (bar: ReactElement) => (win ? win.tools && createPortal(bar, win.tools) : bar);
+  const more = (grid: ReactElement) => (win ? <div id={pid("chart-settings")} className="chart-more">{grid}</div> : (
+    <Pop id={pid("settings")} panelId={pid("chart-settings")} name={`Settings of chart ${index + 1}`} keep visible={visible} title="Everything else this chart can do"
+      label={<><span className="long">Settings</span><span className="short" aria-hidden="true">⋯</span></>}>{grid}</Pop>
+  ));
+  const status = (
+    <span className="bar-status" ref={statusSlot}>
+      {candles && liveCandles && <LiveBadge id={pid("live-badge")} feed={liveCandles} loaded={shown} />}
+      {candles && <FreshnessBadge id={pid("freshness")} freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone}
+        detail={[shown?.continuity, quality && `Data check: ${quality.present_pct}% of expected bars present`,
+          shown && `${shown.cache.days_from_cache} of ${shown.cache.days_total} days from this browser's saved copy`].filter(Boolean).join("\n")} />}
+    </span>
+  );
+
   return (
     <div className={`chart-cell${multi ? " framed" : ""}${multi && active ? " active" : ""}`} id={pid("chart-cell")} data-cell={index}
       onPointerDownCapture={onActivate}>
-      <div className="toolbar chart-bar" data-grip={onClose ? "self" : undefined}>
+      {inWindow(<div className="toolbar chart-bar" data-grip={onClose ? "self" : undefined}>
         {onClose && (multi || floating) && !maximized && <Grip id={pid("grip")} name={`chart ${index + 1}`} />}
         {multi && <b id={pid("cell-title")} className={`cell-no${active ? " active" : ""}`} data-view={chartType}
           title={`Chart ${index + 1}: ${CHART_VIEWS[chartType]} of ${selection.symbol}. ${CHART_VIEW_HINTS[chartType]}.`}>{index + 1}</b>}
@@ -336,9 +361,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
           <button type="button" id={pid("fit")} className="btn ghost" title="Show every loaded candle and reset the price scale (also: double-click the price axis)"
             onClick={() => setFitKey((k) => k + 1)}>Fit</button>
         )}
-        <Pop id={pid("settings")} panelId={pid("chart-settings")} name={`Settings of chart ${index + 1}`} keep visible={visible} title="Everything else this chart can do"
-          label={<><span className="long">Settings</span><span className="short" aria-hidden="true">⋯</span></>}>
-          <div className="pop-grid" ref={settingsSlot}>
+        {more(<div className="pop-grid" ref={settingsSlot}>
             {candles && <button type="button" id={pid("customise")} className="btn" title="Every setting of this chart, each in its own small box. A right click on the chart opens the box of what you click."
               onClick={(e) => setLooking({ section: null, x: e.clientX, y: e.clientY })}>Customise every detail…</button>}
             {candles && <DataSelector meta={meta} value={selection} onChange={setSelection} idPrefix={prefix} part="history" />}
@@ -388,17 +411,11 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
                 <input id={pid("grid")} type="checkbox" checked={style.grid} onChange={(e) => setStyle({ grid: e.target.checked })} /> Grid
               </label>
             </>)}
-          </div>
-        </Pop>
+          </div>)}
         <LearnLink lesson={isFootprint ? "footprint-buttons" : chartType === "livescreen" ? "dom-buttons" : chartType === "liveheat" ? "heatmap-buttons" : chartType === "tape" ? "dom-buttons" : "chart-tour"} />
         {candles && !isFootprint && !demo && <button type="button" id={pid("replay")} className="bar-key bar-word" aria-pressed={replaying} title="Step through past candles as if live"
           onClick={() => { setReplaying(!replaying); setFrame(null); }}>Replay</button>}
-        <span className="bar-status" ref={statusSlot}>
-          {candles && liveCandles && <LiveBadge id={pid("live-badge")} feed={liveCandles} loaded={shown} />}
-          {candles && <FreshnessBadge id={pid("freshness")} freshness={shown || freshness?.status === "no_data" ? freshness : null} unreachable={unreachable} zone={zone}
-            detail={[shown?.continuity, quality && `Data check: ${quality.present_pct}% of expected bars present`,
-              shown && `${shown.cache.days_from_cache} of ${shown.cache.days_total} days from this browser's saved copy`].filter(Boolean).join("\n")} />}
-        </span>
+        {!win && status}
         {onFloat && !maximized && (
           <button type="button" id={pid("dock")} className="bar-key" aria-pressed={!floating} aria-label={floating ? "Dock this window" : "Let this window float"}
             title={floating ? "Dock: give it its own place in the layout" : "Float: move it freely over the screen"} onClick={onFloat}>{floating ? "⊞" : "⧉"}</button>
@@ -408,7 +425,8 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
             title={maximized ? "Back to the layout" : "Show this chart alone"} onClick={onMaximize}>{maximized ? "▣" : "□"}</button>
         )}
         {onClose && !maximized && <button type="button" id={pid("close")} className="bar-key" aria-label={`Close chart ${index + 1}`} title="Close this window" onClick={onClose}>×</button>}
-      </div>
+      </div>)}
+      {win?.status && createPortal(status, win.status)}
       {chartType === "liveheat" && (
         <Guard label="This chart" resetKey={`${selection.symbol}:${selection.interval}:${chartType}`}><LiveHeatmapPanel symbol={meta.symbols.find((s) => s.symbol === selection.symbol)} zone={zone} visible={visible}
           settings={live} onSettings={(next) => onSettings({ live: next })} slots={slots} /></Guard>
@@ -418,7 +436,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
           onSettings={(next) => onSettings({ screen: next })} slots={slots} /></Guard>
       )}
       {chartType === "tape" && (
-        <Guard label="This chart" resetKey={`${selection.symbol}:${chartType}`}><TradeTapePanel symbol={symbolInfo} zone={zone} visible={visible} look={settings.tape ?? {}} onLook={(tape) => onSettings({ tape })} /></Guard>
+        <Guard label="This chart" resetKey={`${selection.symbol}:${chartType}`}><TradeTapePanel symbol={symbolInfo} zone={zone} visible={visible} look={settings.tape ?? {}} onLook={(tape) => onSettings({ tape })} slots={slots} /></Guard>
       )}
       {candles && (<>
       {(error || stale) && (

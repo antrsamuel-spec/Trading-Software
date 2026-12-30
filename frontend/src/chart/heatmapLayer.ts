@@ -13,6 +13,7 @@ import type {
 
 import type { BookSample, HeatmapResponse } from "../api";
 import { mix, palette, rgba } from "../theme";
+import { backing } from "./backing";
 import { lookValue, type Look, type Value } from "./look";
 
 type DrawTarget = Parameters<IPrimitivePaneRenderer["draw"]>[0];
@@ -206,6 +207,7 @@ export class HeatmapLayer implements ISeriesPrimitive<Time> {
       const y0 = Math.round(yTop * vr), y1 = Math.max(Math.round(yBottom * vr) - 1, y0 + 1);
       if (y1 < 0 || y0 > height) continue;
       const w = Math.max(1, Math.round((q / most) * maxWidth));
+      if (this.chart) { context.fillStyle = backing(this.chart); context.fillRect(width - w, y0, w, y1 - y0); }
       context.fillStyle = rgba(colour, this.opt<number>("book.opacity") / 100);
       context.fillRect(width - w, y0, w, y1 - y0);
     }

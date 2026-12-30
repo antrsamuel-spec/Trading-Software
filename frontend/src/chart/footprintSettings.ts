@@ -19,7 +19,7 @@ export const FOOTPRINT: Section = { id: "foot", title: "Footprint", fields: [], 
     select("foot.format", "Length", "auto", [["auto", "Shorten when narrow"], ["full", "Always full"], ["short", "Always short"]]),
     number("foot.minShare", "Hide rows under %", 0, 0, 50, 1, "Rows with less than this share of the busiest row carry no number"),
     number("foot.fontMin", "Smallest size", 6.5, 5, 12, 0.5), number("foot.fontMax", "Largest size", 11, 7, 18, 0.5),
-    toggle("foot.times", "× between the two"), color("foot.textColor", "Colour")] },
+    toggle("foot.times", "× between the two"), toggle("foot.round", "Rounded", true, "Off: every number in full, such as 12,345 instead of 12k"), color("foot.textColor", "Colour")] },
   { id: "foot.imbalance", title: "Imbalances", fields: [
     toggle("foot.imb", "Mark them", true, "Bought against sold one row lower, and the reverse"),
     number("foot.imbRatio", "At least × times", 3, 1.5, 10, 0.5),
@@ -36,7 +36,8 @@ export const FOOTPRINT: Section = { id: "foot", title: "Footprint", fields: [], 
     select("foot.scale", "Bars measured against", "screen", [["screen", "The busiest row on screen"], ["candle", "The busiest row of the candle"]])] },
   { id: "foot.profiles", title: "Profile beside each candle", fields: [
     select("foot.profile", "Where", "off", [["off", "Not shown"], ["left", "Left of the cells"], ["right", "Right of the cells"]]),
-    number("foot.profileShare", "Width, % of the candle", 30, 10, 60, 5),
+    { key: "foot.profileShare", label: "Width, % of the candle", type: "number", def: 30, min: 10, max: 200, step: 5, over: 2000, help: "Past 60 the bars reach over the neighbouring candle; type a number for more than the slider holds" },
+    select("foot.profileNumbers", "Numbers beside the bars", "off", [["off", "Not shown"], ["left", "Left of the profile"], ["right", "Right of the profile"]]),
     select("foot.profileShows", "Shows", "total", [["total", "Total volume"], ["delta", "Delta"]]),
     color("foot.profileColor", "Colour")] },
   { id: "foot.area", title: "Value area of a candle", fields: [

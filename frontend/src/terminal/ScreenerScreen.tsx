@@ -5,6 +5,7 @@ import { compactUsd } from "../chart/liveHeatmap";
 import { allMarkets, type MarketRow } from "../live/allMarkets";
 import { dailyStore } from "../live/dailyStore";
 import { coinName } from "../tickers";
+import { WindowTools } from "../components/WindowTools";
 import { allLive, marketsOf } from "./MonitorScreens";
 import { NumberBox, trim } from "./optionParts";
 import { LiveState, pct, priceText, side, Tick, useFeed, useTerminal, type ScreenProps } from "./parts";
@@ -79,7 +80,9 @@ export function Screener({ i, page, meta, visible }: ScreenProps) {
   };
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <LiveState live={!all.silent()} what="all markets" />
+      </>}>
         <select value="" aria-label="Open a screen" id={`eqs-open-${i}`} onChange={(e) => setPage(i, { arg: e.target.value })}>
           <option value="" disabled>Open a screen…</option>
           {screens.length > 0 && <optgroup label="Yours">{screens.map((x) => <option key={x.name} value={x.arg}>{x.name}</option>)}</optgroup>}
@@ -90,8 +93,7 @@ export function Screener({ i, page, meta, visible }: ScreenProps) {
         {active && (mine ? <button type="button" className="btn ghost" data-do="forget" onClick={() => deleteScreen(mine.name)}>Forget "{mine.name}"</button>
           : <button type="button" className="btn ghost" data-do="save" onClick={() => { const n = window.prompt("Name for this screen:", ""); if (n) saveScreen(n, page.arg); }}>Save this screen</button>)}
         {listed.length > 0 && !open && <button type="button" className="btn ghost" data-do="list" onClick={toList}>Make a watchlist</button>}
-        <LiveState live={!all.silent()} what="all markets" />
-      </div>
+      </WindowTools>
       <div className="eqs-rows">
         {screen.conditions.map((c, n) => <Row key={n} c={c} onChange={(to) => go({ ...screen, conditions: screen.conditions.flatMap((x, k) => (k === n ? (to ? [to] : []) : [x])) })} />)}
         {screen.conditions.length < MOST_CONDITIONS && (

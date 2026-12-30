@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.12 Options in the terminal|Options in 
 | Path | Phase 2 · Reading this app's chart · required, in order |
 | Kind | A tool of this app |
 | Time | about 9 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 2.13 · about the Desktop tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 2.13 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -38,8 +38,8 @@ More than 750 perpetuals trade at the same time. Nobody can look at all of them.
 
 `MOST` ranks by one number ([[AC 2.8 The terminal's functions|The terminal's functions]]). `EQS` combines up to eight.
 
-> [!example] In the app: Desktop tab
-> The *Show me* button opens the Desktop tab and outlines the part described here.
+> [!example] In the app: Terminal tab
+> The *Show me* button opens the Terminal tab and outlines the part described here.
 >
 > Type EQS RSI<30 VOL>10M and press Enter: markets that fell for days and trade at least 10 million dollars a day.
 

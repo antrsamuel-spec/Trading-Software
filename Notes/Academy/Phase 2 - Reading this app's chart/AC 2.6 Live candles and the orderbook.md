@@ -10,7 +10,7 @@ source: frontend/src/academy/lessons/p2-6-live-charts.lesson
 
 > **In plain words:** Watch the newest candle move with every trade, and read the orderbook and the trade list.
 
-Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 2.7 The desktop and its command line|The desktop and its command line]]
+Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 2.7 The desktop and its function bar|The desktop and its function bar]]
 
 | | |
 |---|---|
@@ -33,7 +33,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resiz
 
 ## Step 1: Live candles
 
-With **Live candle** switched on (under **Settings** in the chart's bar), the newest candle moves with every trade on Binance. The badge shows **LIVE** and how long until the candle closes.
+With **Live candle** switched on (in the chart's settings (the gear at the bottom left of its window)), the newest candle moves with every trade on Binance. The badge shows **LIVE** and how long until the candle closes.
 
 The candle, its volume bar and the price scale flow to each new price instead of jumping. That is only drawing: the numbers above the chart are always the exact, newest ones. The prices in the top bar follow every trade too.
 
@@ -83,13 +83,15 @@ The **Heatmap** chart ([[AC 3.6 The heatmap and the Orderbook profile - every bu
 
 ## Step 4: More in each footprint candle
 
-Right-click a footprint chart to change what its cells show. Besides sold × bought, delta and total volume, you can add:
+A footprint chart's settings (**Customise** behind the gear, or a right click on the chart) say what its cells show. Besides sold × bought, delta and total volume, you can add:
 
 - **Columns beside the cells**: one or two more numbers for every price row (delta, total, sold or bought), each tinted by its size.
 - **Single prints**: a dashed frame around price rows that only one candle of the day has traded at. The price passed there once and did not come back. It is counted over the candles whose trades are loaded, by the UTC day, so a row can lose its frame when price returns.
 - **Volume clusters**: a frame around neighbouring rows of one candle that each hold several times that candle's average row. You choose how many times and how many rows.
 
 All three are switched off until you turn them on.
+
+**The profile beside each candle** can be switched on to the left or the right of the cells. Its bars can be made much wider than the candle: drag the slider, or type a larger number into the box beside it. The same box beside every slider takes more than the slider holds. The profile's figures can be written left or right of its bars; where the candles are too narrow for them they wait until you zoom in. **Rounded** off writes every figure in full.
 
 ## Step 5: What it cannot do
 
@@ -130,4 +132,4 @@ All three are switched off until you turn them on.
 
 ---
 
-Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 2.7 The desktop and its command line|The desktop and its command line]]
+Up: [[Academy Index]] · Previous: [[AC 2.5 Several charts, indicators and resizing|Several charts, indicators and resizing]] · Next: [[AC 2.7 The desktop and its function bar|The desktop and its function bar]]

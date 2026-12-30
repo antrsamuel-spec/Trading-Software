@@ -21,7 +21,7 @@ export const STAGE: Section[] = [
     select("stage.weight", "Weight", "700", [["300", "Light"], ["500", "Normal"], ["700", "Bold"]]),
     select("stage.across", "Across", "center", PLACES), select("stage.down", "Height", "center", PLACES)] },
   { id: "stage.second", title: "Second line and clock", fields: [text("stage.line", "Second line", "", 80), number("stage.lineSize", "Size", 16, 10, 60),
-    toggle("stage.clock", "Show the time", false), color("stage.lineColor", "Colour")] },
+    toggle("stage.clock", "Show the time", false), toggle("stage.cities", "Show the time in the trading cities", false), color("stage.lineColor", "Colour")] },
   { id: "stage.back", title: "Background", fields: [color("stage.color", "Colour"),
     select("stage.sky", "Moving background", "none", SKIES.map((s) => [s.id, s.label] as [string, string])),
     select("stage.media", "Your file", "none", [["none", "Not shown"], ["own", "Picture or video you uploaded"]])] },

@@ -18,6 +18,7 @@ import { LOOKS, lookOf, pictureDay, PORTS } from "../world/pictures";
 import { KINDS, type Ship } from "../world/ships";
 import { STRAITS, wordOf, type Traffic } from "../world/straits";
 import { LAYERS, parseWorld, PLACES, worldWords, type LayerId, type WorldView } from "../world/view";
+import { WindowTools } from "../components/WindowTools";
 import { Choice, share, Source } from "./economyParts";
 import { FN } from "./functions";
 import { side, useLoad, type ScreenProps } from "./parts";
@@ -62,18 +63,18 @@ export function WorldPage({ i, page, visible, zone }: ScreenProps) {
   const far = fleetOn && seen && !(seen.west < BALTIC[2] && seen.east > BALTIC[0] && seen.south < BALTIC[3] && seen.north > BALTIC[1]);
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools>
         <Choice label="Shape" value={v.flat ? "MAP" : ""} options={[["", "Globe"], ["MAP", "Flat map"]]} onPick={(w) => set({ flat: w === "MAP", at: v.at })} />
         <Choice label="Surface" value={v.look} options={LOOKS.map((l) => [l.id, l.name])} onPick={(l) => set({ look: l as WorldView["look"], at: v.at })} />
         <label className="muted">Go to <select value={v.place} aria-label="Place" onChange={(e) => set({ place: e.target.value })}>{PLACES.map((p) => <option key={p.word} value={p.word}>{p.name}</option>)}</select></label>
-      </div>
-      <div className="term-tools layer-row" id={`glob-layers-${i}`} role="group" aria-label="What the map shows">
+      </WindowTools>
+      <WindowTools className="layer-row" id={`glob-layers-${i}`} role="group" aria-label="What the map shows">
         {LAYERS.filter((l) => v.flat || l.id !== "ship").map((l) => {
           const on = has(l.id), color = l.id === "sun" || l.id === "news" ? null : MARK_COLORS[l.id === "lanes" ? "lane" : l.id]();
           return <button key={l.id} type="button" className="layer" data-layer={l.id} aria-pressed={on} disabled={l.id === "sun" && v.look === "night"} onClick={() => { const next = new Set(v.layers); if (on) next.delete(l.id); else next.add(l.id); set({ layers: next, at: v.at }); }}>
             {color && <i style={{ background: color }} />}{l.name}</button>;
         })}
-      </div>
+      </WindowTools>
       {problems.map((p) => <div key={p} className="banner" role="alert">{p}</div>)}
       <div className="term-scroll">
         <div className="world-view" id={`glob-view-${i}`}>{v.flat ? <WorldMap {...shared} box={box} onView={setSeen} /> : <WorldGlobe {...shared} onCountries={setNames} target={target} />}</div>

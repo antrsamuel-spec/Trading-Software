@@ -1,4 +1,5 @@
 /** DATA (D-144): choose a set of data, look at it, save it as a file for a spreadsheet. */
+import { WindowTools } from "../components/WindowTools";
 import { useEffect, useRef, useState } from "react";
 
 import { Choice } from "./economyParts";
@@ -47,14 +48,14 @@ export function DataPage({ i, page, symbol, visible }: ScreenProps) {
   const rows = ready?.sheet.rows ?? [], shown = rows.length > 12 ? [...rows.slice(0, 6), null, ...rows.slice(-5)] : rows;
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools>
         <label className="muted">Data <select id={`data-set-${i}`} value={set.word} onChange={(e) => go(e.target.value)}>{GROUPS.map((g) => <optgroup key={g} label={g}>{DATASETS.filter((d) => d.group === g).map((d) => <option key={d.word} value={d.word}>{d.name}</option>)}</optgroup>)}</select></label>
         {set.intervals && <Choice label="Time step" value={interval} options={set.intervals.map((x) => [x, x])} onPick={(v) => go(set.word, v)} />}
         {set.days && <div className="timeframes" role="group" aria-label="Period">{periods(set, interval).map((p) => <button key={p.days} type="button" aria-pressed={p.days === days} disabled={!p.fits} title={p.fits ? undefined : `More than ${MOST.toLocaleString("en-US")} lines: choose a longer time step`} onClick={() => go(set.word, interval, p.days)}>{span(p.days)}</button>)}</div>}
         {!ready && <button type="button" className="primary" data-do="load" disabled={!!working || !visible} onClick={() => void load()}>{working ? `Loading…${working.share ? ` ${Math.round(working.share * 100)} %` : ""}` : "Get the data"}</button>}
         {ready && <button type="button" className="primary" data-do="save" disabled={!rows.length} onClick={save}>Save as CSV file</button>}
         {ready && <button type="button" className="btn ghost" data-do="again" onClick={() => void load()}>Load again</button>}
-      </div>
+      </WindowTools>
       {wrong && <div className="banner" role="alert">{wrong}</div>}
       <div className="term-scroll">
         <p className="term-note"><b>{title}.</b> <span className="muted">{set.about}</span></p>

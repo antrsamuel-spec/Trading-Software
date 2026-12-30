@@ -12,11 +12,15 @@ export function bars(shape: CellShape, level: { bid: number; ask: number; total:
 }
 
 /** Shares a candle's width between its cells and a profile of `percent` on one side, two units apart. */
-export function split(x: number, width: number, side: "off" | "left" | "right", percent: number) {
-  if (side === "off") return { cells: { x, w: width }, profile: null };
-  const part = Math.round(width * percent / 100);
-  return side === "left" ? { cells: { x: x + part, w: width - part }, profile: { x, w: part - 2 } }
-    : { cells: { x, w: width - part }, profile: { x: x + width - part + 2, w: part - 2 } };
+export function split(x: number, width: number, side: "off" | "left" | "right", percent: number, room = 0, numbersAt: "left" | "right" = "left") {
+  if (side === "off") return { cells: { x, w: width }, profile: null, numbers: undefined };
+  const part = Math.round(width * percent / 100), block = part + room;
+  // The cells always keep two fifths of the candle: whatever is longer reaches out past it, over the neighbour (D-193).
+  const taken = Math.min(block, Math.round(width * (room ? 0.75 : 0.6)));
+  const cells = side === "left" ? { x: x + taken, w: width - taken } : { x, w: width - taken };
+  const start = side === "left" ? x + taken - block : x + width - taken + 2;
+  return { cells, profile: { x: numbersAt === "left" ? start + room : start, w: part - 2 },
+    numbers: room ? { x: numbersAt === "left" ? start : start + part - 2, w: room } : undefined };
 }
 
 /** First and last index of the rows that hold `percent` of the volume, grown from the busiest towards the larger neighbour. */

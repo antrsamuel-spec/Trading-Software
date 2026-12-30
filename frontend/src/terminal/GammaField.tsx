@@ -13,6 +13,7 @@ import { effect, MEASURES, openOf, type Measure } from "../options/exposure";
 import { fieldSteps, JUMP, mapSteps, within, zeroIn, type Moment } from "../options/field";
 import { bookAt, books, DAY, HOUR, openNear, recordedDays } from "../options/record";
 import { palette, useThemeVersion } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import type { Candle } from "./compare";
 import { Assumptions, away, big, KeepButton, MEASURE, MEASURE_CHOICES, measureIn, RecordProblem, useExposure } from "./exposureParts";
 import { between } from "./GammaScreens";
@@ -107,15 +108,16 @@ export function GammaField({ i, page, zone, visible, symbol }: ScreenProps) {
   const seen = drawn.slice(0, at + 1), high = Math.max(...seen.map((c) => c.high)), low = Math.min(...seen.map((c) => c.low));
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        {live && <LiveState live={!feed.silent()} what="options from Deribit" />}
+      </>}>
         <Choice label="View" value={solid ? "3D" : ""} options={[["", "Chart"], ["3D", "Landscape"]]} onPick={(v) => go({ solid: v === "3D" })} />
         <Choice label="Period" value={period} options={[["", "24 hours"], ["72H", "3 days"], ["7D", "7 days"]]} onPick={(v) => go({ period: v })} />
         {listed.length > 0 && <label title="Days on which the open options were written down">Day <select id={`gxf-day-${i}`} value={day ?? ""} onChange={(e) => go({ day: e.target.value || null })}><option value="">now</option>{listed.map((x) => <option key={x.day} value={x.day}>{x.day} · {x.hours} h</option>)}{day && !listed.some((x) => x.day === day) && <option value={day}>{day}</option>}</select></label>}
         <label title="Only options that end within this time">Expiries within <select value={span} onChange={(e) => go({ span: e.target.value })}>{EXPIRIES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
         <Choice label="What is shown" value={m} options={MEASURE_CHOICES} onPick={(v) => go({ m: v as Measure })} />
         <KeepButton coin={coin} />
-        {live && <LiveState live={!feed.silent()} what="options from Deribit" />}
-      </div>
+      </WindowTools>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
         <RecordProblem />
@@ -181,13 +183,14 @@ export function GreekMap({ i, page, zone, visible, symbol }: ScreenProps) {
   const tip = (r: number, c: number) => <><span>{data.times[c]! < data.start ? "If the price had been" : "If the price is"} <b>{num(data.prices[r]!, d)}</b> ({away(data.prices[r]!, data.mid)})</span><span>{text.name} <b>{big(data.values[r]![c]!, m === "gross" ? "" : "+")}</b> <small>{text.unit}</small></span></>;
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <LiveState live={!feed.silent()} what="options from Deribit" />
+      </>}>
         <Choice label="View" value={solid ? "LAND" : ""} options={[["", "Map"], ["LAND", "Landscape"]]} onPick={(v) => go({ solid: v === "LAND" })} />
         <Choice label="How far ahead" value={ahead} options={AHEAD} onPick={(v) => go({ ahead: v })} />
         <Choice label="Range of prices" value={reach} options={REACH} onPick={(v) => go({ reach: v })} />
         <Choice label="What is shown" value={m} options={MEASURE_CHOICES} onPick={(v) => go({ m: v as Measure })} />
-        <LiveState live={!feed.silent()} what="options from Deribit" />
-      </div>
+      </WindowTools>
       {(feed.error ?? bars.error) && <div className="banner" role="alert">{feed.error ?? bars.error}</div>}
       <div className="term-scroll">
         {!solid && <FieldChart id={`grk-${i}`} title={`${coin}: ${text.name.toLowerCase()} at every price and moment, ${text.unit}`} zone={zone} times={data.times} prices={data.prices} values={data.values} peak={data.peak} scale={m === "gross" ? "one" : "two"} solid candles={data.past} lines={lines} range={[data.prices[0]!, data.prices[56]!]} priceText={(v) => num(v, d > 1 ? d : 0)} tip={tip} names={text.plus ? [text.plus, text.minus] : undefined} mark={{ time: data.start, name: "now" }} height={470} />}

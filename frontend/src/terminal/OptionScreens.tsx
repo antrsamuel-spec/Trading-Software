@@ -10,6 +10,7 @@ import { dvol } from "../options/feed";
 import { bands, dailyHistory, expectedAndCame, realised } from "../options/history";
 import { writeLegs } from "../options/legs";
 import { COMPARE_COLORS, palette, rgba } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import { FN } from "./functions";
 import { Choice, compact, daysLeft, digits, Foot, NoOptions, num, points, signed, strikeText, useChain, useQuotes, vol, Waiting } from "./optionParts";
 import { LiveState, side, Tick, useLoad, type ScreenProps } from "./parts";
@@ -51,13 +52,14 @@ export function OptionChain({ i, page, visible }: ScreenProps) {
   const busiest = e ? [] : chain.expiries.flatMap((x) => [...x.calls.values(), ...x.puts.values()].map((o) => ({ o, x }))).filter((r) => r.o.volume > 0).sort((a, b) => b.o.volume - a.o.volume).slice(0, 12);
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <span>{coin} index <b><Tick value={chain.index}>{num(chain.index, d)}</Tick></b></span>
+        <LiveState live={!feed.silent()} what="options from Deribit" />
+      </>}>
         <Choice label="View" value={e ? "ONE" : ""} options={[["", "All expiries"], ["ONE", "One expiry"]]} onPick={(v) => setPage(i, { arg: v ? usual(chain).label : "" })} />
         {e && <label>Expiry <select id={`omon-${i}`} value={e.label} onChange={(ev) => setPage(i, { arg: `${ev.target.value}${every ? " ALL" : ""}` })}>{chain.expiries.map((x) => <option key={x.label} value={x.label}>{x.label} · {daysLeft(x)}</option>)}</select></label>}
         {e && <label title="Also strikes far away from the price"><input type="checkbox" checked={every} onChange={(ev) => setPage(i, { arg: `${e.label}${ev.target.checked ? " ALL" : ""}` })} /> Every strike</label>}
-        <span>{coin} index <b><Tick value={chain.index}>{num(chain.index, d)}</Tick></b></span>
-        <LiveState live={!feed.silent()} what="options from Deribit" />
-      </div>
+      </WindowTools>
       {feed.error && <div className="banner" role="alert">{feed.error}</div>}
       {asked !== null && !known && <p className="muted term-note">No options of {coin} end on that day. {e?.label} is shown instead.</p>}
       <div className="term-scroll">
@@ -141,10 +143,11 @@ export function VolSurface({ i, page, visible }: ScreenProps) {
   const cell = (v: number | null, bold = false) => <td style={v === null ? undefined : { background: rgba(palette.accent, 0.04 + 0.42 * (v - low) / (high - low || 1)) }}>{bold ? <b>{vol(v)}</b> : vol(v)}</td>;
   return (
     <div className="term-screen">
-      <div className="term-tools">
-        <Choice label="View" value={view} options={VIEWS} onPick={(v) => setPage(i, { arg: v })} />
+      <WindowTools info={<>
         <LiveState live={!feed.silent()} what="options from Deribit" />
-      </div>
+      </>}>
+        <Choice label="View" value={view} options={VIEWS} onPick={(v) => setPage(i, { arg: v })} />
+      </WindowTools>
       {feed.error && <div className="banner" role="alert">{feed.error}</div>}
       <div className="term-scroll">
         {view === "" && <SurfaceChart id={`ovdv-surface-${i}`} title={`${coin}: implied volatility. Drag to turn`} columns={COLUMNS} rows={data.names} depth={data.depth} values={data.grid} text={(v) => `${(v * 100).toFixed(1)} % a year`} />}
@@ -199,10 +202,10 @@ export function VolHistory({ i, page, zone, symbol, visible }: ScreenProps) {
   const error = daily.error ?? index.error;
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools>
         <Choice label="View" value={byLength ? "LENGTH" : ""} options={[["", "Over time"], ["LENGTH", "By length"]]} onPick={(v) => go(v === "LENGTH", span)} />
         <Choice label="Period" value={span} options={PERIODS} onPick={(v) => go(byLength, v)} />
-      </div>
+      </WindowTools>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll">
         {!data && !error && <p className="muted term-note">Loading…</p>}

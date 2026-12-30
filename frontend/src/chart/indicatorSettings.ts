@@ -5,7 +5,7 @@
 import { LEVEL_LINES } from "./keyLevels";
 import { rgba, type Palette, type TokenKey } from "../theme";
 import { DEF, INDICATORS, TRADE_PANES, type IndicatorConfig, type IndicatorKind, type ParamDef } from "./indicators";
-import { LINE_STYLES, makeModel, STYLE_NUMBER, type Field, type Look, type Section, type Value } from "./look";
+import { beyond, LINE_STYLES, makeModel, STYLE_NUMBER, type Field, type Look, type Section, type Value } from "./look";
 
 const LINES: Partial<Record<IndicatorKind, string[]>> = { sma: [""], ema: [""], bb: ["Upper", "Middle", "Lower"], vwap: ["VWAP", "Upper band", "Lower band"], levels: LEVEL_LINES,
   volume: ["Average"], rsi: [""], macd: ["MACD", "Signal"], atr: [""], stoch: ["%K", "%D"], cumdelta: [""], spotdelta: ["Perp", "Spot"], vp: ["Developing POC"] };
@@ -61,7 +61,7 @@ export function indicatorBox(c: IndicatorConfig): { model: ReturnType<typeof mak
 export function withValues(c: IndicatorConfig, values: Record<string, Value>): IndicatorConfig {
   const params = Object.fromEntries(DEF[c.kind].params.map((p) => {
     const v = Number(values[`p.${p.key}`] ?? p.value);
-    return [p.key, Number.isFinite(v) ? Math.min(p.max, Math.max(p.min, v)) : p.value];
+    return [p.key, Number.isFinite(v) ? Math.min(beyond(p), Math.max(p.min, v)) : p.value];
   }));
   const style = cleanIndicatorStyle(c.kind, values);
   return { id: c.id, kind: c.kind, params, ...(Object.keys(style).length ? { style } : {}) };

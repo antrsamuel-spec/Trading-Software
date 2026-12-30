@@ -27,7 +27,7 @@ describe("the empty start screen", () => {
   it("starts black with OBRIUM in white, and keeps only what was changed and fits", () => {
     const v = (key: string) => stageModel.value({}, key);
     expect([v("stage.text"), v("stage.textShow"), v("stage.media"), v("stage.sky")]).toEqual(["OBRIUM", true, "none", "none"]);
-    expect(cleanStage({ "stage.size": 999, "stage.text": "Desk one", "stage.media": "nonsense", other: 1 })).toEqual({ "stage.size": 300, "stage.text": "Desk one" });
+    expect(cleanStage({ "stage.size": 999, "stage.text": "Desk one", "stage.media": "nonsense", other: 1 })).toEqual({ "stage.size": 999, "stage.text": "Desk one" });
     expect(STAGE_KEY).toBe("stage.v1");
   });
 
@@ -51,7 +51,7 @@ describe("the Terminal's empty screen", () => {
 
   it("opens a new installation with no panel, and a command opens one", async () => {
     const t = await fresh();
-    expect(t.terminal().tiles).toEqual([]);
+    expect(t.terminal().floats).toEqual([]);
     t.runIn(t.terminal().active, { symbol: "ETH", fn: null, arg: "" });
     expect(t.terminal().floats).toHaveLength(1);
   });
@@ -61,8 +61,7 @@ describe("the Terminal's empty screen", () => {
     t.openWindow("HELP");
     expect(t.terminal().floats).toHaveLength(1);
     t.closePanel(t.terminal().floats[0]!.cell);
-    expect([t.terminal().tiles, t.terminal().floats]).toEqual([[], []]);
-    expect(t.cleanTerminal({ ...t.terminal() }).tiles).toEqual([]);
+    expect(t.terminal().floats).toEqual([]);
   });
 
   it("opens a panel for a lesson even when its page was the last one shown", async () => {

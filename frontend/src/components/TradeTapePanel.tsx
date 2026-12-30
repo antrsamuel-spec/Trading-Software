@@ -1,5 +1,6 @@
 /** The trade-list window (W3, D-180): every trade as it happens, set up in boxes. View only. */
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 import type { SymbolInfo } from "../api";
 import { compactUsd } from "../chart/liveHeatmap";
@@ -9,11 +10,12 @@ import { formatClock, pricePrecision, type Zone } from "../format";
 import { liveFeed, type LiveFeed } from "../live/feed";
 import { flow } from "../live/tape";
 import { palette, rgba, useThemeVersion } from "../theme";
+import type { Slots } from "./LiveHeatmapPanel";
 import { LookBoxes, type LookStart } from "./LookBoxes";
 
 const REDRAW_MS = 150;
 
-export function TradeTapePanel({ symbol, zone, visible, look, onLook }: { symbol: SymbolInfo | undefined; zone: Zone; visible: boolean; look: Look; onLook: (look: Look) => void }) {
+export function TradeTapePanel({ symbol, zone, visible, look, onLook, slots }: { symbol: SymbolInfo | undefined; zone: Zone; visible: boolean; look: Look; onLook: (look: Look) => void; /** Where its settings button goes: the window's settings (D-193). */ slots: Slots }) {
   const [feed, setFeed] = useState<LiveFeed | null>(null);
   const [, redraw] = useState(0);
   const [boxes, setBoxes] = useState<LookStart | null>(null);
@@ -44,7 +46,8 @@ export function TradeTapePanel({ symbol, zone, visible, look, onLook }: { symbol
   return (
     <div className="tape" data-rows={rows.length} style={{ fontSize: v<number>("tape.font") }}
       onContextMenu={(e) => { e.preventDefault(); setBoxes({ section: null, x: e.clientX, y: e.clientY }); }}>
-      <button type="button" className="btn ghost tape-set" onClick={(e) => setBoxes({ section: null, x: e.clientX, y: e.clientY })}>Settings…</button>
+      {slots.settings && createPortal(<button type="button" className="btn tape-set" title="Which trades are shown and how. A right click on the list opens the same boxes."
+        onClick={(e) => setBoxes({ section: null, x: e.clientX, y: e.clientY })}>Customise the trade list…</button>, slots.settings)}
       {v<boolean>("tape.speed") && speed && newest && <div className="tape-speed muted" title="Every trade in the 10 seconds up to the newest one, before any are hidden: how many a second, and the value bought and sold at the newest price.">
         {speed.perSecond.toFixed(1)} trades a second · bought {compactUsd(speed.buy * newest.p)} · sold {compactUsd(speed.sell * newest.p)} (10 s)</div>}
       {v<boolean>("tape.head") && <div className="tape-row tape-head">{columns.map(([k, label]) => <span key={k}>{label}</span>)}</div>}

@@ -18,7 +18,7 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `recorder.v1` | The address and token of your own recorder, if you connected one | To read its history. Left out of backups |
 | `keys.v1` | Keyboard shortcuts you changed | So your keys work again on your next visit |
 | `columns.v1` | Which table columns you hid | So they stay hidden on your next visit |
-| `academy.v1` | Lessons completed, quiz scores, best result of each final test, last step viewed | For the Academy's progress feature |
+| `academy.v1` | Lessons completed, quiz scores, best result of each final test, last step viewed, the learning path you chose | For the Academy's progress feature |
 | `academy.guideSide` | Whether the lesson guide sits on the left or right | To keep your choice |
 | `trials.v1` | The research log: which rules you tested or locked in the Research, Backtest, Optimize, Portfolio and Robustness windows, when, and the names of your research questions | To count your tries, which sets how strong a result must be, and to show if the log was changed |
 | `research.trials` | Number of signals tested, kept by older versions of the app | Moved into the research log on the next visit, then deleted |
@@ -28,7 +28,8 @@ This site sets **no cookies**. Because the whole program runs in your browser, i
 | `chart.setups.v1` | Chart setups you saved (timeframe, style, indicators) | To apply them in one click |
 | `alarms.v1` | Your price alarms and whether they play a sound | To check them against live prices while the page is open |
 | `alerts.v1` | Your condition alerts and the last 50 times they fired | To check them against live data while the page is open and show what fired |
-| `terminal.v1` | The desktop: its tabs, and in each the windows with their places, sizes, markets, functions and chart settings (also those you had open before you chose another view), the last few closed tabs, your watchlists and their names, views and market screens you saved, and your last 20 commands | To show the desktop as you left it |
+| `terminal.backup.v1` | A copy of what `terminal.v1` held before the desktop was rebuilt | So that nothing is lost |
+| `terminal.v1` | Your desktops: for each the windows with their places, sizes, markets, functions and chart settings (the empty desktop called Main is not saved), your watchlists and their names, market screens you saved, and your last 20 commands | To show a saved desktop as you left it |
 | `economy.v1` | The last US inflation figures with their parts, jobs figures, the newest weeks of US oil and gas and the euro yields you loaded, with the time | These offices allow few requests, answer slowly or show only the newest week, so the same figures are not loaded again each time |
 | `options.v1` | The coins whose options you chose to keep recording on every screen | To go on recording on your next visit |
 | `risk.v1` | The positions you typed into RISK or added from the calculator: coin, amount, price paid, and for options kind, strike and expiry | To test them again on your next visit |

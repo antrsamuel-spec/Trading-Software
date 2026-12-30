@@ -17,6 +17,7 @@ import { priceBoard } from "../live/prices";
 import { flow } from "../live/tape";
 import { coinName, exactTicker } from "../tickers";
 import { COMPARE_COLORS, palette } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import { timeframe } from "./command";
 import { changes, performance, volatility, yearRange } from "./compare";
 import { setTable, type Table } from "./export";
@@ -73,7 +74,9 @@ export function Watchlist({ i, page, meta, visible }: ScreenProps) {
   };
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <LiveState live={!board.silent()} what="prices from Binance" />
+      </>}>
         <select id={`watch-list-${i}`} value={list.group ? `#${list.group}` : list.name} aria-label="Your lists" onChange={(e) => {
           const v = e.target.value.replace(/^#/, "");
           if (v === "+new") { const made = addList(window.prompt("Name for the new list:", "") ?? ""); if (made) setPage(i, { arg: made }); }
@@ -94,8 +97,7 @@ export function Watchlist({ i, page, meta, visible }: ScreenProps) {
             <button type="submit" className="btn ghost">Add</button>
           </form>
         )}
-        <LiveState live={!board.silent()} what="prices from Binance" />
-      </div>
+      </WindowTools>
       <div className="term-scroll">
         <table className="term-table">
           <thead><tr>
@@ -146,7 +148,9 @@ export function Movers({ i, page, meta, visible }: ScreenProps) {
   const open = (r: string, x: string) => setPage(i, { arg: `${r} ${x}`.trim() });
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <LiveState live={!all.silent()} what="all markets" />
+      </>}>
         <div className="timeframes" role="group" aria-label="Ranking">
           {RANKS.map((r) => <button key={r.id} type="button" data-rank={r.id} aria-pressed={rank === r.id} onClick={() => open(r.id, sector)}>{r.label}</button>)}
         </div>
@@ -155,8 +159,7 @@ export function Movers({ i, page, meta, visible }: ScreenProps) {
         <label>Volume from
           <select value={min} aria-label="Smallest volume" onChange={(e) => setMin(Number(e.target.value))}>{MIN_VOLUME.map((v) => <option key={v} value={v}>{v ? compactUsd(v) : "Any"}</option>)}</select>
         </label>
-        <LiveState live={!all.silent()} what="all markets" />
-      </div>
+      </WindowTools>
       <div className="term-scroll">
         <table className="term-table">
           <thead><tr><th>#</th><th scope="col" className="left">Market</th><th className="wide name-col">Name</th><th>Last</th><th>24 h</th><th>Range</th><th>Volume</th><th>Funding</th></tr></thead>
@@ -308,10 +311,11 @@ export function PriceHistory({ i, page, meta, zone, symbol }: ScreenProps) {
   const volume = (v: number) => grouped(v);
   return (
     <div className="term-screen">
-      <div className="term-tools">
-        <div className="timeframes" role="group" aria-label="Timeframe">{meta.intervals.map((x) => <button key={x} type="button" aria-pressed={x === interval} onClick={() => setPage(i, { arg: x.toUpperCase() })}>{x}</button>)}</div>
+      <WindowTools info={<>
         <span className="muted">{data ? `${shown.length} finished candles` : error ? "" : "Loading…"}</span>
-      </div>
+      </>}>
+        <div className="timeframes" role="group" aria-label="Timeframe">{meta.intervals.map((x) => <button key={x} type="button" aria-pressed={x === interval} onClick={() => setPage(i, { arg: x.toUpperCase() })}>{x}</button>)}</div>
+      </WindowTools>
       {(error || data?.freshness.status === "stale") && <div className="banner" role="alert">{error ?? data!.freshness.message}</div>}
       <div className="term-scroll">
         <table className="term-table">
@@ -393,10 +397,11 @@ export function OpenInterest({ i, page, zone, symbol }: ScreenProps) {
   const first = oi.data?.[0], last = oi.data?.[oi.data.length - 1];
   return (
     <div className="term-screen">
-      <div className="term-tools">
-        <div className="timeframes" role="group" aria-label="Timeframe">{OI_PERIODS.filter((p) => !["30m", "2h", "6h", "12h"].includes(p)).map((p) => <button key={p} type="button" aria-pressed={p === period} onClick={() => setPage(i, { arg: p.toUpperCase() })}>{p}</button>)}</div>
+      <WindowTools info={<>
         {first && last && <span>Now <b>{compactUsd(last.usd)}</b> <span className={side(last.contracts / first.contracts - 1)}>{pct(last.contracts / first.contracts - 1)}</span> <span className="muted">in contracts since {formatFull(first.time, zone)}</span></span>}
-      </div>
+      </>}>
+        <div className="timeframes" role="group" aria-label="Timeframe">{OI_PERIODS.filter((p) => !["30m", "2h", "6h", "12h"].includes(p)).map((p) => <button key={p} type="button" aria-pressed={p === period} onClick={() => setPage(i, { arg: p.toUpperCase() })}>{p}</button>)}</div>
+      </WindowTools>
       {(oi.error || ls.error) && <div className="banner" role="alert">{oi.error ?? ls.error}</div>}
       <div className="term-scroll">
         {contracts.length > 1 && <SeriesChart id={`oi-chart-${page.symbol}`} title="Open interest, millions of dollars" points={contracts} color={palette.accent} zone={zone} />}
@@ -433,11 +438,12 @@ export function TradeList({ i, page, zone, symbol, visible }: ScreenProps) {
   const box = useRef<HTMLDivElement>(null);
   return (
     <div className="term-screen">
-      <div className="term-tools">
-        <label>Trades from $<input value={page.arg} size={8} inputMode="numeric" placeholder="0" aria-label="Smallest trade in dollars" onChange={(e) => setPage(i, { arg: e.target.value.replace(/[^\d]/g, "").slice(0, 10) })} /></label>
+      <WindowTools info={<>
         <LiveState live={live} what="trades from Binance" />
         {f && last && <span className="muted"><span className="up">{compactUsd(f.buy * last.p)} bought</span> · <span className="down">{compactUsd(f.sell * last.p)} sold</span> in the last minute</span>}
-      </div>
+      </>}>
+        <label>Trades from $<input value={page.arg} size={8} inputMode="numeric" placeholder="0" aria-label="Smallest trade in dollars" onChange={(e) => setPage(i, { arg: e.target.value.replace(/[^\d]/g, "").slice(0, 10) })} /></label>
+      </WindowTools>
       {total > 0 && <div className="flow-bar" title="Bought against sold in the last minute"><i style={{ width: `${(f!.buy / total) * 100}%` }} /></div>}
       <div className="term-scroll" ref={box}>
         <table className="term-table">

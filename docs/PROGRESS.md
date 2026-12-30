@@ -97,6 +97,14 @@ Owner's rule since 29 December: finished, tested work is committed, merged and p
 - A maximized window can be minimized and closed. With twelve windows open, a new page takes a page's place, not a chart's.
 - Full browser check, 29 December: parts 3 and 4 on the final code, 227 passed, 1 failed (an option tour timed out while loading; it passes alone). Parts 1 and 2: 504 passed, 5 failed (Binance refused the live connection; a script step, fixed and re-run with the rest of its part, 65 passed). The plan for Phase 5 is in `docs/PHASE-5-PLAN.md`.
 
+## Desktop, second version (30 December, D-193)
+Checklist: `docs/DESKTOP-2.md`. All 20 items are built, checked and live.
+- Empty desktop, one top bar, desktops and views in one list, windows with a Settings gear, `DRAW`, `X academy`.
+- Grid lines stop at profiles, volume bars and footprint cells; no box behind footprint candles.
+- Footprint profile: much wider, figures left or right, rounded or in full; typed numbers past every slider.
+- Academy paths: pick a kind of trading, basics in or out, only the lessons that matter, in order (D-194).
+- Checked 30 December: 786 frontend tests; the Python and engine tests; the whole browser check in five parts. Two kinds of failure came from outside the code: Binance asking for a pause after two full runs in a row, and a quiet market moment; both passed when run again.
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.

@@ -50,7 +50,7 @@ Only finished bars are stored. Today's file keeps being refreshed (at most once 
 
 ## Step 3: The data check
 
-Even good data can have holes, for example during an exchange outage. The app never fills them with invented prices. Instead, pointing at the data's age at the right of the chart's bar shows:
+Even good data can have holes, for example during an exchange outage. The app never fills them with invented prices. Instead, pointing at the data's age at the bottom of the chart's window shows:
 
 - the share of expected bars that are present;
 - how many are missing;

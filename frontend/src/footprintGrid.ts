@@ -49,6 +49,10 @@ export function cellColor(cell: Cell, maxTotal: number, strength = 1, colours: {
 }
 
 /** Compact volume text: 0.5, 12.3, 1.2k, 3.4M. */
+export function exact(value: number): string {
+  return Math.abs(value) >= 1000 ? Math.round(value).toLocaleString("en-US") : String(Number(value.toFixed(3)));
+}
+
 export function compact(value: number): string {
   const v = Math.abs(value);
   if (v >= 1e9) return `${(value / 1e9).toFixed(1)}B`;

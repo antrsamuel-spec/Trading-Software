@@ -61,6 +61,7 @@ import { calm, CandleGlide, handsOn, PointGlide, ScaleGlide, slideIn } from "../
 import { addAlarm, removeAlarm, subscribeAlarms, waitingAlarms } from "../live/alarms";
 import { barColour, drawnStyle, levelStyle, lineCount } from "../chart/indicatorSettings";
 import { type Look, lookOptions, sectionAt } from "../chart/look";
+import { solidOn } from "../chart/backing";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
 import { dvol } from "../options/feed";
 import { chartLayout, chartSky, crosshairColors, fonts, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
@@ -181,6 +182,15 @@ function candle(bar: Bar): CandlestickData<UTCTimestamp> {
   return bar.provisional ? { ...point, color: provisionalColor(), wickColor: provisionalColor() } : point;
 }
 
+/** A candle that the footprint's cells stand in for (D-193): not drawn, while the price scale keeps its colour. */
+function unseen(point: CandlestickData<UTCTimestamp>): CandlestickData<UTCTimestamp> {
+  const clear = rgba(point.close >= point.open ? palette.up : palette.down, 0);
+  return { ...point, color: clear, wickColor: clear, borderColor: clear };
+}
+
+/** The width of a candle that leaves room for a footprint's profile and its numbers. */
+const PROFILE_BAR_PX = 124;
+
 const SESSION_NAMES: Record<string, string> = { rth: "RTH", eth: "Overnight", closed: "Closed", continuous: "24/7", day: "Trading day" };
 
 /** Pane indicators in drawing order: pane 1, 2, ... below the price pane. */
@@ -245,17 +255,44 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   /** Heikin-Ashi candles drawn so far, by time: the next one starts from the previous one. */
   const haByTime = useRef(new Map<number, Ohlc>());
   /** Bars as drawn: real candles, or Heikin-Ashi ones built from them. */
+  /** Candles the footprint draws as cells: kept out of the candle series. */
+  const covered = useRef<ReadonlySet<number>>(new Set());
+  const veiled = (p: CandlestickData<UTCTimestamp>) => (covered.current.has(p.time) ? unseen(p) : p);
   const display = (bars: readonly Bar[]): CandlestickData<UTCTimestamp>[] => {
-    if (styleRef.current.candle !== "heikin") return bars.map(candle);
+    if (styleRef.current.candle !== "heikin") return bars.map((b) => veiled(candle(b)));
     const ha = heikinAshi(bars);
     haByTime.current = new Map(ha.map((x) => [x.time, x]));
-    return ha.map((x, i) => ({ ...candle(bars[i]!), open: x.open, high: x.high, low: x.low, close: x.close }));
+    return ha.map((x, i) => veiled({ ...candle(bars[i]!), open: x.open, high: x.high, low: x.low, close: x.close }));
   };
   const displayOne = (bar: Bar, step: number): CandlestickData<UTCTimestamp> => {
-    if (styleRef.current.candle !== "heikin") return candle(bar);
+    if (styleRef.current.candle !== "heikin") return veiled(candle(bar));
     const x = heikinAshi([bar], haByTime.current.get(bar.time - step) ?? null)[0]!;
     haByTime.current.set(bar.time, x);
-    return { ...candle(bar), open: x.open, high: x.high, low: x.low, close: x.close };
+    return veiled({ ...candle(bar), open: x.open, high: x.high, low: x.low, close: x.close });
+  };
+  /** While the newest candle is hidden under cells, its price line keeps the colour the candle would have. */
+  const priceLine = (h: NonNullable<typeof handles.current>) => {
+    const all = h.candles.data() as readonly CandlestickData<UTCTimestamp>[], last = all[all.length - 1];
+    const want = last && covered.current.has(last.time) ? (last.close >= last.open ? palette.up : palette.down)
+      : lookOptions(styleRef.current.look ?? {}, palette).candles.priceLineColor ?? "";
+    if (h.candles.options().priceLineColor !== want) h.candles.applyOptions({ priceLineColor: want });
+  };
+  /** Hides the candles that are drawn as cells now, and brings back the others (after new trades and after zooming). */
+  const unveil = () => {
+    const h = handles.current;
+    if (!h) return;
+    const next = h.foot.covers(), now = covered.current;
+    if (next.size !== now.size || [...next].some((t) => !now.has(t))) {
+      covered.current = next;
+      const items = h.candles.data() as readonly CandlestickData<UTCTimestamp>[];
+      if (items.length) {
+        const view = h.chart.timeScale().getVisibleLogicalRange();
+        h.candles.setData(items.map((p) => veiled(candle({ time: p.time, open: p.open, high: p.high, low: p.low, close: p.close,
+          provisional: barsByTime.current.get(p.time)?.provisional ?? false } as unknown as Bar))));
+        if (view) h.chart.timeScale().setVisibleLogicalRange(view);
+      }
+    }
+    priceLine(h);
   };
   const indexByTime = useRef(new Map<number, number>());
   const cells = !!footprint;
@@ -637,6 +674,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       if (range && touched && range.from < ASK_AT) olderRef.current?.();
       window.clearTimeout(resting);
       if (!range || !footRef.current) return;
+      window.setTimeout(unveil, 0);
       resting = window.setTimeout(() => {
         const at = chart.timeScale().getVisibleLogicalRange(), times = timesRef.current;
         if (at && footRef.current && times.length && foot.opened()) footRef.current.need(times[Math.max(0, Math.min(times.length - 1, Math.ceil(at.from)))]!);
@@ -781,7 +819,15 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     // Candles of the loaded window without trades (still loading, or never loaded) are hatched (OBRIUM item 3).
     const from = footprint?.base ? Date.parse(footprint.base.window.start) / 1000 : Infinity;
     h.hatch.set(cells && footprint ? missingTimes((payload?.bars ?? []).filter((b) => b.time >= from).map((b) => b.time), footprint.bars) : []);
+    unveil();
   }, [footprint?.bars, footprint?.base, footprint?.rowSize, footprint?.look, cells, payload, themeVersion]);
+
+  // Numbers beside the footprint's profile need room: choosing them brings the candles close enough for it.
+  const profileNumbers = !!footprint && (footprint.look?.["foot.profileNumbers"] ?? "off") !== "off" && (footprint.look?.["foot.profile"] ?? "off") !== "off";
+  useEffect(() => {
+    const scale = handles.current?.chart.timeScale();
+    if (scale && profileNumbers && scale.options().barSpacing < PROFILE_BAR_PX) scale.applyOptions({ barSpacing: PROFILE_BAR_PX });
+  }, [profileNumbers]);
 
   // Indicator data and colours: on new data, new parameters and theme changes (colours are read now, D-087).
   useEffect(() => {
@@ -793,6 +839,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       const c = indicators.find((x) => x.id === d.id);
       const out = outputs.get(d.id);
       if (!c || !out || isTradePane(c)) continue;
+      const back = chartSky() === "none" ? String(chartStyle.look?.["background.color"] || palette.surface) : "";
       const single = DEF[c.kind].placement === "overlay" && out.lines.length === 1;
       const colourOf = (token: TokenKey) => palette[single ? overlayColour(overlayIndex) : token];
       out.lines.forEach((line, i) => {
@@ -810,7 +857,8 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
         s.setData(bars.map((b, k) => {
           const v = hist.values[k];
           if (v == null) return { time: b.time as UTCTimestamp };
-          const colour = c.kind === "volume" && b.provisional ? provisionalColor() : barColour(c, !!hist.up[k], palette);
+          const shade = c.kind === "volume" && b.provisional ? provisionalColor() : barColour(c, !!hist.up[k], palette);
+          const colour = d.pane > 0 ? solidOn(shade, back) : shade;
           return { time: b.time as UTCTimestamp, value: v, color: colour };
         }));
       }
@@ -821,7 +869,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       }
       if (DEF[c.kind].placement === "overlay" && out.lines.length) overlayIndex++;
     }
-  }, [outputs, payload, indicators, themeVersion, structure]);
+  }, [outputs, payload, indicators, themeVersion, structure, chartStyle.look?.["background.color"]]);
 
   // Delta and cumulative delta come from the trades: all of them after a reload, then only the newest bars.
   const flowFrom = useRef<{ base: unknown; structure: string; payload: unknown; theme: number; breaks: string } | null>(null);
@@ -832,12 +880,13 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const breaks = breaksAfter(bars, payload ? secondsOf(payload.interval) ?? 60 : 60), marks = [...breaks].join();
     const all = !was || was.base !== base || was.structure !== structure || was.payload !== payload || was.theme !== themeVersion || was.breaks !== marks;
     flowFrom.current = { base, structure, payload, theme: themeVersion, breaks: marks };
+    const back = chartSky() === "none" ? String(chartStyle.look?.["background.color"] || palette.surface) : "";
     const from = base?.bars[base.bars.length - 1]?.time ?? 0;
     for (const d of drawn.current) {
       const c = indicators.find((x) => x.id === d.id), s = d.series[0];
       if (!c || !s || !isTradePane(c)) continue;
       const point = (b: FootprintBar) => (c.kind === "delta"
-        ? { time: b.time as UTCTimestamp, value: b.delta, color: barColour(c, b.delta >= 0, palette) }
+        ? { time: b.time as UTCTimestamp, value: b.delta, color: solidOn(barColour(c, b.delta >= 0, palette), back) }
         : { time: b.time as UTCTimestamp, value: b.cumulative_delta, ...(breaks.has(b.time) ? { color: "transparent" } : {}) });
       if (all) {
         s.applyOptions(c.kind === "delta" ? { lastValueVisible: false } : { ...drawnStyle(c, 0, palette.orange, false), title: "" });
@@ -897,6 +946,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
       h.foot.setTip(first);
       if (added) slideIn(h.chart, () => safeUpdate(h.candles, displayOne(first, live.step)));
       else safeUpdate(h.candles, displayOne(first, live.step));
+      priceLine(h);
       candlesTo = newest.time;
       if (volume) {
         const s = volume.series[volume.series.length - 1] as ISeriesApi<"Histogram">, time = newest.time as UTCTimestamp;

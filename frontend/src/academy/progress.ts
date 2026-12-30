@@ -11,17 +11,19 @@ export interface Progress {
   exam: Record<string, { best: number; total: number; passed: boolean }>; // track id -> final test
   last: string | null;                          // last lesson opened
   code: Record<string, string>;                 // exercise id -> ISO time first solved (D-110)
+  path: string;                                 // the learning path chosen, "all" for every lesson (D-194)
+  basics: Record<string, boolean>;              // path id -> whether the basics are part of it; absent: not asked yet
 }
 
 const KEY = "academy.v1";
-const EMPTY: Progress = { done: {}, quiz: {}, step: {}, exam: {}, last: null, code: {} };
+const EMPTY: Progress = { done: {}, quiz: {}, step: {}, exam: {}, last: null, code: {}, path: "all", basics: {} };
 
 function load(): Progress {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return EMPTY;
     const p = JSON.parse(raw) as Partial<Progress>;
-    return { done: p.done ?? {}, quiz: p.quiz ?? {}, step: p.step ?? {}, exam: p.exam ?? {}, last: p.last ?? null, code: p.code ?? {} };
+    return { done: p.done ?? {}, quiz: p.quiz ?? {}, step: p.step ?? {}, exam: p.exam ?? {}, last: p.last ?? null, code: p.code ?? {}, path: typeof p.path === "string" ? p.path : "all", basics: p.basics ?? {} };
   } catch {
     return EMPTY;
   }
@@ -68,8 +70,18 @@ export function recordStep(id: string, step: number): void {
   updateProgress((p) => ({ ...p, step: { ...p.step, [id]: step }, last: id }));
 }
 
+/** Forgets what was learned; the chosen path stays. */
 export function resetProgress(): void {
-  updateProgress(() => EMPTY);
+  updateProgress((p) => ({ ...EMPTY, path: p.path, basics: p.basics }));
+}
+
+export function choosePath(path: string): void {
+  updateProgress((p) => ({ ...p, path }));
+}
+
+/** Whether a path starts with the basics. */
+export function setBasics(path: string, on: boolean): void {
+  updateProgress((p) => ({ ...p, basics: { ...p.basics, [path]: on } }));
 }
 
 export function useProgress(): Progress {

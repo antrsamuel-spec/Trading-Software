@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 4.11 Stress tests for your positions|Str
 | Path | Phase 4 · Orders, costs and risk · required, in order |
 | Kind | A tool of this app |
 | Time | about 7 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 4.12 · about the Desktop tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 4.12 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
@@ -42,8 +42,8 @@ Afterwards, everything looks obvious. People honestly remember having expected w
 
 `NOTE` keeps such texts per market. Each one remembers the price of that moment and shows what the price has done since.
 
-> [!example] In the app: Desktop tab
-> The *Show me* button opens the Desktop tab and outlines the part described here.
+> [!example] In the app: Terminal tab
+> The *Show me* button opens the Terminal tab and outlines the part described here.
 >
 > Type BTC NOTE and press Enter. Write two sentences and press Ctrl+Enter.
 

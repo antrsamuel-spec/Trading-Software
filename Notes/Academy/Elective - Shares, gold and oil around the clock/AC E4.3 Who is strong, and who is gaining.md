@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC E4.2 Nights, weekends and the opening|Ni
 | Path | Shares, gold and oil around the clock · optional · highly relevant |
 | Kind | A tool of this app |
 | Time | about 50 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson E4.3 · about the Desktop and Backtest window tabs |
+| In the app | Academy (cap icon above the settings gear) → lesson E4.3 · about the Terminal and Backtest window tabs |
 | Demonstrations | 0 on the chart, 3 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

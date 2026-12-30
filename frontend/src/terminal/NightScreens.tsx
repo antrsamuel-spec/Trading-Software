@@ -13,6 +13,7 @@ import { dailyStore, moment, momentStore } from "../live/dailyStore";
 import { candles, dividends, dividendsFrom } from "../live/oneMarket";
 import { coinName } from "../tickers";
 import { COMPARE_COLORS, palette } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import type { Candle } from "./compare";
 import { allLive, marketsOf } from "./MonitorScreens";
 import { nightsOf, nightStats, parts, sessionsBetween } from "./nights";
@@ -56,10 +57,11 @@ export function Nights({ i, page, meta, zone, visible }: ScreenProps) {
   const head = (id: typeof by, label: string, title: string) => <th title={title} aria-sort={by === id ? (down ? "descending" : "ascending") : undefined}><button type="button" className="th-sort" data-sort={id} onClick={() => { if (by === id) setDown(!down); else { setBy(id); setDown(true); } }}>{label}{by === id ? (down ? " ▾" : " ▴") : ""}</button></th>;
   return (
     <div className="term-screen">
-      <div className="term-tools">
-        <div className="timeframes" role="group" aria-label="Which exchange">{PLACES.filter((p) => meta.symbols.some((s) => s.home_market === p[1])).map((p) => <button key={p[0]} type="button" data-place={p[0]} aria-pressed={p === place} onClick={() => setPage(i, { arg: p[0] })}>{p[2]}</button>)}</div>
+      <WindowTools info={<>
         <LiveState live={!allMarkets().silent()} what="all markets" />
-      </div>
+      </>}>
+        <div className="timeframes" role="group" aria-label="Which exchange">{PLACES.filter((p) => meta.symbols.some((s) => s.home_market === p[1])).map((p) => <button key={p[0]} type="button" data-place={p[0]} aria-pressed={p === place} onClick={() => setPage(i, { arg: p[0] })}>{p[2]}</button>)}</div>
+      </WindowTools>
       {h && home && <p className="term-note nite-state" data-home={h.state}><b className={h.state === "open" ? "up" : ""}>{STATE_TEXT[h.state]}</b> at {home.label}. {trading ? <>Closes in <b className="mono">{countdown(h.session!.close - now)}</b>.</> : <>Opens in <b className="mono">{countdown(h.next.open - now)}</b> ({formatFull(h.next.open / 1000, zone)}).</>}
         {" "}Compared with the last close on {formatFull(base / 1000, zone)}.{known.length > 5 && <> {up} of {known.length} are higher.</>}</p>}
       <div className="term-scroll">
@@ -108,10 +110,11 @@ export function Gaps({ i, page, symbol, zone, visible }: ScreenProps) {
   const round = home.day_start !== null, words = round ? { night: "weekend", session: "day after it" } : { night: "night", session: "session" }, p = (v: number, d = 2) => `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(d)}%`;
   return (
     <div className="term-screen">
-      <div className="term-tools">
-        {has && <div className="timeframes" role="group" aria-label="Which nights">{[["", "All", "all"], ["NIGHTS", "Single nights", "short"], ["WEEKENDS", "Weekends and holidays", "long"]].map(([arg, name, id]) => <button key={id} type="button" data-nights={id} aria-pressed={only === id} onClick={() => setPage(i, { arg: arg! })}>{name}</button>)}</div>}
+      <WindowTools info={<>
         <span className="muted">{isCoin(symbol) ? "Hours of the New York stock exchanges" : `Hours of ${home.label}`}{stats ? `, ${stats.count} ${words.night}s since ${shown[0]!.day}` : ""}</span>
-      </div>
+      </>}>
+        {has && <div className="timeframes" role="group" aria-label="Which nights">{[["", "All", "all"], ["NIGHTS", "Single nights", "short"], ["WEEKENDS", "Weekends and holidays", "long"]].map(([arg, name, id]) => <button key={id} type="button" data-nights={id} aria-pressed={only === id} onClick={() => setPage(i, { arg: arg! })}>{name}</button>)}</div>}
+      </WindowTools>
       {error && <div className="banner" role="alert">{error}</div>}
       <div className="term-scroll gaps">
         {!data && !error && <p className="muted term-note">Loading half-hour candles of up to a year…</p>}

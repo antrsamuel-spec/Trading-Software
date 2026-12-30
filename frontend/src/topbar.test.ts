@@ -23,7 +23,7 @@ describe("what the top bar shows", () => {
     browser();
     stored.set("appearance.v1", JSON.stringify({ preset: "obsidian", hide: ["everything", "bell", 3], v: 3 }));
     expect(loadAppearance().hide).toEqual(["bell"]);
-    expect(TOPBAR_PARTS.map((p) => p.id)).toEqual(["command", "prices", "health", "bell", "event", "zone"]);
+    expect(TOPBAR_PARTS.map((p) => p.id)).toEqual(["prices", "health", "bell", "event", "zone"]);   // the function bar cannot be hidden (D-193)
   });
 });
 

@@ -1,5 +1,5 @@
-/** The empty start screen (W1, D-177): the user's background and words, and the buttons that open the first window. */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+/** The empty desktop (D-177, D-193): only the user's background and words. It is changed by a right-click here, or under Appearance. */
+import { useEffect, useRef, useState } from "react";
 
 import { showSky, Sky, type SkyId } from "../chart/sky";
 import { loadMedia, loadStage, mediaKind, onMedia, saveMedia, saveStage, stageModel } from "../chart/stage";
@@ -8,6 +8,7 @@ import { formatClock, type Zone } from "../format";
 import { calm } from "../chart/glide";
 import { palette, useThemeVersion } from "../theme";
 import { LookBoxes, type LookStart } from "./LookBoxes";
+import { WorldClocks } from "./WorldClocks";
 
 function useMedia(wanted: boolean): { url: string; video: boolean } | null {
   const [media, setMedia] = useState<{ url: string; video: boolean } | null>(null);
@@ -27,13 +28,14 @@ function useMedia(wanted: boolean): { url: string; video: boolean } | null {
   return media;
 }
 
-/** `children`: the buttons that open something; `zone` is for the clock. */
-export function Stage({ id, zone, visible, children }: { id: string; zone: Zone; visible: boolean; children: ReactNode }) {
+const themeColor = (key: string) => (key === "stage.color" ? "#000000" : key === "stage.textColor" ? "#ffffff" : palette.muted);
+
+/** `zone` is for the clock. */
+export function Stage({ id, zone, visible, onGlobe }: { id: string; zone: Zone; visible: boolean; onGlobe?: () => void }) {
   const [look, setLook] = useState<Look>(loadStage);
   const [boxes, setBoxes] = useState<LookStart | null>(null);
-  const [problem, setProblem] = useState("");
   const [now, setNow] = useState(() => Date.now());
-  const canvas = useRef<HTMLCanvasElement>(null), video = useRef<HTMLVideoElement>(null), file = useRef<HTMLInputElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null), video = useRef<HTMLVideoElement>(null);
   const version = useThemeVersion();
   const v = (key: string) => stageModel.value(look, key);
   const sky = v("stage.sky") as SkyId, media = useMedia(v("stage.media") === "own" && visible);
@@ -48,12 +50,6 @@ export function Stage({ id, zone, visible, children }: { id: string; zone: Zone;
     return () => window.clearInterval(timer);
   });
 
-  const upload = async (chosen: File | undefined) => {
-    if (!chosen) return;
-    if (!mediaKind(chosen)) { setProblem("Choose a PNG, JPEG, WebP, GIF, AVIF, MP4, WebM or Ogg file of at most 200 MB."); return; }
-    try { await saveMedia(chosen); change({ ...look, ...stageModel.change(look, "stage.media", "own") }); setProblem(""); }
-    catch { setProblem("This browser could not keep the file (no room, or a private window)."); }
-  };
   const style = { opacity: (v("stage.strength") as number) / 100, objectFit: v("stage.fit") as "cover" | "contain", filter: `blur(${v("stage.blur") as number}px)` };
   const words = v("stage.textShow") ? (v("stage.text") as string) : "", line = v("stage.line") as string;
 
@@ -68,17 +64,33 @@ export function Stage({ id, zone, visible, children }: { id: string; zone: Zone;
         {words && <b style={{ color: (v("stage.textColor") as string) || "#ffffff", opacity: (v("stage.textOpacity") as number) / 100, fontSize: `min(${v("stage.size") as number}px, 16vw)`, letterSpacing: `${(v("stage.spacing") as number) / 100}em`, fontWeight: v("stage.weight") as string }}>{words}</b>}
         {(line || v("stage.clock")) && <span style={{ color: (v("stage.lineColor") as string) || "#b8b6c2", fontSize: v("stage.lineSize") as number }}>{[line, v("stage.clock") ? formatClock(now / 1000, zone, true) : ""].filter(Boolean).join(" · ")}</span>}
       </div>
-      <div className="stage-bar">
-        {children}
-        <span className="stage-sep" aria-hidden="true" />
-        <button type="button" className="btn ghost" data-stage="look" onClick={(e) => setBoxes({ section: null, x: e.clientX, y: e.clientY })}>Background…</button>
-        <button type="button" className="btn ghost" data-stage="upload" onClick={() => file.current?.click()}>Upload picture or video…</button>
-        {media && <button type="button" className="btn ghost" data-stage="remove" onClick={() => { void saveMedia(null); change(stageModel.change(look, "stage.media", "none")); }}>Remove it</button>}
-        <input ref={file} type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm,video/ogg" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
-      </div>
-      {problem && <p className="stage-problem" role="alert">{problem}</p>}
-      {boxes && visible && <LookBoxes model={stageModel} look={look} title="Start screen" start={boxes} name="" onClose={() => setBoxes(null)} onChange={change}
-        themeColor={(key) => (key === "stage.color" ? "#000000" : key === "stage.textColor" ? "#ffffff" : palette.muted)} />}
+      {v("stage.cities") && visible && <div className="stage-cities"><WorldClocks onOpen={() => onGlobe?.()} /></div>}
+      {boxes && visible && <LookBoxes model={stageModel} look={look} title="Desktop background" start={boxes} name="" onClose={() => setBoxes(null)} onChange={change} themeColor={themeColor} />}
+    </div>
+  );
+}
+
+/** The background's settings on the Appearance page: the same boxes, and your own picture or video. */
+export function StageSettings({ visible }: { visible: boolean }) {
+  const [look, setLook] = useState<Look>(loadStage), [boxes, setBoxes] = useState<LookStart | null>(null), [problem, setProblem] = useState("");
+  const file = useRef<HTMLInputElement>(null);
+  const change = (next: Look) => { setLook(next); saveStage(next); };
+  useEffect(() => { if (visible) setLook(loadStage()); }, [visible]);
+  const own = stageModel.value(look, "stage.media") === "own";
+  const upload = async (chosen: File | undefined) => {
+    if (!chosen) return;
+    if (!mediaKind(chosen)) { setProblem("Choose a PNG, JPEG, WebP, GIF, AVIF, MP4, WebM or Ogg file of at most 200 MB."); return; }
+    try { await saveMedia(chosen); change({ ...look, ...stageModel.change(look, "stage.media", "own") }); setProblem(""); }
+    catch { setProblem("This browser could not keep the file (no room, or a private window)."); }
+  };
+  return (
+    <div className="stage-settings">
+      <button type="button" className="btn" data-stage="look" onClick={(e) => setBoxes({ section: null, x: e.clientX, y: e.clientY })}>Colours, moving background and words…</button>
+      <button type="button" className="btn ghost" data-stage="upload" onClick={() => file.current?.click()}>Upload picture or video…</button>
+      {own && <button type="button" className="btn ghost" data-stage="remove" onClick={() => { void saveMedia(null); change(stageModel.change(look, "stage.media", "none")); }}>Remove the upload</button>}
+      <input ref={file} type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm,video/ogg" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
+      {problem && <p className="down" role="alert">{problem}</p>}
+      {boxes && visible && <LookBoxes model={stageModel} look={look} title="Desktop background" start={boxes} name="" onClose={() => setBoxes(null)} onChange={change} themeColor={themeColor} />}
     </div>
   );
 }

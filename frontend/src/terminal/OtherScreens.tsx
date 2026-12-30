@@ -20,6 +20,7 @@ import { newsFeed } from "../news/feed";
 import { emptyQuery, matchesNews, parseNews, searches, subscribeSearches, toggleSearch } from "../news/search";
 import { newsNames } from "../news/names";
 import { coinName } from "../tickers";
+import { WindowTools } from "../components/WindowTools";
 import { timeframe } from "./command";
 import { FN, FN_GROUPS, FUNCTIONS, type Fn } from "./functions";
 import { LiveState, priceText, useFeed, usePrices, useTerminal, type ScreenProps } from "./parts";
@@ -77,13 +78,14 @@ export function Headlines({ i, page, zone, visible, symbol }: ScreenProps) {
   const stories = foldStories(list.slice(0, 250)).slice(0, 100), oldest = feed.items[feed.items.length - 1]?.time;
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <LiveState live={feed.live()} what="headlines from the newsrooms" />
+      </>}>
         {!top && <label>Search <input value={page.arg} size={22} placeholder={'etf OR "rate cut" -japan'} title={'Words, "a phrase", OR, -without, from:reuters, from:official'} aria-label="Search the headlines" onChange={(e) => setPage(i, { arg: e.target.value.slice(0, 80) })} /></label>}
         {!top && <button type="button" className="btn ghost" data-do="official" aria-pressed={query.from.includes("official")} title="Only what central banks and authorities say themselves" onClick={() => setPage(i, { arg: query.from.includes("official") ? "" : "from:official" })}>Official</button>}
         {searching && <button type="button" className="btn ghost" data-do="alert" aria-pressed={saved.includes(page.arg.trim())} title="Keep this search, and show a notice when a new headline fits" onClick={() => toggleSearch(page.arg)}>{saved.includes(page.arg.trim()) ? "Alert is on" : "Alert me"}</button>}
         {!top && saved.filter((x) => x !== page.arg.trim()).map((x) => <span key={x} className="chip"><button type="button" className="link" onClick={() => setPage(i, { arg: x })}>{x}</button><button type="button" className="term-x" aria-label={`Forget the search ${x}`} onClick={() => toggleSearch(x)}>×</button></span>)}
-        <LiveState live={feed.live()} what="headlines from the newsrooms" />
-      </div>
+      </WindowTools>
       <div className="term-scroll term-news">
         {stories.map(({ item: n, also }) => (
           <article key={n.id} className={n.level === 2 ? "major" : ""}>
@@ -112,11 +114,12 @@ export function EconomicCalendar({ i, page, zone, visible }: ScreenProps) {
   if (past) list.reverse();
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <span className="muted">{past ? "Last" : "Next"} 45 days</span>
+      </>}>
         <label>Importance <select value={importance} onChange={(e) => setImportance(Number(e.target.value) as 1 | 2 | 3)}><option value={3}>Only the biggest</option><option value={2}>Big and medium</option><option value={1}>All</option></select></label>
         <div className="timeframes" role="group" aria-label="Which events">{[["", "Coming up"], ["RESULTS", "Results"]].map(([arg, label]) => <button key={label} type="button" aria-pressed={past === !!arg} onClick={() => setPage(i, { arg: arg! })}>{label}</button>)}</div>
-        <span className="muted">{past ? "Last" : "Next"} 45 days</span>
-      </div>
+      </WindowTools>
       {past && errors.length > 0 && <div className="banner" role="alert">{errors.join(" ")}</div>}
       <div className="term-scroll">
         <table className="term-table">
@@ -198,7 +201,7 @@ export function Help({ i, page, onRun }: ScreenProps & { onRun: (command: string
       <h4>Keys</h4>
       <table className="term-table keys"><tbody>
         {[["Any letter", "Starts typing on the command line (on the desktop)"], ["Ctrl+K", "Goes to the command line from any tab"], ["Enter", "Opens the command in a new window"], ["Shift+Enter", "Runs it in the window in front"], ["↑ ↓", "Moves through the suggestions, or through earlier commands"],
-          ["Esc", "Clears the command line"], ["Alt+1 to Alt+9", "Chooses a docked window"], ["Backspace", "Goes back one page in the active panel"], ["F1", "Explains the active panel"]].map(([k, v]) => <tr key={k}><th scope="row"><kbd>{k}</kbd></th><td className="wide">{v}</td></tr>)}
+          ["Esc", "Clears the command line"], ["Alt+1 to Alt+9", "Chooses a window"], ["Backspace", "Goes back one page in the active panel"], ["F1", "Explains the active panel"]].map(([k, v]) => <tr key={k}><th scope="row"><kbd>{k}</kbd></th><td className="wide">{v}</td></tr>)}
       </tbody></table>
     </div>
   );

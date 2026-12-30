@@ -8,7 +8,7 @@ source: frontend/src/academy/lessons/p2-5-chart-layouts.lesson
 
 # 2.5 Several charts, indicators and resizing
 
-> **In plain words:** Open many charts as windows, move, resize and put them away, add indicators, and draw on any chart from one floating bar.
+> **In plain words:** Open up to six charts and pages as windows, move and resize them, save the arrangement as a desktop, add indicators and draw.
 
 Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it is checked|Where the data comes from and how it is checked]] · Next: [[AC 2.6 Live candles and the orderbook|Live candles and the orderbook]]
 
@@ -18,7 +18,7 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 | Kind | A tool of this app |
 | Time | about 9 minutes |
 | In the app | Academy (cap icon above the settings gear) → lesson 2.5 · about the Chart window tab |
-| Demonstrations | 0 on the chart, 4 guided tour stop(s) |
+| Demonstrations | 0 on the chart, 5 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*
 
@@ -26,21 +26,22 @@ Up: [[Academy Index]] · Previous: [[AC 2.4 Where the data comes from and how it
 
 1. Why more than one chart
 2. Moving and resizing
-3. Indicators
-4. Style and scale
-5. Drawings, alarms and setups
-6. Check yourself (5 questions)
+3. Desktops
+4. Indicators
+5. Style and scale
+6. Drawings, alarms and setups
+7. Check yourself (5 questions)
 
 ## Step 1: Why more than one chart
 
-Traders often watch the same market on several timeframes at once: a 1-hour chart for the bigger picture and a 5-minute chart for detail. Others compare two markets, such as Bitcoin and Ether, side by side. The desktop holds up to twelve windows, charts or other pages.
+Traders often watch the same market on several timeframes at once: a 1-hour chart for the bigger picture and a 5-minute chart for detail. Others compare two markets, such as Bitcoin and Ether, side by side. The desktop holds up to **six** windows, charts or other pages.
 
 > [!example] In the app: Chart window tab
 > The *Show me* button opens the Chart window tab and outlines the part described here.
 >
-> Pick a layout here: one window, two side by side, two stacked, one large with two small, three side by side, two by two, or three by two. The open windows take its places; any more wait in the bar at the bottom. It is only a start: you can change everything afterwards.
+> The function bar. Click it for every page and its code, or type a command such as `ETH GP`. Each page opens as a window in the middle of the desktop.
 
-The desktop is empty at first. Open a chart with the buttons in the middle, with **+ Open**, or by typing a command such as `ETH GP`. Each window has a title bar with its number, its colour group, its market and its name, and a chart has its own bar under it, which starts with the chart type. The outlined window is in front; keyboard shortcuts act on it. Everything that is not in a chart's bar is under **Settings**.
+The desktop is empty at first: only your background. Each window has a title bar with its number, its colour group, its market and its name, and **Settings**, the gear at its bottom left, holds everything that can be changed about it; a chart's starts with the chart type. The outlined window is in front; keyboard shortcuts act on it.
 
 There are four chart types:
 
@@ -51,29 +52,33 @@ There are four chart types:
 | **Orderbook** | The orders waiting at each price, candles of a few seconds and the list of trades, live |
 | **Heatmap** | How the waiting orders change over time, live, kept only while the chart is open |
 
- Give charts the same **colour** in their title bars to change the market in all of them at once, while each keeps its timeframe. The square button in a title bar lets one window fill the desktop; press it again for the others.
+Give windows the same **colour** in their title bars to change the market in all of them at once, while each chart keeps its timeframe. The square button in a title bar, or a double click on the bar, lets one window fill the desktop; press it again for the others.
 
 ## Step 2: Moving and resizing
 
-A new window floats: drag its title bar to move it and any edge or corner to resize it, and click it to bring it to the front. Drag it to an edge of the screen and it takes that half or quarter. Docked windows (the ⧉ button, or a layout) fill their area together: change one, and its neighbours adjust by themselves.
-
 | You want to | Do this |
 |---|---|
-| Resize a docked chart | Drag the line beside or below it. Where four corners meet, only the two windows at that piece of line change |
-| Change width and height together | Drag the corner where the lines meet, at the bottom right of a window |
-| Move a whole line across all charts | Hold **Shift** while you drag |
-| Move a docked chart | Drag its title bar. Drop it in the **middle** of another window to change places, near a **side** to put it there, or at the outer **edge** to give it the whole side. The coloured area shows where it will go; **Esc** cancels |
-| Open another chart | **+ Open**, or a command such as `BTC GP 1H`. It takes over the look of the chart in front |
-| Put a window away | **–** in its title bar. It waits in the bar at the bottom; click it there to bring it back |
+| Move a window | Drag its title bar, or hold **Ctrl** and drag anywhere in the window |
+| Resize it | Drag any of its edges or corners |
+| Fit it into a place | While you drag, small pictures appear at the top: arrangements for the number of windows you have open. Drop the window on a part of one |
+| Take a half or a quarter | Drag the window to an edge or a corner of the desktop |
+| Bring it to the front | Click it |
+| Open another chart | The function bar, or a command such as `BTC GP 1H`. It takes over the look of the chart in front |
 | Close a window | **×** in its title bar |
-| Start again | Double-click a line, press **Equal sizes**, or choose a layout |
 
-With the keyboard: move to a line or a handle with Tab, then press an arrow key. The app remembers your arrangement in this browser.
+## Step 3: Desktops
+
+> [!example] In the app: Terminal tab
+> The *Show me* button opens the Terminal tab and outlines the part described here.
+>
+> Your desktops. **Main** is always empty when you start. "Save as a new desktop" keeps what is on screen under a name, and from then on every change to it is kept by itself.
+
+The app remembers each saved desktop in this browser: the windows, their places and sizes, markets and chart settings. The list also holds ready-made desktops.
 
 > [!warning] Careful
 > Every chart loads and updates its own data. If the page becomes slow with many charts, close some: live order-book charts need the most.
 
-## Step 3: Indicators
+## Step 4: Indicators
 
 > [!example] In the app: Chart window tab
 > The *Show me* button opens the Chart window tab and outlines the part described here.
@@ -94,9 +99,9 @@ The lessons [[AC 5.5 Moving averages and crossovers|Moving averages and crossove
 > [!warning] Careful
 > Indicators on the chart are for reading the chart only. A backtest never sees them: strategies use the indicators you pick in the Builder, which the engine calculates bar by bar without looking ahead.
 
-## Step 4: Style and scale
+## Step 5: Style and scale
 
-Each chart keeps its own look. All of it is under **Settings**, except **Fit**, which has its own button:
+Each chart keeps its own look. All of it is in the chart's settings (the gear at the bottom left of its window), and most of it also opens with a right click on the chart:
 
 | Control | Choices |
 |---|---|
@@ -115,11 +120,11 @@ Heikin-Ashi candles are averages that make trends easier to see. Their open and 
 
 The live prices at the top come from Binance about once a second, with the change over 24 hours. Click one to show that market. The market search shows each coin's price and 24-hour change as well.
 
-## Step 5: Drawings, alarms and setups
+## Step 6: Drawings, alarms and setups
 
-One floating **drawing bar** serves every chart on the screen. Pick a tool on it, then click in whichever candle or footprint chart you want to draw on. After one drawing the bar goes back to the cursor.
+**Drawing tools** are opened like any other function: type `DRAW`, or click them in the function bar. One floating **drawing bar** comes out and serves every chart. Pick a tool on it, then click in whichever candle or footprint chart you want to draw on. After one drawing the bar goes back to the cursor. The bar can lie over any window, but drawings are made on charts only.
 
-- Drag the bar by its dotted handle to anywhere on the screen. Double-click the handle to fold it away or unfold it.
+- Drag the bar by its dotted handle to anywhere on the screen. Double-click the handle to fold it away or unfold it; **×** puts it away.
 - The last button, set apart from the others, opens **All drawing tools**: 31 tools in six groups. Click a name to use that tool now. Click its star to keep it on the bar or take it off. There you can also lay the bar flat or stand it upright, and **Reset** it.
 - The arrow undoes the last change (Ctrl+Z; Ctrl+Y repeats it). The bin removes every drawing on the market of the chart you clicked last.
 - The app remembers where the bar is and which tools it shows, in this browser.
@@ -175,12 +180,12 @@ Press **?** for the keyboard shortcuts: 1 to 9 for the timeframe, / to search a 
 
 **1. You want the 4-hour and the 5-minute chart of the same coin next to each other. What do you do?**
 
-- A. Choose a two-chart layout, set one chart to 4h and the other to 5m
+- A. Open two price charts, set one to 4h and the other to 5m
 - B. Open the app twice
 - C. Switch the timeframe back and forth
 
 > [!success]- Answer
-> **A. Choose a two-chart layout, set one chart to 4h and the other to 5m** Each chart window keeps its own timeframe; giving them one colour keeps them on one coin.
+> **A. Open two price charts, set one to 4h and the other to 5m** Each chart window keeps its own timeframe; giving them one colour keeps them on one coin.
 
 **2. How do you make the RSI pane taller?**
 
@@ -203,11 +208,11 @@ Press **?** for the keyboard shortcuts: 1 to 9 for the timeframe, / to search a 
 **4. Four charts are open and you want a trend line on chart 3. What do you do?**
 
 - A. Open chart 3's own drawing tools
-- B. Pick the trend line on the floating drawing bar, then click twice in chart 3
+- B. Open the drawing tools (DRAW), pick the trend line, then click twice in chart 3
 - C. Enlarge chart 3 first; drawing works only on one chart
 
 > [!success]- Answer
-> **B. Pick the trend line on the floating drawing bar, then click twice in chart 3** There is one drawing bar for every chart: the tool you pick works in whichever candle chart you click.
+> **B. Open the drawing tools (DRAW), pick the trend line, then click twice in chart 3** There is one drawing bar for every chart: the tool you pick works in whichever candle chart you click.
 
 **5. A trend line is in the wrong place. How do you move it?**
 

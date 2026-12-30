@@ -39,6 +39,6 @@ describe("appearance", () => {
     expect(saved({ v: 2, layout: "ribbon", preset: "obsidian" }).layout).toBe("frame");
     expect(saved({ v: 3, layout: "ribbon", preset: "obsidian" }).layout).toBe("ribbon");
     expect(saved({ v: 2, layout: "sidebar", preset: "binance" })).toMatchObject({ layout: "sidebar", preset: "binance", size: 100 });
-    expect([saved({ v: 3, size: 20 }).size, saved({ v: 3, size: 900 }).size, saved({ v: 3, size: 85 }).size]).toEqual([UI_SIZE.min, UI_SIZE.max, 85]);
+    expect([saved({ v: 3, size: 20 }).size, saved({ v: 3, size: 900 }).size, saved({ v: 3, size: 85 }).size]).toEqual([UI_SIZE.least, UI_SIZE.most, 85]);
   });
 });

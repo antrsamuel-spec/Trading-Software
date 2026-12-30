@@ -8,6 +8,7 @@ import { allMarkets } from "../live/allMarkets";
 import { dailyStore } from "../live/dailyStore";
 import { coinName } from "../tickers";
 import { palette, rgba } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import type { Candle } from "./compare";
 import { busiest, listFor, readyLists } from "./lists";
 import { allLive } from "./MonitorScreens";
@@ -70,7 +71,10 @@ export function Performance({ i, page, meta, visible }: ScreenProps) {
   const here = bySector ? `${what} SECTORS`.trim() : list.group ?? list.name;
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        <LiveState live={!allMarkets().silent()} what="all markets" />
+        {open > 0 && <span className="muted" data-open={open}>{ready} of {names.length} markets loaded{store.pausedUntil > Date.now() ? "; Binance asked for a pause of a minute" : ""}</span>}
+      </>}>
         <div className="timeframes" role="group" aria-label="View">
           <button type="button" data-view="table" aria-pressed={!turning} onClick={() => go(here, false)}>Table</button>
           <button type="button" data-view="rotation" aria-pressed={turning} onClick={() => go(here, true)}>Who is gaining</button>
@@ -80,9 +84,7 @@ export function Performance({ i, page, meta, visible }: ScreenProps) {
           <optgroup label="Yours">{lists.map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}</optgroup>
           {readyLists(meta).map((g) => <optgroup key={g.title} label={g.title}>{g.items.map((x) => <option key={x.id} value={`#${x.id}`}>{x.name}</option>)}</optgroup>)}
         </select></label>
-        <LiveState live={!allMarkets().silent()} what="all markets" />
-        {open > 0 && <span className="muted" data-open={open}>{ready} of {names.length} markets loaded{store.pausedUntil > Date.now() ? "; Binance asked for a pause of a minute" : ""}</span>}
-      </div>
+      </WindowTools>
       <div className="term-scroll">
         {!turning && rows.length > 0 && (
           <table id={`perf-table-${i}`} className="term-table perf">

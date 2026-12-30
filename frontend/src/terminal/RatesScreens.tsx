@@ -11,6 +11,7 @@ import { rateText } from "../economy/figures";
 import { curveAt, DAY, dayText, spread, steps, valueAt, type Curve, type Point } from "../economy/measures";
 import { euroCurve, fedRate, usCurve } from "../economy/sources";
 import { COMPARE_COLORS, palette } from "../theme";
+import { WindowTools } from "../components/WindowTools";
 import { Failed, Choice, daysTo, HOUR, last, Loading, MoveCells, RangeCell, signed, Source, SPAN_NAMES, type Span } from "./economyParts";
 import { useLoad, type ScreenProps } from "./parts";
 import { setPage } from "./store";
@@ -89,12 +90,13 @@ export function YieldCurves({ i, page, zone, visible }: ScreenProps) {
   const waiting = (area !== "EU" && !a && !us.error && !real.error) || (area !== "US" && !eu.ready), ten = (rows: Row[]) => last(rows.find((r) => r.name === "10Y − 2Y")?.points)?.value;
   return (
     <div className="term-screen">
-      <div className="term-tools">
+      <WindowTools info={<>
+        {[{ name: "United States", v: ten(rowsA) }, { name: "Euro area", v: ten(rowsB) }].map((g) => (g.v === undefined ? null : <span key={g.name} className="muted" data-gap={g.name}>{area === "BOTH" ? `${g.name}: ` : ""}10 years {g.v < 0 ? "below" : "above"} 2 years by <b>{Math.abs(g.v).toFixed(2)}</b></span>))}
+      </>}>
         <Choice label="Area" value={area} options={AREAS} onPick={(v) => to({ area: v })} />
         {area === "US" && <Choice label="Measure" value={what} options={WHAT} onPick={(v) => to({ what: v as What })} />}
         {area !== "BOTH" && <Choice label="Picture" value={land ? (long ? "LONG" : "YEAR") : "NOW"} options={[["NOW", "Curves"], ["YEAR", "Two years in 3D"], ...(area === "US" ? [["LONG", "Six years in 3D"] as [string, string]] : [])]} onPick={(v) => to({ land: v !== "NOW", long: v === "LONG" })} />}
-        {[{ name: "United States", v: ten(rowsA) }, { name: "Euro area", v: ten(rowsB) }].map((g) => (g.v === undefined ? null : <span key={g.name} className="muted" data-gap={g.name}>{area === "BOTH" ? `${g.name}: ` : ""}10 years {g.v < 0 ? "below" : "above"} 2 years by <b>{Math.abs(g.v).toFixed(2)}</b></span>))}
-      </div>
+      </WindowTools>
       <Failed of={[...(area !== "EU" ? [us] : []), ...(what !== "YIELD" ? [real] : []), ...(area !== "US" ? [eu] : [])]} />
       <div className="term-scroll">
         {surface && sheet ? <SurfaceChart id={`gc-surface-${i}`} title={`${TITLE[what]}, day by day since ${dayText(sheet.days[0]!)}`} columns={surface.columns} rows={surface.rows} depth={surface.depth} across={surface.across} values={sheet.values} text={(v) => `${v.toFixed(2)} %`} smooth={0} height={430} path={surface.path} />

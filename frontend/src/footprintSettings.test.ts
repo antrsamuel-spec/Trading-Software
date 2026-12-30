@@ -18,7 +18,7 @@ describe("footprint and heatmap settings", () => {
   });
 
   it("saves only values that fit, and nothing when everything is as it comes", () => {
-    expect(cleanFootprint({ look: { "foot.imbRatio": 99, "foot.content": "nonsense", "grid.vert": false } }).look).toEqual({ "foot.imbRatio": 10 });
+    expect(cleanFootprint({ look: { "foot.imbRatio": 99, "foot.content": "nonsense", "grid.vert": false } }).look).toEqual({ "foot.imbRatio": 50 });   // typed values may pass the slider (D-193)
     expect("look" in cleanFootprint({ look: { "foot.imbRatio": 3 } })).toBe(false);
     expect(cleanLive({ look: { "heat.clip": 95, "heat.ramp": "fire" } }).look).toEqual({ "heat.clip": 95, "heat.ramp": "fire" });
     expect("look" in cleanLive({})).toBe(false);

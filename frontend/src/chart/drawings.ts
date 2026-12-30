@@ -6,6 +6,7 @@
  */
 import { anchoredVwap, type VwapBar } from "./anchoredVwap";
 import { fixedProfile } from "./volumeProfile";
+import { backing } from "./backing";
 import type { Rect } from "./drawbar";
 import type {
   IChartApi,
@@ -239,18 +240,19 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
   /** The drawing being placed, or the changed copy of one being dragged (it hides the saved one). */
   private preview: Drawing | null = null;
   private size = { width: 0, height: 0 };
-  private readonly view: IPrimitivePaneView;
+  private readonly views: IPrimitivePaneView[];
   /** True while the cursor tool is active: the mouse pointer then shows that a drawing can be picked up. */
   clickable = true;
 
   constructor() {
     const renderer: IPrimitivePaneRenderer = { draw: (target) => this.draw(target) };
-    this.view = { zOrder: () => "top", renderer: () => renderer };
+    const under: IPrimitivePaneRenderer = { draw: (target) => this.drawUnder(target) };
+    this.views = [{ zOrder: () => "bottom", renderer: () => under }, { zOrder: () => "top", renderer: () => renderer }];
   }
 
   attached(p: SeriesAttachedParameter<Time>): void { this.chart = p.chart; this.series = p.series; this.requestUpdate = p.requestUpdate; }
   detached(): void { this.chart = null; this.series = null; this.requestUpdate = null; }
-  paneViews(): readonly IPrimitivePaneView[] { return [this.view]; }
+  paneViews(): readonly IPrimitivePaneView[] { return this.views; }
   updateAllViews(): void {}
   /** Asked by the chart library for the shape of the mouse pointer. */
   hitTest(x: number, y: number): PrimitiveHoveredItem | null {
@@ -315,6 +317,29 @@ export class DrawingLayer implements ISeriesPrimitive<Time> {
       if (on === "area" && !inside) inside = { type: "drawing", id: d.id, on };
     }
     return inside;
+  }
+
+  /** Behind the candles: a solid patch under each profile bar of a drawing, so that the grid lines do not run through it. */
+  private drawUnder(target: DrawTarget): void {
+    const chart = this.chart;
+    if (!chart || !this.series) return;
+    const profiles = [...this.items, ...(this.preview ? [this.preview] : [])].filter((d) => d.kind === "frvp");
+    if (!profiles.length) return;
+    target.useBitmapCoordinateSpace(({ context: c, mediaSize, horizontalPixelRatio: hr, verticalPixelRatio: vr }) => {
+      this.size = { width: mediaSize.width, height: mediaSize.height };
+      const ctx = this.context();
+      c.save();
+      c.scale(hr, vr);
+      c.fillStyle = backing(chart);
+      for (const d of profiles) for (const p of shapeOf(d, ctx)) {
+        if (p.t !== "area" || !p.solid) continue;
+        c.beginPath();
+        p.pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+        c.closePath();
+        c.fill();
+      }
+      c.restore();
+    });
   }
 
   private draw(target: DrawTarget): void {

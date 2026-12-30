@@ -70,8 +70,8 @@ export const LAYOUTS: LayoutTemplate[] = [
 /** `sky`: the moving background behind price charts (D-140), "none" for the plain colour. `name`: how the start page greets you (D-141). */
 export interface Appearance { layout: string; preset: string; overrides: Partial<Palette>; sky?: string; name?: string; size?: number; order?: string[]; uiFont?: string; numberFont?: string; hide?: string[]; rows?: string }
 /** How large the frame around the content is drawn, percent. Charts keep their own text size (their "Background and text" box). */
-export const UI_SIZE = { min: 70, max: 130, step: 5 };
-const uiSize = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? Math.min(UI_SIZE.max, Math.max(UI_SIZE.min, v)) : 100);
+export const UI_SIZE = { min: 70, max: 130, step: 5, /** as far as a typed size goes */ least: 50, most: 200 };
+const uiSize = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? Math.min(UI_SIZE.most, Math.max(UI_SIZE.least, v)) : 100);
 
 export const DEFAULT_APPEARANCE: Appearance = { layout: "frame", preset: "obsidian", overrides: {}, sky: "none", size: 100 };
 /** The chart backgrounds (drawn by chart/sky.ts). */
@@ -101,7 +101,7 @@ export const GROUP_COLORS = { a: "#9b7cf6", b: "#4f8cff", c: "#0ecb81", d: "#f0b
 
 /** Pieces of the top bar that can be left out (customisation C5). Alerts still ring with the bell hidden. */
 export const TOPBAR_PARTS = [
-  { id: "command", label: "Command field (Ctrl+K)" }, { id: "prices", label: "Live prices" }, { id: "health", label: "Data health" },
+  { id: "prices", label: "Live prices" }, { id: "health", label: "Data health" },
   { id: "bell", label: "Alerts bell" }, { id: "event", label: "Next event countdown" }, { id: "zone", label: "Time zone" },
 ];
 const hidden = (v: unknown): string[] => TOPBAR_PARTS.map((p) => p.id).filter((id) => Array.isArray(v) && v.includes(id));

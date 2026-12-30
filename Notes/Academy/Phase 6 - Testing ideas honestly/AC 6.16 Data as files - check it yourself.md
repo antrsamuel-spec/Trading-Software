@@ -17,7 +17,7 @@ Up: [[Academy Index]] · Previous: [[AC 6.15 Time quarters - a popular idea, tes
 | Path | Phase 6 · Testing ideas honestly · required, in order |
 | Kind | A tool of this app |
 | Time | about 22 minutes |
-| In the app | Academy (cap icon above the settings gear) → lesson 6.16 · about the Desktop tab |
+| In the app | Academy (cap icon above the settings gear) → lesson 6.16 · about the Terminal tab |
 | Demonstrations | 0 on the chart, 1 guided tour stop(s) |
 
 *Generated from the lesson file above; edit the lesson file, then run `node scripts/academy_notes.ts`.*

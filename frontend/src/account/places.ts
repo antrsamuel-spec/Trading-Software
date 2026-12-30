@@ -1,7 +1,7 @@
 /** The three places of the app (D-138) and which tabs belong to each. Legal and Appearance are reachable from all of them. */
 export type Place = "terminal" | "academy";
 export const PLACES: { id: Place; label: string; text: string }[] = [
-  { id: "terminal", label: "Desktop", text: "Charts, footprint, orderbook and every market page in windows you arrange, news, and the tools to test strategies." },
+  { id: "terminal", label: "Terminal", text: "Charts, footprint, orderbook and every market page in windows you arrange, news, and the tools to test strategies." },
   { id: "academy", label: "Academy", text: "Lessons, exercises and tests, from the first candle to your own strategy." },
 ];
 const SHARED = ["legal", "appearance"];

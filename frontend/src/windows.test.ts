@@ -70,31 +70,14 @@ describe("the Terminal's floating panels", () => {
   };
   afterEach(() => vi.unstubAllGlobals());
 
-  it("open floating, from a button or a command, and close again", async () => {
+  it("open from a button or a command, and close again", async () => {
     const t = await fresh();
     t.runIn(t.terminal().active, { symbol: "ETH", fn: null, arg: "" });
-    expect([t.terminal().tiles.length, t.terminal().floats.length]).toEqual([0, 1]);
+    expect(t.terminal().floats).toHaveLength(1);
     t.openWindow("HELP");
     expect(t.terminal().floats).toHaveLength(2);
     expect(t.terminal().active).toBe(t.terminal().floats[1]!.cell);
     for (const f of [...t.terminal().floats]) t.closePanel(f.cell);
-    expect([t.terminal().tiles, t.terminal().floats]).toEqual([[], []]);
-  });
-
-  it("dock, float again, and are kept and saved in views", async () => {
-    const t = await fresh();
-    t.openWindow("HELP"); t.openWindow("HELP");
-    const [a, b] = t.terminal().floats.map((f) => f.cell) as [number, number];
-    t.floatPanel(a, 2);
-    expect([t.terminal().tiles.map((x) => x.cell), t.terminal().floats.map((x) => x.cell)]).toEqual([[a], [b]]);
-    t.saveView("mine");
-    t.setLayout("4");
     expect(t.terminal().floats).toEqual([]);
-    t.openView("mine");
-    expect(t.terminal().floats.map((x) => x.cell)).toEqual([b]);
-    expect(t.cleanTerminal(JSON.parse(JSON.stringify(t.terminal()))).floats.map((x) => x.cell)).toEqual([b]);
-    t.floatPanel(a, 2);
-    expect(t.terminal().tiles).toEqual([]);
-    expect(t.terminal().floats).toHaveLength(2);
   });
 });
