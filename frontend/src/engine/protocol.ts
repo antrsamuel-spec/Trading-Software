@@ -1,6 +1,6 @@
 /** Messages between the page and the engine worker (D-092). */
 export type EngineMessage =
-  | { type: "start"; base: string }
+  | { type: "start"; base: string; hosts: string[] | null }
   | { type: "connect"; id: number }
   /** Binance needs a rest: background work waits, and with `refuse` nothing is asked at all (F-117). */
   | { type: "rest"; seconds: number; refuse: boolean }

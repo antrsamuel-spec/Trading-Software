@@ -5,6 +5,7 @@
  * Fed. US Treasury yields come through this site, because the Treasury does not let
  * other pages read its file.
  */
+import { EDITION } from "../connections";
 import { officialEvents } from "../calendar/events";
 import { addWeeks, readEnergy, weeksOf, type EnergyFile, type EnergyWeekAnswer, type Weekly } from "./energy";
 import { adjusted, measured, PARTS, type Weights } from "./prices";
@@ -96,6 +97,7 @@ export const copyOf = (data: unknown): string | null => (data && typeof data ===
 /** The live answer; if that fails, the same from the stored copy. A copy with nothing to say leaves the error standing. */
 async function orCopy<T extends Point[] | Map<string, Point[]>>(live: () => Promise<T>, pick: (c: Copy) => T): Promise<T> {
   try { return await live(); } catch (e) {
+    if (EDITION === "empty") throw e;   // no copy ships with that build (D-195)
     const file = (await import("./bis_stored.json")).default as unknown as Copy, data = pick(file);
     if (!(data instanceof Map ? data.size : data.length)) throw e;
     copies.set(data, file.made);
@@ -217,6 +219,7 @@ type Figures = Record<string, Point[]>;
 interface Shipped { loaded: string; months: string[]; series: Record<string, (number | null)[]>; weights: Weights }
 /** Ten years of figures come with the app (scripts/us_prices.py), so the bureau is asked only for what came out later. */
 const shipped = () => kept("shipped", Infinity, async () => {
+  if (EDITION === "empty") throw new Error("These figures do not come with this app yet.");
   const file = (await import("./us_figures.json")).default as unknown as Shipped, [year, month] = file.months[0]!.split("-").map(Number) as [number, number];
   return { loaded: dayOf(file.loaded) * 1000, weights: file.weights, series: Object.fromEntries(Object.entries(file.series).map(([s, values]) => [s, values.flatMap((value, k) => (value === null ? [] : [{ time: Date.UTC(year, month + k, 0, 12) / 1000, value }]))])) as Figures };
 });
@@ -280,6 +283,7 @@ export const readDbnomics = (a: DbnomicsAnswer): Figures => Object.fromEntries((
 
 /** Weekly US energy figures: ten years come with the app (scripts/us_energy.py), the newest week through this site. */
 export const energy = () => kept("energy", HOUR, async () => {
+  if (EDITION === "empty") throw new Error("These figures do not come with this app yet.");
   const file = (await import("./us_energy.json")).default as unknown as EnergyFile, own = (store().energy?.data ?? {}) as Weekly, base = addWeeks(readEnergy(file), own);
   try {
     const r = await ask("/feeds/energy.json", "The US energy agency");

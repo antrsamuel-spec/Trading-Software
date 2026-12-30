@@ -9,6 +9,8 @@ import { LESSON_BY_ID } from "./academy/lessons";
 import { lessonStops, tourTarget } from "./academy/parse";
 import { progress } from "./academy/progress";
 import { AppearanceTab } from "./components/AppearanceTab";
+import { Connections, OPEN_CONNECTIONS } from "./components/Connections";
+import { connected, EDITION, isConnected } from "./connections";
 import { engineReady, connectMarkets, startEngine, useEngineStatus } from "./engine/client";
 import { EngineBanner } from "./engine/EngineBanner";
 import { LegalContext, loadLegalState, type LegalState } from "./legal/access";
@@ -190,7 +192,8 @@ export function App() {
     // Without a connection the app starts with Bitcoin and Ether, and asks again by itself until the list arrives (F-116).
     const connect = async () => {
       let problem: string | null = null;
-      try { await connectMarkets(); } catch (e) {
+      // The empty build asks Binance for nothing until it is connected (D-195).
+      try { if (isConnected("binance")) await connectMarkets(); } catch (e) {
         problem = `Could not load the list of markets from Binance: ${e instanceof Error ? e.message : String(e)}. `
           + "Check the connection; Binance's services are not available in some countries (Legal → Data sources). Bitcoin and Ether remain listed, and the app keeps trying.";
       }
@@ -309,6 +312,9 @@ export function App() {
       </header>
 
       <EngineBanner status={engine} waitingForConsent={engine.state === "ready" && !consented} />
+      {EDITION === "empty" && consented && connected().length === 0 && (
+        <div id="no-data" className="banner" role="status">No data source is connected, so there is nothing to show yet. <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event(OPEN_CONNECTIONS))}>Connect your data…</button></div>
+      )}
       {error && (
         <div id="banner" className="banner" role="alert">
           {error}
@@ -389,6 +395,7 @@ export function App() {
       <LegalFooter />
       {consented && <BackupReminder />}
       <FirstVisitNotice onAccepted={() => setConsented(true)} />
+      {EDITION === "empty" && consented && <Connections />}
       </div>
     </div>
     </LegalContext.Provider>

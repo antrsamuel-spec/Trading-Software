@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 
+import { EDITION, isConnected } from "../connections";
 import { ACK_KEY, useLegal } from "./access";
 
 /**
@@ -41,7 +42,8 @@ export function FirstVisitNotice({ onAccepted }: { onAccepted: () => void }) {
           <button type="button" className="ac-link" onClick={() => open("risk")}>risk warning</button> and the{" "}
           <button type="button" className="ac-link" onClick={() => open("privacy")}>privacy policy</button>.
         </p>
-        <button type="button" className="primary" id="first-visit-ok" onClick={accept}>I understand, load market data</button>
+        {EDITION === "empty" && <p><b>This app comes without data.</b> Nothing is asked of any data source until you connect it in the next step.</p>}
+        <button type="button" className="primary" id="first-visit-ok" onClick={accept}>{EDITION === "empty" ? "I understand" : "I understand, load market data"}</button>
       </div>
     </div>
   );
@@ -68,7 +70,8 @@ export const CREDITS: Record<string, string> = {
 export function DataCredit({ source, id }: { source: string; id?: string }) {
   const { openLegal } = useLegal();
   const text = CREDITS[source];
-  if (!text) return null;
+  // The empty build credits nothing that is not connected (D-195).
+  if (!text || (EDITION === "empty" && !isConnected(source))) return null;
   // Small charts drop the words around the source's name and licence (styles.css); other places show the whole line.
   const [, lead, name, tail] = /^(.*?: )(.*?)(, loaded.*)$/.exec(text) ?? ["", "", text, ""];
   return (

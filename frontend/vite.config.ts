@@ -10,10 +10,15 @@ if (account.key && !account.key.startsWith("sb_publishable_")) throw new Error("
 // The social preview needs a full address. Vercel names its own; elsewhere the path alone is left.
 const site = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "";
 
+// The empty build ships no data: these copies are replaced by nothing (D-195).
+const empty = process.env.OBRIUM_EDITION === "empty";
+const noData = { name: "no-shipped-data", enforce: "pre" as const, load: (id: string) => (empty && /(bis_stored|us_figures|us_energy)\.json$/.test(id) ? "{}" : null) };
+
 // The production build is served by FastAPI. `npm run dev` proxies API calls to it.
 export default defineConfig({
-  plugins: [react(), { name: "site-address", transformIndexHtml: (html: string) => html.replaceAll("__SITE__", site) }],
-  define: { __ACCOUNT__: JSON.stringify(account) },
+  plugins: [noData, react(), { name: "site-address", transformIndexHtml: (html: string) => html.replaceAll("__SITE__", site) }],
+  // "empty": the build shipped to others, without any data source until its user connects one (D-195).
+  define: { __ACCOUNT__: JSON.stringify(account), __EDITION__: JSON.stringify(empty ? "empty" : "own") },
   // The engine worker (D-092) loads Pyodide with a dynamic import, so it is built as an ES module.
   worker: { format: "es" },
   server: { proxy: { "/api": "http://127.0.0.1:8000", "/feeds": "http://127.0.0.1:8000" } },
