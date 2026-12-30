@@ -250,16 +250,18 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
   const heatProps = useMemo(() => ({ cells: heat.cells, sample: heat.sample }), [heat.cells, heat.sample]);
 
   // Another market over the price chart (brief item 40): its candles once, then its own live feed.
-  const compare = candles && settings.compare && settings.compare !== selection.symbol ? settings.compare : "";
+  const compare = candles && !isFootprint && settings.compare && settings.compare !== selection.symbol ? settings.compare : "";
+  // Candles asked for with one interval are never drawn over a chart of another.
+  const overKey = `${compare}|${selection.interval}|${selection.source}|${selection.days}`;
   const overFeed = useCandleFeed(compare && ticking && visible && !demo && selection.source === "binance" ? meta.symbols.find((x) => x.symbol === compare)?.binance_symbol : null, selection.interval);
-  const [overBars, setOverBars] = useState<{ symbol: string; bars: BarsResponse["bars"] } | null>(null);
+  const [overBars, setOverBars] = useState<{ key: string; symbol: string; bars: BarsResponse["bars"] } | null>(null);
   useEffect(() => {
     if (!compare) { setOverBars(null); return; }
     let wanted = true;
-    api.bars({ ...selection, symbol: compare }).then((d) => { if (wanted) setOverBars({ symbol: compare, bars: d.bars }); }).catch(() => { if (wanted) setOverBars(null); });
+    api.bars({ ...selection, symbol: compare }).then((d) => { if (wanted) setOverBars({ key: overKey, symbol: compare, bars: d.bars }); }).catch(() => { if (wanted) setOverBars(null); });
     return () => { wanted = false; };
-  }, [compare, selection.interval, selection.source, selection.days]);
-  const over = useMemo(() => (overBars && overBars.symbol === compare ? { ...overBars, live: overFeed } : null), [overBars, compare, overFeed]);
+  }, [overKey]);
+  const over = useMemo(() => (compare && overBars?.key === overKey ? { symbol: overBars.symbol, bars: overBars.bars, live: overFeed } : null), [overBars, compare, overKey, overFeed]);
 
   const stale = freshness?.status === "stale";
   const quality = shown?.quality;
