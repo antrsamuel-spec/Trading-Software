@@ -127,3 +127,4 @@ Approved by the owner; item by item in `docs/PHASE-5-PLAN.md`.
 - Keyboard resizing; bought and sold are never told apart by colour alone.
 - Time zones: the computer's own by default.
 - First visit: 28.3 MB (target 33 MB).
+- Checked 30 December: 820 frontend tests; 1160 Python tests, 1143 in the browser engine; the whole browser check in five parts. Failures in the first run came from Binance asking for a pause, and one from the muted-words box standing before the news search (fixed). The price table needed 36.7 s in a full desktop (31.2 s on the version before), so its check now waits 60 s.

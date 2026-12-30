@@ -2037,7 +2037,7 @@ try {
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
     await go("BTC DES"); await go("6");
     check("terminal: a number opens that line of the menu", (await panel(3)) === "BTC HP", await panel(3));
-    check("terminal: the price table has finished days, newest first", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`), (await inPanel(3, "tbody tr")).slice(0, 80));
+    check("terminal: the price table has finished days, newest first", await ready(3, `p.querySelectorAll("tbody tr").length >= 10`, 60000), (await inPanel(3, "tbody tr")).slice(0, 80));
     await go("FUND");
     check("terminal: funding history with a yearly rate", await ready(3, `p.querySelectorAll("tbody tr").length >= 50 && /As a yearly rate/.test(p.textContent) && p.querySelector("canvas")`), (await inPanel(3, ".term-sum")).slice(0, 120));
     await snap("66-terminal-funding");

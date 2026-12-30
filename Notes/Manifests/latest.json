@@ -5235,9 +5235,9 @@
   "sha256": "3eac5b708bc67ff5e16582d59c60cadef9ef363a04e7ef5d1af9e4422561fe7e"
  },
  "docs/PROGRESS.md": {
-  "bytes": 11677,
-  "lines": 129,
-  "sha256": "3585f50de473a8b54eb5f8b2c4ed76a5ca4dae4a952df59774d04f56a60ceee4"
+  "bytes": 12053,
+  "lines": 130,
+  "sha256": "db39d9dc00a46dc8c14a65004f0924e252c4b7982dc08aab7b9e5b5979047df8"
  },
  "docs/RECORDER.md": {
   "bytes": 3453,
@@ -6945,9 +6945,9 @@
   "sha256": "0a38b29ba0ae44300a6d977a608181e2f5adc66850e4a62b1f848c6f02ba9d2b"
  },
  "frontend/src/components/ChartPanel.tsx": {
-  "bytes": 37669,
-  "lines": 561,
-  "sha256": "50577b2e7571fdb364ebb02a9982b1a1442af6a4863e91aa06b8ef81eeaec444"
+  "bytes": 37871,
+  "lines": 563,
+  "sha256": "94eccb2f5c3fc4d37592f6554c965e21721a0dffd6fd0e8483d122d39cfd8da3"
  },
  "frontend/src/components/ComboBox.tsx": {
   "bytes": 3413,
@@ -8297,7 +8297,7 @@
  "frontend/src/terminal/OtherScreens.tsx": {
   "bytes": 18703,
   "lines": 247,
-  "sha256": "624d9a6597079f0eb3df75611a1837841fa9b27b7b9650967160f13f70fb6c7a"
+  "sha256": "7f6a2b7c634df3e3b6daea70019a57d5a2b4ad60131fe2391b6200d257b00785"
  },
  "frontend/src/terminal/PerfScreen.tsx": {
   "bytes": 11639,
@@ -8855,9 +8855,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 376054,
-  "lines": 3905,
-  "sha256": "c0222619aa1c5735237b60396fb96179c6bf016fcdb45723c537d9a886f75f3b"
+  "bytes": 376184,
+  "lines": 3906,
+  "sha256": "8ab714d874208f70bc2eacfcdd558e2fd0e68495e25462f2e1265e221baf0cac"
  },
  "scripts/ui_check_parallel.mjs": {
   "bytes": 2830,
