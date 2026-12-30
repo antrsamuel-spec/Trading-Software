@@ -217,7 +217,8 @@ def test_every_address_the_browser_asks_is_allowed_and_disclosed():
     for f in root.rglob("*.ts"):
         if f.name.endswith(".test.ts") or "legal" in f.parts:
             continue
-        for host in re.findall(r"(?:https|wss)://([a-z0-9-]+(?:\.[a-z0-9-]+)+)", f.read_text(encoding="utf-8")):
+        text = re.sub(r'terms: "[^"]*"', "", f.read_text(encoding="utf-8"))   # a source's terms: a link the visitor opens
+        for host in re.findall(r"(?:https|wss)://([a-z0-9-]+(?:\.[a-z0-9-]+)+)", text):
             assert host in hosts | links_only, f"{f.name} asks {host}, which the security header does not allow"
     privacy = (root / "legal" / "docs" / "06-privacy.legal").read_text(encoding="utf-8")
     for host in hosts - {"*.supabase.co"}:

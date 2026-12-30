@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from "react";
 
+import { allowedHosts } from "../connections";
 import { banEnd, budget, costOf, FULL_LIMIT } from "../live/budget";
 import type { EngineMessage, EngineReply } from "./protocol";
 
@@ -49,7 +50,7 @@ function ensureWorker(): Worker {
     };
   });
   readyPromise.catch(() => {});
-  worker.postMessage({ type: "start", base: import.meta.env.BASE_URL } satisfies EngineMessage);
+  worker.postMessage({ type: "start", base: import.meta.env.BASE_URL, hosts: allowedHosts() } satisfies EngineMessage);
   return worker;
 }
 

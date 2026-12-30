@@ -1542,3 +1542,10 @@ tr.clickable[aria-selected="true"] td { background: var(--accent-soft); }
   /* The list of pages takes the width of the screen, not what is left of the function bar. */
   .command-drop, .command-drop.wide { position: fixed; left: 4px; right: 4px; top: 50px; width: auto; }
 }
+
+/* Connecting one's own data (D-195). */
+.connections { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.connections li { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+.connections label { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: baseline; }
+.connections label span { grid-column: 2; }
+.connections a { white-space: nowrap; }

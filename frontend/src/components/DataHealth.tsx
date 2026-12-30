@@ -1,8 +1,10 @@
 /** The indicator in the top bar (OBRIUM item 2): is what is on screen current, and if not, since when. */
 import { useEffect, useRef, useState } from "react";
 
+import { EDITION } from "../connections";
 import { chime } from "../live/alarms";
 import { readHealth, reconnectAll, type Health } from "../live/health";
+import { OPEN_CONNECTIONS } from "./Connections";
 
 export const HEALTH_KEY = "health.v1";
 const soundChoice = (): boolean => { try { return localStorage.getItem(HEALTH_KEY) === "sound"; } catch { return false; } };
@@ -52,6 +54,7 @@ export function DataHealth() {
               <tbody>{rows.map((r) => <tr key={r.id} className={r.stale || state === "offline" ? "down" : ""}><td>{r.label}</td><td>{r.heard ? `${ageText(r.age)} ago` : "not yet"}</td><td>{r.gaps}</td></tr>)}</tbody></table>
           )}
           <p className="muted">Your computer's clock: {clock}.</p>
+          {EDITION === "empty" && <button type="button" className="btn" id="open-connections" onClick={() => { setOpen(false); window.dispatchEvent(new Event(OPEN_CONNECTIONS)); }}>Data connections…</button>}
           <label><input type="checkbox" id="health-sound" checked={sound} onChange={(e) => { setSound(e.target.checked); try { localStorage.setItem(HEALTH_KEY, e.target.checked ? "sound" : "quiet"); } catch { /* until the page closes */ } }} /> Sound when a feed stops</label>
           <p className="muted small">Economic figures, funding history and other downloads are dated on their own screens and are not listed here.</p>
         </div>

@@ -198,3 +198,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-192 The list of everything shows the main pages first\|D-192]] | The list of everything shows favourites and the main pages first, the rest under Advanced | Workspace | Active |
 | [[D-193 The terminal is an empty desktop with windows\|D-193]] | The Terminal is an empty desktop, and everything opens as a window | Workspace | Active |
 | [[D-194 The Academy has learning paths\|D-194]] | The Academy has learning paths | Academy | Active |
+| [[D-195 The shipped build has no data\|D-195]] | The build given to others comes without data; users connect their own | Data | Active |

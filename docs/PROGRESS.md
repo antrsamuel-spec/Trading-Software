@@ -105,6 +105,9 @@ Checklist: `docs/DESKTOP-2.md`. All 20 items are built, checked and live.
 - Academy paths: pick a kind of trading, basics in or out, only the lessons that matter, in order (D-194).
 - Checked 30 December: 786 frontend tests; the Python and engine tests; the whole browser check in five parts. Two kinds of failure came from outside the code: Binance asking for a pause after two full runs in a row, and a quiet market moment; both passed when run again.
 
+## Data connections (30 December, D-195)
+A second, empty build: no data source is asked for anything until its user connects it. Stage 1 is built and checked; the rest is in `docs/DATA-CONNECTIONS.md`.
+
 ## Waiting for the owner
 
 1. Imprint variables in Vercel.

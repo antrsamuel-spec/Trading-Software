@@ -156,7 +156,7 @@ def prepare_frontend_workspace() -> tuple[str, Path]:
 
 def account_settings() -> dict[str, str]:
     """Where people sign in (D-138) and the imprint (D-159), from the environment or .env. The secret key is never passed on."""
-    out, names = {}, ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "IMPRINT_NAME", "IMPRINT_ADDRESS", "IMPRINT_EMAIL", "IMPRINT_COUNTRY", "IMPRINT_RESPONSIBLE")
+    out, names = {}, ("OBRIUM_EDITION", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "IMPRINT_NAME", "IMPRINT_ADDRESS", "IMPRINT_EMAIL", "IMPRINT_COUNTRY", "IMPRINT_RESPONSIBLE")
     if (ROOT / ".env").exists():
         for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
             name, _, value = line.partition("=")

@@ -7,6 +7,7 @@
  * browser's IndexedDB (Pyodide's IDBFS at /data) and survive reloads. Nothing is sent anywhere
  * except the market-data requests to Binance and Deribit, made by this browser (D-094).
  */
+import { guardNetwork } from "../netGuard";
 import type { EngineMessage, EngineReply } from "./protocol";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -147,6 +148,7 @@ async def background_step():
 self.onmessage = async (event: MessageEvent<EngineMessage>) => {
   const msg = event.data;
   if (msg.type === "start") {
+    if (!ready) guardNetwork(self, self.location.href, msg.hosts);
     ready ??= start(msg.base).catch((e: unknown) => {
       post({ type: "failed", error: e instanceof Error ? e.message : String(e) });
       throw e;

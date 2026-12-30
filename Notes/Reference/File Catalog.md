@@ -634,6 +634,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/BesideResults.tsx` | Beside a backtest's figures: buying and holding over the same window (item 15), and the results split up (item 16) |
 | `frontend/src/components/ChartPanel.tsx` | One chart window: its own market, timeframe, chart type, gamma, heatmap, indicators and replay |
 | `frontend/src/components/ConditionAlerts.tsx` | Condition alerts in the bell's panel (OBRIUM item 7, [[D-175 Condition alerts in the bell panel\|D-175]]): the rules, a form for a new one, and what has fired |
+| `frontend/src/components/Connections.tsx` | The window where a user of the empty build connects their own data sources ([[D-195 The shipped build has no data\|D-195]]) |
 | `frontend/src/components/CurveChart.tsx` | Chart of yield curves by maturity ([[D-126 World economy from official sources\|D-126]]) |
 | `frontend/src/components/DataHealth.tsx` | The indicator in the top bar (OBRIUM item 2): is what is on screen current, and if not, since when |
 | `frontend/src/components/DrawCatalogue.tsx` | The list of all drawing tools, to choose what the bar shows ([[D-122 Clickable drawings and a tool catalogue\|D-122]]) |
@@ -724,6 +725,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/columns.test.ts` | Tests: columns a table leaves out |
 | `frontend/src/columns.ts` | Choosing which columns a table shows (customisation C5): right-click a heading |
 | `frontend/src/conditions.test.ts` | Tests: alert rules |
+| `frontend/src/connections.test.ts` | The empty build asks nothing of a source that is not connected ([[D-195 The shipped build has no data\|D-195]]) |
+| `frontend/src/connections.ts` | Which data sources this build may talk to |
 | `frontend/src/costs.test.ts` | Tests: gross, costs and net side by side |
 | `frontend/src/cumDelta.test.ts` | Cumulative delta for condition alerts ([[D-182 Cumulative delta alerts\|D-182]]): bought minus sold since midnight UTC, from the exchange's candles |
 | `frontend/src/cvd.test.ts` | The running total behind the CVD window |
@@ -771,6 +774,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/logic.test.ts` | Tests: time formatting; number formatting; session shading runs; roll markers; footprint grid; error messages |
 | `frontend/src/look.test.ts` | Tests: what can be changed on a chart |
 | `frontend/src/main.tsx` | Starts the page and loads the two fonts |
+| `frontend/src/netGuard.ts` | The one gate every request passes in the empty build: fetch, XMLHttpRequest (the engine) and WebSocket ([[D-195 The shipped build has no data\|D-195]]) |
 | `frontend/src/news.test.ts` | Tests: news rules ([[D-101 News tab and alerts\|D-101]]); news feed ([[D-101 News tab and alerts\|D-101]]); sudden moves ([[D-101 News tab and alerts\|D-101]]) |
 | `frontend/src/newsRank.test.ts` | Brief item 39: the chosen market first, then the big news, and words the owner muted are gone |
 | `frontend/src/nextTry.ts` | How long to wait after the n-th failure in a row (ms), wherever the app asks a source again by itself: one minute, then three times as long. null: the usual next time (`every`, 0 = none) comes sooner, or it has been tried often enough |
@@ -882,6 +886,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/test_bis_snapshot.py` | The script that makes the stored copy of BIS statistics (scripts/bis_snapshot.py) |
 | `tests/test_brand.py` | The product's name (OBRIUM, item 0) and the imprint values from the environment ([[D-159 The imprint comes from the environment\|D-159]]) |
 | `tests/test_cftc.py` | CFTC positions ([[D-151 Futures positions count from their publication\|D-151]]): a report may only be used from the moment it was public |
+| `tests/test_connection_hosts.py` | The empty build asks a data source for nothing until it is connected ([[D-195 The shipped build has no data\|D-195]]): every outside address has a source |
 | `tests/test_drawdowns.py` | Why the Backtest and Robustness pages showed two different "actual" drawdowns (brief item 17) |
 | `tests/test_economy.py` | US Treasury yields and the energy agency's week passed on by the server ([[D-126 World economy from official sources\|D-126]], [[D-144 Options desk, rates and the world\|D-144]]) |
 | `tests/test_events.py` | What followed after a condition ([[D-147 One condition, every case\|D-147]]): the cases are the trades of a backtest, and the measure of luck is right |
@@ -943,6 +948,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `config/ranking_universe.json` | Which perpetuals were among the largest in each month since 2020, delisted ones included ([[D-135 Ranking backtest over the largest coins\|D-135]]); made by scripts/ranking_universe.py |
 | `config/splits.toml` | Share splits of contracts, with their sources; older prices are converted with it ([[D-146 Splits and payments count everywhere\|D-146]]); searched with scripts/find_splits.py |
 | `docs/CUSTOMIZATION.md` | The plan for changing everything in the app, in stages ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]) |
+| `docs/DATA-CONNECTIONS.md` | The plan for the build without data, where users connect their own ([[D-195 The shipped build has no data\|D-195]]) |
 | `docs/DATA-RIGHTS.md` | What each data source's own terms allow: show, keep, pass on, and how to name it ([[D-167 Every data source has its rights written down\|D-167]]) |
 | `docs/DESKTOP-2.md` | Checklist of the owner's second description of the desktop and the Academy paths ([[D-193 The terminal is an empty desktop with windows\|D-193]]) |
 | `docs/PHASE-5-PLAN.md` | What is left of the last phase (usability and trimming), and the two choices only the owner can make |
