@@ -5,11 +5,11 @@
  */
 import { beat, expectFeed, quit } from "./health";
 import { meteredFetch } from "./budget";
-import { STREAM_HOST, type FeedDeps } from "./feed";
+import { market } from "../providers";
+import type { FeedDeps } from "./feed";
 import { convertDay, splitsOf } from "./splits";
 
-export const ALL_URL = `${STREAM_HOST}/market/stream?streams=!ticker@arr/!markPrice@arr`;
-const REST = "https://fapi.binance.com/fapi/v1";
+export const ALL_URL = market().stream.all();
 const SILENT_MS = 15_000, GRACE_MS = 20_000;
 
 export interface MarketRow {
@@ -64,7 +64,7 @@ export class AllMarkets {
     expectFeed("all", "prices", "All markets (Binance)", () => { this.close(); this.start(); }, this.d.now());
     void this.seed(gen);
     let ws: WebSocket;
-    try { ws = new this.d.WebSocket(ALL_URL); } catch { this.retry(gen); return; }
+    try { ws = new this.d.WebSocket(market().stream.all()); } catch { this.retry(gen); return; }
     this.ws = ws;
     ws.onmessage = (m) => { if (gen === this.gen) { this.retries = 0; this.onMessage(String(m.data)); } };
     ws.onclose = () => { if (gen === this.gen) this.retry(gen); };
@@ -96,13 +96,13 @@ export class AllMarkets {
   }
 
   private async seed(gen: number): Promise<void> {
-    const get = async (path: string): Promise<Wire[]> => {
+    const get = async (url: string): Promise<Wire[]> => {
       try {
-        const r = await this.d.fetch(`${REST}/${path}`);
+        const r = await this.d.fetch(url);
         return r.ok ? (await r.json()) as Wire[] : [];
       } catch { return []; }   // the live connection fills the list by itself, a little later
     };
-    const [tickers, marks] = await Promise.all([get("ticker/24hr"), get("premiumIndex")]);
+    const [tickers, marks] = await Promise.all([get(market().rest.tickers()), get(market().rest.marks())]);
     if (gen !== this.gen) return;
     for (const t of tickers) {
       const time = num(t.closeTime) ?? 0, have = this.rows.get(String(t.symbol));
@@ -115,13 +115,13 @@ export class AllMarkets {
   }
 
   onMessage(raw: string): void {
-    const data = (JSON.parse(raw) as { data?: Wire[] }).data;
-    if (!Array.isArray(data)) return;
+    const events = market().stream.read(raw);
+    if (!events.length) return;
     this.lastMessage = this.d.now();
     beat("all", this.lastMessage);
-    for (const x of data) {
-      if (x.e === "24hrTicker") this.ticker(x.s!, [x.c, x.P, x.h, x.l, x.q, x.n], num(x.E) ?? 0);
-      else if (x.e === "markPriceUpdate") this.markOf(x.s!, [x.p, x.i, x.r, x.T]);
+    for (const x of events) {
+      if (x.kind === "day") this.ticker(x.symbol, [x.price, x.percent, x.high, x.low, x.volume, x.trades], Number.isFinite(x.at) ? x.at : 0);
+      else if (x.kind === "mark") this.markOf(x.symbol, [x.price, x.index, x.funding, x.nextFunding]);
     }
     this.emit();
   }

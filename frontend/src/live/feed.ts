@@ -10,23 +10,22 @@
  * Only created by the chart after the first-visit notice was confirmed (the Chart tab needs the market
  * list, which loads after it, D-094).
  */
+import { BINANCE_STREAM, heartbeat } from "../providers/binance";
+import { market } from "../providers";
+import type { Trade as ProviderTrade } from "../providers/types";
 import { beat, expectFeed, gap, quit } from "./health";
 import { meteredFetch } from "./budget";
 import { HeatStore, niceRow } from "./heatStore";
-import { LocalBook, type DepthEvent, type DepthSnapshot } from "./orderBook";
+import { LocalBook } from "./orderBook";
 import type { Trade } from "./tape";
 
-export const STREAM_HOST = "wss://fstream.binance.com";
-/** Sent once a second for every market, whether anybody trades or not: it tells a quiet market from a dead connection (F-114). */
-export const heartbeat = (s: string) => `${s.toLowerCase()}@markPrice@1s`;
-/** The `/public` path has no mark price: the top of Bitcoin's book, twice a second, does the same there. */
-const BOOK_HEARTBEAT = "btcusdt@depth5@500ms";
-const depthStream = (s: string) => `${s.toLowerCase()}@depth@100ms`;
-export const DEPTH_URL = (s: string) => `${STREAM_HOST}/public/stream?streams=${depthStream(s)}/${BOOK_HEARTBEAT}`;
-export const TRADES_URL = (s: string) => `${STREAM_HOST}/market/stream?streams=${s.toLowerCase()}@aggTrade/${heartbeat(s)}`;
-export const SNAPSHOT_URL = (s: string) => `https://fapi.binance.com/fapi/v1/depth?symbol=${s.toUpperCase()}&limit=1000`;
+export const STREAM_HOST = BINANCE_STREAM;
+export { heartbeat };
+export const DEPTH_URL = (s: string) => market().stream.book(s);
+export const TRADES_URL = (s: string) => market().stream.trades(s);
+export const SNAPSHOT_URL = (s: string) => market().rest.bookSnapshot(s);
 
-export const RECENT_TRADES_URL = (s: string) => `https://fapi.binance.com/fapi/v1/aggTrades?symbol=${s.toUpperCase()}&limit=1000`;
+export const RECENT_TRADES_URL = (s: string) => market().rest.recentTrades(s);
 /** Trades kept in memory per market for the Orderbook chart (D-099). */
 const MAX_TRADES = 50_000;
 
@@ -159,47 +158,42 @@ export class LiveFeed {
 
   /** Feed raw stream messages (also used by the tests). */
   onDepth(raw: string): void {
-    const msg = JSON.parse(raw) as { stream?: string; data?: DepthEvent } & Partial<DepthEvent>;
-    const ev = (msg.data ?? msg) as DepthEvent;
-    this.seen("book", ev.E);
-    if (msg.stream && msg.stream !== depthStream(this.symbol)) {
-      // Nothing has changed in a quiet book yet: it starts from a snapshot all the same.
-      if (!this.book.synced && !this.fetching) void this.fetchSnapshot();
-      return;
+    for (const m of market().stream.read(raw)) {
+      this.seen("book", m.at);
+      if (m.kind !== "depth") {
+        // Nothing has changed in a quiet book yet: it starts from a snapshot all the same.
+        if (!this.book.synced && !this.fetching) void this.fetchSnapshot();
+        continue;
+      }
+      const result = this.book.onEvent(m.depth);
+      if (result === "gap") {
+        this.status.gaps += 1;
+        gap(`book:${this.symbol}`);
+        this.setState("syncing", "The stream skipped updates; reloading the order book.");
+        this.book.reset();
+        this.book.onEvent(m.depth);
+        void this.fetchSnapshot();
+      } else if (result === "buffered" && !this.fetching) void this.fetchSnapshot();
+      else if (result === "applied") this.advance(m.at);
     }
-    const result = this.book.onEvent(ev);
-    if (result === "gap") {
-      this.status.gaps += 1;
-      gap(`book:${this.symbol}`);
-      this.setState("syncing", "The stream skipped updates; reloading the order book.");
-      this.book.reset();
-      this.book.onEvent(ev);
-      void this.fetchSnapshot();
-      return;
-    }
-    if (result === "buffered" && !this.fetching) {
-      void this.fetchSnapshot();
-      return;
-    }
-    if (result === "applied") this.advance(ev.E);
   }
 
   onTrade(raw: string): void {
-    const msg = JSON.parse(raw) as { data?: TradeEvent } & Partial<TradeEvent>;
-    const t = (msg.data ?? msg) as TradeEvent;
-    this.seen("trades", t.E);
-    if (t.e && t.e !== "aggTrade") return;   // the heartbeat
-    this.store?.addTrade(Number(t.p), Number(t.q), t.m, t.T);
-    if (!(t.a > this.lastTradeId)) return;
-    // Aggregated trade ids are consecutive: a jump means trades were missed while the connection was down.
-    if (this.seededTrades && this.lastTradeId && t.a > this.lastTradeId + 1) { if (this.streamed) gap(`trades:${this.symbol}`); void this.fillTrades(this.lastTradeId); }
-    this.lastTradeId = t.a;
-    this.streamed = true;
-    const trade = toTrade(t);
-    this.trades.push(trade);
-    this.tradeCount += 1;
-    this.countVolume(trade);
-    if (this.trades.length > MAX_TRADES) this.trades.splice(0, MAX_TRADES / 10);
+    for (const m of market().stream.read(raw)) {
+      this.seen("trades", m.at);
+      if (m.kind !== "trade") continue;   // the heartbeat
+      this.store?.addTrade(m.price, m.qty, m.sell, m.time);
+      if (!(m.id > this.lastTradeId)) continue;
+      // Trade numbers are consecutive: a jump means trades were missed while the connection was down.
+      if (this.seededTrades && this.lastTradeId && m.id > this.lastTradeId + 1) { if (this.streamed) gap(`trades:${this.symbol}`); void this.fillTrades(this.lastTradeId); }
+      this.lastTradeId = m.id;
+      this.streamed = true;
+      const trade = toTrade(m);
+      this.trades.push(trade);
+      this.tradeCount += 1;
+      this.countVolume(trade);
+      if (this.trades.length > MAX_TRADES) this.trades.splice(0, MAX_TRADES / 10);
+    }
   }
 
   /** Load the newest 1,000 trades once, so the Orderbook chart does not start empty. */
@@ -213,7 +207,7 @@ export class LiveFeed {
     try {
       const res = await this.deps.fetch(RECENT_TRADES_URL(this.symbol));
       if (!res.ok) return false;
-      const recent = (await res.json()) as TradeEvent[];
+      const recent = market().rest.readTrades(await res.json());
       // Only now, after the last wait: trades keep arriving while the answer is read (F-083).
       const have = new Set(this.trades.map((t) => t.id));
       const missing = recent.map(toTrade).filter((t) => t.id > after && !have.has(t.id));
@@ -300,7 +294,7 @@ export class LiveFeed {
         throw new Error(`Binance asks to slow down (${res.status}); trying again in a minute`);
       }
       if (!res.ok) throw new Error(`Binance answered ${res.status}`);
-      const snap = (await res.json()) as DepthSnapshot;
+      const snap = market().rest.readBookSnapshot(await res.json());
       if (gen !== this.generation) return;
       this.lastSnapshotAt = this.deps.now();
       if (!this.book.applySnapshot(snap)) {
@@ -362,9 +356,7 @@ export class LiveFeed {
   }
 }
 
-interface TradeEvent { e?: string; a: number; E: number; T: number; p: string; q: string; m: boolean }
-
-const toTrade = (t: TradeEvent): Trade => ({ id: t.a, t: t.T, p: Number(t.p), q: Number(t.q), sell: t.m });
+const toTrade = (t: ProviderTrade): Trade => ({ id: t.id, t: t.time, p: t.price, q: t.qty, sell: t.sell });
 
 const feeds = new Map<string, LiveFeed>();
 

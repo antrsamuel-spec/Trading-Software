@@ -4,13 +4,14 @@
  */
 import { beat, expectFeed, quit } from "./health";
 import { meteredFetch } from "./budget";
-import { heartbeat, STREAM_HOST, type FeedDeps } from "./feed";
+import { market } from "../providers";
+import type { StreamEvent } from "../providers/types";
+import type { FeedDeps } from "./feed";
 import { loadTickers } from "./tickers24h";
 
 export interface Quote { price: number; open24h: number; time: number }
 
-export const PRICES_URL = (symbols: string[]) =>
-  `${STREAM_HOST}/market/stream?streams=${symbols.flatMap((s) => [`${s.toLowerCase()}@miniTicker`, `${s.toLowerCase()}@aggTrade`]).concat(symbols.slice(0, 1).map(heartbeat)).join("/")}`;
+export const PRICES_URL = (symbols: string[]) => market().stream.prices(symbols);
 const SILENT_MS = 15_000;
 /** A market nobody trades sends no price: after this long its last one is asked for (F-114). */
 const QUIET_MS = 3000;
@@ -89,24 +90,27 @@ export class PriceBoard {
   }
 
   onMessage(raw: string): void {
-    const m = (JSON.parse(raw) as { data?: { e?: string; s?: string; c?: string; o?: string; p?: string; E?: number; T?: number } }).data;
-    if (m) beat("prices", this.d.now(), m.E);
-    if (m?.e === "aggTrade") {
-      const q = this.quotes.get(m.s!), p = Number(m.p), t = m.T ?? 0;
+    for (const m of market().stream.read(raw)) this.heard(m);
+  }
+
+  private heard(m: StreamEvent): void {
+    beat("prices", this.d.now(), m.at);
+    if (m.kind === "trade") {
+      const q = this.quotes.get(m.symbol), p = m.price, t = m.time || 0;
       this.lastMessage = this.d.now();
-      // The 24-hour change needs the mini-ticker first; a late trade never replaces a newer price.
+      // The 24-hour change needs the summary first; a late trade never replaces a newer price.
       if (!q || !(p > 0) || t < q.time) return;
-      this.quotes.set(m.s!, { ...q, price: p, time: t });
+      this.quotes.set(m.symbol, { ...q, price: p, time: t });
       for (const fn of this.listeners) fn();
       return;
     }
-    if (m?.e === "markPriceUpdate") { this.lastMessage = this.d.now(); return; }
-    const price = Number(m?.c), open = Number(m?.o);
-    if (m?.e !== "24hrMiniTicker" || !m.s || !(price > 0) || !(open > 0)) return;
+    if (m.kind === "mark") { this.lastMessage = this.d.now(); return; }
+    if (m.kind !== "day" || !m.symbol || !(m.price > 0) || !(m.open! > 0)) return;
+    const price = m.price, open = m.open!;
     this.lastMessage = this.d.now();
     // The summary is a little older than the newest trade: it must not move the price back.
-    const q = this.quotes.get(m.s), time = m.E ?? this.lastMessage;
-    this.quotes.set(m.s, q && q.time > time ? { ...q, open24h: open } : { price, open24h: open, time });
+    const q = this.quotes.get(m.symbol), time = Number.isFinite(m.at) ? m.at : this.lastMessage;
+    this.quotes.set(m.symbol, q && q.time > time ? { ...q, open24h: open } : { price, open24h: open, time });
     for (const fn of this.listeners) fn();
   }
 }

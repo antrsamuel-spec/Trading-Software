@@ -3,7 +3,8 @@
  * own. Binance's ticker stream, about one price per second for coins, stock contracts and index-fund contracts.
  */
 import { meteredFetch } from "../live/budget";
-import { STREAM_HOST, type FeedDeps } from "../live/feed";
+import type { FeedDeps } from "../live/feed";
+import { market } from "../providers";
 
 export const COINS = ["BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK"];
 export const STOCKS = ["NVDA", "TSLA", "AAPL", "MSFT", "AMZN", "GOOGL", "META", "AMD", "AVGO", "TSM", "INTC", "COIN", "MSTR", "PLTR"];
@@ -11,7 +12,7 @@ export const FUNDS = ["SPY", "QQQ"];
 export const WATCHED = [...COINS, ...STOCKS, ...FUNDS];
 /** Share of the price, within 60 seconds. Chosen from three weeks of one-minute candles (F-073). */
 export const threshold = (c: string) => FUNDS.includes(c) ? 0.01 : COINS.includes(c) ? 0.02 : 0.025;
-export const MOVES_URL = `${STREAM_HOST}/market/stream?streams=${WATCHED.map((c) => `${c.toLowerCase()}usdt@miniTicker`).join("/")}`;
+export const MOVES_URL = market().stream.summaries(WATCHED.map((c) => `${c}USDT`));
 const WINDOW_MS = 60_000;
 const KEEP_MS = 10 * 60_000;
 const COOL_MS = 30 * 60_000;
@@ -67,7 +68,7 @@ export class MoveWatch {
     const gen = ++this.gen;
     this.close();
     let ws: WebSocket;
-    try { ws = new this.d.WebSocket(MOVES_URL); } catch { this.retry(); return; }
+    try { ws = new this.d.WebSocket(market().stream.summaries(WATCHED.map((c) => `${c}USDT`))); } catch { this.retry(); return; }
     this.ws = ws;
     ws.onmessage = (m) => { if (gen === this.gen) { this.retries = 0; this.onMessage(String(m.data)); } };
     ws.onclose = () => { if (gen === this.gen) this.retry(); };
@@ -88,9 +89,11 @@ export class MoveWatch {
   }
 
   onMessage(raw: string): void {
-    const m = (JSON.parse(raw) as { data?: { e?: string; s?: string; c?: string } }).data;
-    const coin = m?.s?.replace(/USDT$/, ""), p = Number(m?.c);
-    if (m?.e !== "24hrMiniTicker" || !coin || !WATCHED.includes(coin) || !(p > 0)) return;
+    for (const m of market().stream.read(raw)) if (m.kind === "day") this.price(m.symbol.replace(/USDT$/, ""), m.price);
+  }
+
+  private price(coin: string, p: number): void {
+    if (!coin || !WATCHED.includes(coin) || !(p > 0)) return;
     const t = this.d.now();
     // Nothing from any market: our connection was down, and older prices cannot be compared. A single quiet
     // contract is different: it sends nothing while its price stands still.

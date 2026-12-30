@@ -1,13 +1,14 @@
 /** Funding, forced orders (liquidations) and open interest of one Binance perpetual, for condition alerts (D-176). */
 import { beat, expectFeed, quit } from "./health";
-import { heartbeat, STREAM_HOST, type FeedDeps } from "./feed";
+import { market } from "../providers";
+import type { FeedDeps } from "./feed";
 
-export const DERIV_URL = (s: string) => `${STREAM_HOST}/market/stream?streams=${heartbeat(s)}/${s.toLowerCase()}@forceOrder`;
-export const OI_HISTORY_URL = (s: string) => `https://fapi.binance.com/futures/data/openInterestHist?symbol=${s.toUpperCase()}&period=5m&limit=288`;
-export const OI_URL = (s: string) => `https://fapi.binance.com/fapi/v1/openInterest?symbol=${s.toUpperCase()}`;
+export const DERIV_URL = (s: string) => market().stream.derivatives(s);
+export const OI_HISTORY_URL = (s: string) => market().rest.openInterestDay(s);
+export const OI_URL = (s: string) => market().rest.openInterest(s);
 
 /** The day's 5-minute candles of the perpetual, which say how much of each was bought by those who did not wait. */
-export const DELTA_URL = (s: string, now: number) => `https://fapi.binance.com/fapi/v1/klines?symbol=${s.toUpperCase()}&interval=5m&startTime=${now - (now % 86_400_000)}&limit=288`;
+export const DELTA_URL = (s: string, now: number) => market().rest.candles(s, "5m", { from: now - (now % 86_400_000), limit: 288 });
 
 const SILENT_MS = 10_000, OI_EVERY_MS = 60_000, DAY_MS = 86_400_000, DELTA_EVERY_MS = 20_000;
 
@@ -23,15 +24,9 @@ export interface Liquidation { time: number; usd: number; long: boolean }
 
 /** What one message of the stream says: funding in percent, or one forced order in dollars. */
 export function readDeriv(message: unknown): { funding: number } | { liquidation: Liquidation } | null {
-  const d = (message as { data?: { e?: string; r?: string; o?: { T?: number; q?: string; ap?: string; S?: string } } } | null)?.data;
-  if (d?.e === "markPriceUpdate" && d.r) {
-    const rate = Number(d.r);
-    return Number.isFinite(rate) ? { funding: Number((rate * 100).toFixed(8)) } : null;
-  }
-  if (d?.e === "forceOrder" && d.o) {
-    const usd = Number(d.o.q) * Number(d.o.ap), time = Number(d.o.T);
-    return usd > 0 && time > 0 ? { liquidation: { time, usd, long: d.o.S === "SELL" } } : null;
-  }
+  const e = message ? market().stream.read(message)[0] : undefined;
+  if (e?.kind === "mark" && e.funding !== null) return { funding: Number((e.funding * 100).toFixed(8)) };
+  if (e?.kind === "liquidation") return { liquidation: { time: e.time, usd: e.usd, long: e.long } };
   return null;
 }
 
@@ -135,8 +130,8 @@ export class DerivFeed {
 
   private async history(): Promise<void> {
     try {
-      const rows = await this.json(OI_HISTORY_URL(this.symbol)) as { timestamp: number; sumOpenInterest: string }[];
-      this.openInterest = addInterest(this.openInterest, rows.map((r) => ({ time: r.timestamp, value: Number(r.sumOpenInterest) })));
+      const rows = market().rest.readOpenInterestDay(await this.json(OI_HISTORY_URL(this.symbol)));
+      this.openInterest = addInterest(this.openInterest, rows);
     } catch { /* the figures polled from now on are enough, only later */ }
   }
 
@@ -150,8 +145,8 @@ export class DerivFeed {
 
   private async interest(): Promise<void> {
     try {
-      const r = await this.json(OI_URL(this.symbol)) as { time: number; openInterest: string };
-      this.openInterest = addInterest(this.openInterest, [{ time: r.time, value: Number(r.openInterest) }]);
+      const r = market().rest.readOpenInterest(await this.json(OI_URL(this.symbol)));
+      this.openInterest = addInterest(this.openInterest, [r]);
       this.lastInterest = this.d.now();
     } catch { /* stale after three misses */ }
   }
