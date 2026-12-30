@@ -108,7 +108,7 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
         spellCheck={false}
         placeholder="Type a market: sol, tesla, gold"
         value={open ? query : value}
-        title={selected ? `${selected.symbol} · ${coinName(selected)} perpetual (Binance)` : value}
+        title={selected ? `${selected.symbol} · ${coinName(selected)}${selected.expires ? " (dated future, Binance)" : " perpetual (Binance)"}` : value}
         onFocus={() => { setOpen(true); setQuery(""); }}
         onChange={(e) => { setOpen(true); setQuery(e.target.value); }}
         onKeyDown={onKey}
@@ -139,7 +139,7 @@ export function TickerSearch({ id, symbols, value, onChange }: Props) {
               <ul role="listbox">{result.related.map((s, i) => row(s, top.favourites.length + top.rest.length + i))}</ul>
             </>
           )}
-          <div className="tk-foot muted">{symbols.length} perpetual futures on Binance · ↑ ↓ Enter</div>
+          <div className="tk-foot muted">{symbols.length} {symbols.some((s) => s.expires) ? "perpetual and dated" : "perpetual"} futures on Binance · ↑ ↓ Enter</div>
         </div>
       )}
     </div>

@@ -38,7 +38,7 @@ def _rules(body: TwoLegRequest) -> TwoLegRules:
 
 def _market(request: Request, symbol: str) -> str:
     spec = get_contract(request.app.state.service.contracts, symbol)
-    if not spec.binance_symbol:
+    if not spec.binance_symbol or spec.expires:
         raise InvalidRequest(f"{symbol} has no perpetual on Binance.")
     return spec.binance_symbol
 

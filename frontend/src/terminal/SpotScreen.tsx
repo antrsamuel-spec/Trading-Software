@@ -2,6 +2,7 @@
  * SPOT: the spot market next to the perpetual contract (D-152). Two requests: the newest candles of each. The measures
  * of the same names are worked out by the engine for tests (builder/indicators.py).
  */
+import { market } from "../providers";
 import { useMemo } from "react";
 
 import { LinesChart } from "../components/LinesChart";
@@ -35,9 +36,9 @@ export function compareSpot(perp: { time: number; close: number; volume?: number
 
 /** Every spot market there is, asked once. Binance's answer for an unknown symbol cannot be read by a web page (F-119). */
 let listed: Promise<Set<string>> | null = null;
-const spotMarkets = () => (listed ??= fetch("https://data-api.binance.vision/api/v3/ticker/price").then(async (r) => {
+const spotMarkets = () => (listed ??= fetch(market().rest.spotMarkets()).then(async (r) => {
   if (!r.ok) throw new Error(`Binance's spot data answered with an error (${r.status}).`);
-  return new Set((await r.json() as { symbol: string }[]).map((m) => m.symbol));
+  return new Set(market().rest.readSpotMarkets(await r.json()));
 }).catch((e: unknown) => { listed = null; throw e; }));
 
 /** The spot market of a contract, and how many coins one of the contract stands for; null when there is none. */
@@ -49,9 +50,9 @@ export async function spotPair(contract: string): Promise<{ name: string; factor
 async function spotCandles(contract: string, interval: string) {
   const [name, factor] = spotName(contract);
   if (!(await spotMarkets()).has(name)) return null;       // no spot market
-  const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${name}&interval=${interval}&limit=1000`);
+  const r = await fetch(market().rest.spotCandles(name, interval, 1000));
   if (!r.ok) throw new Error(`Binance's spot data answered with an error (${r.status}).`);
-  return (await r.json() as (string | number)[][]).map((c) => ({ time: Number(c[0]) / 1000, close: Number(c[4]) * factor, volume: Number(c[7]), buy: Number(c[10]) }));
+  return market().rest.readCandles(await r.json()).map((c) => ({ time: Number(c[0]) / 1000, close: Number(c[4]) * factor, volume: Number(c[7]), buy: Number(c[10]) }));
 }
 
 const average = (v: number[]) => (v.length ? v.reduce((a, x) => a + x, 0) / v.length : 0);

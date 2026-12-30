@@ -3,6 +3,7 @@
  * for, from the same open sources the screens use; nothing passes through a server of this site except the US Treasury's and
  * the energy agency's files.
  */
+import { market } from "../providers";
 import { secondsOf } from "../chart/intervals";
 import { FIGURES } from "../economy/figures";
 import type { Point } from "../economy/measures";
@@ -92,15 +93,15 @@ export const DATASETS: Dataset[] = [
   { word: "FUNDING", name: "Funding payments", group: "Prices", market: true, days: [30, 90, 365, 1095], source: BINANCE,
     about: "Every finished payment between buyers and sellers of the perpetual contract.", columns: [T, ["Rate %", "Above zero: those who bought pay those who sold"], ["Price", "Price used for the payment"], ["Kind", "Funding, or the dividend of a share"]],
     load: async (w, k) => {
-      const m = onBinance(w), got = await pieces(w.from, w.to, 41 * DAY, (a, b) => get<Parameters<typeof payment>[0][]>(`/fapi/v1/fundingRate?symbol=${m}&limit=1000&startTime=${a}&endTime=${b}`), k);
+      const m = onBinance(w), got = await pieces(w.from, w.to, 41 * DAY, (a, b) => market().facts.fundingPayments(get, m, { limit: 1000, from: a, to: b }), k);
       return { head: ["Time", "Rate %", "Price", "Kind"], rows: got.map(payment).sort((a, b) => a.time - b.time).map((p) => [stamp(p.time * 1000), round(p.rate * 100, 6), p.mark, p.dividend ? "dividend" : "funding"]) };
     } },
   { word: "INTEREST", name: "Open interest", group: "Prices", market: true, intervals: ALL_STEPS.slice(1), days: [1, 7, 29], perDay: (s) => 86_400 / s, source: BINANCE,
     about: "How many contracts are open. The exchange gives away the last 30 days only.", columns: [T, ["Contracts", "Open, in the coin"], ["Worth $", "The same in dollars"]],
     load: async (w, k) => {
       const m = onBinance(w), step = (secondsOf(w.interval) ?? 3600) * 1000;
-      const got = await pieces(w.from, w.to, step * 500, (a, b) => get<{ sumOpenInterest: string; sumOpenInterestValue: string; timestamp: number }[]>(`/futures/data/openInterestHist?symbol=${m}&period=${w.interval}&limit=500&startTime=${a}&endTime=${b}`), k);
-      return { head: ["Time", "Contracts", "Worth $"], rows: got.sort((a, b) => a.timestamp - b.timestamp).map((r) => [stamp(r.timestamp), Number(r.sumOpenInterest), Number(r.sumOpenInterestValue)]) };
+      const got = await pieces(w.from, w.to, step * 500, (a, b) => market().facts.openInterestHistory(get, m, w.interval, { from: a, to: b }), k);
+      return { head: ["Time", "Contracts", "Worth $"], rows: got.sort((a, b) => a.time - b.time).map((r) => [stamp(r.time), r.contracts, r.usd]) };
     } },
 
   { word: "CHAIN", name: "All options now", group: "Options", coin: true, source: DERIBIT,

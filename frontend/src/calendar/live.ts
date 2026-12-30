@@ -1,15 +1,15 @@
 /** Live parts of the calendar (D-100): prices every second, funding, expiries, market openings and closings. */
 import { meteredFetch } from "../live/budget";
 import { allHomes, homeEvents } from "../homeHours";
-import { STREAM_HOST, type FeedDeps } from "../live/feed";
+import type { FeedDeps } from "../live/feed";
+import { market } from "../providers";
 import { beta, exchangeEvents, fundingEvents, fundingRows, optionEvents, type CalEvent, type ExchangeSymbol, type FundingRow, type OptionSummary,
   type Premium } from "./events";
 
 /** Coins shown for events that concern the whole market. */
 export const WATCH = ["BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK"] as const;
-export const FAPI = "https://fapi.binance.com/fapi/v1";
 export const OPTIONS_URL = (coin: string) => `https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=${coin}&kind=option`;
-export const PRICES_URL = `${STREAM_HOST}/market/stream?streams=${WATCH.map((c) => `${c.toLowerCase()}usdt@markPrice@1s/${c.toLowerCase()}usdt@miniTicker`).join("/")}`;
+export const PRICES_URL = market().stream.marks(WATCH.map((c) => `${c}USDT`));
 
 const FUNDING_MS = 60_000;
 const OPTIONS_MS = 300_000;
@@ -80,7 +80,7 @@ export class CalendarFeed {
     const gen = ++this.gen;
     this.close();
     let ws: WebSocket;
-    try { ws = new this.d.WebSocket(PRICES_URL); } catch { this.retry(); return; }
+    try { ws = new this.d.WebSocket(market().stream.marks(WATCH.map((c) => `${c}USDT`))); } catch { this.retry(); return; }
     this.ws = ws;
     ws.onmessage = (m) => { if (gen === this.gen) this.onMessage(m.data as string); };
     ws.onclose = () => { if (gen === this.gen) this.retry(); };
@@ -115,13 +115,13 @@ export class CalendarFeed {
     const gen = this.gen;
     await Promise.all([
       this.part("markets", MARKETS_MS, async () => {
-        const info = await this.get<{ symbols: ExchangeSymbol[] }>(`${FAPI}/exchangeInfo`);
+        const info = await this.get<{ symbols: ExchangeSymbol[] }>(market().rest.markets());
         this.coins = new Map(info.symbols.filter((s) => s.underlyingType === "COIN" && s.contractType === "PERPETUAL" && s.quoteAsset === "USDT" && s.status === "TRADING")
           .map((s) => [s.symbol, s.baseAsset]));
         this.markets = exchangeEvents(info.symbols, this.d.now());
       }).then(() => this.part("funding", FUNDING_MS, async () => {
         if (!this.coins.size) throw new Error("the list of markets is missing");
-        this.funding = fundingRows(await this.get<Premium[]>(`${FAPI}/premiumIndex`), this.coins);
+        this.funding = fundingRows(await this.get<Premium[]>(market().rest.marks()), this.coins);
       })),
       this.part("options", OPTIONS_MS, async () => {
         for (const coin of ["BTC", "ETH"]) {
@@ -131,7 +131,7 @@ export class CalendarFeed {
       }),
       this.part("beta", BETA_MS, async () => {
         const closes = await Promise.all(WATCH.map(async (c) => {
-          const rows = await this.get<[number, string, string, string, string][]>(`${FAPI}/klines?symbol=${c}USDT&interval=1h&limit=499`);
+          const rows = await this.get<[number, string, string, string, string][]>(market().rest.candles(`${c}USDT`, "1h", { limit: 499 }));
           return new Map(rows.map((r) => [r[0], Number(r[4])]));
         }));
         const times = [...closes[0]!.keys()].filter((t) => closes.every((m) => m.has(t)));
@@ -146,7 +146,7 @@ export class CalendarFeed {
   async reaction(t: number, coins: readonly string[]): Promise<Reaction[]> {
     const start = Math.floor(t / 60_000) * 60_000;
     return Promise.all(coins.map(async (coin) => {
-      const rows = await this.get<[number, string, string, string, string, string, number][]>(`${FAPI}/klines?symbol=${coin}USDT&interval=1m&startTime=${start}&limit=60`);
+      const rows = await this.get<[number, string, string, string, string, string, number][]>(market().rest.candles(`${coin}USDT`, "1m", { from: start, limit: 60 }));
       const first = rows[0] && rows[0][0] === start ? Number(rows[0][1]) : NaN;
       const change = (minutes: number) => {
         const r = rows.find((x) => x[0] === start + (minutes - 1) * 60_000);

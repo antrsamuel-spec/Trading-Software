@@ -123,7 +123,8 @@ def describe_symbol(c) -> dict:
             "binance_symbol": c.binance_symbol,
             # What it follows, the market whose hours matter for it, and its first day (D-145).
             "underlying": c.underlying, "home_market": c.session.home.id if c.session.home else None,
-            "listed": c.listed.isoformat() if c.listed else None}
+            "listed": c.listed.isoformat() if c.listed else None,
+            "expires": c.expires.isoformat() if c.expires else None}
 
 
 def _bars_payload(bars: pd.DataFrame, spec, provisional: bool = False, interval: str = "") -> list[dict]:

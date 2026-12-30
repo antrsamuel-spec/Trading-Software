@@ -12,13 +12,13 @@ import { meteredFetch } from "../live/budget";
 import { KLINES_URL } from "../live/candleFeed";
 import { chartLayout, crosshairColors, palette, useThemeVersion } from "../theme";
 import { WindowTools } from "../components/WindowTools";
+import { market } from "../providers";
 import { timeframe } from "./command";
 import { LiveState, type ScreenProps } from "./parts";
 import { spotPair } from "./SpotScreen";
 import { replaceArg } from "./store";
 
 const STEPS = ["1m", "5m", "15m", "1h", "4h", "1d"];
-const SPOT_URL = (s: string, i: string, limit: number) => `https://data-api.binance.vision/api/v3/klines?symbol=${s.toUpperCase()}&interval=${i}&limit=${limit}`;
 /** Candles asked for at first, and on every look after that. */
 const FIRST = 1000, NEXT = 5;
 
@@ -28,12 +28,12 @@ interface Data { key: string; perp: Map<number, number>; spot: Map<number, numbe
 async function askSpot(contract: string, step: string, limit: number): Promise<Map<number, number> | null> {
   const pair = await spotPair(contract);
   if (!pair) return null;
-  return new Map([...await ask(SPOT_URL(pair.name, step, limit))].map(([t, d]) => [t, d / pair.factor]));
+  return new Map([...await ask(market().rest.spotCandles(pair.name, step, limit))].map(([t, d]) => [t, d / pair.factor]));
 }
 
 async function ask(url: string): Promise<Map<number, number>> {
   const r = await meteredFetch(url);
-  if (!r.ok) throw new Error(`Binance answered with an error (${r.status}).`);
+  if (!r.ok) throw new Error(`${market().name} answered with an error (${r.status}).`);
   return takerRows((await r.json()) as unknown[][]);
 }
 

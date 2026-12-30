@@ -9,14 +9,16 @@
 import { baseOf, NATIVE, nextStart, secondsOf, startOf } from "../chart/intervals";
 import { beat, expectFeed, quit } from "./health";
 import { meteredFetch } from "./budget";
-import { heartbeat, STREAM_HOST, type FeedDeps } from "./feed";
+import { market } from "../providers";
+import type { StreamEvent } from "../providers/types";
+import type { FeedDeps } from "./feed";
 import { convert, type Kline as Row } from "./splits";
 
 export interface LiveBar { time: number; open: number; high: number; low: number; close: number; volume: number; closed: boolean }
 
 export const INTERVAL_S: Record<string, number> = { "1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "6h": 21600, "12h": 43200, "1d": 86400, "1w": 604800, "1M": 2678400 };
-export const CANDLES_URL = (s: string, i: string) => `${STREAM_HOST}/market/stream?streams=${s.toLowerCase()}@kline_${i}/${s.toLowerCase()}@aggTrade/${heartbeat(s)}`;
-export const KLINES_URL = (s: string, i: string, limit: number) => `https://fapi.binance.com/fapi/v1/klines?symbol=${s.toUpperCase()}&interval=${i}&limit=${limit}`;
+export const CANDLES_URL = (s: string, i: string) => market().stream.candles(s, i);
+export const KLINES_URL = (s: string, i: string, limit: number) => market().rest.candles(s, i, { limit });
 const SEED_BARS = 200;
 const GRACE_MS = 20_000;
 /** A seed that failed is tried again after this long. */
@@ -26,8 +28,7 @@ const SETTLE_MS = 6_000;
 /** No message for this long: the picture is not live. */
 export const SILENT_MS = 10_000;
 
-interface Kline { t: number; o: string; h: string; l: string; c: string; v: string; x: boolean }
-interface Msg { e: string; E: number; k?: Kline; p?: string; q?: string; T?: number }
+type Candle = Extract<StreamEvent, { kind: "candle" }>;
 
 const deps = (): FeedDeps => ({ WebSocket: globalThis.WebSocket, fetch: meteredFetch, now: () => Date.now() });
 
@@ -106,20 +107,20 @@ export class CandleFeed {
   }
 
   onMessage(raw: string): void {
-    const outer = JSON.parse(raw) as { data?: Msg } & Msg;
-    const m = outer.data ?? outer;
-    const now = this.d.now();
-    if (!Number.isFinite(m.E)) return;
-    this.lastMessage = now;
-    beat(this.healthId, now, m.E);
-    this.delay = now - m.E;
-    this.retries = 0;
-    const began = this.state !== "live";
-    this.state = "live";
-    if (m.e === "markPriceUpdate") { if (began) this.emit(); return; }
-    if (m.e === "kline" && m.k) this.onKline(m.k, m.E);
-    else if (m.e === "aggTrade") this.onTrade(Number(m.p), Number(m.q), m.T!);
-    this.emit();
+    for (const m of market().stream.read(raw)) {
+      const now = this.d.now();
+      if (!Number.isFinite(m.at)) continue;
+      this.lastMessage = now;
+      beat(this.healthId, now, m.at);
+      this.delay = now - m.at;
+      this.retries = 0;
+      const began = this.state !== "live";
+      this.state = "live";
+      if (m.kind === "mark") { if (began) this.emit(); continue; }
+      if (m.kind === "candle") this.onKline(m);
+      else if (m.kind === "trade") this.onTrade(m.price, m.qty, m.time);
+      this.emit();
+    }
   }
 
   /** No stream of its own: the exchange's shorter candles, added up. */
@@ -145,15 +146,15 @@ export class CandleFeed {
     return t;
   }
 
-  private onKline(k: Kline, eventTime: number): void {
-    const bar: LiveBar = { time: k.t / 1000, open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v, closed: k.x };
+  private onKline(k: Candle): void {
+    const bar: LiveBar = { time: k.openMs / 1000, open: k.open, high: k.high, low: k.low, close: k.close, volume: k.volume, closed: k.closed };
     // A trade newer than this candle message has already moved the price.
     const t = this.lastTrade;
-    if (!k.x && t.T > eventTime && t.T < k.t + this.step * 1000) {
+    if (!k.closed && t.T > k.at && t.T < k.openMs + this.step * 1000) {
       bar.close = t.p; bar.high = Math.max(bar.high, t.p); bar.low = Math.min(bar.low, t.p);
     }
     this.bars.set(bar.time, bar);
-    if (k.x) this.final.add(bar.time);
+    if (k.closed) this.final.add(bar.time);
     while (this.bars.size > SEED_BARS * 2) this.bars.delete(this.bars.keys().next().value!);
   }
 

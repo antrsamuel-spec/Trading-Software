@@ -1,4 +1,5 @@
 import { liqMarks, type Recorded } from "../chart/liquidations";
+import { market } from "../providers";
 import { fetchRecordedLiq, mergeLiq } from "../chart/recordedLiq";
 import { recorderUrl } from "../live/recorderHistory";
 import { loadRecorder } from "../live/recorderSettings";
@@ -360,7 +361,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const ask = async () => {
       const rows = async (url: string) => { const r = await meteredFetch(url); if (!r.ok) throw new Error(String(r.status)); return takerRows((await r.json()) as unknown[][]); };
       const [perp, spot] = await Promise.allSettled([rows(KLINES_URL(takerMarket, takerStep, 1000)),
-        rows(`https://data-api.binance.vision/api/v3/klines?symbol=${takerMarket.toUpperCase()}&interval=${takerStep}&limit=1000`)]);
+        rows(market().rest.spotCandles(takerMarket, takerStep, 1000))]);
       if (gone || perp.status !== "fulfilled") return;
       takerRef.current = { perp: perp.value, spot: spot.status === "fulfilled" ? spot.value : null };
       setTakerTick((n) => n + 1);

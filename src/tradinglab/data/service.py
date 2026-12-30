@@ -194,7 +194,9 @@ class MarketDataService:
             if roll.provider_symbol == adapter.provider_symbol(spec)
             and pd.Timestamp(start) <= pd.Timestamp(roll.first_bar_utc) < pd.Timestamp(end)
         ]
-        if spec.roll is None:
+        if spec.expires:
+            continuity = f"Dated contract: it ends on {spec.expires.isoformat()}; nothing is rolled or adjusted."
+        elif spec.roll is None:
             continuity = CONTINUITY_PERPETUAL  # F-030: crypto perpetuals never roll
         else:
             continuity = CONTINUITY_PROVIDER if adapter.provides_continuous else CONTINUITY_BACK_ADJUSTED

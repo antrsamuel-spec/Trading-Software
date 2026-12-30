@@ -106,7 +106,7 @@ Checklist: `docs/DESKTOP-2.md`. All 20 items are built, checked and live.
 - Checked 30 December: 786 frontend tests; the Python and engine tests; the whole browser check in five parts. Two kinds of failure came from outside the code: Binance asking for a pause after two full runs in a row, and a quiet market moment; both passed when run again.
 
 ## Data connections (30 December, D-195)
-A second, empty build: no data source is asked for anything until its user connects it. Stage 1 is built and checked; the rest is in `docs/DATA-CONNECTIONS.md`.
+A second, empty build: no data source is asked for anything until its user connects it. Stages 1 and 2 are built (a provider layer with Binance as its first adapter, D-196, and dated crypto futures); stage 3 (Rithmic) waits for developer access. See `docs/DATA-CONNECTIONS.md`.
 
 ## Waiting for the owner
 

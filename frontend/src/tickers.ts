@@ -47,8 +47,10 @@ const BROAD = new Set(["Alpha", "Crypto", "Pre-Market", "Index"]);
 /** The name of a coin, a company, a fund, a metal ... */
 export function coinName(s: SymbolInfo): string {
   if (!isCoin(s)) return assetOf(s)?.name ?? s.base_asset ?? s.symbol;
-  return NAME.get(s.symbol) ?? NAME.get(s.base_asset ?? "") ?? s.base_asset ?? s.symbol;
+  const name = NAME.get(s.symbol) ?? NAME.get(s.base_asset ?? "") ?? s.base_asset ?? s.symbol;
+  return s.expires ? `${name}, ends ${endDay(s.expires)}` : name;
 }
+const endDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 const strip = (t: string) => t.replace(/^1000+/, "").replace(/^1M/, "");
 const rank = (s: SymbolInfo) => (isCoin(s) ? RANK.get(s.symbol) ?? RANK.get(strip(s.symbol)) : ASSET_RANK.get(s.base_asset ?? s.symbol)) ?? 10_000;
