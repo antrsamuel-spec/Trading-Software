@@ -27,14 +27,15 @@ Asked for on 30 December 2026. This is not legal advice: whether a source's term
 | Say "not connected" in each empty window | Today a window says the source could not be reached |
 | Read the terms of every source in the list | Several are unread (`docs/DATA-RIGHTS.md`) |
 
-## Stage 2: one shape for all providers (not built)
+## Stage 2: one shape for all providers (built)
 
-The sources above are switches: the code behind each still speaks that provider's own language. To add a second market-data provider, the screens must ask for "candles", "trades", "order book" and so on, and one adapter per provider answers. Binance is the first adapter. Steps, one at a time, each leaving the app working:
+The screens and live feeds ask a provider (`frontend/src/providers/`) for candles, trades, the order book, quotes and the figures of one market. Binance is the first and only adapter. It alone knows Binance's addresses and message formats; a test holds that.
 
-1. Markets list and candles.
-2. Live trades and the order book.
-3. Funding, open interest and liquidations (a provider may not have them: a screen then says so).
-4. Dated futures of crypto exchanges, on the same adapters.
+A second provider is one new file with the same parts (`types.ts`) and one call to `setMarket`. It says in a sentence what it does not publish, and the screen that asked shows that sentence as it shows any failed load.
+
+Dated futures of crypto coins (the quarterly contracts) are listed next to the perpetuals, with the day they end. They pay no funding, have no positioning data and no spot comparison.
+
+What still speaks Binance: the calculation engine (Python) has its own adapters for candles and trades, and its backtests read Binance's archive; the request-limit counter (`live/budget.ts`) and the calendar's list of new and closing markets follow Binance's rules.
 
 ## Stage 3: traditional futures (needs access first)
 
