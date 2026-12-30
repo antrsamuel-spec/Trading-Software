@@ -66,7 +66,7 @@ Full browser check of C1 to C3: 731 passed, 3 failed (an old layout count, fixed
 - Item 18, part: before costs, costs and net side by side with a warning; maker and taker fee presets (from the example on Binance's help page; the live fee table could not be read). Not built: slippage that grows with size or follows a recorded spread.
 - Item 17: the two drawdowns are explained and labelled (candle by candle against trade by trade; `tests/test_drawdowns.py`).
 
-Owner's rule since 29 December: finished, tested work is committed, merged and pushed without asking; Phase 5 needs a yes.
+Owner's rule since 29 December: finished, tested work is committed, merged and pushed without asking. The yes for Phase 5 came on 30 December.
 
 - Item 14, trades on the chart: click a row in the trade table. Checked in the browser at 1440x900 (entry line, markers); stop and target lines by unit test.
 
@@ -114,10 +114,16 @@ Checklist: `docs/DESKTOP-2.md`. All 20 items are built, checked and live.
 ## Not done
 
 - Item 5 (Telegram) and item 8 (Bybit; may not store or relay data until its terms are read).
-- Phases 4 (started) and 5 (needs a yes before it is merged).
+- Phase 4 (started).
 - Item 12: Deribit, Bybit, IMF, NASA EONET, Bluesky and the Copernicus legal notice were not readable.
 
-## Phase 5 on branch `phase-5` (29 December), not merged
+## Phase 5: usability and trimming (30 December)
+Approved by the owner; item by item in `docs/PHASE-5-PLAN.md`.
 
-- Item 33 time zone (D-191); items 35, 43, 47 list of everything (D-192).
-- Full browser check: parts 1 and 4 all pass (214, 70). Part 2 325 pass, 2 fail: the closing-time check read Chicago's zone letters; fixed, and those checks pass alone. Part 3 157 pass, 1 fail: the `edge-lead` tour, which passes alone.
+- Phone: two-row header, one window at a time with swipe, finger-sized controls.
+- Nothing under 12 px, readable contrast in every theme (held by a test).
+- Function bar list: favourites, main pages, then Advanced. Favourite markets in the search.
+- Charts: compare a second market, a list of drawings. News: chosen market first, muted words.
+- Keyboard resizing; bought and sold are never told apart by colour alone.
+- Time zones: the computer's own by default.
+- First visit: 28.3 MB (target 33 MB).
