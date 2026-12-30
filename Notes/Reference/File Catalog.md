@@ -779,6 +779,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/quant.test.ts` | Tests: quant track formulas and exercises ([[D-110 Quant track with Python exercises\|D-110]]) |
 | `frontend/src/quiet.test.ts` | A market nobody trades is not a dead connection ([[F-114 A quiet market was called not live\|F-114]]): Coca-Cola at Christmas sends no trade, no quote and no 24-hour figure for minutes |
 | `frontend/src/ranking.test.ts` | Tests: ranking backtest form; two-leg backtest form |
+| `frontend/src/readability.test.ts` | Brief item 34: nothing under 12 px, and text that can be read (WCAG AA, 4.5 to 1) in every theme |
 | `frontend/src/recordedLiq.test.ts` | Tests: liquidations the recorder kept |
 | `frontend/src/recorderHistory.test.ts` | Reading the recorder's saved order book into the heatmap (OBRIUM item 4) |
 | `frontend/src/referencePrice.test.ts` | Tests: the reference price of the hedging screens |

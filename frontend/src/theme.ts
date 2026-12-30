@@ -52,8 +52,8 @@ export const PRESETS: ThemePreset[] = [
   { id: "graphite", label: "Graphite", colors: { ...binance, bg: "#0e0e0f", surface: "#141416", raised: "#1b1b1e", border: "#242428",
     borderStrong: "#34343a", grid: "#19191c", text: "#ececec", muted: "#8e8e93", faint: "#5a5a60", accent: "#e5e5e5", orange: "#a1a1aa" } },
   { id: "paper", label: "Paper (light)", colors: { bg: "#f6f5f1", surface: "#ffffff", raised: "#efede7", border: "#e2dfd6", borderStrong: "#cdc9bd",
-    grid: "#f0eee8", text: "#1d1c19", muted: "#6b6860", faint: "#a29e94", accent: "#c98a00", orange: "#d9480f",
-    up: "#078a57", down: "#d6293e", neutral: "#8a877e" } },
+    grid: "#f0eee8", text: "#1d1c19", muted: "#6b6860", faint: "#a29e94", accent: "#855a00", orange: "#b83c0c",
+    up: "#066a44", down: "#bd1e31", neutral: "#8a877e" } },
 ];
 
 export interface LayoutTemplate { id: string; label: string; description: string }
