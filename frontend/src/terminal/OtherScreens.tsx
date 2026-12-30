@@ -176,7 +176,13 @@ export function Alarms({ i, page, meta, zone, symbol, visible }: ScreenProps) {
               <td><button type="button" className="term-x" aria-label="Remove this alarm" onClick={(e) => { e.stopPropagation(); removeAlarm(a.id); }}>×</button></td></tr>
           ))}</tbody>
         </table>
-        {alarms.length === 0 && <p className="muted term-note">No alarms yet.</p>}
+        {alarms.length === 0 && (
+          <div className="term-empty" id={`alrt-empty-${i}`}>
+            <p>No alarms yet. An alarm makes a sound and shows a notice when the price reaches the level you choose. Type a price above, or start with one near today's:</p>
+            {[["+1%", "When it rises 1 %"], ["-1%", "When it falls 1 %"]].map(([typed, label]) => <button key={typed} type="button" className="btn" data-quick={typed} disabled={now === null}
+              onClick={() => { if (now === null) return; const level = alarmLevel(typed!, now, symbol?.tick_size ?? 0.01); addAlarm(page.symbol, level, now); setDone(`Alarm set: ${page.symbol} at ${priceText(level, symbol)}.`); }}>{label}</button>)}
+          </div>
+        )}
         {alarms.some((a) => a.fired) && <button type="button" className="btn ghost" onClick={clearFired}>Remove reached alarms</button>}
         <p className="muted term-note">Alarms sound only while this page is open. Not a trading signal.</p>
       </div>
