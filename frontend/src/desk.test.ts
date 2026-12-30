@@ -6,7 +6,7 @@ import { DESKS } from "./terminal/desks";
 import { FN } from "./terminal/functions";
 import {
   BACKUP_KEY, closePanel, deleteDesktop, frontTool, MAIN, MAX_WINDOWS, openCells, openDesktop, openReady, openTool, openWindow, place, primaryChart,
-  renameDesktop, resetTerminalStore, saveAsDesktop, setChart, showAlone, shownTools, terminal, TERMINAL_KEY,
+  renameDesktop, resetTerminalStore, saveAsDesktop, setChart, showAlone, showTool, shownTools, terminal, TERMINAL_KEY,
 } from "./terminal/store";
 
 const kept = new Map<string, string>();
@@ -105,6 +105,14 @@ describe("at most six windows", () => {
     showAlone(command(null, "HP"));
     expect(terminal().current).toBe(MAIN);   // lessons never change a saved desktop
     expect(shown()).toContain("HP");
+  });
+
+  it("lets a lesson show a tool when all windows are taken", () => {
+    fill();   // on Main itself
+    showTool("portfolio");
+    expect(terminal().current).toBe(MAIN);
+    expect(shownTools()).toBe("portfolio");
+    expect(openCells(terminal())).toHaveLength(6);
   });
 });
 

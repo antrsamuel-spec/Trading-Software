@@ -44,7 +44,7 @@ import { CommandLine } from "./terminal/CommandLine";
 import { parseCommand } from "./terminal/command";
 import { MAIN, openDesktop, pickMenu, place as placeCommand, remember, showAlone, terminal } from "./terminal/store";
 import { TerminalTab } from "./terminal/TerminalTab";
-import { frontTool, openTool, shownTools, subscribeTerminal } from "./terminal/store";
+import { frontTool, openTool, showTool, shownTools, subscribeTerminal, turnTo } from "./terminal/store";
 import { showDrawBar } from "./chart/drawbar";
 import { isTool, toolBox, type ToolId } from "./terminal/tools";
 import { applyAppearance, loadAppearance, ThemeVersionContext, themeVersion, type Appearance } from "./theme";
@@ -84,7 +84,7 @@ export function App() {
   const here = useRef({ tab, place });
   const setTab = useCallback((wanted: Tab | null) => {
     // The tools are windows of the desktop: asking for one opens or raises its window there.
-    if (isTool(wanted)) openTool(wanted);
+    if (isTool(wanted)) turnTo(wanted);
     const next = isTool(wanted) ? "terminal" : wanted;
     const was = here.current, to = next === null ? null : placeOf(next) ?? was.place;
     if (next === was.tab) return;
@@ -134,6 +134,7 @@ export function App() {
     const stop = target ? lessonStops(target)[index]?.stop : undefined;
     if (!stop) return;
     setGuide({ lesson, index });
+    if (stop.kind === "tour" && isTool(stop.tab)) showTool(stop.tab);
     // "chart" is what older lessons call the price chart: it is a window of the desktop now.
     setTab((stop.kind === "chart" || stop.tab === "chart" ? "terminal" : stop.tab) as Tab);
   }, [setTab]);

@@ -2442,11 +2442,11 @@ try {
     await big3("122-terminal-nights");
     await go("TSLA GAPS");
     check("nights: GAPS cuts a year into nights and sessions", await ready(3, `p.querySelectorAll(".gaps-table tbody tr").length === 4 && !!p.querySelector("#gaps-dots-2 svg, #gaps-dots-2 canvas")`, 60000), (await inPanel(3, ".gaps-table tbody")).slice(0, 120));
-    const cases = (await rowsOf(".gaps-table tbody tr")).reduce((a, r) => a + num(r[1]), 0), named = Number((await inPanel(3, ".term-tools")).match(/(\d+) nights/)?.[1]);
+    const cases = (await rowsOf(".gaps-table tbody tr")).reduce((a, r) => a + num(r[1]), 0), named = Number((await inPanel(3, ".term-status")).match(/(\d+) nights/)?.[1]);
     check("nights: every night is in exactly one group", cases === named && cases > 150, `${cases} of ${named}`);
     await big3("123-terminal-gaps");
     await go("BTC GAPS");
-    check("nights: a coin is cut at the hours of New York", await ready(3, `p.querySelectorAll(".gaps-table tbody tr").length === 4`, 60000) && /New York|US stock/.test(await inPanel(3, ".term-tools") + await inPanel(3, ".gaps")), (await inPanel(3, ".term-tools")).slice(0, 120));
+    check("nights: a coin is cut at the hours of New York", await ready(3, `p.querySelectorAll(".gaps-table tbody tr").length === 4`, 60000) && /New York|US stock/.test(await inPanel(3, ".term-status") + await inPanel(3, ".gaps")), (await inPanel(3, ".term-status")).slice(0, 120));
 
     await go("KO DES");
     check("home market: DES names the exchange, its hours and the last dividend", await ready(3, `/US stock exchanges/.test(p.querySelector("#des-home-2")?.textContent ?? "") && !!p.querySelector("#des-home-2 [data-home]") && /Last dividend\\$0\\.\\d\\d/.test(p.querySelector("#des-home-2").textContent)`, 40000), (await inPanel(3, "#des-home-2")).slice(0, 200));
@@ -2849,7 +2849,7 @@ try {
     await js(`document.getElementById("load-go").click(); window.__old = true`);
     const back = await until(`!window.__old && !!document.getElementById("command")`, 180000);
     check("saving: putting the file back brings the notes back", back && /Funding fell/.test(await js(`localStorage.getItem("notes.v1")`)));
-    await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000); await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
+    await fourWindows(); await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);   // Main starts empty after a reload
     await js(`window.confirm = () => true`);
     await go("NOTE ALL"); await ready(3, `p.querySelectorAll("[data-note]").length === 1`);
     await tap("[data-note] .term-x");
@@ -3594,7 +3594,7 @@ try {
     const rail = () => js(`Math.round(document.querySelector(".ribbon")?.getBoundingClientRect().width ?? 0)`);
     await click("tab-terminal"); await sleep(2000);
     check("the frame layout puts a thin rail at the side and the layout row into the top bar",
-      (await js(`document.documentElement.dataset.layout`)) === "frame" && (await rail()) === 40 && (await js(`!!document.querySelector("#topbar-tools #desk-menu")`)), `${await rail()}`);
+      (await js(`document.documentElement.dataset.layout`)) === "frame" && (await rail()) === 40 && (await js(`!!document.querySelector("#topbar-tools #desk-select")`)), `${await rail()}`);
     await setValue("chart-type", "footprint"); await until(`!!document.querySelector("[data-footprint]")`, 90000); await sleep(1000);
     await rc("#chart"); const foot = await boxes();
     await part("foot.numbers"); await setValue("look-foot-content", "total"); await sleep(800);

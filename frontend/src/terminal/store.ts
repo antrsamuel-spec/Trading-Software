@@ -325,6 +325,20 @@ export function openTool(tool: ToolId, code?: string): string | null {
   return openWindow(code ?? FUNCTION_OF[tool]) === null ? FULL : null;
 }
 const FUNCTION_OF: Record<ToolId, string> = { news: "NEWS", research: "SIG", builder: "BLD", backtest: "BTST", optimize: "OPT", robustness: "ROB", portfolio: "PORT" };
+/** A page asks for a tool while six windows are open: the window in front turns into it, and its back arrow returns. */
+export function turnTo(tool: ToolId): void {
+  if (openTool(tool) !== null) runIn(terminal().active, { fn: FN(FUNCTION_OF[tool]), arg: "", symbol: null });
+}
+
+/** A lesson shows a tool, like showAlone: on Main, alone; with six windows open it takes one that shows a page, not a chart. */
+export function showTool(tool: ToolId): void {
+  openDesktop(MAIN);
+  const s = terminal(), open = openCells(s);
+  if (open.length >= MAX_WINDOWS && !open.some((i) => FN(s.panels[i]!.fn).tab === tool)) restorePanel([...open].reverse().find((i) => !CHART_FNS.includes(s.panels[i]!.fn)) ?? s.active);
+  turnTo(tool);
+  patchTerminal({ full: true });
+}
+
 /** The tools whose windows are in sight, the one in front first. */
 export function shownTools(s: TerminalState = terminal()): string {
   const seen = openCells(s).filter((i) => !s.full || i === s.active).sort((a, b) => Number(b === s.active) - Number(a === s.active));

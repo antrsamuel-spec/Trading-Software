@@ -306,3 +306,13 @@ h2.with-learn { display: flex; align-items: center; gap: 12px; }
 .ac-ex-out { margin: 8px 0 0; font: 12px/1.45 var(--font-mono); color: var(--text); white-space: pre-wrap; max-height: 240px; overflow: auto; }
 .math.display { margin: 12px 0; overflow-x: auto; overflow-y: hidden; text-align: center; }
 .math .katex { color: var(--text); font-size: 1.05em; }
+
+/* The learning paths, at the very top of the Academy (D-194). */
+.ac-paths { display: grid; gap: 8px; margin-bottom: 14px; }
+.ac-path-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ac-path-choices b { margin-right: 6px; font-size: 13px; }
+.ac-path-choices button { padding: 6px 12px; border-radius: 999px; }
+.ac-path-choices button[aria-checked="true"] { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
+.ac-path-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 28px; }
+.ac-basics-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 16px; border: 1px solid var(--accent-line); border-radius: var(--radius); background: var(--accent-soft); }
+.ac-basics-ask span { flex: 1 1 320px; }

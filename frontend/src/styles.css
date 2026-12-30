@@ -1346,7 +1346,6 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 .key-grid input { width: 44px; text-align: center; text-transform: uppercase; }
 
 /* Pieces of the top bar the user left out */
-:root[data-hide~="command"] .topbar .command-line,
 :root[data-hide~="prices"] .topbar .price-strip,
 :root[data-hide~="health"] .topbar .health,
 :root[data-hide~="bell"] .topbar .alarm-bell,

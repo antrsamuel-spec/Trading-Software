@@ -17,7 +17,8 @@ import { useAcademyNav } from "./guide";
 import { EXAMS, LESSON_BY_ID, LESSONS, lessonNumber } from "./lessons";
 import { Markdown } from "./Markdown";
 import { lessonStops, type Block, type Lesson } from "./parse";
-import { markDone, recordQuiz, recordStep, resetProgress, useProgress, type Progress } from "./progress";
+import { BASICS, PATH_BY_ID, PATHS, pathSections } from "./paths";
+import { choosePath, markDone, recordQuiz, recordStep, resetProgress, setBasics, useProgress, type Progress } from "./progress";
 
 export interface AcademyRoute {
   lesson: string | null;
@@ -41,9 +42,15 @@ function numberOf(lesson: Lesson): string {
   return lessonNumber(lesson, trackIndex(track), track.kind);
 }
 
-/** The first lesson not done yet: core phases in order, then electives by relevance. */
+/** The lessons of the chosen path in their order; every lesson where no path is chosen (D-194). */
+function pathLessons(progress: Progress): Lesson[] {
+  const path = PATH_BY_ID.get(progress.path);
+  return path ? pathSections(path, progress.basics[path.id] ?? false).flatMap((s) => s.lessons).flatMap((id) => LESSON_BY_ID.get(id) ?? []) : LESSONS;
+}
+
+/** The first lesson not done yet, in the order of the chosen path. */
 export function recommended(progress: Progress): Lesson | null {
-  return LESSONS.find((l) => !progress.done[l.id]) ?? null;
+  return pathLessons(progress).find((l) => !progress.done[l.id]) ?? null;
 }
 
 function Ring({ value, total }: { value: number; total: number }) {
@@ -62,7 +69,7 @@ function stopCount(lesson: Lesson) {
   return { charts: stops.filter((s) => s.stop.kind === "chart").length, tours: stops.filter((s) => s.stop.kind === "tour").length };
 }
 
-function LessonCard({ lesson, progress, next, onOpen }: { lesson: Lesson; progress: Progress; next: boolean; onOpen: () => void }) {
+function LessonCard({ lesson, progress, next, onOpen, place }: { lesson: Lesson; progress: Progress; next: boolean; onOpen: () => void; /** Its number on the chosen path. */ place?: number }) {
   const done = Boolean(progress.done[lesson.id]);
   const started = progress.step[lesson.id] !== undefined;
   const { charts, tours } = stopCount(lesson);
@@ -70,7 +77,7 @@ function LessonCard({ lesson, progress, next, onOpen }: { lesson: Lesson; progre
   return (
     <button type="button" className={`ac-card${done ? " done" : ""}${next ? " next" : ""}`} id={`lesson-${lesson.id}`} onClick={onOpen}>
       <span className="ac-card-top">
-        <span className="ac-num">{numberOf(lesson)}</span>
+        <span className="ac-num">{place ?? numberOf(lesson)}</span>
         {next && <span className="ac-tag next">Next up</span>}
         {done ? <span className="ac-check" title="Done">✓</span> : started && <span className="ac-tag">In progress</span>}
       </span>
@@ -87,14 +94,31 @@ function LessonCard({ lesson, progress, next, onOpen }: { lesson: Lesson; progre
   );
 }
 
+function ExamCard({ track, progress, onOpen }: { track: Track; progress: Progress; onOpen: (id: string) => void }) {
+  const exam = EXAMS.get(track.id)!, best = progress.exam[track.id];
+  return (
+    <div className="ac-demo ac-exam-card">
+      <div className="ac-demo-icon">✎</div>
+      <div className="ac-demo-text">
+        <b>Final test: {track.title}</b>
+        <span className="muted small">{exam.questions.length + exam.drills.length} questions · 80 % to pass
+          {best ? ` · best ${best.best}/${best.total}${best.passed ? " · passed ✓" : ""}` : ""}</span>
+      </div>
+      <button type="button" className="primary" id={`exam-${track.id}`} onClick={() => onOpen(`exam:${track.id}`)}>Take the test ▸</button>
+    </div>
+  );
+}
+
 function Home({ onOpen }: { onOpen: (id: string) => void }) {
   const progress = useProgress();
   const [query, setQuery] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
   const next = recommended(progress);
-  const done = LESSONS.filter((l) => progress.done[l.id]).length;
+  const path = PATH_BY_ID.get(progress.path), basics = path ? progress.basics[path.id] : undefined;
+  const mine = pathLessons(progress);
+  const done = mine.filter((l) => progress.done[l.id]).length;
   const last = progress.last ? LESSON_BY_ID.get(progress.last) : undefined;
-  const resume = last && !progress.done[last.id] ? last : next;
+  const resume = last && !progress.done[last.id] && mine.includes(last) ? last : next;
   const q = query.trim().toLowerCase();
   const match = (l: Lesson) => !q || [l.title, l.summary, ...l.steps.map((s) => s.title)].some((t) => t.toLowerCase().includes(q));
   const tracks = orderedTracks();
@@ -120,23 +144,51 @@ function Home({ onOpen }: { onOpen: (id: string) => void }) {
         <div className="ac-grid">
           {shown.map((l) => <LessonCard key={l.id} lesson={l} progress={progress} next={next?.id === l.id} onOpen={() => onOpen(l.id)} />)}
         </div>
-        {EXAMS.has(track.id) && !q && (
-          <div className="ac-demo ac-exam-card">
-            <div className="ac-demo-icon">✎</div>
-            <div className="ac-demo-text">
-              <b>Final test: {track.title}</b>
-              <span className="muted small">{EXAMS.get(track.id)!.questions.length + EXAMS.get(track.id)!.drills.length} questions · 80 % to pass
-                {progress.exam[track.id] ? ` · best ${progress.exam[track.id]!.best}/${progress.exam[track.id]!.total}${progress.exam[track.id]!.passed ? " · passed ✓" : ""}` : ""}</span>
-            </div>
-            <button type="button" className="primary" id={`exam-${track.id}`} onClick={() => onOpen(`exam:${track.id}`)}>Take the test ▸</button>
-          </div>
-        )}
+        {EXAMS.has(track.id) && !q && <ExamCard track={track} progress={progress} onOpen={onOpen} />}
       </section>
     );
   });
-  const total = LESSONS.length;
+  const total = mine.length;
+  // A path: its sections in order, each lesson with its number on the way.
+  let place = 0;
+  const parts = path && !q ? pathSections(path, basics ?? false).map((s, i) => {
+    const lessons = s.lessons.flatMap((id) => LESSON_BY_ID.get(id) ?? []), finished = lessons.filter((l) => progress.done[l.id]).length;
+    return (
+      <section key={s.title} className="ac-track core" id={`path-part-${i}`}>
+        <div className="ac-track-head">
+          <span className="ac-phase">Part {i + 1}</span>
+          <h4>{s.title}</h4>
+          <span className="ac-count">{finished}/{lessons.length}</span>
+          <span className="ac-bar"><i style={{ width: `${(finished / lessons.length) * 100}%` }} /></span>
+        </div>
+        <p className="ac-why muted">{s.why}</p>
+        <div className="ac-grid">{lessons.map((l) => <LessonCard key={l.id} lesson={l} place={++place} progress={progress} next={next?.id === l.id} onOpen={() => onOpen(l.id)} />)}</div>
+      </section>
+    );
+  }) : null;
+  // Final tests of the phases the path holds completely.
+  const exams = path ? tracks.filter((t) => EXAMS.has(t.id) && LESSONS.filter((l) => l.track === t.id).every((l) => mine.includes(l))) : [];
   return (
     <div className="panel academy" id="academy-home">
+      <nav className="ac-paths" id="ac-paths" aria-label="Your learning path">
+        <div className="ac-path-choices" role="radiogroup" aria-label="Learning path">
+          <b>Your path</b>
+          {[{ id: "all", title: "All lessons", summary: "Everything, by phase and track." }, ...PATHS].map((p) => (
+            <button key={p.id} type="button" role="radio" aria-checked={(path?.id ?? "all") === p.id} id={`path-${p.id}`} title={p.summary} onClick={() => choosePath(p.id)}>{p.title}</button>
+          ))}
+        </div>
+        <div className="ac-path-note">
+          <span className="muted small">{path ? path.summary : "Pick a path to see only the lessons that matter for it, in order. Your progress stays whichever you choose."}</span>
+          {path && basics !== undefined && <button type="button" className="btn ghost" id="ac-basics-change" onClick={() => setBasics(path.id, !basics)}>{basics ? "Leave out the basics" : "Add the basics"}</button>}
+        </div>
+        {path && basics === undefined && (
+          <div className="ac-basics-ask" id="ac-basics-ask">
+            <span><b>Start with the basics?</b> Reading price and this app's charts: {BASICS.lessons.length} lessons, {BASICS.lessons.reduce((n, id) => n + (LESSON_BY_ID.get(id)?.minutes ?? 0), 0)} minutes.</span>
+            <button type="button" className="primary" id="ac-basics-yes" onClick={() => setBasics(path.id, true)}>Include them</button>
+            <button type="button" id="ac-basics-skip" onClick={() => setBasics(path.id, false)}>Skip them</button>
+          </div>
+        )}
+      </nav>
       <header className="ac-hero">
         <span className="ac-hero-icon"><CapIcon size={30} /></span>
         <div className="ac-hero-text">
@@ -157,19 +209,25 @@ function Home({ onOpen }: { onOpen: (id: string) => void }) {
       <div className="ac-search-row">
         <input id="ac-search" type="search" placeholder="Search lessons, e.g. delta, stop, overfitting…" value={query}
           onChange={(e) => setQuery(e.target.value)} />
-        <span className="muted small">{LESSONS.reduce((n, l) => n + l.minutes, 0)} minutes in all · progress is kept in this browser</span>
+        <span className="muted small">{mine.reduce((n, l) => n + l.minutes, 0)} minutes {path ? "on this path" : "in all"} · progress is kept in this browser</span>
         <button type="button" id="ac-reset" className={confirmReset ? "danger" : ""}
           onClick={() => { if (confirmReset) { resetProgress(); setConfirmReset(false); } else setConfirmReset(true); }}
           onBlur={() => setConfirmReset(false)}>
           {confirmReset ? "Click again to reset" : "Reset progress"}
         </button>
       </div>
-      <h3 className="ac-section"><span>Core path</span><small>Required · learn in this order</small></h3>
-      {section("core")}
-      <h3 className="ac-section"><span>Quant track</span><small>Advanced · the mathematics and statistics of systematic trading, with Python exercises</small></h3>
-      {section("quant")}
-      <h3 className="ac-section"><span>Electives</span><small>Optional · sorted by relevance to this app</small></h3>
-      {section("elective")}
+      {parts ? <>
+        {parts}
+        {exams.length > 0 && <><h3 className="ac-section"><span>Final tests</span><small>For the phases this path covers completely</small></h3>
+          {exams.map((t) => <ExamCard key={t.id} track={t} progress={progress} onOpen={onOpen} />)}</>}
+      </> : <>
+        <h3 className="ac-section"><span>Core path</span><small>Required · learn in this order</small></h3>
+        {section("core")}
+        <h3 className="ac-section"><span>Quant track</span><small>Advanced · the mathematics and statistics of systematic trading, with Python exercises</small></h3>
+        {section("quant")}
+        <h3 className="ac-section"><span>Electives</span><small>Optional · sorted by relevance to this app</small></h3>
+        {section("elective")}
+      </>}
       {q && !LESSONS.some(match) && <p className="muted">No lesson matches "{query}".</p>}
     </div>
   );
@@ -289,8 +347,9 @@ function LessonView({ lesson, step, onRoute }: { lesson: Lesson; step: number; o
   const index = Math.min(Math.max(0, step), finalIndex);
   const stops = useMemo(() => lessonStops(lesson), [lesson]);
   const track = TRACK_BY_ID.get(lesson.track)!;
-  const order = LESSONS.indexOf(lesson);
-  const nextLesson = LESSONS[order + 1];
+  // On a path, "next" is the next lesson of the path; a lesson from elsewhere leads on as usual.
+  const path = PATH_BY_ID.get(progress.path), mine = pathLessons(progress), at = mine.indexOf(lesson);
+  const nextLesson = at >= 0 ? mine[at + 1] : LESSONS[LESSONS.indexOf(lesson) + 1];
   const done = Boolean(progress.done[lesson.id]);
   useEffect(() => recordStep(lesson.id, index), [lesson.id, index]);
   const go = (s: number) => onRoute({ lesson: lesson.id, step: s });
@@ -303,7 +362,7 @@ function LessonView({ lesson, step, onRoute }: { lesson: Lesson; step: number; o
     <div className="panel academy lesson" id="academy-lesson" data-lesson={lesson.id}>
       <div className="ac-crumbs">
         <button type="button" id="ac-home" onClick={() => onRoute({ lesson: null, step: 0 })}>◂ Academy</button>
-        <span className="muted">{trackLabel(track)}{track.kind === "elective" ? ` · optional · ${relevanceLabel(track.relevance).toLowerCase()}` : track.kind === "quant" ? " · quant track" : " · required"}</span>
+        <span className="muted">{path && at >= 0 ? `${path.title} · lesson ${at + 1} of ${mine.length}` : <>{trackLabel(track)}{track.kind === "elective" ? ` · optional · ${relevanceLabel(track.relevance).toLowerCase()}` : track.kind === "quant" ? " · quant track" : " · required"}</>}</span>
       </div>
       <div className="ac-lesson">
         <aside className="ac-outline">

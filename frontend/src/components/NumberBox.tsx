@@ -12,7 +12,8 @@ export function NumberBox({ value, min, max, step, onChange, ...rest }: Props) {
     onChange={(e) => {
       const text = e.target.value, v = Number(text);
       setDraft(text);
-      if (text !== "" && v >= min && v <= max) onChange(v);
+      // Typing passes through small numbers on the way, so one below the range waits; one above it counts as the largest.
+      if (text !== "" && v >= min) onChange(Math.min(max, v));
     }}
     onBlur={() => {
       if (draft !== null && draft !== "" && Number.isFinite(Number(draft))) onChange(Math.min(max, Math.max(min, Number(draft))));

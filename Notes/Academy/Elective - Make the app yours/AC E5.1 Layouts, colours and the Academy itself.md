@@ -31,8 +31,9 @@ Up: [[Academy Index]] · Previous: [[AC E4.6 Funding, dividends and splits in a 
 2. Colour themes and custom colours
 3. Chart backgrounds
 4. Your name
-5. Getting the most out of the Academy
-6. Check yourself (3 questions)
+5. Paths
+6. Getting the most out of the Academy
+7. Check yourself (3 questions)
 
 ## Step 1: Layout templates
 
@@ -91,7 +92,11 @@ Step 5 takes your name. The start page then asks **Where do you want to go, …?
 >
 > Step 5: type your name, then press **Start** to see it.
 
-## Step 5: Getting the most out of the Academy
+## Step 5: Paths
+
+At the very top of the Academy you can pick a **path**: day trader, scalper, prop firm trader, swing trader, options and gamma, systematic and quant, or longer term. A path shows only the lessons that matter for it, in numbered parts and in the order to learn them. When you pick one, it offers the basics (reading price and this app's charts), which you can include or skip and change later. **All lessons** shows everything by phase and track. What you have finished counts in every path.
+
+## Step 6: Getting the most out of the Academy
 
 - **Core path first.** The seven required phases build on each other. From Phase 3 on, each ends with a final test.
 - **Show on the chart.** Demonstrations work on the live data you have. The card under them reads the actual numbers, so the same demonstration shows something new on another day. You can change the symbol or timeframe while a demonstration is open: it recalculates.

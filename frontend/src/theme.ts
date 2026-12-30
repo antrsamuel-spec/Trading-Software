@@ -101,7 +101,7 @@ export const GROUP_COLORS = { a: "#9b7cf6", b: "#4f8cff", c: "#0ecb81", d: "#f0b
 
 /** Pieces of the top bar that can be left out (customisation C5). Alerts still ring with the bell hidden. */
 export const TOPBAR_PARTS = [
-  { id: "command", label: "Command field (Ctrl+K)" }, { id: "prices", label: "Live prices" }, { id: "health", label: "Data health" },
+  { id: "prices", label: "Live prices" }, { id: "health", label: "Data health" },
   { id: "bell", label: "Alerts bell" }, { id: "event", label: "Next event countdown" }, { id: "zone", label: "Time zone" },
 ];
 const hidden = (v: unknown): string[] => TOPBAR_PARTS.map((p) => p.id).filter((id) => Array.isArray(v) && v.includes(id));

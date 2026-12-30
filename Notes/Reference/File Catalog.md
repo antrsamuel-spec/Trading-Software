@@ -259,7 +259,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/academy/lessons/p2-4-data-quality.lesson` | [[AC 2.4 Where the data comes from and how it is checked]] |
 | `frontend/src/academy/lessons/p2-5-chart-layouts.lesson` | [[AC 2.5 Several charts, indicators and resizing]] |
 | `frontend/src/academy/lessons/p2-6-live-charts.lesson` | [[AC 2.6 Live candles and the orderbook]] |
-| `frontend/src/academy/lessons/p2-7-terminal-commands.lesson` | [[AC 2.7 The desktop and its command line]] |
+| `frontend/src/academy/lessons/p2-7-terminal-commands.lesson` | [[AC 2.7 The desktop and its function bar]] |
 | `frontend/src/academy/lessons/p2-8-terminal-functions.lesson` | [[AC 2.8 The terminal's functions]] |
 | `frontend/src/academy/lessons/p2-9-market-monitor.lesson` | [[AC 2.9 The whole market at a glance]] |
 | `frontend/src/academy/lessons/p3-01-aggressor.lesson` | [[AC 3.1 Bid, ask and the aggressor]] |
@@ -408,17 +408,20 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/academy/lessons/q8-05-two-legs.lesson` | [[AC Q8.5 Two legs, one position - spot plus perpetual]] |
 | `frontend/src/academy/lessons/q8-06-margin-simulator.lesson` | [[AC Q8.6 A margin and liquidation simulator]] |
 | `frontend/src/academy/lessons/q8-07-locked-rules.lesson` | [[AC Q8.7 Locked rules and a counter that cannot forget]] |
+| `frontend/src/academy/paths.ts` | Academy paths ([[D-194 The Academy has learning paths\|D-194]]): for one kind of trading, the lessons that matter for it, in clear sections and in the order to learn them |
 
 ### Terminal
 
 | File | Purpose |
 |---|---|
 | `frontend/src/terminal/Calculator.tsx` | OVME ([[D-127 Options and stress tests in the browser\|D-127]]): price, Greeks and profit of one option or of several together, and what happens if the market changes |
-| `frontend/src/terminal/CommandLine.tsx` | The command line in the top bar ([[D-123 Terminal with a command line\|D-123]]): on every tab, for every market and function |
+| `frontend/src/terminal/Catalogue.tsx` | Every page of the app with the code that opens it: what the function bar shows before anything is typed ([[D-193 The terminal is an empty desktop with windows\|D-193]]) |
+| `frontend/src/terminal/CommandLine.tsx` | The function bar in the top bar ([[D-123 Terminal with a command line\|D-123]], [[D-193 The terminal is an empty desktop with windows\|D-193]]): every market and page |
 | `frontend/src/terminal/CompareScreens.tsx` | Markets next to each other ([[D-125 Coin pages and comparisons\|D-125]]): COMP, several coins on one scale, and CORR, how closely a list moves together |
 | `frontend/src/terminal/CotScreen.tsx` | COT: who holds the futures ([[D-151 Futures positions count from their publication\|D-151]]) |
 | `frontend/src/terminal/CvdScreen.tsx` | CVD: cumulative volume delta in a window of its own, perpetual and spot, from the exchange's own candles, which say how much of each was bought by the side that took the price |
 | `frontend/src/terminal/DataScreen.tsx` | DATA ([[D-144 Options desk, rates and the world\|D-144]]): choose a set of data, look at it, save it as a file for a spreadsheet |
+| `frontend/src/terminal/DeskBar.tsx` | The desktop's part of the top bar: the coin of the window in front, and the list of saved desktops ([[D-193 The terminal is an empty desktop with windows\|D-193]]) |
 | `frontend/src/terminal/DeskTools.tsx` | What the chart windows share on the desktop: the drawing tool's bar and the keyboard shortcuts ([[D-108 Drawings alarms shortcuts setups\|D-108]], [[D-121 Chart names and one floating drawing bar\|D-121]], [[D-132 A quieter, professional design\|D-132]]) |
 | `frontend/src/terminal/EconomyScreens.tsx` | The world economy ([[D-126 World economy from official sources\|D-126]]): ECON all countries, COUN one, FX currencies |
 | `frontend/src/terminal/EdgeScreens.tsx` | Pages that look for an edge ([[D-149 Hours, leaders, similar times and pairs\|D-149]]): SEAS (hours, weekdays, months), LEAD (who moves first), LIKE (times that looked like this one) and PAIR (two markets that belong together) |
@@ -432,7 +435,6 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/HomeFacts.tsx` | The part of DES about a stock, fund, metal or currency ([[D-145 Every market, and the exchange behind it\|D-145]]): what the contract follows and whether that is open |
 | `frontend/src/terminal/ImportBox.tsx` | JRNL: trades from an exchange's CSV file, with the columns chosen by hand where the guess is wrong (brief item 26) |
 | `frontend/src/terminal/JournalScreen.tsx` | JRNL ([[D-157 The trade journal counts in R and stays in the browser\|D-157]]): your own trades, one line each, counted in R, and whether there are enough of them to say anything |
-| `frontend/src/terminal/Launcher.tsx` | The list of everything that can be opened on the desktop, with a field to search it |
 | `frontend/src/terminal/LiqScreen.tsx` | LIQ: dollar liquidity ([[D-153 Dollar liquidity counts late\|D-153]]) |
 | `frontend/src/terminal/MarketScreens.tsx` | The terminal's lists and pages about markets ([[D-123 Terminal with a command line\|D-123]]): W, MOST, DES, HP, FUND, OI, QR |
 | `frontend/src/terminal/MonitorScreens.tsx` | The market monitor ([[D-124 Market monitor and fluid charts\|D-124]]): MAP, the whole market as a picture, and SECT, the market by sector |
@@ -451,8 +453,9 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/ShippingScreen.tsx` | SHIP ([[D-144 Options desk, rates and the world\|D-144]]): traffic through the world's straits, ports seen from space, and the ships in the Baltic Sea now |
 | `frontend/src/terminal/SizeScreen.tsx` | "BTC RISK SIZE": how large a position may be for the money one is prepared to lose (OBRIUM item 10) |
 | `frontend/src/terminal/SpotScreen.tsx` | SPOT: the spot market next to the perpetual contract ([[D-152 The spot market next to the contract\|D-152]]) |
-| `frontend/src/terminal/TerminalTab.tsx` | The desktop ([[D-123 Terminal with a command line\|D-123]], one for charts and tools): empty at first, then windows that float, overlap, dock into set areas, shrink to the taskbar, each showing one function for one market |
+| `frontend/src/terminal/TerminalTab.tsx` | The desktop ([[D-123 Terminal with a command line\|D-123]], [[D-193 The terminal is an empty desktop with windows\|D-193]]): nothing but the background until a function is opened; then up to six windows that float, overlap and can be dropped into set places, each showing one function for one market |
 | `frontend/src/terminal/ToolScreen.tsx` | A tool (News, Backtest and the rest) as a window: it borrows the box the app built the tool into ([[D-189 The tool tabs are desktop windows too\|D-189]]) |
+| `frontend/src/terminal/WindowFoot.tsx` | The strip at the bottom of a window ([[D-193 The terminal is an empty desktop with windows\|D-193]]): the gear that opens the window's settings, and the page's status beside it |
 | `frontend/src/terminal/WorldScreens.tsx` | GLOB ([[D-144 Options desk, rates and the world\|D-144]]): the world on one page: satellite pictures, day and night, sea lanes, straits, storms, earthquakes, ships |
 | `frontend/src/terminal/backup.ts` | Everything you made in this app as one file, and back ([[D-128 Screener, news search, notes and files\|D-128]]): settings, lists, notes, alarms, drawings, positions, progress in the Academy, strategies and portfolios |
 | `frontend/src/terminal/command.ts` | Reads what was typed on the command line ([[D-123 Terminal with a command line\|D-123]]): a market, a function, or both, in either order, and what the function needs |
@@ -476,7 +479,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/prop.ts` | The prop firm guard (brief item 27): the limits the owner typed in, against the trades in the journal |
 | `frontend/src/terminal/screen.ts` | The maths behind EQS, the market screener ([[D-128 Screener, news search, notes and files\|D-128]]): what can be asked, how a condition is written, and which markets fit |
 | `frontend/src/terminal/sectors.ts` | Sectors of the crypto market ([[D-124 Market monitor and fluid charts\|D-124]]), from the exchange's own categories, and of stocks, metals, energy and currencies ([[D-145 Every market, and the exchange behind it\|D-145]]), from the app's own table |
-| `frontend/src/terminal/store.ts` | The desktop's state ([[D-123 Terminal with a command line\|D-123]], one desktop for charts and tools): up to twelve windows per desktop tab, floating or docked in set areas ([[D-130 Panels and charts in a free arrangement\|D-130]]), each with a market, a function and a colour |
+| `frontend/src/terminal/store.ts` | The desktop's state ([[D-123 Terminal with a command line\|D-123]], [[D-193 The terminal is an empty desktop with windows\|D-193]]): one desktop on screen with at most six windows, each with a market, a function and a colour |
 | `frontend/src/terminal/strength.ts` | The maths behind PERF ([[D-145 Every market, and the exchange behind it\|D-145]]): how markets did over several periods, how unusual that was for each of them, and who is strong against the others |
 | `frontend/src/terminal/tools.ts` | The tools that used to be tabs of their own, as desktop windows ([[D-189 The tool tabs are desktop windows too\|D-189]]) |
 | `frontend/src/terminal/treemap.ts` | Rectangles whose areas match their values, as close to squares as possible ([[D-124 Market monitor and fluid charts\|D-124]]; "squarified" treemap) |
@@ -571,6 +574,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | File | Purpose |
 |---|---|
 | `frontend/src/chart/anchoredVwap.ts` | Volume-weighted average price from a candle the user chose (OBRIUM item 21): sum of price × volume ÷ sum of volume |
+| `frontend/src/chart/backing.ts` | What lies behind a chart's drawings ([[D-193 The terminal is an empty desktop with windows\|D-193]]): filled under volume bars, footprint cells and profiles, so that grid lines stop at them instead of running through |
 | `frontend/src/chart/bubbles.ts` | Large trades as circles on the candles (brief item 25) |
 | `frontend/src/chart/cvd.ts` | Cumulative volume delta (the CVD window): bought minus sold of each candle, added up |
 | `frontend/src/chart/dayLayer.ts` | Two layers for whole days on the price chart ([[D-144 Options desk, rates and the world\|D-144]]) |
@@ -598,6 +602,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/setups.ts` | Chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]): a timeframe, a chart style and a set of indicators saved under a name and applied to a chart in one click |
 | `frontend/src/chart/shortcuts.ts` | Single-key shortcuts of the chart, which the user can change (customisation C5) |
 | `frontend/src/chart/sky.ts` | Quiet moving backgrounds behind the price charts ([[D-140 A globe, depth and quiet skies\|D-140]]): a night sky, an aurora, slow constellations and a deep field of stars flying past |
+| `frontend/src/chart/snap.ts` | Where a window of the desktop opens, and the places it can be dropped into for one to six windows |
 | `frontend/src/chart/stage.ts` | The empty start screen of Charts and Terminal (W1, [[D-177 The empty start screen\|D-177]]): what it shows, set in boxes like a chart's, and the user's own picture or video, which stays in this browser |
 | `frontend/src/chart/style.ts` | How a candle chart looks ([[D-107 Chart style and live prices\|D-107]]): candle style, price scale, crosshair and grid, per chart |
 | `frontend/src/chart/takerDelta.ts` | Delta from the exchange's own candles, which say how much of each was bought by the side that took the price (brief item 25): for the perpetual contract and the spot market, and where price and the perpetual's running total disagree |
@@ -642,6 +647,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/LockedTests.tsx` | The locked tests under "One condition" ([[D-156 A locked test counts only what came after it\|D-156]]): check later what came after the day a rule was fixed |
 | `frontend/src/components/LookBoxes.tsx` | Small boxes that change a chart ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]): one box per thing, further boxes for its parts, all made from a Model (chart/look.ts) |
 | `frontend/src/components/NewsTab.tsx` | News tab: headlines, and the notices on every tab ([[D-101 News tab and alerts\|D-101]], [[D-128 Screener, news search, notes and files\|D-128]]) |
+| `frontend/src/components/NumberBox.tsx` | The box beside a slider ([[D-193 The terminal is an empty desktop with windows\|D-193]]): what is typed here may go past the slider's end |
 | `frontend/src/components/PriceStrip.tsx` | Live prices in the top bar ([[D-107 Chart style and live prices\|D-107]]) |
 | `frontend/src/components/RankingBacktest.tsx` | Backtest of a ranking over many coins ([[D-135 Ranking backtest over the largest coins\|D-135]]): rank, hold the top and the bottom, rebalance |
 | `frontend/src/components/RecorderHistory.tsx` | Reads the order book the user's own recorder saved into the heatmap (OBRIUM item 4) |
@@ -653,13 +659,13 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/ShortcutKeys.tsx` | The list of keys, each changeable (customisation C5) |
 | `frontend/src/components/Spark.tsx` | A small line without scales: the shape of the past, beside a number that says the rest |
 | `frontend/src/components/StackChart.tsx` | Bars made of parts, with the sum as a line ([[D-144 Options desk, rates and the world\|D-144]]) |
-| `frontend/src/components/Stage.tsx` | The empty start screen (W1, [[D-177 The empty start screen\|D-177]]): the user's background and words, and the buttons that open the first window |
+| `frontend/src/components/Stage.tsx` | The empty desktop ([[D-177 The empty start screen\|D-177]], [[D-193 The terminal is an empty desktop with windows\|D-193]]): only the user's background and words |
 | `frontend/src/components/SurfaceChart.tsx` | Volatility surface that can be turned ([[D-127 Options and stress tests in the browser\|D-127]]) |
 | `frontend/src/components/Tiles.tsx` | Panels that can be moved and resized freely ([[D-130 Panels and charts in a free arrangement\|D-130]]), used by the Chart tab and the Terminal |
 | `frontend/src/components/TradeChart.tsx` | The run's candles with its trades marked; the chosen trade has its entry, stop and target drawn and is in view (item 14) |
 | `frontend/src/components/TradeTapePanel.tsx` | The trade-list window (W3, [[D-180 A trade-list window\|D-180]]): every trade as it happens, set up in boxes |
 | `frontend/src/components/TwoLegBacktest.tsx` | Backtest of a hedged trade ([[D-136 Spot and perpetual as one position\|D-136]]): buy the coin, short its perpetual, collect the funding |
-| `frontend/src/components/WorkspaceTabs.tsx` | The desktop tabs ([[D-173 Chart tabs and a movable rail\|D-173]]): choose, add, rename (double-click), drag into order, duplicate, close and bring back |
+| `frontend/src/components/WindowTools.tsx` | A window's settings and status line ([[D-193 The terminal is an empty desktop with windows\|D-193]]): a page hands its controls to the drawer behind the gear at the bottom left, and its status to the line beside it |
 | `frontend/src/components/WorldClocks.tsx` | Local time in the large trading cities ([[D-144 Options desk, rates and the world\|D-144]]), bright by day and faint once the sun is down there |
 | `frontend/src/components/WorldGlobe.tsx` | The globe above the headlines ([[D-140 A globe, depth and quiet skies\|D-140]]) and on the world page ([[D-144 Options desk, rates and the world\|D-144]]): turn it, zoom it, click a country |
 | `frontend/src/components/WorldMap.tsx` | The same world laid flat ([[D-144 Options desk, rates and the world\|D-144]]): drag to move, scroll to zoom, down to 60 metres to a pixel |
@@ -688,6 +694,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/api/energy.js` | The US energy agency's newest weekly figures for the website ([[D-144 Options desk, rates and the world\|D-144]]); reached as /feeds/energy.json |
 | `frontend/src/App.tsx` | The page itself: tabs, top bar, settings and the command line |
 | `frontend/src/academy.test.ts` | Tests: academy lessons; courses ([[D-104 One course per topic\|D-104]]); lesson format; chart demonstrations; indicator helpers; footprint demonstrations |
+| `frontend/src/academyCommand.test.ts` | "x academy" on the function bar opens the lesson of that page ([[D-193 The terminal is an empty desktop with windows\|D-193]]) |
 | `frontend/src/account/AccountGate.tsx` | The way in ([[D-138 Accounts and a start page\|D-138]]): sign in or create an account, then the app |
 | `frontend/src/account/Orbit.tsx` | The earth in black and white, turning slowly behind the way in and the start page ([[D-140 A globe, depth and quiet skies\|D-140]]) |
 | `frontend/src/account/StartPage.tsx` | The start page ([[D-138 Accounts and a start page\|D-138]]): choose where to go |
@@ -699,6 +706,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/anchoredVwap.test.ts` | Tests: anchored VWAP |
 | `frontend/src/appearance.test.ts` | Tests: appearance |
 | `frontend/src/assets.ts` | What the contracts on stocks, funds, metals, energy and currencies follow ([[D-145 Every market, and the exchange behind it\|D-145]]): a readable name, a sector and, for funds that multiply a daily move, what they follow and how many times |
+| `frontend/src/backing.test.ts` | Grid lines stop at volume bars, profiles and footprint cells ([[D-193 The terminal is an empty desktop with windows\|D-193]]) |
+| `frontend/src/beyond.test.ts` | Typed numbers may go past a slider's end, and the footprint profile can be made much wider ([[D-193 The terminal is an empty desktop with windows\|D-193]]) |
 | `frontend/src/bubbles.test.ts` | Tests: large trades |
 | `frontend/src/budget.test.ts` | Tests: what the page may still ask Binance ([[F-117 Too many requests and no brake\|F-117]]); the metered fetch |
 | `frontend/src/builder.test.ts` | Tests: strategy builder helpers |
@@ -712,7 +721,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/datasets.test.ts` | Tests: data as files |
 | `frontend/src/dayLayer.test.ts` | Tests: the range that options expected ([[D-144 Options desk, rates and the world\|D-144]]); time quarters ([[D-144 Options desk, rates and the world\|D-144]]) |
 | `frontend/src/derivFeed.test.ts` | Tests: funding, liquidations and open interest |
-| `frontend/src/desk.test.ts` | One desktop for charts and every tool: what was saved before is taken over, windows open, shrink and come back |
+| `frontend/src/desk.test.ts` | The desktop: a main desktop that starts empty, saved desktops that keep themselves, at most six windows, and what was stored before |
 | `frontend/src/drawBar.test.ts` | Tests: drawing bar settings; drawing tools; clicking drawings ([[D-122 Clickable drawings and a tool catalogue\|D-122]]); chart names ([[D-121 Chart names and one floating drawing bar\|D-121]]); nothing hides behind the bar or the options ([[D-122 Clickable drawings and a tool catalogue\|D-122]]) |
 | `frontend/src/economy.test.ts` | Tests: economies ([[D-126 World economy from official sources\|D-126]]); economic calculations; answers of the sources; US figures: asked rarely; what inflation is made of ([[D-144 Options desk, rates and the world\|D-144]]); results of past events and more |
 | `frontend/src/edge.test.ts` | Tests: SEAS; LEAD; LIKE; PAIR |
@@ -760,6 +769,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/options.test.ts` | Tests: option prices ([[D-127 Options and stress tests in the browser\|D-127]]); option chain; positions of several options; the live feed; past volatility; stress tests and more |
 | `frontend/src/orderflow.test.ts` | Tests: order-flow selection; builder risk settings (A-01) |
 | `frontend/src/outside.test.ts` | Tests: spot against the contract ([[D-152 The spot market next to the contract\|D-152]]); who holds the futures ([[D-151 Futures positions count from their publication\|D-151]]); liquidity and mood ([[D-153 Dollar liquidity counts late\|D-153]] to [[D-155 Attention is read from Wikipedia two days late\|D-155]]) |
+| `frontend/src/paths.test.ts` | The Academy's learning paths ([[D-194 The Academy has learning paths\|D-194]]) |
 | `frontend/src/portfolio.test.ts` | Tests: portfolio display |
 | `frontend/src/proTools.test.ts` | Tests: market search prices ([[D-108 Drawings alarms shortcuts setups\|D-108]]); drawings ([[D-108 Drawings alarms shortcuts setups\|D-108]]); price alarms ([[D-108 Drawings alarms shortcuts setups\|D-108]]); chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]); one price connection for several users ([[D-108 Drawings alarms shortcuts setups\|D-108]]) |
 | `frontend/src/profileMore.test.ts` | Tests: volume profile: the rest of item 20 |
@@ -779,6 +789,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/shortcuts.test.ts` | Tests: keyboard shortcuts the user can change |
 | `frontend/src/signals.test.ts` | Tests: Builder strategy signals for alerts |
 | `frontend/src/sizing.test.ts` | Tests: position size |
+| `frontend/src/snap.test.ts` | The places a window can be dropped into, for each number of open windows (the owner's desktop, item 12) |
 | `frontend/src/stage.test.ts` | The empty start screens of Charts and Terminal ([[D-177 The empty start screen\|D-177]]) |
 | `frontend/src/styles.css` | All styles; colours come from theme.ts ([[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]], [[D-087 Layout templates and colour customisation\|D-087]]) |
 | `frontend/src/sync.test.ts` | Tests: sync to the own recorder |
@@ -919,6 +930,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `config/splits.toml` | Share splits of contracts, with their sources; older prices are converted with it ([[D-146 Splits and payments count everywhere\|D-146]]); searched with scripts/find_splits.py |
 | `docs/CUSTOMIZATION.md` | The plan for changing everything in the app, in stages ([[D-168 Every chart setting is declared once and opens in its own box\|D-168]]) |
 | `docs/DATA-RIGHTS.md` | What each data source's own terms allow: show, keep, pass on, and how to name it ([[D-167 Every data source has its rights written down\|D-167]]) |
+| `docs/DESKTOP-2.md` | Checklist of the owner's second description of the desktop and the Academy paths ([[D-193 The terminal is an empty desktop with windows\|D-193]]) |
 | `docs/PHASE-5-PLAN.md` | What is left of the last phase (usability and trimming), and the two choices only the owner can make |
 | `docs/RECORDER.md` | How to run the always-on recorder, what it keeps, and where else it could run ([[D-169 The recorder runs on the user's own machine and writes down its gaps\|D-169]]) |
 | `docs/WORKSPACE.md` | Plan for the window workspace: empty start screen, floating and snapping windows, deep settings |
