@@ -1,6 +1,6 @@
 /** Binance's USD-M perpetual futures, as the first provider (D-196): its addresses and its message formats. */
 import type { DepthSnapshot } from "../live/orderBook";
-import type { MarketProvider, StreamEvent, Ticker24h, Trade } from "./types";
+import type { Ask, FundingPayment, Kline, MarketProvider, StreamEvent, Ticker24h, Trade } from "./types";
 
 export const BINANCE_STREAM = "wss://fstream.binance.com";
 const API = "https://fapi.binance.com/fapi/v1", DATA = "https://fapi.binance.com/futures/data", SPOT = "https://data-api.binance.vision/api/v3";
@@ -48,6 +48,8 @@ function read(message: unknown): StreamEvent[] {
   return (Array.isArray(data) ? data : [data]).map((d) => one(d as Wire, outer?.stream ?? ""));
 }
 
+interface WirePayment { fundingTime: number; fundingRate: string; markPrice?: string; rateType?: string }
+export const readPayment = (r: WirePayment): FundingPayment => ({ time: r.fundingTime, rate: Number(r.fundingRate), mark: Number(r.markPrice) || null, dividend: r.rateType === "Special" });
 interface WireTrade { a: number; T: number; p: string; q: string; m: boolean }
 
 export function parseTickers(rows: unknown): Map<string, Ticker24h> {
@@ -60,10 +62,14 @@ export function parseTickers(rows: unknown): Map<string, Ticker24h> {
   return out;
 }
 
+async function shares(ask: Ask, list: string, symbol: string, period: string): Promise<{ time: number; long: number }[]> {
+  const rows = await ask(`${DATA}/${list}?symbol=${up(symbol)}&period=${period}&limit=500`) as { longAccount: string; timestamp: number }[];
+  return rows.map((r) => ({ time: r.timestamp, long: Number(r.longAccount) }));
+}
+
 export const binance: MarketProvider = {
   id: "binance",
   name: "Binance",
-  has: { book: true, funding: true, openInterest: true, liquidations: true, spot: true },
   stream: {
     candles: (s, i) => path("market", [`${low(s)}@kline_${i}`, `${low(s)}@aggTrade`, heartbeat(s)]),
     book: (s) => path("public", [`${low(s)}@depth@100ms`, BOOK_HEARTBEAT]),
@@ -78,6 +84,9 @@ export const binance: MarketProvider = {
   },
   rest: {
     candles: (s, i, o = {}) => `${API}/klines?symbol=${up(s)}&interval=${i}${o.from === undefined ? "" : `&startTime=${o.from}`}${o.to === undefined ? "" : `&endTime=${o.to}`}${o.limit === undefined ? "" : `&limit=${o.limit}`}`,
+    readCandles: (a) => a as Kline[],
+    quote: (s) => `${API}/ticker/bookTicker?symbol=${up(s)}`,
+    readQuote: (a) => { const q = a as { bidPrice: string; bidQty: string; askPrice: string; askQty: string; time: number }; return { bid: Number(q.bidPrice), ask: Number(q.askPrice), bidSize: Number(q.bidQty), askSize: Number(q.askQty), time: q.time }; },
     bookSnapshot: (s) => `${API}/depth?symbol=${up(s)}&limit=1000`,
     readBookSnapshot: (a) => a as DepthSnapshot,
     recentTrades: (s) => `${API}/aggTrades?symbol=${up(s)}&limit=1000`,
@@ -92,5 +101,34 @@ export const binance: MarketProvider = {
     readOpenInterestDay: (a) => (a as { timestamp: number; sumOpenInterest: string }[]).map((r) => ({ time: r.timestamp, value: Number(r.sumOpenInterest) })),
     spotCandles: (m, i, limit) => `${SPOT}/klines?symbol=${up(m)}&interval=${i}&limit=${limit}`,
     spotMarkets: () => `${SPOT}/ticker/price`,
+    readSpotMarkets: (a) => (a as { symbol: string }[]).map((m) => m.symbol),
+  },
+  facts: {
+    async indexMembers(ask, s) {
+      const r = await ask(`${API}/constituents?symbol=${up(s)}`) as { constituents?: { exchange: string; symbol: string; price: string; weight: string }[] };
+      return (r.constituents ?? []).map((c) => ({ exchange: c.exchange, market: c.symbol, price: Number(c.price), weight: Number(c.weight) }));
+    },
+    async premiumHistory(ask, s) {
+      const rows = await ask(`${API}/premiumIndexKlines?symbol=${up(s)}&interval=1h&limit=500`) as (string | number)[][];
+      return rows.map((r) => ({ time: Number(r[0]) / 1000, value: Number(r[4]) * 100 }));
+    },
+    async fundingLimits(ask) {
+      const rows = await ask(`${API}/fundingInfo`) as { symbol: string; adjustedFundingRateCap: string; adjustedFundingRateFloor: string }[];
+      return new Map(rows.map((r) => [r.symbol, { cap: Number(r.adjustedFundingRateCap), floor: Number(r.adjustedFundingRateFloor) }]));
+    },
+    async fundingPayments(ask, s, o) {
+      const rows = await ask(`${API}/fundingRate?symbol=${up(s)}&limit=${o.limit}${o.from === undefined ? "" : `&startTime=${o.from}`}${o.to === undefined ? "" : `&endTime=${o.to}`}`) as WirePayment[];
+      return rows.map(readPayment);
+    },
+    async openInterestHistory(ask, s, period, o) {
+      const rows = await ask(`${DATA}/openInterestHist?symbol=${up(s)}&period=${period}&limit=500${o ? `&startTime=${o.from}&endTime=${o.to}` : ""}`) as { sumOpenInterest: string; sumOpenInterestValue: string; timestamp: number }[];
+      return rows.map((r) => ({ time: r.timestamp, contracts: Number(r.sumOpenInterest), usd: Number(r.sumOpenInterestValue) }));
+    },
+    accountsLong: (ask, s, period) => shares(ask, "globalLongShortAccountRatio", s, period),
+    topPositionsLong: (ask, s, period) => shares(ask, "topLongShortPositionRatio", s, period),
+    async takerVolume(ask, s, period) {
+      const rows = await ask(`${DATA}/takerlongshortRatio?symbol=${up(s)}&period=${period}&limit=500`) as { buyVol: string; sellVol: string; timestamp: number }[];
+      return rows.map((r) => ({ time: r.timestamp, buy: Number(r.buyVol), sell: Number(r.sellVol) }));
+    },
   },
 };

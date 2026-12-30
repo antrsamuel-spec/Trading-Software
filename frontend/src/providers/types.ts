@@ -22,14 +22,20 @@ export type StreamEvent = { at: number; symbol: string } & (
   | { kind: "beat" }
 );
 
+/** Asks one address and gives back what it answered; fails on an error answer. */
+export type Ask = (url: string) => Promise<unknown>;
+export interface Quote { bid: number; bidSize: number; ask: number; askSize: number; time: number }
+export interface Member { exchange: string; market: string; price: number; weight: number }
+/** A finished payment. Times in ms. */
+export interface FundingPayment { time: number; rate: number; mark: number | null; dividend: boolean }
+/** Times in ms. */
+export interface OpenInterestRow { time: number; contracts: number; usd: number }
 export interface Trade { id: number; time: number; price: number; qty: number; sell: boolean }
 export interface Ticker24h { price: number; change: number; volume: number }
 
 export interface MarketProvider {
   id: string;
   name: string;
-  /** What this provider has at all; a screen whose data is missing says so. */
-  has: { book: boolean; funding: boolean; openInterest: boolean; liquidations: boolean; spot: boolean };
   /** Addresses of live connections. */
   stream: {
     candles(symbol: string, interval: string): string;
@@ -50,6 +56,9 @@ export interface MarketProvider {
   /** Addresses of single questions, and how to read the answers. */
   rest: {
     candles(symbol: string, interval: string, o?: { limit?: number; from?: number; to?: number }): string;
+    readCandles(answer: unknown): Kline[];
+    quote(symbol: string): string;
+    readQuote(answer: unknown): Quote;
     bookSnapshot(symbol: string): string;
     readBookSnapshot(answer: unknown): DepthSnapshot;
     recentTrades(symbol: string): string;
@@ -64,5 +73,20 @@ export interface MarketProvider {
     readOpenInterestDay(answer: unknown): { time: number; value: number }[];
     spotCandles(market: string, interval: string, limit: number): string;
     spotMarkets(): string;
+    readSpotMarkets(answer: unknown): string[];
+  };
+  /**
+   * Figures only some markets have. A provider that lacks one rejects with a sentence saying so: the screen that
+   * asked shows it, as it shows any failed load.
+   */
+  facts: {
+    indexMembers(ask: Ask, symbol: string): Promise<Member[]>;
+    premiumHistory(ask: Ask, symbol: string): Promise<{ time: number; value: number }[]>;
+    fundingLimits(ask: Ask): Promise<Map<string, { cap: number; floor: number }>>;
+    fundingPayments(ask: Ask, symbol: string, o: { limit: number; from?: number; to?: number }): Promise<FundingPayment[]>;
+    openInterestHistory(ask: Ask, symbol: string, period: string, o?: { from: number; to: number }): Promise<OpenInterestRow[]>;
+    accountsLong(ask: Ask, symbol: string, period: string): Promise<{ time: number; long: number }[]>;
+    topPositionsLong(ask: Ask, symbol: string, period: string): Promise<{ time: number; long: number }[]>;
+    takerVolume(ask: Ask, symbol: string, period: string): Promise<{ time: number; buy: number; sell: number }[]>;
   };
 }

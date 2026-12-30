@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { readPayment } from "./providers/binance";
 import type { Meta, SymbolInfo } from "./api";
 import { ALIASES, ASSET_TICKERS, assetOf, classOf, isCoin, isQuanto, nameOf } from "./assets";
 import { placeLabels } from "./chart/labels";
@@ -109,8 +110,8 @@ describe("share splits (D-146)", () => {
 
 describe("dividends (D-146)", () => {
   it("are told apart from funding, in dollars a share, and do not spoil the yearly rate", () => {
-    const fund = (h: number, rate: string) => payment({ fundingTime: h * 3_600_000 + 7, fundingRate: rate, markPrice: "89.32" });
-    const coke = payment({ fundingTime: 24 * 3_600_000 + 3, fundingRate: "-0.00593361", markPrice: "89.32", rateType: "Special" });
+    const fund = (h: number, rate: string) => payment(readPayment({ fundingTime: h * 3_600_000 + 7, fundingRate: rate, markPrice: "89.32" }));
+    const coke = payment(readPayment({ fundingTime: 24 * 3_600_000 + 3, fundingRate: "-0.00593361", markPrice: "89.32", rateType: "Special" }));
     expect(coke.dividend && coke.time % 60 === 0).toBe(true);
     expect(perShare(coke)).toBeCloseTo(0.53, 3);
     const all = [fund(0, "0.0001"), fund(8, "0.0001"), fund(16, "0.0001"), fund(24, "0.0001"), coke];

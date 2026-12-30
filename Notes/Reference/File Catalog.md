@@ -788,6 +788,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/portfolio.test.ts` | Tests: portfolio display |
 | `frontend/src/proTools.test.ts` | Tests: market search prices ([[D-108 Drawings alarms shortcuts setups\|D-108]]); drawings ([[D-108 Drawings alarms shortcuts setups\|D-108]]); price alarms ([[D-108 Drawings alarms shortcuts setups\|D-108]]); chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]); one price connection for several users ([[D-108 Drawings alarms shortcuts setups\|D-108]]) |
 | `frontend/src/profileMore.test.ts` | Tests: volume profile: the rest of item 20 |
+| `frontend/src/providers.test.ts` | The data provider the app asks (D-196): another one takes Binance's place without the feeds changing |
 | `frontend/src/providers/binance.ts` | Binance's USD-M perpetual futures, as the first provider (D-196): its addresses and its message formats |
 | `frontend/src/providers/index.ts` | The provider the app's market data comes from (D-196) |
 | `frontend/src/providers/types.ts` | What the app asks of a market-data provider (D-196) |
@@ -905,6 +906,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `tests/test_number_compare.py` | The rules of the number check (OBRIUM item 30): a figure as shown against the exchange's own |
 | `tests/test_other_markets.py` | Another market as a measure ([[D-150 Another market as a measure\|D-150]]): it is loaded over the same window, known at the same close, and checked for look-ahead |
 | `tests/test_payments.py` | Funding payments and dividends inside a backtest ([[D-146 Splits and payments count everywhere\|D-146]]) |
+| `tests/test_provider_addresses.py` | The app asks for Binance's addresses in one place only, its adapter (D-196), so that another can take its place |
 | `tests/test_ranking.py` | Ranking backtest and the add-only local history behind it ([[D-135 Ranking backtest over the largest coins\|D-135]]) |
 | `tests/test_read_only.py` | OBRIUM analyses only: no code may place, change or cancel an order (rule A6) |
 | `tests/test_recorder.py` | The always-on recorder (OBRIUM item 6): storage, gaps, limits and the private read interface |
