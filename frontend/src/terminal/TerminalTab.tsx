@@ -2,7 +2,7 @@
  * The desktop (D-123, D-193): nothing but the background until a function is opened; then up to six windows that float,
  * overlap and can be dropped into set places, each showing one function for one market.
  */
-import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 
 import type { DemoResult } from "../academy/demos";
@@ -60,6 +60,7 @@ import { LiqScreen } from "./LiqScreen";
 import { MoodScreen } from "./MoodScreen";
 import { Journal } from "./JournalScreen";
 import { CHART_FNS, closePanel, goBack, GROUP_NAMES, GROUPS, loadSymbol, MAIN, openCells, openDesktop, openWindow, patchTerminal, primaryChart, restorePanel, runIn, setActive, setChart, setGroup, terminal, type Group } from "./store";
+import { swipeOf, turn, usePhone } from "./phone";
 
 const SCREENS: Record<string, ComponentType<ScreenProps>> = {
   W: Watchlist, MOST: Movers, DES: Description, HP: PriceHistory, FUND: Funding, OI: OpenInterest, QR: TradeList,
@@ -133,7 +134,16 @@ export function TerminalTab({ meta, zone, visible, onRun, demo = null, tourView 
   /** One drawing tool for every chart (D-121): picked on the floating bar, used in whichever candle chart is clicked. */
   const [tool, setTool] = useState<Tool>("none");
   const [help, setHelp] = useState(false);
-  const shown = s.full ? open.filter((i) => i === s.active) : open;
+  // A phone shows one window at a time (brief item 31).
+  const phone = usePhone(), order = [...open].sort((a, b) => a - b);
+  const alone = phone && open.length ? (open.includes(s.active) ? s.active : order[0]!) : s.full ? s.active : null;
+  const shown = alone === null ? open : open.filter((i) => i === alone);
+  const touched = useRef<{ x: number; y: number } | null>(null);
+  // A finger dragged sideways along a window's title or the switcher changes the window.
+  const swipe = phone && open.length > 1 ? {
+    onTouchStart: (e: React.TouchEvent) => { const t = e.touches[0]!; touched.current = (e.target as Element).closest(".term-panel > header, .phone-switch") ? { x: t.clientX, y: t.clientY } : null; },
+    onTouchEnd: (e: React.TouchEvent) => { const from = touched.current, t = e.changedTouches[0]!; touched.current = null; const step = from ? swipeOf(t.clientX - from.x, t.clientY - from.y) : 0; if (step) setActive(turn(order, alone!, step)); },
+  } : {};
   const candles = shown.filter((i) => isCandles(meta, i)), inFront = candles.includes(s.active);
   const drawFrom = inFront ? s.active : candles[0];
   const onlyCharts = open.every((i) => CHART_FNS.includes(s.panels[i]!.fn)), charted = open.map((i) => s.panels[i]!.symbol).join();
@@ -194,10 +204,17 @@ export function TerminalTab({ meta, zone, visible, onRun, demo = null, tourView 
       <DeskTools visible={visible} markets={candles.map((i) => s.panels[i]!.symbol)} market={drawFrom === undefined ? null : s.panels[drawFrom]!.symbol}
         chartInFront={inFront} intervals={meta.intervals}
         tool={tool} onTool={setTool} help={help} onHelp={setHelp} />
-      <div className="chart-grid" id="term-grid">
+      <div className="chart-grid" id="term-grid" {...swipe}>
         <Stage id="term-stage" zone={zone} visible={visible} onGlobe={() => onRun("GLOB")} />
-        {open.length > 0 && <Tiles tiles={[]} floats={s.floats} over alone={s.full ? s.active : null} renderCell={cell} zones={zoneSets(open.length)}
+        {open.length > 0 && <Tiles tiles={[]} floats={s.floats} over alone={alone} renderCell={cell} zones={zoneSets(open.length)}
           onTiles={() => {}} onFloats={(floats) => patchTerminal({ floats })} />}
+        {phone && order.length > 1 && (
+          <nav className="phone-switch" id="phone-switch" aria-label="Windows">
+            <button type="button" className="btn" aria-label="Window before" onClick={() => setActive(turn(order, alone!, -1))}>‹</button>
+            <span aria-live="polite">{order.indexOf(alone!) + 1} of {order.length} · {s.panels[alone!]!.symbol} {s.panels[alone!]!.fn}</span>
+            <button type="button" className="btn" aria-label="Next window" onClick={() => setActive(turn(order, alone!, 1))}>›</button>
+          </nav>
+        )}
       </div>
       </div>
     </div>

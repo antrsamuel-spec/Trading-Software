@@ -475,6 +475,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/nights.ts` | What happens while the exchange behind a contract is closed ([[D-145 Every market, and the exchange behind it\|D-145]]): the move from its close to its next opening, and what the next session made of it |
 | `frontend/src/terminal/optionParts.tsx` | Parts and number formats shared by the option and risk screens ([[D-127 Options and stress tests in the browser\|D-127]]) |
 | `frontend/src/terminal/parts.tsx` | Small parts shared by the terminal's screens ([[D-123 Terminal with a command line\|D-123]]) |
+| `frontend/src/terminal/phone.ts` | One window at a time on a phone, changed by swiping (brief item 31) |
 | `frontend/src/terminal/prop.test.ts` | The prop firm guard: the owner's own rules against the trades in the journal (brief item 27) |
 | `frontend/src/terminal/prop.ts` | The prop firm guard (brief item 27): the limits the owner typed in, against the trades in the journal |
 | `frontend/src/terminal/screen.ts` | The maths behind EQS, the market screener ([[D-128 Screener, news search, notes and files\|D-128]]): what can be asked, how a condition is written, and which markets fit |
@@ -773,6 +774,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/orderflow.test.ts` | Tests: order-flow selection; builder risk settings (A-01) |
 | `frontend/src/outside.test.ts` | Tests: spot against the contract ([[D-152 The spot market next to the contract\|D-152]]); who holds the futures ([[D-151 Futures positions count from their publication\|D-151]]); liquidity and mood ([[D-153 Dollar liquidity counts late\|D-153]] to [[D-155 Attention is read from Wikipedia two days late\|D-155]]) |
 | `frontend/src/paths.test.ts` | The Academy's learning paths ([[D-194 The Academy has learning paths\|D-194]]) |
+| `frontend/src/phone.test.ts` | Tests: one window at a time on a phone |
 | `frontend/src/portfolio.test.ts` | Tests: portfolio display |
 | `frontend/src/proTools.test.ts` | Tests: market search prices ([[D-108 Drawings alarms shortcuts setups\|D-108]]); drawings ([[D-108 Drawings alarms shortcuts setups\|D-108]]); price alarms ([[D-108 Drawings alarms shortcuts setups\|D-108]]); chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]); one price connection for several users ([[D-108 Drawings alarms shortcuts setups\|D-108]]) |
 | `frontend/src/profileMore.test.ts` | Tests: volume profile: the rest of item 20 |

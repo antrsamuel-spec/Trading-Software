@@ -1498,3 +1498,37 @@ tr.clickable[aria-selected="true"] td { background: var(--accent-soft); }
 .small-number { width: 62px; }
 .size-box { display: inline-flex; align-items: center; gap: 4px; }
 .size-box input { width: 62px; }
+
+/* A phone (brief item 31): two rows of header, one window at a time, and nothing smaller than a finger. */
+.phone-switch { display: none; }
+@media (max-width: 760px) {
+  .app { position: relative; grid-template-rows: minmax(0, 1fr); }
+  .app > .ribbon { position: absolute; top: 0; left: 0; z-index: 40; padding: 3px 0 0 4px; border: 0; background: none; overflow: visible; }
+  .app > .ribbon .ribbon-brand { display: none; }
+  .app > .ribbon .tabs button, .app > .ribbon .tabs button.settings { width: 44px; min-height: 44px; margin: 0; padding: 0; justify-content: center; }
+  [data-layout="frame"] .topbar, .topbar { height: auto; flex-wrap: wrap; gap: 4px; padding: 3px 4px; }
+  .app > .ribbon ~ .main .topbar::before { content: ""; order: -1; flex: 0 0 132px; height: 44px; }
+  .topbar .command-line { order: -1; flex: 1 1 calc(100% - 144px); min-width: 0; height: 44px; margin: 0; }
+  .topbar .topbar-tools, .topbar .desk-bar { display: contents; }
+  .topbar > .grow, .topbar #next-event, .topbar #shortcuts-help, #command-go, .command-now { display: none; }
+  .topbar .desk-coin { flex: 1 1 76px; min-width: 0; }
+  .topbar .desk-select { flex: 1 1 90px; min-width: 0; }
+  .topbar button, .topbar select, .topbar input { min-height: 44px; }
+  .topbar #alarm-bell, .topbar #data-health, .topbar #timezone { min-width: 44px; }
+  button, select, summary, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) { min-height: 44px; }
+  .btn, .term-key, .term-gear, select { min-width: 44px; }
+  .term-panel > header { min-height: 46px; }
+  .term-panel > header .term-group, .term-panel > header [data-full], .term-panel > header [aria-label="Forward"], .term-panel > header [data-grip] , .term-panel > header .term-no { display: none; }
+  .phone-switch { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: absolute; left: 0; right: 0; bottom: 0; z-index: 35; height: 48px; padding: 2px 4px; background: var(--surface); border-top: 1px solid var(--border); touch-action: pan-y; }
+  .phone-switch span { font: 500 13px var(--font-mono); }
+  #term-grid:has(.phone-switch) .tiles { bottom: 48px; }
+  .term-panel > header { touch-action: pan-y; }
+  /* The five links repeat the Legal button above: here the footer says the one thing that matters. */
+  #legal-footer > .lg-links { display: none; }
+  #legal-footer > .lg-notice { display: block; flex: 1; text-align: center; }
+  [data-layout="frame"] #legal-footer, #legal-footer { height: auto; }
+  #legal-footer > .lg-notice, #legal-footer > * { white-space: normal; line-height: 15px; }
+  #legal-footer > :last-child, #legal-footer > .lg-credit { display: none; }
+  /* The list of pages takes the width of the screen, not what is left of the function bar. */
+  .command-drop, .command-drop.wide { position: fixed; left: 4px; right: 4px; top: 50px; width: auto; }
+}
