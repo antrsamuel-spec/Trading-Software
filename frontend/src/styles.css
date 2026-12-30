@@ -1337,6 +1337,12 @@ html[data-health="offline"] .main > .tab-panel, html[data-health="offline"] .pri
 /* The trade-list window (D-180) */
 .term-empty { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 10px 10px; }
 .term-empty p { flex: 1 1 100%; margin: 0; color: var(--muted); line-height: 1.5; }
+.tk-star { flex: none; padding: 0 6px 0 0; background: none; border: 0; color: var(--muted); }
+.tk-star[aria-pressed="true"] { color: var(--accent); }
+.draw-list { position: fixed; z-index: 140; top: 60px; left: 70px; width: min(440px, calc(100vw - 90px)); max-height: 70vh; overflow-y: auto; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: 0 8px 24px var(--shadow); }
+.draw-list ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.draw-list li { display: flex; align-items: center; gap: 4px; padding: 2px 0; }
+.draw-list li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side-mark { margin-right: 4px; font-style: normal; font-size: 12px; }
 .tape { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; font-family: var(--font-mono); }
 .tape-speed { flex: none; padding: 3px 8px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

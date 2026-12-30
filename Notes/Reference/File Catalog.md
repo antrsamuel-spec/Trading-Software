@@ -639,6 +639,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/DrawCatalogue.tsx` | The list of all drawing tools, to choose what the bar shows ([[D-122 Clickable drawings and a tool catalogue\|D-122]]) |
 | `frontend/src/components/DrawIcons.tsx` | Thin line icons of the drawing bar (inline SVG, drawn for this app, no icon library) |
 | `frontend/src/components/DrawingBar.tsx` | The floating drawing bar ([[D-122 Clickable drawings and a tool catalogue\|D-122]]) |
+| `frontend/src/components/DrawingList.tsx` | Every drawing of the market in front: hide, lock or delete each one (brief item 40) |
 | `frontend/src/components/DrawingOptions.tsx` | Colour, width, text and delete for a chosen drawing ([[D-122 Clickable drawings and a tool catalogue\|D-122]]) |
 | `frontend/src/components/EventLab.tsx` | "One condition" of the Research window ([[D-147 One condition, every case\|D-147]]): what followed every time a condition came true, against any other moment |
 | `frontend/src/components/FieldChart.tsx` | Strikes over time behind the price: strips for strength, lines for levels, candles in front ([[D-144 Options desk, rates and the world\|D-144]]) |
@@ -717,6 +718,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/bubbles.test.ts` | Tests: large trades |
 | `frontend/src/budget.test.ts` | Tests: what the page may still ask Binance ([[F-117 Too many requests and no brake\|F-117]]); the metered fetch |
 | `frontend/src/builder.test.ts` | Tests: strategy builder helpers |
+| `frontend/src/chartPolish.test.ts` | Brief item 40: favourite markets on top of the search, a market laid over the chart, and a list of drawings |
 | `frontend/src/chartStyle.test.ts` | Tests: chart style ([[D-107 Chart style and live prices\|D-107]]); live prices ([[D-107 Chart style and live prices\|D-107]]) |
 | `frontend/src/colourAlone.test.ts` | Brief item 41: a buy and a sell are never told apart by colour alone |
 | `frontend/src/columns.test.ts` | Tests: columns a table leaves out |
@@ -802,6 +804,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/snap.test.ts` | The places a window can be dropped into, for each number of open windows (the owner's desktop, item 12) |
 | `frontend/src/stage.test.ts` | The empty start screens of Charts and Terminal ([[D-177 The empty start screen\|D-177]]) |
 | `frontend/src/styles.css` | All styles; colours come from theme.ts ([[D-084 Interface design - dark, Obsidian layout, Binance accents\|D-084]], [[D-087 Layout templates and colour customisation\|D-087]]) |
+| `frontend/src/symbolFavourites.ts` | The markets the owner starred in the search (brief item 40) |
 | `frontend/src/sync.test.ts` | Tests: sync to the own recorder |
 | `frontend/src/sync.ts` | The backup file, encrypted here and kept on the owner's own recorder (brief item 29) |
 | `frontend/src/takerDelta.test.ts` | Tests: delta from the exchange's candles; the spot and perpetual pane |

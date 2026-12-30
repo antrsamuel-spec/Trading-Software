@@ -249,6 +249,18 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
     shown?.bars ?? null, visible);
   const heatProps = useMemo(() => ({ cells: heat.cells, sample: heat.sample }), [heat.cells, heat.sample]);
 
+  // Another market over the price chart (brief item 40): its candles once, then its own live feed.
+  const compare = candles && settings.compare && settings.compare !== selection.symbol ? settings.compare : "";
+  const overFeed = useCandleFeed(compare && ticking && visible && !demo && selection.source === "binance" ? meta.symbols.find((x) => x.symbol === compare)?.binance_symbol : null, selection.interval);
+  const [overBars, setOverBars] = useState<{ symbol: string; bars: BarsResponse["bars"] } | null>(null);
+  useEffect(() => {
+    if (!compare) { setOverBars(null); return; }
+    let wanted = true;
+    api.bars({ ...selection, symbol: compare }).then((d) => { if (wanted) setOverBars({ symbol: compare, bars: d.bars }); }).catch(() => { if (wanted) setOverBars(null); });
+    return () => { wanted = false; };
+  }, [compare, selection.interval, selection.source, selection.days]);
+  const over = useMemo(() => (overBars && overBars.symbol === compare ? { ...overBars, live: overFeed } : null), [overBars, compare, overFeed]);
+
   const stale = freshness?.status === "stale";
   const quality = shown?.quality;
   const prefix = pid("").replace(/-$/, "");
@@ -380,6 +392,13 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
                 </select>
               </label>
             )}
+            {candles && !isFootprint && (
+              <label title="Draws a second market over this chart. Both then read as percent from the first candle on screen">
+                Compare with
+                <input key={settings.compare ?? ""} id={pid("compare")} list="market-names" defaultValue={settings.compare ?? ""} size={8} placeholder="ETH"
+                  onChange={(e) => { const v = e.target.value.trim().toUpperCase(); if (!v || meta.symbols.some((x) => x.symbol === v)) onSettings({ compare: v }); }} />
+              </label>
+            )}
             {candles && (<>
               <label title="Logarithmic: equal percentage moves look equally tall. Percent: change from the first visible bar.">
                 Scale
@@ -466,6 +485,7 @@ export function ChartPanel({ meta, zone, visible, index, settings, onSettings, d
         keepView={replay ? followed.current : keepView}
         onOlder={demo || replay ? undefined : loadOlder}
         live={replay ? null : liveCandles}
+        compare={replay ? null : over}
         footprint={replay ? null : footView}
         levels={replay ? [] : levels}
         annotations={demoResult?.annotations ?? null}
