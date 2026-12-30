@@ -43,7 +43,7 @@ Because there is no natural break, the app needs a convention for "a day". It us
 > **Without the Academy:** Chart tab → Chart: Candles → Symbol BTC → timeframe 15m.
 
 > [!tip] Tip
-> The time-zone menu at the top right changes how times are shown (Chicago, New York, UTC or your browser's zone). The data is always stored in UTC, so changing the display never changes a result. For crypto, UTC is the most natural choice because days start at 00:00 UTC.
+> The time-zone button at the top right changes how times are shown. It starts on your computer's own zone; press it and type a city, such as Berlin, to pick another. The data is always stored in UTC, so changing the display never changes a result. For crypto, UTC is the most natural choice because days start at 00:00 UTC.
 
 ## Step 2: Activity still has a rhythm
 

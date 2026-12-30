@@ -778,6 +778,10 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .catalogue-groups h4 { margin: 0 0 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 .catalogue-groups button { display: flex; justify-content: space-between; gap: 8px; width: 100%; height: auto; padding: 3px 6px; background: none; border: 0; border-radius: var(--radius); color: var(--text); text-align: left; font-weight: 400; white-space: normal; }
 .catalogue-groups button:hover, .catalogue-groups button:focus-visible { background: var(--accent-soft); }
+.catalogue-shelf h3 { margin: 4px 4px 6px; font-size: 12px; }
+.catalogue-row { display: flex; align-items: center; }
+.catalogue-groups .catalogue-star { flex: none; width: auto; padding: 3px 5px; color: var(--muted); }
+.catalogue-groups .catalogue-star[aria-pressed="true"] { color: var(--accent); }
 .catalogue-groups kbd { color: var(--accent); font: 600 11px var(--font-mono); }
 .command-box li { display: flex; gap: 12px; align-items: baseline; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
 .command-box li.active { background: var(--raised); }
@@ -1222,6 +1226,17 @@ label.mini { font-size: 10px; display: inline-flex; flex-direction: column; alig
 .journal-curve .zero { stroke: var(--border-strong); stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
 .journal-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; align-items: start; }
 .journal-groups tr.faint { opacity: 0.55; }
+
+/* Time zone picker (OBRIUM item 33) */
+.zone-picker { position: relative; flex: none; }
+#timezone { white-space: nowrap; font-size: 12px; }
+#zone-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: min(300px, calc(100vw - 20px)); padding: 10px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; font-size: 12px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
+#zone-panel input { width: 100%; box-sizing: border-box; }
+#zone-panel ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: min(320px, 50vh); overflow-y: auto; }
+#zone-panel li button { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 5px 6px; }
+#zone-panel li button:hover, #zone-panel li button[aria-pressed="true"] { background: var(--raised); }
+#zone-panel p { margin: 6px 0 0; }
+@media (max-width: 700px) { .zone-city { display: none; } #zone-panel { position: fixed; top: 100px; right: 10px; } }
 
 /* Data health (OBRIUM item 2) */
 .health { position: relative; flex: none; }

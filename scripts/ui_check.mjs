@@ -139,6 +139,15 @@ const click = async (id) => {
   await js(`document.getElementById(${JSON.stringify(id)}).click()`);
 };
 // React only notices changes on events that bubble; inputs also need the native value setter.
+// The zone menu is a search box: open it, type the zone's city, press the zone.
+const pickZone = async (zone) => {
+  await click("timezone");
+  await until(`!!document.getElementById("zone-search")`, 5000);
+  await setValue("zone-search", zone === "local" ? "" : zone.split("/").pop().replace(/_/g, " "));
+  await until(`!!document.querySelector('#zone-panel [data-zone="${zone}"]')`, 5000);
+  await js(`document.querySelector('#zone-panel [data-zone="${zone}"]').click()`);
+  await until(`!document.getElementById("zone-panel")`, 5000);
+};
 const setValue = (id, value) => js(`(() => {
   const el = document.getElementById(${JSON.stringify(id)});
   if (!el) throw new Error("no element " + ${JSON.stringify(id)});
@@ -450,10 +459,10 @@ try {
   check("Enter picks the highlighted coin", await until(`(document.getElementById("readout")?.textContent || "").includes("BTC 5m")`, 120000), await text("readout"));
   await sleep(400);
   const ct = await text("readout");
-  await setValue("timezone", "UTC");
+  await pickZone("UTC");
   await sleep(700);
   check("time zone switch changes display", ct !== await text("readout") && (await text("readout")).includes("UTC"), await text("readout"));
-  await setValue("timezone", "America/Chicago");
+  await pickZone("America/Chicago");
   check("source list offers only Binance", await js(`[...document.getElementById("source").options].map(o => o.value).join(",")`) === "binance",
     await js(`[...document.getElementById("source").options].map(o => o.value).join(",")`));
   
@@ -2435,14 +2444,16 @@ try {
     const month = last / Number(days[0][1]) - 1, week = last / Number(days.at(-8)[1]) - 1;
     check("strength: the changes of gold agree with Binance's candles", Math.abs(num(gold[4]) - week * 100) < 0.35 && Math.abs(num(gold[5]) - month * 100) < 0.35, `${gold.slice(0, 7).join(" | ")} against ${(week * 100).toFixed(2)} ${(month * 100).toFixed(2)}`);
 
+    await pickZone("UTC"); // the closing time is read off the page, so the check picks the zone itself
     await go("NITE US");
     check("nights: NITE compares with the last close", await ready(3, `p.querySelectorAll("#nite-table-2 tbody tr").length >= 30 && ![...p.querySelectorAll("#nite-table-2 tbody tr")].slice(0, 25).some((r) => r.children[2].textContent === "…")`, 90000), (await inPanel(3, ".nite-state")).slice(0, 140));
-    const said = (await inPanel(3, ".nite-state")).match(/last close on (\d{4}-\d\d-\d\d) (\d\d:\d\d) (C[DS]T)/), closed = said ? Date.parse(`${said[1]}T${said[2]}:00Z`) + (said[3] === "CDT" ? 5 : 6) * 3_600_000 : NaN;
+    const said = (await inPanel(3, ".nite-state")).match(/last close on (\d{4}-\d\d-\d\d) (\d\d:\d\d) (UTC)/), closed = said ? Date.parse(`${said[1]}T${said[2]}:00Z`) : NaN;
     const row = (await rowsOf('#nite-table-2 tr[data-market="NVDA"]'))[0] ?? [], candle = said ? (await futures(`klines?symbol=NVDAUSDT&interval=30m&endTime=${closed - 1}&limit=1`))[0] : null;
     check("nights: the price at the close is the last one before the exchange shut", !!candle && candle[6] === closed - 1 && near(num(row[2]), Number(candle[4]), 0.0001), `${row.slice(0, 5).join(" | ")} against ${candle?.[4]} at ${said?.slice(1).join(" ")}`);
     const ny = said && new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" }).format(closed);
     check("nights: New York closes at 16:00, on half days at 13:00", ny === "16:00" || ny === "13:00", String(ny));
     await big3("122-terminal-nights");
+    await pickZone("local");
     await go("TSLA GAPS");
     check("nights: GAPS cuts a year into nights and sessions", await ready(3, `p.querySelectorAll(".gaps-table tbody tr").length === 4 && !!p.querySelector("#gaps-dots-2 svg, #gaps-dots-2 canvas")`, 60000), (await inPanel(3, ".gaps-table tbody")).slice(0, 120));
     const cases = (await rowsOf(".gaps-table tbody tr")).reduce((a, r) => a + num(r[1]), 0), named = Number((await inPanel(3, ".term-status")).match(/(\d+) nights/)?.[1]);
@@ -2498,8 +2509,8 @@ try {
     };
     const avg = (v) => v.reduce((a, b) => a + b, 0) / v.length, link = (a, b) => { const x = avg(a), y = avg(b); let xy = 0, xx = 0, yy = 0; a.forEach((v, i) => { xy += (v - x) * (b[i] - y); xx += (v - x) ** 2; yy += (b[i] - y) ** 2; }); return xy / Math.sqrt(xx * yy); };
     const pages = () => js(`[...document.querySelectorAll(".term-panel")].map((p) => p.dataset.fn).join()`);
-    const zoneBefore = await js(`document.getElementById("timezone")?.value ?? ""`);
-    if (zoneBefore) await setValue("timezone", "UTC");
+    const zoneBefore = await js(`document.getElementById("timezone")?.dataset.zone ?? ""`);
+    if (zoneBefore) await pickZone("UTC");
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
 
     // SEAS
@@ -2717,7 +2728,7 @@ try {
     await click("tab-terminal"); await until(`!!document.getElementById("term-panel-3")`, 20000);
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await sleep(300);
     await go("BTC SPOT"); await ready(3, `!!p.querySelector("#spot-verdict-2")`, 60000);
-    if (zoneBefore) await setValue("timezone", zoneBefore);
+    if (zoneBefore) await pickZone(zoneBefore);
     }
     await js(`document.getElementById("term-panel-3").querySelector("header").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`);
     {

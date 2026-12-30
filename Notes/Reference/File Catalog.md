@@ -479,6 +479,8 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/terminal/prop.ts` | The prop firm guard (brief item 27): the limits the owner typed in, against the trades in the journal |
 | `frontend/src/terminal/screen.ts` | The maths behind EQS, the market screener ([[D-128 Screener, news search, notes and files\|D-128]]): what can be asked, how a condition is written, and which markets fit |
 | `frontend/src/terminal/sectors.ts` | Sectors of the crypto market ([[D-124 Market monitor and fluid charts\|D-124]]), from the exchange's own categories, and of stocks, metals, energy and currencies ([[D-145 Every market, and the exchange behind it\|D-145]]), from the app's own table |
+| `frontend/src/terminal/shelves.test.ts` | The order of the list of everything: favourites, then the main pages, then the rest (brief items 35, 43, 47) |
+| `frontend/src/terminal/shelves.ts` | The order of the list of everything: the owner's favourites, then the main pages, then the rest under Advanced (brief items 35, 43, 47) |
 | `frontend/src/terminal/store.ts` | The desktop's state ([[D-123 Terminal with a command line\|D-123]], [[D-193 The terminal is an empty desktop with windows\|D-193]]): one desktop on screen with at most six windows, each with a market, a function and a colour |
 | `frontend/src/terminal/strength.ts` | The maths behind PERF ([[D-145 Every market, and the exchange behind it\|D-145]]): how markets did over several periods, how unusual that was for each of them, and who is strong against the others |
 | `frontend/src/terminal/tools.ts` | The tools that used to be tabs of their own, as desktop windows ([[D-189 The tool tabs are desktop windows too\|D-189]]) |
@@ -670,6 +672,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/components/WorldGlobe.tsx` | The globe above the headlines ([[D-140 A globe, depth and quiet skies\|D-140]]) and on the world page ([[D-144 Options desk, rates and the world\|D-144]]): turn it, zoom it, click a country |
 | `frontend/src/components/WorldMap.tsx` | The same world laid flat ([[D-144 Options desk, rates and the world\|D-144]]): drag to move, scroll to zoom, down to 60 metres to a pixel |
 | `frontend/src/components/XYChart.tsx` | Lines over any scale: profit by price, volatility by strike ([[D-127 Options and stress tests in the browser\|D-127]]) |
+| `frontend/src/components/ZonePicker.tsx` | The time zone of every time in the app: shows the zone's short name and city, and finds any zone by typing (brief item 33) |
 
 ### Legal texts
 
@@ -814,6 +817,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/workspaceTabs.test.ts` | Tests: chart tabs |
 | `frontend/src/world.test.ts` | Tests: sun and night; world clocks; the flat map; pictures of the whole earth; satellite files; sea lanes and more |
 | `frontend/src/zoneTime.test.ts` | Tests: days of a time zone on the charts ([[F-102 Days on the charts began at midnight world time\|F-102]]) |
+| `frontend/src/zones.test.ts` | The time zone of every time in the app: the browser's own by default, any zone by search, remembered (brief item 33) |
 
 ### Python
 

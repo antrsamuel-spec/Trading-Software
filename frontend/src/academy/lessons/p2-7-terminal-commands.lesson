@@ -14,7 +14,7 @@ needs: chart-tour
 
 Professional market terminals are driven from the keyboard. You type **what** you want to look at and **how** you want to see it, and press Enter. Once you know ten short codes, this is faster than any menu.
 
-The function bar sits in the top bar on every page. Click it and every page is listed with its code: click one to open it, or type.
+The function bar sits in the top bar on every page. Click it and every page is listed with its code: click one to open it, or type. The main pages come first and the rest are under **Advanced**; the star beside a name puts it under **Favourites** at the top.
 
 :::tour terminal #command-line
 Type here. **Enter** opens what you asked for in a new window; **Shift + Enter** shows it in the window in front, whose number is on the left.
