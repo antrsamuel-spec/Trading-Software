@@ -3820,6 +3820,7 @@ try {
   const orange = () => js(`(() => { const probe = document.createElement("i"); probe.style.color = "var(--orange)"; document.body.append(probe); const want = getComputedStyle(probe).color.match(/\\d+/g).map(Number); probe.remove();
     let n = 0; for (const c of document.querySelectorAll("#chart canvas")) { if (!c.width) continue; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && Math.abs(d[i] - want[0]) + Math.abs(d[i + 1] - want[1]) + Math.abs(d[i + 2] - want[2]) < 12) n++; } return n; })()`);
   const before = await orange();
+  if (!(await js(`!!document.getElementById("compare")`))) { await setValue("chart-type", "candles"); await sleep(2500); }
   await setValue("compare", "ETH"); await sleep(6000); await snap("p5-compare");
   const after = await orange();
   check("compare: a second line is drawn and the readout keeps real prices", after > before + 100 && await js(`/O \\d/.test(document.getElementById("readout")?.textContent ?? "")`), `${before} -> ${after} orange pixels`);

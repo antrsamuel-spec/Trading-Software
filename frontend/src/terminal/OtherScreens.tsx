@@ -88,8 +88,8 @@ export function Headlines({ i, page, zone, visible, symbol }: ScreenProps) {
       </>}>
         <button type="button" className="btn ghost" data-do="major" aria-pressed={top} title="Only breaking news and things that happened (the same as typing TOP)" onClick={() => runIn(i, { symbol: null, fn: FN(top ? "N" : "TOP"), arg: "" })}>Major only</button>
         {!top && <label>Order <select data-do="order" value={filter.newest ? "newest" : "market"} onChange={(e) => setNewsFilter({ newest: e.target.value === "newest" })}><option value="market">This market first</option><option value="newest">Newest first</option></select></label>}
-        <MutedWords id={`muted-${i}`} />
         {!top && <label>Search <input value={page.arg} size={22} placeholder={'etf OR "rate cut" -japan'} title={'Words, "a phrase", OR, -without, from:reuters, from:official'} aria-label="Search the headlines" onChange={(e) => setPage(i, { arg: e.target.value.slice(0, 80) })} /></label>}
+        <MutedWords id={`muted-${i}`} />
         {!top && <button type="button" className="btn ghost" data-do="official" aria-pressed={query.from.includes("official")} title="Only what central banks and authorities say themselves" onClick={() => setPage(i, { arg: query.from.includes("official") ? "" : "from:official" })}>Official</button>}
         {searching && <button type="button" className="btn ghost" data-do="alert" aria-pressed={saved.includes(page.arg.trim())} title="Keep this search, and show a notice when a new headline fits" onClick={() => toggleSearch(page.arg)}>{saved.includes(page.arg.trim()) ? "Alert is on" : "Alert me"}</button>}
         {!top && saved.filter((x) => x !== page.arg.trim()).map((x) => <span key={x} className="chip"><button type="button" className="link" onClick={() => setPage(i, { arg: x })}>{x}</button><button type="button" className="term-x" aria-label={`Forget the search ${x}`} onClick={() => toggleSearch(x)}>×</button></span>)}
