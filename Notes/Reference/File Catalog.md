@@ -716,6 +716,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/budget.test.ts` | Tests: what the page may still ask Binance ([[F-117 Too many requests and no brake\|F-117]]); the metered fetch |
 | `frontend/src/builder.test.ts` | Tests: strategy builder helpers |
 | `frontend/src/chartStyle.test.ts` | Tests: chart style ([[D-107 Chart style and live prices\|D-107]]); live prices ([[D-107 Chart style and live prices\|D-107]]) |
+| `frontend/src/colourAlone.test.ts` | Brief item 41: a buy and a sell are never told apart by colour alone |
 | `frontend/src/columns.test.ts` | Tests: columns a table leaves out |
 | `frontend/src/columns.ts` | Choosing which columns a table shows (customisation C5): right-click a heading |
 | `frontend/src/conditions.test.ts` | Tests: alert rules |

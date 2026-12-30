@@ -36,7 +36,7 @@ const names = (cells: number[]) => cells.map((c) => c + 1).join("+");
 /** The handle that moves a panel: drag it, or focus it and press an arrow key. */
 export function Grip({ id, name }: { id?: string; name: string }) {
   return (
-    <button type="button" id={id} className="tile-grip" data-grip="" aria-label={`Move ${name}`} title="Drag to move; or press an arrow key to change places with a neighbour">
+    <button type="button" id={id} className="tile-grip" data-grip="" aria-label={`Move ${name}`} title="Drag to move, or press an arrow key; with Shift the arrow keys change the size">
       <svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true">{[2, 7, 12].flatMap((y) => [2, 6].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.1" fill="currentColor" />))}</svg>
     </button>
   );
@@ -168,7 +168,10 @@ export function Tiles({ tiles, alone, onTiles, renderCell, floats = NONE, onFloa
     if (at.matches("button[data-grip]")) {
       const cell = Number(at.closest<HTMLElement>("[data-tile]")?.dataset.tile), float = floats.find((f) => f.cell === cell);
       e.preventDefault();
-      if (float) { put(moveFloat(float, side === "left" ? -0.02 : side === "right" ? 0.02 : 0, side === "top" ? -0.02 : side === "bottom" ? 0.02 : 0)); return; }
+      const dx = side === "left" ? -0.02 : side === "right" ? 0.02 : 0, dy = side === "top" ? -0.02 : side === "bottom" ? 0.02 : 0;
+      // With Shift the arrows move the right and bottom edges, so that a window can be resized without a mouse (brief item 41).
+      if (float && e.shiftKey) { put(stretchFloat(float, dx ? "e" : "s", float.x + float.w + dx, float.y + float.h + dy)); return; }
+      if (float) { put(moveFloat(float, dx, dy)); return; }
       const other = neighbour(tiles, cell, side);
       if (other !== null) onTiles(swapTiles(tiles, cell, other), true);
     } else if (at.matches(".tile-line")) {

@@ -317,7 +317,10 @@ export class LiveHeatmapRenderer {
       if (!opt<boolean>(o, "heat.tradeRing")) continue;
       ctx.strokeStyle = rgba(palette.text, 0.55);
       ctx.lineWidth = 1;
+      // Broken when more was sold than bought, so that the two are told apart without colour (brief item 41).
+      ctx.setLineDash(b.sell > b.buy ? [2, 2] : []);
       ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.stroke();
+      ctx.setLineDash([]);
     }
   }
 

@@ -71,3 +71,6 @@ export function tapeRows(trades: readonly Trade[], o: { min: number; big: number
   if (out.length < o.most) keep();
   return out;
 }
+
+/** Which way a trade went, said without colour (brief item 41). */
+export const sideMark = (sell: boolean): string => (sell ? "▼" : "▲");
