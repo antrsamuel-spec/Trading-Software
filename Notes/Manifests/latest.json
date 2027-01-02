@@ -25,9 +25,9 @@
   "sha256": "b60fc5a79c36a55af8848c6836a9f2ae9d9315ca7310bd2f699edd9ee5cf3c57"
  },
  "DECISIONS.md": {
-  "bytes": 33083,
-  "lines": 202,
-  "sha256": "fea19906273f96c6919b8371dc61abd97b69dac3b570193e026b6911d36be137"
+  "bytes": 33221,
+  "lines": 203,
+  "sha256": "a0a38bc0bb638337cf3474925d927b6f2d33aaa693ae441903d8ac630919ce28"
  },
  "Notes/Academy/Academy Index.md": {
   "bytes": 30152,
@@ -2299,6 +2299,11 @@
   "lines": 22,
   "sha256": "0bf7a6c2adb565a67606a9e14eff0ee9cc4dfdcb27bdc9d528ff128ad62d7d14"
  },
+ "Notes/Decisions/D-197 A page that presents OBRIUM, and a new mark.md": {
+  "bytes": 949,
+  "lines": 25,
+  "sha256": "b2f682f32b507ca68f2c2cac8e6baef5e1f9eac39e00fbfd6a53f3940879610d"
+ },
  "Notes/Findings/F-001 Yahoo's newest row is provisional.md": {
   "bytes": 740,
   "lines": 20,
@@ -4325,9 +4330,9 @@
   "sha256": "bdb0b5d507e654c8b0ba29733e647d2c732764bcfa640a0f4e612cc79e0b78ee"
  },
  "Notes/Reference/File Catalog.md": {
-  "bytes": 120637,
-  "lines": 969,
-  "sha256": "8fc41bd06e3cca8c312b9dde7e300cec89ca3bb0b58017b7aecc2a244ffe4a6a"
+  "bytes": 122040,
+  "lines": 980,
+  "sha256": "9a5dba67b91f565714c322f75236582fb74ed1f6c7db7fafc54dd769d917b757"
  },
  "Notes/Reference/Fill Rules.md": {
   "bytes": 2777,
@@ -5270,9 +5275,9 @@
   "sha256": "e1951d2eded88936e2584b37419f07fa541ecd863103aceaedbcc1752eaea39b"
  },
  "frontend/brand/icon.svg": {
-  "bytes": 442,
+  "bytes": 194,
   "lines": 1,
-  "sha256": "6d9022c76864e4e191121c904f38a170644e7c63ea251a98bfdd77ab6dba6b85"
+  "sha256": "f67af7181649d74a30f58f707abae0098116e481a288865f4cdbc8787456d76c"
  },
  "frontend/brand/manifest.webmanifest": {
   "bytes": 331,
@@ -5280,9 +5285,9 @@
   "sha256": "604a95c62023deb5e478f4af8badfabb31ef842122d6531c94e2856622e499ed"
  },
  "frontend/brand/og.png": {
-  "bytes": 28015,
-  "lines": 73,
-  "sha256": "45a7f458c88b9b311ecb2e841522cc4dad7d0d0d3a5149ba3dff5abbe71e3738"
+  "bytes": 180236,
+  "lines": 748,
+  "sha256": "7bda87541f46834e6d029d9bc92a2a5d4c0febbfc08d9f69999f5e80c5433b68"
  },
  "frontend/index.html": {
   "bytes": 958,
@@ -7065,9 +7070,9 @@
   "sha256": "3de2ad9e212dd81f96baddd99c14d7bb8d0efd2078927df8f5ab5711f9f01bbf"
  },
  "frontend/src/components/Icons.tsx": {
-  "bytes": 4104,
-  "lines": 62,
-  "sha256": "d751d32b394b8e78c56ebbe0df2e12bee62a1f9f05d3faf6aa7fe200bd4b3196"
+  "bytes": 3771,
+  "lines": 58,
+  "sha256": "c3a7b3ce99973874f717089d49e371c8c2a0531e085769af210b566e0d2359c8"
  },
  "frontend/src/components/IndicatorMenu.tsx": {
   "bytes": 4273,
@@ -8075,9 +8080,9 @@
   "sha256": "4a0fc6f99f16642d5b3b6a1ed8a3eab1e55d6dc86c0170e1310b299000627fb3"
  },
  "frontend/src/readability.test.ts": {
-  "bytes": 2640,
+  "bytes": 2663,
   "lines": 51,
-  "sha256": "f750192fc10be57fb7fc360954f5c92ecdabf20eda5bd1dda71b11785637a479"
+  "sha256": "3551b0a3c445fc388226347abe8a870c7830c1b2ed9097fd1a16a2a05ca16d32"
  },
  "frontend/src/recordedLiq.test.ts": {
   "bytes": 2400,
@@ -8634,6 +8639,56 @@
   "lines": 57,
   "sha256": "3712bfa190b8668c4960bee87a651456103456315fba843fd2bbd1c9e326c59a"
  },
+ "frontend/src/welcome/shots/academy.jpg": {
+  "bytes": 214864,
+  "lines": 438,
+  "sha256": "e566e94a6244e9e8d33989dd8f4581dc5723464db645e634b85fb56f5e87b1f7"
+ },
+ "frontend/src/welcome/shots/backtest.jpg": {
+  "bytes": 223388,
+  "lines": 586,
+  "sha256": "a32b01dccbe7b9786fe209d79db2a477d7d268f60a0e9189ab7d058ff9ba0a10"
+ },
+ "frontend/src/welcome/shots/desk.jpg": {
+  "bytes": 260871,
+  "lines": 630,
+  "sha256": "92548f84fb546efca8ec70ebeaaf27f0b1b465cdcb68f10ccd8f113160b07477"
+ },
+ "frontend/src/welcome/shots/footprint.jpg": {
+  "bytes": 184463,
+  "lines": 408,
+  "sha256": "f946dd51f0186e6496359c2aa26ce5f507d2f04a4c25d32da89c5227e211d100"
+ },
+ "frontend/src/welcome/shots/gamma.jpg": {
+  "bytes": 193200,
+  "lines": 413,
+  "sha256": "9c232e2cb7043868524224f0944baa23430d5c44fa00dea45516dea42f621b54"
+ },
+ "frontend/src/welcome/shots/heatmap.jpg": {
+  "bytes": 416216,
+  "lines": 984,
+  "sha256": "70a246ac58b333a917523e468ebdc50a63db711afc90dc8eaf6fd3b14fbd825d"
+ },
+ "frontend/src/welcome/shots/orderbook.jpg": {
+  "bytes": 298034,
+  "lines": 733,
+  "sha256": "1e5382f97320a63d480201a6caec86923a33c4024a346bbdf20e9cc292d825fc"
+ },
+ "frontend/src/welcome/shots/world.jpg": {
+  "bytes": 220834,
+  "lines": 718,
+  "sha256": "c6f4c2481e5da0c07e95a7c3de9ece458117e80ef53e32d983329e1c44c96a3a"
+ },
+ "frontend/src/welcome/welcome.css": {
+  "bytes": 6306,
+  "lines": 76,
+  "sha256": "da0995ec3197245d86a68890bf4c73c3c5ffe5bab3b24806a5126713bf5ab619"
+ },
+ "frontend/src/welcome/welcome.ts": {
+  "bytes": 4305,
+  "lines": 90,
+  "sha256": "9eee4071db7524824664ebd22c702359c0c1bfda9c0b43e90191ec851d6ca7cd"
+ },
  "frontend/src/windows.test.ts": {
   "bytes": 4489,
   "lines": 83,
@@ -8715,14 +8770,19 @@
   "sha256": "3d06cc745c589d38962218c78b02785a2dbbb07073b0316ff5a1eb29134acd5a"
  },
  "frontend/vercel.json": {
-  "bytes": 2691,
-  "lines": 56,
-  "sha256": "a21fcc30140af901e399bfa6e2761d4f5ce75ad8d6d358230a9319b9f1155365"
+  "bytes": 2769,
+  "lines": 60,
+  "sha256": "b1b56d0d1a0de87772bc1e377eb1e87a6d5fe77dd53227faacd835aaf6837371"
  },
  "frontend/vite.config.ts": {
-  "bytes": 2108,
-  "lines": 27,
-  "sha256": "f382cd334fc70d8564808626e1f11dd78a3b9afaafa32eb5e8befa7f609bea47"
+  "bytes": 2248,
+  "lines": 29,
+  "sha256": "d7b2d85d429fd390f7282784046b2f8512d30f747ea7db89f1d7a5d1deda7e4e"
+ },
+ "frontend/welcome.html": {
+  "bytes": 8643,
+  "lines": 126,
+  "sha256": "edc14cc2cc3e751bf59e9f9c15444fc93189a12898e8a8b252c90dea0144e3c3"
  },
  "pyproject.toml": {
   "bytes": 346,
@@ -8800,9 +8860,9 @@
   "sha256": "96924239f324b6783603420d53b6913782f0a780cb5fac162ee584f30eaac5a8"
  },
  "scripts/file_list.py": {
-  "bytes": 10712,
-  "lines": 145,
-  "sha256": "4c4e3c8e60687817d6f358f96f4f1e8ebd4eeb9515142cb71c8805f92a7a4d59"
+  "bytes": 11006,
+  "lines": 147,
+  "sha256": "95198323ae0f585f73fa5f05a5a6007c718ae65e9ab5a990cd35d5ca1277a44e"
  },
  "scripts/find_splits.py": {
   "bytes": 3457,
@@ -8910,9 +8970,9 @@
   "sha256": "09ca592a893a4cf63f90403a1bd0f01daf75a38f368f7889d1e201104a45d08a"
  },
  "scripts/ui_check.mjs": {
-  "bytes": 376184,
+  "bytes": 376091,
   "lines": 3906,
-  "sha256": "8ab714d874208f70bc2eacfcdd558e2fd0e68495e25462f2e1265e221baf0cac"
+  "sha256": "e454449ac7b969550fee53106f4b935f4dc7fd3a6f2903834ac6a56def069c15"
  },
  "scripts/ui_check_parallel.mjs": {
   "bytes": 2830,

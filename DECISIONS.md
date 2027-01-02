@@ -200,3 +200,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-194 The Academy has learning paths\|D-194]] | The Academy has learning paths | Academy | Active |
 | [[D-195 The shipped build has no data\|D-195]] | The build given to others comes without data; users connect their own | Data | Active |
 | [[D-196 One shape for data providers\|D-196]] | Screens ask a data provider, not Binance; dated crypto futures listed | Data | Active |
+| [[D-197 A page that presents OBRIUM, and a new mark\|D-197]] | A page that presents the app at /welcome; a new logo | Design | Active |

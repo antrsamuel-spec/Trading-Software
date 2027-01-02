@@ -21,6 +21,8 @@ export default defineConfig({
   define: { __ACCOUNT__: JSON.stringify(account), __EDITION__: JSON.stringify(empty ? "empty" : "own") },
   // The engine worker (D-092) loads Pyodide with a dynamic import, so it is built as an ES module.
   worker: { format: "es" },
+  // The app and the page that presents it (D-197).
+  build: { rollupOptions: { input: { main: "index.html", welcome: "welcome.html" } } },
   server: { proxy: { "/api": "http://127.0.0.1:8000", "/feeds": "http://127.0.0.1:8000" } },
   // Stylesheets are read as written (the readability test looks at them); without this the runner hands tests empty files.
   test: { environment: "node", include: ["src/**/*.test.ts"], css: true },
