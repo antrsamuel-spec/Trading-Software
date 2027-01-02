@@ -831,11 +831,22 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/volumeNodes.test.ts` | Tests: high volume nodes ([[D-142 High volume nodes and heavy absorption\|D-142]]); heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]); volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); what happened after a mark ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); chart and builder agree ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
 | `frontend/src/volumeProfileView.test.ts` | Tests: volume profile |
 | `frontend/src/watch.test.ts` | Tests: watching alerts |
+| `frontend/src/welcome/shots/academy.jpg` | Screenshot of the app for the page that presents it: academy |
+| `frontend/src/welcome/shots/backtest.jpg` | Screenshot of the app for the page that presents it: backtest |
+| `frontend/src/welcome/shots/desk.jpg` | Screenshot of the app for the page that presents it: desk |
+| `frontend/src/welcome/shots/footprint.jpg` | Screenshot of the app for the page that presents it: footprint |
+| `frontend/src/welcome/shots/gamma.jpg` | Screenshot of the app for the page that presents it: gamma |
+| `frontend/src/welcome/shots/heatmap.jpg` | Screenshot of the app for the page that presents it: heatmap |
+| `frontend/src/welcome/shots/orderbook.jpg` | Screenshot of the app for the page that presents it: orderbook |
+| `frontend/src/welcome/shots/world.jpg` | Screenshot of the app for the page that presents it: world |
+| `frontend/src/welcome/welcome.css` | The page that presents OBRIUM ([[D-197 A page that presents OBRIUM, and a new mark\|D-197]]): black, large type, the app's violet as the one colour |
+| `frontend/src/welcome/welcome.ts` | The page that presents OBRIUM ([[D-197 A page that presents OBRIUM, and a new mark\|D-197]]): the screens switched by their function codes, and the list of every function |
 | `frontend/src/windows.test.ts` | Floating windows (W2, [[D-178 Floating windows\|D-178]]): opening, stacking, moving, resizing, snapping and docking |
 | `frontend/src/workspaceTabs.test.ts` | Tests: chart tabs |
 | `frontend/src/world.test.ts` | Tests: sun and night; world clocks; the flat map; pictures of the whole earth; satellite files; sea lanes and more |
 | `frontend/src/zoneTime.test.ts` | Tests: days of a time zone on the charts ([[F-102 Days on the charts began at midnight world time\|F-102]]) |
 | `frontend/src/zones.test.ts` | The time zone of every time in the app: the browser's own by default, any zone by search, remembered (brief item 33) |
+| `frontend/welcome.html` | The page that presents OBRIUM, served at /welcome ([[D-197 A page that presents OBRIUM, and a new mark\|D-197]]) |
 
 ### Python
 

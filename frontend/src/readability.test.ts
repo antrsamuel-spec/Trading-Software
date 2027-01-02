@@ -17,7 +17,7 @@ function contrast(a: string, b: string): number {
 
 describe("text size", () => {
   it("reads every stylesheet", () => {
-    expect(sheets.map((s) => s.f).sort()).toEqual(["academy/academy.css", "account/account.css", "legal/legal.css", "styles.css"]);
+    expect(sheets.map((s) => s.f).sort()).toEqual(["academy/academy.css", "account/account.css", "legal/legal.css", "styles.css", "welcome/welcome.css"]);
     expect(lines.length).toBeGreaterThan(1500);
   });
   it("is never set below 12 px", () => {

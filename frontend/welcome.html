@@ -1,0 +1,126 @@
+<!doctype html>
+<!-- The page that presents OBRIUM: what it shows, tests and teaches (D-197). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OBRIUM: order flow, charts and backtesting</title>
+    <meta name="description" content="OBRIUM is a charting, order-flow and backtesting terminal for crypto futures that runs in your browser. It places no orders." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="OBRIUM" />
+    <meta property="og:description" content="See who is buying, who is selling and where orders wait." />
+    <meta property="og:image" content="__SITE__/og.png" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM13.6 4.4a6 6 0 1 1 0 12a6 6 0 1 1 0-12z" /></svg>OBRIUM</a>
+      <nav aria-label="On this page">
+        <a href="#flow">Order flow</a>
+        <a href="#testing">Testing</a>
+        <a href="#options">Options and world</a>
+        <a href="#academy">Academy</a>
+        <a href="#functions">Every function</a>
+      </nav>
+      <a class="pill solid" href="/">Open OBRIUM</a>
+    </header>
+
+    <main id="start">
+      <section class="hero">
+        <h1>See who is buying, who is selling and where orders wait</h1>
+        <p class="lead">A charting, order-flow and backtesting terminal for crypto futures. It runs in your browser and never places an order.</p>
+        <form class="command" id="command" autocomplete="off">
+          <label for="code">Type a function</label>
+          <input id="code" name="code" spellcheck="false" placeholder="FPC" maxlength="6" />
+          <button class="pill solid" type="submit">Show it</button>
+        </form>
+        <div class="codes" id="codes" role="group" aria-label="Screens to look at"></div>
+        <figure class="stage" id="stage">
+          <img id="shot" alt="" width="2160" height="1350" />
+          <figcaption id="caption" aria-live="polite"></figcaption>
+        </figure>
+      </section>
+
+      <section class="chapter" id="flow">
+        <h2>Inside the candle</h2>
+        <p>A candle tells you where the price went. These screens show how it got there.</p>
+        <figure class="frame"><img data-shot="footprint" alt="A footprint chart with sold and bought volume at each price inside the newest candles" loading="lazy" width="2160" height="1350" /></figure>
+        <div class="grid">
+          <article class="wide"><h3>Footprint</h3><p>Sold and bought at every price inside each candle, with delta and the point of control, live and in every timeframe. Single prints, volume clusters, stacked imbalance and heavy absorption are marked.</p></article>
+          <article><h3>Heatmap</h3><p>The order book drawn over time: brighter where more orders wait, trades as circles, the current book at the edge.</p></article>
+          <article><h3>Order book and tape</h3><p>Waiting orders price by price beside the trade list, large trades picked out and the speed of the tape.</p></article>
+          <article><h3>Volume delta</h3><p>Bought minus sold, for the futures contract and the spot market side by side.</p></article>
+          <article><h3>Volume profile</h3><p>On screen, by day, by week or over a range you draw, with value area and high and low volume nodes.</p></article>
+          <article class="wide"><h3>Liquidations, open interest and funding</h3><p>A liquidations pane under the chart, marks on the price for the large ones, and the positioning figures the exchange publishes.</p></article>
+        </div>
+      </section>
+
+      <section class="chapter" id="testing">
+        <h2>Test an idea before you trust it</h2>
+        <p>Every test pays fees, slippage and funding, and is compared with simply buying and holding.</p>
+        <figure class="frame"><img data-shot="backtest" alt="A backtest result with its figures, equity curve and drawdown" loading="lazy" width="2160" height="1350" /></figure>
+        <div class="grid">
+          <article><h3>Builder</h3><p>Put a strategy together from rules, without writing code.</p></article>
+          <article><h3>Optimize</h3><p>Sweep the settings with unseen data beside the data you tuned on, or walk forward.</p></article>
+          <article><h3>Robustness</h3><p>Reshuffled trades, resampled returns, doubled costs and a correction for how many settings you tried.</p></article>
+          <article><h3>Forward test</h3><p>Freeze a rule and record only the trades that come afterwards, in a log that shows if it was changed.</p></article>
+          <article><h3>Signal research</h3><p>Measure whether an indicator says anything about what comes next, before building on it.</p></article>
+          <article><h3>Replay</h3><p>Pick a day and step through it with later candles hidden.</p></article>
+          <article class="wide"><h3>Journal and risk</h3><p>Import your trades, tag mistakes, set the limits of a prop firm account and see the room left. Size a position from the money you are prepared to lose.</p></article>
+        </div>
+      </section>
+
+      <section class="chapter" id="options">
+        <h2>Options and the world around the price</h2>
+        <p>Where option sellers may have to buy or sell, and what is happening outside the chart.</p>
+        <div class="pair">
+          <figure class="frame"><img data-shot="gamma" alt="Gamma of every option strike drawn behind the Bitcoin price" loading="lazy" width="2160" height="1350" /><figcaption>Gamma by strike for Bitcoin and Ether, with the call wall, put wall and zero gamma. These are estimates.</figcaption></figure>
+          <figure class="frame"><img data-shot="world" alt="A globe with shipping straits and recent earthquakes" loading="lazy" width="2160" height="1350" /><figcaption>News, an economic calendar, rates, currencies, energy, and a globe with straits, storms and earthquakes.</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="chapter" id="academy">
+        <h2>Learn it where you use it</h2>
+        <p>Over 200 lessons, from what a candle is to option pricing. They point at the live chart and walk you through each window. Pick a path and see only what matters for the way you trade.</p>
+        <figure class="frame"><img data-shot="academy" alt="The Academy with learning paths and the first lessons" loading="lazy" width="2160" height="1350" /></figure>
+      </section>
+
+      <section class="chapter" id="desk">
+        <h2>Arrange it your way</h2>
+        <div class="grid">
+          <article class="wide"><h3>Windows</h3><p>An empty desktop that you fill yourself: drag, resize and snap windows, and link them by colour so they follow one market. Keep as many desktops as you like.</p></article>
+          <article><h3>Looks</h3><p>Themes, every colour, the size of the interface, and your own picture or video behind it all.</p></article>
+          <article><h3>Keyboard</h3><p>Type a market and a function. Shortcuts for the rest.</p></article>
+          <article><h3>Alerts</h3><p>On price, key levels, order flow and positioning, while the page is open.</p></article>
+          <article><h3>Yours</h3><p>Your work is kept in your browser and saves to a file you own.</p></article>
+        </div>
+      </section>
+
+      <section class="chapter" id="functions">
+        <h2>Every function</h2>
+        <p id="count"></p>
+        <input id="find" type="search" aria-label="Search the functions" placeholder="Search: funding, gamma, journal" />
+        <div id="list"></div>
+        <p id="none" hidden>No function matches that. Try a shorter word.</p>
+      </section>
+
+      <section class="chapter limits">
+        <h2>What it does not do</h2>
+        <ul>
+          <li>It places, changes and cancels no orders, and asks for no key that could.</li>
+          <li>It gives no signals and no advice to buy or sell.</li>
+          <li>Past results in a test say nothing certain about future ones.</li>
+          <li>Market data comes from Binance and Deribit, loaded by your own browser.</li>
+        </ul>
+        <a class="pill solid" href="/">Open OBRIUM</a>
+      </section>
+    </main>
+
+    <footer>
+      <span>Research and education only. Not trading advice.</span>
+      <a href="/">Imprint, terms, privacy and data sources are in the app</a>
+    </footer>
+    <script type="module" src="/src/welcome/welcome.ts"></script>
+  </body>
+</html>

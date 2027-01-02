@@ -3527,9 +3527,9 @@ try {
   check("Legal: scales tab sits near the end, 11 texts",
     ["tab-academy", "tab-appearance"].includes(await js(`document.getElementById("tab-legal").nextElementSibling?.id`))
     && (await js(`document.querySelectorAll("[id^=lg-doc-]").length`)) === 11, await js(`document.querySelectorAll("[id^=lg-doc-]").length`));
-  check("Legal: the logo (ring and three candles) in the ribbon and as the tab icon",
-    (await js(`document.querySelectorAll(".ribbon-brand svg circle").length + " " + document.querySelectorAll(".ribbon-brand svg rect").length`)) === "1 3"
-    && (await js(`fetch(document.querySelector("link[rel=icon]").href).then((r) => r.text()).then((t) => (t.match(/<circle/g)?.length ?? 0) + " " + (t.match(/<rect/g)?.length ?? 0))`)) === "1 3");
+  check("Legal: the logo (the eclipse O) in the ribbon and as the tab icon",
+    await js(`document.querySelectorAll(".ribbon-brand svg path").length === 1`)
+    && await js(`fetch(document.querySelector("link[rel=icon]").href).then((r) => r.text()).then((t) => t.includes(document.querySelector(".ribbon-brand svg path").getAttribute("d")))`));
   await click("lg-doc-imprint");
   await sleep(150);
   check("Legal: imprint marks missing details; the reminder shows on the owner's own computer",

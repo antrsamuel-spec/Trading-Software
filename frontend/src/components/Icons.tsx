@@ -36,15 +36,11 @@ export function CapIcon({ size = 14 }: { size?: number }) {
   );
 }
 
-/** The OBRIUM mark: a ring with three rising candlesticks, in the accent colour (also brand/icon.svg). */
+/** The OBRIUM mark: an O cut like an eclipse, heavy at the lower left, in the accent colour (also brand/icon.svg). */
 export function BrandMark() {
   return (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round">
-      <circle cx="12" cy="12" r="9.8" strokeWidth="1.9" />
-      <path d="M8.3 10.2v7M12 7.4v8.4M15.7 5.9v7.2" strokeWidth="1" />
-      <rect x="7.2" y="12" width="2.2" height="3.5" rx="0.4" fill="currentColor" stroke="none" />
-      <rect x="10.9" y="9.2" width="2.2" height="4.4" rx="0.4" fill="currentColor" stroke="none" />
-      <rect x="14.6" y="7.5" width="2.2" height="4.2" rx="0.4" fill="currentColor" stroke="none" />
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor">
+      <path fillRule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM13.6 4.4a6 6 0 1 1 0 12a6 6 0 1 1 0-12z" />
     </svg>
   );
 }
