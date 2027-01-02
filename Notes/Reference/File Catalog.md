@@ -187,6 +187,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/academy/Exercise.tsx` | A Python exercise inside a lesson ([[D-110 Quant track with Python exercises\|D-110]]): edit, run in the browser's Python lab, see what the checks say |
 | `frontend/src/academy/MathTex.tsx` | Formulas in lessons ([[D-110 Quant track with Python exercises\|D-110]]), drawn by KaTeX |
 | `frontend/src/academy/Practice.tsx` | Practice tasks and final tests ([[D-104 One course per topic\|D-104]]) |
+| `frontend/src/academy/demos.ts` | Chart demonstrations for the Academy ([[D-090 The Academy - lessons in the app and in the vault\|D-090]]): pure functions from the bars on screen to annotations (markers, lines, overlays, shaded areas) plus sentences with the real numbers |
 | `frontend/src/academy/drills.ts` | Academy practice tasks ([[D-104 One course per topic\|D-104]]): questions with new random numbers each time |
 | `frontend/src/academy/exams/e-macro.exam` | Final test of track E-MACRO |
 | `frontend/src/academy/exams/e-options.exam` | Final test of track E-OPTIONS |
@@ -834,17 +835,45 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/volumeNodes.test.ts` | Tests: high volume nodes ([[D-142 High volume nodes and heavy absorption\|D-142]]); heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]); volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); what happened after a mark ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); chart and builder agree ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
 | `frontend/src/volumeProfileView.test.ts` | Tests: volume profile |
 | `frontend/src/watch.test.ts` | Tests: watching alerts |
+| `frontend/src/welcome.test.ts` | The demos on the page that presents OBRIUM ([[D-199 The page can be tried, not only read\|D-199]]): made-up figures, but the sums on them must be right |
+| `frontend/src/welcome/demoData.ts` | Made-up figures for the demos on the page that presents OBRIUM ([[D-199 The page can be tried, not only read\|D-199]]) |
+| `frontend/src/welcome/demos.ts` | What moves and can be played with on the page that presents OBRIUM ([[D-199 The page can be tried, not only read\|D-199]]): the background, a footprint to open, fees eating a strategy, and windows to drag |
 | `frontend/src/welcome/page.html` | The markup of the page that presents OBRIUM ([[D-197 A page that presents OBRIUM, and a new mark\|D-197]], [[D-198 The main address presents or opens the app\|D-198]]) |
-| `frontend/src/welcome/shots/academy.jpg` | Screenshot of the app for the page that presents it: academy |
-| `frontend/src/welcome/shots/backtest.jpg` | Screenshot of the app for the page that presents it: backtest |
-| `frontend/src/welcome/shots/desk.jpg` | Screenshot of the app for the page that presents it: desk |
-| `frontend/src/welcome/shots/footprint.jpg` | Screenshot of the app for the page that presents it: footprint |
-| `frontend/src/welcome/shots/gamma.jpg` | Screenshot of the app for the page that presents it: gamma |
-| `frontend/src/welcome/shots/heatmap.jpg` | Screenshot of the app for the page that presents it: heatmap |
-| `frontend/src/welcome/shots/orderbook.jpg` | Screenshot of the app for the page that presents it: orderbook |
-| `frontend/src/welcome/shots/world.jpg` | Screenshot of the app for the page that presents it: world |
-| `frontend/src/welcome/welcome.css` | The page that presents OBRIUM ([[D-197 A page that presents OBRIUM, and a new mark\|D-197]]): black, large type, the app's violet as the one colour |
-| `frontend/src/welcome/welcome.ts` | The page that presents OBRIUM ([[D-197 A page that presents OBRIUM, and a new mark\|D-197]]): the screens switched by their function codes, and the list of every function |
+| `frontend/src/welcome/search.ts` | The command bar of the page that presents OBRIUM ([[D-199 The page can be tried, not only read\|D-199]]): which functions a typed text means |
+| `frontend/src/welcome/shots/academy-s.webp` | Screenshot of the app for the page that presents it: academy-s |
+| `frontend/src/welcome/shots/academy.webp` | Screenshot of the app for the page that presents it: academy |
+| `frontend/src/welcome/shots/backtest-s.webp` | Screenshot of the app for the page that presents it: backtest-s |
+| `frontend/src/welcome/shots/backtest.webp` | Screenshot of the app for the page that presents it: backtest |
+| `frontend/src/welcome/shots/builder-s.webp` | Screenshot of the app for the page that presents it: builder-s |
+| `frontend/src/welcome/shots/builder.webp` | Screenshot of the app for the page that presents it: builder |
+| `frontend/src/welcome/shots/correlations-s.webp` | Screenshot of the app for the page that presents it: correlations-s |
+| `frontend/src/welcome/shots/correlations.webp` | Screenshot of the app for the page that presents it: correlations |
+| `frontend/src/welcome/shots/desk-s.webp` | Screenshot of the app for the page that presents it: desk-s |
+| `frontend/src/welcome/shots/desk.webp` | Screenshot of the app for the page that presents it: desk |
+| `frontend/src/welcome/shots/economy-s.webp` | Screenshot of the app for the page that presents it: economy-s |
+| `frontend/src/welcome/shots/economy.webp` | Screenshot of the app for the page that presents it: economy |
+| `frontend/src/welcome/shots/footprint-s.webp` | Screenshot of the app for the page that presents it: footprint-s |
+| `frontend/src/welcome/shots/footprint.webp` | Screenshot of the app for the page that presents it: footprint |
+| `frontend/src/welcome/shots/gamma-s.webp` | Screenshot of the app for the page that presents it: gamma-s |
+| `frontend/src/welcome/shots/gamma.webp` | Screenshot of the app for the page that presents it: gamma |
+| `frontend/src/welcome/shots/heatmap-s.webp` | Screenshot of the app for the page that presents it: heatmap-s |
+| `frontend/src/welcome/shots/heatmap.webp` | Screenshot of the app for the page that presents it: heatmap |
+| `frontend/src/welcome/shots/map-s.webp` | Screenshot of the app for the page that presents it: map-s |
+| `frontend/src/welcome/shots/map.webp` | Screenshot of the app for the page that presents it: map |
+| `frontend/src/welcome/shots/news-s.webp` | Screenshot of the app for the page that presents it: news-s |
+| `frontend/src/welcome/shots/news.webp` | Screenshot of the app for the page that presents it: news |
+| `frontend/src/welcome/shots/options-s.webp` | Screenshot of the app for the page that presents it: options-s |
+| `frontend/src/welcome/shots/options.webp` | Screenshot of the app for the page that presents it: options |
+| `frontend/src/welcome/shots/orderbook-s.webp` | Screenshot of the app for the page that presents it: orderbook-s |
+| `frontend/src/welcome/shots/orderbook.webp` | Screenshot of the app for the page that presents it: orderbook |
+| `frontend/src/welcome/shots/seasons-s.webp` | Screenshot of the app for the page that presents it: seasons-s |
+| `frontend/src/welcome/shots/seasons.webp` | Screenshot of the app for the page that presents it: seasons |
+| `frontend/src/welcome/shots/surface-s.webp` | Screenshot of the app for the page that presents it: surface-s |
+| `frontend/src/welcome/shots/surface.webp` | Screenshot of the app for the page that presents it: surface |
+| `frontend/src/welcome/shots/world-s.webp` | Screenshot of the app for the page that presents it: world-s |
+| `frontend/src/welcome/shots/world.webp` | Screenshot of the app for the page that presents it: world |
+| `frontend/src/welcome/welcome.css` | The page that presents OBRIUM ([[D-197 A page that presents OBRIUM, and a new mark\|D-197]] to [[D-199 The page can be tried, not only read\|D-199]]): black, large type, the app's violet as the one colour |
+| `frontend/src/welcome/welcome.ts` | The page that presents OBRIUM ([[D-197 A page that presents OBRIUM, and a new mark\|D-197]] to [[D-199 The page can be tried, not only read\|D-199]]): the command bar, the tour, the gallery and the list of every function |
 | `frontend/src/windows.test.ts` | Floating windows (W2, [[D-178 Floating windows\|D-178]]): opening, stacking, moving, resizing, snapping and docking |
 | `frontend/src/workspaceTabs.test.ts` | Tests: chart tabs |
 | `frontend/src/world.test.ts` | Tests: sun and night; world clocks; the flat map; pictures of the whole earth; satellite files; sea lanes and more |

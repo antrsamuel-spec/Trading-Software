@@ -1,108 +1,192 @@
-<!-- The page that presents OBRIUM (D-197, D-198): shown at the main address to somebody who is not signed in. -->
-    <header class="top">
-      <a class="brand" href="#welcome"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM13.6 4.4a6 6 0 1 1 0 12a6 6 0 1 1 0-12z" /></svg>OBRIUM</a>
-      <nav aria-label="On this page">
-        <a href="#flow">Order flow</a>
-        <a href="#testing">Testing</a>
-        <a href="#options">Options and world</a>
-        <a href="#academy">Academy</a>
-        <a href="#functions">Every function</a>
-      </nav>
-      <a class="pill solid" href="/?signin">Sign in</a>
-    </header>
+<!-- The page that presents OBRIUM (D-197 to D-199): shown at the main address to somebody who is not signed in. -->
+<a class="skip" href="#welcome">Skip to the content</a>
+<header class="top">
+  <a class="brand" href="#welcome"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM13.6 4.4a6 6 0 1 1 0 12a6 6 0 1 1 0-12z" /></svg>OBRIUM</a>
+  <nav aria-label="On this page" id="nav">
+    <a href="#flow">Order flow</a>
+    <a href="#testing">Testing</a>
+    <a href="#options">Options and world</a>
+    <a href="#academy">Academy</a>
+    <a href="#screens">Screens</a>
+    <a href="#functions">Every function</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="pill solid" href="/?signin">Sign in</a>
+  <span class="progress" id="progress" aria-hidden="true"></span>
+</header>
 
-    <main id="welcome">
-      <section class="hero">
-        <h1>See who is buying, who is selling and where orders wait</h1>
-        <p class="lead">A charting, order-flow and backtesting terminal for crypto futures. It runs in your browser and never places an order.</p>
-        <form class="command" id="command" autocomplete="off">
-          <label for="code">Type a function</label>
-          <input id="code" name="code" spellcheck="false" placeholder="FPC" maxlength="6" />
-          <button class="pill solid" type="submit">Show it</button>
-        </form>
-        <div class="codes" id="codes" role="group" aria-label="Screens to look at"></div>
-        <figure class="stage" id="stage">
-          <img id="shot" alt="" width="2160" height="1350" />
-          <figcaption id="caption" aria-live="polite"></figcaption>
-        </figure>
-      </section>
+<main id="welcome">
+  <section class="hero">
+    <canvas id="backdrop" aria-hidden="true"></canvas>
+    <div class="hero-words">
+      <h1>See who is buying, who is selling and where orders wait</h1>
+      <p class="lead">A charting, order-flow and backtesting terminal for crypto futures. It runs in your browser and never places an order.</p>
+      <form class="command" id="command" autocomplete="off">
+        <label for="code">Type a function</label>
+        <input id="code" name="code" spellcheck="false" placeholder="FPC" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" />
+        <kbd class="key" title="Press / to type here">/</kbd>
+        <button class="pill solid" type="submit">Show it</button>
+        <ul id="suggest" role="listbox" hidden></ul>
+      </form>
+      <div class="codes" id="codes" role="group" aria-label="Screens to look at"></div>
+    </div>
+    <figure class="stage" id="stage">
+      <button type="button" class="zoom" aria-label="Show the picture large"><img id="shot" alt="" width="2160" height="1350" fetchpriority="high" /></button>
+      <figcaption id="caption" aria-live="polite"></figcaption>
+    </figure>
+    <div class="hero-foot"><span>The moving background is drawn with made-up orders. The pictures are the app itself.</span><button type="button" class="quiet" id="pause">Pause the background</button></div>
+  </section>
 
-      <section class="chapter" id="flow">
-        <h2>Inside the candle</h2>
-        <p>A candle tells you where the price went. These screens show how it got there.</p>
-        <figure class="frame"><img data-shot="footprint" alt="A footprint chart with sold and bought volume at each price inside the newest candles" loading="lazy" width="2160" height="1350" /></figure>
-        <div class="grid">
-          <article class="wide"><h3>Footprint</h3><p>Sold and bought at every price inside each candle, with delta and the point of control, live and in every timeframe. Single prints, volume clusters, stacked imbalance and heavy absorption are marked.</p></article>
-          <article><h3>Heatmap</h3><p>The order book drawn over time: brighter where more orders wait, trades as circles, the current book at the edge.</p></article>
-          <article><h3>Order book and tape</h3><p>Waiting orders price by price beside the trade list, large trades picked out and the speed of the tape.</p></article>
-          <article><h3>Volume delta</h3><p>Bought minus sold, for the futures contract and the spot market side by side.</p></article>
-          <article><h3>Volume profile</h3><p>On screen, by day, by week or over a range you draw, with value area and high and low volume nodes.</p></article>
-          <article class="wide"><h3>Liquidations, open interest and funding</h3><p>A liquidations pane under the chart, marks on the price for the large ones, and the positioning figures the exchange publishes.</p></article>
+  <section class="chapter" id="flow">
+    <h2>Inside the candle</h2>
+    <p>A candle tells you where the price went. These screens show how it got there.</p>
+    <div class="story">
+      <div class="story-steps">
+        <article class="step" data-step="footprint"><h3>What traded at each price</h3><p>The footprint writes sold and bought inside every candle, with the busiest price boxed and delta underneath, live and in every timeframe.</p><img data-shot="footprint" alt="Footprint chart" width="2160" height="1350" loading="lazy" /></article>
+        <article class="step" data-step="heatmap"><h3>Where orders have been waiting</h3><p>The heatmap draws the order book over time. Brighter rows hold more orders; circles are the trades that hit them.</p><img data-shot="heatmap" alt="Order book heatmap with trades" width="2160" height="1350" loading="lazy" /></article>
+        <article class="step" data-step="orderbook"><h3>What is happening right now</h3><p>The order book price by price beside the trades, with the last minute's buying and selling summed up.</p><img data-shot="orderbook" alt="Order book with trade columns" width="2160" height="1350" loading="lazy" /></article>
+      </div>
+      <figure class="story-view" aria-hidden="true"><img id="story-shot" data-shot="footprint" alt="" width="2160" height="1350" loading="lazy" /></figure>
+    </div>
+
+    <div class="demo">
+      <div class="demo-head">
+        <div><h3>Open a candle yourself</h3><p>Pick any candle. Boxed is the busiest price; bright figures mark one side at least three times the other.</p></div>
+        <div class="segment" id="fp-modes" role="group" aria-label="What the cells show">
+          <button type="button" data-mode="cells" aria-pressed="true">Sold × bought</button>
+          <button type="button" data-mode="delta" aria-pressed="false">Delta</button>
+          <button type="button" data-mode="volume" aria-pressed="false">Volume</button>
         </div>
-      </section>
+      </div>
+      <div class="fp-scroll"><div id="fp-chart"></div></div>
+      <div class="facts" id="fp-facts" aria-live="polite"></div>
+      <p class="made">Made-up trades, to show how a footprint is read.</p>
+    </div>
 
-      <section class="chapter" id="testing">
-        <h2>Test an idea before you trust it</h2>
-        <p>Every test pays fees, slippage and funding, and is compared with simply buying and holding.</p>
-        <figure class="frame"><img data-shot="backtest" alt="A backtest result with its figures, equity curve and drawdown" loading="lazy" width="2160" height="1350" /></figure>
-        <div class="grid">
-          <article><h3>Builder</h3><p>Put a strategy together from rules, without writing code.</p></article>
-          <article><h3>Optimize</h3><p>Sweep the settings with unseen data beside the data you tuned on, or walk forward.</p></article>
-          <article><h3>Robustness</h3><p>Reshuffled trades, resampled returns, doubled costs and a correction for how many settings you tried.</p></article>
-          <article><h3>Forward test</h3><p>Freeze a rule and record only the trades that come afterwards, in a log that shows if it was changed.</p></article>
-          <article><h3>Signal research</h3><p>Measure whether an indicator says anything about what comes next, before building on it.</p></article>
-          <article><h3>Replay</h3><p>Pick a day and step through it with later candles hidden.</p></article>
-          <article class="wide"><h3>Journal and risk</h3><p>Import your trades, tag mistakes, set the limits of a prop firm account and see the room left. Size a position from the money you are prepared to lose.</p></article>
-        </div>
-      </section>
+    <div class="grid">
+      <article class="wide"><h3>Footprint</h3><p>Profiles, columns and clusters as well as cells. Single prints, stacked imbalance and heavy absorption are marked.</p></article>
+      <article><h3>Volume delta</h3><p>Bought minus sold, for the futures contract and the spot market side by side.</p></article>
+      <article><h3>Volume profile</h3><p>On screen, by day, by week or over a range you draw.</p></article>
+      <article><h3>Large trades</h3><p>One order filled in pieces added up, circled on the chart, with the speed of the tape.</p></article>
+      <article><h3>Liquidations</h3><p>A pane under the chart and marks on the price for the large ones.</p></article>
+      <article class="wide"><h3>Open interest, funding and positioning</h3><p>The figures the exchange publishes, as charts, as columns in the screeners and as rules in your strategies.</p></article>
+    </div>
+  </section>
 
-      <section class="chapter" id="options">
-        <h2>Options and the world around the price</h2>
-        <p>Where option sellers may have to buy or sell, and what is happening outside the chart.</p>
-        <div class="pair">
-          <figure class="frame"><img data-shot="gamma" alt="Gamma of every option strike drawn behind the Bitcoin price" loading="lazy" width="2160" height="1350" /><figcaption>Gamma by strike for Bitcoin and Ether, with the call wall, put wall and zero gamma. These are estimates.</figcaption></figure>
-          <figure class="frame"><img data-shot="world" alt="A globe with shipping straits and recent earthquakes" loading="lazy" width="2160" height="1350" /><figcaption>News, an economic calendar, rates, currencies, energy, and a globe with straits, storms and earthquakes.</figcaption></figure>
-        </div>
-      </section>
+  <section class="chapter" id="testing">
+    <h2>Test an idea before you trust it</h2>
+    <p>Every test pays fees, slippage and funding, and is compared with simply buying and holding.</p>
+    <figure class="frame"><button type="button" class="zoom" aria-label="Show the picture large"><img data-shot="backtest" alt="A backtest result with its figures, equity curve and drawdown" loading="lazy" width="2160" height="1350" /></button></figure>
 
-      <section class="chapter" id="academy">
-        <h2>Learn it where you use it</h2>
-        <p>Over 200 lessons, from what a candle is to option pricing. They point at the live chart and walk you through each window. Pick a path and see only what matters for the way you trade.</p>
-        <figure class="frame"><img data-shot="academy" alt="The Academy with learning paths and the first lessons" loading="lazy" width="2160" height="1350" /></figure>
-      </section>
+    <div class="demo">
+      <div class="demo-head">
+        <div><h3>Watch the costs take an edge apart</h3><p>The same trades, before and after paying to enter and leave each one. Each trade is $10,000.</p></div>
+        <div class="legend"><span class="key-before">Before costs</span><span class="key-after">After costs</span></div>
+      </div>
+      <div class="sliders">
+        <label for="cost-fee">Fee each side <output id="cost-fee-out"></output><input id="cost-fee" type="range" min="0" max="0.1" step="0.005" value="0.05" /></label>
+        <label for="cost-slip">Slippage each side <output id="cost-slip-out"></output><input id="cost-slip" type="range" min="0" max="0.05" step="0.005" value="0.01" /></label>
+        <label for="cost-count">Trades <output id="cost-count-out"></output><input id="cost-count" type="range" min="50" max="500" step="10" value="250" /></label>
+      </div>
+      <svg id="cost-chart" viewBox="0 0 800 320" role="img" aria-label="Running result of the trades before and after costs"></svg>
+      <p class="cost-read" id="cost-read" aria-live="polite"></p>
+      <div class="facts" id="cost-figures" aria-live="polite"></div>
+      <p class="made">Made-up trades, to show the arithmetic. They say nothing about what any strategy will earn.</p>
+    </div>
 
-      <section class="chapter" id="desk">
-        <h2>Arrange it your way</h2>
-        <div class="grid">
-          <article class="wide"><h3>Windows</h3><p>An empty desktop that you fill yourself: drag, resize and snap windows, and link them by colour so they follow one market. Keep as many desktops as you like.</p></article>
-          <article><h3>Looks</h3><p>Themes, every colour, the size of the interface, and your own picture or video behind it all.</p></article>
-          <article><h3>Keyboard</h3><p>Type a market and a function. Shortcuts for the rest.</p></article>
-          <article><h3>Alerts</h3><p>On price, key levels, order flow and positioning, while the page is open.</p></article>
-          <article><h3>Yours</h3><p>Your work is kept in your browser and saves to a file you own.</p></article>
-        </div>
-      </section>
+    <div class="grid">
+      <article><h3>Builder</h3><p>Put a strategy together from rules, without writing code.</p></article>
+      <article><h3>Optimize</h3><p>Sweep the settings with unseen data beside the data you tuned on, or walk forward.</p></article>
+      <article><h3>Robustness</h3><p>Reshuffled trades, resampled returns, doubled costs and a correction for how many settings you tried.</p></article>
+      <article><h3>Forward test</h3><p>Freeze a rule and record only the trades that come afterwards, in a log that shows if it was changed.</p></article>
+      <article><h3>Signal research</h3><p>Measure whether an indicator says anything about what comes next, before building on it.</p></article>
+      <article><h3>Replay</h3><p>Pick a day and step through it with later candles hidden.</p></article>
+      <article class="wide"><h3>Journal and risk</h3><p>Import your trades, tag mistakes, set the limits of a prop firm account and see the room left. Size a position from the money you are prepared to lose.</p></article>
+    </div>
+  </section>
 
-      <section class="chapter" id="functions">
-        <h2>Every function</h2>
-        <p id="count"></p>
-        <input id="find" type="search" aria-label="Search the functions" placeholder="Search: funding, gamma, journal" />
-        <div id="list"></div>
-        <p id="none" hidden>No function matches that. Try a shorter word.</p>
-      </section>
+  <section class="chapter" id="options">
+    <h2>Options and the world around the price</h2>
+    <p>Where option sellers may have to buy or sell, and what is happening outside the chart.</p>
+    <div class="pair">
+      <figure class="frame"><button type="button" class="zoom" aria-label="Show the picture large"><img data-shot="gamma" alt="Gamma of every option strike drawn behind the Bitcoin price" loading="lazy" width="2160" height="1350" /></button><figcaption>Gamma by strike for Bitcoin and Ether, with the call wall, put wall and zero gamma. These are estimates.</figcaption></figure>
+      <figure class="frame"><button type="button" class="zoom" aria-label="Show the picture large"><img data-shot="world" alt="A globe with shipping straits and recent earthquakes" loading="lazy" width="2160" height="1350" /></button><figcaption>News, an economic calendar, rates, currencies, energy, and a globe with straits, storms and earthquakes.</figcaption></figure>
+    </div>
+  </section>
 
-      <section class="chapter limits">
-        <h2>What it does not do</h2>
-        <ul>
-          <li>It places, changes and cancels no orders, and asks for no key that could.</li>
-          <li>It gives no signals and no advice to buy or sell.</li>
-          <li>Past results in a test say nothing certain about future ones.</li>
-          <li>Market data comes from Binance and Deribit, loaded by your own browser.</li>
-        </ul>
-        <a class="pill solid" href="/?signin">Sign in</a>
-      </section>
-    </main>
+  <section class="chapter" id="academy">
+    <h2>Learn it where you use it</h2>
+    <p>Over 200 lessons, from what a candle is to option pricing. They point at the live chart and walk you through each window. Pick a path and see only what matters for the way you trade.</p>
+    <figure class="frame"><button type="button" class="zoom" aria-label="Show the picture large"><img data-shot="academy" alt="The Academy with learning paths and the first lessons" loading="lazy" width="2160" height="1350" /></button></figure>
+  </section>
 
-    <footer>
-      <span>Research and education only. Not trading advice.</span>
-      <a href="/?signin">Imprint, terms, privacy and data sources</a>
-    </footer>
+  <section class="chapter" id="desk">
+    <h2>Arrange it your way</h2>
+    <p>The app opens on an empty desktop that you fill yourself. Try it: drag a window by its top strip, or pull its lower right corner.</p>
+    <div class="board-tools"><button type="button" class="quiet" id="board-four">Arrange in four</button><button type="button" class="quiet" id="board-reset">Start again</button><span>Keyboard: focus a title, then use the arrows; hold Shift to resize.</span></div>
+    <div id="board">
+      <div class="win" data-kind="candles"><div class="win-bar" tabindex="0"><kbd>GP</kbd> Price chart</div><div class="win-body"></div><span class="win-size" aria-hidden="true"></span></div>
+      <div class="win" data-kind="book"><div class="win-bar" tabindex="0"><kbd>MDM</kbd> Order book</div><div class="win-body"></div><span class="win-size" aria-hidden="true"></span></div>
+      <div class="win" data-kind="list"><div class="win-bar" tabindex="0"><kbd>W</kbd> Watchlist</div><div class="win-body"></div><span class="win-size" aria-hidden="true"></span></div>
+      <div class="win" data-kind="cvd"><div class="win-bar" tabindex="0"><kbd>CVD</kbd> Volume delta</div><div class="win-body"></div><span class="win-size" aria-hidden="true"></span></div>
+    </div>
+    <p class="made">Sample windows with made-up figures.</p>
+    <div class="grid">
+      <article class="wide"><h3>Desktops and links</h3><p>Keep as many desktops as you like, and link windows by colour so they follow one market.</p></article>
+      <article><h3>Looks</h3><p>Themes, every colour, the size of the interface, and your own picture or video behind it all.</p></article>
+      <article><h3>Keyboard</h3><p>Type a market and a function. Shortcuts for the rest.</p></article>
+      <article><h3>Alerts</h3><p>On price, key levels, order flow and positioning, while the page is open.</p></article>
+      <article><h3>Yours</h3><p>Your work is kept in your browser and saves to a file you own.</p></article>
+    </div>
+  </section>
+
+  <section class="chapter" id="screens">
+    <h2>More of what is inside</h2>
+    <p>Pick one to see it large.</p>
+    <div class="gallery-tools"><button type="button" class="quiet" id="gallery-back">Earlier</button><button type="button" class="quiet" id="gallery-next">Later</button></div>
+    <div class="gallery" id="gallery" tabindex="0" aria-label="Screens of the app"></div>
+  </section>
+
+  <section class="chapter" id="functions">
+    <h2>Every function</h2>
+    <p id="count"></p>
+    <input id="find" type="search" aria-label="Search the functions" placeholder="Search: funding, gamma, journal" />
+    <div class="chips" id="chips" role="group" aria-label="Groups"></div>
+    <div id="list"></div>
+    <p id="none" hidden>No function matches that. Try a shorter word.</p>
+  </section>
+
+  <section class="chapter" id="questions">
+    <h2>Questions</h2>
+    <div class="faq">
+      <details><summary>Can it place or cancel my orders?</summary><p>No. OBRIUM only shows and calculates. It has no way to send an order, and it asks for no key that could.</p></details>
+      <details><summary>What do I need to use it?</summary><p>A browser and an account with an email address and a password. There is a layout for phones, though order flow is easier to read on a large screen.</p></details>
+      <details><summary>Where do the figures come from?</summary><p>Market data from Binance and option data from Deribit, asked for by your own browser. The app says so on every screen that uses them.</p></details>
+      <details><summary>Why is the first visit slower?</summary><p>The calculations run on your computer, not on a server. The first visit fetches about 30 MB; later visits start from what your browser kept.</p></details>
+      <details><summary>Where is my work kept?</summary><p>In your browser. You can save all of it to a file, and back it up encrypted to a recorder running on your own computer.</p></details>
+      <details><summary>Do alerts reach me when the page is closed?</summary><p>No. Alerts are checked only while OBRIUM is open.</p></details>
+      <details><summary>Will a good backtest make money?</summary><p>Nobody can know. A test shows what would have happened, with the costs taken off. The next months can be different.</p></details>
+    </div>
+  </section>
+
+  <section class="chapter limits">
+    <h2>Look at the market from the inside</h2>
+    <ul>
+      <li>It places, changes and cancels no orders.</li>
+      <li>It gives no signals and no advice to buy or sell.</li>
+      <li>Past results in a test say nothing certain about future ones.</li>
+    </ul>
+    <a class="pill solid big" href="/?signin">Sign in</a>
+  </section>
+</main>
+
+<footer>
+  <span>Research and education only. Not trading advice.</span>
+  <a href="/?signin">Imprint, terms, privacy and data sources</a>
+</footer>
+
+<dialog id="viewer" aria-label="Picture">
+  <img id="viewer-img" alt="" />
+  <div class="viewer-bar"><button type="button" class="quiet" id="viewer-back">Earlier</button><span id="viewer-say"></span><button type="button" class="quiet" id="viewer-next">Later</button><button type="button" class="pill solid" id="viewer-close">Close</button></div>
+</dialog>

@@ -202,3 +202,4 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-196 One shape for data providers\|D-196]] | Screens ask a data provider, not Binance; dated crypto futures listed | Data | Active |
 | [[D-197 A page that presents OBRIUM, and a new mark\|D-197]] | A page that presents the app at /welcome; a new logo | Design | Active |
 | [[D-198 The main address presents or opens the app\|D-198]] | Signed out, the main address presents the app; signed in, it opens it | Design | Active |
+| [[D-199 The page can be tried, not only read\|D-199]] | The presenting page has demonstrations, each marked as made up | Design | Active |
