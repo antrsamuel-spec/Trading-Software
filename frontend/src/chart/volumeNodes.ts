@@ -7,7 +7,7 @@ import type { IChartApi, IPrimitivePaneRenderer, IPrimitivePaneView, ISeriesApi,
 import type { FootprintBar } from "../api";
 import { compact } from "../footprintGrid";
 import { fonts, palette, rgba } from "../theme";
-import { drawAmounts, drawBars, joined, longest, profileRows, spreadByPrice, type Profile, type ProfileRow } from "./volumeProfile";
+import { bandOf, drawAmounts, drawBars, joined, longest, ON_PRICES, pricesShown, profileRows, spreadByPrice, type Profile, type ProfileData, type ProfileRow } from "./volumeProfile";
 import { backing } from "./backing";
 
 type DrawTarget = Parameters<IPrimitivePaneRenderer["draw"]>[0];
@@ -109,6 +109,8 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
   private share = 0;
   private look = { right: true, numbers: true, opacity: 1 };
   private rows: { by: number; list: ProfileRow[] } = { by: 0, list: [] };
+  private wide: ProfileData | null = null;
+  private made: { key: string; profile: Profile | null } | null = null;
   private readonly views: IPrimitivePaneView[];
 
   /** `indexOf` gives a candle's place on the time axis, `barAt` its high and low. */
@@ -123,14 +125,31 @@ export class VolumeNodeLayer implements ISeriesPrimitive<Time> {
   updateAllViews(): void {}
 
   /** `share`: the longest bar of the profile as a part of the chart's width; 0 leaves the profile out. */
-  setNodes(nodes: readonly Node[], profile: Profile | null = null, share = 0, look = this.look): void { this.nodes = nodes; this.profile = share > 0 ? profile : null; this.share = share; this.look = look; this.rows = { by: 0, list: [] }; this.requestUpdate?.(); }
+  setNodes(nodes: readonly Node[], profile: Profile | null = null, share = 0, look = this.look, wide: ProfileData | null = null): void { this.wide = wide; this.made = null; this.nodes = nodes; this.profile = share > 0 ? profile : null; this.share = share; this.look = look; this.rows = { by: 0, list: [] }; this.requestUpdate?.(); }
   /** The profile's row at a price, as drawn. */
   rowAt(price: number): ProfileRow | undefined { return this.rowsNow().find((r) => price >= r.from && price < r.to); }
   setMarks(marks: readonly (Absorbed & { broken?: boolean })[]): void { this.marks = marks; this.requestUpdate?.(); }
 
+  /** The profile at the side: the one of the counted candles, or, when it is to reach further, one of every loaded candle at
+   * the prices it covers. */
+  private reaching(): Profile | null {
+    const d = this.wide, chart = this.chart, series = this.series;
+    if (!this.profile || !d || !chart || !series) return this.profile;
+    const shown = d.settings.reach === ON_PRICES ? pricesShown(chart, series) : null;
+    const band = bandOf(d.settings, shown, d.bars[d.bars.length - 1]?.close ?? 0);
+    if (!band) return this.profile;
+    const key = band.join(" ");
+    if (this.made?.key !== key) {
+      const at = d.bars.filter((b) => b.high >= band[0] && b.low <= band[1]);
+      this.made = { key, profile: spreadByPrice(at, ROWS, d.exact, d.rowSize, undefined, band) };
+      this.rows = { by: 0, list: [] };
+    }
+    return this.made.profile;
+  }
+
   /** The rows for the present zoom. */
   private rowsNow(): ProfileRow[] {
-    const p = this.profile, a = p && this.series?.priceToCoordinate(p.first * p.step), b = p && this.series?.priceToCoordinate((p.first + p.volume.length) * p.step);
+    const p = this.reaching(), a = p && this.series?.priceToCoordinate(p.first * p.step), b = p && this.series?.priceToCoordinate((p.first + p.volume.length) * p.step);
     if (!p || a == null || b == null || a <= b) return [];
     const by = joined((a - b) / p.volume.length);
     if (by !== this.rows.by) this.rows = { by, list: profileRows(p, by) };

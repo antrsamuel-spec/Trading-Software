@@ -147,13 +147,16 @@ export const fedRate = (years: number) => kept(`fed:${years}`, HOUR, async () =>
 export async function usCurve(back = 1, real = false): Promise<Curve> {
   return kept(`treasury${real ? "-real" : ""}:${back}`, HOUR / 2, async () => {
     const now = new Date().getUTCFullYear();
-    const years = await Promise.all(Array.from({ length: back + 1 }, (_, k) => now - back + k).map(async (y) => {
+    const read = async (y: number) => {
       const r = await ask(`/feeds/treasury${real ? "-real" : ""}/${y}.csv`, "The US Treasury");
       const text = r.ok ? await r.text() : "";
       // In the first days of January the new file may not exist yet.
       if (!text.startsWith("Date,")) { if (y === now) return null; throw new Error("The US Treasury's yields could not be read."); }
       return readTreasury(text);
-    }));
+    };
+    const years = await Promise.all(Array.from({ length: back + 1 }, (_, k) => now - back + k).map(read));
+    // Without this year's file, one more year back: else there would be nothing to compare "a year ago" with.
+    if (years[years.length - 1] === null) years.unshift(await read(now - back - 1));
     return joinCurves(years.filter((y): y is Curve => y !== null));
   });
 }

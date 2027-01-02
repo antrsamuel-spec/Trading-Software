@@ -20,6 +20,9 @@ export interface ParamDef { key: string; label: string; value: number; min: numb
 const SIDE: ParamDef = { key: "side", label: "Side", value: 1, min: 0, max: 1, looks: true, choices: ["Left", "Right"] };
 const NUMBERS: ParamDef = { key: "numbers", label: "Numbers", value: 1, min: 0, max: 1, looks: true, choices: ["Off", "On"] };
 const OPACITY: ParamDef = { key: "opacity", label: "Strength %", value: 100, min: 20, max: 100, step: 10, looks: true };
+/** How far up and down a profile reaches (D-200). */
+const REACH: ParamDef[] = [{ key: "reach", label: "Prices covered", value: 0, min: 0, max: 2, looks: true, choices: ["Its candles' prices", "All prices on screen", "Above and below the price"] },
+  { key: "up", label: "Above the price %", value: 5, min: 0.5, max: 100, step: 0.5, looks: true }, { key: "down", label: "Below the price %", value: 5, min: 0.5, max: 100, step: 0.5, looks: true }];
 
 export const SOURCES = ["Close", "Open", "High", "Low", "Middle of high and low", "Average of high, low, close", "Average of all four"];
 const SOURCE: ParamDef = { key: "source", label: "Price used", value: 0, min: 0, max: 6, choices: SOURCES, quiet: true };
@@ -51,17 +54,17 @@ export const INDICATORS: IndicatorDef[] = [
     params: [{ key: "anchor", label: "Starts again each", value: 0, min: 0, max: 2, choices: ["Day", "Week", "Month"], quiet: true },
       { key: "bands", label: "Bands, std devs", value: 0, min: 0, max: 4, step: 0.5, quiet: true }] },
   { kind: "vp", label: "Volume profile", placement: "overlay",
-    description: "How much traded at each price, as bars at the side of the chart, with the point of control (the busiest price) and the value area. Pick the range: the candles on screen, the last candles, today or this week (UTC). Estimated from the candles; a footprint chart uses its real trades where it has them",
-    params: [{ key: "range", label: "Range", value: 0, min: 0, max: 3, looks: true, choices: ["On screen", "Last candles", "Today (UTC)", "This week (UTC)", "Last days together"] },
+    description: "How much traded at each price, as bars at the side of the chart, with the point of control (the busiest price) and the value area. Pick the range: the candles on screen, the last candles, today or this week (UTC). Prices covered: the profile can stop at the prices of its range, fill every price on screen, or reach a chosen distance above and below the price; the last two count every loaded candle that traded there. Estimated from the candles; a footprint chart uses its real trades where it has them",
+    params: [{ key: "range", label: "Range", value: 0, min: 0, max: 3, looks: true, choices: ["On screen", "Last candles", "Today (UTC)", "This week (UTC)", "Last days together"] }, ...REACH,
       { key: "days", label: "Last days", value: 5, min: 2, max: 60, looks: true }, { key: "split", label: "Bought and sold", value: 0, min: 0, max: 1, looks: true, choices: ["Off", "On"] },
       { key: "developing", label: "Developing point of control", value: 0, min: 0, max: 1, looks: true, choices: ["Off", "On"] }, { key: "lvn", label: "Low volume nodes", value: 0, min: 0, max: 1, looks: true, choices: ["Off", "On"] },
       { key: "candles", label: "Last candles", value: 300, min: 20, max: 5000, step: 10, looks: true }, { key: "rows", label: "Price rows", value: 100, min: 20, max: 400, step: 10, looks: true },
       { key: "area", label: "Value area %", value: 70, min: 50, max: 95, step: 5, looks: true }, SIDE, { key: "width", label: "Width %", value: 25, min: 5, max: 60, step: 5, looks: true },
       NUMBERS, { key: "lines", label: "Lines", value: 1, min: 0, max: 2, looks: true, choices: ["None", "Point of control", "And value area"] }, OPACITY] },
   { kind: "hvn", label: "HVN", placement: "overlay",
-    description: "High volume nodes: the price areas where most of the volume of the last candles traded, with the volume at every price as a profile at the side you choose. Estimated from the candles; a footprint chart uses its real trades where it has them",
+    description: "High volume nodes: the price areas where most of the volume of the last candles traded, with the volume at every price as a profile at the side you choose. Prices covered: the profile can stop at the prices of those candles, or fill every price on screen or a chosen distance, counting every loaded candle that traded there. Estimated from the candles; a footprint chart uses its real trades where it has them",
     params: [{ key: "candles", label: "Candles", value: 300, min: 20, max: 5000, step: 10 }, { key: "most", label: "Most", value: 4, min: 1, max: 10 },
-      { key: "profile", label: "Profile %", value: 20, min: 0, max: 50, step: 5, looks: true }, SIDE, NUMBERS, OPACITY] },
+      { key: "profile", label: "Profile %", value: 20, min: 0, max: 50, step: 5, looks: true }, ...REACH, SIDE, NUMBERS, OPACITY] },
   { kind: "absorption", label: "Heavy absorption", placement: "overlay", footprintOnly: true,
     description: "Marks finished candles whose low took unusually heavy selling, or whose high took unusually heavy buying, without the price giving way",
     params: [{ key: "strength", label: "× usual", value: 2.5, min: 1.5, max: 10, step: 0.5 }, { key: "before", label: "Compared with", value: 20, min: 10, max: 200, step: 5 }] },
@@ -154,6 +157,8 @@ export interface IndicatorOutput {
   nodes?: Node[];
   /** Volume at every price, and how wide its longest bar is (a part of the chart's width). */
   profile?: Profile | null;
+  /** The nodes' profile reaching further than its candles (D-200). */
+  wide?: ProfileData;
   width?: number;
   look?: { right: boolean; numbers: boolean; opacity: number };
   /** The Volume profile indicator: what it counts from. */
@@ -302,6 +307,7 @@ export function computeIndicator(c: IndicatorConfig, bars: IBar[], interval: str
     case "hvn": {
       const profile = volumeByPrice(bars, p.candles!, trades?.byTime, trades?.rowSize);
       return { lines: [], nodes: highVolumeNodes(bars, p.candles!, p.most!, trades?.byTime, trades?.rowSize, profile), profile, width: p.profile! / 100,
+        wide: p.reach ? { bars, settings: { reach: p.reach, up: p.up!, down: p.down! }, exact: trades?.byTime, rowSize: trades?.rowSize ?? 0 } : undefined,
         look: { right: p.side === 1, numbers: p.numbers === 1, opacity: p.opacity! / 100 }, precision: priceDigits };
     }
     // Drawn by chart/volumeProfile.ts, which follows the view.

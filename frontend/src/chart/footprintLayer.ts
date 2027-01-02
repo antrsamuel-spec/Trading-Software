@@ -219,7 +219,9 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
       const back = backing(chart);
       const patch = (x: number, y: number, w: number, h: number) => { const alpha = ctx.globalAlpha; ctx.globalAlpha = 1; ctx.fillStyle = back; ctx.fillRect(x, y, w, h); ctx.globalAlpha = alpha; };
 
-      for (const { bar, centre, rows } of visible) {
+      // Two turns: first the ground under every candle's rows, so that no grid line shows between the figures, in the gaps
+      // between rows or under a long profile; then the candles, which lie over it and over their neighbours' profiles.
+      for (const ground of [true, false]) for (const { bar, centre, rows } of visible) {
         const left = Math.round((centre - half) * hr), right = Math.round((centre + half) * hr);
         const candleWidth = candleShown ? Math.max(2, Math.round(candleCss * hr)) : 0, start = left + candleWidth + Math.round(2 * hr);
         const { cells, profile, numbers: figures } = split(start, right - start, side, share, profileRoom, numbersAt === "right" ? "right" : "left"), [first, ...beside] = columns(cells.x, cells.w, extras.length, Math.max(1, Math.round(2 * hr))), x0 = first!.x, width = first!.w;
@@ -235,6 +237,16 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
         rows.levels.forEach((level, i) => {
           const a = y(level.price + size), b = y(level.price);
           if (a === null || b === null) return;
+          if (ground) {
+            const top = Math.round(a * vr), tall = Math.round(b * vr) - top, end = beside.length ? beside[beside.length - 1]!.x + beside[beside.length - 1]!.w : x0 + width;
+            patch(x0, top, end - x0, tall);
+            if (profile && mostShown > 0) {
+              const length = Math.round(profile.w * (ofDelta ? Math.abs(level.delta) : level.total) / mostShown);
+              patch(side === "left" ? profile.x + profile.w - length : profile.x, top, length, tall);
+              if (figures) patch(figures.x, top, figures.w, tall);
+            }
+            return;
+          }
           const y0 = Math.round(a * vr) + 1, height = Math.max(1, Math.round(b * vr) - y0);
           if (colorBy !== "none") {
             const cell = cellColor({ ...level, isPoc: false }, maxTotal, tint, colours, colorBy === "volume" ? Infinity : balanced);
@@ -242,7 +254,6 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
             ctx.globalAlpha = outside ? 0.35 : 1;
             for (const bar of bars(shape, level, most, mostSide, x0, width)) {
               // Facing sides carry their own colour; a box or a bar the colour of the row.
-              patch(bar.x, y0, bar.w, height);
               ctx.fillStyle = bar.side === "both" ? cell : rgba(bar.side === "buy" ? up : down, Math.min(1, 0.45 * (this.opt<number>("foot.strength") / 100)));
               ctx.fillRect(bar.x, y0, bar.w, height);
             }
@@ -251,9 +262,6 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
           if (profile && mostShown > 0) profiles.push(() => {
             const value = ofDelta ? Math.abs(level.delta) : level.total, length = Math.round(profile.w * value / mostShown);
             const from = side === "left" ? profile.x + profile.w - length : profile.x;   // it grows away from the cells
-            // Solid under its own candle only: where it reaches over a neighbour, the neighbour shows through.
-            const inside = Math.max(from, left), end = Math.min(from + length, right);
-            if (end > inside) patch(inside, y0, end - inside, height);
             // Long bars over a neighbour are thinner in colour, so that what they cross can still be read.
             const strong = share > 60 ? 0.35 : 0.7;
             ctx.fillStyle = ofDelta ? rgba(level.delta >= 0 ? up : down, strong + 0.05) : rgba(profileColour, strong);
@@ -261,9 +269,6 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
             if (!figures) return;
             const text = profileText(level), atLeft = numbersAt === "left", x = atLeft ? figures.x + figures.w - 2 * hr : figures.x + 3 * hr;
             ctx.font = `500 ${Math.round(profileFont * vr)}px ${fonts.mono}`;
-            const w = ctx.measureText(text).width;
-            const textLeft = atLeft ? x - w : x;
-            if (textLeft >= left && textLeft + w <= right) patch(textLeft, y0, w, height);
             ctx.fillStyle = textColour;
             ctx.textAlign = atLeft ? "right" : "left";
             ctx.fillText(text, x, y0 + height / 2);
@@ -283,7 +288,6 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
             const c = beside[k]!, value = kind === "delta" ? level.delta : kind === "bid" ? level.bid : kind === "ask" ? level.ask : level.total;
             const of = maxTotal > 0 ? Math.min(1, Math.abs(value) / maxTotal) : 0;
             if (colorBy !== "none") {
-              patch(c.x, y0, c.w, height);
               ctx.fillStyle = rgba(kind === "total" ? colours.neutral : kind === "bid" || value < 0 ? down : up, Math.min(1, (0.08 + 0.55 * of) * (this.opt<number>("foot.strength") / 100)));
               ctx.fillRect(c.x, y0, c.w, height);
             }
@@ -307,7 +311,6 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
           const middle = x0 + width / 2, line = y0 + height / 2, gap = gapCss * hr;
           const write = (text: string, x: number, align: CanvasTextAlign, strong: boolean, colour: string) => {
             ctx.font = `${strong ? 700 : 500} ${Math.round(font * vr)}px ${fonts.mono}`;
-            if (colorBy === "none") { const w = ctx.measureText(text).width; patch(align === "left" ? x : align === "right" ? x - w : x - w / 2, y0, w, height); }
             ctx.fillStyle = colour;
             ctx.textAlign = align;
             ctx.fillText(text, x, line);
@@ -321,6 +324,7 @@ export class FootprintLayer implements ISeriesPrimitive<Time> {
           if (times) write("×", middle, "center", false, palette.muted);
         });
 
+        if (ground) continue;
         if (cluster) for (const [from, to] of clusters(rows.levels, size, this.opt<number>("foot.clusterTimes"), this.opt<number>("foot.clusterRows"))) {
           const a = y(rows.levels[to]!.price + size), b = y(rows.levels[from]!.price);
           if (a === null || b === null) continue;

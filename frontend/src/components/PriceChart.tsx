@@ -24,6 +24,7 @@ import { type AutoscaleInfo,
   PriceScaleMode,
   type CandlestickData,
   type IChartApi,
+  type IPaneApi,
   type ISeriesApi,
   type IPriceLine,
   type ISeriesMarkersPluginApi,
@@ -63,6 +64,7 @@ import { addAlarm, removeAlarm, subscribeAlarms, waitingAlarms } from "../live/a
 import { barColour, drawnStyle, levelStyle, lineCount } from "../chart/indicatorSettings";
 import { type Look, lookOptions, sectionAt } from "../chart/look";
 import { solidOn } from "../chart/backing";
+import { GridLayer, type GridLines } from "../chart/gridLayer";
 import { DEFAULT_STYLE, heikinAshi, type ChartStyle, type Ohlc } from "../chart/style";
 import { dvol } from "../options/feed";
 import { chartLayout, chartSky, crosshairColors, fonts, palette, rgba, useThemeVersion, type TokenKey } from "../theme";
@@ -139,6 +141,8 @@ interface Handles {
   foot: FootprintLayer;
   nodes: VolumeNodeLayer;
   vp: VolumeProfileLayer;
+  /** The chart's own grid lines, on every pane; without an argument, new panes get the last ones. */
+  grid: (lines?: GridLines) => void;
   hatch: HatchLayer;
   days: DayLayer;
   draw: DrawingLayer;
@@ -164,6 +168,7 @@ function watermarkOptions(style: ChartStyle) {
 function applyLook(h: Handles, style: ChartStyle) {
   h.heat.setLook(style.look ?? {});
   const own = lookOptions(style.look ?? {}, palette), { layout, grid, ...rest } = own.chart;
+  h.grid({ vert: { ...own.grid.vert, on: style.grid && own.grid.vert.on }, horz: { ...own.grid.horz, on: style.grid && own.grid.horz.on } });
   const { background, ...text } = layout;
   h.chart.applyOptions({ ...rest, layout: { ...text, ...(chartSky() === "none" ? { background } : {}) },
     grid: { vertLines: { ...grid.vertLines, visible: style.grid && grid.vertLines.visible }, horzLines: { ...grid.horzLines, visible: style.grid && grid.horzLines.visible } } });
@@ -685,7 +690,17 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     });
     const layer = new AnnotationLayer(chart, candles);
     const mark = createTextWatermark(chart.panes()[0]!, watermarkOptions(styleRef.current));
-    handles.current = { chart, turn, candles, shade, markers, layer, heat, foot, nodes, vp, hatch, days, draw, mark };
+    const grids = new Map<IPaneApi<Time>, GridLayer>();
+    let gridNow: GridLines | null = null;
+    const grid = (lines = gridNow) => {
+      gridNow = lines;
+      chart.panes().forEach((pane, i) => {
+        let layer = grids.get(pane);
+        if (!layer) { grids.set(pane, (layer = new GridLayer(chart, i ? () => pane.getSeries()[0] : () => candles, () => timesRef.current, i === 0))); pane.attachPrimitive(layer); }
+        if (lines) layer.set(lines);
+      });
+    };
+    handles.current = { chart, turn, candles, shade, markers, layer, heat, foot, nodes, vp, grid, hatch, days, draw, mark };
 
     // After dragging a pane divider, remember the new heights (and move the pane labels).
     const onUp = () => window.setTimeout(() => {
@@ -764,6 +779,7 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     const all = h.chart.panes();
     all[0]?.setStretchFactor(paneSizes?.price ?? PRICE_PANE_STRETCH);
     drawn.current.filter((d) => d.pane > 0).forEach((d) => all[d.pane]?.setStretchFactor(paneSizes?.[d.id] ?? 1));
+    h.grid();
     measureSoon();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [structure]);
@@ -1019,12 +1035,12 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
   // High volume nodes and absorption (D-142): once a second while candles are live, and when new trades were loaded.
   const nodesOf = indicators.find((c) => c.kind === "hvn"), absorptionOf = indicators.find((c) => c.kind === "absorption");
   const newestOut = (id: string) => (live && payload === livePayload.current && liveOutputs?.get(id)) || outputs.get(id);
-  const nodesOut = nodesOf && newestOut(nodesOf.id), nodes = nodesOut?.nodes || NO_NODES, profile = nodesOut?.profile ?? null, profileWidth = nodesOut?.width ?? 0;
+  const nodesOut = nodesOf && newestOut(nodesOf.id), nodes = nodesOut?.nodes || NO_NODES, profile = nodesOut?.profile ?? null, profileWidth = nodesOut?.width ?? 0, wide = nodesOut?.wide ?? null;
   // The Volume profile indicator (D-161). Where both profiles would sit on the same side, the one of the nodes is left out.
   const vpOf = indicators.find((c) => c.kind === "vp"), vpData = (vpOf && newestOut(vpOf.id)?.volumeProfile) || null, look = nodesOut?.look;
   const nodeBars = profile && profileWidth > 0 && !(vpData && (vpData.settings.side === 1) === look?.right) ? profileWidth : 0;
   profileRef.current = nodeBars > 0 || !!vpData;
-  useEffect(() => { handles.current?.nodes.setNodes(nodes, profile, nodeBars, look); }, [nodes, profile, nodeBars, look?.right, look?.numbers, look?.opacity, themeVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { handles.current?.nodes.setNodes(nodes, profile, nodeBars, look, wide); }, [wide, nodes, profile, nodeBars, look?.right, look?.numbers, look?.opacity, themeVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { handles.current?.vp.set(vpData); }, [vpData, themeVersion]);
   // A profile on the right gets room of its own: the newest candle stands to the left of it, not under it.
   const room = Math.max(vpData?.settings.side === 1 ? vpData.settings.width! / 100 : 0, nodeBars > 0 && look?.right ? nodeBars : 0), hadRoom = useRef(0);
@@ -1089,9 +1105,9 @@ export function PriceChart({ payload, symbol, zone, keepView, levels, annotation
     h.candles.applyOptions(candleStyle(chartStyle));
     h.chart.applyOptions({
       crosshair: { mode: chartStyle.magnet ? CrosshairMode.Magnet : CrosshairMode.Normal },
-      grid: { vertLines: { visible: chartStyle.grid }, horzLines: { visible: chartStyle.grid } },
     });
     h.chart.priceScale("right").applyOptions({ mode: compare ? PriceScaleMode.Percentage : SCALE_MODE[chartStyle.scale] });
+    applyLook(h, chartStyle);   // the theme's options above know nothing of what was chosen for this chart
     const bars = payload?.bars ?? [];
     if (bars.length) {
       const view = h.chart.timeScale().getVisibleLogicalRange();

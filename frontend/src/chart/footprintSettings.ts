@@ -58,7 +58,8 @@ export const FOOTPRINT: Section = { id: "foot", title: "Footprint", fields: [], 
 
 export const footprintModel = makeModel([FOOTPRINT]);
 /** A footprint chart's boxes: its own and everything every chart has. */
-export const footprintChartModel = makeModel([FOOTPRINT, ...LOOK]);
+// The grid stands in the footprint's own box too: a right click on a footprint opens that box, not the list of everything.
+export const footprintChartModel = makeModel([{ ...FOOTPRINT, sections: [...(FOOTPRINT.sections ?? []), ...LOOK.filter((s) => s.id === "grid")] }, ...LOOK]);
 
 /** Splits what the boxes of a footprint chart hold into the chart's look and the footprint's. */
 export function splitLook(all: Look): { look: Look; foot: Look } {

@@ -591,6 +591,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/chart/footprintSettings.ts` | The footprint's boxes ([[D-171 Footprint and heatmap have their own boxes\|D-171]]): which cells are drawn, what is written in them, what counts as an imbalance and how they are coloured |
 | `frontend/src/chart/footprintShapes.ts` | The geometry of a footprint candle (W4, [[D-179 Footprint cell shapes, candle profile and value area\|D-179]]): cell shapes, the profile beside it and its value area |
 | `frontend/src/chart/glide.ts` | Fluid live charts ([[D-123 Terminal with a command line\|D-123]], [[D-124 Market monitor and fluid charts\|D-124]]) |
+| `frontend/src/chart/gridLayer.ts` | The chart's own grid lines ([[D-200 Profiles reach as far as chosen, grid lines stop at bars\|D-200]]), drawn when a thickness or a spacing was chosen that the chart library has no setting for |
 | `frontend/src/chart/heatSettings.ts` | The live heatmap's boxes ([[D-171 Footprint and heatmap have their own boxes\|D-171]]): what counts as bright, the colours, the quotes, the trades, the book and the opening view |
 | `frontend/src/chart/indicatorSettings.ts` | The boxes of each indicator ([[D-170 Each indicator has its own boxes for calculation and drawing\|D-170]]), made from its parameters and what it draws: how it is calculated, its shape, one box for every line, the histogram and the levels |
 | `frontend/src/chart/intervals.ts` | Timeframes, including the ones typed in (brief item 23) |
@@ -792,6 +793,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/portfolio.test.ts` | Tests: portfolio display |
 | `frontend/src/proTools.test.ts` | Tests: market search prices ([[D-108 Drawings alarms shortcuts setups\|D-108]]); drawings ([[D-108 Drawings alarms shortcuts setups\|D-108]]); price alarms ([[D-108 Drawings alarms shortcuts setups\|D-108]]); chart setups ([[D-108 Drawings alarms shortcuts setups\|D-108]]); one price connection for several users ([[D-108 Drawings alarms shortcuts setups\|D-108]]) |
 | `frontend/src/profileMore.test.ts` | Tests: volume profile: the rest of item 20 |
+| `frontend/src/profileReach.test.ts` | How far a profile reaches up and down, and the grid lines the chart draws itself ([[D-200 Profiles reach as far as chosen, grid lines stop at bars\|D-200]]) |
 | `frontend/src/providers.test.ts` | The data provider the app asks ([[D-196 One shape for data providers\|D-196]]): another one takes Binance's place without the feeds changing |
 | `frontend/src/providers/binance.ts` | Binance's USD-M perpetual futures, as the first provider ([[D-196 One shape for data providers\|D-196]]): its addresses and its message formats |
 | `frontend/src/providers/index.ts` | The provider the app's market data comes from ([[D-196 One shape for data providers\|D-196]]) |
@@ -831,6 +833,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/tradeChart.test.ts` | Tests: trades on a chart |
 | `frontend/src/trials.test.ts` | Tests: research log |
 | `frontend/src/trials.ts` | The research log ([[D-134 One research log counts every try\|D-134]]): every different rule tested in the Research tab, Backtest, Optimize, Portfolio and Robustness, per research question |
+| `frontend/src/usCurve.test.ts` | The US Treasury has no file for a new year until its first trading day ([[D-201 A new year without its yield file\|D-201]]) |
 | `frontend/src/vite-env.d.ts` | Types of the build tool |
 | `frontend/src/volumeNodes.test.ts` | Tests: high volume nodes ([[D-142 High volume nodes and heavy absorption\|D-142]]); heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]); volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); what happened after a mark ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); chart and builder agree ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
 | `frontend/src/volumeProfileView.test.ts` | Tests: volume profile |

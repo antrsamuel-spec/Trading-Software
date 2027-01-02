@@ -58,6 +58,16 @@ First choose the **Range**. It decides which candles are counted, so it decides 
 | **Today (UTC)** | Candles since midnight UTC | Where today's business was done |
 | **This week (UTC)** | Candles since Monday, midnight UTC | The wider picture |
 
+Then **Prices covered** says how far up and down the bars reach:
+
+| Prices covered | The profile shows |
+|---|---|
+| **Its candles' prices** (at first) | Only the prices the counted candles traded at |
+| **All prices on screen** | Every price you can see. Zoom the price axis out and it reaches further. It counts every loaded candle that traded there, whatever the Range says |
+| **Above and below the price** | As far as **Above the price %** and **Below the price %** say, counting every loaded candle that traded there |
+
+**HVN** has the same setting for its bars at the side. Only candles that are loaded can be counted: scroll back, or use a longer timeframe, to reach more.
+
 If the chart has not loaded candles back to the start of the day or week, the line at the top says **loaded candles only**. A longer timeframe reaches further back.
 
 | Setting | What it does |

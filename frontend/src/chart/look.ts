@@ -46,8 +46,10 @@ export const LOOK: Section[] = [
   { id: "background", title: "Background and text", fields: [color("background.color", "Background"), color("background.text", "Axis text"),
     number("background.fontSize", "Text size", 12, 8, 18), color("background.separator", "Lines between panes")] },
   { id: "grid", title: "Grid", fields: [], sections: [
-    { id: "grid.vertBox", title: "Vertical lines", fields: [toggle("grid.vert", "Show"), ...line("grid.vert", "solid")] },
-    { id: "grid.horzBox", title: "Horizontal lines", fields: [toggle("grid.horz", "Show"), ...line("grid.horz", "solid")] },
+    { id: "grid.vertBox", title: "Vertical lines", fields: [toggle("grid.vert", "Show"), ...line("grid.vert", "solid"),
+      { key: "grid.vertEvery", label: "A line every so many candles (0: as the scale)", type: "number", def: 0, min: 0, max: 200, step: 1, over: 100_000 }] },
+    { id: "grid.horzBox", title: "Horizontal lines", fields: [toggle("grid.horz", "Show"), ...line("grid.horz", "solid"),
+      { key: "grid.horzEvery", label: "A line every so much price (0: as the scale)", type: "number", def: 0, min: 0, max: 1000, step: 1, over: 1e9 }] },
   ] },
   { id: "crosshair", title: "Crosshair", fields: [], sections: [
     { id: "crosshair.vertBox", title: "Vertical line", fields: [toggle("crosshair.vert", "Show"), toggle("crosshair.vertLabel", "Label on the axis"), ...line("crosshair.vert", "long")] },
@@ -82,7 +84,8 @@ export interface Model {
 }
 
 export function makeModel(sections: Section[]): Model {
-  const fields = lookFields(sections), byKey = new Map(fields.map((f) => [f.key, f]));
+  // A part may stand in two boxes (the grid, also in the footprint's): its settings are still listed once.
+  const byKey = new Map(lookFields(sections).map((f) => [f.key, f])), fields = [...byKey.values()];
   const clean = (raw: unknown): Look => {
     const out: Look = {};
     if (raw && typeof raw === "object") for (const [key, v] of Object.entries(raw)) {
@@ -125,7 +128,11 @@ export function lookOptions(look: Look, p: Palette) {
   const stroke = (key: string, theme: string) => ({ color: drawn(key, theme), width: num(`${key}Width`) as 1 | 2 | 3 | 4, style: STYLE_NUMBER[v(`${key}Style`) as string]! });
   const background = col("background.color", p.surface);
   const up = col("candles.upBody", p.up), down = col("candles.downBody", p.down), body = on("candles.body");
-  const vert = stroke("grid.vert", p.grid), horz = stroke("grid.horz", p.grid), label = col("crosshair.labelColor", p.raised);
+  const vert = stroke("grid.vert", p.grid), horz = stroke("grid.horz", p.grid);
+  // The chart library draws grid lines one pixel wide, where its scales put them. Anything else is drawn here (gridLayer.ts).
+  const ownLine = (axis: "vert" | "horz") => num(`grid.${axis}Width`) > 1 || num(`grid.${axis}Every`) > 0;
+  const drawnLine = (axis: "vert" | "horz", s: { color: string; width: number; style: number }) => ({ ...s, on: on(`grid.${axis}`) && ownLine(axis), every: num(`grid.${axis}Every`) });
+  const label = col("crosshair.labelColor", p.raised);
   const cross = (axis: "vert" | "horz") => {
     const s = stroke(`crosshair.${axis}`, p.accent);
     // The theme's crosshair is faint; a chosen colour is used as strong as asked.
@@ -145,13 +152,14 @@ export function lookOptions(look: Look, p: Palette) {
     },
     chart: {
       layout: { background: { color: background }, textColor: col("background.text", p.muted), fontSize: num("background.fontSize"), panes: { separatorColor: col("background.separator", p.borderStrong) } },
-      grid: { vertLines: { visible: on("grid.vert"), color: vert.color, style: vert.style }, horzLines: { visible: on("grid.horz"), color: horz.color, style: horz.style } },
+      grid: { vertLines: { visible: on("grid.vert") && !ownLine("vert"), color: vert.color, style: vert.style }, horzLines: { visible: on("grid.horz") && !ownLine("horz"), color: horz.color, style: horz.style } },
       crosshair: { vertLine: cross("vert"), horzLine: cross("horz") },
       timeScale: { borderVisible: on("scales.border"), borderColor: col("scales.borderColor", p.border), shiftVisibleRangeOnNewBar: on("scales.follow"), rightBarStaysOnScroll: on("scales.keepZoom") },
     },
     priceScale: { scaleMargins: { top: num("scales.marginTop") / 100, bottom: num("scales.marginBottom") / 100 }, invertScale: on("scales.invert"),
       borderVisible: on("scales.border"), borderColor: col("scales.borderColor", p.border) },
     spacing: num("candles.spacing"),
+    grid: { vert: drawnLine("vert", vert), horz: drawnLine("horz", horz) },
   };
 }
 
