@@ -4,6 +4,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import urllib.error
+from datetime import datetime, timezone
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -96,3 +99,30 @@ def test_the_website_reads_the_same_numbers():
 
 class _Service:
     clock = staticmethod(lambda: None)
+
+
+def test_a_new_year_without_its_file_is_no_such_year():
+    """Until the first trading day of January the Treasury sends a web page for the new year."""
+    new_year = datetime(2027, 1, 2, tzinfo=timezone.utc).timestamp()
+    source = TreasuryYields(lambda url: "<!doctype html>", lambda: new_year)
+    with pytest.raises(NoSuchYear):
+        source.year(2027)
+    with pytest.raises(ProviderError):
+        source.year(2026)
+
+
+def test_a_not_found_for_the_new_year_is_no_such_year_too():
+    """It also answers "not found"; any other failure stays a failure."""
+    new_year = datetime(2027, 1, 2, tzinfo=timezone.utc).timestamp()
+
+    def failing(code):
+        def get(url):
+            raise ProviderError("no") from urllib.error.HTTPError(url, code, "x", None, None)
+        return get
+
+    with pytest.raises(NoSuchYear):
+        TreasuryYields(failing(404), lambda: new_year).year(2027)
+    with pytest.raises(ProviderError):
+        TreasuryYields(failing(500), lambda: new_year).year(2027)
+    with pytest.raises(ProviderError):
+        TreasuryYields(failing(404), lambda: new_year).year(2026)

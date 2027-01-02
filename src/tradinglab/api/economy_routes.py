@@ -59,13 +59,23 @@ class TreasuryYields:
 
     def year(self, year: int) -> str:
         now = self._clock()
-        if not self._first <= year <= datetime.fromtimestamp(now, timezone.utc).year:
+        today = datetime.fromtimestamp(now, timezone.utc)
+        if not self._first <= year <= today.year:
             raise NoSuchYear(f"The US Treasury has no yields for {year}. Choose a year from {self._first} to now.")
         kept = self._cache.get(year)
         if kept and now - kept[0] < CACHE_SECONDS:
             return kept[1]
-        text = self._get(self._url.format(year=year))
+        # Until the first trading day of January there is no file for the new year yet: "not found", or a web page.
+        new = year == today.year and today.month == 1 and today.day <= 10
+        try:
+            text = self._get(self._url.format(year=year))
+        except ProviderError as exc:
+            if new and getattr(exc.__cause__, "code", None) == 404:
+                raise NoSuchYear(f"The US Treasury has no yields for {year} yet.") from exc
+            raise
         if not text.startswith("Date,"):
+            if new:
+                raise NoSuchYear(f"The US Treasury has no yields for {year} yet.")
             raise ProviderError("The US Treasury sent something other than its table of yields. Try again later.")
         self._cache[year] = (now, text)
         return text

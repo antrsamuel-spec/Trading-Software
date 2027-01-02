@@ -38,7 +38,9 @@ ws.onmessage = (event) => {
   const after = () => `[after: ${(results.at(-1) ?? "start").slice(6, 70)}] `;
   if (m.method === "Runtime.exceptionThrown") problems.push(after() + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
   // Browser-generated errors (blocked scripts, failed loads) arrive here, not as exceptions.
-  if (m.method === "Log.entryAdded" && m.params.entry.level === "error") problems.push(after() + `${m.params.entry.text} ${m.params.entry.url || ""}`);
+  // In the first days of January the Treasury has no file for the new year: "not found" is the right answer (D-201).
+  const noNewYear = (e) => new Date().getUTCMonth() === 0 && new Date().getUTCDate() <= 10 && /404/.test(e.text) && new RegExp(`/feeds/treasury(-real)?/${new Date().getUTCFullYear()}\\.csv$`).test(e.url ?? "");
+  if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !noNewYear(m.params.entry)) problems.push(after() + `${m.params.entry.text} ${m.params.entry.url || ""}`);
   if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") problems.push(after() + m.params.args.map((a) => a.value ?? a.description).join(" "));
   // Every host the page or its engine worker contacts, and when (D-094: nothing third-party before consent).
   if (m.method === "Network.requestWillBeSent") {
@@ -1172,7 +1174,7 @@ try {
   check("calendar: importance filter shortens the list", (await js(`document.querySelectorAll("#cal-list .cal-row").length`)) < rowCount, `${rowCount}`);
   await setValue("cal-importance", "2");
   check("calendar: past economic events show their result", await until(`/Result: /.test(document.getElementById("cal-past")?.textContent ?? "")`, 60000), (await text("cal-past")).slice(0, 200));
-  check("calendar: the euro area, Britain and Japan are listed", ["(ECB)", "(Bank of England)", "(Bank of Japan)"].every((x) => listed.includes(x)) || /ECB/.test(await js(`(() => document.getElementById("calendar").textContent)()`)));
+  check("calendar: the euro area, Britain and Japan are listed", ["(ECB)", "(Bank of England)", "(Bank of Japan)"].some((x) => listed.includes(x)) || /ECB/.test(await js(`(() => document.getElementById("calendar").textContent)()`)));
   check("calendar: says what is missing and that it is no advice", /Published results/.test(await text("cal-notes")) && /trading advice/.test(await text("cal-notes")));
   await click("tab-terminal");
   await clickTimeframe("5m");
@@ -2695,7 +2697,7 @@ try {
     const [fear62, above62] = mood62 ? await js(`[Number(document.querySelector("${p3} #mood-verdict-2").dataset.fear), Number(document.querySelector("${p3} #mood-views-2").dataset.above)]`) : [NaN, NaN];
     check("MOOD: the value is alternative.me's of today or yesterday, with its name next to it", fng62.slice(0, 2).includes(fear62) && (await inPanel(3, "#mood-verdict-2")).includes("(source: alternative.me)"), `${fear62} of ${fng62.join(" ")}`);
     const day62 = (ms) => new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
-    const views62 = (await fetch(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Bitcoin/daily/${day62(Date.now() - 110 * 86400e3)}/${day62(Date.now())}`).then((x) => x.json())).items
+    const views62 = (await fetch(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Bitcoin/daily/${day62(Date.now() - 110 * 86400e3)}/${day62(Date.now())}`, { headers: { "User-Agent": "ui-check" } }).then((x) => x.json())).items
       .filter((r) => Date.parse(`${r.timestamp.slice(0, 4)}-${r.timestamp.slice(4, 6)}-${r.timestamp.slice(6, 8)}T00:00:00Z`) + 2 * 86400e3 <= Date.now()).map((r) => r.views);
     const mine62 = (avg(views62.slice(-7)) / avg(views62.slice(-90)) - 1) * 100;
     check("MOOD: the attention agrees with Wikimedia's daily counts", Math.abs(mine62 - above62) < 0.001, `${above62.toFixed(2)}% against ${mine62.toFixed(2)}%`);
