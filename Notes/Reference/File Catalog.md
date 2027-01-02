@@ -707,12 +707,14 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/account/Orbit.tsx` | The earth in black and white, turning slowly behind the way in and the start page ([[D-140 A globe, depth and quiet skies\|D-140]]) |
 | `frontend/src/account/StartPage.tsx` | The start page ([[D-138 Accounts and a start page\|D-138]]): choose where to go |
 | `frontend/src/account/account.css` | The way in and the start page ([[D-138 Accounts and a start page\|D-138]]) |
+| `frontend/src/account/arrival.ts` | What the one address opens ([[D-198 The main address presents or opens the app\|D-198]]): somebody signed out sees the page that presents OBRIUM, somebody signed in the app |
 | `frontend/src/account/auth.test.ts` | Tests: accounts ([[D-138 Accounts and a start page\|D-138]]); the three places ([[D-138 Accounts and a start page\|D-138]]) |
 | `frontend/src/account/auth.ts` | Accounts ([[D-138 Accounts and a start page\|D-138]]): create one, sign in, stay signed in, sign out, choose a new password |
 | `frontend/src/account/places.ts` | The three places of the app ([[D-138 Accounts and a start page\|D-138]]) and which tabs belong to each |
 | `frontend/src/alertsReplay.test.ts` | Item 7's "each type has a test ... and no alert fires twice for one event": messages in the exchange's format, made up here (its data may not be republished), go through the real feed code, every message delivered twice, and the rule is checked every second as |
 | `frontend/src/anchoredVwap.test.ts` | Tests: anchored VWAP |
 | `frontend/src/appearance.test.ts` | Tests: appearance |
+| `frontend/src/arrival.test.ts` | What the one address opens ([[D-198 The main address presents or opens the app\|D-198]]): the page that presents OBRIUM, or the app |
 | `frontend/src/assets.ts` | What the contracts on stocks, funds, metals, energy and currencies follow ([[D-145 Every market, and the exchange behind it\|D-145]]): a readable name, a sector and, for funds that multiply a daily move, what they follow and how many times |
 | `frontend/src/backing.test.ts` | Grid lines stop at volume bars, profiles and footprint cells ([[D-193 The terminal is an empty desktop with windows\|D-193]]) |
 | `frontend/src/beyond.test.ts` | Typed numbers may go past a slider's end, and the footprint profile can be made much wider ([[D-193 The terminal is an empty desktop with windows\|D-193]]) |
@@ -737,6 +739,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/drawBar.test.ts` | Tests: drawing bar settings; drawing tools; clicking drawings ([[D-122 Clickable drawings and a tool catalogue\|D-122]]); chart names ([[D-121 Chart names and one floating drawing bar\|D-121]]); nothing hides behind the bar or the options ([[D-122 Clickable drawings and a tool catalogue\|D-122]]) |
 | `frontend/src/economy.test.ts` | Tests: economies ([[D-126 World economy from official sources\|D-126]]); economic calculations; answers of the sources; US figures: asked rarely; what inflation is made of ([[D-144 Options desk, rates and the world\|D-144]]); results of past events and more |
 | `frontend/src/edge.test.ts` | Tests: SEAS; LEAD; LIKE; PAIR |
+| `frontend/src/entry.ts` | The first script of the site ([[D-198 The main address presents or opens the app\|D-198]]): it loads the page that presents OBRIUM, or the app, never both |
 | `frontend/src/errorLog.test.ts` | Tests: error log |
 | `frontend/src/errorLog.ts` | A log of what went wrong, kept in this browser only, so a fault can be looked at later (OBRIUM item 30) |
 | `frontend/src/everyMarket.data.json` | Opening hours, that schedule and the splits for the interface tests; written by scripts/home_hours.py --test-data ([[D-145 Every market, and the exchange behind it\|D-145]]) |
@@ -831,6 +834,7 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/volumeNodes.test.ts` | Tests: high volume nodes ([[D-142 High volume nodes and heavy absorption\|D-142]]); heavy absorption ([[D-142 High volume nodes and heavy absorption\|D-142]]); volume profile ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); what happened after a mark ([[D-143 Volume at every price and the numbers behind a mark\|D-143]]); chart and builder agree ([[D-142 High volume nodes and heavy absorption\|D-142]]) |
 | `frontend/src/volumeProfileView.test.ts` | Tests: volume profile |
 | `frontend/src/watch.test.ts` | Tests: watching alerts |
+| `frontend/src/welcome/page.html` | The markup of the page that presents OBRIUM ([[D-197 A page that presents OBRIUM, and a new mark\|D-197]], [[D-198 The main address presents or opens the app\|D-198]]) |
 | `frontend/src/welcome/shots/academy.jpg` | Screenshot of the app for the page that presents it: academy |
 | `frontend/src/welcome/shots/backtest.jpg` | Screenshot of the app for the page that presents it: backtest |
 | `frontend/src/welcome/shots/desk.jpg` | Screenshot of the app for the page that presents it: desk |
@@ -846,7 +850,6 @@ Up: [[Index]] · Exact hashes for any moment are in `Notes/Manifests/`; full his
 | `frontend/src/world.test.ts` | Tests: sun and night; world clocks; the flat map; pictures of the whole earth; satellite files; sea lanes and more |
 | `frontend/src/zoneTime.test.ts` | Tests: days of a time zone on the charts ([[F-102 Days on the charts began at midnight world time\|F-102]]) |
 | `frontend/src/zones.test.ts` | The time zone of every time in the app: the browser's own by default, any zone by search, remembered (brief item 33) |
-| `frontend/welcome.html` | The page that presents OBRIUM, served at /welcome ([[D-197 A page that presents OBRIUM, and a new mark\|D-197]]) |
 
 ### Python
 

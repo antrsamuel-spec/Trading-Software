@@ -1,21 +1,6 @@
-<!doctype html>
-<!-- The page that presents OBRIUM: what it shows, tests and teaches (D-197). -->
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>OBRIUM: order flow, charts and backtesting</title>
-    <meta name="description" content="OBRIUM is a charting, order-flow and backtesting terminal for crypto futures that runs in your browser. It places no orders." />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="OBRIUM" />
-    <meta property="og:description" content="See who is buying, who is selling and where orders wait." />
-    <meta property="og:image" content="__SITE__/og.png" />
-    <meta name="theme-color" content="#000000" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  </head>
-  <body>
+<!-- The page that presents OBRIUM (D-197, D-198): shown at the main address to somebody who is not signed in. -->
     <header class="top">
-      <a class="brand" href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM13.6 4.4a6 6 0 1 1 0 12a6 6 0 1 1 0-12z" /></svg>OBRIUM</a>
+      <a class="brand" href="#welcome"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM13.6 4.4a6 6 0 1 1 0 12a6 6 0 1 1 0-12z" /></svg>OBRIUM</a>
       <nav aria-label="On this page">
         <a href="#flow">Order flow</a>
         <a href="#testing">Testing</a>
@@ -23,10 +8,10 @@
         <a href="#academy">Academy</a>
         <a href="#functions">Every function</a>
       </nav>
-      <a class="pill solid" href="/">Open OBRIUM</a>
+      <a class="pill solid" href="/?signin">Sign in</a>
     </header>
 
-    <main id="start">
+    <main id="welcome">
       <section class="hero">
         <h1>See who is buying, who is selling and where orders wait</h1>
         <p class="lead">A charting, order-flow and backtesting terminal for crypto futures. It runs in your browser and never places an order.</p>
@@ -113,14 +98,11 @@
           <li>Past results in a test say nothing certain about future ones.</li>
           <li>Market data comes from Binance and Deribit, loaded by your own browser.</li>
         </ul>
-        <a class="pill solid" href="/">Open OBRIUM</a>
+        <a class="pill solid" href="/?signin">Sign in</a>
       </section>
     </main>
 
     <footer>
       <span>Research and education only. Not trading advice.</span>
-      <a href="/">Imprint, terms, privacy and data sources are in the app</a>
+      <a href="/?signin">Imprint, terms, privacy and data sources</a>
     </footer>
-    <script type="module" src="/src/welcome/welcome.ts"></script>
-  </body>
-</html>

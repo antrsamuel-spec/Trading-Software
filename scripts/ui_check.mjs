@@ -208,6 +208,8 @@ if (process.env.AUTH_MOCK) createServer((q, r) => {
     return answer(200, {});
   });
 }).listen(Number(process.env.AUTH_MOCK), "127.0.0.1");
+// Clearing the storage signs out too: the address then presents the app (D-198).
+const signInAfterClearing = async (email, password) => { await until(`!!document.getElementById("shot")`, 30000); await js(`location.href = "/?signin"`); await signInAs(email, password); };
 const signInAs = async (email, password) => { await until(`!!document.getElementById("gate-go")`, 30000); await setValue("gate-email", email); await setValue("gate-password", password); await click("gate-go"); };
 
 const check = (name, ok, detail = "") => results.push(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  ->  " + String(detail).slice(0, 300) : ""}`);
@@ -239,7 +241,9 @@ try {
   if (!process.env.AUTH_MOCK) check("engine start-up banner shown", await until(`!!document.getElementById("engine-status")`, 20000), await text("engine-status"));
   // ---- Sign in, create an account, start page (D-138) ------------------------------------------------
   if (process.env.AUTH_MOCK) {
-    check("without an account only the way in is shown", await until(`!!document.getElementById("gate-form")`, 20000) && !(await js(`!!document.querySelector(".app, .ribbon, #start")`)));
+    check("without an account the address presents the app, and nothing of the app is loaded", await until(`!!document.getElementById("command") && !!document.getElementById("shot")`, 20000) && !(await js(`!!document.querySelector(".app, .ribbon, #start, #gate-form")`)));
+    await js(`document.querySelector('a[href="/?signin"]').click()`);
+    check("its Sign in button leads to the way in", await until(`!!document.getElementById("gate-form")`, 20000) && !(await js(`!!document.querySelector(".app, .ribbon, #start")`)));
     await snap("00a-sign-in");
     await signInAs("me@example.com", "wrong password");
     check("sign-in: a wrong password is refused in plain words", await until(`/not right/.test(document.getElementById("gate-problem")?.textContent)`, 10000), await text("gate-problem"));
@@ -263,8 +267,11 @@ try {
     check("only the publishable key is sent, and the password is not stored", asked.every((a) => a.key === "sb_publishable_check") && !(await js(`JSON.stringify({ ...localStorage })`)).includes("three other words"));
     await click("sign-out");
     check("signing out leads back to the way in", await until(`!!document.getElementById("gate-form")`, 10000) && (await js(`localStorage.getItem("account.v1")`)) === null);
+    await send("Page.reload");
+    check("signed out, the next visit is the presentation again", await until(`!!document.getElementById("shot")`, 20000));
+    await js(`location.href = "/?signin"`);
     await signInAs("me@example.com", "three other words");
-    await until(`!!document.getElementById("start")`, 10000);
+    check("signing in leaves the plain address", await until(`!!document.getElementById("start") && location.search === ""`, 10000));
   }
   const notice = await until(`!!document.getElementById("first-visit")`, 240000);
   check("first-visit notice: education only, high risk, hypothetical results, runs in your browser", notice
@@ -3567,7 +3574,7 @@ try {
     await js(`["appearance.v1", "academy.v1", "legal.ack", "trials.v1", "news.v1"].every((k) => localStorage.getItem(k) === null)`)
       && !(await js(`indexedDB.databases().then((d) => d.some((x) => x.name === "/data"))`)), await js(`indexedDB.databases().then((d) => d.map((x) => x.name).join(","))`));
   await send("Page.reload");
-  if (process.env.AUTH_MOCK) await signInAs("me@example.com", "three other words");
+  if (process.env.AUTH_MOCK) await signInAfterClearing("me@example.com", "three other words");
   check("first-visit notice returns after the storage was cleared", await until(`!!document.getElementById("first-visit")`, 240000));
   await click("first-visit-ok");
   await openCharts();   // empty again after "delete everything"
@@ -3587,7 +3594,7 @@ try {
     await send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
     await send("Network.setBlockedURLs", { urls: away });
     await send("Page.reload");
-    if (process.env.AUTH_MOCK) await signInAs("me@example.com", "three other words");
+    if (process.env.AUTH_MOCK) await signInAfterClearing("me@example.com", "three other words");
     await until(`!!document.getElementById("first-visit")`, 240000);
     await click("first-visit-ok");
     const told = await until(`document.body.textContent.includes("the app keeps trying")`, 120000);
