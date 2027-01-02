@@ -203,3 +203,5 @@ Every non-obvious choice and why. Each decision is a short note in `Notes/Decisi
 | [[D-197 A page that presents OBRIUM, and a new mark\|D-197]] | A page that presents the app at /welcome; a new logo | Design | Active |
 | [[D-198 The main address presents or opens the app\|D-198]] | Signed out, the main address presents the app; signed in, it opens it | Design | Active |
 | [[D-199 The page can be tried, not only read\|D-199]] | The presenting page has demonstrations, each marked as made up | Design | Active |
+| [[D-200 Profiles reach as far as chosen, grid lines stop at bars\|D-200]] | How far a profile reaches can be chosen; grid lines stop at bars and can be shaped | Charts | Active |
+| [[D-201 A new year without its yield file\|D-201]] | In early January the yields reach one year further back | Data | Active |

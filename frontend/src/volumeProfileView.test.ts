@@ -31,6 +31,6 @@ describe("volume profile", () => {
     expect([newIndicator("vp", []).params.side, cleanParams("hvn", {}).side, cleanParams("hvn", { side: 0 }).side]).toEqual([1, 1, 0]);
     expect(cleanParams("vp", { side: 7, width: 500, area: 1 })).toMatchObject({ side: 1, width: 100, area: 50 });
     expect(indicatorTitle(newIndicator("vp", []))).toBe("Volume profile");
-    expect(DEF.vp.params.filter((p) => p.choices).map((p) => p.key)).toEqual(["range", "split", "developing", "lvn", "side", "numbers", "lines"]);
+    expect(DEF.vp.params.filter((p) => p.choices).map((p) => p.key)).toEqual(["range", "reach", "split", "developing", "lvn", "side", "numbers", "lines"]);
   });
 });

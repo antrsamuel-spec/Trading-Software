@@ -84,7 +84,7 @@ Each chart keeps its own look. All of it is in the chart's settings (the gear at
 | **Style** | Candles, hollow candles (rising candles are drawn as outlines), Heikin-Ashi |
 | **Scale** | Price, logarithmic (equal percentage moves look equally tall), percent |
 | **Magnet** | The crosshair snaps to the close |
-| **Grid** | Lines behind the chart on or off |
+| **Grid** | Lines behind the chart on or off. A right click (on a footprint too) opens **Grid**, with colour, strength, thickness, line type and how far apart the lines stand, for each direction. Lines stop at bars and footprint rows |
 | **Fit** | Every loaded candle in view, price scale back to automatic |
 
 Heikin-Ashi candles are averages that make trends easier to see. Their open and close are not real prices. The readout always shows the real ones, and backtests never use these candles.
