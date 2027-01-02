@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/welcome",
-      "destination": "/welcome.html"
+      "destination": "/index.html"
     },
     {
       "source": "/feeds/treasury/:year(\\d{4}).csv",

@@ -8,6 +8,7 @@ import academy from "./shots/academy.jpg";
 import backtest from "./shots/backtest.jpg";
 import desk from "./shots/desk.jpg";
 import footprint from "./shots/footprint.jpg";
+import page from "./page.html?raw";
 import gamma from "./shots/gamma.jpg";
 import heatmap from "./shots/heatmap.jpg";
 import orderbook from "./shots/orderbook.jpg";
@@ -25,6 +26,8 @@ const SCREENS = [
   { code: "GLOB", shot: "world", say: "The world on one page." },
   { code: "ACAD", shot: "academy", say: "The Academy and its paths." },
 ];
+
+document.getElementById("root")!.innerHTML = page;
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 for (const img of document.querySelectorAll<HTMLImageElement>("img[data-shot]")) img.src = SHOTS[img.dataset.shot!]!;

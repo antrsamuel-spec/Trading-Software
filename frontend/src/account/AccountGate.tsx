@@ -23,6 +23,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
     document.addEventListener("visibilitychange", seen);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", seen); };
   }, []);
+  // Signed in: the address is the plain one again (D-198).
+  useEffect(() => { if (session && new URLSearchParams(location.search).has("signin")) history.replaceState(null, "", location.pathname); }, [session]);
   return !accountsOn || (session && !recovering) ? children : <Entrance recovering={recovering} />;
 }
 

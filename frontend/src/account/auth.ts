@@ -7,8 +7,10 @@
  */
 import { useSyncExternalStore } from "react";
 
+import { ACCOUNT_KEY } from "./arrival";
+
 export interface Session { access: string; refresh: string; /** Unix seconds */ expires: number; email: string }
-export const ACCOUNT_KEY = "account.v1";
+export { ACCOUNT_KEY };
 export const SHORTEST_PASSWORD = 10;
 const SETTINGS = __ACCOUNT__;
 /** Without a project address (.env) there is nobody to sign in to: the app then opens without an account. */
